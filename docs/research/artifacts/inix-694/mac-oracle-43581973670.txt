@@ -1,0 +1,348 @@
+# 10.INIX-694: Mac oracle 43581973670 (scripts/darwinuser/oracle694c.sh, xcode27, macOS 26.5, Xcode 27.0, iOS 27.0 24A434). Sections 1 and 2: the helper's job and an XPCService job's own 0x2ce reply.
+# Paths shortened: DATA = device data, RR = RuntimeRoot, W = work folder. Host user paths removed.
+=== INIX-694c 1 helper job
+--- helper-infoplist
+{
+  "BuildMachineOSBuild" => "23A344017"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "MobileInstallationHelperService"
+  "CFBundleExecutable" => "com.apple.MobileInstallationHelperService"
+  "CFBundleIdentifier" => "com.apple.MobileInstallationHelperService"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "com.apple.MobileInstallationHelperService"
+  "CFBundlePackageType" => "XPC!"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSignature" => "????"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => ""
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "24A413"
+  "DTSDKName" => "iphonesimulator27.0.internal"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A200c"
+  "MinimumOSVersion" => "27.0"
+  "NSHumanReadableCopyright" => "Copyright © 2015 Apple Inc. All rights reserved."
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "XPCService" => {
+    "RunLoopType" => "NSRunLoop"
+    "ServiceType" => "System"
+  }
+}
+--- helper-infoplist exit 0
+--- helper-print
+Warning: Please switch to user/foreground/com.apple.MobileInstallationHelperService service identifier (rdar://78126471)
+user/501/com.apple.MobileInstallationHelperService = {
+	active count = 2
+	path = RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc
+ps: stdout: Broken pipe
+	type = XPCService
+	state = running
+	bundle id = com.apple.MobileInstallationHelperService
+	program = RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+	global environment = {
+	}
+	inherited environment = {
+	}
+	default environment = {
+	}
+	environment = {
+	}
+	domain = user/501
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 2005
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+	endpoints = {
+		"com.apple.MobileInstallationHelperService" = {
+			port = 0x26103
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+	}
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+	cpumon = default
+	exponential throttling grace limit = 10
+	sanitizer flags = 0x0
+	properties = partial import | xpc bundle | supports transactions | exponential throttling | tle system
+}
+--- helper-print exit 0
+helper pid 2005
+--- helper-ps
+  PID  PPID   UID COMMAND
+ 2005  1901   501 RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+  PID COMMAND
+ 1901 launchd_sim DATA/var/run/launchd_bootstrap.plist
+--- helper-ps exit 0
+--- helper-env
+IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.C332EC1C-E687-470B-ADD6-23FC6BB1E3A6/syslogsock
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=DATA
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+SIMULATOR_MAINSCREEN_HEIGHT=2622
+SIMULATOR_MEMORY_WARNINGS=DATA/var/run/memory_warning_simulation
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=DATA/var/run/com.apple.coresimulator.audio.plist
+SIMULATOR_LOG_ROOT=~/Library/Logs/CoreSimulator/C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS
+PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_HOST_HOME=~
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SHARED_RESOURCES_DIRECTORY=DATA
+IPHONE_TVOUT_EXTENDED_PROPERTIES=DATA/Library/Application
+SIMULATOR_BOOT_TIME=1794649605
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+SIMULATOR_MAINSCREEN_PITCH=460.000000
+SIMULATOR_MAINSCREEN_WIDTH=1206
+SIMULATOR_MODEL_IDENTIFIER=iPhone18,1
+SIMULATOR_PRODUCT_CLASS=V53
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_ARCHS=arm64
+SIMULATOR_AUDIO_SETTINGS_PATH=DATA/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_DEVICE_NAME=inix-694c
+SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=DATA/Library/Application
+SIMULATOR_MAINSCREEN_SCALE=3.000000
+SIMULATOR_UDID=C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+SIMULATOR_VERSION_INFO=CoreSimulator
+XPC_SERVICE_NAME=com.apple.MobileInstallationHelperService
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.LadKxNQN1t/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.8laQJnftqm/com.apple.testmanagerd.unix-domain.socket
+RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.ixVQ9VSK1t/com.apple.webinspectord_sim.socket
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS
+CFFIXED_USER_HOME=DATA
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS
+HOME=DATA
+TMPDIR=DATA/tmp/
+XPC_FLAGS=8009
+--- helper-env exit 0
+--- list-helper
+PID	Status	Label
+1976	0	com.apple.mobile.installd
+1950	0	com.apple.lsd
+2005	0	com.apple.MobileInstallationHelperService
+1953	0	com.apple.containermanagerd
+--- list-helper exit 0
+=== INIX-694c 2 xpcservice own job (0x2ce)
+--- bootstrap-system
+assertion failed: 25F71 24A434: launchctl + 41664 [4FA0BDCA-1ACF-3114-A593-8C6DA0DFAAA5]: 0x15Warning: Please switch from 'system' domain specifier to 'user/foreground' (rdar://78126471)
+--- bootstrap-system exit 0
+--- print-before
+Warning: Please switch to user/foreground/uk.co.dynacom.inix.xpc694 service identifier (rdar://78126471)
+user/501/uk.co.dynacom.inix.xpc694 = {
+	active count = 0
+	path = W/xpc694.xpc
+	type = XPCService
+	state = not running
+	bundle id = uk.co.dynacom.inix.xpc694
+	program = W/xpc694.xpc/xpc694
+	global environment = {
+	}
+	inherited environment = {
+	}
+	default environment = {
+	}
+	environment = {
+	}
+	domain = user/501
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 0
+	last exit code = (never exited)
+	endpoints = {
+		"uk.co.dynacom.inix.xpc694" = {
+			port = 0x0
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 1
+			host-side = 0
+		}
+	}
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+	cpumon = default
+	exponential throttling grace limit = 10
+	sanitizer flags = 0x0
+	properties = partial import | xpc bundle | supports transactions | exponential throttling | tle system
+}
+--- print-before exit 0
+--- kickstart
+2409
+--- kickstart exit 0
+--- print-kicked
+	active count = 1
+	state = xpcproxy
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => DATA/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_EXTENDED_DISPLAY_PROPERTIES => DATA/Library/Application Support/Simulator/extended_display.plist
+	runs = 1
+	pid = 2409
+	immediate reason = non-ipc demand
+	last exit code = (never exited)
+	endpoints = {
+			port = 0x61103
+			active = 0
+	properties = partial import | xpc bundle | supports transactions | exponential throttling | tle system
+--- print-kicked exit 0
+--- client-service
+xpcclient694: event <dictionary: 0x222423fb0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x222424120> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+xpcclient694: service reply <dictionary: 0x222423fb0> { count = 1, transaction: 0, voucher = 0x0, contents = 	"XPCErrorDescription" => <string: 0x222424120> { string cache = 0x0, length = 18, contents = "Connection invalid" } }
+--- client-service exit 1
+--- client-mach
+xpcclient694: mach reply <dictionary: 0x105165720> { count = 2, transaction: 0, voucher = 0x0, contents = 	"pong" => <bool: 0x222423a70>: true 	"pid" => <int64: 0x964697cf0e6bbfd7>: 2409 }
+--- client-mach exit 0
+--- print-after
+Warning: Please switch to user/foreground/uk.co.dynacom.inix.xpc694 service identifier (rdar://78126471)
+user/501/uk.co.dynacom.inix.xpc694 = {
+	active count = 2
+	path = W/xpc694.xpc
+	type = XPCService
+	state = running
+	bundle id = uk.co.dynacom.inix.xpc694
+	program = W/xpc694.xpc/xpc694
+	global environment = {
+	}
+	inherited environment = {
+	}
+	default environment = {
+	}
+	environment = {
+	}
+	domain = user/501
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 2409
+	immediate reason = non-ipc demand
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+	endpoints = {
+		"uk.co.dynacom.inix.xpc694" = {
+			port = 0x61103
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+	}
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+	cpumon = default
+	exponential throttling grace limit = 10
+	sanitizer flags = 0x0
+	properties = partial import | xpc bundle | supports transactions | exponential throttling | tle system
+}
+--- print-after exit 0
+--- xpc694-out
+xpc694: started pid 2409 ppid 1901
+xpc694: env XPC_SERVICE_NAME uk.co.dynacom.inix.xpc694
+xpc694: env XPC_FLAGS 0x0
+xpc694: pipe yes routine yes
+xpc694: 0x2ce rc 0
+xpc694: 0x2ce reply <dictionary: 0x101254b80> { count = 2, transaction: 0, voucher = 0x0, contents = 	"identifier" => <string: 0x101c08000> { string cache = 0x0, length = 25, contents = "uk.co.dynacom.inix.xpc694" } 	"xpcservice-dict" => <dictionary: 0x101255280> { count = 3, transaction: 0, voucher = 0x0, contents = 		"EnableTransactions" => <bool: 0x222423a70>: true 		"EnablePressuredExit" => <bool: 0x222423a70>: true 		"ServiceType" => <string: 0x101c08030> { string cache = 0x0, length = 6, contents = "System" } 	} }
+xpc694: key identifier type string
+xpc694: key xpcservice-dict type dictionary
+xpc694: xpc_main
+--- xpc694-out exit 0
+--- xpc694-env
+  PID  PPID COMMAND
+ 2409  1901 W/xpc694.xpc/xpc694
+IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.C332EC1C-E687-470B-ADD6-23FC6BB1E3A6/syslogsock
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=DATA
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+SIMULATOR_MAINSCREEN_HEIGHT=2622
+SIMULATOR_MEMORY_WARNINGS=DATA/var/run/memory_warning_simulation
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=DATA/var/run/com.apple.coresimulator.audio.plist
+SIMULATOR_LOG_ROOT=~/Library/Logs/CoreSimulator/C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS
+PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_HOST_HOME=~
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SHARED_RESOURCES_DIRECTORY=DATA
+IPHONE_TVOUT_EXTENDED_PROPERTIES=DATA/Library/Application
+SIMULATOR_BOOT_TIME=1794649605
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+SIMULATOR_MAINSCREEN_PITCH=460.000000
+SIMULATOR_MAINSCREEN_WIDTH=1206
+SIMULATOR_MODEL_IDENTIFIER=iPhone18,1
+SIMULATOR_PRODUCT_CLASS=V53
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_ARCHS=arm64
+SIMULATOR_AUDIO_SETTINGS_PATH=DATA/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_DEVICE_NAME=inix-694c
+SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=DATA/Library/Application
+SIMULATOR_MAINSCREEN_SCALE=3.000000
+SIMULATOR_UDID=C332EC1C-E687-470B-ADD6-23FC6BB1E3A6
+SIMULATOR_VERSION_INFO=CoreSimulator
+XPC_SERVICE_NAME=uk.co.dynacom.inix.xpc694
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.LadKxNQN1t/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.8laQJnftqm/com.apple.testmanagerd.unix-domain.socket
+RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.ixVQ9VSK1t/com.apple.webinspectord_sim.socket
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS
+CFFIXED_USER_HOME=DATA
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS
+HOME=DATA
+TMPDIR=DATA/tmp/
+XPC_FLAGS=8009
+--- xpc694-env exit 0
+--- bootout
+--- bootout exit 0
+=== INIX-694c 3 install -> lsd

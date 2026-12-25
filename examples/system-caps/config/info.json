@@ -1,0 +1,14 @@
+{
+  "common": {
+    "CFBundleURLTypes": [{"CFBundleURLName": "uk.co.dynacom.inix.syscaps", "CFBundleURLSchemes": ["inixcaps"]}],
+    "NSLocationWhenInUseUsageDescription": "The probe app shows how location permission text is supplied."
+  },
+  "background": {
+    "UIBackgroundModes": ["fetch", "processing", "remote-notification"],
+    "BGTaskSchedulerPermittedIdentifiers": ["uk.co.dynacom.inix.syscaps.refresh", "uk.co.dynacom.inix.syscaps.processing"]
+  },
+  "extensions": {
+    "NotificationService": {"NSExtension": {"NSExtensionPointIdentifier": "com.apple.usernotifications.service", "NSExtensionPrincipalClass": "NotificationService.NotificationService"}},
+    "Widget": {"NSExtension": {"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"}}
+  }
+}

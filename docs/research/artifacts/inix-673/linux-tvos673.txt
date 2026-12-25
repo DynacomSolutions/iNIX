@@ -1,0 +1,273 @@
+=== INIX-673 HOST
+Linux x86_64
+=== INIX-673 BUILD
+built: Control.xctest Info.plist simprobe ToolHost xcconfig 
+platform simprobe [('tvOS-simulator', 'arm64')]
+platform ToolHost [('tvOS-simulator', 'arm64')]
+platform xcconfig [('tvOS-simulator', 'arm64')]
+platform Control.xctest/Control [('tvOS-simulator', 'arm64')]
+tvlab uk.co.dynacom.inix.tvoslab
+ipa sha256 46df7edd6d14b117b2501b9fab4dd3bf09e5ca2e4808455ff99eaaf8b8ab3f00 0daf043caea37ec2cb98577d55fedac28812ed3c42be092d26e761c66a67ff14
+=== INIX-673 CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+--- list-runtimes
+== Runtimes ==
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+--- list-devicetypes-appletv
+== Device Types ==
+Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K)
+Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p)
+--- list-devicetypes-appletv stderr
+--- list-devicetypes-appletv exit 0
+=== INIX-673 CREATE
+--- create
+BE38265A-906A-4A27-8237-6349B1827916
+--- create stderr
+--- create exit 0
+udid BE38265A-906A-4A27-8237-6349B1827916
+--- list-devices-shutdown
+-- tvOS 27.0 --
+    inix-673 (BE38265A-906A-4A27-8237-6349B1827916) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+=== INIX-673 BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-673 (BE38265A-906A-4A27-8237-6349B1827916).
+[2026-11-04 19:03:55 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- list-devices-booted
+-- tvOS 27.0 --
+    inix-673 (BE38265A-906A-4A27-8237-6349B1827916) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+=== INIX-673 SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd /var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data
+simprobe: env CFFIXED_USER_HOME=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.BE38265A-906A-4A27-8237-6349B1827916/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot
+simprobe: env IPHONE_TVOUT_EXTENDED_PROPERTIES=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/usr/bin:/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/bin:/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/usr/sbin:/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/sbin:/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.2HNaWxDNiN/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793819035
+simprobe: env SIMULATOR_CAPABILITIES=/var/tmp/inix-673/root/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-673
+simprobe: env SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/var/tmp/inix-673/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/appletvos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/var/tmp/inix-673/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/appletvos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/var/tmp/inix-673-tvos.aYVJHt/home
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Logs/CoreSimulator/BE38265A-906A-4A27-8237-6349B1827916
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=
+simprobe: env SIMULATOR_PRODUCT_CLASS=
+simprobe: env SIMULATOR_ROOT=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24J360
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data
+simprobe: env SIMULATOR_UDID=BE38265A-906A-4A27-8237-6349B1827916
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-673 (BE38265A-906A-4A27-8237-6349B1827916) - Runtime: tvOS 27.0 (24J360) - DeviceType: Apple TV 4K (3rd generation)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.AbtVfA0sjf/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.jZWRpItESZ/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/tmp/
+simprobe: env XPC_FLAGS=0x2
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.BE38265A-906A-4A27-8237-6349B1827916
+simprobe: env __CFPREFERENCES_AVOID_DAEMON=1
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+=== INIX-673 INSTALL
+--- install-tvlab
+--- install-tvlab stderr
+--- install-tvlab exit 0
+--- container-tvlab
+/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/Containers/Bundle/Application/1AA7CD6D-C718-435E-8C33-3C8DDEDB6CA7/TVLab.app
+--- container-tvlab stderr
+--- container-tvlab exit 0
+--- listapps-tvlab
+{"ApplicationType": "User", "CFBundleExecutable": "TVLab", "CFBundleIdentifier": "uk.co.dynacom.inix.tvoslab"}
+--- listapps-tvlab stderr
+--- listapps-tvlab exit 0
+--- install-device-build
+--- install-device-build stderr
+An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=4):
+App installation failed: “tvOS Lab” Needs to Be Updated
+This app needs to be updated by the developer to work on this version of iOS.
+The executable at "/var/tmp/inix-673-tvos.aYVJHt/home/Library/Developer/CoreSimulator/Devices/BE38265A-906A-4A27-8237-6349B1827916/data/Library/Caches/com.apple.mobile.installd.staging/temp.qnlc8ja5/extracted/TVLab.app/TVLab" does not contain code for any platform and CPU architecture combination that is runnable on this device. The executable has code for these platforms and architectures: [tvOS, arm64]. This device can run code for these platforms: iOS-simulator
+Underlying error (domain=IXUserPresentableErrorDomain, code=4):
+	“tvOS Lab” Needs to Be Updated
+	This app needs to be updated by the developer to work on this version of iOS.
+--- install-device-build exit 4
+=== INIX-673 LAUNCH
+--- launch-tvlab
+--- launch-tvlab stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch uk.co.dynacom.inix.tvoslab.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "uk.co.dynacom.inix.tvoslab" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-tvlab exit 3
+--- terminate-tvlab
+--- terminate-tvlab stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate uk.co.dynacom.inix.tvoslab.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "uk.co.dynacom.inix.tvoslab" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-tvlab exit 3
+--- uninstall-tvlab
+--- uninstall-tvlab stderr
+--- uninstall-tvlab exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- launch log
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x197a85bdc, fault address 0x197a85bdc, insn 0xd4200000
+  x0=0x301219c21 x1=0x8000100 x2=0x1 x3=0x0
+  x4=0x301219ca0 x5=0x6 x6=0x2 x7=0x8e0
+  x8=0x1f0787000 x9=0x6a1f312a4405d100 x10=0x8 x11=0x12
+  x12=0x30121fa50 x13=0x0 x14=0xfffffffffffffff4 x15=0x1815ecbfd
+  x16=0x1817f8410 x17=0x1814840b0 x18=0x0 x19=0x301219c10
+  x20=0x30121bb40 x21=0x1e4174000 x22=0x7f5deeda2760 x23=0x1
+  x24=0x0 x25=0x7f5deeda22e0 x26=0x0 x27=0x0
+  x28=0x0 x29=0x7f5deeda1e60 x30=0x197a85bdc x31=0x7f5deeda1dd0
+  #0 pc 0x197a85bdc
+  #1 lr 0x197a85bdc
+  #2    0x18ec2caa4
+  #3    0x18f68574c
+  #4    0x1b14080f0
+  #5    0x1b1407f4c
+  #6    0x1b1223dac
+  #7    0x100002b50
+  #8    0x100002c40
+  #9    0x3000bc3b8
+  #10    0x7f5deedc44e4
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+timeout: the monitored command dumped core
+=== INIX-673 XCTEST
+--- xctest
+--- HOSTLESS UnitTests (Agents/xctest)
+HOSTLESS UnitTests vs xcodebuild: rc=0 lines=15 oracle=15 EQ
+  | Test Suite 'All tests' started at 2026-11-05 02:04:33.132.
+  | Test Suite 'UnitTests.xctest' started at 2026-11-05 02:04:33.492.
+  | Test Suite 'UnitTests' started at 2026-11-05 02:04:33.492.
+  | Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+  | Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.069 seconds).
+  | Test Case '-[UnitTests.UnitTests testExpectation]' started.
+  | Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.011 seconds).
+  | Test Case '-[UnitTests.UnitTests testThrowing]' started.
+  | Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.025 seconds).
+  | Test Suite 'UnitTests' passed at 2026-11-05 02:04:33.638.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.146) seconds
+  | Test Suite 'UnitTests.xctest' passed at 2026-11-05 02:04:33.640.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.148) seconds
+  | Test Suite 'All tests' passed at 2026-11-05 02:04:33.641.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.105 (0.509) seconds
+--- HOSTED UnitTests (ToolHost, libXCTestBundleInject)
+HOSTED UnitTests vs xcodebuild: rc=0 lines=15 oracle=15 EQ
+  | toolhost: uk.co.dynacom.inix.toolhost started
+  | toolhost: posting UIApplicationDidFinishLaunchingNotification
+  | Test Suite 'All tests' started at 2026-11-05 02:04:48.496.
+  | Test Suite 'UnitTests.xctest' started at 2026-11-05 02:04:48.689.
+  | Test Suite 'UnitTests' started at 2026-11-05 02:04:48.689.
+  | Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+  | Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.029 seconds).
+  | Test Case '-[UnitTests.UnitTests testExpectation]' started.
+  | Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.008 seconds).
+  | Test Case '-[UnitTests.UnitTests testThrowing]' started.
+  | Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.016 seconds).
+  | Test Suite 'UnitTests' passed at 2026-11-05 02:04:48.770.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.054 (0.081) seconds
+  | Test Suite 'UnitTests.xctest' passed at 2026-11-05 02:04:48.773.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.054 (0.084) seconds
+  | Test Suite 'All tests' passed at 2026-11-05 02:04:48.773.
+  | 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.054 (0.278) seconds
+--- HOSTED SwiftTests (ToolHost, libXCTestBundleInject)
+HOSTED SwiftTests vs xcodebuild: rc=0 lines=16 oracle=16 EQ
+  | toolhost: uk.co.dynacom.inix.toolhost started
+  | toolhost: posting UIApplicationDidFinishLaunchingNotification
+  | Test Suite 'All tests' started at 2026-11-05 02:05:02.949.
+  | Test Suite 'All tests' passed at 2026-11-05 02:05:03.051.
+  | 	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.102) seconds
+  | ◇ Test run started.
+  | ↳ Testing Library Version: 2084
+  | ↳ Target Platform: arm64-apple-tvos17.0-simulator
+  | ◇ Suite "Swift Testing probe" started.
+  | ◇ Test addition() started.
+  | ✔ Test addition() passed after 0.013 seconds.
+  | ◇ Test positive(_:) started.
+  | ◇ Test case passing 1 argument n → 1 to positive(_:) started.
+  | ◇ Test case passing 1 argument n → 2 to positive(_:) started.
+  | ◇ Test case passing 1 argument n → 3 to positive(_:) started.
+  | ✔ Test positive(_:) with 3 test cases passed after 0.016 seconds.
+  | ✔ Suite "Swift Testing probe" passed after 0.068 seconds.
+  | ✔ Test run with 2 tests in 1 suite passed after 0.083 seconds.
+--- Control (negative control)
+Control rc=1 FAILS AS IT SHOULD
+  | Test Suite 'All tests' started at 2026-11-05 02:05:09.619.
+  | Test Suite 'Control.xctest' started at 2026-11-05 02:05:09.742.
+  | Test Suite 'Control' started at 2026-11-05 02:05:09.742.
+  | Test Case '-[Control testFailsOnPurpose]' started.
+  | <worktree-root>/inix-673/iNIX/scripts/darwinuser/fixtures/Control.m:10: error: -[Control testFailsOnPurpose] : ((2 + 2) equal to (5)) failed: ("4") is not equal to ("5") - negative control
+  | Test Case '-[Control testFailsOnPurpose]' failed (0.646 seconds).
+  | Test Case '-[Control testIsTheSimulatorRuntime]' started.
+  | probe: operatingSystemVersionString=Version 27.0 (Build 24J360)
+  | probe: NSObject image=/var/tmp/inix-673/tvrt/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+  | probe: UIDevice tvOS 27.0 Apple TV
+  | Test Case '-[Control testIsTheSimulatorRuntime]' passed (0.153 seconds).
+  | Test Case '-[Control testPasses]' started.
+  | Test Case '-[Control testPasses]' passed (0.003 seconds).
+  | Test Suite 'Control' failed at 2026-11-05 02:05:10.571.
+  | 	 Executed 3 tests, with 1 failure (0 unexpected) in 0.802 (0.828) seconds
+  | Test Suite 'Control.xctest' failed at 2026-11-05 02:05:10.572.
+  | 	 Executed 3 tests, with 1 failure (0 unexpected) in 0.802 (0.831) seconds
+  | Test Suite 'All tests' failed at 2026-11-05 02:05:10.573.
+  | 	 Executed 3 tests, with 1 failure (0 unexpected) in 0.802 (0.955) seconds
+ok
+--- xctest stderr
+--- xctest exit 0
+=== INIX-673 SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-673 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-673 END

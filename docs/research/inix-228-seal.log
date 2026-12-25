@@ -1,0 +1,1018 @@
+=====INIX-228-RESULTS-BEGIN=====
+##### apple
+=====CR-BEGIN=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>files</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<data>
+		J7xjKpzQlKBKW65v/ylPAuOOHWk=
+		</data>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<data>
+		wWhi3Te/sdBZABk0Z1IQIwzwSKY=
+		</data>
+		<key>Frameworks/Fw.framework/_CodeSignature/CodeResources</key>
+		<data>
+		iLOI9npdfyOJf3xwidDq0QSruFE=
+		</data>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<data>
+		G/nGo4IXD4G7TIJEqU73hR3hVIM=
+		</data>
+		<key>Info.plist</key>
+		<data>
+		Avs86v+zflZKbUud+Jiqlucxr+M=
+		</data>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<data>
+		PfIMmMmKSfUBNp9M5+AKskDIK3o=
+		</data>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<data>
+		s5MFqa3m37OYC4R9Y682lPEV68A=
+		</data>
+		<key>PlugIns/Ext.appex/_CodeSignature/CodeResources</key>
+		<data>
+		tlBEIqjJR4JN6vNed7HNquOkQQU=
+		</data>
+		<key>data.txt</key>
+		<data>
+		r0Y+3y7jBh7Co+lLv6R5nZeG1gM=
+		</data>
+	</dict>
+	<key>files2</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			9bv8L+hLNHeSSOmungzMR2vp10b8LZScpCUJcuImA8U=
+			</data>
+		</dict>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			swrYzWPPEyrgh9XgLFbMsLHR6tktITh+Yoji1t432Jc=
+			</data>
+		</dict>
+		<key>Frameworks/Fw.framework/_CodeSignature/CodeResources</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			J56WCupfEadcJbKA7b9b+ESmDe7WpnY8T47Giyw/q54=
+			</data>
+		</dict>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			nbuSz2MVM+xcXC6Df442GqF2/SufvRxyVMdf2LAH6R0=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			J9XdkU16bFB0JrsNtvfNVMBoWkDzfTc0yRn8zrlEotM=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			tCJp2Wxwx5PewCwot4K5wDUvuDgn/iLmjZ+gBmnfedQ=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/_CodeSignature/CodeResources</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			wRedQJHqHAhV3gu/z2k7rhW75F/lt7tkgBC4nGsTNLY=
+			</data>
+		</dict>
+		<key>data.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			UzUTwTl8uMzsBYUrUlFL7NX9jJwhUJ97wvXUYMYUPdg=
+			</data>
+		</dict>
+	</dict>
+	<key>rules</key>
+	<dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^version.plist$</key>
+		<true/>
+	</dict>
+	<key>rules2</key>
+	<dict>
+		<key>.*\.dSYM($|/)</key>
+		<dict>
+			<key>weight</key>
+			<real>11</real>
+		</dict>
+		<key>^(.*/)?\.DS_Store$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>2000</real>
+		</dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^Info\.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^PkgInfo$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^embedded\.provisionprofile$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^version\.plist$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+	</dict>
+</dict>
+</plist>
+=====CR-END=====
+--- codesign --verify --deep --strict --verbose=4 apple/App.app
+apple/App.app: valid on disk
+apple/App.app: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- apple/App.app
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/apple/App.app/App
+Identifier=org.inix.seal
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=294 flags=0x2(adhoc) hashes=3+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=e43df00c142ff2ab1b75adf2cc76f790765169b0
+CandidateCDHashFull sha256=e43df00c142ff2ab1b75adf2cc76f790765169b0f0ed366f60f68edd7110a37d
+Hash choices=sha256
+CMSDigest=e43df00c142ff2ab1b75adf2cc76f790765169b0f0ed366f60f68edd7110a37d
+CMSDigestType=2
+CDHash=e43df00c142ff2ab1b75adf2cc76f790765169b0
+Signature=adhoc
+Info.plist entries=8
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=8
+# designated => cdhash H"e43df00c142ff2ab1b75adf2cc76f790765169b0"
+rc=0
+--- codesign --verify --strict --verbose=4 apple/App.app/Frameworks/Fw.framework
+apple/App.app/Frameworks/Fw.framework: valid on disk
+apple/App.app/Frameworks/Fw.framework: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- apple/App.app/Frameworks/Fw.framework
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/apple/App.app/Frameworks/Fw.framework/Fw
+Identifier=org.inix.seal.Fw
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=297 flags=0x2(adhoc) hashes=3+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=61787ad75eb93393bf76bc1f9a89e983e35d0c3c
+CandidateCDHashFull sha256=61787ad75eb93393bf76bc1f9a89e983e35d0c3c1a54369247f6b96dba06b79c
+Hash choices=sha256
+CMSDigest=61787ad75eb93393bf76bc1f9a89e983e35d0c3c1a54369247f6b96dba06b79c
+CMSDigestType=2
+CDHash=61787ad75eb93393bf76bc1f9a89e983e35d0c3c
+Signature=adhoc
+Info.plist entries=8
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+# designated => cdhash H"61787ad75eb93393bf76bc1f9a89e983e35d0c3c"
+rc=0
+=====NESTED-CR apple Frameworks/Fw.framework=====
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0xc16862dd37bfb1d0590193467521023cf048a6}
+  }
+  "files2" => {
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+--- codesign --verify --strict --verbose=4 apple/App.app/PlugIns/Ext.appex
+apple/App.app/PlugIns/Ext.appex: valid on disk
+apple/App.app/PlugIns/Ext.appex: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- apple/App.app/PlugIns/Ext.appex
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/apple/App.app/PlugIns/Ext.appex/Ext
+Identifier=org.inix.seal.Ext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=298 flags=0x2(adhoc) hashes=3+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=bcd4857023ad88cd80a74e5774198e2b135743b6
+CandidateCDHashFull sha256=bcd4857023ad88cd80a74e5774198e2b135743b642417ae3d7d32d68481383f4
+Hash choices=sha256
+CMSDigest=bcd4857023ad88cd80a74e5774198e2b135743b642417ae3d7d32d68481383f4
+CMSDigestType=2
+CDHash=bcd4857023ad88cd80a74e5774198e2b135743b6
+Signature=adhoc
+Info.plist entries=9
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+# designated => cdhash H"bcd4857023ad88cd80a74e5774198e2b135743b6"
+rc=0
+=====NESTED-CR apple PlugIns/Ext.appex=====
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0xb3935a9ade6dfb398b847d63af3694f115ebc0}
+  }
+  "files2" => {
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+--- codesign --verify --strict --verbose=4 apple/App.app/Frameworks/libswiftCore.dylib
+apple/App.app/Frameworks/libswiftCore.dylib: valid on disk
+apple/App.app/Frameworks/libswiftCore.dylib: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- apple/App.app/Frameworks/libswiftCore.dylib
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/apple/App.app/Frameworks/libswiftCore.dylib
+Identifier=libswiftCore-555549444c4c441355553144a1498b53f1caf94a
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=302 flags=0x2(adhoc) hashes=3+2 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=6626f952c94ea25fd0277fe04d854b606d50f7a2
+CandidateCDHashFull sha256=6626f952c94ea25fd0277fe04d854b606d50f7a2721346509d8c99b48a3330c6
+Hash choices=sha256
+CMSDigest=6626f952c94ea25fd0277fe04d854b606d50f7a2721346509d8c99b48a3330c6
+CMSDigestType=2
+CDHash=6626f952c94ea25fd0277fe04d854b606d50f7a2
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+# designated => cdhash H"6626f952c94ea25fd0277fe04d854b606d50f7a2"
+rc=0
+##### deep
+=====CR-BEGIN=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>files</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<data>
+		Hes/qk2+SpWc39guzz2McSZ+3Ig=
+		</data>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<data>
+		wWhi3Te/sdBZABk0Z1IQIwzwSKY=
+		</data>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<data>
+		qUwVfTDXGORIKQQ6HRDGD+PR2CM=
+		</data>
+		<key>Info.plist</key>
+		<data>
+		Avs86v+zflZKbUud+Jiqlucxr+M=
+		</data>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<data>
+		MaRsFr0WbwHZMyVnHAVnkIuwlmY=
+		</data>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<data>
+		s5MFqa3m37OYC4R9Y682lPEV68A=
+		</data>
+		<key>data.txt</key>
+		<data>
+		r0Y+3y7jBh7Co+lLv6R5nZeG1gM=
+		</data>
+	</dict>
+	<key>files2</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			gJJqAs7kr5K5vdRASpXMrl327lYYtZ8TNesMp/QtK3o=
+			</data>
+		</dict>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			swrYzWPPEyrgh9XgLFbMsLHR6tktITh+Yoji1t432Jc=
+			</data>
+		</dict>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			qRNYpvdt7/vrtJuEAeKawCa2LRH+d1NBQL36KgFGHjk=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			5pFZlREHzd2dAp4XFjOAb3TN8eVywKUU8Uan75FIv2c=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			tCJp2Wxwx5PewCwot4K5wDUvuDgn/iLmjZ+gBmnfedQ=
+			</data>
+		</dict>
+		<key>data.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			UzUTwTl8uMzsBYUrUlFL7NX9jJwhUJ97wvXUYMYUPdg=
+			</data>
+		</dict>
+	</dict>
+	<key>rules</key>
+	<dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^version.plist$</key>
+		<true/>
+	</dict>
+	<key>rules2</key>
+	<dict>
+		<key>.*\.dSYM($|/)</key>
+		<dict>
+			<key>weight</key>
+			<real>11</real>
+		</dict>
+		<key>^(.*/)?\.DS_Store$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>2000</real>
+		</dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^Info\.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^PkgInfo$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^embedded\.provisionprofile$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^version\.plist$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+	</dict>
+</dict>
+</plist>
+=====CR-END=====
+--- codesign --verify --deep --strict --verbose=4 deep/App.app
+deep/App.app: valid on disk
+deep/App.app: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- deep/App.app
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/deep/App.app/App
+Identifier=org.inix.seal
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=294 flags=0x2(adhoc) hashes=3+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=543274d0bf2ec26bdb5aa20dafe9bfd6cc3e1f11
+CandidateCDHashFull sha256=543274d0bf2ec26bdb5aa20dafe9bfd6cc3e1f112bb2690dd7539e0c4b7b9b48
+Hash choices=sha256
+CMSDigest=543274d0bf2ec26bdb5aa20dafe9bfd6cc3e1f112bb2690dd7539e0c4b7b9b48
+CMSDigestType=2
+CDHash=543274d0bf2ec26bdb5aa20dafe9bfd6cc3e1f11
+Signature=adhoc
+Info.plist entries=8
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=6
+# designated => cdhash H"543274d0bf2ec26bdb5aa20dafe9bfd6cc3e1f11"
+rc=0
+--- codesign --verify --strict --verbose=4 deep/App.app/Frameworks/Fw.framework
+deep/App.app/Frameworks/Fw.framework: code object is not signed at all
+In architecture: arm64
+rc=1
+--- codesign -d -vvv -r- deep/App.app/Frameworks/Fw.framework
+deep/App.app/Frameworks/Fw.framework: code object is not signed at all
+rc=1
+--- codesign --verify --strict --verbose=4 deep/App.app/PlugIns/Ext.appex
+deep/App.app/PlugIns/Ext.appex: code object is not signed at all
+In architecture: arm64
+rc=1
+--- codesign -d -vvv -r- deep/App.app/PlugIns/Ext.appex
+deep/App.app/PlugIns/Ext.appex: code object is not signed at all
+rc=1
+--- codesign --verify --strict --verbose=4 deep/App.app/Frameworks/libswiftCore.dylib
+deep/App.app/Frameworks/libswiftCore.dylib: code object is not signed at all
+In architecture: arm64
+rc=1
+--- codesign -d -vvv -r- deep/App.app/Frameworks/libswiftCore.dylib
+deep/App.app/Frameworks/libswiftCore.dylib: code object is not signed at all
+rc=1
+##### standin
+=====CR-BEGIN=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>files</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<data>
+		6O8PCBcVSlUwzDsaWbtOYiLM9ks=
+		</data>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<data>
+		wWhi3Te/sdBZABk0Z1IQIwzwSKY=
+		</data>
+		<key>Frameworks/Fw.framework/_CodeSignature/CodeResources</key>
+		<data>
+		iLOI9npdfyOJf3xwidDq0QSruFE=
+		</data>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<data>
+		u0ns+Jffay8y+1rqAcf8YMGvNbw=
+		</data>
+		<key>Info.plist</key>
+		<data>
+		Avs86v+zflZKbUud+Jiqlucxr+M=
+		</data>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<data>
+		8yPKGuBvVBJRPZ65A5tdPydU17g=
+		</data>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<data>
+		s5MFqa3m37OYC4R9Y682lPEV68A=
+		</data>
+		<key>PlugIns/Ext.appex/_CodeSignature/CodeResources</key>
+		<data>
+		tlBEIqjJR4JN6vNed7HNquOkQQU=
+		</data>
+		<key>data.txt</key>
+		<data>
+		r0Y+3y7jBh7Co+lLv6R5nZeG1gM=
+		</data>
+	</dict>
+	<key>files2</key>
+	<dict>
+		<key>Frameworks/Fw.framework/Fw</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			iZq5v5ElDz3iorHIPlvv9szI+4IyRW4rV9Jt5vgHIsM=
+			</data>
+		</dict>
+		<key>Frameworks/Fw.framework/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			swrYzWPPEyrgh9XgLFbMsLHR6tktITh+Yoji1t432Jc=
+			</data>
+		</dict>
+		<key>Frameworks/Fw.framework/_CodeSignature/CodeResources</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			J56WCupfEadcJbKA7b9b+ESmDe7WpnY8T47Giyw/q54=
+			</data>
+		</dict>
+		<key>Frameworks/libswiftCore.dylib</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			0G1n/rNl381nRS9yqOwrnb/8QxV149dK2LdOXZnMY68=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Ext</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			sHm9b5gYV/akYGK5RedfpN1xdELb+r8tiqA8eSeg5gU=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			tCJp2Wxwx5PewCwot4K5wDUvuDgn/iLmjZ+gBmnfedQ=
+			</data>
+		</dict>
+		<key>PlugIns/Ext.appex/_CodeSignature/CodeResources</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			wRedQJHqHAhV3gu/z2k7rhW75F/lt7tkgBC4nGsTNLY=
+			</data>
+		</dict>
+		<key>data.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			UzUTwTl8uMzsBYUrUlFL7NX9jJwhUJ97wvXUYMYUPdg=
+			</data>
+		</dict>
+	</dict>
+	<key>rules</key>
+	<dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^version.plist$</key>
+		<true/>
+	</dict>
+	<key>rules2</key>
+	<dict>
+		<key>.*\.dSYM($|/)</key>
+		<dict>
+			<key>weight</key>
+			<real>11</real>
+		</dict>
+		<key>^(.*/)?\.DS_Store$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>2000</real>
+		</dict>
+		<key>^.*</key>
+		<true/>
+		<key>^.*\.lproj/</key>
+		<dict>
+			<key>optional</key>
+			<true/>
+			<key>weight</key>
+			<real>1000</real>
+		</dict>
+		<key>^.*\.lproj/locversion.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>1100</real>
+		</dict>
+		<key>^Base\.lproj/</key>
+		<dict>
+			<key>weight</key>
+			<real>1010</real>
+		</dict>
+		<key>^Info\.plist$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^PkgInfo$</key>
+		<dict>
+			<key>omit</key>
+			<true/>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^embedded\.provisionprofile$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+		<key>^version\.plist$</key>
+		<dict>
+			<key>weight</key>
+			<real>20</real>
+		</dict>
+	</dict>
+</dict>
+</plist>
+=====CR-END=====
+--- codesign --verify --deep --strict --verbose=4 standin/App.app
+standin/App.app: valid on disk
+standin/App.app: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- standin/App.app
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/standin/App.app/App
+Identifier=org.inix.seal
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=486 flags=0x2(adhoc) hashes=9+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=b232fddfea3c2b32ebe0e74b75bdfd7fb8167828
+CandidateCDHashFull sha256=b232fddfea3c2b32ebe0e74b75bdfd7fb8167828043b31704dba574a7a9ff714
+Hash choices=sha256
+CMSDigest=b232fddfea3c2b32ebe0e74b75bdfd7fb8167828043b31704dba574a7a9ff714
+CMSDigestType=2
+CDHash=b232fddfea3c2b32ebe0e74b75bdfd7fb8167828
+Signature=adhoc
+Info.plist entries=8
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=8
+# designated => cdhash H"b232fddfea3c2b32ebe0e74b75bdfd7fb8167828"
+rc=0
+--- codesign --verify --strict --verbose=4 standin/App.app/Frameworks/Fw.framework
+standin/App.app/Frameworks/Fw.framework: valid on disk
+standin/App.app/Frameworks/Fw.framework: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- standin/App.app/Frameworks/Fw.framework
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/standin/App.app/Frameworks/Fw.framework/Fw
+Identifier=org.inix.seal.Fw
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=489 flags=0x2(adhoc) hashes=9+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=3e039e6f9085cbb78e28616a6ff98f70d07d1f08
+CandidateCDHashFull sha256=3e039e6f9085cbb78e28616a6ff98f70d07d1f08e4b50de941e38c4c680b2bdf
+Hash choices=sha256
+CMSDigest=3e039e6f9085cbb78e28616a6ff98f70d07d1f08e4b50de941e38c4c680b2bdf
+CMSDigestType=2
+CDHash=3e039e6f9085cbb78e28616a6ff98f70d07d1f08
+Signature=adhoc
+Info.plist entries=8
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+# designated => cdhash H"3e039e6f9085cbb78e28616a6ff98f70d07d1f08"
+rc=0
+=====NESTED-CR standin Frameworks/Fw.framework=====
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0xc16862dd37bfb1d0590193467521023cf048a6}
+  }
+  "files2" => {
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+--- codesign --verify --strict --verbose=4 standin/App.app/PlugIns/Ext.appex
+standin/App.app/PlugIns/Ext.appex: valid on disk
+standin/App.app/PlugIns/Ext.appex: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- standin/App.app/PlugIns/Ext.appex
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/standin/App.app/PlugIns/Ext.appex/Ext
+Identifier=org.inix.seal.Ext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=490 flags=0x2(adhoc) hashes=9+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=5e3775a55379e26c853a671ca5e26356fc6cb277
+CandidateCDHashFull sha256=5e3775a55379e26c853a671ca5e26356fc6cb277164d61d9617194c3b7ba78b8
+Hash choices=sha256
+CMSDigest=5e3775a55379e26c853a671ca5e26356fc6cb277164d61d9617194c3b7ba78b8
+CMSDigestType=2
+CDHash=5e3775a55379e26c853a671ca5e26356fc6cb277
+Signature=adhoc
+Info.plist entries=9
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+# designated => cdhash H"5e3775a55379e26c853a671ca5e26356fc6cb277"
+rc=0
+=====NESTED-CR standin PlugIns/Ext.appex=====
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0xb3935a9ade6dfb398b847d63af3694f115ebc0}
+  }
+  "files2" => {
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+--- codesign --verify --strict --verbose=4 standin/App.app/Frameworks/libswiftCore.dylib
+standin/App.app/Frameworks/libswiftCore.dylib: valid on disk
+standin/App.app/Frameworks/libswiftCore.dylib: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv -r- standin/App.app/Frameworks/libswiftCore.dylib
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.DNpK9gnYzJ/standin/App.app/Frameworks/libswiftCore.dylib
+Identifier=libswiftCore
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=453 flags=0x2(adhoc) hashes=9+2 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=4967cf87a068a998de5f5017ca44cce4a3762fbb
+CandidateCDHashFull sha256=4967cf87a068a998de5f5017ca44cce4a3762fbb3e524c56c243f10f2358e4c0
+Hash choices=sha256
+CMSDigest=4967cf87a068a998de5f5017ca44cce4a3762fbb3e524c56c243f10f2358e4c0
+CMSDigestType=2
+CDHash=4967cf87a068a998de5f5017ca44cce4a3762fbb
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+# designated => cdhash H"4967cf87a068a998de5f5017ca44cce4a3762fbb"
+rc=0
+##### tamper apple
+--- codesign --verify --deep --strict tapple/App.app
+tapple/App.app: a sealed resource is missing or invalid
+rc=1
+##### tamper standin
+--- codesign --verify --deep --strict tstandin/App.app
+tstandin/App.app: a sealed resource is missing or invalid
+rc=1
+=====INIX-228-RESULTS-END=====

@@ -1,0 +1,18 @@
+=== pac703 pac703-dyn []
+pac676 sign: signed pointer differs from raw
+pac676 strip: xpaci gives the raw pointer
+pac676 auth: autia with the right modifier gives the raw pointer
+pac676 call: blraa reached fn, retab returns
+pac676 modifier: another modifier gives another code
+pac676 pacga: the generic code depends on the modifier
+pac676 ldraa: load through a DA-signed pointer
+pac676 ok
+rc=0
+=== pac703 pac703-dyn [x]
+pac676 tamper call: blraa with a wrong modifier
+  err dxrun: pointer authentication failure (ESR 0x72000000, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+rc=138
+=== pac703 pac703-dyn [x y]
+pac676 tamper return: retab with another sp
+  err dxrun: pointer authentication failure (ESR 0x72000001, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+rc=138

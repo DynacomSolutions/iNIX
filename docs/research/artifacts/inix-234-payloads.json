@@ -1,0 +1,188 @@
+{
+ "actool_bgra_bitmap_payloads": {
+  "decoded": 166,
+  "not_read": 3,
+  "not_read_reason": "the 1024 px layer images of v149-lab, v149-one and v149-two use a second deepmap2 form (body header 2 1 10 4)",
+  "total": 169
+ },
+ "cases": {
+  "complication-circular": {
+   "actool_car_bytes": 18280,
+   "car_bytes": 18280,
+   "icon_1024_rendition_bytes": {
+    "actool": [],
+    "ours": []
+   },
+   "sheets": []
+  },
+  "complication-eight-families": {
+   "actool_car_bytes": 27720,
+   "car_bytes": 27448,
+   "icon_1024_rendition_bytes": {
+    "actool": [
+     3122
+    ],
+    "ours": [
+     3090
+    ]
+   },
+   "sheets": [
+    {
+     "actool_kind": "deepmap2",
+     "actool_payload_bytes": 443,
+     "kind": "deepmap2",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 265,
+     "pixels_equal": true,
+     "size": [
+      304,
+      184
+     ]
+    },
+    {
+     "actool_kind": "deepmap2",
+     "actool_payload_bytes": 376,
+     "kind": "deepmap2",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 332,
+     "pixels_equal": true,
+     "size": [
+      142,
+      104
+     ]
+    }
+   ]
+  },
+  "icon-and-complication": {
+   "actool_car_bytes": 41144,
+   "car_bytes": 36424,
+   "icon_1024_rendition_bytes": {
+    "actool": [
+     3122
+    ],
+    "ours": [
+     3090
+    ]
+   },
+   "sheets": [
+    {
+     "actool_kind": "deepmap2",
+     "actool_payload_bytes": 376,
+     "kind": "deepmap2",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 254,
+     "pixels_equal": true,
+     "size": [
+      144,
+      122
+     ]
+    },
+    {
+     "actool_kind": "lzfse",
+     "actool_payload_bytes": 1269,
+     "kind": "lzfse",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 496,
+     "pixels_equal": true,
+     "size": [
+      226,
+      176
+     ]
+    },
+    {
+     "actool_kind": "lzfse",
+     "actool_payload_bytes": 834,
+     "kind": "lzfse",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 445,
+     "pixels_equal": true,
+     "size": [
+      174,
+      106
+     ]
+    }
+   ]
+  },
+  "legacy-full": {
+   "actool_car_bytes": 40808,
+   "car_bytes": 36120,
+   "icon_1024_rendition_bytes": {
+    "actool": [
+     3122
+    ],
+    "ours": [
+     3090
+    ]
+   },
+   "sheets": [
+    {
+     "actool_kind": "lzfse",
+     "actool_payload_bytes": 523,
+     "kind": "lzfse",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 429,
+     "pixels_equal": true,
+     "size": [
+      144,
+      84
+     ]
+    },
+    {
+     "actool_kind": "lzfse",
+     "actool_payload_bytes": 1269,
+     "kind": "lzfse",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 496,
+     "pixels_equal": true,
+     "size": [
+      226,
+      176
+     ]
+    },
+    {
+     "actool_kind": "lzfse",
+     "actool_payload_bytes": 834,
+     "kind": "lzfse",
+     "name": "ZZZZPackedAsset-2.1.0-gamut0",
+     "payload_bytes": 445,
+     "pixels_equal": true,
+     "size": [
+      174,
+      106
+     ]
+    }
+   ]
+  },
+  "legacy-partial": {
+   "actool_car_bytes": 23208,
+   "car_bytes": 22968,
+   "icon_1024_rendition_bytes": {
+    "actool": [
+     3122
+    ],
+    "ours": [
+     3090
+    ]
+   },
+   "sheets": []
+  },
+  "single-size-with-image": {
+   "actool_car_bytes": 21864,
+   "car_bytes": 21832,
+   "icon_1024_rendition_bytes": {
+    "actool": [
+     3122
+    ],
+    "ours": [
+     3090
+    ]
+   },
+   "sheets": []
+  }
+ },
+ "flat_1024_icon": {
+  "car_bytes": 21832,
+  "car_bytes_on_main_before_4_inix_234": 50104
+ },
+ "liblzfse_streams_equal": 68
+}

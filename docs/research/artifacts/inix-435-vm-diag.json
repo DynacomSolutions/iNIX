@@ -1,0 +1,1205 @@
+{
+ "run1_background_session_40174838652": {
+  "started": "2026-10-25 01:51:33",
+  "host": {
+   "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.5\nBuildVersion:\t\t25F71",
+   "vmm": "kern.hv_vmm_present: 1\nhw.model: VirtualMac2,1\nmachdep.cpu.brand_string: Apple M3 Max (Virtual)",
+   "displays": "",
+   "accelerator": " |   \"SchedulerState\" = {\"Stamps\"=(),\"BusyWorkQueues\"=()}\n  |   \"CFBundleIdentifierKernel\" = \"com.apple.driver.AppleParavirtGPUIOGPUFamily\"\n  |   \"IOMatchCategory\" = \"IOAccelerator\"\n  |   \"CFBundleIdentifier\" = \"com.apple.driver.AppleParavirtGPUIOGPUFamily\"\n  |   \"IONameMatched\" = \"paravirtualizedgraphics,gpu\"\n  |   \"PerformanceStatistics\" = {\"lastRecoveryTime\"=0,\"Alloc system memory\"=121716736,\"In use system memory\"=93482368,\"In use system memory (driver)\"=0,\"recoveryCount\"=0}\n  |   \"IOGeneralInterest\" = \"IOCommand is not serializable\"\n  |   \"IOReportLegend\" = ({\"IOReportChannels\"=((1,6442450945,\"Alloc system memory\"),(2,6442450945,\"In use system memory\"),(3,6442450945,\"GPU Restart Count\"),(4,6442450945,\"In use system memory (driver)\"),(5,6442450945,\"Last GPU Restart\")),\"IOReportGroupName\"=\"Internal Statistics\",\"IOReportChannelInfo\"={\"IOReportChannelUnit\"=0}})\n  |   \"DisplayPortCount\" = 1\n  | }\n  | \n  +-o AppleParavirtDisplay  <class AppleParavirtDisplay, id 0x10000024a, registered, matched, active, busy 0 (0 ms), retain 9>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x1000002e5, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000030b, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000315, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000446, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000448, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000044e, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000458, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000045b, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000471, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000474, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000047b, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000481, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000491, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x1000004bb, !registered, !matched, active, busy 0, retain 5>",
+   "audio": "Audio:\n\n    Devices:\n\n        Apple Virtual Sound Device:\n\n          Default Input Device: Yes\n          Default Output Device: Yes\n          Default System Output Device: Yes\n          Input Channels: 2\n          Manufacturer: Apple Inc.\n          Output Channels: 2\n          Current SampleRate: 48000\n          Transport: Built-in\n          Input Source: Microphone\n          Output Source: Speakers",
+   "coreaudiod": "173 coreaudiod\n/Library/Audio/Plug-Ins/Components:\n\n/Library/Audio/Plug-Ins/HAL:\nParrotAudioPlugin.driver",
+   "sudo": "sudo-ok",
+   "brew": "/opt/homebrew/bin/brew\nca-certificates\ncmake\ncocoapods\ngh\nlibimobiledevice\nlibimobiledevice-glue\nlibplist\nlibtasn1\nlibtatsu\nlibusbmuxd\nlibyaml\nninja\nopenssl@4\nruby\nswiftlint\nxcodegen",
+   "network": "Network information\n\nIPv4 network interface information\n     en0 : flags      : 0x7 (IPv4,IPv6,DNS)\n           address    : 192.168.64.9\n           reach      : 0x00000002 (Reachable)\n\n   REACH : flags 0x00000002 (Reachable)\n\nIPv6 network interface information\n     en0 : flags      : 0x7 (IPv4,IPv6,DNS)\n           address    : fd2e:3f3b:a929:2d6a:14b0:354d:8818:5a5c\n           reach      : 0x00000002 (Reachable)\n\n   REACH : flags 0x00000002 (Reachable)\n\nNetwork interfaces: en0\nhttp 200",
+   "session": "uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)\nBackground\nadmin            console      Oct 25 01:50"
+  },
+  "simctl": {
+   "boot_help": "Boot a device or device pair.\nUsage: simctl boot <device> [--arch=<arch>] [--disabledJob=<job>] [--enabledJob=<job>] [--checked-allocations]\n\n\t--arch=<arch>           Specify the architecture to use when booting the simulator (eg: 'arm64' or 'x86_64')\n\t--disabledJob=<job>     Disables the given launchd job. Multiple jobs can be disabled by passing multiple flags.\n\t--enabledJob=<job>      Enables the given launchd job when it would normally be disabled.\n\t                        Multiple jobs can be enabled by passing multiple flags.\n\t--checked-allocations   Spawn all processes during this boot session with checked allocations enabled (if supported).\n\n\nIf you want to set environment variables in the resulting environment, set them in the calling environment with a SIMCTL_CHILD_ prefix.",
+   "devicetypes": "iPhone X\u0280 (com.apple.CoreSimulator.SimDeviceType.iPhone-XR)\nApple Vision Pro (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro-4K)\nApple Vision Pro (at 2732x2048) (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro)",
+   "runtime_device_types": [
+    "Apple Vision Pro"
+   ],
+   "runtime_root": "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime",
+   "surfboard_binary": [
+    "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SurfBoard.app/SurfBoard"
+   ],
+   "surfboard_libs": "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SurfBoard.app/SurfBoard:\n\t/System/Library/CoreServices/SurfBoard.app/Frameworks/SurfBoardFramework.framework/SurfBoardFramework (compatibility version 1.0.0, current version 415.0.33)\n\t/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 4040.1.0)\n\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)",
+   "surfboard_strings": [],
+   "coresimulator_strings": [
+    "sim_IsSubpathOf",
+    "sim_argv",
+    "sim_backgroundDeleteItemAtPath",
+    "sim_compareBuildVersionBuildNumber",
+    "sim_copyItemAtPath",
+    "sim_cpuType",
+    "sim_dictionaryByAddingValue",
+    "sim_dictionaryByFilteringKeysOrValues",
+    "sim_envp",
+    "sim_flatMapObjects",
+    "sim_freeArgv",
+    "sim_freeEnvp",
+    "sim_isDistanceToMinorBuildVersion",
+    "sim_mapKeys",
+    "sim_mapKeysAndValues",
+    "sim_packedVersion",
+    "sim_realPath",
+    "sim_realPathHasPrefix",
+    "sim_reentrantSafeCreateDirectoryAtPath",
+    "sim_reentrantSafeCreateDirectoryAtPathwithIntermediateDirect",
+    "sim_securelyArchivedDataWithRootObject",
+    "sim_securelyUnarchiveObjectWithData",
+    "sim_stringForCPUType",
+    "sim_stringForPackedVersion",
+    "sim_writeAtomicallyToFile"
+   ],
+   "coresim_dirs": "GPUToolsSimPortVendor.simdeviceio\nIndigoFramebufferServices.simdeviceio\nIndigoLegacyHIDServices.simdeviceio\nInfo.plist\nPlatforms\nSimAudioProcessorServices.simdeviceio\nSimRenderingServices.simdeviceio\nSimStreamProcessorServices.simdeviceio\nbin\nen.lproj\nsimulator-trampoline\nversion.plist",
+   "defaults": "{\n    \"SimUsageTracker.arm64\" = \"2026-10-23 19:55:04 +0000\";\n    \"SimUsageTracker.com.apple.CoreSimulator.SimRuntime.iOS-26-0.arm64\" = \"2026-10-23 19:55:04 +0000\";\n    \"SimUsageTracker.com.apple.platform.iphonesimulator.arm64\" = \"2026-10-23 19:55:04 +0000\";\n}\n2026-10-25 01:51:36.194 defaults[1464:8272] \nDomain com.apple.iphonesimulator does not exist"
+  },
+  "vision": [
+   {
+    "tag": "default",
+    "device_type": "Apple Vision Pro",
+    "udid": "E31ADAA0-A2B7-4393-9E04-579F6836ED8A",
+    "env": {},
+    "boot": [
+     0,
+     ""
+    ],
+    "launch_prefs": [
+     5,
+     "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:1487) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:1487) probably crashed.\n\tThe system shell (SurfBoard:1487) probably crashed."
+    ],
+    "launch_prefs_2": [
+     5,
+     "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:1932) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:1932) probably crashed.\n\tThe system shell (SurfBoard:1932) probably crashed."
+    ],
+    "launchctl_shell": "1988\t-6\tcom.apple.backboardd\n1990\t-9\tcom.apple.SurfBoard\n-\t0\tcom.apple.gputoolsserviced",
+    "works": false,
+    "crash_reports": [],
+    "sim_log": "sim[1481:2fbc] [pid/1502/com.apple.intelligenceplatform.IntelligencePlatformComputeService [2009]:] service state: xpcproxy\n2026-10-25 01:52:55.943 Df launchd_sim[1481:2fbc] [pid/1502/com.apple.intelligenceplatform.IntelligencePlatformComputeService [2009]:] internal event: SOURCE_ATTACH, code = 0\n2026-10-25 01:52:55.988 Df launchd_sim[1481:2b7d] Remove subscription with token 1018\n2026-10-25 01:52:56.011 Df launchd_sim[1481:2b7c] Remove subscription with token 1014\n2026-10-25 01:52:56.012 Df launchd_sim[1481:2b7c] Remove subscription with token 1017\ngetpwuid_r did not find a match for uid 501",
+    "seconds": 87
+   },
+   {
+    "tag": "erase",
+    "device_type": "Apple Vision Pro",
+    "udid": "0E374751-0CB5-4923-8E9C-E15868170826",
+    "env": {},
+    "erase": [
+     0,
+     ""
+    ],
+    "boot": [
+     0,
+     ""
+    ],
+    "launch_prefs": [
+     124,
+     "no result after 45s"
+    ],
+    "launch_prefs_2": [
+     124,
+     "no result after 45s"
+    ],
+    "launchctl_shell": "4270\t-6\tcom.apple.backboardd\n4271\t-9\tcom.apple.SurfBoard\n-\t0\tcom.apple.gputoolsserviced",
+    "works": false,
+    "crash_reports": [
+     {
+      "file": "backboardd-2026-10-25-015342.0002.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 1926
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-015342.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 1511
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-015355.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 2166
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "AVFAudio AUInterfaceBaseV3::Initialize()",
+       "AVFAudio AVAudioIONodeImpl::GetOutputFormat(unsigned long)",
+       "AVFAudio -[AVAudioNode outputFormatForBus:]",
+       "AVFAudio AVAudioEngineImpl::UpdateOutputNode(bool)",
+       "AVFAudio AVAudioEngineImpl::GetOutputNode()",
+       "AVFAudio -[AVAudioEngine outputNode]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-015757.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3948
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     }
+    ],
+    "sim_log": "30] [pid/4745 [ManagedSettings]:] created\n2026-10-25 01:59:31.936 Df launchd_sim[3915:77ef] [pid/4745 [ManagedSettings]:] uncorking domain\n2026-10-25 01:59:31.943 E  launchd_sim[3915:77ed] [pid/4745 [ManagedSettings]:] Failed to bootstrap path: path = /Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/RemoteManagement.framework/XPCServices/SoftwareUpdateSubscriber.xpc, error = 128: The specified path is not a bundle\ngetpwuid_r did not find a match for uid 501",
+    "seconds": 398
+   }
+  ],
+  "net": {
+   "visionos": {
+    "udid": "F2870D33-24B0-4840-9F92-0AB1B2CC46D3",
+    "boot": [
+     0,
+     ""
+    ],
+    "curl": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "scutil": [
+     2,
+     "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nThe operation couldn\u2019t be completed. No such file or directory\nNo such file or directory"
+    ],
+    "resolve": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "6167",
+     "sample": "\nCall graph:\n    1704 Thread_39188   DispatchQueue_1: com.apple.main-thread  (serial)\n    + 1704 start  (in dyld) + 6992  [0x189e43e00]\n    +   1704 ???  (in simctl)  load address 0x102d04000 + 0x32a3c  [0x102d36a3c]\n    +     1704 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 64  [0x18bb7ffe0]\n    +       1704 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 212  [0x18bb07b44]\n    +         1704 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 532  [0x18a3901c4]\n    +           1704 __CFRunLoopRun  (in CoreFoundation) + 1188  [0x18a2bd9c4]\n    +             1704 __CFRunL",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-urlsession+cfnetwork-diag": {
+     "returned_in_s": null,
+     "pid": "6212",
+     "sample": "ampling simctl (pid 6212) every 1 millisecond\nProcess:         simctl [6212]\nPath:            /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl\nLoad Address:    0x104dcc000\nIdentifier:      simctl\nVersion:         1048 (1048)\nCode Type:       ARM64E\nPlatform:        macOS\nParent Process:  Python [1359]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 02:04:08.317 -0700\nLaunch Time:     2026-10-25 02:04:00.242 -0700\nOS Version:      macOS 26.5 (25F71)\nReport Version:  7\nAnalysis Tool:   /usr/bin/sample\n\nPhysical footprint:         7010K\nPhysical",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-network": {
+     "returned_in_s": 8.0,
+     "output": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\ntrue false false\n",
+     "exit": 0,
+     "crash": []
+    },
+    "vs-storyboard": {
+     "returned_in_s": null,
+     "pid": "6359",
+     "sample": "ampling simctl (pid 6359) every 1 millisecond\nProcess:         simctl [6359]\nPath:            /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl\nLoad Address:    0x10290c000\nIdentifier:      simctl\nVersion:         1048 (1048)\nCode Type:       ARM64E\nPlatform:        macOS\nParent Process:  Python [1359]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 02:04:27.674 -0700\nLaunch Time:     2026-10-25 02:04:19.609 -0700\nOS Version:      macOS 26.5 (25F71)\nReport Version:  7\nAnalysis Tool:   /usr/bin/sample\n\nPhysical footprint:         7009K\nPhysical",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "mh-avfoundation": {
+     "returned_in_s": null,
+     "pid": "6378",
+     "sample": "ampling simctl (pid 6378) every 1 millisecond\nProcess:         simctl [6378]\nPath:            /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl\nLoad Address:    0x102cbc000\nIdentifier:      simctl\nVersion:         1048 (1048)\nCode Type:       ARM64E\nPlatform:        macOS\nParent Process:  Python [1359]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 02:04:38.964 -0700\nLaunch Time:     2026-10-25 02:04:30.894 -0700\nOS Version:      macOS 26.5 (25F71)\nReport Version:  7\nAnalysis Tool:   /usr/bin/sample\n\nPhysical footprint:         7009K\nPhysical",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    }
+   },
+   "watchos": {
+    "udid": "CDC370D0-0BE4-439D-BDCC-AEEFD00A0143",
+    "boot": [
+     0,
+     ""
+    ],
+    "curl": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "scutil": [
+     2,
+     "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nThe operation couldn\u2019t be completed. No such file or directory\nNo such file or directory"
+    ],
+    "resolve": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "6812",
+     "sample": "ampling simctl (pid 6812) every 1 millisecond\nProcess:         simctl [6812]\nPath:            /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl\nLoad Address:    0x1007e4000\nIdentifier:      simctl\nVersion:         1048 (1048)\nCode Type:       ARM64E\nPlatform:        macOS\nParent Process:  Python [1359]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 02:05:18.594 -0700\nLaunch Time:     2026-10-25 02:05:10.449 -0700\nOS Version:      macOS 26.5 (25F71)\nReport Version:  7\nAnalysis Tool:   /usr/bin/sample\n\nPhysical footprint:         7025K\nPhysical",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-urlsession+cfnetwork-diag": {
+     "returned_in_s": null,
+     "pid": "6863",
+     "sample": "\nCall graph:\n    1939 Thread_43373   DispatchQueue_1: com.apple.main-thread  (serial)\n    + 1939 start  (in dyld) + 6992  [0x189e43e00]\n    +   1939 ???  (in simctl)  load address 0x104710000 + 0x32a3c  [0x104742a3c]\n    +     1939 -[NSRunLoop(NSRunLoop) run]  (in Foundation) + 64  [0x18bb7ffe0]\n    +       1939 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 212  [0x18bb07b44]\n    +         1939 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 532  [0x18a3901c4]\n    +           1939 __CFRunLoopRun  (in CoreFoundation) + 1188  [0x18a2bd9c4]\n    +             1939 __CFRunL",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-network": {
+     "returned_in_s": 8.0,
+     "output": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\ntrue false false\n",
+     "exit": 0,
+     "crash": []
+    },
+    "mh-avfoundation": {
+     "returned_in_s": null,
+     "pid": "6982",
+     "sample": "NSRunLoop) run]  (in Foundation) + 64  [0x18bb7ffe0]\n    +       761 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 212  [0x18bb07b44]\n    +         761 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 532  [0x18a3901c4]\n    +           761 __CFRunLoopRun  (in CoreFoundation) + 1188  [0x18a2bd9c4]\n    +             761 __CFRunLoopServiceMachPort  (in CoreFoundation) + 160  [0x18a2bf0d8]\n    +               761 mach_msg  (in libsystem_kernel.dylib) + 24  [0x18a1bdfc0]\n    +                 761 mach_msg_overwrite  (in libsystem_kernel.dylib) + 480  [0x18a1c69c0]\n    +     ",
+     "output": "Child process terminated with signal 6: Abort trap\n",
+     "exit": 134,
+     "crash": []
+    }
+   },
+   "ios": {
+    "udid": "A35AE0DC-F23E-47AA-AC7D-7CF87B2379C1",
+    "boot": [
+     0,
+     ""
+    ],
+    "curl": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "scutil": [
+     2,
+     "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nThe operation couldn\u2019t be completed. No such file or directory\nNo such file or directory"
+    ],
+    "resolve": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ]
+   },
+   "paired_watch": {
+    "udid": "F5CD7E4C-03F7-4BB8-A3F4-607AD7EAF74B",
+    "pair": [
+     0,
+     "431F3F7C-914F-470C-9DD7-B4932F290AF8"
+    ],
+    "boot": [
+     0,
+     ""
+    ],
+    "curl": [
+     111,
+     "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments"
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "7926",
+     "sample": "ampling simctl (pid 7926) every 1 millisecond\nProcess:         simctl [7926]\nPath:            /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/bin/simctl\nLoad Address:    0x10059c000\nIdentifier:      simctl\nVersion:         1048 (1048)\nCode Type:       ARM64E\nPlatform:        macOS\nParent Process:  Python [1359]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 02:07:36.969 -0700\nLaunch Time:     2026-10-25 02:07:28.805 -0700\nOS Version:      macOS 26.5 (25F71)\nReport Version:  7\nAnalysis Tool:   /usr/bin/sample\n\nPhysical footprint:         7121K\nPhysical",
+     "output": "Child process terminated with signal 9: Killed\n",
+     "exit": 137,
+     "crash": []
+    },
+    "pairs": "== Device Pairs ==\n431F3F7C-914F-470C-9DD7-B4932F290AF8 (active, connected)\n    Watch: inix-435-net-paired (F5CD7E4C-03F7-4BB8-A3F4-607AD7EAF74B) (Booted)\n    Phone: inix-435-net-ios (A35AE0DC-F23E-47AA-AC7D-7CF87B2379C1) (Booted)"
+   }
+  }
+ },
+ "run3_aqua_session_40191601322": {
+  "started": "2026-10-25 05:12:31",
+  "session": "Aqua\nadmin",
+  "coresimulatorservice": "1568 com.apple.CoreS",
+  "host": {
+   "sw_vers": "ProductName:\t\tmacOS\nProductVersion:\t\t26.5\nBuildVersion:\t\t25F71",
+   "vmm": "kern.hv_vmm_present: 1\nhw.model: VirtualMac2,1\nmachdep.cpu.brand_string: Apple M3 Max (Virtual)",
+   "displays": "",
+   "accelerator": "|   \"SchedulerState\" = {\"Stamps\"=(),\"BusyWorkQueues\"=()}\n  |   \"CFBundleIdentifierKernel\" = \"com.apple.driver.AppleParavirtGPUIOGPUFamily\"\n  |   \"IOMatchCategory\" = \"IOAccelerator\"\n  |   \"CFBundleIdentifier\" = \"com.apple.driver.AppleParavirtGPUIOGPUFamily\"\n  |   \"IONameMatched\" = \"paravirtualizedgraphics,gpu\"\n  |   \"PerformanceStatistics\" = {\"lastRecoveryTime\"=0,\"Alloc system memory\"=157990912,\"In use system memory\"=110886528,\"In use system memory (driver)\"=0,\"recoveryCount\"=0}\n  |   \"IOGeneralInterest\" = \"IOCommand is not serializable\"\n  |   \"IOReportLegend\" = ({\"IOReportChannels\"=((1,6442450945,\"Alloc system memory\"),(2,6442450945,\"In use system memory\"),(3,6442450945,\"GPU Restart Count\"),(4,6442450945,\"In use system memory (driver)\"),(5,6442450945,\"Last GPU Restart\")),\"IOReportGroupName\"=\"Internal Statistics\",\"IOReportChannelInfo\"={\"IOReportChannelUnit\"=0}})\n  |   \"DisplayPortCount\" = 1\n  | }\n  | \n  +-o AppleParavirtDisplay  <class AppleParavirtDisplay, id 0x10000020f, registered, matched, active, busy 0 (2 ms), retain 9>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x1000002e3, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000303, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000319, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x1000003f8, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x1000003fb, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000412, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000416, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000417, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000041b, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000041e, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000435, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000439, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x10000043b, !registered, !matched, active, busy 0, retain 5>\n  +-o AppleParavirtDeviceUserClient  <class AppleParavirtDeviceUserClient, id 0x100000451, !registered, !matched, active, busy 0, retain 5>",
+   "audio": "Audio:\n\n    Devices:\n\n        Apple Virtual Sound Device:\n\n          Default Input Device: Yes\n          Default Output Device: Yes\n          Default System Output Device: Yes\n          Input Channels: 2\n          Manufacturer: Apple Inc.\n          Output Channels: 2\n          Current SampleRate: 48000\n          Transport: Built-in\n          Input Source: Microphone\n          Output Source: Speakers",
+   "coreaudiod": "175 coreaudiod\n/Library/Audio/Plug-Ins/Components:\n\n/Library/Audio/Plug-Ins/HAL:\nParrotAudioPlugin.driver",
+   "sudo": "sudo-ok",
+   "brew": "/opt/homebrew/bin/brew\nca-certificates\ncmake\ncocoapods\ngh\nlibimobiledevice\nlibimobiledevice-glue\nlibplist\nlibtasn1\nlibtatsu\nlibusbmuxd\nlibyaml\nninja\nopenssl@4\nruby\nswiftlint\nxcodegen",
+   "network": "Network information\n\nIPv4 network interface information\n     en0 : flags      : 0x7 (IPv4,IPv6,DNS)\n           address    : 192.168.64.6\n           reach      : 0x00000002 (Reachable)\n\n   REACH : flags 0x00000002 (Reachable)\n\nIPv6 network interface information\n     en0 : flags      : 0x7 (IPv4,IPv6,DNS)\n           address    : fd2e:3f3b:a929:2d6a:14b0:354d:8818:5a5c\n           reach      : 0x00000002 (Reachable)\n\n   REACH : flags 0x00000002 (Reachable)\n\nNetwork interfaces: en0\nhttp 200",
+   "session": "uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)\nAqua\nadmin            console      Oct 25 05:09"
+  },
+  "simctl": {
+   "boot_help": "Boot a device or device pair.\nUsage: simctl boot <device> [--arch=<arch>] [--disabledJob=<job>] [--enabledJob=<job>] [--checked-allocations]\n\n\t--arch=<arch>           Specify the architecture to use when booting the simulator (eg: 'arm64' or 'x86_64')\n\t--disabledJob=<job>     Disables the given launchd job. Multiple jobs can be disabled by passing multiple flags.\n\t--enabledJob=<job>      Enables the given launchd job when it would normally be disabled.\n\t                        Multiple jobs can be enabled by passing multiple flags.\n\t--checked-allocations   Spawn all processes during this boot session with checked allocations enabled (if supported).\n\n\nIf you want to set environment variables in the resulting environment, set them in the calling environment with a SIMCTL_CHILD_ prefix.",
+   "devicetypes": "iPhone X\u0280 (com.apple.CoreSimulator.SimDeviceType.iPhone-XR)\nApple Vision Pro (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro-4K)\nApple Vision Pro (at 2732x2048) (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro)",
+   "runtime_device_types": [
+    "Apple Vision Pro"
+   ],
+   "runtime_root": "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime",
+   "surfboard_binary": [
+    "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SurfBoard.app/SurfBoard"
+   ],
+   "surfboard_libs": "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SurfBoard.app/SurfBoard:\n\t/System/Library/CoreServices/SurfBoard.app/Frameworks/SurfBoardFramework.framework/SurfBoardFramework (compatibility version 1.0.0, current version 415.0.33)\n\t/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 4040.1.0)\n\t/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)",
+   "surfboard_strings": [],
+   "coresimulator_strings": [
+    "sim_IsSubpathOf",
+    "sim_argv",
+    "sim_backgroundDeleteItemAtPath",
+    "sim_compareBuildVersionBuildNumber",
+    "sim_copyItemAtPath",
+    "sim_cpuType",
+    "sim_dictionaryByAddingValue",
+    "sim_dictionaryByFilteringKeysOrValues",
+    "sim_envp",
+    "sim_flatMapObjects",
+    "sim_freeArgv",
+    "sim_freeEnvp",
+    "sim_isDistanceToMinorBuildVersion",
+    "sim_mapKeys",
+    "sim_mapKeysAndValues",
+    "sim_packedVersion",
+    "sim_realPath",
+    "sim_realPathHasPrefix",
+    "sim_reentrantSafeCreateDirectoryAtPath",
+    "sim_reentrantSafeCreateDirectoryAtPathwithIntermediateDirect",
+    "sim_securelyArchivedDataWithRootObject",
+    "sim_securelyUnarchiveObjectWithData",
+    "sim_stringForCPUType",
+    "sim_stringForPackedVersion",
+    "sim_writeAtomicallyToFile"
+   ],
+   "coresim_dirs": "GPUToolsSimPortVendor.simdeviceio\nIndigoFramebufferServices.simdeviceio\nIndigoLegacyHIDServices.simdeviceio\nInfo.plist\nPlatforms\nSimAudioProcessorServices.simdeviceio\nSimRenderingServices.simdeviceio\nSimStreamProcessorServices.simdeviceio\nbin\nen.lproj\nsimulator-trampoline\nversion.plist",
+   "defaults": "{\n    \"SimUsageTracker.arm64\" = \"2026-10-25 12:11:29 +0000\";\n    \"SimUsageTracker.com.apple.CoreSimulator.SimRuntime.iOS-26-0.arm64\" = \"2026-10-23 19:55:04 +0000\";\n    \"SimUsageTracker.com.apple.CoreSimulator.SimRuntime.xrOS-26-0.arm64\" = \"2026-10-25 12:11:29 +0000\";\n    \"SimUsageTracker.com.apple.platform.iphonesimulator.arm64\" = \"2026-10-23 19:55:04 +0000\";\n    \"SimUsageTracker.com.apple.platform.xrsimulator.arm64\" = \"2026-10-25 12:11:29 +0000\";\n}\n2026-10-25 05:12:34.515 defaults[2347:14037] \nDomain com.apple.iphonesimulator does not exist"
+  },
+  "vision": [
+   {
+    "tag": "default",
+    "device_type": "Apple Vision Pro",
+    "udid": "82CF0A45-B8C8-4304-BFCB-4E69267C8902",
+    "env": {},
+    "boot": [
+     0,
+     ""
+    ],
+    "launch_prefs": [
+     5,
+     "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:2445) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:2445) probably crashed.\n\tThe system shell (SurfBoard:2445) probably crashed."
+    ],
+    "launch_prefs_2": [
+     5,
+     "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:2671) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:2671) probably crashed.\n\tThe system shell (SurfBoard:2671) probably crashed."
+    ],
+    "launchctl_shell": "2721\t-6\tcom.apple.backboardd\n2724\t-9\tcom.apple.SurfBoard\n-\t0\tcom.apple.gputoolsserviced",
+    "works": false,
+    "crash_reports": [],
+    "sim_log": "helper, flags = 0x8, requestor = nsurlsessiond[2416], error = 3: No such process\n2026-10-25 05:13:30.724 Df launchd_sim[2361:3761] [user/501/com.apple.fitcore [2738]:] service state: running\n2026-10-25 05:13:30.724 Df launchd_sim[2361:3761] [user/501/com.apple.fitcore [2738]:] internal event: INIT, code = 0\n2026-10-25 05:13:30.724 Df launchd_sim[2361:3761] [user/501/com.apple.fitcore [2738]:] job state = running\n2026-10-25 05:13:30.724 Df launchd_sim[2361:3761] [user/501/com.apple.fitcore [2738]:] Successfully spawned fitcored[2738] because xpc event\ngetpwuid_r did not find a match for uid 501",
+    "seconds": 63
+   },
+   {
+    "tag": "erase",
+    "device_type": "Apple Vision Pro",
+    "udid": "CE9AD7D1-DC71-4EB5-B62B-EEE52F98BDE8",
+    "env": {},
+    "erase": [
+     0,
+     ""
+    ],
+    "boot": [
+     0,
+     ""
+    ],
+    "launch_prefs": [
+     5,
+     "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:4303) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:4303) probably crashed.\n\tThe system shell (SurfBoard:4303) probably crashed."
+    ],
+    "launch_prefs_2": [
+     124,
+     "no result after 45s"
+    ],
+    "launchctl_shell": "4532\t-6\tcom.apple.backboardd\n4536\t-9\tcom.apple.SurfBoard\n-\t0\tcom.apple.gputoolsserviced",
+    "works": false,
+    "crash_reports": [
+     {
+      "file": "backboardd-2026-10-25-051413.000.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 1719
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051421.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 2891
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051438.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3194
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051444.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3231
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051456.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3337
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051505.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3396
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051516.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3512
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051525.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3566
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051535.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3629
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051545.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3747
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051556.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3767
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051606.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3820
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051616.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 3965
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "PHASE Phase::Controller::SystemAudioIO::AudioIOUnit::Initialize()",
+       "PHASE Phase::Controller::VoiceManager::Implementation::Initialize(Phase::Controller::VoiceManagerInitializeParameters const&, Phase::Controller::VoiceManager*)",
+       "PHASE PHASEEngineImpl::ServerInit()",
+       "PHASE PHASEEngineImpl::PHASEEngineImpl(PHASEEngine*, double, PHASEUpdateMode, PHASEEngineMode, id<PHASEPlatform>, PHASESpatialMode)",
+       "PHASE -[PHASEEngine initInternalWithUpdateMode:engineMode:platform:spatialMode:]",
+       "PHASE -[PHASEEngine initWithUpdateMode:spatialMode:]"
+      ]
+     },
+     {
+      "file": "backboardd-2026-10-25-051736.ips",
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "type": "EXC_CRASH",
+       "signal": "SIGABRT"
+      },
+      "termination": {
+       "flags": 0,
+       "code": 6,
+       "namespace": "SIGNAL",
+       "indicator": "Abort trap: 6",
+       "byProc": "backboardd",
+       "byPid": 4220
+      },
+      "asi": null,
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "AVFAudio AUInterfaceBaseV3::Initialize()",
+       "AVFAudio AVAudioIONodeImpl::GetOutputFormat(unsigned long)",
+       "AVFAudio -[AVAudioNode outputFormatForBus:]",
+       "AVFAudio AVAudioEngineImpl::UpdateOutputNode(bool)",
+       "AVFAudio AVAudioEngineImpl::GetOutputNode()",
+       "AVFAudio -[AVAudioEngine outputNode]"
+      ]
+     }
+    ],
+    "sim_log": " 4696 Error setting Darwin GPU to \"Denys\" (2): Operation not permitted\n2026-10-25 05:18:21.954 Df launchd_sim[4190:7c69] [pid/4853 [log]:] uncorking exec source upfront\n2026-10-25 05:18:21.954 Df launchd_sim[4190:7c69] [pid/4853 [log]:] created\n2026-10-25 05:18:21.957 Df log[4853:0] [com.apple.log:] log run noninteractively, parent: 4190 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'process == \"SurfBoard\" OR process == \"backboardd\" OR process == \"launchd_sim\" OR eventMessage CONTAINS[c] \"metal\" OR eventMessage CON\ngetpwuid_r did not find a match for uid 501",
+    "seconds": 293
+   }
+  ],
+  "net": {
+   "visionos": {
+    "udid": "E1E35F75-4219-4C18-9698-380EE97BBE96",
+    "boot": [
+     0,
+     ""
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "5309",
+     "sample": "Sampling process 5309 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 5309 written to file /tmp/Probe_2026-10-25_051926_xXDK.sample.txt\n\nAnalysis of sampling Probe (pid 5309) every 1 millisecond\nProcess:         Probe [5309]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x1048d0000\nIdentifier:      uk.co.dynacom.inix.sharedprobe\nVersion:         1.0 (1)\nCode Type:       ARM64\nPlatform:        visionOS Simulator\nParent Process:  launchd_sim [4883]\nTarget Type:     live task\n\nDate/Time:       202",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-urlsession+cfnetwork-diag": {
+     "returned_in_s": null,
+     "pid": "5340",
+     "sample": "Sampling process 5340 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 5340 written to file /tmp/Probe_2026-10-25_051939_NbJp.sample.txt\n\nAnalysis of sampling Probe (pid 5340) every 1 millisecond\nProcess:         Probe [5340]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x1004fc000\nIdentifier:      uk.co.dynacom.inix.sharedprobe\nVersion:         1.0 (1)\nCode Type:       ARM64\nPlatform:        visionOS Simulator\nParent Process:  launchd_sim [4883]\nTarget Type:     live task\n\nDate/Time:       202",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-network": {
+     "returned_in_s": 8.0,
+     "output": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\ntrue false false\n",
+     "exit": 0,
+     "crash": []
+    },
+    "vs-storyboard": {
+     "returned_in_s": null,
+     "pid": "5499",
+     "sample": "nvention(thin) @async () -> ()  (in Probe) + 1  [0x104665749]\n    +       2107 async_MainTQ0_  (in Probe) + 1  [0x10466560d]\n    +         2107 static ProbeMain.$main()  (in Probe) + 1  [0x1046654e1]\n    +           2107 static ProbeMain.main()  (in Probe) + 1  [0x10466539d]\n    +             2107 runProbe()  (in Probe) + 40  [0x1046650f4]\n    +               2107 load()  (in Probe) + 128  [0x104664f18]\n    +                 2107 -[UIStoryboard _instantiateViewControllerWithIdentifier:creator:storyboardSegueTemplate:sender:]  (in UIKitCore) + 76  [0x186483234]\n    +                   2107 -[UI",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "mh-avfoundation": {
+     "returned_in_s": null,
+     "pid": "5615",
+     "sample": "Sampling process 5615 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 5615 written to file /tmp/Probe_2026-10-25_052015_8FK6.sample.txt\n\nAnalysis of sampling Probe (pid 5615) every 1 millisecond\nProcess:         Probe [5615]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x104920000\nIdentifier:      Probe\nVersion:         ???\nCode Type:       ARM64\nPlatform:        visionOS Simulator\nParent Process:  launchd_sim [4883]\nTarget Type:     live task\n\nDate/Time:       2026-10-25 05:20:15.739 -0700\nLa",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    }
+   },
+   "watchos": {
+    "udid": "C8CBCD0F-716C-4EC8-B611-7D6A5375947E",
+    "boot": [
+     0,
+     ""
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "6017",
+     "sample": "Sampling process 6017 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 6017 written to file /tmp/Probe_2026-10-25_052101_trsH.sample.txt\n\nAnalysis of sampling Probe (pid 6017) every 1 millisecond\nProcess:         Probe [6017]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x100448000\nIdentifier:      uk.co.dynacom.inix.sharedprobe\nVersion:         1.0 (1)\nCode Type:       ARM64\nPlatform:        watchOS Simulator\nParent Process:  launchd_sim [5689]\nTarget Type:     live task\n\nDate/Time:       2026",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-urlsession+cfnetwork-diag": {
+     "returned_in_s": null,
+     "pid": "6140",
+     "sample": "Sampling process 6140 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 6140 written to file /tmp/Probe_2026-10-25_052114_GRQm.sample.txt\n\nAnalysis of sampling Probe (pid 6140) every 1 millisecond\nProcess:         Probe [6140]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x102de4000\nIdentifier:      uk.co.dynacom.inix.sharedprobe\nVersion:         1.0 (1)\nCode Type:       ARM64\nPlatform:        watchOS Simulator\nParent Process:  launchd_sim [5689]\nTarget Type:     live task\n\nDate/Time:       2026",
+     "output": "",
+     "exit": -9,
+     "crash": []
+    },
+    "pn-network": {
+     "returned_in_s": 8.0,
+     "output": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\ntrue false false\n",
+     "exit": 0,
+     "crash": []
+    },
+    "mh-avfoundation": {
+     "returned_in_s": null,
+     "pid": "6204",
+     "sample": "591E-9829-3766-AAAB-C026780842DA> /Volumes/*/dyld_sim\n       0x180048000 -        0x180085287 +libobjc.A.dylib (950) <53981B37-131A-3275-A9AD-78018E170EC5> /Volumes/*/libobjc.A.dylib\n       0x180086000 -        0x1800b1b48 +libdyld.dylib (1323.3) <7EC659B5-87B6-345D-BEDC-06FF2F80F98E> /Volumes/*/libdyld.dylib\n       0x1800b2000 -        0x1800b36a3 +libSystem.B.dylib (1356) <C734ABCE-A5E1-3AC2-BEA4-99E7296D4D86> /Volumes/*/libSystem.B.dylib\n       0x1800b4000 -        0x18013d307 +libc++.1.dylib (2000.63) <C81FE79B-A3CE-3B0E-BB54-F2BDA5090871> /Volumes/*/libc++.1.dylib\n       0x18013e000 -    ",
+     "output": "Child process terminated with signal 6: Abort trap\n",
+     "exit": 134,
+     "crash": []
+    }
+   },
+   "ios": {
+    "udid": "CE9078FA-1B3C-4EBF-8881-6CCE34660FF6",
+    "boot": [
+     0,
+     ""
+    ]
+   },
+   "paired_watch": {
+    "udid": "E54E2AD3-E8BF-4FC7-BF86-71D101EAD9D3",
+    "pair": [
+     0,
+     "039601AA-24CF-4851-950E-324B627D16EB"
+    ],
+    "boot": [
+     0,
+     ""
+    ],
+    "pn-urlsession": {
+     "returned_in_s": null,
+     "pid": "7186",
+     "sample": "Sampling process 7186 for 3 seconds with 1 millisecond of run time between samples\nSampling completed, processing symbols...\nSample analysis of process 7186 written to file /tmp/Probe_2026-10-25_052319_YJMd.sample.txt\n\nAnalysis of sampling Probe (pid 7186) every 1 millisecond\nProcess:         Probe [7186]\nPath:            /private/tmp/*/Probe.app/Probe\nLoad Address:    0x1046b0000\nIdentifier:      uk.co.dynacom.inix.sharedprobe\nVersion:         1.0 (1)\nCode Type:       ARM64\nPlatform:        watchOS Simulator\nParent Process:  launchd_sim [6726]\nTarget Type:     live task\n\nDate/Time:       2026",
+     "output": "Child process terminated with signal 9: Killed\n",
+     "exit": -9,
+     "crash": []
+    },
+    "pairs": "== Device Pairs ==\n039601AA-24CF-4851-950E-324B627D16EB (active, connected)\n    Watch: inix-435-net-paired (E54E2AD3-E8BF-4FC7-BF86-71D101EAD9D3) (Booted)\n    Phone: inix-435-net-ios (CE9078FA-1B3C-4EBF-8881-6CCE34660FF6) (Booted)"
+   }
+  }
+ },
+ "wc_order_test_aqua_session_40191601322": {
+  "watch_sends_phone_launches_later": "\n      \"message\": 6,\n      \"context\": 6\n     ",
+  "phone_sends_watch_launches_later": "\n      \"context\": 2\n     "
+ },
+ "wc_baseline_40174840284": {
+  "concurrent_traffic_received_each_side": {
+   "context": 6,
+   "message": 6
+  },
+  "sent_each_side": {
+   "context": 6,
+   "file": 6,
+   "message": 6,
+   "userInfo": 6
+  },
+  "wcd_sender_result": "SUCCESS for the userInfo and file transfers"
+ }
+}

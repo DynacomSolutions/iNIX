@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Empty" representedClassName="Empty" syncable="YES" codeGenerationType="class">
+    </entity>
+    <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="category">
+        <attribute name="title" attributeType="String"/>
+        <relationship name="oneOwner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="one" inverseEntity="Owner"/>
+        <relationship name="owner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="items" inverseEntity="Owner"/>
+        <relationship name="reqManyOwner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="reqMany" inverseEntity="Owner"/>
+        <relationship name="reqOwners" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Owner" inverseName="req" inverseEntity="Owner"/>
+        <relationship name="seqOwner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="seq" inverseEntity="Owner"/>
+        <relationship name="seqReqOwner" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="seqReq" inverseEntity="Owner"/>
+    </entity>
+    <entity name="Kinds" representedClassName="Kinds" syncable="YES" codeGenerationType="class">
+        <attribute name="int16Scalar" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int16ScalarOpt" optional="YES" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int16Obj" optional="YES" attributeType="Integer 16" usesScalarValueType="NO"/>
+        <attribute name="int16ObjReq" attributeType="Integer 16" defaultValueString="0" usesScalarValueType="NO"/>
+        <attribute name="int32Scalar" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int32ScalarOpt" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int32Obj" optional="YES" attributeType="Integer 32" usesScalarValueType="NO"/>
+        <attribute name="int32ObjReq" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="NO"/>
+        <attribute name="int64Scalar" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int64ScalarOpt" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="int64Obj" optional="YES" attributeType="Integer 64" usesScalarValueType="NO"/>
+        <attribute name="int64ObjReq" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="NO"/>
+        <attribute name="doubleScalar" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="doubleScalarOpt" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="doubleObj" optional="YES" attributeType="Double" usesScalarValueType="NO"/>
+        <attribute name="doubleObjReq" attributeType="Double" defaultValueString="0.0" usesScalarValueType="NO"/>
+        <attribute name="floatScalar" attributeType="Float" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="floatScalarOpt" optional="YES" attributeType="Float" defaultValueString="0.0" usesScalarValueType="YES"/>
+        <attribute name="floatObj" optional="YES" attributeType="Float" usesScalarValueType="NO"/>
+        <attribute name="floatObjReq" attributeType="Float" defaultValueString="0.0" usesScalarValueType="NO"/>
+        <attribute name="boolScalar" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="boolScalarOpt" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="boolObj" optional="YES" attributeType="Boolean" usesScalarValueType="NO"/>
+        <attribute name="boolObjReq" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="NO"/>
+        <attribute name="decimal" optional="YES" attributeType="Decimal"/>
+        <attribute name="decimalReq" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="string" optional="YES" attributeType="String"/>
+        <attribute name="stringReq" attributeType="String"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dateReq" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="dateScalar" optional="YES" attributeType="Date" usesScalarValueType="YES"/>
+        <attribute name="binary" optional="YES" attributeType="Binary"/>
+        <attribute name="binaryReq" attributeType="Binary"/>
+        <attribute name="binaryExternal" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="uuid" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="uuidReq" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="uri" optional="YES" attributeType="URI"/>
+        <attribute name="uriReq" attributeType="URI"/>
+        <attribute name="transformable" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData"/>
+        <attribute name="transformableArray" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="NSArray"/>
+    </entity>
+    <entity name="Manual" representedClassName="Manual" syncable="YES">
+        <attribute name="value" optional="YES" attributeType="String"/>
+    </entity>
+    <entity name="Owner" representedClassName="Owner" syncable="YES" codeGenerationType="class">
+        <attribute name="name" attributeType="String"/>
+        <relationship name="items" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Item" inverseName="owner" inverseEntity="Item"/>
+        <relationship name="next" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="Owner" inverseName="previous" inverseEntity="Owner"/>
+        <relationship name="one" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Item" inverseName="oneOwner" inverseEntity="Item"/>
+        <relationship name="previous" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Owner" inverseName="next" inverseEntity="Owner"/>
+        <relationship name="req" maxCount="1" deletionRule="Nullify" destinationEntity="Item" inverseName="reqOwners" inverseEntity="Item"/>
+        <relationship name="reqMany" toMany="YES" deletionRule="Cascade" destinationEntity="Item" inverseName="reqManyOwner" inverseEntity="Item"/>
+        <relationship name="seq" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="Item" inverseName="seqOwner" inverseEntity="Item"/>
+        <relationship name="seqReq" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="Item" inverseName="seqReqOwner" inverseEntity="Item"/>
+        <fetchIndex name="byName">
+            <fetchIndexElement property="name" type="Binary" order="ascending"/>
+        </fetchIndex>
+    </entity>
+    <entity name="Renamed" representedClassName="RenamedObject" syncable="YES" codeGenerationType="class">
+        <attribute name="label" optional="YES" attributeType="String"/>
+    </entity>
+    <entity name="Slide" representedClassName="Slide" syncable="YES" codeGenerationType="class">
+        <attribute name="data" optional="YES" attributeType="Binary"/>
+        <attribute name="id" attributeType="String"/>
+        <attribute name="year" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+    </entity>
+</model>

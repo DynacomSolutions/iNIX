@@ -1,0 +1,18 @@
+# 4.INIX-596: momc, mapc, coremlc under dxrun vs docs/research/artifacts/inix-519/oracle-xcode27/appletools/wide
+momc Types rc=0 12s EQ
+momc Options rc=0 12s EQ
+momc Structure rc=0 11s DIFF
+mapc MapBare rc=0 9s EQ
+mapc MapEmpty rc=0 9s EQ
+mapc MapType0 rc=0 9s EQ
+mapc MapType1 rc=0 8s EQ
+mapc MapType2 rc=0 9s EQ
+coremlc Bias.mlmodel rc=0 2s EQ
+coremlc DeepMixed.mlmodel rc=0 3s EQ
+coremlc Deep.mlmodel rc=0 2s EQ
+coremlc DeepNoBias.mlmodel rc=0 2s EQ
+coremlc NoBias.mlmodel rc=0 1s EQ
+coremlc Odd.mlmodel rc=0 2s EQ
+coremlc Tall.mlmodel rc=0 2s EQ
+coremlc Wide.mlmodel rc=0 2s EQ
+REGRESS-DONE

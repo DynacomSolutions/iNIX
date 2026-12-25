@@ -1,0 +1,45 @@
+ib-Soup-swift rc=0
+ib-Soup-objc rc=0
+ib-Soup-comp rc=0
+ib-Soup-comp2 rc=0
+ib-Broken-swift rc=0
+ib-Broken-objc rc=0
+ib-Broken-comp rc=1
+ib-Broken-comp2 rc=1
+ai-meta-out rc=0
+ai-meta-out2 rc=0
+cs-plain rc=0
+cs-plain-verify rc=0
+cs-plain-show rc=0
+cs-ident rc=0
+cs-ident-verify rc=0
+cs-ident-show rc=0
+cs-runtime rc=0
+cs-runtime-verify rc=0
+cs-runtime-show rc=0
+cs-ent rc=0
+cs-ent-verify rc=0
+cs-ent-show rc=0
+ib-Soup-swift          FILES ._OrderSoupIntent.swift ._Soup.swift ._SoupSize.swift
+ib-Soup-objc           FILES ._FXOrderSoupIntent.h ._FXOrderSoupIntent.m ._FXSoup.h ._FXSoup.m ._FXSoupSize.h ._FXSoupSize.m
+ib-Soup-comp           DIFF Soup.intentdefinition
+ib-Soup-comp2          DIFF Soup.intentdefinition
+ib-Broken-swift        FILES ._OrderSoupIntent.swift ._Soup.swift ._SoupSize.swift
+ib-Broken-objc         FILES ._FXOrderSoupIntent.h ._FXOrderSoupIntent.m ._FXSoup.h ._FXSoup.m ._FXSoupSize.h ._FXSoupSize.m
+ib-Broken-comp         EQ
+ib-Broken-comp2        EQ
+ai-meta-out            EQ
+ai-meta-out2           EQ
+cs-plain               EQ
+cs-plain-verify        EQ
+cs-plain-show          EQ
+cs-ident               EQ
+cs-ident-verify        EQ
+cs-ident-show          EQ
+cs-runtime             EQ
+cs-runtime-verify      EQ
+cs-runtime-show        EQ
+cs-ent                 EQ
+cs-ent-verify          EQ
+cs-ent-show            EQ
+equal 16/22

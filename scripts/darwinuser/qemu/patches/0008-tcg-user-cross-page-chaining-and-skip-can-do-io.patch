@@ -1,0 +1,115 @@
+--- a/accel/tcg/cpu-exec.c
++++ b/accel/tcg/cpu-exec.c
+@@ -1003,7 +1003,7 @@
+             }
+ #endif
+             /* See if we can patch the calling TB. */
+-            if (last_tb) {
++            if (last_tb && !(tb_cflags(tb) & CF_BP_PAGE)) {
+                 tb_add_jump(last_tb, tb_exit, tb);
+             }
+ 
+--- a/accel/tcg/translator.c
++++ b/accel/tcg/translator.c
+@@ -21,12 +21,14 @@
+ #include "disas/disas.h"
+ #include "tb-internal.h"
+ 
++#ifndef CONFIG_USER_ONLY
+ static void set_can_do_io(DisasContextBase *db, bool val)
+ {
+     QEMU_BUILD_BUG_ON(sizeof_field(CPUState, neg.can_do_io) != 1);
+     tcg_gen_st8_i32(tcg_constant_i32(val), tcg_env,
+                     offsetof(CPUState, neg.can_do_io) - sizeof(CPUState));
+ }
++#endif
+ 
+ bool translator_io_start(DisasContextBase *db)
+ {
+@@ -115,8 +117,19 @@
+         return false;
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    /*
++     * In linux-user mode, virtual == physical and page_set_flags() invokes
++     * tb_invalidate_phys_range() on every mprotect/munmap/remap that affects
++     * executable pages, which unlinks all incoming cross-page TB jumps via
++     * tb_jmp_unlink(). gdb_breakpoint_insert() also invalidates the target
++     * page and cpu_exec_loop() skips chaining into CF_BP_PAGE TBs.
++     */
++    return true;
++#else
+     /* Check for the dest on the same page as the start of the TB.  */
+     return translator_is_same_page(db, dest);
++#endif
+ }
+ 
+ void translator_loop(CPUState *cpu, TranslationBlock *tb, int *max_insns,
+@@ -125,7 +138,9 @@
+ {
+     uint32_t cflags = tb_cflags(tb);
+     TCGOp *icount_start_insn;
++#ifndef CONFIG_USER_ONLY
+     TCGOp *first_insn_start = NULL;
++#endif
+     bool plugin_enabled;
+ 
+     tcg_ctx->addr_type = addr_type;
+@@ -160,9 +175,11 @@
+         *max_insns = ++db->num_insns;
+         ops->insn_start(db, cpu);
+         db->insn_start = tcg_last_op();
++#ifndef CONFIG_USER_ONLY
+         if (first_insn_start == NULL) {
+             first_insn_start = db->insn_start;
+         }
++#endif
+         tcg_debug_assert(db->is_jmp == DISAS_NEXT);  /* no early exit */
+ 
+         if (plugin_enabled) {
+@@ -207,6 +224,7 @@
+     ops->tb_stop(db, cpu);
+     gen_tb_end(tb, cflags, icount_start_insn, db->num_insns);
+ 
++#ifndef CONFIG_USER_ONLY
+     /*
+      * Manage can_do_io for the translation block: set to false before
+      * the first insn and set to true before the last insn.
+@@ -221,6 +239,7 @@
+     tcg_ctx->emit_before_op = db->insn_start;
+     set_can_do_io(db, true);
+     tcg_ctx->emit_before_op = NULL;
++#endif
+ 
+     /* May be used by disas_log or plugin callbacks. */
+     tb->size = db->pc_next - db->pc_first;
+--- a/gdbstub/user.c
++++ b/gdbstub/user.c
+@@ -16,6 +16,9 @@
+ #include "qapi/error.h"
+ #include "exec/hwaddr.h"
+ #include "exec/gdbstub.h"
++#include "exec/mmap-lock.h"
++#include "exec/target_page.h"
++#include "exec/translation-block.h"
+ #include "gdbstub/commands.h"
+ #include "gdbstub/syscalls.h"
+ #include "gdbstub/user.h"
+@@ -805,6 +808,16 @@
+                 break;
+             }
+         }
++        if (!err) {
++            vaddr adj = addr;
++            if (cs && cs->cc->gdb_adjust_breakpoint) {
++                adj = cs->cc->gdb_adjust_breakpoint(cs, adj);
++            }
++            vaddr mask = (vaddr)(int64_t)qemu_target_page_mask();
++            WITH_MMAP_LOCK_GUARD() {
++                tb_invalidate_phys_range(NULL, adj & mask, adj | ~mask);
++            }
++        }
+         return err;
+     default:
+         /* user-mode doesn't support watchpoints */

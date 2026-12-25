@@ -1,0 +1,710 @@
+[
+  {
+    "typeName": "EntProbe.Shape",
+    "mangledTypeName": "8EntProbe5ShapeO",
+    "kind": "enum",
+    "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+    "line": 4,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.Shape",
+        "substitutedMangledTypeName": "8EntProbe5ShapeO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.Shape",
+        "substitutedMangledTypeName": "8EntProbe5ShapeO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy8EntProbe5ShapeO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<EntProbe.Shape>",
+        "substitutedMangledTypeName": "Say8EntProbe5ShapeOG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "Shape"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<EntProbe.Shape, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 7,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "circle"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Circle"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "InitCall",
+                    "value": {
+                      "type": "AppIntents.DisplayRepresentation.Image",
+                      "arguments": [
+                        {
+                          "label": "systemName",
+                          "type": "Swift.String",
+                          "valueKind": "RawLiteral",
+                          "value": "circle"
+                        },
+                        {
+                          "label": "isTemplate",
+                          "type": "Swift.Optional<Swift.Bool>",
+                          "valueKind": "NilLiteral"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "square"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Square"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "RawLiteral",
+                    "value": "Four sides"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "InitCall",
+                    "value": {
+                      "type": "AppIntents.DisplayRepresentation.Image",
+                      "arguments": [
+                        {
+                          "label": "systemName",
+                          "type": "Swift.String",
+                          "valueKind": "RawLiteral",
+                          "value": "square"
+                        },
+                        {
+                          "label": "isTemplate",
+                          "type": "Swift.Optional<Swift.Bool>",
+                          "valueKind": "RawLiteral",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "triangle"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Triangle"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "InitCall",
+                    "value": {
+                      "type": "AppIntents.DisplayRepresentation.Image",
+                      "arguments": [
+                        {
+                          "label": "named",
+                          "type": "Swift.String",
+                          "valueKind": "RawLiteral",
+                          "value": "triangle-asset"
+                        },
+                        {
+                          "label": "isTemplate",
+                          "type": "Swift.Optional<Swift.Bool>",
+                          "valueKind": "NilLiteral"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "star"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Star"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "InitCall",
+                    "value": {
+                      "type": "AppIntents.DisplayRepresentation.Image",
+                      "arguments": [
+                        {
+                          "label": "named",
+                          "type": "Swift.String",
+                          "valueKind": "RawLiteral",
+                          "value": "star-asset"
+                        },
+                        {
+                          "label": "isTemplate",
+                          "type": "Swift.Optional<Swift.Bool>",
+                          "valueKind": "RawLiteral",
+                          "value": "false"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": "synonyms",
+                    "type": "Swift.Array<Foundation.LocalizedStringResource>",
+                    "valueKind": "Array",
+                    "value": [
+                      {
+                        "valueKind": "RawLiteral",
+                        "value": "spark"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "round"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Round"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "InitCall",
+                    "value": {
+                      "type": "AppIntents.DisplayRepresentation.Image",
+                      "arguments": [
+                        {
+                          "label": "named",
+                          "type": "Swift.String",
+                          "valueKind": "RawLiteral",
+                          "value": "round-asset"
+                        },
+                        {
+                          "label": "isTemplate",
+                          "type": "Swift.Optional<Swift.Bool>",
+                          "valueKind": "NilLiteral"
+                        },
+                        {
+                          "label": "displayStyle",
+                          "type": "AppIntents.DisplayRepresentation.Image.DisplayStyle",
+                          "valueKind": "MemberReference",
+                          "value": {
+                            "baseType": "AppIntents.DisplayRepresentation.Image.DisplayStyle",
+                            "memberLabel": "circular"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "plain"
+              }
+            },
+            "value": {
+              "valueKind": "InitCall",
+              "value": {
+                "type": "AppIntents.DisplayRepresentation",
+                "arguments": [
+                  {
+                    "label": "title",
+                    "type": "Foundation.LocalizedStringResource",
+                    "valueKind": "RawLiteral",
+                    "value": "Plain"
+                  },
+                  {
+                    "label": "subtitle",
+                    "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+                    "valueKind": "NilLiteral"
+                  },
+                  {
+                    "label": "image",
+                    "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+                    "valueKind": "NilLiteral"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "label": "allCases",
+        "type": "Swift.Array<EntProbe.Shape>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "circle"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "square"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "triangle"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "star"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "round"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "plain"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "circle",
+        "rawValue": "circle"
+      },
+      {
+        "name": "square",
+        "rawValue": "square"
+      },
+      {
+        "name": "triangle",
+        "rawValue": "triangle"
+      },
+      {
+        "name": "star",
+        "rawValue": "star"
+      },
+      {
+        "name": "round",
+        "rawValue": "round"
+      },
+      {
+        "name": "plain",
+        "rawValue": "plain"
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.ShapeIntent",
+    "mangledTypeName": "8EntProbe11ShapeIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+    "line": 16,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe11ShapeIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe05ShapeC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_shape",
+        "type": "AppIntents.IntentParameter<EntProbe.Shape>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.Shape>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Shape"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.Shape>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<EntProbe.Shape>",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 17,
+        "valueKind": "RawLiteral",
+        "value": "Shape"
+      },
+      {
+        "label": "shape",
+        "type": "EntProbe.Shape",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.Shape>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Shape"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.Shape>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportedValues",
+              "type": "Swift.Array<EntProbe.Shape>",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+            "line": 18,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Shape"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$shape",
+        "type": "AppIntents.IntentParameter<EntProbe.Shape>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/EnumImages/App/Probe.swift",
+        "line": 18,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

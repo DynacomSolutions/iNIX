@@ -1,0 +1,54 @@
+--- a/target/arm/tcg/pauth_helper.c
++++ b/target/arm/tcg/pauth_helper.c
+@@ -306,10 +306,31 @@
+     return workingval;
+ }
+ 
+-static uint64_t pauth_computepac_impdef(uint64_t data, uint64_t modifier,
+-                                        ARMPACKey key)
++#if defined(CONFIG_USER_ONLY) && defined(__SIZEOF_INT128__)
++static inline uint64_t pauth_wymix(uint64_t a, uint64_t b)
+ {
++    __uint128_t r = (__uint128_t)a * b;
++    return (uint64_t)r ^ (uint64_t)(r >> 64);
++}
++#endif
++
++static inline uint64_t pauth_computepac_impdef(uint64_t data, uint64_t modifier,
++                                               ARMPACKey key)
++{
++#if defined(CONFIG_USER_ONLY) && defined(__SIZEOF_INT128__)
++    /*
++     * Fast 128-bit multiply-xorshift keyed mix (wyhash-style) for user-mode
++     * IMPDEF PAuth (ID_AA64ISAR1.API != 0). Two 64x64->128 multiplies give
++     * full 64-bit avalanche from (data, modifier, key.lo, key.hi) into every
++     * output bit including PAC bits [54:48], with zero callee-saved spills.
++     */
++    const uint64_t c0 = 0xa0761d6478bd642fULL;
++    const uint64_t c1 = 0xe7037ed1a0b428dbULL;
++    uint64_t h = pauth_wymix(data ^ key.lo ^ c0, modifier ^ key.hi ^ c1);
++    return pauth_wymix(h ^ key.hi, data ^ modifier ^ c1);
++#else
+     return qemu_xxhash64_4(data, modifier, key.lo, key.hi);
++#endif
+ }
+ 
+ static inline uint64_t pauth_computepac(CPUARMState *env, uint64_t data,
+@@ -465,7 +486,7 @@
+     ARMPauthFeature feat;
+     if (likely(pauth_user_fast_eligible(env, ptr, &feat))) {
+         uint64_t ext_ptr = ptr & 0xff00ffffffffffffULL;
+-        uint64_t pac = qemu_xxhash64_4(ext_ptr, modifier, key->lo, key->hi);
++        uint64_t pac = pauth_computepac_impdef(ext_ptr, modifier, *key);
+         return ptr ^ (pac & 0x007f000000000000ULL);
+     }
+     return pauth_addpac_slow(env, ptr, modifier, key, data);
+@@ -553,7 +574,7 @@
+     ARMPauthFeature feat;
+     if (likely(pauth_user_fast_eligible(env, ptr, &feat))) {
+         uint64_t orig_ptr = ptr & 0xff00ffffffffffffULL;
+-        uint64_t pac = qemu_xxhash64_4(orig_ptr, modifier, key->lo, key->hi);
++        uint64_t pac = pauth_computepac_impdef(orig_ptr, modifier, *key);
+         uint64_t result = ptr ^ (pac & 0x007f000000000000ULL);
+         ARMPauthFeature fault_feature =
+             is_combined ? PauthFeat_FPACCOMBINED : PauthFeat_FPAC;

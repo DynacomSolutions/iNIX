@@ -1,0 +1,22 @@
+{"scenarios": [
+ {"name": "cond-then-plain", "layers": [{"xcconfig": "cond-then-plain.xcconfig"}]},
+ {"name": "plain-then-cond", "layers": [{"xcconfig": "plain-then-cond.xcconfig"}]},
+ {"name": "arch", "layers": [{"xcconfig": "arch.xcconfig"}]},
+ {"name": "inherited-levels", "layers": [
+   {"xcconfig": "levels-project.xcconfig"},
+   {"settings": {"V": "$(inherited) p-s", "Z[sdk=iphonesimulator*]": "$(inherited) p-s-sim"}},
+   {"xcconfig": "levels-target.xcconfig"},
+   {"settings": {"V": "$(inherited) t-s", "W": "$(inherited) t-s"}}]},
+ {"name": "include", "layers": [{"xcconfig": "include.xcconfig"}]},
+ {"name": "condition-keys", "targets": ["App", "Core"], "layers": [{"xcconfig": "cond-keys.xcconfig"}]},
+ {"name": "syntax", "layers": [{"xcconfig": "syntax.xcconfig"}]},
+ {"name": "continuation", "layers": [{"xcconfig": "continuation.xcconfig"}]},
+ {"name": "pbxproj-key-order", "layers": [{"settings": {
+   "K": "plain", "K[sdk=iphonesimulator*]": "cond", "L[sdk=iphoneos*]": "x", "L": "y",
+   "OTHER_LDFLAGS": "$(inherited) -a", "OTHER_LDFLAGS[sdk=iphoneos*]": "$(inherited) -b", "M[arch=*]": "s"}}]},
+ {"name": "settings-over-xcconfig", "layers": [{"xcconfig": "plain-then-cond.xcconfig"}, {"settings": {"F": "$(inherited) -pb"}}]},
+ {"name": "sdk-wild-exact", "sdk_forms": true, "layers": [{"xcconfig": "sdk-wild-exact.xcconfig"}]},
+ {"name": "sdk-multi", "sdk_forms": true, "layers": [{"xcconfig": "sdk-multi.xcconfig"}]},
+ {"name": "sdk-layers", "sdk_forms": true, "layers": [{"xcconfig": "sdk-lower.xcconfig"},
+   {"settings": {"Y[sdk=embedded]": "hi-fb", "Y[sdk=iphoneos26.0]": "hi-ver", "Z[sdk=iphone*]": "$(inherited) hi-wild", "Z[sdk=iphoneos]": "hi-exact"}}]}
+]}

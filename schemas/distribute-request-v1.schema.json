@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/distribute-request-v1.schema.json",
+  "title": "iNIX distribute stage request, version 1",
+  "description": "Upload built artefacts to App Store Connect up to processing, never review or release (scripts/asc-upload/owner_upload.py). Relative paths resolve against the request file's directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "dir"
+  ],
+  "properties": {
+    "schema": {
+      "const": "distribute-request-v1"
+    },
+    "backend": {
+      "enum": [
+        "linux",
+        "macos-ssh"
+      ],
+      "description": "Stage backend; absent means linux. macos-ssh is frozen and refused by every stage (exit 2)."
+    },
+    "dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeout_s": {
+      "type": "integer"
+    },
+    "interval_s": {
+      "type": "integer"
+    }
+  }
+}

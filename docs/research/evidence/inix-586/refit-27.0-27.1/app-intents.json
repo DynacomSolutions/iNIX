@@ -1,0 +1,199 @@
+{
+ "binaries": {
+  "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 24,
+    "named_old": 24,
+    "new": 24,
+    "old": 24,
+    "removed": 0,
+    "unchanged": 24
+   },
+   "new_sha256": "6582b2a6eecf0f12afcda3fee83db91459dd05dae3861ad9ec79541cd3781ed0",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "541ebe2f00151383810ab531136e10b0889dc8d565333fe2618b08b48f7d82b4",
+   "path": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor",
+   "removed": [],
+   "status": "changed"
+  },
+  "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 169,
+    "named_old": 169,
+    "new": 171,
+    "old": 171,
+    "removed": 0,
+    "unchanged": 171
+   },
+   "new_sha256": "9105397a4d028fcc873e06fce132a08d04ddad25951aeb661d18866179cef92c",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "5d9a80983d00a9d7901eaa51858523c973797987a7a2a70df4232995035aba8f",
+   "path": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor",
+   "removed": [],
+   "status": "changed"
+  },
+  "Developer/usr/bin/intentbuilderc": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 2,
+    "named_old": 2,
+    "new": 2,
+    "old": 2,
+    "removed": 0,
+    "unchanged": 2
+   },
+   "new_sha256": "069496614d0119121b386e5c0dbec02c9a336b3e8ab1582dbda8fb0ccfd200f3",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "650fd8e73d4b0ec13fa39ed121dda307d7baf9fc997fb8ea688da9e617a9d36a",
+   "path": "Developer/usr/bin/intentbuilderc",
+   "removed": [],
+   "status": "changed"
+  },
+  "Developer/usr/bin/ssu-cli": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 0,
+    "named_old": 0,
+    "new": 2259,
+    "old": 2259,
+    "removed": 0,
+    "unchanged": 2259
+   },
+   "new_sha256": "4f5330133f68f16e610a538ceb1694e5d0b4180e75ba86fd96a4f2809f11cfe4",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "374f92373683dd2762c4c109fac4dfc13d88d71e7edcc3eb9237fc392e7bfd6b",
+   "path": "Developer/usr/bin/ssu-cli",
+   "removed": [],
+   "status": "changed"
+  },
+  "PlugIns/IDEIntentBuilderCore.ideplugin": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 1667,
+    "named_old": 1667,
+    "new": 1667,
+    "old": 1667,
+    "removed": 0,
+    "unchanged": 1667
+   },
+   "new_sha256": "4bc98a80629f9c21facacaa902b758d27ccac8aeea51d06a9b6996a0e3320b25",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "de5e031537171d0c18becfb2e335af578ef5ace26b7cf37615fd9a4dd9f2f282",
+   "path": "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/MacOS/IDEIntentBuilderCore",
+   "removed": [],
+   "status": "changed"
+  }
+ },
+ "demangled": {},
+ "method": "scripts/sdk/refit.py (4.INIX-587)",
+ "new": {
+  "app": "Xcode_27.1.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7",
+  "release": "27.1",
+  "xcode": {
+   "CFBundleShortVersionString": "27.1",
+   "ProductBuildVersion": "27A9275"
+  }
+ },
+ "objdump": "23.1.3",
+ "old": {
+  "app": "Xcode_27.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601",
+  "release": "27.0",
+  "xcode": {
+   "CFBundleShortVersionString": "27.0",
+   "ProductBuildVersion": "27A266a"
+  }
+ },
+ "status": "changed",
+ "summary": {
+  "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 24,
+    "named_old": 24,
+    "new": 24,
+    "old": 24,
+    "removed": 0,
+    "unchanged": 24
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  },
+  "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 169,
+    "named_old": 169,
+    "new": 171,
+    "old": 171,
+    "removed": 0,
+    "unchanged": 171
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  },
+  "Developer/usr/bin/intentbuilderc": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 2,
+    "named_old": 2,
+    "new": 2,
+    "old": 2,
+    "removed": 0,
+    "unchanged": 2
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  },
+  "Developer/usr/bin/ssu-cli": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 0,
+    "named_old": 0,
+    "new": 2259,
+    "old": 2259,
+    "removed": 0,
+    "unchanged": 2259
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  },
+  "PlugIns/IDEIntentBuilderCore.ideplugin": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 1667,
+    "named_old": 1667,
+    "new": 1667,
+    "old": 1667,
+    "removed": 0,
+    "unchanged": 1667
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  }
+ },
+ "tool": "app-intents"
+}

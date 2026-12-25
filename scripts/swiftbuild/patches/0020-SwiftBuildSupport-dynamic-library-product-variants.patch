@@ -1,0 +1,28 @@
+From 7a254c2d197958f08cb33dc811bc3a689f53459d Mon Sep 17 00:00:00 2001
+From: iNIX <inix@invalid>
+Date: Thu, 12 Nov 2026 16:19:59 +0700
+Subject: [PATCH] SwiftBuildSupport: dynamic library product variants with
+ INIX_DYNAMIC_PRODUCT_VARIANTS=1
+
+---
+ Sources/SwiftBuildSupport/SwiftBuildSystem.swift | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/SwiftBuildSupport/SwiftBuildSystem.swift b/Sources/SwiftBuildSupport/SwiftBuildSystem.swift
+index 0e48079..72c42a4 100644
+--- a/Sources/SwiftBuildSupport/SwiftBuildSystem.swift
++++ b/Sources/SwiftBuildSupport/SwiftBuildSystem.swift
+@@ -1390,7 +1390,9 @@ public final class SwiftBuildSystem: SPMBuildCore.BuildSystem {
+                     additionalFileRules: additionalFileRules,
+                     addLocalRpaths: self.buildParameters.linkingParameters.shouldDisableLocalRpath ? .never : .always,
+                     materializeStaticArchiveProductsForRootPackages: materializeStaticArchiveProductsForRootPackages,
+-                    createDynamicVariantsForLibraryProducts: false,
++                    // iNIX 10.INIX-742: Xcode gives every automatic library product a dynamic variant, which Swift Build uses to resolve a product
++                    // linked statically by both an app and its hosted test bundle; the iNIX PIF of an .xcodeproj asks for the same.
++                    createDynamicVariantsForLibraryProducts: ProcessInfo.processInfo.environment["INIX_DYNAMIC_PRODUCT_VARIANTS"] == "1",
+                     hostBuildProductsPath: try await self.buildProductsPath(for: self.hostBuildParameters)
+                 ),
+                 fileSystem: self.fileSystem,
+-- 
+2.56.0
+

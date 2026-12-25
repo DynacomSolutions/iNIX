@@ -1,0 +1,212 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-490",
+  "created_utc": "2026-10-28T11:00:00Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "b115b2205faff493e6d04659726e21569f64becd",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "Python 3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "bundles",
+      "kind": "fixture",
+      "sha256": "345f7f86f9469ae29fb84595f82002744d650b3b4b5af454f20b1b8ca6501854",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/xctest-oracle/bundles.tar.gz (scripts/xctest/run.py --only iossimulator,macos, 2.INIX-128) and bundles-avail.tar.gz (the same with --shim-yes, 2.INIX-386), ad hoc re-signed on the VM",
+        "retrieved_utc": "2026-10-28T07:54:00Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "oracle490-run1",
+      "argv": [
+        "scripts/xctest/oracle490.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-28T10:15:00Z",
+      "log_sha256": "3d8254399fa663f608069929a422d178aef1f4f4f5b75a149f507c145bb96d65",
+      "log_sanitised": true
+    },
+    {
+      "id": "oracle490-run2",
+      "argv": [
+        "scripts/xctest/oracle490.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-28T10:30:00Z",
+      "log_sha256": "517aae19736dda514ef9f2b086dac19d492418da072d0ec290b2779cadf82613",
+      "log_sanitised": true
+    },
+    {
+      "id": "oracle490b",
+      "argv": [
+        "scripts/xctest/oracle490b.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-28T12:10:00Z",
+      "log_sha256": "45a558f46236cff33a957a0db4d1f27813b762f63449659f130d5626ee86f4a4",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "run1-log",
+      "path": "docs/research/artifacts/inix-490-run1.txt",
+      "sha256": "3d8254399fa663f608069929a422d178aef1f4f4f5b75a149f507c145bb96d65"
+    },
+    {
+      "id": "run2-log",
+      "path": "docs/research/artifacts/inix-490-run2.txt",
+      "sha256": "517aae19736dda514ef9f2b086dac19d492418da072d0ec290b2779cadf82613"
+    },
+    {
+      "id": "run3-log",
+      "path": "docs/research/artifacts/inix-490-run3.txt",
+      "sha256": "45a558f46236cff33a957a0db4d1f27813b762f63449659f130d5626ee86f4a4"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "packaging": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "distribution": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "built by 2.INIX-128; this row only runs the bundles"
+    },
+    "runtime": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no physical Apple device; the simulator and macOS run is recorded under oracles as reference only"
+    }
+  },
+  "negative_tests": [],
+  "coverage": [],
+  "oracles": [
+    {
+      "id": "xcode27-vm",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40670004022",
+      "workflow": ".github/workflows/xctest-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "27.0",
+        "build": "27A266a"
+      },
+      "tools": [
+        {
+          "name": "xcrun xctest, simctl spawn, xcodebuild test-without-building",
+          "version": "Xcode 27.0 27A266a, macOS 26.5 (25F71), iOS 27.0 simulator 24A434 (simulator, not device); runner labels [apple-builder, apple-xcode27] (runner mac-vm-apple-xcode27-runner)"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-490-run1.txt",
+          "sha256": "3d8254399fa663f608069929a422d178aef1f4f4f5b75a149f507c145bb96d65"
+        }
+      ]
+    },
+    {
+      "id": "xcode27-vm",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40672567717",
+      "workflow": ".github/workflows/xctest-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "27.0",
+        "build": "27A266a"
+      },
+      "tools": [
+        {
+          "name": "xcrun xctest, simctl spawn, xcodebuild test-without-building",
+          "version": "Xcode 27.0 27A266a, macOS 26.5 (25F71), iOS 27.0 simulator 24A434 (simulator, not device); runner labels [apple-builder, apple-xcode27] (runner mac-vm-apple-xcode27-runner)"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-490-run2.txt",
+          "sha256": "517aae19736dda514ef9f2b086dac19d492418da072d0ec290b2779cadf82613"
+        }
+      ]
+    },
+    {
+      "id": "xcode27-vm",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40685175672",
+      "workflow": ".github/workflows/xctest-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "27.0",
+        "build": "27A266a"
+      },
+      "tools": [
+        {
+          "name": "xcrun xctest, simctl spawn, xcodebuild test-without-building",
+          "version": "Xcode 27.0 27A266a, macOS 26.5 (25F71), iOS 27.0 simulator 24A434 (simulator, not device); runner labels [apple-builder, apple-xcode27] (runner mac-vm-apple-xcode27-runner)"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-490-run3.txt",
+          "sha256": "45a558f46236cff33a957a0db4d1f27813b762f63449659f130d5626ee86f4a4"
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Simulator, not device. On Xcode 27.0 (27A266a) and the iOS 27.0 simulator, with the availability shim answering true and the UI test launching by bundle id: XCUIVoiceOverService.enable() succeeds; moveForward() and moveBackward() fail with AXVoiceOverAutomationErrorDomain Code=3 'Failed to send moveForward command'; currentSpeech() fails with 'No speech available'; moveIn() and moveOut() fail with 'requires VoiceOver Navigation Style to be set to Groups'. performAccessibilityAudit still fails (Code=-51 Invalid XCUIApplication; first run -902 Invalid target app) for the Linux-built host. Swift Testing @Test functions were not executed: a hosted .xctestrun via xcodebuild test-without-building makes the probe host app abort at launch ('UIScene life cycle is required for apps built with this SDK') and the run timed out. A third run (hostless .xctestrun, macOS destination and iOS 27.0 simulator, xctest agent as host) ran UnitTests (3 tests, 0 failures, both) but SwiftTests again executed 0 tests under xcodebuild; no @Test result was observed."
+  }
+}

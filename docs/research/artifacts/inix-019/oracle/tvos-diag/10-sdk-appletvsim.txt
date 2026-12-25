@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-sdk-appletvsim/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --sdk /Applications/Xcode_26.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator26.0.sdk
+exit=255

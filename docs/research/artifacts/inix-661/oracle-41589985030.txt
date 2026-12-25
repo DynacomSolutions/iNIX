@@ -1,0 +1,101 @@
+=== INIX-661 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk
+27.0
+build exit 0 -> /tmp/nslog661
+/tmp/nslog661: Mach-O 64-bit executable arm64
+--- entitlements/signature of the test binary (what csops op 7/16 would return)
+Executable=/private/tmp/nslog661
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+Executable=/private/tmp/nslog661
+Identifier=nslog661
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=385 flags=0x20002(adhoc,linker-signed) hashes=9+0 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=ded9138f4baa78379c0352d5f4f53271599c3193
+CandidateCDHashFull sha256=ded9138f4baa78379c0352d5f4f53271599c3193fa655575b8b347daa693bf11
+Hash choices=sha256
+CMSDigest=ded9138f4baa78379c0352d5f4f53271599c3193fa655575b8b347daa693bf11
+CMSDigestType=2
+CDHash=ded9138f4baa78379c0352d5f4f53271599c3193
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements=none
+udid 16F9F187-9ED2-4C7F-BB73-E6247697C537
+bootstatus exit 0
+=== INIX-661 SPAWN DEFAULT (does NSLog reach the spawn stderr?)
+before
+2026-11-02 22:30:19.446 nslog661[2216:11748] nslog-661: hello 42
+after
+spawn exit 0
+=== INIX-661 SPAWN OS_ACTIVITY_DT_MODE=1
+before
+2026-11-02 22:30:27.931324-0800 nslog661[2285:12230] nslog-661: hello 42
+2026-11-02 22:30:27.931604-0800 nslog661[2285:12230] oslog-661: world
+after
+spawn exit 0
+=== INIX-661 SPAWN OS_ACTIVITY_MODE=disable
+before
+2026-11-02 22:30:30.305 nslog661[2312:12557] nslog-661: hello 42
+spawn exit 0
+after
+=== INIX-661 SPLIT default exit 0
+--- stdout
+--- stderr
+before
+2026-11-02 22:30:31.845 nslog661[2326:12653] nslog-661: hello 42
+after
+=== INIX-661 SPLIT dt exit 0
+--- stdout
+--- stderr
+before
+2026-11-02 22:30:33.331382-0800 nslog661[2380:12807] nslog-661: hello 42
+2026-11-02 22:30:33.331620-0800 nslog661[2380:12807] oslog-661: world
+after
+=== INIX-661 IN-SIM STDERR FILE default exit 111
+cat: /tmp/inix661.mka0Qh/in-default.err: No such file or directory
+=== INIX-661 IN-SIM STDERR FILE dt exit 111
+cat: /tmp/inix661.mka0Qh/in-dt.err: No such file or directory
+=== INIX-661 LOGD PROCESSES
+2073	0	com.apple.modelcatalogd
+1930	0	com.apple.syslogd
+-	0	com.apple.logd_reporter
+ 1913  1909 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+ 1930  1909 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+ 1961  1909 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 1962  1909 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 2073  1909 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+=== INIX-661 UNIFIED LOG (did the two lines land in logd?)
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-02 22:30:19.054 Df nslog661[2216:2de4] nslog-661: hello 42
+2026-11-02 22:30:19.491 Df nslog661[2216:2de4] oslog-661: world
+2026-11-02 22:30:27.931 Df nslog661[2285:2fc6] nslog-661: hello 42
+2026-11-02 22:30:27.931 Df nslog661[2285:2fc6] oslog-661: world
+2026-11-02 22:30:31.845 Df nslog661[2326:316d] nslog-661: hello 42
+2026-11-02 22:30:31.845 Df nslog661[2326:316d] oslog-661: world
+2026-11-02 22:30:33.331 Df nslog661[2380:3207] nslog-661: hello 42
+2026-11-02 22:30:33.331 Df nslog661[2380:3207] oslog-661: world
+2026-11-02 22:30:37.395 Df log[2498:0] [com.apple.log:] log run noninteractively, parent: 1909 (launchd_sim), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "nslog-661" OR eventMessage CONTAINS "oslog-661"'
+--- host log
+Timestamp               Ty Process[PID:TID]
+2026-11-02 22:30:43.134 Df log[2511:3405] [com.apple.log:] log run noninteractively, parent: 2509 (bash), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "nslog-661" OR eventMessage CONTAINS "oslog-661"'
+=== INIX-661 SYSCALL/MACH PATTERN (best effort; needs SIP-relaxed runner)
+--- ktrace fallback
+=== INIX-661 LOGD SERVICE NAME (what os_log connects to)
+		    1961      - 	com.apple.logd_helper
+		    1913      - 	com.apple.logd
+		  0x570b    M   A   com.apple.logd.events
+		  0x5903    M   A   com.apple.logd
+		 0x1c643    M   A   com.apple.logd_helper
+		  0x7f03    M   A   com.apple.logd.cachedelete
+		  0x7e03    M   A   com.apple.logd.realtime
+		  0x5803    M   A   com.apple.logd.admin
+=== INIX-661 END

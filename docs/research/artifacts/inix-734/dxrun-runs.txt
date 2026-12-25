@@ -1,0 +1,87 @@
+# 10.INIX-734 dxrun runs (excerpts). Black box: exit statuses, the programs' own logs (logd beside the jobs), lshost's message log, dxrun's syscall trace.
+
+## 1. configd -d and diskarbitrationd as jobs, main's dxrun (r1): the configd look-up is served; diskarbitrationd exits 70
+lshost: spawned /usr/libexec/configd pid 1679604
+lshost: spawned /usr/libexec/diskarbitrationd pid 1679967
+lshost: check-in "com.apple.SystemConfiguration.configd"
+lshost: look-up "com.apple.SystemConfiguration.configd"
+lshost: service pid 1679967 exited status 0x4600
+
+## 2. its own log (r3, diskarbitrationd as a client step, then log show): the IOKit media notification
+2026-11-11 01:37:40.762 E  diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default] could not create "media disappeared" notification.
+
+## 3. with dxrun's io_service_add_notification_bin_64 (r4): the VFS notify registrations (no notifyd)
+2026-11-11 01:38:52.705 Df diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default]  Device is unlocked
+2026-11-11 01:38:52.706 E  diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default] could not create "file system mounted" notification.
+
+## 4. Apple's notifyd as a job (r5/r6): it checks in, sends launchd's event publisher routines 0x193 and 0x10000196 (refused by lshost), and never serves; diskarbitrationd waits on _notify_server_checkin (id 1023)
+lshost: msg id 0x400000ce size 192 name "com.apple.system.notification_center"
+lshost: msg id 0x40000193 size 88 name ""
+lshost: msg id 0x10000196 size 88 name ""
+lshost: pid 1839888 still running after 30 s: SIGTERM
+lshost: pid 1839888 still running after 35 s: SIGKILL
+lshost: pid 1839888 exited status 0x9
+dxrun trace (diskarbitrationd): mach_msg send+receive, remote = notifyd's port, msgh_id 0x3ff (1023), then no reply
+
+## 5. notifyhost (fixtures/notifyhost.c) for notifyd (r7): diskarbitrationd starts
+2026-11-11 01:46:07.051 Df diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default]  Device is unlocked
+2026-11-11 01:46:07.054 Df diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default] server has been started.
+2026-11-11 01:46:07.054 Df diskarbitrationd[pid] [com.apple.DiskArbitration.diskarbitrationd:default]   console user = none.
+
+## 6. the 730 job set + notifyhost, configd, diskarbitrationd; tl726 on a quarantined copy (r8): lsd's translocation server starts and refuses the probe
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+lshost: check-in "com.apple.security.translocation"
+lshost: look-up "com.apple.DiskArbitration.diskarbitrationd"
+should run translocated: ok=1 value=1
+Df lsd[pid] [com.apple.xpc:connection] [0x7012ac180] activating connection: mach=false listener=false peer=true name=com.apple.security.translocation.peer[2049284].0x7012ac180
+F  lsd[pid] (Security) unentitled caller attempting to create app translocation: <private>
+Df lsd[pid] (Security) SecTranslocate: Server started
+Df tl726[pid] [com.apple.securityd:SecError] SecTranslocate, TranslocatorClient, create, error received 1
+Df lsd[pid] [com.apple.securityd:SecError] SecTranslocate: can not access <private>, error: No such file or directory
+Df lsd[pid] [com.apple.securityd:SecError] SecTranslocate: can not access <private>, error: No such file or directory
+Df lsd[pid] [com.apple.securityd:SecError] SecTranslocate: can not access <private>, error: No such file or directory
+
+## 7. live730 run (scratch lane1): the committed artefacts/inix-730/transcript.txt
+live730: 9 EQ of 9, 1 Mac-only, 0 DIFF, 0 missing
+
+## 8. regression lanes with this dxrun and lshost (2026-11-11 01:52-02:08 ICT; 713 from /var/tmp)
+== live693 start 01:52:27
+run rc 0
+compare rc 0
+gatekeeper remainder: 13 EQ, 1 known gaps, 3 refused, 0 DIFF, 0 missing, over 17 steps
+== live697 start 01:55:08
+run rc 0
+compare rc 0
+gatekeeper 697: 15 EQ, 0 known gaps, 4 refused, 0 DIFF, 0 missing, over 19 steps
+== live698 start 01:57:59
+run rc 0
+compare rc 0
+gatekeeper 698: 18 EQ, 0 known gaps, 1 refused, 0 DIFF, 0 missing, over 19 steps
+== 713 catalyst start 02:00:55
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 713 maclab start 02:02:09
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 726 lane start 02:03:17
+lane rc 0
+live726: 6 EQ of 6 attach steps
+== 729 launch start 02:03:17
+launch rc 0
+live726: 4 EQ of 4 launch steps
+compare rc 0
+== 731 start 02:03:56
+run rc 0
+live731: 2 EQ of 2 shared line classes, 4 Mac-only, 2 Linux-only, 4 launch classes, 0 DIFF, 0 missing
+== 733 start 02:05:29
+run rc 0
+live733: 11 EQ of 11, 0 DIFF, 0 missing
+== offline selftests 02:08:40
+live730 selftest: 25 checks OK
+live731 selftest: 15 checks OK
+live726 selftest: 10 checks OK
+live726 launch-selftest: 11 checks OK
+attach726 selftest: 12 checks OK
+live733 selftest: 15 checks OK
+self-test gatekeeper remainder: 13 cases pass
+self-test gatekeeper 697: 10 cases pass
+self-test gatekeeper 698: 14 cases pass
+mac688 selftest: ok

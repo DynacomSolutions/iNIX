@@ -1,0 +1,29 @@
+# 10.INIX-744: a small crate that `cargo test` builds for the Apple triples on Linux (scripts/cargo-apple) and runs under dxrun.
+# tokio (runtime, tasks, channels, timers, loopback TCP and UDP: 10.INIX-757; local sockets: 10.INIX-784; signals: 10.INIX-750), a C dependency through the cc crate, and Core Foundation and Objective-C calls.
+[package]
+name = "cargo-apple-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "net", "io-util", "signal"] }
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+core-foundation = "0.10"
+objc2 = "0.6"
+libc = "0.2"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSProcessInfo", "NSArray", "NSObject", "NSValue", "NSDictionary"] }
+
+[build-dependencies]
+cc = "1"
+
+[workspace]
+
+[[test]]
+name = "procsig"
+harness = false
+
+[[test]]
+name = "wsysrace"
+harness = false

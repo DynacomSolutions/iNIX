@@ -1,0 +1,6020 @@
+{
+"bundles": [
+{
+"executable": "IOSExt",
+"ext": ".app",
+"info": {
+"CFBundleExecutable": "IOSExt",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext",
+"CFBundleName": "IOSExt",
+"CFBundlePackageType": "APPL",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": null,
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "74423ae43b3dae313dc5421a934d98fe9415025e",
+"sha256": "29a70a69221c5e37110f13d264db1dd36b929712cb46935f411fffe5c4bd0cbe",
+"sha384": "ca9985c864ed5ecbfda8c703cfa19cbb0bc493640b993fae8e06f74fe8ef39f3a5d2404a3ddb6fe73e43acec389025ab"
+},
+"macos_layout": false,
+"path": "",
+"profile": null,
+"resources_digest": {
+"sha1": "fbd4201013cb2cd485f4317c51ac817610996cb5",
+"sha256": "a8b6c2d01d29e7e831963e70af49546c106e8e2a27f8d80a4143bea9d10f354a",
+"sha384": "9d20daf3074c0d71f6ff01fae9a74c76600042a45d37d5944926697edd42958e64ca69ffdd767f20dd66f7c7072936ab"
+}
+},
+{
+"executable": "PlugIns/AppIntentsExt.appex/AppIntentsExt",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "AppIntentsExt",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.appintentsext",
+"CFBundleName": "AppIntentsExt",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.appintents-extension",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "3a74b314ff7a7c6092b74644f6c2ddfa03ee9747",
+"sha256": "51ab623d897b1633d6197e897e331f4c3f92dc550a94ec133d6eaa209166a089",
+"sha384": "751c1d7a1b606fe2b3c165820d81fb50706db42ed973a242ec91828e5a12c4efd9934ddbfda1dfaf638c9d344cbc7574"
+},
+"macos_layout": false,
+"path": "PlugIns/AppIntentsExt.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "2575acd468de5d5a7f758fa00a735cb3df562740",
+"sha256": "181b9c024b744be6e65047741ee709a6dcf4d8eebcc19b9881fcff6e23ee962f",
+"sha384": "1e29e54c5d3b2200254f75e4aecc2e7854712c550a446fd40c14de2500db49c01a28e600797df469e62edfcf6bef1d37"
+}
+},
+{
+"executable": "PlugIns/IntentsExt.appex/IntentsExt",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "IntentsExt",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.intentsext",
+"CFBundleName": "IntentsExt",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.intents-service",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "b7da902656edd4a066607706d75d9206b5eeaba6",
+"sha256": "aaa2b2dd3d0a36977271284944feef093f27c003872232d3d1c78eba9d42eaff",
+"sha384": "6562278529f05e92cc1dcb62aca9f72004da13684597e351e7b79ac03792672796ab0f3efcd9266703877a7b337d75da"
+},
+"macos_layout": false,
+"path": "PlugIns/IntentsExt.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "16cc8c60a29a191a08af08dbbac11b829e0829fd",
+"sha256": "2fdec4080d480f402a0a4afb26c23f748187ff51c0733baead09cf01be9f695e",
+"sha384": "74b63918704d98f27b87daebc8db1d76ff2e94c964d0cea5ef75c6a9fbe665697fb620816c875d5ec2ef321a5a478832"
+}
+},
+{
+"executable": "PlugIns/NotificationContent.appex/NotificationContent",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "NotificationContent",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.notificationcontent",
+"CFBundleName": "NotificationContent",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.usernotifications.content-extension",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "f8e21c8d66bc4bb29690d8c24e406bac9b615b42",
+"sha256": "09c020e8be90471597bfb53252f553ff093ac0ffb36cef2e0aa51e4462f585b2",
+"sha384": "3a155ade497fb91bac1099b1920017477526af0453e56935e52608561a24e7cc7488a900f1e4ee6c84a9965b1bf66a9c"
+},
+"macos_layout": false,
+"path": "PlugIns/NotificationContent.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "3f471e2f7113d26010ef18e212120e38b4562e58",
+"sha256": "30f6667aa0de709856e6fb7ad618ba0e1a24369f44423877f9e6d6515f8cc2b1",
+"sha384": "6bcea609dfe05878ff09fb1b864021869b996b538af2caeb57e036949399f3516b76ae5684508bca0c93d43b216226b1"
+}
+},
+{
+"executable": "PlugIns/NotificationService.appex/NotificationService",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "NotificationService",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.notificationservice",
+"CFBundleName": "NotificationService",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.usernotifications.service",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "cc780c755d5fb6591cdf6ed8a102cc869362b1f2",
+"sha256": "e6f69bf9c45c81c5e5a3f6222bbed87eed8ae0257a89b98ca0145dec18ef888c",
+"sha384": "a278d0937949f026159b10e98ceb0db3ff118927320d1172f325789803bdf0eb8fbea27bf0c53321507a373d0565022c"
+},
+"macos_layout": false,
+"path": "PlugIns/NotificationService.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "9bf8d5d98cd0c86396b8891c8755f3ad4802fe6f",
+"sha256": "28bf3d72cd3da1ec3a1ab0f2d04f1094f9a2a775d2fce1487be293de403725e7",
+"sha384": "f80d14edca2b5db337441e9de00c66c05ef7e7077358350f4d41e0550fa04b243ae5288decfa2007f3dc463a7ee9e9cd"
+}
+},
+{
+"executable": "PlugIns/Share.appex/Share",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "Share",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.share",
+"CFBundleName": "Share",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.share-services",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "6017f7ed9873599d69eb07e8c50a73e7b6620c9f",
+"sha256": "899a9856c0bd6c0f146881a795d9689d4c089481c72b5a0abf893783d68c53f3",
+"sha384": "bbf77072e5ee5fa7e2f956c2ff59e37325c72251cc25d33783ce4d1e55786340dbeea2c9000ff7ea6d65f8dcf4079156"
+},
+"macos_layout": false,
+"path": "PlugIns/Share.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "866285553c4f9481e64ae48da37fa09293677667",
+"sha256": "1354960b5a757d63fabd0b700926ae1532d27e8874237741d587af8bd89b7c15",
+"sha384": "f8c741cee460752df734aae147913903a32862016c3a20320ea1a25b364dc797c17bacc8fb81b07ed62870f9f837b5bd"
+}
+},
+{
+"executable": "PlugIns/Widget.appex/Widget",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "Widget",
+"CFBundleIdentifier": "uk.co.dynacom.inix.iosext.widget",
+"CFBundleName": "Widget",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "27.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.widgetkit-extension",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "7f0e0f26684f44b8ec6fe6e1248c7149e1814fb0",
+"sha256": "5ac0da61136c07b1af4171fd2ad17f1847d893ab5dd9c3ded55cf603c6d8b5a8",
+"sha384": "283e90d8efff7eb5b4d91f62d8667f486ae2de326dd94b9e298caa7facd88f78225d937cf4fc36184151aecc459354a3"
+},
+"macos_layout": false,
+"path": "PlugIns/Widget.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "4221517e9ff423b067d6960f58e3c61c0aafe4f3",
+"sha256": "d8c47de32b8786780158259507321697478007f20159c6c1d798d49a766df553",
+"sha384": "d84f2bdc7f486ee7ecb4fe41f1388ad4f410de340d2fd2135b2581529b78880a1691060437efd84785a62c5adce254c4"
+}
+}
+],
+"links": {},
+"machos": {
+"IOSExt": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+},
+{
+"kind": "weak",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/AppIntents.framework/AppIntents"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreAudio.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+1,
+"_$s10Foundation23LocalizedStringResourceV13stringLiteralACSS_tcfC",
+false
+],
+[
+9,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceVMa",
+false
+],
+[
+9,
+"_swift_slowAlloc",
+false
+],
+[
+9,
+"_swift_once",
+false
+],
+[
+23,
+"_swift_task_switch",
+false
+],
+[
+7,
+"_$s10AppIntents12IntentResultPAAE6resultAA0cD9ContainerVys5NeverOA3HGyAIRszrlFZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE04openA7WhenRunSbvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE14supportedModesAA0cE0VvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE20authenticationPolicyAA0c14AuthenticationE0OvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE14isDiscoverableSbvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE23allowedExecutionTargetsAA0ceF0VvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE16parameterSummaryQrvgZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE11descriptionAA0C11DescriptionVSgvgZ",
+false
+],
+[
+23,
+"_swift_task_alloc",
+false
+],
+[
+23,
+"_swift_task_dealloc",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE20persistentIdentifierSSvgZ",
+false
+],
+[
+9,
+"_swift_getWitnessTable",
+false
+],
+[
+9,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+7,
+"_$s10AppIntents0A16ShortcutsBuilderO10buildBlockySayAA0A8ShortcutVGAGd_tFZ",
+false
+],
+[
+9,
+"_$ss27_allocateUninitializedArrayySayxG_BptBwlF",
+false
+],
+[
+9,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+7,
+"_$s10AppIntents0A16ShortcutsBuilderO15buildExpressionySayAA0A8ShortcutVGAFFZ",
+false
+],
+[
+7,
+"_$s10AppIntents0A8ShortcutV6intent7phrases10shortTitle15systemImageNameACx_SayAA0aC6PhraseVyxGG10Foundation23LocalizedStringResourceVSSYttcAA0A6IntentRzlufC",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseV19stringInterpolationACyxGAC06StringF0Vyx_G_tcfC",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseV19StringInterpolationV13appendLiteralyySSF",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseV19StringInterpolationV06appendF0yyAA0acD5TokenOF",
+false
+],
+[
+7,
+"_$s10AppIntents0A19ShortcutPhraseTokenO15applicationNameyA2CmFWC",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseV19StringInterpolationV15literalCapacity18interpolationCountAEyx_GSi_SitcfC",
+false
+],
+[
+7,
+"_$s10AppIntents0A8ShortcutVMa",
+false
+],
+[
+7,
+"_$s10AppIntents0A19ShortcutPhraseTokenOMa",
+false
+],
+[
+9,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+9,
+"_$sSaMa",
+false
+],
+[
+7,
+"_$s10AppIntents0A17ShortcutsProviderPAAE17shortcutTileColorAA08ShortcutfG0OvgZ",
+false
+],
+[
+4,
+"_$s7SwiftUI12SceneBuilderV10buildBlockyxxAA0C0RzlFZ",
+false
+],
+[
+9,
+"_swift_release",
+false
+],
+[
+4,
+"_$s7SwiftUI6ButtonVA2A4TextVRszrlE_6actionACyAEGAA18LocalizedStringKeyV_yyctcfC",
+false
+],
+[
+4,
+"_$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC",
+false
+],
+[
+23,
+"_swift_task_reportUnexpectedExecutor",
+false
+],
+[
+23,
+"_swift_task_isCurrentExecutor",
+false
+],
+[
+23,
+"_$sScA15unownedExecutorScevgTj",
+false
+],
+[
+23,
+"_$sScMScAsWP",
+false
+],
+[
+23,
+"_$sScM6sharedScMvgZ",
+false
+],
+[
+23,
+"_$sScMMa",
+false
+],
+[
+9,
+"_swift_errorRelease",
+false
+],
+[
+6,
+"_$s11ActivityKit0A0C7request10attributes7content8pushTypeACyxGx_AA0A7ContentVy0H5StateQzGAA04PushG0VSgtKFZ",
+false
+],
+[
+6,
+"_$s11ActivityKit8PushTypeVMa",
+false
+],
+[
+6,
+"_$s11ActivityKit0A7ContentV5state9staleDate14relevanceScoreACyxGx_10Foundation0F0VSgSdtcfC",
+false
+],
+[
+1,
+"_$s10Foundation4DateVMa",
+false
+],
+[
+4,
+"_$s7SwiftUI11WindowGroupV2id5title11lazyContentACyxGSSSg_AA4TextVSgxyctcfC",
+false
+],
+[
+9,
+"_swift_retain",
+false
+],
+[
+4,
+"_$s7SwiftUI11WindowGroupV7contentACyxGxyXE_tcfC",
+false
+],
+[
+4,
+"_$s7SwiftUI6ButtonVyxGAA4ViewAAMc",
+false
+],
+[
+9,
+"_swift_getTypeByMangledNameInContextInMetadataState2",
+false
+],
+[
+4,
+"_$s7SwiftUI11WindowGroupVyxGAA5SceneAAMc",
+false
+],
+[
+4,
+"_$s7SwiftUI3AppPAAE4mainyyFZ",
+false
+],
+[
+9,
+"_swift_getOpaqueTypeConformance2",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOMQ",
+false
+],
+[
+7,
+"_$s10AppIntents21IntentResultContainerVyxq_q0_q1_GAA0cD0AAMc",
+false
+],
+[
+-3,
+"___isPlatformVersionAtLeast",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseV19StringInterpolationVMn",
+false
+],
+[
+7,
+"_$s10AppIntents0A14ShortcutPhraseVMn",
+false
+],
+[
+7,
+"_$s10AppIntents0A8ShortcutVMn",
+false
+],
+[
+4,
+"_$s7SwiftUI4TextVMn",
+false
+],
+[
+4,
+"_$s7SwiftUI6ButtonVMn",
+false
+],
+[
+4,
+"_$s7SwiftUI11WindowGroupVMn",
+false
+],
+[
+9,
+"_$ss5NeverOMn",
+false
+],
+[
+7,
+"_$s10AppIntents21IntentResultContainerVMn",
+false
+],
+[
+6,
+"_$s11ActivityKit8PushTypeVMn",
+false
+],
+[
+1,
+"_$s10Foundation4DateVMn",
+false
+],
+[
+6,
+"_$s11ActivityKit0A7ContentVMn",
+false
+],
+[
+6,
+"_$s11ActivityKit0A0CMn",
+false
+],
+[
+9,
+"_$sytWV",
+false
+],
+[
+1,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+22,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+24,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+21,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+5,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+25,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+20,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftCoreAudio",
+true
+],
+[
+7,
+"_$s10AppIntents0A6IntentMp",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAA24PersistentlyIdentifiableTb",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPAA09_SupportsA12DependenciesTb",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP13PerformResultAC_AA0cE0Tn",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP14SummaryContentAC_AA09ParameterD0Tn",
+false
+],
+[
+7,
+"_$s13PerformResult10AppIntents0C6IntentPTl",
+false
+],
+[
+7,
+"_$s14SummaryContent10AppIntents0C6IntentPTl",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP5title10Foundation23LocalizedStringResourceVvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP04openA7WhenRunSbvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP14supportedModesAA0cE0VvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP20authenticationPolicyAA0c14AuthenticationE0OvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP14isDiscoverableSbvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP23allowedExecutionTargetsAA0ceF0VvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP16parameterSummary0E7ContentQzvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP11descriptionAA0C11DescriptionVSgvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentP7perform13PerformResultQzyYaKFTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A6IntentPxycfCTq",
+false
+],
+[
+7,
+"_$s10AppIntents24PersistentlyIdentifiableMp",
+false
+],
+[
+7,
+"_$s10AppIntents24PersistentlyIdentifiableP20persistentIdentifierSSvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents09_SupportsA12DependenciesMp",
+false
+],
+[
+7,
+"_$s10AppIntents12IntentResultMp",
+false
+],
+[
+4,
+"_$s7SwiftUI5SceneMp",
+false
+],
+[
+4,
+"_$s7SwiftUI3AppMp",
+false
+],
+[
+4,
+"_$s7SwiftUI3AppP4BodyAC_AA5SceneTn",
+false
+],
+[
+4,
+"_$s4Body7SwiftUI3AppPTl",
+false
+],
+[
+4,
+"_$s7SwiftUI3AppP4body4BodyQzvgTq",
+false
+],
+[
+4,
+"_$s7SwiftUI3AppPxycfCTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A17ShortcutsProviderMp",
+false
+],
+[
+7,
+"_$s10AppIntents0A17ShortcutsProviderP03appC0SayAA0A8ShortcutVGvgZTq",
+false
+],
+[
+7,
+"_$s10AppIntents0A17ShortcutsProviderP17shortcutTileColorAA08ShortcutfG0OvgZTq",
+false
+],
+[
+9,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+3,
+"_objc_opt_self",
+false
+],
+[
+3,
+"_objc_allocWithZone",
+false
+],
+[
+9,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+3,
+"_objc_release",
+false
+],
+[
+9,
+"_swift_unknownObjectRelease",
+false
+],
+[
+3,
+"_objc_msgSend",
+false
+],
+[
+1,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+1,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+3,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+1,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+1,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+8,
+"_memcpy",
+false
+],
+[
+9,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+9,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+9,
+"_$sSiSHsWP",
+false
+],
+[
+9,
+"_$sSiN",
+false
+],
+[
+9,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+9,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+9,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$sSdSHsWP",
+false
+],
+[
+9,
+"_$sSdN",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+9,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+1,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+1,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+9,
+"_$sBi64_WV",
+false
+],
+[
+9,
+"_$sSeMp",
+false
+],
+[
+9,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+9,
+"_$sSEMp",
+false
+],
+[
+9,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+9,
+"_$sSHMp",
+false
+],
+[
+9,
+"_$sSHSQTb",
+false
+],
+[
+9,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+9,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+9,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+9,
+"_$sSQMp",
+false
+],
+[
+9,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+6,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+6,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyMp",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext",
+"info_plist_hash": "29a70a69221c5e37110f13d264db1dd36b929712cb46935f411fffe5c4bd0cbe",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "a8b6c2d01d29e7e831963e70af49546c106e8e2a27f8d80a4143bea9d10f354a",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/AppIntentsExt.appex/AppIntentsExt": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/AppIntents.framework/AppIntents"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+3,
+"_EXExtensionMain",
+false
+],
+[
+4,
+"_$s10Foundation23LocalizedStringResourceV13stringLiteralACSS_tcfC",
+false
+],
+[
+8,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+4,
+"_$s10Foundation23LocalizedStringResourceVMa",
+false
+],
+[
+8,
+"_swift_slowAlloc",
+false
+],
+[
+8,
+"_swift_once",
+false
+],
+[
+8,
+"_swift_release",
+false
+],
+[
+2,
+"_$s10AppIntents15IntentParameterC12wrappedValuexvg",
+false
+],
+[
+8,
+"_swift_retain",
+false
+],
+[
+8,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+2,
+"_$s10AppIntents15IntentParameterC12wrappedValuexvs",
+false
+],
+[
+8,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+2,
+"_$s10AppIntents15IntentParameterC14projectedValueACyxGvg",
+false
+],
+[
+18,
+"_swift_task_switch",
+false
+],
+[
+2,
+"_$s10AppIntents12IntentResultPAAE6resultAA0cD9ContainerVys5NeverOA3HGyAIRszrlFZ",
+false
+],
+[
+2,
+"_$s10AppIntents15IntentParameterCAASS9ValueTypeRtzrlE5title11description7default12inputOptions07requestE6Dialog0J18ConnectionBehaviorACyxG10Foundation23LocalizedStringResourceV_AOSg09UnwrappedF0QzSgYtSSAAE0c5InputK0VSgAA0cM0VSgAA0unO0OYttcfC",
+false
+],
+[
+8,
+"_$sSSN",
+false
+],
+[
+2,
+"_$s10AppIntents12IntentDialogVMa",
+false
+],
+[
+2,
+"_$sSS10AppIntentsE18IntentInputOptionsVMa",
+false
+],
+[
+2,
+"_$s10AppIntents23InputConnectionBehaviorOMa",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE04openA7WhenRunSbvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE14supportedModesAA0cE0VvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE20authenticationPolicyAA0c14AuthenticationE0OvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE14isDiscoverableSbvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE23allowedExecutionTargetsAA0ceF0VvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE16parameterSummaryQrvgZ",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE11descriptionAA0C11DescriptionVSgvgZ",
+false
+],
+[
+18,
+"_swift_task_alloc",
+false
+],
+[
+18,
+"_swift_task_dealloc",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE20persistentIdentifierSSvgZ",
+false
+],
+[
+8,
+"_swift_getWitnessTable",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0PAAE4mainyyKFZ",
+false
+],
+[
+2,
+"_$s10AppIntents0aB9ExtensionPAAE13configurationQrvg",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0PAAE14extensionPointAA0caE0Vvg",
+false
+],
+[
+8,
+"_swift_errorInMain",
+false
+],
+[
+8,
+"_swift_getOpaqueTypeConformance2",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOMQ",
+false
+],
+[
+2,
+"_$s10AppIntents21IntentResultContainerVyxq_q0_q1_GAA0cD0AAMc",
+false
+],
+[
+8,
+"_swift_getTypeByMangledNameInContextInMetadataState2",
+false
+],
+[
+2,
+"_$s10AppIntents0aB9ExtensionPAAE13configurationQrvpQOMQ",
+false
+],
+[
+8,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+2,
+"_$s10AppIntents23InputConnectionBehaviorO7defaultyA2CmFWC",
+false
+],
+[
+2,
+"_$sSS10AppIntents12_IntentValueAAMc",
+false
+],
+[
+8,
+"_$ss5NeverOMn",
+false
+],
+[
+2,
+"_$s10AppIntents21IntentResultContainerVMn",
+false
+],
+[
+2,
+"_$s10AppIntents15IntentParameterCMn",
+false
+],
+[
+2,
+"_$s10AppIntents12IntentDialogVMn",
+false
+],
+[
+2,
+"_$sSS10AppIntentsE18IntentInputOptionsVMn",
+false
+],
+[
+4,
+"_$s10Foundation23LocalizedStringResourceVMn",
+false
+],
+[
+8,
+"_$sBoWV",
+false
+],
+[
+8,
+"_$sytWV",
+false
+],
+[
+4,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+2,
+"_$s10AppIntents0A6IntentMp",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAA24PersistentlyIdentifiableTb",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPAA09_SupportsA12DependenciesTb",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP13PerformResultAC_AA0cE0Tn",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP14SummaryContentAC_AA09ParameterD0Tn",
+false
+],
+[
+2,
+"_$s13PerformResult10AppIntents0C6IntentPTl",
+false
+],
+[
+2,
+"_$s14SummaryContent10AppIntents0C6IntentPTl",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP5title10Foundation23LocalizedStringResourceVvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP04openA7WhenRunSbvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP14supportedModesAA0cE0VvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP20authenticationPolicyAA0c14AuthenticationE0OvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP14isDiscoverableSbvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP23allowedExecutionTargetsAA0ceF0VvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP16parameterSummary0E7ContentQzvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP11descriptionAA0C11DescriptionVSgvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentP7perform13PerformResultQzyYaKFTq",
+false
+],
+[
+2,
+"_$s10AppIntents0A6IntentPxycfCTq",
+false
+],
+[
+2,
+"_$s10AppIntents24PersistentlyIdentifiableMp",
+false
+],
+[
+2,
+"_$s10AppIntents24PersistentlyIdentifiableP20persistentIdentifierSSvgZTq",
+false
+],
+[
+2,
+"_$s10AppIntents09_SupportsA12DependenciesMp",
+false
+],
+[
+2,
+"_$s10AppIntents12IntentResultMp",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0Mp",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0P13ConfigurationAC_AA0caD0Tn",
+false
+],
+[
+3,
+"_$s13Configuration19ExtensionFoundation03AppB0PTl",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0P13configuration13ConfigurationQzvgTq",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0PxycfCTq",
+false
+],
+[
+3,
+"_$s19ExtensionFoundation03AppA0P14extensionPointAA0caE0VvgTq",
+false
+],
+[
+2,
+"_$s10AppIntents0aB9ExtensionMp",
+false
+],
+[
+2,
+"_$s10AppIntents0aB9ExtensionP0C10Foundation0aC0Tb",
+false
+],
+[
+8,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+6,
+"_objc_opt_self",
+false
+],
+[
+6,
+"_objc_allocWithZone",
+false
+],
+[
+8,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+6,
+"_objc_release",
+false
+],
+[
+8,
+"_swift_unknownObjectRelease",
+false
+],
+[
+6,
+"_objc_msgSend",
+false
+],
+[
+4,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+4,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+6,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+4,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+4,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+7,
+"_memcpy",
+false
+],
+[
+8,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+8,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+8,
+"_$sSiSHsWP",
+false
+],
+[
+8,
+"_$sSiN",
+false
+],
+[
+8,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+8,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+8,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+8,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+8,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+8,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+8,
+"_$sSdSHsWP",
+false
+],
+[
+8,
+"_$sSdN",
+false
+],
+[
+8,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+8,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+8,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+8,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+5,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+4,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+4,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+8,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+8,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+8,
+"_$sBi64_WV",
+false
+],
+[
+8,
+"_$sSeMp",
+false
+],
+[
+8,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+8,
+"_$sSEMp",
+false
+],
+[
+8,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+8,
+"_$sSHMp",
+false
+],
+[
+8,
+"_$sSHSQTb",
+false
+],
+[
+8,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+8,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+8,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+8,
+"_$sSQMp",
+false
+],
+[
+8,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+8,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+8,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+8,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+8,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+8,
+"_$ss9CodingKeyMp",
+false
+],
+[
+8,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+8,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+8,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+8,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+8,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+8,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.appintentsext",
+"info_plist_hash": "51ab623d897b1633d6197e897e331f4c3f92dc550a94ec133d6eaa209166a089",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "181b9c024b744be6e65047741ee709a6dcf4d8eebcc19b9881fcff6e23ee962f",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.appintentsext",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/IntentsExt.appex/IntentsExt": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Intents.framework/Intents"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftIntents.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+2,
+"_NSExtensionMain",
+false
+],
+[
+4,
+"_objc_retain",
+false
+],
+[
+7,
+"_swift_getObjectType",
+false
+],
+[
+4,
+"_objc_autoreleaseReturnValue",
+false
+],
+[
+7,
+"_$ss27_bridgeAnythingToObjectiveCyyXlxlF",
+false
+],
+[
+4,
+"_objc_release",
+false
+],
+[
+7,
+"_swift_release",
+false
+],
+[
+4,
+"_objc_msgSendSuper2",
+false
+],
+[
+4,
+"_objc_opt_self",
+false
+],
+[
+4,
+"__objc_empty_cache",
+false
+],
+[
+5,
+"_OBJC_METACLASS_$_INExtension",
+false
+],
+[
+4,
+"_OBJC_METACLASS_$_NSObject",
+false
+],
+[
+5,
+"_OBJC_CLASS_$_INExtension",
+false
+],
+[
+7,
+"_$sBOWV",
+false
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftIntents",
+true
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+7,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+7,
+"_swift_once",
+false
+],
+[
+7,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+7,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+4,
+"_objc_allocWithZone",
+false
+],
+[
+7,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+7,
+"_swift_unknownObjectRelease",
+false
+],
+[
+4,
+"_objc_msgSend",
+false
+],
+[
+7,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+4,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+2,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+7,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+6,
+"_memcpy",
+false
+],
+[
+7,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+7,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+7,
+"_$sSiSHsWP",
+false
+],
+[
+7,
+"_$sSiN",
+false
+],
+[
+7,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+7,
+"_swift_getWitnessTable",
+false
+],
+[
+7,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+7,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$sSdSHsWP",
+false
+],
+[
+7,
+"_$sSdN",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+7,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+3,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+7,
+"_$sytWV",
+false
+],
+[
+7,
+"_$sBi64_WV",
+false
+],
+[
+7,
+"_$sSeMp",
+false
+],
+[
+7,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+7,
+"_$sSEMp",
+false
+],
+[
+7,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+7,
+"_$sSHMp",
+false
+],
+[
+7,
+"_$sSHSQTb",
+false
+],
+[
+7,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+7,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+7,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+7,
+"_$sSQMp",
+false
+],
+[
+7,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyMp",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.intentsext",
+"info_plist_hash": "aaa2b2dd3d0a36977271284944feef093f27c003872232d3d1c78eba9d42eaff",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "2fdec4080d480f402a0a4afb26c23f748187ff51c0733baead09cf01be9f695e",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.intentsext",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/NotificationContent.appex/NotificationContent": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UserNotifications.framework/UserNotifications"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UserNotificationsUI.framework/UserNotificationsUI"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+2,
+"_NSExtensionMain",
+false
+],
+[
+4,
+"_objc_allocWithZone",
+false
+],
+[
+9,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+4,
+"_objc_retain",
+false
+],
+[
+4,
+"_objc_release",
+false
+],
+[
+4,
+"_objc_msgSend",
+false
+],
+[
+9,
+"_$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF",
+false
+],
+[
+4,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+4,
+"_objc_msgSendSuper2",
+false
+],
+[
+9,
+"_swift_getObjectType",
+false
+],
+[
+9,
+"_swift_release",
+false
+],
+[
+22,
+"_$ss22_checkExpectedExecutor14_filenameStart01_D6Length01_D7IsASCII5_line9_executoryBp_BwBi1_BwBetF",
+false
+],
+[
+22,
+"_$sScA15unownedExecutorScevgTj",
+false
+],
+[
+22,
+"_$sScMScAsWP",
+false
+],
+[
+22,
+"_$sScM6sharedScMvgZ",
+false
+],
+[
+22,
+"_$sScMMa",
+false
+],
+[
+9,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+9,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+4,
+"_objc_opt_self",
+false
+],
+[
+9,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+4,
+"__objc_empty_cache",
+false
+],
+[
+5,
+"_OBJC_METACLASS_$_UIViewController",
+false
+],
+[
+4,
+"_OBJC_METACLASS_$_NSObject",
+false
+],
+[
+5,
+"_OBJC_CLASS_$_UIViewController",
+false
+],
+[
+9,
+"_$sBOWV",
+false
+],
+[
+5,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+21,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+23,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+20,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+24,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+5,
+"_OBJC_CLASS_$_UILabel",
+false
+],
+[
+9,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+9,
+"_swift_once",
+false
+],
+[
+9,
+"_swift_unknownObjectRelease",
+false
+],
+[
+2,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+9,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+8,
+"_memcpy",
+false
+],
+[
+9,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+9,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+9,
+"_$sSiSHsWP",
+false
+],
+[
+9,
+"_$sSiN",
+false
+],
+[
+9,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+9,
+"_swift_getWitnessTable",
+false
+],
+[
+9,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+9,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$sSdSHsWP",
+false
+],
+[
+9,
+"_$sSdN",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+9,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+3,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+9,
+"_$sytWV",
+false
+],
+[
+9,
+"_$sBi64_WV",
+false
+],
+[
+9,
+"_$sSeMp",
+false
+],
+[
+9,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+9,
+"_$sSEMp",
+false
+],
+[
+9,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+9,
+"_$sSHMp",
+false
+],
+[
+9,
+"_$sSHSQTb",
+false
+],
+[
+9,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+9,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+9,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+9,
+"_$sSQMp",
+false
+],
+[
+9,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyMp",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.notificationcontent",
+"info_plist_hash": "09c020e8be90471597bfb53252f553ff093ac0ffb36cef2e0aa51e4462f585b2",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "30f6667aa0de709856e6fb7ad618ba0e1a24369f44423877f9e6d6515f8cc2b1",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.notificationcontent",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/NotificationService.appex/NotificationService": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UserNotifications.framework/UserNotifications"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+2,
+"_NSExtensionMain",
+false
+],
+[
+4,
+"_objc_release",
+false
+],
+[
+7,
+"_swift_release",
+false
+],
+[
+7,
+"_swift_retain",
+false
+],
+[
+4,
+"_objc_msgSend",
+false
+],
+[
+7,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+7,
+"_$sSS1poiyS2S_SStFZ",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+4,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+7,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+7,
+"_swift_dynamicCast",
+false
+],
+[
+7,
+"_$sypN",
+false
+],
+[
+7,
+"_swift_unknownObjectRelease",
+false
+],
+[
+7,
+"_$ss018_bridgeAnyObjectToB0yypyXlSgF",
+false
+],
+[
+7,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+4,
+"_objc_opt_self",
+false
+],
+[
+4,
+"_objc_allocWithZone",
+false
+],
+[
+7,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+7,
+"_swift_allocObject",
+false
+],
+[
+4,
+"_objc_retain",
+false
+],
+[
+6,
+"__Block_copy",
+false
+],
+[
+7,
+"_swift_deallocObject",
+false
+],
+[
+6,
+"__Block_release",
+false
+],
+[
+4,
+"_objc_msgSendSuper2",
+false
+],
+[
+7,
+"_swift_getObjectType",
+false
+],
+[
+4,
+"__objc_empty_cache",
+false
+],
+[
+5,
+"_OBJC_METACLASS_$_UNNotificationServiceExtension",
+false
+],
+[
+4,
+"_OBJC_METACLASS_$_NSObject",
+false
+],
+[
+5,
+"_OBJC_CLASS_$_UNMutableNotificationContent",
+false
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+5,
+"_OBJC_CLASS_$_UNNotificationServiceExtension",
+false
+],
+[
+7,
+"_$sBOWV",
+false
+],
+[
+7,
+"_swift_once",
+false
+],
+[
+7,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+2,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+7,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+6,
+"_memcpy",
+false
+],
+[
+7,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+7,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+7,
+"_$sSiSHsWP",
+false
+],
+[
+7,
+"_$sSiN",
+false
+],
+[
+7,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+7,
+"_swift_getWitnessTable",
+false
+],
+[
+7,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+7,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$sSdSHsWP",
+false
+],
+[
+7,
+"_$sSdN",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+7,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+3,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+7,
+"_$sytWV",
+false
+],
+[
+7,
+"_$sBi64_WV",
+false
+],
+[
+7,
+"_$sSeMp",
+false
+],
+[
+7,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+7,
+"_$sSEMp",
+false
+],
+[
+7,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+7,
+"_$sSHMp",
+false
+],
+[
+7,
+"_$sSHSQTb",
+false
+],
+[
+7,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+7,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+7,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+7,
+"_$sSQMp",
+false
+],
+[
+7,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyMp",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.notificationservice",
+"info_plist_hash": "e6f69bf9c45c81c5e5a3f6222bbed87eed8ae0257a89b98ca0145dec18ef888c",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "28bf3d72cd3da1ec3a1ab0f2d04f1094f9a2a775d2fce1487be293de403725e7",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.notificationservice",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/Share.appex/Share": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+2,
+"_NSExtensionMain",
+false
+],
+[
+4,
+"_objc_release",
+false
+],
+[
+4,
+"_objc_msgSend",
+false
+],
+[
+4,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+4,
+"_objc_retain",
+false
+],
+[
+7,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+7,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+4,
+"_objc_msgSendSuper2",
+false
+],
+[
+7,
+"_swift_getObjectType",
+false
+],
+[
+7,
+"_swift_release",
+false
+],
+[
+15,
+"_$s10ObjectiveC22_convertObjCBoolToBoolySbAA0cD0VF",
+false
+],
+[
+20,
+"_$ss22_checkExpectedExecutor14_filenameStart01_D6Length01_D7IsASCII5_line9_executoryBp_BwBi1_BwBetF",
+false
+],
+[
+20,
+"_$sScA15unownedExecutorScevgTj",
+false
+],
+[
+20,
+"_$sScMScAsWP",
+false
+],
+[
+20,
+"_$sScM6sharedScMvgZ",
+false
+],
+[
+20,
+"_$sScMMa",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+7,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+4,
+"_objc_opt_self",
+false
+],
+[
+4,
+"__objc_empty_cache",
+false
+],
+[
+5,
+"_OBJC_METACLASS_$_UIViewController",
+false
+],
+[
+4,
+"_OBJC_METACLASS_$_NSObject",
+false
+],
+[
+5,
+"_OBJC_CLASS_$_UIViewController",
+false
+],
+[
+7,
+"_$sBOWV",
+false
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+5,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+21,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+22,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+7,
+"_swift_once",
+false
+],
+[
+7,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+4,
+"_objc_allocWithZone",
+false
+],
+[
+7,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+7,
+"_swift_unknownObjectRelease",
+false
+],
+[
+2,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+7,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+6,
+"_memcpy",
+false
+],
+[
+7,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+7,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+7,
+"_$sSiSHsWP",
+false
+],
+[
+7,
+"_$sSiN",
+false
+],
+[
+7,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+7,
+"_swift_getWitnessTable",
+false
+],
+[
+7,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+7,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+7,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$sSdSHsWP",
+false
+],
+[
+7,
+"_$sSdN",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+7,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+3,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+7,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+7,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+7,
+"_$sytWV",
+false
+],
+[
+7,
+"_$sBi64_WV",
+false
+],
+[
+7,
+"_$sSeMp",
+false
+],
+[
+7,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+7,
+"_$sSEMp",
+false
+],
+[
+7,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+7,
+"_$sSHMp",
+false
+],
+[
+7,
+"_$sSHSQTb",
+false
+],
+[
+7,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+7,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+7,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+7,
+"_$sSQMp",
+false
+],
+[
+7,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+7,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyMp",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+7,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.share",
+"info_plist_hash": "899a9856c0bd6c0f146881a795d9689d4c089481c72b5a0abf893783d68c53f3",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "1354960b5a757d63fabd0b700926ae1532d27e8874237741d587af8bd89b7c15",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.share",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+],
+"PlugIns/Widget.appex/Widget": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/ActivityKit.framework/ActivityKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+},
+{
+"kind": "weak",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/WidgetKit.framework/WidgetKit"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreAudio.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftIntents.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"___isPlatformVersionAtLeast"
+],
+"filetype": "execute",
+"flags": 2195589,
+"id": null,
+"imports": [
+[
+2,
+"_NSExtensionMain",
+false
+],
+[
+2,
+"_$s10Foundation4DateVMa",
+false
+],
+[
+7,
+"_$s9WidgetKit13TimelineEntryPAAE9relevanceAA0cD9RelevanceVSgvg",
+false
+],
+[
+2,
+"_$s10Foundation4DateVACycfC",
+false
+],
+[
+9,
+"_swift_release",
+false
+],
+[
+9,
+"_swift_retain",
+false
+],
+[
+9,
+"_swift_getSingletonMetadata",
+false
+],
+[
+7,
+"_$s9WidgetKit8TimelineV7entries6policyACyxGSayxG_AA0C12ReloadPolicyVtcfC",
+false
+],
+[
+7,
+"_$s9WidgetKit20TimelineReloadPolicyV5neverACvgZ",
+false
+],
+[
+9,
+"_$ss27_allocateUninitializedArrayySayxG_BptBwlF",
+false
+],
+[
+7,
+"_$s9WidgetKit20TimelineReloadPolicyVMa",
+false
+],
+[
+9,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+9,
+"_$sSaMa",
+false
+],
+[
+9,
+"_swift_getWitnessTable",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderPAAE9relevanceAA0A9RelevanceVyytGyYaF",
+false
+],
+[
+24,
+"_swift_task_alloc",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderPAAE9relevanceAA0A9RelevanceVyytGyYaFTu",
+false
+],
+[
+24,
+"_swift_task_dealloc",
+false
+],
+[
+7,
+"_$s9WidgetKit19StaticConfigurationV4kind8provider7contentACyxGSS_qd__x5EntryQyd__ctcAA16TimelineProviderRd__lufC",
+false
+],
+[
+5,
+"_$s7SwiftUI4TextVAA4ViewAAWP",
+false
+],
+[
+5,
+"_$s7SwiftUI4TextVN",
+false
+],
+[
+9,
+"_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC",
+false
+],
+[
+9,
+"_swift_bridgeObjectRetain",
+false
+],
+[
+5,
+"_$s7SwiftUI4TextVyACxcSyRzlufC",
+false
+],
+[
+9,
+"_$sSSN",
+false
+],
+[
+24,
+"_swift_task_reportUnexpectedExecutor",
+false
+],
+[
+24,
+"_swift_task_isCurrentExecutor",
+false
+],
+[
+24,
+"_$sScA15unownedExecutorScevgTj",
+false
+],
+[
+24,
+"_$sScMScAsWP",
+false
+],
+[
+24,
+"_$sScM6sharedScMvgZ",
+false
+],
+[
+24,
+"_$sScMMa",
+false
+],
+[
+7,
+"_$s9WidgetKit21ActivityConfigurationV3for7content13dynamicIslandACyxGxm_qd__AA0C11ViewContextVyxGcAA07DynamicH0VAJctc7SwiftUI0I0Rd__lufC",
+false
+],
+[
+5,
+"_$s7SwiftUI12ProgressViewV5value5totalACyAA05EmptyD0VAGGqd__Sg_qd__tcAGRszAGRs_SBRd__lufC",
+false
+],
+[
+9,
+"_$sSdN",
+false
+],
+[
+7,
+"_$s9WidgetKit19ActivityViewContextV5state12ContentStateQzvg",
+false
+],
+[
+9,
+"_$ss25ExpressibleByFloatLiteralP05floatD0x0cD4TypeQz_tcfCTj",
+false
+],
+[
+9,
+"_$ss33_ExpressibleByBuiltinFloatLiteralP08_builtindE0xBf64__tcfCTj",
+false
+],
+[
+9,
+"_swift_getAssociatedConformanceWitness",
+false
+],
+[
+9,
+"_$ss25ExpressibleByFloatLiteralP0cD4TypeAB_s01_ab7BuiltincD0Tn",
+false
+],
+[
+9,
+"_swift_getAssociatedTypeWitness",
+false
+],
+[
+9,
+"_$s16FloatLiteralTypes013ExpressibleByaB0PTl",
+false
+],
+[
+9,
+"_$ss25ExpressibleByFloatLiteralTL",
+false
+],
+[
+7,
+"_$s9WidgetKit13DynamicIslandV8expanded14compactLeading0F8Trailing7minimalAcA0cD15ExpandedContentVyxGyc_q_ycq0_ycq1_yctc7SwiftUI4ViewRzAkLR_AkLR0_AkLR1_r2_lufC",
+false
+],
+[
+9,
+"_swift_getOpaqueTypeConformance2",
+false
+],
+[
+7,
+"_$s9WidgetKit27DynamicIslandExpandedRegionV19_viewRepresentationQrvpQOMQ",
+false
+],
+[
+9,
+"_swift_allocObject",
+false
+],
+[
+5,
+"_$s7SwiftUI12ProgressViewVyxq_GAA0D0AAMc",
+false
+],
+[
+9,
+"_swift_getTypeByMangledNameInContextInMetadataState2",
+false
+],
+[
+7,
+"_$s9WidgetKit27DynamicIslandExpandedRegionV_8priority7contentACyxGAA0cdeF8PositionV_SdxyXEtcfC",
+false
+],
+[
+7,
+"_$s9WidgetKit35DynamicIslandExpandedRegionPositionV6centerACvgZ",
+false
+],
+[
+7,
+"_$s9WidgetKit35DynamicIslandExpandedRegionPositionVMa",
+false
+],
+[
+7,
+"_$s9WidgetKit19ActivityViewContextV10attributesxvg",
+false
+],
+[
+7,
+"_$s9WidgetKit28DynamicIslandExpandedContentV7contentACyxGxyXE_tcfC",
+false
+],
+[
+9,
+"_swift_getOpaqueTypeMetadata2",
+false
+],
+[
+5,
+"_$s7SwiftUI4TextV_9tableName6bundle7commentAcA18LocalizedStringKeyV_SSSgSo8NSBundleCSgs06StaticI0VSgtcfC",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV19stringInterpolationA2C0dG0V_tcfC",
+false
+],
+[
+9,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV0D13InterpolationV13appendLiteralyySSF",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV0D13InterpolationV06appendF0_9specifieryx_SStAA18_FormatSpecifiableRzlF",
+false
+],
+[
+5,
+"_$sSi7SwiftUI18_FormatSpecifiableAAWP",
+false
+],
+[
+9,
+"_$sSiN",
+false
+],
+[
+9,
+"_$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV0D13InterpolationV15literalCapacity18interpolationCountAESi_SitcfC",
+false
+],
+[
+5,
+"_$s7SwiftUI18LocalizedStringKeyV0D13InterpolationVMa",
+false
+],
+[
+5,
+"_$s7SwiftUI11TupleWidgetVyACyxGxcfC",
+false
+],
+[
+7,
+"_$s7SwiftUI12WidgetBundleP0C3KitE4mainyyFZ",
+false
+],
+[
+9,
+"_swift_getEnumTagSinglePayloadGeneric",
+false
+],
+[
+9,
+"_swift_storeEnumTagSinglePayloadGeneric",
+false
+],
+[
+9,
+"_swift_initStructMetadata",
+false
+],
+[
+7,
+"_$s9WidgetKit19StaticConfigurationVyxG7SwiftUI0aD0AAMc",
+false
+],
+[
+7,
+"_$s9WidgetKit21ActivityConfigurationVyxG7SwiftUI0aD0AAMc",
+false
+],
+[
+5,
+"_$s7SwiftUI11TupleWidgetVyxGAA0D0AAMc",
+false
+],
+[
+9,
+"_swift_deallocObject",
+false
+],
+[
+9,
+"_swift_dynamicCastMetatype",
+false
+],
+[
+11,
+"_$s12CoreGraphics7CGFloatVN",
+false
+],
+[
+9,
+"_$sSfN",
+false
+],
+[
+9,
+"_$ss6UInt32VN",
+false
+],
+[
+9,
+"_$ss6UInt16VN",
+false
+],
+[
+9,
+"_$ss5UInt8VN",
+false
+],
+[
+9,
+"_$ss6UInt64VN",
+false
+],
+[
+9,
+"_$sSuN",
+false
+],
+[
+9,
+"_$ss5Int32VN",
+false
+],
+[
+9,
+"_$ss5Int16VN",
+false
+],
+[
+9,
+"_$ss4Int8VN",
+false
+],
+[
+9,
+"_$ss5Int64VN",
+false
+],
+[
+7,
+"_$s9WidgetKit27DynamicIslandExpandedRegionV19_viewRepresentationQrvg",
+false
+],
+[
+7,
+"_$s9WidgetKit27DynamicIslandExpandedRegionVMa",
+false
+],
+[
+9,
+"_$sSSSysMc",
+false
+],
+[
+9,
+"_$sSdSBsMc",
+false
+],
+[
+7,
+"_$s9WidgetKit8TimelineVMn",
+false
+],
+[
+5,
+"_$s7SwiftUI9EmptyViewVMn",
+false
+],
+[
+5,
+"_$s7SwiftUI12ProgressViewVMn",
+false
+],
+[
+2,
+"_$s10Foundation4DateVMn",
+false
+],
+[
+5,
+"_$s7SwiftUI4TextVMn",
+false
+],
+[
+7,
+"_$s9WidgetKit19StaticConfigurationVMn",
+false
+],
+[
+7,
+"_$s9WidgetKit21ActivityConfigurationVMn",
+false
+],
+[
+5,
+"_$s7SwiftUI11TupleWidgetVMn",
+false
+],
+[
+7,
+"_$s9WidgetKit19ActivityViewContextVMn",
+false
+],
+[
+7,
+"_$s9WidgetKit28DynamicIslandExpandedContentVMn",
+false
+],
+[
+7,
+"_$s9WidgetKit27DynamicIslandExpandedRegionVMn",
+false
+],
+[
+9,
+"_$sytWV",
+false
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+23,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+25,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+22,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+6,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+20,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+26,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+21,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftCoreAudio",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftIntents",
+true
+],
+[
+5,
+"_$s7SwiftUI19WidgetConfigurationMp",
+false
+],
+[
+5,
+"_$s7SwiftUI6WidgetMp",
+false
+],
+[
+5,
+"_$s7SwiftUI12WidgetBundleMp",
+false
+],
+[
+5,
+"_$s7SwiftUI12WidgetBundleP4BodyAC_AA0C0Tn",
+false
+],
+[
+5,
+"_$s4Body7SwiftUI12WidgetBundlePTl",
+false
+],
+[
+5,
+"_$s7SwiftUI12WidgetBundlePxycfCTq",
+false
+],
+[
+5,
+"_$s7SwiftUI12WidgetBundleP4body4BodyQzvgTq",
+false
+],
+[
+5,
+"_$s7SwiftUI6WidgetP4BodyAC_AA0C13ConfigurationTn",
+false
+],
+[
+5,
+"_$s4Body7SwiftUI6WidgetPTl",
+false
+],
+[
+5,
+"_$s7SwiftUI6WidgetPxycfCTq",
+false
+],
+[
+5,
+"_$s7SwiftUI6WidgetP4body4BodyQzvgTq",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderMp",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderP5EntryAC_AA0cE0Tn",
+false
+],
+[
+7,
+"_$s5Entry9WidgetKit16TimelineProviderPTl",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderP11placeholder2in5EntryQzAA0cD7ContextV_tFTq",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderP11getSnapshot2in10completionyAA0cD7ContextV_y5EntryQzctFTq",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderP03getC02in10completionyAA0cD7ContextV_yAA0C0Vy5EntryQzGctFTq",
+false
+],
+[
+7,
+"_$s9WidgetKit16TimelineProviderP9relevanceAA0A9RelevanceVyytGyYaFTq",
+false
+],
+[
+7,
+"_$s9WidgetKit13TimelineEntryMp",
+false
+],
+[
+7,
+"_$s9WidgetKit13TimelineEntryP4date10Foundation4DateVvgTq",
+false
+],
+[
+7,
+"_$s9WidgetKit13TimelineEntryP9relevanceAA0cD9RelevanceVSgvgTq",
+false
+],
+[
+9,
+"_swift_once",
+false
+],
+[
+9,
+"_swift_getObjCClassMetadata",
+false
+],
+[
+4,
+"_objc_opt_self",
+false
+],
+[
+4,
+"_objc_allocWithZone",
+false
+],
+[
+9,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+4,
+"_objc_release",
+false
+],
+[
+9,
+"_swift_unknownObjectRelease",
+false
+],
+[
+4,
+"_objc_msgSend",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+4,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+2,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+8,
+"_memcpy",
+false
+],
+[
+9,
+"_$sSS2eeoiySbSS_SStFZ",
+false
+],
+[
+9,
+"_$ss6HasherV7combineyyxSHRzlF",
+false
+],
+[
+9,
+"_$sSiSHsWP",
+false
+],
+[
+9,
+"_$ss10_hashValue3forSix_tSHRzlF",
+false
+],
+[
+9,
+"_$sSHsE13_rawHashValue4seedS2i_tF",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE16debugDescriptionSSvg",
+false
+],
+[
+9,
+"_$ss9CodingKeyPsE11descriptionSSvg",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySd_xtKF",
+false
+],
+[
+9,
+"_$ss7EncoderP9container7keyedBys22KeyedEncodingContainerVyqd__Gqd__m_ts9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$sSdSHsWP",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2dm_xtKF",
+false
+],
+[
+9,
+"_$ss7DecoderP9container7keyedBys22KeyedDecodingContainerVyqd__Gqd__m_tKs9CodingKeyRd__lFTj",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerV6encode_6forKeyySS_xtKF",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerV6decode_6forKeyS2Sm_xtKF",
+false
+],
+[
+3,
+"_OBJC_CLASS_$_NSUserDefaults",
+false
+],
+[
+2,
+"_OBJC_CLASS_$_NSFileManager",
+false
+],
+[
+2,
+"_$s10Foundation3URLVMn",
+false
+],
+[
+9,
+"_$ss22KeyedEncodingContainerVMn",
+false
+],
+[
+9,
+"_$ss22KeyedDecodingContainerVMn",
+false
+],
+[
+9,
+"_$sBi64_WV",
+false
+],
+[
+9,
+"_$sSeMp",
+false
+],
+[
+9,
+"_$sSe4fromxs7Decoder_p_tKcfCTq",
+false
+],
+[
+9,
+"_$sSEMp",
+false
+],
+[
+9,
+"_$sSE6encode2toys7Encoder_p_tKFTq",
+false
+],
+[
+9,
+"_$sSHMp",
+false
+],
+[
+9,
+"_$sSHSQTb",
+false
+],
+[
+9,
+"_$sSH9hashValueSivgTq",
+false
+],
+[
+9,
+"_$sSH4hash4intoys6HasherVz_tFTq",
+false
+],
+[
+9,
+"_$sSH13_rawHashValue4seedS2i_tFTq",
+false
+],
+[
+9,
+"_$sSQMp",
+false
+],
+[
+9,
+"_$sSQ2eeoiySbx_xtFZTq",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesMp",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSeTb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesPSETb",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SeTn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SETn",
+false
+],
+[
+1,
+"_$s11ActivityKit0A10AttributesP12ContentStateAC_SHTn",
+false
+],
+[
+1,
+"_$s12ContentState11ActivityKit0C10AttributesPTl",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss23CustomStringConvertibleP11descriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleMp",
+false
+],
+[
+9,
+"_$ss28CustomDebugStringConvertibleP16debugDescriptionSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyMp",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs28CustomDebugStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyPs23CustomStringConvertibleTb",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValueSSvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP11stringValuexSgSS_tcfCTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValueSiSgvgTq",
+false
+],
+[
+9,
+"_$ss9CodingKeyP8intValuexSgSi_tcfCTq",
+false
+]
+],
+"main": true,
+"minos": "27.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.1",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.iosext.widget",
+"info_plist_hash": "5ac0da61136c07b1af4171fd2ad17f1847d893ab5dd9c3ded55cf603c6d8b5a8",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "d8c47de32b8786780158259507321697478007f20159c6c1d798d49a766df553",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"entitlements": {
+"com.apple.security.application-groups": [
+"group.uk.co.dynacom.inix.iosext"
+]
+},
+"identifier": "uk.co.dynacom.inix.iosext.widget",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+]
+},
+"metallibs": {},
+"name": "ios_extensions-device",
+"schema": "inix-593-facts-v1",
+"source_sha256": null
+}

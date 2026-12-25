@@ -1,0 +1,37 @@
+{
+ "tool": "realitytool",
+ "old": {
+  "app": "Xcode_27.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601",
+  "release": "27.0",
+  "xcode": {
+   "CFBundleShortVersionString": "27.0",
+   "ProductBuildVersion": "27A266a"
+  }
+ },
+ "new": {
+  "app": "Xcode_27.1.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7",
+  "release": "27.1",
+  "xcode": {
+   "CFBundleShortVersionString": "27.1",
+   "ProductBuildVersion": "27A9275"
+  }
+ },
+ "binaries": {
+  "Developer/usr/bin/realitytool": {
+   "changed": 52,
+   "buildroot": 52,
+   "code": 0,
+   "unread": 0,
+   "code_functions": [],
+   "unread_functions": []
+  }
+ },
+ "summary": {
+  "changed": 52,
+  "buildroot": 52,
+  "code": 0,
+  "unread": 0
+ }
+}

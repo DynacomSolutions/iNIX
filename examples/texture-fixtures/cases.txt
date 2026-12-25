@@ -1,0 +1,70 @@
+# name|input|TextureConverter options (4.INIX-409). Run by scripts/metal-wine/texture_cases.sh on Wine and on the macOS oracle; outputs compared by texture_measure.py.
+conv-base|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1
+conv-gamut-sRGB|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamut_in=sRGB
+conv-gamut-DisplayP3|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamut_in=DisplayP3
+conv-gamma-in-srgb|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=sRGB
+conv-gamma-in-22|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=2.2
+conv-gamma-out-srgb|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_out=sRGB
+conv-gamma-out-22|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_out=2.2
+conv-gamma-both-srgb|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=sRGB --gamma_out=sRGB
+conv-gamma-in-srgb-out-22|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=sRGB --gamma_out=2.2
+conv-srgb-format|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --srgb_format
+conv-alpha-Ignore|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Ignore
+conv-alpha-Premultiply|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply
+conv-alpha-Preserve|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve
+conv-alpha-premul-gamma|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB --gamma_out=sRGB
+conv-alpha-coverage|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_to_coverage
+conv-alpha-coverage-05|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_to_coverage --alpha_reference=0.5
+conv-scale-range|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --scale_range
+conv-base-odd|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1
+resize-round-None|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=None
+resize-round-NearestMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=NearestMultipleOfFour
+resize-round-NearestPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=NearestPowerOfTwo
+resize-round-NextMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=NextMultipleOfFour
+resize-round-NextPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=NextPowerOfTwo
+resize-round-PreviousMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=PreviousMultipleOfFour
+resize-round-PreviousPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=PreviousPowerOfTwo
+resize-filter-Box|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=32 --resize_filter=Box
+resize-filter-Kaiser|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=32 --resize_filter=Kaiser
+resize-filter-Mitchell|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=32 --resize_filter=Mitchell
+resize-filter-Triangle|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=32 --resize_filter=Triangle
+resize-filter-box-round|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --resize_round_mode=NextPowerOfTwo --resize_filter=Box
+hdr-base|sky.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+hdr-gamma-out-srgb|sky.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+hdr-gamut-p3|sky.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamut_in=DisplayP3
+cmp-BC1|swatch.png|--compression_format=BC1
+cmp-BC3|swatch.png|--compression_format=BC3
+cmp-BC4|swatch.png|--compression_format=BC4
+cmp-BC5|swatch.png|--compression_format=BC5
+cmp-BC7|swatch.png|--compression_format=BC7
+cmp-ASTC4x4|swatch.png|--compression_format=ASTC4x4
+cmp-ASTC6x6|swatch.png|--compression_format=ASTC6x6
+cmp-ASTC8x8|swatch.png|--compression_format=ASTC8x8
+cmp-ETC2_RGB8|swatch.png|--compression_format=ETC2_RGB8
+cmp-EAC_RGBA8|swatch.png|--compression_format=EAC_RGBA8
+cmp-BC7-fastest|odd.png|--compression_format=BC7 --compression_quality=Fastest
+cmp-BC7-highest|odd.png|--compression_format=BC7 --compression_quality=Highest
+cmp-BC7-linear|odd.png|--compression_format=BC7 --channel_weighting=Linear
+cmp-BC7-ispc|odd.png|--compression_format=BC7 --compressor=ISPC
+cmp-BC7-srgb|odd.png|--compression_format=BC7 --srgb_format --gamma_in=sRGB --gamma_out=sRGB
+cmp-BC6U-exr|sky.exr|--compression_format=BC6U
+cmp-ASTC4x4_HDR-hdr|sky.hdr|--compression_format=ASTC4x4_HDR
+examine-swatch|swatch.png|--mode=examine
+resize-ext-None|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=None
+resize-ext-NearestMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=NearestMultipleOfFour
+resize-ext-NearestPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=NearestPowerOfTwo
+resize-ext-NextMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=NextMultipleOfFour
+resize-ext-NextPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=NextPowerOfTwo
+resize-ext-PreviousMultipleOfFour|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=PreviousMultipleOfFour
+resize-ext-PreviousPowerOfTwo|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90 --resize_round_mode=PreviousPowerOfTwo
+resize-ext-90|odd.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --max_extent=90
+conv-crop-uniform|swatch.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --crop_uniform_content
+cmp-BC1-round-pot|odd.png|--compression_format=BC1 --resize_round_mode=NextPowerOfTwo
+cmp-BC1-mip-Box|odd.png|--compression_format=BC1 --mipmap_filter=Box
+cmp-BC1-mip-Kaiser|odd.png|--compression_format=BC1 --mipmap_filter=Kaiser
+cmp-BC1-mip-Triangle|odd.png|--compression_format=BC1 --mipmap_filter=Triangle
+cmp-BC1-no-annotation|odd.png|--compression_format=BC1 --disable_annotation
+cmp-BC1-max-mips-3|odd.png|--compression_format=BC1 --max_mipmaps=3
+cmp-BC5-normal|odd.png|--compression_format=BC5 --normal_map
+cmp-BC7-rgbm|sky.exr|--compression_format=BC7 --rgbm_encoding
+cmp-BC1-wrap-clamp|odd.png|--compression_format=BC1 --wrap_mode=Clamp

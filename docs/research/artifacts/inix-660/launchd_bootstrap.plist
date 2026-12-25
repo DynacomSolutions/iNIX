@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LogToFlatFile</key><true/>
+	<key>LogServiceLifecycle</key><true/>
+	<key>Bootstrap</key>
+	<dict>
+		<key>Paths</key>
+		<array><string>/var/tmp/inix-660/run/jobs</string></array>
+		<key>Self</key>
+		<dict>
+			<key>XPC_SIMULATOR_LAUNCHD_NAME</key><string>com.apple.CoreSimulator.SimDevice.6F1D7E5A-597C-4E1B-9A4B-0000000660AA</string>
+			<key>SIMULATOR_UDID</key><string>6F1D7E5A-597C-4E1B-9A4B-0000000660AA</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

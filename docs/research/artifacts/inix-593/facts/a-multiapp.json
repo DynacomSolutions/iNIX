@@ -1,0 +1,1162 @@
+{
+"bundles": [
+{
+"executable": "MultiApp",
+"ext": ".app",
+"info": {
+"CFBundleExecutable": "MultiApp",
+"CFBundleIdentifier": "org.inix.multi.app",
+"CFBundleName": "MultiApp",
+"CFBundlePackageType": "APPL",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneSimulator"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphonesimulator",
+"MinimumOSVersion": "17.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": null,
+"has_scene_manifest": true
+},
+"info_digest": {
+"sha1": "66aa957a2e314024d3fadcf24882359faf7f0d23",
+"sha256": "d42de9bf8a5dec490e41b723f70d5b07daab8725e77fab4adaf126fe27e6270a",
+"sha384": "f8324edf780d2cbb1ba8af24891befbd22d72ebdc5825a099d7552d5355f5279ffe4f3f72c8f6b1ce9b70b1c7075e3ea"
+},
+"macos_layout": false,
+"path": "",
+"profile": null,
+"resources_digest": {
+"sha1": "902c10863c9adba2859983a40da9d5fa1a4998cd",
+"sha256": "9bfd488b4c52fd3e9dd8c509c060d6caf745da014717649d4c39800da85e8b2a",
+"sha384": "adb866eb8a4f859901e05fd81ebe7433840f8602bde8fb47f6af867ff0b48296f7e943ae5d5f1c5140767e9b757625ca"
+}
+},
+{
+"executable": "Frameworks/MultiKit.framework/MultiKit",
+"ext": ".framework",
+"info": {
+"CFBundleExecutable": "MultiKit",
+"CFBundleIdentifier": "org.inix.multi.kit",
+"CFBundleName": "MultiKit",
+"CFBundlePackageType": "FMWK",
+"CFBundleSupportedPlatforms": [
+"iPhoneSimulator"
+],
+"DTPlatformName": "iphonesimulator",
+"MinimumOSVersion": "17.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": null,
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "077e7e7b7730d8a7017eb9f8122a0f7e8c917100",
+"sha256": "a6573a09dc81e52115fcb2b60bb61edbb7fdae37772b062555f2a732cb6b5f1e",
+"sha384": "8639c827ae18ba813c365626b71dcb3efa48e93558c48cacd1d23748e97b355e806df05fc1b1100795a52d71f09b7aba"
+},
+"macos_layout": false,
+"path": "Frameworks/MultiKit.framework",
+"profile": null,
+"resources_digest": {
+"sha1": "6fad5aa329f130b95fd535236d46e644d7bb9cf4",
+"sha256": "e9d8ae01605f2c6a2bfc21152cce1e9c3d4b05d9391990610c0591a10718ec4e",
+"sha384": "31dfe201a84c034cf2562d534979187a2dc0642a15666ddbefc50abe129545e2d37f37c8fc1fed24a14f8a779d3d7aaf"
+}
+},
+{
+"executable": "PlugIns/MultiExt.appex/MultiExt",
+"ext": ".appex",
+"info": {
+"CFBundleExecutable": "MultiExt",
+"CFBundleIdentifier": "org.inix.multi.app.ext",
+"CFBundleName": "MultiExt",
+"CFBundlePackageType": "XPC!",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneSimulator"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphonesimulator",
+"MinimumOSVersion": "17.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"extension_point": "com.apple.widgetkit-extension",
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "08d825fa2516c0de0f2cb6e77218fb96e53516c9",
+"sha256": "798246589cc6db222401b8bee85de6102780d1cf5edd4d4610a46db1257d063e",
+"sha384": "0227387f1370cff9599a17b86bef34e6f7a412ffe3dfc234fd0b26ec65c08b1882d38710942eff8a6e113930382af315"
+},
+"macos_layout": false,
+"path": "PlugIns/MultiExt.appex",
+"profile": null,
+"resources_digest": {
+"sha1": "65561aff584441c010f054f236ffc3962f11a4a6",
+"sha256": "8281b136431f0e3c0e19a3c865fb5ed914235b2d7d5dc83842dd7a1a0e0bd7e6",
+"sha384": "635c2a6ec66f7656bbb3638dc173c4bcf1551fea4161844ae7ae03a91cc77ddf05d9f14b16917d523aecb0bb6bb86b0d"
+}
+}
+],
+"links": {},
+"machos": {
+"Frameworks/MultiKit.framework/MultiKit": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+}
+],
+"encrypted": false,
+"exports": [
+"_$s8MultiKit8GreetingO4text3forS2S_tFZ"
+],
+"filetype": "dylib",
+"flags": 1048709,
+"id": "@rpath/MultiKit.framework/MultiKit",
+"imports": [
+[
+4,
+"_$sSS6appendyySSF",
+false
+],
+[
+4,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+4,
+"_$ss11_StringGutsV4growyySiF",
+false
+],
+[
+4,
+"_$sytWV",
+false
+]
+],
+"main": false,
+"minos": "17.0",
+"platform": "ios-simulator",
+"ptrauth_abi": null,
+"rpaths": [
+"/usr/lib/swift",
+"@executable_path/Frameworks",
+"@loader_path/Frameworks"
+],
+"sdk": "27.0",
+"signature": {
+"adhoc": true,
+"cds": [
+{
+"flags": 2,
+"hash_type": 2,
+"identifier": "org.inix.multi.kit",
+"info_plist_hash": "a6573a09dc81e52115fcb2b60bb61edbb7fdae37772b062555f2a732cb6b5f1e",
+"page_size": 16384,
+"pages_ok": true,
+"resources_hash": "e9d8ae01605f2c6a2bfc21152cce1e9c3d4b05d9391990610c0591a10718ec4e",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": null,
+"version": 132096
+}
+],
+"cms": false,
+"der_entitlements": null,
+"entitlements": {
+"get-task-allow": true
+},
+"identifier": "org.inix.multi.kit",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": null,
+"valid_superblob": true
+}
+}
+],
+"MultiApp": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "@rpath/MultiKit.framework/MultiKit"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+}
+],
+"encrypted": false,
+"exports": [],
+"filetype": "execute",
+"flags": 2097285,
+"id": null,
+"imports": [
+[
+3,
+"_objc_release",
+false
+],
+[
+12,
+"_UIApplicationMain",
+false
+],
+[
+7,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+2,
+"_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF",
+false
+],
+[
+2,
+"_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ",
+false
+],
+[
+3,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+2,
+"_NSStringFromClass",
+false
+],
+[
+7,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+7,
+"_$ss11CommandLineO10unsafeArgvSpySpys4Int8VGSgGvgZ",
+false
+],
+[
+7,
+"_$ss11CommandLineO4argcs5Int32VvgZ",
+false
+],
+[
+3,
+"_objc_opt_self",
+false
+],
+[
+3,
+"_objc_autoreleaseReturnValue",
+false
+],
+[
+3,
+"_objc_msgSend",
+false
+],
+[
+3,
+"_objc_allocWithZone",
+false
+],
+[
+3,
+"_objc_retain",
+false
+],
+[
+3,
+"_objc_msgSendSuper2",
+false
+],
+[
+7,
+"_swift_getObjectType",
+false
+],
+[
+3,
+"_objc_retainAutoreleaseReturnValue",
+false
+],
+[
+7,
+"_swift_beginAccess",
+false
+],
+[
+7,
+"_swift_release",
+false
+],
+[
+7,
+"_$ss5print_9separator10terminatoryypd_S2StF",
+false
+],
+[
+7,
+"_$sSSN",
+false
+],
+[
+7,
+"_swift_allocObject",
+false
+],
+[
+1,
+"_$s8MultiKit8GreetingO4text3forS2S_tFZ",
+false
+],
+[
+7,
+"_swift_dynamicCastObjCClass",
+false
+],
+[
+7,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UISceneConfiguration",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UIWindowScene",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UIWindow",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UIViewController",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UILabel",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UIColor",
+false
+],
+[
+3,
+"__objc_empty_cache",
+false
+],
+[
+12,
+"_OBJC_METACLASS_$_UIResponder",
+false
+],
+[
+3,
+"_OBJC_METACLASS_$_NSObject",
+false
+],
+[
+12,
+"_OBJC_CLASS_$_UIResponder",
+false
+],
+[
+7,
+"_$sBOWV",
+false
+],
+[
+7,
+"_$ss23_ContiguousArrayStorageCMn",
+false
+],
+[
+5,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+6,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+2,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+20,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+7,
+"_swift_deallocClassInstance",
+false
+],
+[
+7,
+"_OBJC_METACLASS_$__TtCs12_SwiftObject",
+false
+],
+[
+7,
+"_swift_deletedMethodError",
+false
+],
+[
+7,
+"_OBJC_CLASS_$__TtCs12_SwiftObject",
+false
+],
+[
+7,
+"_$sBoWV",
+false
+]
+],
+"main": true,
+"minos": "17.0",
+"platform": "ios-simulator",
+"ptrauth_abi": null,
+"rpaths": [
+"/usr/lib/swift",
+"@executable_path/Frameworks"
+],
+"sdk": "27.0",
+"signature": {
+"adhoc": true,
+"cds": [
+{
+"flags": 2,
+"hash_type": 2,
+"identifier": "org.inix.multi.app",
+"info_plist_hash": "d42de9bf8a5dec490e41b723f70d5b07daab8725e77fab4adaf126fe27e6270a",
+"page_size": 16384,
+"pages_ok": true,
+"resources_hash": "9bfd488b4c52fd3e9dd8c509c060d6caf745da014717649d4c39800da85e8b2a",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": null,
+"version": 132096
+}
+],
+"cms": false,
+"der_entitlements": {
+"get-task-allow": true
+},
+"entitlements": {
+"get-task-allow": true
+},
+"identifier": "org.inix.multi.app",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": null,
+"valid_superblob": true
+}
+}
+],
+"PlugIns/MultiExt.appex/MultiExt": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/WidgetKit.framework/WidgetKit"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/SwiftUI.framework/SwiftUI"
+},
+{
+"kind": "weak",
+"name": "/System/Library/Frameworks/UIKit.framework/UIKit"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreLocation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftQuartzCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftMetal.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreImage.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftsimd.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftSpatial.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftOSLog.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreAudio.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftIntents.dylib"
+}
+],
+"encrypted": false,
+"exports": [],
+"filetype": "execute",
+"flags": 2097285,
+"id": null,
+"imports": [
+[
+1,
+"_NSExtensionMain",
+false
+],
+[
+1,
+"_$s10Foundation4DateVMa",
+false
+],
+[
+4,
+"_$s9WidgetKit13TimelineEntryPAAE9relevanceAA0cD9RelevanceVSgvg",
+false
+],
+[
+5,
+"_swift_getSingletonMetadata",
+false
+],
+[
+5,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+5,
+"_swift_getWitnessTable",
+false
+],
+[
+1,
+"_$s10Foundation4DateVACycfC",
+false
+],
+[
+4,
+"_$s9WidgetKit8TimelineV7entries6policyACyxGSayxG_AA0C12ReloadPolicyVtcfC",
+false
+],
+[
+4,
+"_$s9WidgetKit20TimelineReloadPolicyV5neverACvgZ",
+false
+],
+[
+5,
+"_swift_allocObject",
+false
+],
+[
+4,
+"_$s9WidgetKit20TimelineReloadPolicyVMa",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderPAAE9relevanceAA0A9RelevanceVyytGyYaF",
+true
+],
+[
+6,
+"_swift_task_alloc",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderPAAE9relevanceAA0A9RelevanceVyytGyYaFTu",
+true
+],
+[
+6,
+"_swift_task_dealloc",
+false
+],
+[
+7,
+"_$s7SwiftUI4TextV_9tableName6bundle7commentAcA18LocalizedStringKeyV_SSSgSo8NSBundleCSgs06StaticI0VSgtcfC",
+false
+],
+[
+7,
+"_$s7SwiftUI18LocalizedStringKeyV13stringLiteralACSS_tcfC",
+false
+],
+[
+4,
+"_$s9WidgetKit19StaticConfigurationVyxG7SwiftUI0aD0AAMc",
+false
+],
+[
+5,
+"_swift_getTypeByMangledNameInContextInMetadataState2",
+false
+],
+[
+5,
+"_swift_bridgeObjectRelease",
+false
+],
+[
+4,
+"_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVF",
+false
+],
+[
+4,
+"_$s9WidgetKit19StaticConfigurationV4kind8provider7contentACyxGSS_qd__x5EntryQyd__ctcAA16TimelineProviderRd__lufC",
+false
+],
+[
+7,
+"_$s7SwiftUI4TextVAA4ViewAAWP",
+false
+],
+[
+7,
+"_$s7SwiftUI4TextVN",
+false
+],
+[
+4,
+"_$s7SwiftUI6WidgetP0C3KitE4mainyyFZ",
+false
+],
+[
+5,
+"_swift_getOpaqueTypeConformance2",
+false
+],
+[
+5,
+"_swift_getEnumTagSinglePayloadGeneric",
+false
+],
+[
+5,
+"_swift_storeEnumTagSinglePayloadGeneric",
+false
+],
+[
+5,
+"_swift_initStructMetadata",
+false
+],
+[
+4,
+"_$s7SwiftUI19WidgetConfigurationP0C3KitE24configurationDisplayNameyQrAA18LocalizedStringKeyVFQOMQ",
+false
+],
+[
+4,
+"_$s9WidgetKit8TimelineVMn",
+false
+],
+[
+5,
+"_$ss23_ContiguousArrayStorageCMn",
+false
+],
+[
+7,
+"_$s7SwiftUI4TextVMn",
+false
+],
+[
+4,
+"_$s9WidgetKit19StaticConfigurationVMn",
+false
+],
+[
+1,
+"_$s10Foundation4DateVMn",
+false
+],
+[
+5,
+"_$sytWV",
+false
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+13,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+14,
+"__swift_FORCE_LOAD_$_swiftUniformTypeIdentifiers",
+true
+],
+[
+1,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+15,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftUIKit",
+true
+],
+[
+16,
+"__swift_FORCE_LOAD_$_swiftCoreLocation",
+true
+],
+[
+17,
+"__swift_FORCE_LOAD_$_swiftQuartzCore",
+true
+],
+[
+18,
+"__swift_FORCE_LOAD_$_swiftMetal",
+true
+],
+[
+19,
+"__swift_FORCE_LOAD_$_swiftCoreImage",
+true
+],
+[
+20,
+"__swift_FORCE_LOAD_$_swiftsimd",
+true
+],
+[
+21,
+"__swift_FORCE_LOAD_$_swiftSpatial",
+true
+],
+[
+22,
+"__swift_FORCE_LOAD_$_swiftOSLog",
+true
+],
+[
+23,
+"__swift_FORCE_LOAD_$_swiftCoreAudio",
+true
+],
+[
+24,
+"__swift_FORCE_LOAD_$_swiftIntents",
+true
+],
+[
+4,
+"_$s9WidgetKit13TimelineEntryMp",
+false
+],
+[
+4,
+"_$s9WidgetKit13TimelineEntryP4date10Foundation4DateVvgTq",
+false
+],
+[
+4,
+"_$s9WidgetKit13TimelineEntryP9relevanceAA0cD9RelevanceVSgvgTq",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderMp",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderP5EntryAC_AA0cE0Tn",
+false
+],
+[
+4,
+"_$s5Entry9WidgetKit16TimelineProviderPTl",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderP11placeholder2in5EntryQzAA0cD7ContextV_tFTq",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderP11getSnapshot2in10completionyAA0cD7ContextV_y5EntryQzctFTq",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderP03getC02in10completionyAA0cD7ContextV_yAA0C0Vy5EntryQzGctFTq",
+false
+],
+[
+4,
+"_$s9WidgetKit16TimelineProviderP9relevanceAA0A9RelevanceVyytGyYaFTq",
+true
+],
+[
+7,
+"_$s7SwiftUI6WidgetMp",
+false
+],
+[
+7,
+"_$s7SwiftUI6WidgetP4BodyAC_AA0C13ConfigurationTn",
+false
+],
+[
+7,
+"_$s4Body7SwiftUI6WidgetPTl",
+false
+],
+[
+7,
+"_$s7SwiftUI6WidgetPxycfCTq",
+false
+],
+[
+7,
+"_$s7SwiftUI6WidgetP4body4BodyQzvgTq",
+false
+],
+[
+7,
+"_$s7SwiftUI19WidgetConfigurationMp",
+false
+]
+],
+"main": true,
+"minos": "17.0",
+"platform": "ios-simulator",
+"ptrauth_abi": null,
+"rpaths": [
+"/usr/lib/swift",
+"@executable_path/Frameworks",
+"@executable_path/../../Frameworks"
+],
+"sdk": "27.0",
+"signature": {
+"adhoc": true,
+"cds": [
+{
+"flags": 2,
+"hash_type": 2,
+"identifier": "org.inix.multi.app.ext",
+"info_plist_hash": "798246589cc6db222401b8bee85de6102780d1cf5edd4d4610a46db1257d063e",
+"page_size": 16384,
+"pages_ok": true,
+"resources_hash": "8281b136431f0e3c0e19a3c865fb5ed914235b2d7d5dc83842dd7a1a0e0bd7e6",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": null,
+"version": 132096
+}
+],
+"cms": false,
+"der_entitlements": {
+"get-task-allow": true
+},
+"entitlements": {
+"get-task-allow": true
+},
+"identifier": "org.inix.multi.app.ext",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": null,
+"valid_superblob": true
+}
+}
+]
+},
+"metallibs": {},
+"name": "a-multiapp",
+"schema": "inix-593-facts-v1",
+"source_sha256": "bde9b1b5b0d749d2f4e325157e2b28a906eaefac875327ca591095c74d3ef10e"
+}

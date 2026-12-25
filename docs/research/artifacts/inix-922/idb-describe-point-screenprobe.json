@@ -1,0 +1,168 @@
+{
+ "100 265": {
+  "AXFrame": "{{20, 250}, {200, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider",
+  "AXValue": 0.5,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 250
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ "100 305": {
+  "AXFrame": "{{20, 290}, {200, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.field",
+  "AXValue": "Name",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 200,
+   "x": 20,
+   "y": 290
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "TextField"
+ },
+ "201 135": {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ "30 130": {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "StaticText",
+   "Scrollable"
+  ],
+  "type": "StaticText"
+ },
+ "300 600": {
+  "exit": 1,
+  "stderr": "No translation object returned for simulator. This means you have likely specified a point onscreen that is invalid or invisible due to a fullscreen dialog"
+ },
+ "40 224": {
+  "AXFrame": "{{20, 210}, {63, 28}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.switch",
+  "AXValue": "1",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 28,
+   "width": 63,
+   "x": 20,
+   "y": 210
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "Button"
+  ],
+  "type": "CheckBox"
+ },
+ "5 5": {
+  "exit": 1,
+  "stderr": "No translation object returned for simulator. This means you have likely specified a point onscreen that is invalid or invisible due to a fullscreen dialog"
+ },
+ "60 180": {
+  "AXFrame": "{{20, 160}, {100, 40}}",
+  "AXLabel": "Tap",
+  "AXUniqueId": "probe.button",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 40,
+   "width": 100,
+   "x": 20,
+   "y": 160
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ }
+}

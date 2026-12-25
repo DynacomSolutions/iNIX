@@ -1,0 +1,65 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.example.ssuprobe
+    intents:
+    - metadata:
+        name: OpenNotesIntent_0
+        title: Open notes
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Open notes in ${+applicationName}'
+          - '{${+prefix} }${+applicationName} open notes'
+          - '{${+prefix} }In ${+applicationName} open notes'
+          - '{${+prefix} }Open my notes with ${+applicationName}'
+          - '{${+prefix} }What''s in my notes in ${+applicationName}?'
+          - '{${+prefix} }Show me my notes using ${+applicationName}'
+          - '{${+prefix} }Notes, ${+applicationName}'
+          - '{${+prefix} }Go to notes in ${+applicationName}'
+          - '{${+prefix} }Launch ${+applicationName}'
+          - '{${+prefix} }Start ${+applicationName} notes'
+    - metadata:
+        name: ShowNoteIntent_1
+        title: Show note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }${+applicationName} show ${NoteEntity}'
+          - '{${+prefix} }Show ${NoteEntity} in ${+applicationName}'
+          - '{${+prefix} }Open ${NoteEntity} with ${+applicationName}'
+          - '{${+prefix} }Find ${NoteEntity} in ${+applicationName}'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+    - SSU Probe
+- name: NoteEntity
+  type: ssu/parameter
+  definitions:
+  - locale: en
+    synomyms:
+    - Note
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/prefix/en.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/en.yaml

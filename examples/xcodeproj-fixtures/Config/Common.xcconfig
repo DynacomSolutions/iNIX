@@ -1,0 +1,5 @@
+// Root of the chain.
+SWIFT_VERSION = 6.0
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+BUNDLE_PREFIX = com.example
+OTHER_SWIFT_FLAGS = $(inherited) -DCOMMON

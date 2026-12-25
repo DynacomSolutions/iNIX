@@ -1,0 +1,29 @@
+# 12.INIX-693: SecAssessmentTicketRegister of the notarised Catalyst app's ticket (gk_ticket, 12.INIX-677 fixture), DXRUN_TRACE=2,
+# services trustd, securityd (pid 2970384 = 0x2d5310), syspolicyd. Mach traffic of the thread that answers the client, then the result.
+dxrun: mach_msg received id 536870912 size 116 on 0x2f03
+[2967420] wait4(7) 0x2d53fe 0x7f1510890288 0x1 0x0 lr 0x1000011c0
+[2967420]   -> 0x0
+[2967420] mach trap -47 0x7f1510890288 0x403000106 0x0 0x0 0x0 0xb0300000000
+[2973798] mach trap -19 0x103 0x3203 0x0 0x1 0x0 0x0
+[2973798] mach trap -18 0x103 0x3203 0x1801d5220 0xfffff0007fc00000 0x701151c00 0x0
+[2973798] mach trap -18 0x103 0x503 0x1801d5220 0xfffff0007fc00000 0x701152540 0x0
+[2973798] mach trap -16 0x103 0x1 0x7f1b8f3ac73c 0xfffffc088 0x8 0xffffffffffffffff
+[2973798] mach trap -47 0x7f1b8f3ac740 0x402000003 0x2880001513 0x260300003203 0x44e00000000 0x260300000001
+dxrun: mach_msg send id 1102 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1202 size 44 on 0x2603
+[2973798] open_nocancel(398) 0x7f1b8f3ab52e 0x1100000 0x0 0x7f1b8f3ab565 lr 0x1804d0c64
+    path /System/Library/Frameworks/Security.framework/Resources
+[2973798]   -> 0xa
+[2973798] fstatfs64(346) 0xa 0x7f1b8f3aa370 0x3ff800 0x300faa320 lr 0x180393814
+[2973798]   -> 0x0
+...
+    path /System/Library/Frameworks/Security.framework/Resources/SecDebugErrorMessages.strings
+    path /System/Library/Frameworks/Security.framework/Resources/SecDebugErrorMessages.strings
+...
+register 0
+register: Error Domain=NSOSStatusErrorDomain Code=-1 "kCFStreamErrorHTTPParseFailure / kCFSocketError / kCFStreamErrorDomainCustom / kCSIdentityUnknownAuthorityErr / qErr / telGenericError / dsNoExtsM
+# gid 7 (the port that answered 1102 with 1202) dies with securityd when lshost stops the services:
+[2967420] kill(37) 0x2d5310 0x9 0x1 0x1 lr 0x100001460
+dxrun: gid 5 is a dead name
+dxrun: gid 7 is a dead name
+dxrun: gid 7 is a dead name

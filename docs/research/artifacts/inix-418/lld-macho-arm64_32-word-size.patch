@@ -1,0 +1,113 @@
+Subject: [PATCH] [lld][MachO] Store pointer-sized words for arm64_32
+
+LazyPointerSection::writeTo, NonLazyPointerSectionBase::writeTo and
+ObjCSelRefsHelper::makeSelRef stored every word with write64le. On arm64_32
+a word is 4 bytes (target->wordSize), so each store wrote 4 bytes past its
+slot:
+
+* the last __la_symbol_ptr slot overwrote the first word of the next
+  section;
+* because Writer::writeSections writes the output sections in parallel,
+  that word was either the intended value or 0, so the output (and its
+  LC_UUID, a hash of the output) differed from link to link;
+* makeSelRef allocated wordSize bytes and then wrote 8.
+
+Add a small writeWord() helper that stores wordSize bytes and use it for
+the three stores. The test links an arm64_32 executable with two lazy
+symbols and checks that __la_symbol_ptr is 8 bytes and that the first word
+of __data survives. Without the fix the word is 0 on some schedules.
+
+---
+diff --git a/lld/MachO/SyntheticSections.cpp b/lld/MachO/SyntheticSections.cpp
+--- a/lld/MachO/SyntheticSections.cpp
++++ b/lld/MachO/SyntheticSections.cpp
+@@ -380,6 +380,15 @@ void macho::writeChainedFixup(uint8_t *buf, const Symbol *sym, int64_t addend) {
+     writeChainedRebase(buf, sym->getVA() + addend);
+ }
+ 
++// Stores a pointer-sized little-endian word. arm64_32 pointers are 4 bytes, so
++// write64le would spill into the next slot or the next section.
++static void writeWord(uint8_t *buf, uint64_t value) {
++  if (target->wordSize == 8)
++    write64le(buf, value);
++  else
++    write32le(buf, value);
++}
++
+ void NonLazyPointerSectionBase::writeTo(uint8_t *buf) const {
+   if (config->emitChainedFixups) {
+     for (const auto &[i, entry] : llvm::enumerate(entries))
+@@ -387,7 +396,7 @@ void NonLazyPointerSectionBase::writeTo(uint8_t *buf) const {
+   } else {
+     for (const auto &[i, entry] : llvm::enumerate(entries))
+       if (auto *defined = dyn_cast<Defined>(entry))
+-        write64le(&buf[i * target->wordSize], defined->getVA());
++        writeWord(&buf[i * target->wordSize], defined->getVA());
+   }
+ }
+ 
+@@ -852,7 +861,7 @@ ConcatInputSection *ObjCSelRefsHelper::makeSelRef(StringRef methname) {
+ 
+   size_t wordSize = target->wordSize;
+   uint8_t *selrefData = bAlloc().Allocate<uint8_t>(wordSize);
+-  write64le(selrefData, methnameOffset);
++  writeWord(selrefData, methnameOffset);
+   ConcatInputSection *objcSelref =
+       makeSyntheticInputSection(segment_names::data, section_names::objcSelrefs,
+                                 S_LITERAL_POINTERS | S_ATTR_NO_DEAD_STRIP,
+@@ -978,10 +987,10 @@ void LazyPointerSection::writeTo(uint8_t *buf) const {
+         uint64_t stubHelperOffset =
+             target->stubHelperHeaderSize +
+             dysym->stubsHelperIndex * target->stubHelperEntrySize;
+-        write64le(buf + off, in.stubHelper->addr + stubHelperOffset);
++        writeWord(buf + off, in.stubHelper->addr + stubHelperOffset);
+       }
+     } else {
+-      write64le(buf + off, sym->getVA());
++      writeWord(buf + off, sym->getVA());
+     }
+     off += target->wordSize;
+   }
+diff --git a/lld/test/MachO/arm64-32-lazy-ptr.s b/lld/test/MachO/arm64-32-lazy-ptr.s
+new file mode 100644
+--- /dev/null
++++ b/lld/test/MachO/arm64-32-lazy-ptr.s
+@@ -0,0 +1,38 @@
++# REQUIRES: aarch64
++# RUN: rm -rf %t; split-file %s %t
++# RUN: llvm-mc -filetype=obj -triple=arm64_32-apple-watchos %t/foo.s -o %t/foo.o
++# RUN: llvm-mc -filetype=obj -triple=arm64_32-apple-watchos %t/test.s -o %t/test.o
++# RUN: %lld-watchos -dylib -install_name @executable_path/libfoo.dylib %t/foo.o -o %t/libfoo.dylib
++# RUN: %lld-watchos %t/libfoo.dylib %t/test.o -o %t/test -no_fixup_chains
++# RUN: llvm-objdump --macho --section-headers %t/test | FileCheck %s --check-prefix=LAZY
++# RUN: llvm-objdump --macho --section=__DATA,__data -s %t/test | FileCheck %s --check-prefix=DATA
++
++## An arm64_32 lazy pointer is 4 bytes wide. LazyPointerSection::writeTo used to
++## store 8 bytes per slot, so the last slot overwrote the first word of the next
++## section. The sections are written in parallel, so the corrupted word was
++## either the right value or 0, depending on the thread schedule.
++
++# LAZY: __la_symbol_ptr 00000008
++
++## __data starts with the word of test.s; it must stay intact.
++# DATA: Contents of (__DATA,__data) section
++# DATA-NEXT: {{[0-9a-f]+}} deadbeef
++
++#--- foo.s
++.globl _foo, _bar
++_foo:
++  ret
++_bar:
++  ret
++
++#--- test.s
++.globl _main
++_main:
++  bl _foo
++  bl _bar
++  ret
++
++.data
++.globl _word
++_word:
++  .long 0xdeadbeef

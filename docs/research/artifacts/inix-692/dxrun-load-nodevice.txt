@@ -1,0 +1,37 @@
+# 10.INIX-692: the same loader under dxrun without softmtl (no Metal device): CoreRE's brk #1 in re::Engine init, as in inix-680 section 6
+2026-11-06 08:05:34.213 loader[1809499:1809499] -[MTLIOAccelServiceGlobalContext init]: IOServiceAddMatchingNotification failed fffffed1
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x23e924670, fault address 0x23e924670, insn 0xd4200020
+  x0=0x23f3a1d08 x1=0x0 x2=0x10 x3=0x7f905d01ebd0
+  x4=0x1ea467c00 x5=0x3db x6=0x0 x7=0x3db
+  x8=0x1ea474000 x9=0xf6c7e29a81e4c300 x10=0x0 x11=0x7
+  x12=0x3f3a1c8c00241004 x13=0x0 x14=0x7f905d01f8e0 x15=0x0
+  x16=0x180404628 x17=0x29a606df8 x18=0x0 x19=0x7f905d0203c0
+  x20=0x700c2c2d8 x21=0x700c7c700 x22=0x1 x23=0x7f905d0203c0
+  x24=0x700c78000 x25=0x700c82680 x26=0x700d2c000 x27=0x700c74b50
+  x28=0x1 x29=0x7f905d020350 x30=0x23e924670 x31=0x7f905d020320
+  #0 pc 0x23e924670
+  #1 lr 0x23e924670
+  #2    0x23ea9a6bc
+  #3    0x23dea061c
+  #4    0x23f1edf4c
+  #5    0x22cb281e4
+  #6    0x22c9fb3a0
+  #7    0x22ce8d3f0
+  #8    0x22cd883b8
+  #9    0x18035d4b0
+  #10    0x180346630
+  #11    0x22cd8463c
+  #12    0x285c11e18
+  #13    0x285c136ec
+  #14    0x18037b314
+  #15    0x1803529e4
+  #16    0x180352924
+  #17    0x1805f9754
+  #18    0x1805bbce8
+  #19    0x18068e264
+  #20    0x181e07c34
+  #21    0x181e800d0
+  #22    0x10000112c
+  #23    0x7f905d0444e4
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+timeout: the monitored command dumped core

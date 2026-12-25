@@ -1,0 +1,9 @@
+# 10.INIX-835: xctest-oracle run 44202063665 (xcode27, macOS 26.5, Xcode 27.0), scripts/darwinuser/firstprog835_mac.sh at 4d4c67ead
+===== FIRSTPROG835 BEGIN =====
+shell selftest: rc 2, ok cases 6, 
+spawn selftest: ok
+shell selftest-0644: rc 126, ok cases 0, bash: selftest-0644: Permission denied
+spawn selftest-0644: errno 13
+shell selftest-missing: rc 127, ok cases 0, bash: selftest-missing: No such file or directory
+spawn selftest-missing: errno 2
+===== FIRSTPROG835 END =====

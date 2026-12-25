@@ -1,0 +1,287 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-200",
+  "created_utc": "2026-10-21T22:50:04Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "bf3ec8ff63a20290c99b0dfe09860077e9050d5f",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "wine",
+      "version": "wine-11.19",
+      "sha256": "1aa6d8522e162c49edff6077eafd25b888a7c011288f30d3ba93f30ad8ebc9b8"
+    },
+    {
+      "name": "metal.exe",
+      "version": "Apple metal version 32023.850 (metalfe-custom-windows)",
+      "sha256": "7afb30781d4084451332d34908ab198f3cb84931239a84a060fa15a02b6d8a76"
+    },
+    {
+      "name": "metallib.exe",
+      "version": "AIR-LLD 32023.850",
+      "sha256": "cba58ef1c94c7865e21539516bec968a99532ab0e899e96b4e5441a208e4bbf1"
+    },
+    {
+      "name": "swbuild",
+      "version": "Swift Build 6.4.1 with the 3.INIX-077, 0004 and 0005 patches",
+      "sha256": "bd74ed2fd4594f98259527859b89eb88874d41ab86da858235fd55cb3baed02d"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "metal-developer-tools-windows-6.2",
+      "kind": "toolchain",
+      "sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Apple Metal Developer Tools 6.2 for Windows, downloaded by the owner with an Apple sign-in; Authenticode-signed by Apple Inc., checked by scripts/metal-wine/authenticode.py in this run and again by the pipeline before it unpacks",
+        "retrieved_utc": "2026-10-17T16:25:00Z",
+        "authenticated": true,
+        "archive_sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e"
+      }
+    },
+    {
+      "id": "wine-kron4ek-11.19-amd64",
+      "kind": "toolchain",
+      "sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://github.com/Kron4ek/Wine-Builds/releases/download/11.19/wine-11.19-amd64.tar.xz (4.INIX-168; sha256 equals the digest GitHub reports for the release asset; the build is not signed)",
+        "retrieved_utc": "2026-10-17T16:20:00Z",
+        "authenticated": false,
+        "archive_sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest-standin",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/standin_selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:41:48Z",
+      "log_sha256": "ba45ca52d84c507ac5fb154b5399bf0b1a91ac5a9be02535624bdcd272ae3964",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-pipeline",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/pipeline.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:41:49Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-devdir",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:41:49Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-assert",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/pipeline_assert.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:41:49Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "bench",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/bench_200.py",
+        "--wine",
+        "$WINE_ROOT/wine-11.19-amd64/bin/wine",
+        "--metal-cache",
+        "$CACHE",
+        "--p7zip",
+        "$P7ZIP",
+        "--work",
+        "$WORK/bench",
+        "--out",
+        "$WORK/bench-after.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:41:49Z",
+      "log_sha256": "5dab64d424db02127ada4aff9337081c98f0927a1f23d83cd229003fcf10cedd",
+      "log_sanitised": true
+    },
+    {
+      "id": "e2e-metal",
+      "argv": [
+        "bash",
+        "scripts/swiftbuild/standins/e2e_metal.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T22:45:00Z",
+      "log_sha256": "38497c92819c5991f392854301b0c164d4d105de7f9521a8b82a39a61b279875",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bench-before.json",
+      "path": "docs/research/artifacts/inix-200/bench-before.json",
+      "sha256": "96158f437d63e41d3e41713ccc189f25efac44f8a48f6464a9c026adef041773"
+    },
+    {
+      "id": "bench-after.json",
+      "path": "docs/research/artifacts/inix-200/bench-after.json",
+      "sha256": "060448b92fe7dd10da065734c35d73067ee382b708cc39a680c43b18893fc683"
+    },
+    {
+      "id": "e2e-metal.log",
+      "path": "docs/research/artifacts/inix-200/e2e-metal.log",
+      "sha256": "38497c92819c5991f392854301b0c164d4d105de7f9521a8b82a39a61b279875"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest-standin",
+        "selftest-pipeline",
+        "selftest-devdir",
+        "selftest-assert"
+      ],
+      "output_ids": [
+        "e2e-metal.log"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "bench",
+        "e2e-metal"
+      ],
+      "output_ids": [
+        "bench-before.json",
+        "bench-after.json",
+        "e2e-metal.log"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-metal"
+      ],
+      "output_ids": [
+        "e2e-metal.log"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no resources besides the Metal library"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-metal"
+      ],
+      "output_ids": [
+        "e2e-metal.log"
+      ]
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the Metal route does not sign"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple hardware host; no library was loaded by Metal (4.INIX-126)"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-syntax",
+      "stage": "compile",
+      "description": "e2e_metal.sh negative neg-syntax still fails as required after the 4.INIX-200 change",
+      "command_id": "e2e-metal",
+      "expected_failure": "see e2e-metal.log",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nowine",
+      "stage": "compile",
+      "description": "e2e_metal.sh negative neg-nowine still fails as required after the 4.INIX-200 change",
+      "command_id": "e2e-metal",
+      "expected_failure": "see e2e-metal.log",
+      "result": "pass"
+    },
+    {
+      "id": "neg-noinstaller",
+      "stage": "compile",
+      "description": "e2e_metal.sh negative neg-noinstaller still fails as required after the 4.INIX-200 change",
+      "command_id": "e2e-metal",
+      "expected_failure": "see e2e-metal.log",
+      "result": "pass"
+    },
+    {
+      "id": "neg-wronginstaller",
+      "stage": "compile",
+      "description": "e2e_metal.sh negative neg-wronginstaller still fails as required after the 4.INIX-200 change",
+      "command_id": "e2e-metal",
+      "expected_failure": "see e2e-metal.log",
+      "result": "pass"
+    },
+    {
+      "id": "direct-neg",
+      "stage": "compile",
+      "description": "e2e_metal.sh negative direct-neg still fails as required after the 4.INIX-200 change",
+      "command_id": "e2e-metal",
+      "expected_failure": "see e2e-metal.log",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "A `metal -c` through the stand-in took 5.3 s before (measured at load 35.77) and 1.3 s after (load 32.21); eight compiles took 43.14 s and 2.06 s; a call after 6 s idle took 5.4 s and 2.11 s. The cause was the stand-in's output pipes, which Wine's session processes keep open until the Wine server exits, not Wine start-up. Tool runs now share the prefix in parallel, and every Wine run is still in `unshare -U -n` (38 logged runs). An iOS app target with eight shaders built in 46.49 s through Swift Build (60 s before, measured once). Timings depend on the load of the shared host."
+  }
+}

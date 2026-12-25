@@ -1,0 +1,128 @@
+=== INIX-771 HOST
+Linux x86_64
+=== INIX-771 UNPACK
+artefact sha256 51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c
+probe mh-avfoundation
+probe mh-corebluetooth
+probe mh-coregraphics
+probe mh-corelocation
+probe mh-coreml
+probe mh-coremotion
+probe pn-coredata
+probe pn-cryptokit
+probe pn-filemanager
+probe pn-keychain
+probe pn-network
+probe pn-sqlite
+probe pn-swiftdata
+probe pn-urlsession
+probe ws-system-stat
+probe ws-uikit-nstexttable
+probe xs-app-groups
+probe xs-storekit
+probe xs-universal-links
+=== INIX-771 CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-771 CREATE
+--- create
+D374FF5C-1B08-4CE3-BC72-E517653F6971
+--- create stderr
+--- create exit 0
+udid D374FF5C-1B08-4CE3-BC72-E517653F6971
+=== INIX-771 BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-771 (D374FF5C-1B08-4CE3-BC72-E517653F6971).
+[2026-11-25 16:32:11 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+=== INIX-771 SPAWN
+--- spawn-mh-avfoundation
+--- spawn-mh-avfoundation stderr
+--- spawn-mh-avfoundation exit 0
+--- spawn-mh-corebluetooth
+--- spawn-mh-corebluetooth stderr
+--- spawn-mh-corebluetooth exit 0
+--- spawn-mh-coregraphics
+--- spawn-mh-coregraphics stderr
+--- spawn-mh-coregraphics exit 0
+--- spawn-mh-corelocation
+--- spawn-mh-corelocation stderr
+--- spawn-mh-corelocation exit 0
+--- spawn-mh-coreml
+--- spawn-mh-coreml stderr
+--- spawn-mh-coreml exit 0
+--- spawn-mh-coremotion
+--- spawn-mh-coremotion stderr
+--- spawn-mh-coremotion exit 0
+--- spawn-pn-coredata
+0 true
+--- spawn-pn-coredata stderr
+--- spawn-pn-coredata exit 0
+--- spawn-pn-cryptokit
+239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5 true
+true true
+true
+false
+--- spawn-pn-cryptokit stderr
+--- spawn-pn-cryptokit exit 0
+--- spawn-pn-filemanager
+Optional(2026-11-25 16:34:21 +0000) Optional(549755813888)
+file://<repo-root>/.data/_host/tmp/inix-771-diff/inix-771.dWYJmt/home/Library/Developer/CoreSimulator/Devices/D374FF5C-1B08-4CE3-BC72-E517653F6971/data/Library/Application%20Support/probe.bin
+--- spawn-pn-filemanager stderr
+--- spawn-pn-filemanager exit 0
+--- spawn-pn-keychain
+signed without keychain-access-groups
+false false false 0
+--- spawn-pn-keychain stderr
+--- spawn-pn-keychain exit 0
+--- spawn-pn-network
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network stderr
+--- spawn-pn-network exit 0
+--- spawn-pn-sqlite
+true false false false
+--- spawn-pn-sqlite stderr
+--- spawn-pn-sqlite exit 0
+--- spawn-pn-swiftdata
+1
+--- spawn-pn-swiftdata stderr
+--- spawn-pn-swiftdata exit 0
+--- spawn-pn-urlsession
+url error -1003 false false
+--- spawn-pn-urlsession stderr
+--- spawn-pn-urlsession exit 0
+--- spawn-ws-system-stat
+4096 [.ownerReadExecute, .groupReadExecute, .otherReadExecute] true false 4096
+4096 DeviceID(rawValue: 16777220)
+--- spawn-ws-system-stat stderr
+--- spawn-ws-system-stat exit 0
+--- spawn-ws-uikit-nstexttable
+2 4
+--- spawn-ws-uikit-nstexttable stderr
+--- spawn-ws-uikit-nstexttable exit 0
+--- spawn-xs-app-groups
+nil
+--- spawn-xs-app-groups stderr
+--- spawn-xs-app-groups exit 0
+--- spawn-xs-storekit
+0 []
+--- spawn-xs-storekit stderr
+--- spawn-xs-storekit exit 0
+--- spawn-xs-universal-links
+Optional("note") Optional("settings")
+--- spawn-xs-universal-links stderr
+--- spawn-xs-universal-links exit 0
+=== INIX-771 SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-771 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-771 END

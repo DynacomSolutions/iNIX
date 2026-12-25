@@ -1,0 +1,182 @@
+{
+ "cells": [
+  {
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "id": "macos-lab-metal",
+   "runs": [
+    {
+     "artefacts": {
+      "default.metallib": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+     },
+     "cache": {
+      "bytes": 657884277,
+      "files": 1901
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.26,
+     "cpu_user_s": 0.23,
+     "exit_code": 0,
+     "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+     "log_tail": "<data-dir>/inix-369/work/macos-lab-metal/out/default.metallib",
+     "max_rss_kb": 22172,
+     "run": "cold",
+     "started_utc": "2026-10-22T06:12:37Z",
+     "wall_s": 49.23
+    },
+    {
+     "artefacts": {
+      "default.metallib": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+     },
+     "cache": {
+      "bytes": 657884277,
+      "files": 1902
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.19,
+     "cpu_user_s": 0.2,
+     "exit_code": 0,
+     "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+     "log_tail": "<data-dir>/inix-369/work/macos-lab-metal/out/default.metallib",
+     "max_rss_kb": 22172,
+     "run": "warm",
+     "started_utc": "2026-10-22T06:13:27Z",
+     "wall_s": 1.6
+    },
+    {
+     "artefacts": {},
+     "cache": {
+      "bytes": 657884417,
+      "files": 1904
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.04,
+     "cpu_user_s": 0.09,
+     "exit_code": 1,
+     "log_sha256": "d6a55cf10c56367e8649ec36a21db8d7cd1b2ef3a85fa0f536da07326a810f38",
+     "log_tail": "metal -c examples/macos-lab/Resources/Lab.metal: exit 1\nmetal: error: Apple Metal Developer Tools for Windows installer not found. Download Metal_Developer_Tools*Windows.exe with an Apple sign-in and set INIX_METAL_INSTALLER to it (pinned sha256: f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e)\n",
+     "max_rss_kb": 52972,
+     "run": "poison",
+     "started_utc": "2026-10-22T06:13:36Z",
+     "wall_s": 0.2
+    },
+    {
+     "artefacts": {
+      "default.metallib": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+     },
+     "cache": {
+      "bytes": 657884360,
+      "files": 1904
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.2,
+     "cpu_user_s": 0.2,
+     "exit_code": 0,
+     "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+     "log_tail": "<data-dir>/inix-369/work/macos-lab-metal/out/default.metallib",
+     "max_rss_kb": 52972,
+     "run": "keypoison-second-installer-hash",
+     "started_utc": "2026-10-22T06:13:38Z",
+     "wall_s": 3.0
+    },
+    {
+     "artefacts": {
+      "default.metallib": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+     },
+     "cache": {
+      "bytes": 1311570947,
+      "files": 3795
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.19,
+     "cpu_user_s": 0.21,
+     "exit_code": 0,
+     "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+     "log_tail": "<data-dir>/inix-369/work/macos-lab-metal/out/default.metallib",
+     "max_rss_kb": 52972,
+     "run": "keypoison-other-wine-version",
+     "started_utc": "2026-10-22T06:14:19Z",
+     "wall_s": 6.8
+    },
+    {
+     "artefacts": {
+      "default.metallib": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+     },
+     "cache": {
+      "bytes": 657884277,
+      "files": 1901
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.36,
+     "cpu_user_s": 0.27,
+     "exit_code": 0,
+     "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+     "log_tail": "<data-dir>/inix-369/work/macos-lab-metal/out/default.metallib",
+     "max_rss_kb": 52972,
+     "run": "keypoison-planted-prefix-identity",
+     "started_utc": "2026-10-22T06:14:51Z",
+     "wall_s": 78.84
+    }
+   ],
+   "verdict": {
+    "artefact_count": 1,
+    "cache_isolation": "failed-loudly",
+    "cache_used": true,
+    "cold_ok": true,
+    "determinism_cold_warm": "byte-equal",
+    "determinism_diff": null,
+    "good": true,
+    "key_poisons": [
+     {
+      "describe": "a second, valid-looking installer-hash directory (unpinned key, its own ok.json and a fake metal.exe) planted beside the pinned one",
+      "exit_code": 0,
+      "id": "second-installer-hash",
+      "planted_files": 2,
+      "verdict": "unchanged"
+     },
+     {
+      "describe": "a wrapper that reports another `wine --version` runs in the same cache (new prefix beside the first), then the real Wine runs again",
+      "exit_code": 0,
+      "id": "other-wine-version",
+      "planted_files": 0,
+      "verdict": "unchanged"
+     },
+     {
+      "describe": "the prefix of this Wine has its prefix.json rewritten to name another Wine (a prefix from another Wine build under this key)",
+      "exit_code": 0,
+      "id": "planted-prefix-identity",
+      "planted_files": 1,
+      "verdict": "unchanged"
+     }
+    ],
+    "warm_speedup": 30.77
+   }
+  }
+ ],
+ "created_utc": "2026-10-22T06:16:10Z",
+ "host": {
+  "arch": "x86_64",
+  "cpus": 128,
+  "kernel": "7.1.5-arch1-2",
+  "load_after": [
+   51.1,
+   51.5,
+   51.0
+  ],
+  "load_before": [
+   48.9,
+   50.8,
+   50.7
+  ],
+  "mem_available_gib_before": 171.4,
+  "os": "Linux",
+  "scope": false
+ },
+ "schema_version": "perf-report-v1",
+ "source": {
+  "revision": "af55b7b8dd4514028ee29f8642e0582352596f51"
+ }
+}

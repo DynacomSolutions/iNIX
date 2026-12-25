@@ -1,0 +1,164 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.example.ssuprobe
+    intents:
+    - metadata:
+        name: OpenNotesIntent_0
+        title: Open notes
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中打开备忘录
+          - 在${+applicationName}中显示我的备忘录
+        - locale: fr-CA
+          utterances:
+          - Ouvre les notes dans ${+applicationName}
+          - Affiche mes notes dans ${+applicationName}
+        - locale: de
+          utterances:
+          - '{${+prefix} }Open notes in ${+applicationName}'
+          - '{${+prefix} }Show my notes in ${+applicationName}'
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Abrir notas em ${+applicationName}'
+          - '{${+prefix} }Mostrar minhas notas em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Open the notes in ${+applicationName}
+          - Show my notes in ${+applicationName}
+    - metadata:
+        name: ShowNoteIntent_1
+        title: Show note
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中显示${NoteEntity}
+        - locale: fr-CA
+          utterances:
+          - Affiche ${NoteEntity} dans ${+applicationName}
+        - locale: de
+          utterances:
+          - '{${+prefix} }Show ${NoteEntity} in ${+applicationName}'
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Mostrar ${NoteEntity} em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Show ${NoteEntity} in ${+applicationName}
+    - metadata:
+        name: NewNoteIntent_2
+        title: New note
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中创建${NoteKind}备忘录
+        - locale: fr-CA
+          utterances:
+          - Crée une note ${NoteKind} dans ${+applicationName}
+        - locale: de
+          utterances:
+          - '{${+prefix} }Create a ${NoteKind} note in ${+applicationName}'
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Criar uma nota ${NoteKind} em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Create a ${NoteKind} note in ${+applicationName}
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances: []
+        - locale: fr-CA
+          utterances: []
+        - locale: de
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: en-GB
+          utterances: []
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - SSU 探针
+  - locale: fr-CA
+    synomyms:
+    - Sonde SSU
+  - locale: de
+    synomyms:
+    - SSU Probe
+  - locale: pt-BR
+    synomyms:
+    - Sonda SSU
+  - locale: en-GB
+    synomyms:
+    - SSU Probe
+- name: NoteKind
+  type: ssu/parameter
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - 文本
+    - 清单
+  - locale: fr-CA
+    synomyms:
+    - Texte
+    - Liste de vérification
+  - locale: de
+    synomyms:
+    - Text
+    - Checklist
+  - locale: pt-BR
+    synomyms:
+    - Texto
+    - Lista de verificação
+  - locale: en-GB
+    synomyms:
+    - Text
+    - Checklist
+- name: NoteEntity
+  type: ssu/parameter
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - 备忘录
+  - locale: fr-CA
+    synomyms:
+    - Note
+  - locale: de
+    synomyms:
+    - Note
+  - locale: pt-BR
+    synomyms:
+    - Nota
+  - locale: en-GB
+    synomyms:
+    - Note
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: de
+    synomyms:
+      $ref: ssu://Resources/prefix/de.yaml
+  - locale: pt-BR
+    synomyms:
+      $ref: ssu://Resources/prefix/pt.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: de
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/de.yaml
+  - locale: pt-BR
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/pt.yaml

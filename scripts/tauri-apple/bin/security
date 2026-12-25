@@ -1,0 +1,122 @@
+#!/usr/bin/env -S python3 -I
+"""10.INIX-781: the `security` calls that tauri-macos-sign makes for `tauri ios build` with IOS_CERTIFICATE (keychain.rs, identity.rs,
+provisioning_profile.rs), on Linux. A keychain is a JSON file at the path the caller gives (mode 0600, in a 0700 folder) that lists PKCS#12 files
+copied next to it; scripts/tauri-apple/bin/xcodebuild -exportArchive hands each one to export_archive.py, as Xcode finds the identities of the
+keychain search list.
+
+  security list-keychain[s] [-d user] [-s K ...]            print or set the search list (~/Library/Keychains/.inix-search-list)
+  security create-keychain -p PW K                          an empty keychain
+  security unlock-keychain -p PW K | set-keychain-settings ... K | set-key-partition-list ... K
+                                                            accepted (no lock state here); K must exist
+  security import P12 -P PW [-T APP ...] -k K               checks that openssl can read P12 with PW (key and certificate match), then keeps it
+  security find-certificate [-a] [-p] -c NAME [K ...]       PEM of each certificate whose common name contains NAME (the search list if no K)
+  security find-identity [-v] [-p codesigning] [K ...]      `  1) SHA1 "CN"` lines, then `     N valid identities found`
+  security cms -D -i FILE                                   the plist inside a CMS-signed profile (openssl cms -verify -noverify)
+  security delete-keychain K                                removes K, its PKCS#12 files and its search-list entry
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.join(REPO, "scripts", "signing"))
+LIST = os.path.join(os.path.expanduser("~"), "Library", "Keychains", ".inix-search-list")
+
+
+def die(msg, rc=1):
+    sys.stderr.write(f"security (iNIX): {msg}\n"); sys.exit(rc)
+
+
+def search_list():
+    return [l.strip() for l in open(LIST)] if os.path.isfile(LIST) else []
+
+
+def set_search_list(ks):
+    os.makedirs(os.path.dirname(LIST), mode=0o700, exist_ok=True)
+    open(LIST, "w").write("".join(os.path.abspath(k) + "\n" for k in ks if os.path.isfile(k)))
+
+
+def load(k):
+    try: return json.load(open(k))
+    except (OSError, ValueError): die(f"{k}: not a keychain made by this stand-in", 50)
+
+
+def save(k, d):
+    fd = os.open(k, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f: json.dump(d, f, indent=1)
+
+
+def store(k): return k + ".d"
+
+
+def opt(args, flag, default=None):
+    return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else default
+
+
+def keychains(args):
+    """Keychain paths given as trailing operands (those that exist), else the search list."""
+    ks = [a for a in args if not a.startswith("-") and os.path.isfile(a) and a.endswith((".keychain", ".keychain-db"))]
+    return ks or search_list()
+
+
+def certs(ks):
+    import signlib
+    out = []
+    for k in ks:
+        for i in load(k)["identities"]:
+            pem = open(i["cert_pem"], "rb").read()
+            out.append((signlib.cert_info(pem), pem))
+    return out
+
+
+def main():
+    a = sys.argv[1:]
+    if not a: die(__doc__.split("\n\n")[1], 2)
+    cmd, args = a[0], a[1:]
+    if cmd in ("list-keychain", "list-keychains"):
+        if "-s" in args: set_search_list(args[args.index("-s") + 1:]); return
+        for k in search_list(): print(f'    "{k}"')
+    elif cmd == "create-keychain":
+        k = os.path.abspath(args[-1]); os.makedirs(os.path.dirname(k), mode=0o700, exist_ok=True)
+        if os.path.exists(k): die(f"{k}: A keychain with the same name already exists.", 48)
+        os.makedirs(store(k), mode=0o700); save(k, {"identities": []})
+    elif cmd in ("unlock-keychain", "set-keychain-settings", "set-key-partition-list", "lock-keychain", "default-keychain"):
+        if args and args[-1].endswith((".keychain", ".keychain-db")): load(args[-1])
+    elif cmd == "import":
+        import signlib
+        p12, k, pw = args[0], opt(args, "-k"), opt(args, "-P")
+        if not k or pw is None: die("import needs -k KEYCHAIN and -P PASSWORD (this stand-in has no prompt)", 2)
+        d = load(k); n = len(d["identities"])
+        os.environ["INIX_SECURITY_P12PASS"] = pw
+        try:
+            cert, key, _ = signlib.import_p12(p12, "INIX_SECURITY_P12PASS", None); signlib.key_matches(cert, key)
+        except signlib.Reject as e: die(f"SecKeychainItemImport: {e}", 1)
+        base = os.path.join(store(k), str(n))
+        shutil.copyfile(p12, base + ".p12"); os.chmod(base + ".p12", 0o600)
+        fd = os.open(base + ".pass", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600); os.write(fd, pw.encode()); os.close(fd)
+        open(base + ".pem", "wb").write(cert)
+        d["identities"].append({"p12": base + ".p12", "password_file": base + ".pass", "cert_pem": base + ".pem"}); save(k, d)
+        print("1 identity imported.")
+    elif cmd == "find-certificate":
+        name = opt(args, "-c", ""); hits = [(i, p) for i, p in certs(keychains(args)) if name in i["cn"]]
+        if not hits: die("The specified item could not be found in the keychain.", 44)
+        for i, pem in (hits if "-a" in args else hits[:1]):
+            sys.stdout.write(pem.decode() if "-p" in args else f'keychain: "{i["cn"]}"\n')
+    elif cmd == "find-identity":
+        hits = certs(keychains(args))
+        for n, (i, _) in enumerate(hits, 1): print(f'  {n}) {i["sha1"]} "{i["cn"]}"')
+        print(f"     {len(hits)} {'valid ' if '-v' in args else ''}identities found")
+    elif cmd == "cms":
+        import plistlib, signlib
+        if "-D" not in args or "-i" not in args: die("cms: only -D -i FILE is served", 2)
+        try: sys.stdout.buffer.write(plistlib.dumps(signlib.decode_profile(opt(args, "-i"))))
+        except signlib.Reject as e: die(f"cms: {e}", 1)
+    elif cmd == "delete-keychain":
+        for k in args:
+            if not os.path.isfile(k): die(f"{k}: The specified keychain could not be found.", 50)
+            load(k); shutil.rmtree(store(k), ignore_errors=True); os.remove(k)
+            set_search_list([x for x in search_list() if x != os.path.abspath(k)])
+    else:
+        die(f"{cmd}: not served (see {os.path.relpath(__file__, REPO)})", 2)
+
+
+if __name__ == "__main__":
+    main()

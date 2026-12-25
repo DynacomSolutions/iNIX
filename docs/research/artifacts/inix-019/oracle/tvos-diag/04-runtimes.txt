@@ -1,0 +1,35 @@
++ bash -c xcrun simctl list runtimes; xcrun simctl list devicetypes | grep -i "apple tv"; xcodebuild -showdestinations 2>&1 | head -5; ls -la /Library/Developer/CoreSimulator/Volumes /Library/Developer/CoreSimulator/Images 2>&1
+== Runtimes ==
+iOS 26.0 (26.0 - 23A343) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+tvOS 26.0 (26.0 - 23J352) - com.apple.CoreSimulator.SimRuntime.tvOS-26-0
+watchOS 26.0 (26.0 - 23R353) - com.apple.CoreSimulator.SimRuntime.watchOS-26-0
+visionOS 26.0 (26.0 - 23M336) - com.apple.CoreSimulator.SimRuntime.xrOS-26-0
+Apple TV 4K (3rd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K)
+Apple TV 4K (3rd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p)
+Apple TV 4K (2nd generation) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-4K)
+Apple TV 4K (2nd generation) (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-1080p)
+Apple TV 4K (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-4K)
+Apple TV 4K (at 1080p) (com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-1080p)
+Apple TV (com.apple.CoreSimulator.SimDeviceType.Apple-TV-1080p)
+Command line invocation:
+    /Applications/Xcode_26.app/Contents/Developer/usr/bin/xcodebuild -showdestinations
+
+2026-10-17 12:32:38.962 xcodebuild[1298:8038] Writing error result bundle to $TMP
+xcodebuild: error: The directory $REPO/out/diag does not contain an Xcode project, workspace or package.
+/Library/Developer/CoreSimulator/Images:
+total 16
+drwxr-xr-x@ 5 root  wheel   160 Oct 17 12:32 .
+drwxr-xr-x  7 root  wheel   224 Sep 20  2025 ..
+drwxr-xr-x  2 root  wheel    64 Sep 20  2025 Inbox
+-rw-r--r--  1 root  wheel  4517 Oct 17 12:32 images.plist
+drwxr-xr-x  2 root  wheel    64 Sep 20  2025 mnt
+
+/Library/Developer/CoreSimulator/Volumes:
+total 0
+drwxr-xr-x@ 6 root  wheel  192 Sep 20  2025 .
+drwxr-xr-x  7 root  wheel  224 Sep 20  2025 ..
+drwxr-xr-x  3 root  wheel   96 Sep 12  2025 iOS_23A343
+drwxr-xr-x  3 root  wheel   96 Sep  5  2025 tvOS_23J352
+drwxr-xr-x  3 root  wheel   96 Sep 12  2025 watchOS_23R353
+drwxr-xr-x  3 root  wheel   96 Sep  5  2025 xrOS_23M336
+exit=0

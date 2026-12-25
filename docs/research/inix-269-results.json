@@ -1,0 +1,58 @@
+{
+ "row": "8.INIX-269",
+ "date": "2026-10-18",
+ "tool": "rcodesign 0.29.0",
+ "identity": "existing team Developer ID Application certificate (shared p12 copied into the DYNACOM_APPLE_DEVELOPER_ID_* secrets by the owner's driver)",
+ "sign": {
+  "app": "ok",
+  "dmg": "ok",
+  "hardened_runtime_all_slices": true,
+  "secure_timestamp_token_in_cms": true,
+  "for_notarization_flag": true
+ },
+ "owner_devid": {
+  "preflight": "1 existing DEVELOPER_ID_APPLICATION certificate visible to the Dynacom admin key",
+  "create_certificate": "HTTP 403, only the Account Holder may perform the operation, with the consumer app key and with the Dynacom admin key"
+ },
+ "notarisation": [
+  {
+   "file": "MacLab.zip",
+   "sha256": "c41530701ab14c33967831cffc7b6c4006e0744da568eb3ed5dfb63c11710ccc",
+   "submit_exit": 0,
+   "tail": [],
+   "status": "Accepted",
+   "summary": "Ready for distribution",
+   "issues": [],
+   "log_exit": 0
+  },
+  {
+   "file": "MacLab.dmg",
+   "sha256": "d9879c8771364b56e8cb889795b218cf2cb1d7523d04787cb9d056a9c2b4a2ce",
+   "submit_exit": 0,
+   "tail": [
+    "looking up notarization ticket for 2/2/<id>",
+    "found notarization ticket; proceeding with stapling",
+    "stapling DMG with 1863 byte notarization ticket",
+    "writing 11271 byte signature"
+   ],
+   "status": "Accepted",
+   "summary": "Ready for distribution",
+   "issues": [],
+   "log_exit": 0
+  }
+ ],
+ "staple_app": {
+  "exit": 0,
+  "ticket_present": true,
+  "tail": [
+   "looking up notarization ticket for 2/2/<id>",
+   "writing notarization ticket to <out>/MacLab.app/Contents/CodeResources"
+  ]
+ },
+ "result": "accepted",
+ "not_verified": [
+  "codesign --verify, spctl --assess, stapler validate, first launch on a Mac (8.INIX-270)",
+  "dmg and app tickets validated by Apple tooling; adhoc.py treatment of Contents/CodeResources (8.INIX-271)",
+  "pkg (needs a Developer ID Installer certificate)"
+ ]
+}

@@ -1,0 +1,68 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+DEVICE name=iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)) argumentBuffers=1 family=below apple7
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/argbuf-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.43 s) functions=["use_args"]
+FUNC use_args type=3
+PSO compute use_args: OK maxThreads=1024 width=64
+PSO compute use_args: OK
+RUN use_args OK n=8 first=4.0,8.0,12.0,16.0
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/compute-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.18 s) functions=["add_arrays", "reduce_sum"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=64
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC reduce_sum type=3
+PSO compute reduce_sum: OK maxThreads=1024 width=64
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/fconst-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.11 s) functions=["scaled"]
+FUNC scaled type=3
+FUNC scaled has function constants ["gain", "useBias"]: specialised below
+FUNC scaled without constants: pipeline made (Metal does not require the values)
+PSO compute scaled(useBias=true, gain=2.5): OK
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/lab-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.14 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=1024 width=64
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/labios-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.14 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=1024 width=64
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/mesh-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.12 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+PSO mesh tri_mesh+mesh_frag: OK
+RUN tri_mesh+mesh_frag OK inside(4,2)=[255, 255, 255, 255] outside(4,6)=[0, 0, 0, 0]
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/pipeline-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.17 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+FUNC scale_add type=3
+PSO compute scale_add: OK maxThreads=1024 width=64
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+FUNC tri_fragment type=2
+FUNC tri_vertex type=1
+PSO render tri_vertex+tri_fragment: OK
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/probe-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.13 s) functions=["add_arrays", "fill_colour"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=64
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC fill_colour type=2
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/render-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.21 s) functions=["frag", "vtx"]
+FUNC frag type=2
+FUNC vtx type=1
+PSO render vtx+frag: OK
+RUN vtx+frag OK pixel(3,3)=[30, 60, 90, 255]
+FILE <worktree-root>/inix-598/iNIX/docs/research/artifacts/inix-532/oracle-xcode26/shader-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.11 s) functions=["add_arrays"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=64
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+SUMMARY ok

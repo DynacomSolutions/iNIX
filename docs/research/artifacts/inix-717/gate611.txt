@@ -1,0 +1,39 @@
+SAME         fx714@macosx:fx_off_l 
+SAME         fx714@macosx:fx_off_n 
+DIFFERENT    fx714@macosx:fx_off_h buf0: 2871 bytes differ, first at 0: af83fad0 (Mac) vs 0080fad0 (Linux)
+SAME         fx714@macosx:fx_gather 
+DIFFERENT    fx714@macosx:fx_gather_h buf0: 902 bytes differ, first at 10: aa00111f (Mac) vs 0000111f (Linux)
+SAME         fx714@macosx:fx_consts 
+SAME         fx714@macosx:fx_fc 
+SAME         fx714@macosx:fx_off_dyn 
+SAME         fx714@macosx:fx_gather_dyn 
+SAME         fx714@macosx:fx_fc_slot 
+SAME         fx714@macosx:fx_smp_edge_lin_mipn 
+SAME         fx714@macosx:fx_smp_edge_near_mipn 
+SAME         fx714@macosx:fx_smp_mirror_lin_mipn 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipl 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipn 
+SAME         fx714@macosx:fx_smp_repeat_near_mipn 
+SAME         fx714@macosx:fx_smp_repeat_lin 
+SAME         fx714@macosx:fx_smp_edge_lin_mipl 
+SAME         fx714@macosx:fx_smp_edge_lin_mipl_a16 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipl_a8 
+SAME         fx714@macosx:fx_smp_zero_lin_mipn 
+SAME         fx714@macosx:fx_smp_mirror_near 
+DIFFERENT    fx714@macosx:fx_smp_bicubic buf0: 398 bytes differ, first at 40: 9998483f (Mac) vs a9a8483f (Linux)
+DIFFERENT    fx714@macosx:fx_smp_bicubic_px buf0: 1251 bytes differ, first at 0: 3f3f7f3f (Mac) vs 4f4f7f3f (Linux)
+MAC-ERROR    fx714@macosx:fx_lod Error Domain=CompilerError Code=2 "Compilation failed" UserInfo={NSLocalizedDescription=Compilation failed}
+DIFFERENT    fx714@macosx:fx_lod_h buf0: 4237 bytes differ, first at 0: d55c44f1 (Mac) vs c95c4bf1 (Linux)
+SAME         fx714@macosx:fx_lod_q 
+DIFFERENT    fx714@macosx:fx_cube buf0: 18178 bytes differ, first at 0: fefd9d3e (Mac) vs 7dfd9d3e (Linux)
+DIFFERENT    fx714@macosx:fx_cube_n buf0: 482 bytes differ, first at 2: 46fdd8bd (Mac) vs 00fed8bd (Linux)
+DIFFERENT    fx714@macosx:fx_cube_a buf0: 4473 bytes differ, first at 1: 7e936e64 (Mac) vs fedf6e1f (Linux)
+SAME         fx714@macosx:fx_1d 
+SAME         fx714@macosx:fx_int 
+SAME         fx714@macosx:fx_int16 
+NEAR         fx714@macosx:fx_dsmp buf0: 4 bytes differ, first at 2420: 0b2e303e (Mac) vs 0a2e303e (Linux)
+SAME         fx714@macosx:fx_dcmp 
+SAME         fx714@macosx:fx_dgather 
+NEAR         fx714@macosx:fx_darr buf0: 4 bytes differ, first at 5028: 9d395b3e (Mac) vs 9c395b3e (Linux)
+project fx714: same 26, near 2, different 8, linux-error 0, mac-error 1, no-output 0, missing 0
+gate611: 37 cases: same 26, near 2, different 8, linux-error 0, mac-error 1, no-output 0, missing 0

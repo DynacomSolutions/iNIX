@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-device-appletv/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --target-device appletv
+exit=255

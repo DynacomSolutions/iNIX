@@ -1,0 +1,55 @@
+inix	ALL	all	8566	8131	8111
+inix	ALL	fragment	168	163	149
+inix	ALL	kernel	8348	7958	7954
+inix	ALL	vertex	16	10	8
+inix	ALL	visible	34	0	0
+inix	Forge	kernel	11	7	7
+inix	GPUImage3	fragment	75	75	75
+inix	GPUImage3	vertex	5	5	4
+inix	Inferno	visible	34	0	0
+inix	MetalPetal	fragment	78	73	72
+inix	MetalPetal	kernel	8	8	8
+inix	MetalPetal	vertex	3	3	2
+inix	llama.cpp	kernel	1064	687	686
+inix	mlx	kernel	7261	7252	7249
+inix	sample-metal	fragment	15	15	2
+inix	sample-metal	kernel	4	4	4
+inix	sample-metal	vertex	8	2	2
+run	inix	fragment	fail	19
+run	inix	fragment	ok	149
+run	inix	kernel	denied	6
+run	inix	kernel	fail	388
+run	inix	kernel	ok	7954
+run	inix	vertex	fail	8
+run	inix	vertex	ok	8
+run	inix	visible	fail	34
+top refusals inix:
+  279	vector layout ('vec', N, ('float',))
+  107	vector of N
+  34	module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_st
+  4	function constant type ushortN
+  4	argument kind air.render_target
+  4	argument kind air.vertex_input
+  2	pointer argument air.patch_control_point_input
+  1	argument kind air.point_coord
+libraries without results: {'inix': []}
+# sweep with safety modes (tx/b)
+translated 8131 refused 435
+279	vector layout ('vec', N, ('float',))	llama.cpp__ggml__src__ggml-metal__kernel kernel_flash_attn_ext_f32_dk32
+107	vector of N	llama.cpp__ggml__src__ggml-metal__kernel kernel_ssm_scan_ssd_mma_f32
+34	module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_tr	Inferno__Sources__Inferno__Shaders__Gene sinebow
+4	argument kind air.vertex_input	sample-metal__Metal By Example__Lighting main_vertex
+4	argument kind air.render_target	MetalPetal__Frameworks__MetalPetal__Shad metalpetal::alphaToOneInPlace
+4	function constant type ushortN	Forge__Forge__Forge__Shaders.metal@macos conv3x3
+2	pointer argument air.patch_control_point_input	sample-metal__Apple Samples__Tessellatio vertex_triangle
+1	argument kind air.point_coord	MetalPetal__MetalPetalExamples__Shared__ bouncingBallFragment
+# sweep without safety modes (tx/plain)
+translated 8131 refused 435
+279	vector layout ('vec', N, ('float',))	llama.cpp__ggml__src__ggml-metal__kernel kernel_flash_attn_ext_f32_dk32
+107	vector of N	llama.cpp__ggml__src__ggml-metal__kernel kernel_ssm_scan_ssd_mma_f32
+34	module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_tr	Inferno__Sources__Inferno__Shaders__Gene sinebow
+4	argument kind air.vertex_input	sample-metal__Metal By Example__Lighting main_vertex
+4	argument kind air.render_target	MetalPetal__Frameworks__MetalPetal__Shad metalpetal::alphaToOneInPlace
+4	function constant type ushortN	Forge__Forge__Forge__Shaders.metal@macos conv3x3
+2	pointer argument air.patch_control_point_input	sample-metal__Apple Samples__Tessellatio vertex_triangle
+1	argument kind air.point_coord	MetalPetal__MetalPetalExamples__Shared__ bouncingBallFragment

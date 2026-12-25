@@ -1,0 +1,320 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-429",
+ "created_utc": "2026-10-23T07:27:22Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "deee25b8a1a7e174ed0a9c19d99d3b05901cc3a2",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3-arm64e-patched",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "90bf135a4ed4f3a13cc8a8c245219d9d22f4d49946e8101eadc945bc219f8aef"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "abi-sources",
+   "kind": "source",
+   "sha256": "173de05a63062a862c04598aca20bcd5a3d745e6d70ed2ad8b3ec5de615eb4fb",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/lld-arm64e/pac.m, abi_build.py and swbisect/",
+    "retrieved_utc": "2026-10-23T07:27:23Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "abi-build",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lld-arm64e/abi_build.py",
+    "--downloads",
+    "$DOWNLOADS",
+    "--lld",
+    "$LLD",
+    "--out",
+    "$WORK"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-23T07:27:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "lld-lit",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lld-arm64e/lit.py",
+    "--lld",
+    "$LLD",
+    "--llvm-bin",
+    "$LLVM_BIN",
+    "--src",
+    "$LLVM_SRC",
+    "--work",
+    "$WORK"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-23T07:27:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "lld-bundle-macos",
+   "path": "docs/research/artifacts/inix-429/lld/bundle-macos",
+   "sha256": "5422a098adcd191d1028f33d5ec6797b7ecb241ead191b6252577ed3797b5d91"
+  },
+  {
+   "id": "lld-exe-catalyst",
+   "path": "docs/research/artifacts/inix-429/lld/exe-catalyst",
+   "sha256": "d794f40db8e4c4bfc5dfbf9bfe248dcbda0b4661c392ca0e6eea7c5a7e3b45d0"
+  },
+  {
+   "id": "lld-exe-ios",
+   "path": "docs/research/artifacts/inix-429/lld/exe-ios",
+   "sha256": "fd2aa575792b9042d660087b296b3663aacb0e2cb9df6d3f3e28ced0abeedad4"
+  },
+  {
+   "id": "lld-exe-macos11",
+   "path": "docs/research/artifacts/inix-429/lld/exe-macos11",
+   "sha256": "d674796131b737c8769dc576c58d422b8479c00052a0bb1b8678b3eb5d52bb29"
+  },
+  {
+   "id": "lld-exe-macos14",
+   "path": "docs/research/artifacts/inix-429/lld/exe-macos14",
+   "sha256": "b42a34468668753c3e542758d5b6fe2cf6e06ffbc384c3bc0dcadfadd1f8238b"
+  },
+  {
+   "id": "lld-exe-tvos",
+   "path": "docs/research/artifacts/inix-429/lld/exe-tvos",
+   "sha256": "43328d61a9575bfbcca9833ead8df7f1ef66188ac772f68f3d6d7990b28fbf34"
+  },
+  {
+   "id": "lld-exe-xros",
+   "path": "docs/research/artifacts/inix-429/lld/exe-xros",
+   "sha256": "7f909923816d121ae1f28e8c338625ca8cb0db59a8ff95ab8e3ad84bbb8ccb2a"
+  },
+  {
+   "id": "lld-swb-s1_print",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s1_print",
+   "sha256": "9892d40d2c3fea4724cdcf2f0eebe2c630e11e891dc6d3f68e59e49b9b45a3f7"
+  },
+  {
+   "id": "lld-swb-s2_final",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s2_final",
+   "sha256": "6c97ad008b2803353092a52f73228715e4fe25b3512c783b36727350e96bc99a"
+  },
+  {
+   "id": "lld-swb-s3_vtable",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s3_vtable",
+   "sha256": "2ad2e60651f46cc3bada3639711849189cf85cd8fabbe355439a59fb186ee5d9"
+  },
+  {
+   "id": "lld-swb-s4_witness",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s4_witness",
+   "sha256": "b2e0edad0b4bd47a37b0ad9e857eb4110f394800f1464a5ca8e9afada647fa38"
+  },
+  {
+   "id": "lld-swb-s5_closure",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s5_closure",
+   "sha256": "6eee44539dadfb45b8b096cb7f2ef205c978654494f3b35ea203ce3afa9611a8"
+  },
+  {
+   "id": "lld-swb-s6_objc",
+   "path": "docs/research/artifacts/inix-429/lld/swb-s6_objc",
+   "sha256": "3f21702c2b3ee5586ebb1a983b83ff56ab7bc9962bdef202ae8929b5e36a48a7"
+  },
+  {
+   "id": "mac-vm-results.txt",
+   "path": "docs/research/artifacts/inix-429/mac-vm-results.txt",
+   "sha256": "4c51b6bbf19de9ddce468cd43204f69a937b3ff0f8da7587f11c4d8df6b1b470"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "apple-ld-abi",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39913596693",
+   "workflow": ".github/workflows/codesign-verify.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "ld",
+     "version": "Apple ld 1221.4 (Xcode 26.0)"
+    },
+    {
+     "name": "otool",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "swiftc",
+     "version": "Apple Swift 6.2 (Xcode 26.0)"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-429/mac-vm-results.txt",
+     "sha256": "4c51b6bbf19de9ddce468cd43204f69a937b3ff0f8da7587f11c4d8df6b1b470"
+    }
+   ]
+  },
+  {
+   "id": "apple-ld-abi",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39912310567",
+   "workflow": ".github/workflows/codesign-verify.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "ld",
+     "version": "Apple ld 1221.4 (Xcode 26.0)"
+    },
+    {
+     "name": "otool",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "swiftc",
+     "version": "Apple Swift 6.2 (Xcode 26.0)"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-429/mac-vm-results.txt",
+     "sha256": "4c51b6bbf19de9ddce468cd43204f69a937b3ff0f8da7587f11c4d8df6b1b470"
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "comparison of linker output"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "abi-build"
+   ],
+   "output_ids": [
+    "lld-bundle-macos",
+    "lld-exe-catalyst",
+    "lld-exe-ios",
+    "lld-exe-macos11",
+    "lld-exe-macos14",
+    "lld-exe-tvos",
+    "lld-exe-xros",
+    "lld-swb-s1_print",
+    "lld-swb-s2_final",
+    "lld-swb-s3_vtable",
+    "lld-swb-s4_witness",
+    "lld-swb-s5_closure",
+    "lld-swb-s6_objc",
+    "mac-vm-results.txt"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "abi-build",
+    "lld-lit"
+   ],
+   "output_ids": [
+    "lld-bundle-macos",
+    "lld-exe-catalyst",
+    "lld-exe-ios",
+    "lld-exe-macos11",
+    "lld-exe-macos14",
+    "lld-exe-tvos",
+    "lld-exe-xros",
+    "lld-swb-s1_print",
+    "lld-swb-s2_final",
+    "lld-swb-s3_vtable",
+    "lld-swb-s4_witness",
+    "lld-swb-s5_closure",
+    "lld-swb-s6_objc",
+    "mac-vm-results.txt"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bare Mach-O images"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Apple's codesign signed copies ad hoc on the Mac only to run them"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "macOS 26.0 VM, not a device: the lld-linked Objective-C macOS executable runs unpatched (pac two 29); Swift class and closure fixtures crash under both linkers"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-lit-v0-other-outputs",
+   "stage": "link",
+   "description": "the lit test requires version 0 for dylibs, bundles and iOS executables",
+   "command_id": "lld-lit",
+   "expected_failure": "PAC00",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The patched ld64.lld now writes ptrauth ABI version 1 for macOS and Mac Catalyst arm64e executables and version 0 elsewhere, matching Apple ld 1221.4 for macOS (deployment targets 11 and 14), bundle, iOS, tvOS and xrOS; the lld-linked macOS executable runs unpatched and prints pac two 29. The Mac Catalyst rule was set after the Mac run showed Apple writes version 1 and was not re-run. Swift 6.4.1 (Linux) arm64e executables with a class or closure crash under both linkers while Apple swiftc 6.2 output of the same sources runs: the compiler leaves Objective-C class pointers unsigned (libobjc readClass PAC failure). Not fixed here (pinned upstream toolchain; INIX-448). Nothing ran on a device."
+ }
+}

@@ -1,0 +1,49 @@
+# BuildKit supplies PROBE_IMAGE and the three read-only vendor input contexts.
+ARG PROBE_IMAGE
+ARG LLVM_MAJOR=23
+FROM --platform=linux/amd64 ${PROBE_IMAGE} AS swift-probe
+
+ARG LLVM_MAJOR
+# Swift needs libncurses6; the toolchain input supplies it so the build needs no network.
+ENV LD_LIBRARY_PATH=/swift/usr/lib/x86_64-linux-gnu
+ARG SWIFT_TARGETS=
+ARG SWIFT_TIMEOUT=240
+COPY --from=swift-toolchain-input / /swift/
+COPY --from=apple-sdk-input / /apple-sdks/
+COPY --from=xtool-sdk-input / /xtool-sdk/
+COPY scripts/swift-probes/ /swift-probes/
+COPY examples/swift-app-probes/ /swift-examples/
+
+RUN --network=none set -eu; \
+    mkdir -p /swift-output /swift-tmp /swift-pycache /swift-overlay/usr/lib/swift/clang; \
+    export INIX_TEST_TMPDIR=/swift-tmp TMPDIR=/swift-tmp PYTHONPYCACHEPREFIX=/swift-pycache; \
+    python3 -m unittest discover -s /swift-probes -p 'test_*.py'; \
+    sdk_toolchain=/xtool-sdk/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib; \
+    sdk_swift="$sdk_toolchain/swift"; \
+    sdk_clang="$sdk_toolchain/clang/17"; \
+    resource=/swift-overlay/usr/lib/swift; \
+    for item in "$sdk_swift"/*; do name=${item##*/}; [ "$name" = clang ] || ln -s "$item" "$resource/$name"; done; \
+    for item in "$sdk_clang"/*; do ln -s "$item" "$resource/clang/${item##*/}"; done; \
+    ln -s /swift/usr/lib/swift/clang/include "$resource/clang/include"; \
+    set +e; \
+    set -f; \
+    set --; \
+    for selected in ${SWIFT_TARGETS}; do set -- "$@" --target "$selected"; done; \
+    python3 /swift-probes/run_swift_probes.py \
+      --sdk-root /apple-sdks \
+      --clang-include-dir /swift/usr/lib/swift/clang/include \
+      --swift-resource-dir "$resource" \
+      --tools-directory "/usr/lib/llvm-${LLVM_MAJOR}/bin" \
+      --source-root /swift-examples \
+      --swiftc /swift/usr/bin/swiftc \
+      --timeout "${SWIFT_TIMEOUT}" \
+      --output-dir /swift-output "$@"; \
+    probe_status=$?; \
+    set -e; \
+    printf '%s\n' "$probe_status" > /swift-output/runner-exit-code.txt
+
+FROM scratch AS evidence
+COPY --from=swift-probe /swift-output /
+
+FROM swift-probe AS strict
+RUN python3 -c 'import json,sys; r=json.load(open("/swift-output/swift-probe-results.json")); sys.exit(0 if r.get("result")=="pass" else 1)'

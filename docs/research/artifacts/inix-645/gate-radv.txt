@@ -1,0 +1,36 @@
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2 target: 1430 bytes differ, first at 5225: 2aaaff2a (Mac) vs 2baaff2a (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_round target: 1682 bytes differ, first at 4220: 3515b5ff (Mac) vs 1515d5ff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_integer target: 1725 bytes differ, first at 5500: 552288ff (Mac) vs 2222bbff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_fodd target: 2417 bytes differ, first at 1922: b3ff0000 (Mac) vs b2ff0000 (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_feven target: 60 bytes differ, first at 9596: 5a4a5aff (Mac) vs 4a4a6aff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_ccw target: 1430 bytes differ, first at 5225: 2aaaff2a (Mac) vs 2baaff2a (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_max target: 1683 bytes differ, first at 4220: 3515b5ff (Mac) vs 1515d5ff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_two target: 318 bytes differ, first at 6589: 398eff39 (Mac) vs 8e39ff39 (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:tri_one target: 2704 bytes differ, first at 1917: 00ffff00 (Mac) vs ff00ff00 (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2 target: 1014 bytes differ, first at 4940: 8040bfff (Mac) vs 4040bfff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_round target: 2130 bytes differ, first at 3380: 4020dfff (Mac) vs 2020dfff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_integer target: 2925 bytes differ, first at 1632: 5500ffff (Mac) vs 9933ccff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_fodd target: 3342 bytes differ, first at 1632: 5900ffff (Mac) vs bf40bfff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_feven target: 54 bytes differ, first at 7540: 80708fff (Mac) vs 70708fff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_ccw target: 1014 bytes differ, first at 4940: 8040bfff (Mac) vs 4040bfff (Linux)
+DIFFERENT    sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_const target: 3118 bytes differ, first at 1085: 2ad5ff80 (Mac) vs 2bd4ff80 (Linux)
+NEAR         sample-metal__Apple%20Samples__Tessellation@macosx:quad_two target: 1258 bytes differ, first at 800: 2a00ffff (Mac) vs 2b00ffff (Linux)
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_round_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_integer_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_fodd_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_feven_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_ccw_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_max_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_two_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:tri_one_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_round_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_integer_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_fodd_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_feven_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_ccw_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_const_coverage 
+SAME         sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_coverage 
+project sample-metal: same 17, near 1, different 16, linux-error 0, mac-error 0, no-output 0, missing 0
+gate611: 34 cases: same 17, near 1, different 16, linux-error 0, mac-error 0, no-output 0, missing 0

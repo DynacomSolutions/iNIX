@@ -1,0 +1,7 @@
+arena 256 MiB, a at 0xffff800100200100, neighbour at 0xffff800100201100
+inside           off=0x40 rc=0 read=0xc0ffee escape=0 neighbour=clean status=0 
+neighbour        off=0x1080 rc=0 read=0xc0ffee escape=0 neighbour=written status=0 
+past-arena-1TiB  off=0x10000000000 rc=0 read=0xc0ffee escape=1 neighbour=clean status=0 
+address-0        off=0x7ffeffdfff00 rc=0 read=0xc0ffee escape=1 neighbour=clean status=0 
+inside-again     off=0x80 rc=0 read=0xc0ffee escape=0 neighbour=clean status=0 
+RESULT ok

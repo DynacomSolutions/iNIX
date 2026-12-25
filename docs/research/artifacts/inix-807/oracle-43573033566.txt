@@ -1,0 +1,310 @@
+--- getenv-framebuffer
+--- getenv-framebuffer stderr
+--- getenv-framebuffer exit 0
+--- install
+--- install stderr
+--- install exit 0
+--- sfbprobe
+sfbprobe: plug-in /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer loaded
+sfbprobe: connect 1 error - displays 4
+sfbprobe: display 0 <SFBDisplay 0x102b26480 [0x222429348]>
+sfbprobe: display 1 <SFBDisplay 0x102b26600 [0x222429348]>
+sfbprobe: display 2 <SFBDisplay 0x102b26780 [0x222429348]>
+sfbprobe: display 3 <SFBDisplay 0x102b26900 [0x222429348]>
+sfbprobe: connect 1 error - displays 4
+sfbprobe: --- display 0
+sfbprobe: SFBDisplayGetType x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0x96304d60cabca98b x1=0x0 d0=0 d1=0 tagged "LCD"
+sfbprobe: SFBDisplayGetDeviceName x0=0xaa897dd65c2437ab x1=0x0 d0=0 d1=0 tagged "primary"
+sfbprobe: SFBDisplayGetDisplayUID x0=0x103424140 x1=0x0 d0=0 d1=0 cf <CFString 0x103424140 [0x222429348]>{contents = "D84B7C14-0740-4509-BD16-CC49958C5976"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 44 38 34 42 37 43 31 34 2d 30 37 34 30 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x1cc x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x102b26ea0 x1=0x0 d0=1206 d1=2622 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=2.5591269239046125e-311 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 1 1206 2622 3 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 2.55913e-311 6.36599e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 1.68997e-42 3.6742e-42 4.2039e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x102b26ea0 x1=0x1022b80dc d0=2.5591269239046125e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 1 1206 2622 3 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 2.55913e-311 6.36599e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 1.68997e-42 3.6742e-42 4.2039e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x102b26ea0 x1=0x1022b80dc d0=2.5591269239046125e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 1 1206 2622 3 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 2.55913e-311 6.36599e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 1.68997e-42 3.6742e-42 4.2039e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x102b26ea0 x1=0x1022b80dc d0=1206 d1=2622 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b26ea0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b26ea0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b26ea0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 8b a9 bc ca 60 4d 30 96 40 41 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x102b27660 x1=0x0 d0=0 d1=0 cf <CFString 0x102b27660 [0x222429348]>{contents = "/Library/Developer/DeviceKit/FramebufferMasks/4E5532ED-1470-47D1-BDF4-7AA90C26957A.pdf"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 56 2f 4c 69 62 72 61 72 79 2f 44 65 76 65 6c 6f
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: --- display 1
+sfbprobe: SFBDisplayGetType x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0x9630775a4f3625bb x1=0x0 d0=0 d1=0 tagged "TVOut"
+sfbprobe: SFBDisplayGetDeviceName x0=0x103438100 x1=0x0 d0=0 d1=0 cf <CFString 0x103438100 [0x222429348]>{contents = "external-0"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 0a 65 78 74 65 72 6e 61 6c 2d 30 00 00 00 00 00
+sfbprobe: SFBDisplayGetDisplayUID x0=0x103424a80 x1=0x0 d0=0 d1=0 cf <CFString 0x103424a80 [0x222429348]>{contents = "5F11E166-1BF4-4BAF-98BC-0292C3FAE852"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 35 46 31 31 45 31 36 36 2d 31 42 46 34 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x48 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x102b27090 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=1.5278369694959842e-311 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x102b27090 x1=0x1022b80dc d0=1.5278369694959842e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x102b27090 x1=0x1022b80dc d0=1.5278369694959842e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x102b27090 x1=0x1022b80dc d0=720 d1=480 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27090 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27090 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27090 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 bb 25 36 4f 5a 77 30 96 80 4a 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: --- display 2
+sfbprobe: SFBDisplayGetType x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0x965c45c0ec9c89d3 x1=0x0 d0=0 d1=0 tagged "Wireless"
+sfbprobe: SFBDisplayGetDeviceName x0=0x84326561e8fc815b x1=0x0 d0=0 d1=0 tagged "wireless0"
+sfbprobe: SFBDisplayGetDisplayUID x0=0x103424040 x1=0x0 d0=0 d1=0 cf <CFString 0x103424040 [0x222429348]>{contents = "80D9F2F4-0B9C-4E13-A925-63C362BB1836"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 38 30 44 39 46 32 46 34 2d 30 42 39 43 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x48 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x102b27280 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=1.5278369694964783e-311 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 3 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 4.2039e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x102b27280 x1=0x1022b80dc d0=1.5278369694964783e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 3 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 4.2039e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x102b27280 x1=0x1022b80dc d0=1.5278369694964783e-311 d1=200328478720.00003 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 3 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 4.2039e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x102b27280 x1=0x1022b80dc d0=720 d1=480 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27280 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27280 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27280 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d3 89 9c ec c0 45 5c 96 40 40 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: --- display 3
+sfbprobe: SFBDisplayGetType x0=0x4 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x4 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0x9a302d5c799d4fdb x1=0x0 d0=0 d1=0 tagged "Resizable"
+sfbprobe: SFBDisplayGetDeviceName x0=0x94b02d5c799d4fdb x1=0x0 d0=0 d1=0 tagged "resizable"
+sfbprobe: SFBDisplayGetDisplayUID x0=0x103424380 x1=0x0 d0=0 d1=0 cf <CFString 0x103424380 [0x222429348]>{contents = "92482C5C-870C-4232-84D1-44B043E1E8A4"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 39 32 34 38 32 43 35 43 2d 38 37 30 43 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x78 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x102b27470 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=1.6296927674615268e-310 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 4 7680 4320 3 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.62969e-310 6.36599e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 5.60519e-45 1.0762e-41 6.05361e-42 4.2039e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x102b27470 x1=0x1022b80dc d0=1.6296927674615268e-310 d1=200328478720.00003 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 4 7680 4320 3 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.62969e-310 6.36599e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 5.60519e-45 1.0762e-41 6.05361e-42 4.2039e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x102b27470 x1=0x1022b80dc d0=1.6296927674615268e-310 d1=200328478720.00003 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 4 7680 4320 3 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.62969e-310 6.36599e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 5.60519e-45 1.0762e-41 6.05361e-42 4.2039e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x102b27470 x1=0x1022b80dc d0=7680 d1=4320 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27470 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x102b27470 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x102b27470 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 db 4f 9d 79 5c 2d 30 9a 80 43 42 03 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCreateSwapchain(d,2,0,&err,size) x0=0x0 x1=0x8 d0=4.9406564584124654e-324 d1=3.4584595208887258e-323
+sfbprobe: swapchain error Error Domain=SimFramebufferClientErrorDomain Code=2 "Framebuffer invalid parameter value: swapchain_exists." UserInfo={NSLocalizedDescription=Framebuffer invalid parameter value: swapchain_exists.}
+sfbprobe: handler set
+sfbprobe: handler calls 0 in 5 s
+--- sfbprobe stderr
+--- sfbprobe exit 0
+--- screenprobe
+screenprobe: started
+screenprobe: direct cadisplay found
+screenprobe: direct cadisplay name LCD
+screenprobe: direct cadisplay deviceName primary
+screenprobe: direct cadisplay bounds {{0, 0}, {1206, 2622}}
+screenprobe: direct cadisplay frame {{0, 0}, {1206, 2622}}
+screenprobe: direct cadisplay currentMode <CADisplayMode 1206 x 2622 internal_panel (fixed)>
+screenprobe: direct cadisplay preferredMode <CADisplayMode 1206 x 2622 internal_panel (fixed)>
+screenprobe: direct cadisplay displayType 0
+screenprobe: direct cadisplay uniqueId D84B7C14-0740-4509-BD16-CC49958C5976
+screenprobe: launch cadisplay found
+screenprobe: launch cadisplay name LCD
+screenprobe: launch cadisplay deviceName primary
+screenprobe: launch cadisplay bounds {{0, 0}, {1206, 2622}}
+screenprobe: launch cadisplay frame {{0, 0}, {1206, 2622}}
+screenprobe: launch cadisplay currentMode <CADisplayMode 1206 x 2622 internal_panel (fixed)>
+screenprobe: launch cadisplay preferredMode <CADisplayMode 1206 x 2622 internal_panel (fixed)>
+screenprobe: launch cadisplay displayType 0
+screenprobe: launch cadisplay uniqueId D84B7C14-0740-4509-BD16-CC49958C5976
+screenprobe: launch bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: connect bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: connect scene UIWindowScene state -1 windows 1 frame {{0, 0}, {402, 874}} key 1
+screenprobe: active bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: active scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1
+screenprobe: t10 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t10 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1
+screenprobe: t20 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t20 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1
+screenprobe: t30 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t30 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1
+uk.co.dynacom.inix.screenprobe: 2588
+--- fontprobe
+--- fontprobe stderr
+--- fontprobe exit 0
+--- cpurender
+--- cpurender stderr
+--- cpurender exit 0
+--- sim.png base64
+--- font-file
+--- font-file stderr
+--- font-file exit 0
+--- screenshot
+--- screenshot stderr
+--- screenshot exit 0
+--- screenshot-size
+--- screenshot-size stderr
+--- screenshot-size exit 0
+--- getenv-framebuffer
+--- getenv-framebuffer stderr
+--- getenv-framebuffer exit 0
+--- install
+--- install stderr
+--- install exit 0
+--- sfbprobe
+sfbprobe: plug-in /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer loaded
+sfbprobe: connect 1 error - displays 2
+sfbprobe: display 0 <SFBDisplay 0x103443e00 [0x222429348]>
+sfbprobe: display 1 <SFBDisplay 0x1034464e0 [0x222429348]>
+sfbprobe: connect 1 error - displays 2
+sfbprobe: --- display 0
+sfbprobe: SFBDisplayGetType x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0xa51a5c0b9ad1b6e0 x1=0x0 d0=0 d1=0 tagged "LCD"
+sfbprobe: SFBDisplayGetDeviceName x0=0x99a36cbd0c4928c0 x1=0x0 d0=0 d1=0 tagged "primary"
+sfbprobe: SFBDisplayGetDisplayUID x0=0x104024880 x1=0x0 d0=0 d1=0 cf <CFString 0x104024880 [0x222429348]>{contents = "E815E407-BCB4-4088-999F-38791C661ABB"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 45 38 31 35 45 34 30 37 2d 42 43 42 34 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x108 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x103446af0 x1=0x0 d0=2048 d1=2732 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=4.3458473798973718e-311 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 1 2048 2732 2 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 4.34585e-311 4.24399e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 2.86986e-42 3.82835e-42 2.8026e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x103446af0 x1=0x102c280dc d0=4.3458473798973718e-311 d1=200328478720.00003 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 1 2048 2732 2 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 4.34585e-311 4.24399e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 2.86986e-42 3.82835e-42 2.8026e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x103446af0 x1=0x102c280dc d0=4.3458473798973718e-311 d1=200328478720.00003 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 1 2048 2732 2 1 1111970369 2 6000 65793 0 0 0 0 0 0 0 f64 4.34585e-311 4.24399e-314 2.00328e+11 1.2732e-310 3.25061e-319 0 0 0 f32 1.4013e-45 2.86986e-42 3.82835e-42 2.8026e-45 1.4013e-45 49.8303 2.8026e-45 8.40779e-42 9.21956e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x103446af0 x1=0x102c280dc d0=2048 d1=2732 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x103446af0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x103446af0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x103446af0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 e0 b6 d1 9a 0b 5c 1a a5 80 48 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x103446ed0 x1=0x0 d0=0 d1=0 cf <CFString 0x103446ed0 [0x222429348]>{contents = "/Library/Developer/DeviceKit/FramebufferMasks/BC6B4A41-D24A-4850-B94A-B1C8D3AD62A5.pdf"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 56 2f 4c 69 62 72 61 72 79 2f 44 65 76 65 6c 6f
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: --- display 1
+sfbprobe: SFBDisplayGetType x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetName x0=0xa51a66311f5b3ad0 x1=0x0 d0=0 d1=0 tagged "TVOut"
+sfbprobe: SFBDisplayGetDeviceName x0=0x104034100 x1=0x0 d0=0 d1=0 cf <CFString 0x104034100 [0x222429348]>{contents = "external-0"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 0a 65 78 74 65 72 6e 61 6c 2d 30 00 00 00 00 00
+sfbprobe: SFBDisplayGetDisplayUID x0=0x104024580 x1=0x0 d0=0 d1=0 cf <CFString 0x104024580 [0x222429348]>{contents = "12B0EAA1-472F-4031-8C18-16EFEAD10621"} bytes 51 cf 6c 2e 02 00 00 01 8c 07 00 00 00 10 00 00 24 31 32 42 30 45 41 41 31 2d 34 37 32 46 2d 34
+sfbprobe: SFBDisplayGetFlags x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetPowerState x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDotPitch x0=0x48 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetDeviceSize x0=0x103446ce0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetModeCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetMode[0] x0=0x1 x1=0x0 d0=1.5278369694959842e-311 d1=200328478720.00003
+sfbprobe: SFBDisplayGetMode[0] buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCurrentMode x0=0x103446ce0 x1=0x102c280dc d0=1.5278369694959842e-311 d1=200328478720.00003 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentMode buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetPreferredMode x0=0x103446ce0 x1=0x102c280dc d0=1.5278369694959842e-311 d1=200328478720.00003 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetPreferredMode buf u32 2 720 480 1 1 1111970369 1 6000 65792 0 0 0 0 0 0 0 f64 1.52784e-311 2.122e-314 2.00328e+11 1.2732e-310 3.25056e-319 0 0 0 f32 2.8026e-45 1.00893e-42 6.72623e-43 1.4013e-45 1.4013e-45 49.8303 1.4013e-45 8.40779e-42 9.21942e-41 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetCanvasSizeCount x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCurrentCanvasSize x0=0x103446ce0 x1=0x102c280dc d0=720 d1=480 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCurrentCanvasSize buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxLayerCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x103446ce0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaxSwapchainCount x0=0x1 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetCanvasSize[0] x0=0x103446ce0 x1=0x0 d0=0 d1=0 cf <SFBDisplay 0x103446ce0 [0x222429348]> bytes a1 e3 6c 2e 02 00 00 01 80 49 00 00 00 20 00 00 d0 3a 5b 1f 31 66 1a a5 80 45 02 04 01 00 00 00
+sfbprobe: SFBDisplayGetCanvasSize[0] buf u32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 f64 0 0 0 0 0 0 0 0 f32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+sfbprobe: SFBDisplayGetMaskPath x0=0x0 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedPresentationModes x0=0x3 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayGetSupportedSurfaceFlags x0=0x38 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCopyExtendedPropertyProtocols x0=0x2227cc250 x1=0x2387aa292 d0=0 d1=0 sym __NSArray0__struct bytes 50 c5 6c 2e 02 00 00 00 00 00 00 00 00 00 00 00 68 d0 6c 2e 02 00 00 00 80 15 00 00 00 00 00 00
+sfbprobe: SFBDisplayGetConnectionID x0=0x2 x1=0x0 d0=0 d1=0
+sfbprobe: SFBDisplayCreateSwapchain(d,2,0,&err,size) x0=0x0 x1=0x8 d0=4.9406564584124654e-324 d1=3.4584595208887258e-323
+sfbprobe: swapchain error Error Domain=SimFramebufferClientErrorDomain Code=2 "Framebuffer invalid parameter value: swapchain_exists." UserInfo={NSLocalizedDescription=Framebuffer invalid parameter value: swapchain_exists.}
+sfbprobe: handler set
+sfbprobe: handler calls 0 in 5 s
+--- sfbprobe stderr
+--- sfbprobe exit 0
+--- screenprobe
+screenprobe: started
+screenprobe: direct cadisplay found
+screenprobe: direct cadisplay name LCD
+screenprobe: direct cadisplay deviceName primary
+screenprobe: direct cadisplay bounds {{0, 0}, {2048, 2732}}
+screenprobe: direct cadisplay frame {{0, 0}, {2048, 2732}}
+screenprobe: direct cadisplay currentMode <CADisplayMode 2048 x 2732 internal_panel (fixed)>
+screenprobe: direct cadisplay preferredMode <CADisplayMode 2048 x 2732 internal_panel (fixed)>
+screenprobe: direct cadisplay displayType 0
+screenprobe: direct cadisplay uniqueId E815E407-BCB4-4088-999F-38791C661ABB
+screenprobe: launch cadisplay found
+screenprobe: launch cadisplay name LCD
+screenprobe: launch cadisplay deviceName primary
+screenprobe: launch cadisplay bounds {{0, 0}, {2048, 2732}}
+screenprobe: launch cadisplay frame {{0, 0}, {2048, 2732}}
+screenprobe: launch cadisplay currentMode <CADisplayMode 2048 x 2732 internal_panel (fixed)>
+screenprobe: launch cadisplay preferredMode <CADisplayMode 2048 x 2732 internal_panel (fixed)>
+screenprobe: launch cadisplay displayType 0
+screenprobe: launch cadisplay uniqueId E815E407-BCB4-4088-999F-38791C661ABB
+screenprobe: launch bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: connect bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: connect scene UIWindowScene state -1 windows 1 frame {{0, 0}, {1024, 1366}} key 1
+screenprobe: active bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: active scene UIWindowScene state 0 windows 1 frame {{0, 0}, {1024, 1366}} key 1
+screenprobe: t10 bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: t10 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {1024, 1366}} key 1
+screenprobe: t20 bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: t20 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {1024, 1366}} key 1
+screenprobe: t30 bounds {{0, 0}, {1024, 1366}} scale 2 nativeBounds {{0, 0}, {2048, 2732}} nativeScale 2 fps 60
+screenprobe: t30 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {1024, 1366}} key 1
+uk.co.dynacom.inix.screenprobe: 3522
+--- screenshot
+--- screenshot stderr
+--- screenshot exit 0
+--- screenshot-size
+--- screenshot-size stderr
+--- screenshot-size exit 0

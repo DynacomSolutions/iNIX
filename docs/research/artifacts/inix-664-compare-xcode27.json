@@ -1,0 +1,102 @@
+{
+ "cases": {
+  "t240_I_664data": {
+   "actool_exit": 0,
+   "bytes": 47704,
+   "result": "equal"
+  },
+  "t240_I_664datatv": {
+   "actool_exit": 0,
+   "bytes": 47704,
+   "result": "equal"
+  },
+  "t240_I_664group": {
+   "actool_exit": 0,
+   "bytes": 49000,
+   "result": "equal"
+  },
+  "t240_I_664launch": {
+   "result": "refused",
+   "why": "unsupported launch image with images for appletvos: a tvOS launch image goes into Assets.car, which was not reproduced (INIX-569; 7.INIX-664 saw actool 24127 drop one at deployment target 17.0, other "
+  },
+  "t240_I_664ns": {
+   "actool_exit": 0,
+   "bytes": 49000,
+   "result": "equal"
+  },
+  "t240_I_664sprite": {
+   "result": "refused",
+   "why": "unsupported asset type '.spriteatlas' (Sprites.spriteatlas); this tvOS writer compiles .imageset, .colorset, .dataset, .imagestack, .brandassets and group folders one level deep only (INIX-162, INIX-6"
+  },
+  "t240_I_664stack": {
+   "actool_exit": 0,
+   "bytes": 59592,
+   "result": "equal"
+  },
+  "t240_I_664univ": {
+   "actool_exit": 0,
+   "bytes": 48600,
+   "result": "equal"
+  },
+  "t240_I_664univc": {
+   "actool_exit": 0,
+   "bytes": 47688,
+   "result": "equal"
+  },
+  "t240_L_664big": {
+   "actool_exit": 0,
+   "bytes": 51784,
+   "result": "equal"
+  },
+  "t240_L_664empty": {
+   "actool_exit": 0,
+   "bytes": 47288,
+   "result": "equal"
+  },
+  "t240_L_664large": {
+   "actool_exit": 0,
+   "bytes": 0,
+   "result": "equal"
+  },
+  "t240_L_664large2x": {
+   "actool_exit": 0,
+   "bytes": 47288,
+   "result": "equal"
+  },
+  "t240_L_664odd": {
+   "actool_exit": 0,
+   "bytes": 47288,
+   "result": "equal"
+  },
+  "t240_L_664one": {
+   "actool_exit": 0,
+   "bytes": 27064,
+   "result": "equal"
+  },
+  "t240_L_664six": {
+   "actool_exit": 0,
+   "bytes": 54952,
+   "result": "equal"
+  },
+  "t240_L_664small": {
+   "actool_exit": 0,
+   "bytes": 31240,
+   "result": "equal"
+  },
+  "t240_L_664two2x": {
+   "result": "refused",
+   "why": "every layer needs a 1x image (a layer with 2x only is unmeasured: 7.INIX-664 c664 t240_L_664two2x) (INIX_ACTOOL_STRICT=1: the viraptor path is not byte-equal to actool)"
+  },
+  "t240_S_664shelf": {
+   "actool_exit": 0,
+   "bytes": 19128,
+   "result": "equal"
+  }
+ },
+ "counts": {
+  "WRONG": 0,
+  "equal": 16,
+  "refused": 3
+ },
+ "xcode": "27"
+}

@@ -1,0 +1,9 @@
+name: iNIX DMG attach tool
+description: Export iNIX's read-only Linux DMG attach helper for CI artefact checks.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        printf 'INIX_ATTACH726=%s\n' "$GITHUB_ACTION_PATH/../../../scripts/gatekeeper/attach726.py" >> "$GITHUB_ENV"

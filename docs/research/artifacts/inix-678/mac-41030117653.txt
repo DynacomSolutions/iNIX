@@ -1,0 +1,74 @@
+# scripts/runner/runtime.py macos, workflow runtime-sim.yml on mac-vm-apple, run 41030117653 (2026-10-30), cell macos-native-lifecycle-api; excerpt of the job log, timestamps removed
+cells: macos-native-lifecycle-api
+PASS    macos-native-lifecycle-api (5633 ms)
+runner exit: 0
+=====INIX-RUNTIME-RESULTS-BEGIN=====
+{
+ "cells": [
+  {
+   "arch": "arm64",
+   "class": "apple-runtime",
+   "command": [
+    "python3",
+    "-I",
+    "scripts/runner/runtime.py",
+    "macos",
+    "--artefact",
+    "examples/runtime-artefacts/MacLab-macos-universal.zip",
+    "--sha256",
+    "457b8d7e01792b79662c19964506306bb99e943e8204aa8dd2738c1db41c0106",
+    "--bundle-id",
+    "uk.co.dynacom.inix.macoslab",
+    "--asserts",
+    "lifecycle,api",
+    "--alive",
+    "5"
+   ],
+   "duration_ms": 5633,
+   "exit_code": 0,
+   "harness": "scripts/runner/runtime.py",
+   "id": "macos-native-lifecycle-api",
+   "kind": "toolchain",
+   "output_sha256": "1be715f65e100edab91e0c46656d2661836dd72d571f8f2505a326e917f0faae",
+   "platform": "macOS",
+   "runtime": {
+    "artefact_sha256": "457b8d7e01792b79662c19964506306bb99e943e8204aa8dd2738c1db41c0106",
+    "asserts": {
+     "api": "pass",
+     "lifecycle": "pass"
+    },
+    "device_model": "VirtualMac2,1 arm64 (native, VM)",
+    "os_version": "macOS 26.5 (25F71)",
+    "target_model": "Apple silicon Mac VM, native (any host)",
+    "target_os": "macOS 26 host (native)"
+   },
+   "sdk": "xcode-27.0",
+   "started_utc": "2026-10-30T09:24:17Z",
+   "status": "pass"
+  }
+ ],
+ "created_utc": "2026-10-30T09:24:23Z",
+ "digest": "0d00bde273eab881ecec9acca802b4edef66d4bb4333f981248da07ef795435c",
+ "host": {
+  "arch": "arm64",
+  "kernel": "25.5.0",
+  "os": "Darwin"
+ },
+ "mode": "all",
+ "schema_version": "runner-results-v1",
+ "source": {
+  "dirty": true,
+  "revision": "2cdcba2b58b2e63a1faafc12208cae767e1e3ef3"
+ },
+ "strict": false,
+ "summary": {
+  "fail": 0,
+  "pass": 1,
+  "skipped": 0
+ }
+}
+=====INIX-RUNTIME-RESULTS-END=====
+=====INIX-RUNTIME-LOG-BEGIN=====
+--- <runner-temp>/r.json.logs/macos-native-lifecycle-api.log
+executable slices: ['x86_64', 'arm64'] host cpu: arm64
+INIX_RUNTIME_RECORD {"os_version": "macOS 26.5 (25F71)", "device_model": "VirtualMac2,1 arm64 (native, VM)", "artefact_sha256": "457b8d7e01792b79662c19964506306bb99e943e8204aa8dd2738c1db41c0106", "asserts": {"lifecycle": "pass", "api": "pass"}}

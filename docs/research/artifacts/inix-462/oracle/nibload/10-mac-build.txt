@@ -1,0 +1,9 @@
++ xcrun swiftc -module-name IBFixtures -o <runner-temp>/macload <runner-workspace>/scripts/ib/nibload/mac.swift
+<runner-workspace>/scripts/ib/nibload/mac.swift:11:7: error: initializer for conditional binding must have Optional type, not 'NSNib'
+ 9 | _ = NSApplication.shared
+10 | let bytes = try! Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
+11 | guard let nib = NSNib(nibData: bytes, bundle: nil) else { print("NSNib init failed"); exit(2) }
+   |       `- error: initializer for conditional binding must have Optional type, not 'NSNib'
+12 | var top: NSArray?
+13 | let ok = nib.instantiate(withOwner: NSApp, topLevelObjects: &top)
+exit=1

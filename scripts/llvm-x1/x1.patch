@@ -1,0 +1,219 @@
+diff --git a/llvm/lib/Target/AArch64/AArch64FrameLowering.cpp b/llvm/lib/Target/AArch64/AArch64FrameLowering.cpp
+index c2a0ab9cc..fc7238050 100644
+--- a/llvm/lib/Target/AArch64/AArch64FrameLowering.cpp
++++ b/llvm/lib/Target/AArch64/AArch64FrameLowering.cpp
+@@ -744,7 +744,9 @@ void AArch64FrameLowering::resetCFIToInitialState(
+ 
+   // Flip the RA sign state.
+   if (MFI.shouldSignReturnAddress(MF)) {
+-    if (MFI.branchProtectionPAuthLR()) {
++    // 7.INIX-501: Mach-O unwinds through compact unwind, as for the plain negate_ra_state above, so no CFI (an eh_frame entry would be needed otherwise).
++    if (MFI.branchProtectionPAuthLR() && MF.getTarget().getTargetTriple().isOSBinFormatMachO()) {
++    } else if (MFI.branchProtectionPAuthLR()) {
+       CFIBuilder.buildNegateRAStateWithPC();
+     } else if (!MF.getTarget().getTargetTriple().isOSBinFormatMachO()) {
+       CFIBuilder.buildNegateRAState();
+diff --git a/llvm/lib/Target/AArch64/AArch64ISelDAGToDAG.cpp b/llvm/lib/Target/AArch64/AArch64ISelDAGToDAG.cpp
+index 3f23e34d5..10d31664f 100644
+--- a/llvm/lib/Target/AArch64/AArch64ISelDAGToDAG.cpp
++++ b/llvm/lib/Target/AArch64/AArch64ISelDAGToDAG.cpp
+@@ -1402,7 +1402,8 @@ bool AArch64DAGToDAGISel::SelectAddrModeWRO(SDValue N, unsigned Size,
+                                             SDValue &Base, SDValue &Offset,
+                                             SDValue &SignExtend,
+                                             SDValue &DoShift) {
+-  if (N.getOpcode() != ISD::ADD)
++  // 7.INIX-510: a pointer addition (FEAT_CPA) feeding a load or store folds like an ADD.
++  if (N.getOpcode() != ISD::ADD && N.getOpcode() != ISD::PTRADD)
+     return false;
+   SDValue LHS = N.getOperand(0);
+   SDValue RHS = N.getOperand(1);
+@@ -1491,7 +1492,8 @@ bool AArch64DAGToDAGISel::SelectAddrModeXRO(SDValue N, unsigned Size,
+                                             SDValue &Base, SDValue &Offset,
+                                             SDValue &SignExtend,
+                                             SDValue &DoShift) {
+-  if (N.getOpcode() != ISD::ADD)
++  // 7.INIX-510: a pointer addition (FEAT_CPA) feeding a load or store folds like an ADD.
++  if (N.getOpcode() != ISD::ADD && N.getOpcode() != ISD::PTRADD)
+     return false;
+   SDValue LHS = N.getOperand(0);
+   SDValue RHS = N.getOperand(1);
+diff --git a/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp b/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp
+index 8198a0539..e46be5c9a 100644
+--- a/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp
++++ b/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp
+@@ -193,13 +193,14 @@ static cl::opt<int> BrMergingUnlikelyBias(
+         "merge unlikely branches."),
+     cl::Hidden);
+ 
++// 7.INIX-501: on by default, as Xcode 27 does (arm64e.x1 emits addpt without a flag).
+ // TODO: This option should be removed once we switch to always using PTRADD in
+ // the SelectionDAG.
+ static cl::opt<bool> UseFEATCPACodegen(
+     "aarch64-use-featcpa-codegen", cl::Hidden,
+     cl::desc("Generate ISD::PTRADD nodes for pointer arithmetic in "
+              "SelectionDAG for FEAT_CPA"),
+-    cl::init(false));
++    cl::init(true));
+ 
+ // FPMR writes might be a synchronization barrier and thus carry a significant
+ // cost. Give users the option to skip writes when the requested value is
+@@ -1186,6 +1187,7 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
+ 
+   // We combine OR nodes for ccmp operations.
+   setTargetDAGCombine(ISD::OR);
++  setTargetDAGCombine(ISD::PTRADD);
+   // Try to create BICs for vector ANDs.
+   setTargetDAGCombine(ISD::AND);
+ 
+@@ -30807,6 +30809,16 @@ SDValue AArch64TargetLowering::PerformDAGCombine(SDNode *N,
+   default:
+     LLVM_DEBUG(dbgs() << "Custom combining: skipping\n");
+     break;
++  case ISD::PTRADD: {
++    // 7.INIX-510, as Xcode 27 lowers arm64e.x1 (docs/research/inix-510-x1-addpt.md):
++    // a constant offset is a plain `add #imm` (addpt takes registers only). A
++    // pointer addition that feeds a load or store folds into its register
++    // addressing mode in AArch64DAGToDAGISel; all other ones stay `addpt`.
++    if (isa<ConstantSDNode>(N->getOperand(1)))
++      return DAG.getNode(ISD::ADD, SDLoc(N), N->getValueType(0), N->getOperand(0),
++                         N->getOperand(1));
++    break;
++  }
+   case ISD::VECTOR_DEINTERLEAVE:
+     return performVectorDeinterleaveCombine(N, DCI, DAG);
+   case ISD::VECREDUCE_AND:
+diff --git a/llvm/lib/Target/AArch64/AArch64InstrInfo.td b/llvm/lib/Target/AArch64/AArch64InstrInfo.td
+index 51fb2e1d1..cae8b0a25 100644
+--- a/llvm/lib/Target/AArch64/AArch64InstrInfo.td
++++ b/llvm/lib/Target/AArch64/AArch64InstrInfo.td
+@@ -2381,6 +2381,13 @@ let Predicates = [HasPAuth] in {
+               (AUTH_TCRETURN tcGPRnotx16x17:$dst, imm:$FPDiff, imm:$Key, imm:$Disc,
+                              tcGPR64:$AddrDisc)>;
+ 
++  // PAuthLR without BTI: x16 is taken by the epilogue (autibsppc), so keep both operands out of x16 and x17 (the scratch registers of the LR check).
++  let Predicates = [TailCallNotX16] in
++    def : Pat<(AArch64authtcret tcGPRnotx16x17:$dst, (i32 timm:$FPDiff), (i32 timm:$Key),
++                                (i64 timm:$Disc), tcGPRnotx16x17:$AddrDisc),
++              (AUTH_TCRETURN tcGPRnotx16x17:$dst, imm:$FPDiff, imm:$Key, imm:$Disc,
++                             tcGPRnotx16x17:$AddrDisc)>;
++
+   let Predicates = [TailCallX16X17] in
+     def : Pat<(AArch64authtcret tcGPRx16x17:$dst, (i32 timm:$FPDiff),
+                                 (i32 timm:$Key), (i64 timm:$Disc),
+@@ -11777,6 +11784,11 @@ let Predicates = [HasCPA] in {
+   def MADDPT : MulAccumCPA<0, "maddpt">;
+   def MSUBPT : MulAccumCPA<1, "msubpt">;
+ 
++  // 7.INIX-510: addpt has no immediate form; a constant offset is a plain add/sub, as in Xcode 27.
++  def : Pat<(ptradd GPR64sp:$Rn, addsub_shifted_imm64:$imm),
++            (ADDXri GPR64sp:$Rn, addsub_shifted_imm64:$imm)>;
++  def : Pat<(ptradd GPR64sp:$Rn, neg_addsub_shifted_imm64:$imm),
++            (SUBXri GPR64sp:$Rn, neg_addsub_shifted_imm64:$imm)>;
+   def : Pat<(ptradd GPR64sp:$Rn, GPR64sp:$Rm),
+             (ADDPT_shift GPR64sp:$Rn, GPR64sp:$Rm, (i64 0))>;
+   def : Pat<(ptradd GPR64sp:$Rn, (shl GPR64sp:$Rm, (i64 imm0_7:$imm))),
+diff --git a/llvm/lib/Target/AArch64/AArch64MachineFunctionInfo.cpp b/llvm/lib/Target/AArch64/AArch64MachineFunctionInfo.cpp
+index 29aea3694..a7101fe47 100644
+--- a/llvm/lib/Target/AArch64/AArch64MachineFunctionInfo.cpp
++++ b/llvm/lib/Target/AArch64/AArch64MachineFunctionInfo.cpp
+@@ -129,7 +129,9 @@ AArch64FunctionInfo::AArch64FunctionInfo(const Function &F,
+ 
+   // BTI/PAuthLR are set on the function attribute.
+   BranchTargetEnforcement = F.hasFnAttribute("branch-target-enforcement");
+-  BranchProtectionPAuthLR = F.hasFnAttribute("branch-protection-pauth-lr");
++  // 7.INIX-501: arm64e (ptrauth-returns) on a core with FEAT_PAuth_LR returns with pacibsppc/retabsppc, as Xcode 27 does for arm64e.x1.
++  BranchProtectionPAuthLR = F.hasFnAttribute("branch-protection-pauth-lr") ||
++                            (F.hasFnAttribute("ptrauth-returns") && STI->hasPAuthLR());
+ 
+   // Parse the SME function attributes.
+   SMEFnAttrs = SMEAttrs(F);
+diff --git a/llvm/lib/Target/AArch64/AArch64PointerAuth.cpp b/llvm/lib/Target/AArch64/AArch64PointerAuth.cpp
+index 6be02ba0d..30ce31c72 100644
+--- a/llvm/lib/Target/AArch64/AArch64PointerAuth.cpp
++++ b/llvm/lib/Target/AArch64/AArch64PointerAuth.cpp
+@@ -119,6 +119,9 @@ static void emitPACCFI(MachineBasicBlock &MBB, MachineBasicBlock::iterator MBBI,
+   // https://github.com/ARM-software/abi-aa/pull/346
+   if (Flags == MachineInstr::FrameDestroy && MFnI.branchProtectionPAuthLR())
+     return;
++  // 7.INIX-501: no CFI for Mach-O (compact unwind), see AArch64FrameLowering.cpp.
++  if (MFnI.branchProtectionPAuthLR() && MF.getTarget().getTargetTriple().isOSBinFormatMachO())
++    return;
+ 
+   CFIInstBuilder CFIBuilder(MBB, MBBI, Flags);
+   if (MFnI.branchProtectionPAuthLR()) {
+diff --git a/llvm/lib/Target/AArch64/AArch64Processors.td b/llvm/lib/Target/AArch64/AArch64Processors.td
+index 550c72d2b..9bc330ff2 100644
+--- a/llvm/lib/Target/AArch64/AArch64Processors.td
++++ b/llvm/lib/Target/AArch64/AArch64Processors.td
+@@ -1111,6 +1111,17 @@ def ProcessorFeatures {
+                                     FeatureSME2p1, FeatureSMEB16B16, FeatureSMEF16F16,
+                                     FeatureSPECRES2];
+ 
++  // apple-a20 (7.INIX-501): the feature set Xcode 27 clang passes for arm64e.x1 (-target-cpu apple-a20), taken from its -cc1 command line.
++  list<SubtargetFeature> AppleA20 = [HasV8_7aOps, FeatureAES, FeatureBF16, FeatureComplxNum, FeatureCPA, FeatureCRC,
++                                     FeatureCSSC, FeatureDotProd, FeatureFAMINMAX, FeatureFPARMv8, FeatureNEON,
++                                     FeatureFP16FML, FeatureFP8, FeatureFPAC, FeatureFullFP16, FeatureHBC,
++                                     FeatureMatMulInt8, FeatureJS, FeatureLSE, FeatureLUT, FeatureMTE, FeaturePAuth,
++                                     FeaturePAuthLR, FeaturePerfMon, FeaturePredRes, FeatureRAS, FeatureRASv2,
++                                     FeatureRCPC, FeatureRDM, FeatureSHA2, FeatureSHA3, FeatureSME, FeatureSMEB16B16,
++                                     FeatureSMEF16F16, FeatureSMEF64F64, FeatureSMEF8F16, FeatureSMEF8F32,
++                                     FeatureSMEI16I64, FeatureSME_LUTv2, FeatureSME2, FeatureSME2p1, FeatureSPECRES2,
++                                     FeatureSVEB16B16, FeatureWFxT];
++
+   list<SubtargetFeature> ExynosM3 = [HasV8_0aOps, FeatureCRC, FeatureSHA2, FeatureAES,
+                                      FeaturePerfMon, FeatureNEON, FeatureFPARMv8];
+   list<SubtargetFeature> ExynosM4 = [HasV8_2aOps, FeatureSHA2, FeatureAES, FeatureDotProd,
+@@ -1478,6 +1489,9 @@ def : ProcessorModel<"apple-m5", CycloneModel, ProcessorFeatures.AppleM5,
+                      [TuneAppleM5]>;
+ def : ProcessorAlias<"apple-a19", "apple-m5">;
+ 
++def : ProcessorModel<"apple-a20", CycloneModel, ProcessorFeatures.AppleA20,
++                     [TuneAppleM5]>;
++
+ // Alias for the latest Apple processor model supported by LLVM.
+ def : ProcessorAlias<"apple-latest", "apple-m5">;
+ 
+diff --git a/llvm/lib/Target/AArch64/AArch64Subtarget.cpp b/llvm/lib/Target/AArch64/AArch64Subtarget.cpp
+index 9ee3d0cc9..61832b86a 100644
+--- a/llvm/lib/Target/AArch64/AArch64Subtarget.cpp
++++ b/llvm/lib/Target/AArch64/AArch64Subtarget.cpp
+@@ -620,8 +620,9 @@ AArch64PAuth::AuthCheckMethod AArch64Subtarget::getAuthenticatedLRCheckMethod(
+     const MachineFunction &MF) const {
+   // TODO: Check subtarget for the scheme. Present variant is a default for
+   // pauthtest ABI.
++  // 7.INIX-501: a core with FEAT_FPAC traps on a failed authentication itself, so Xcode 27's arm64e.x1 code carries no explicit LR check.
+   if (MF.getFunction().hasFnAttribute("ptrauth-returns") &&
+-      MF.getFunction().hasFnAttribute("ptrauth-auth-traps"))
++      MF.getFunction().hasFnAttribute("ptrauth-auth-traps") && !hasFPAC())
+     return AArch64PAuth::AuthCheckMethod::HighBitsNoTBI;
+   if (AuthenticatedLRCheckMethod.getNumOccurrences())
+     return AuthenticatedLRCheckMethod;
+diff --git a/llvm/lib/Transforms/InstCombine/InstructionCombining.cpp b/llvm/lib/Transforms/InstCombine/InstructionCombining.cpp
+index ea3830453..4cb32af9f 100644
+--- a/llvm/lib/Transforms/InstCombine/InstructionCombining.cpp
++++ b/llvm/lib/Transforms/InstCombine/InstructionCombining.cpp
+@@ -3645,7 +3645,9 @@ Instruction *InstCombinerImpl::visitGetElementPtrInst(GetElementPtrInst &GEP) {
+ 
+   // These rewrites are trying to preserve inbounds/nuw attributes. So we want
+   // to do this after having tried to derive "nuw" above.
+-  if (GEP.getNumIndices() == 1) {
++  // 7.INIX-510: with FEAT_CPA every pointer addition is an `addpt`, and Xcode 27 keeps (gep p, x+y) as one addition, so do not split it there.
++  if (GEP.getNumIndices() == 1 &&
++      !GEP.getFunction()->getFnAttribute("target-features").getValueAsString().contains("+cpa")) {
+     // Given (gep p, x+y) we want to determine the common nowrap flags for both
+     // geps if transforming into (gep (gep p, x), y).
+     auto GetPreservedNoWrapFlags = [&](bool AddIsNUW) {
+diff --git a/llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp b/llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp
+index 7a02f2f63..6667b88bb 100644
+--- a/llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp
++++ b/llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp
+@@ -7189,6 +7189,9 @@ static bool ReduceLoopStrength(Loop *L, IVUsers &IU, ScalarEvolution &SE,
+                                const TargetTransformInfo &TTI,
+                                AssumptionCache &AC, TargetLibraryInfo &TLI,
+                                MemorySSA *MSSA, bool PreserveLCSSA) {
++  // 7.INIX-510: with FEAT_CPA a pointer induction variable would step with an unchecked add; Xcode 27 keeps the indexed (addpt) form, so leave such loops alone.
++  if (L->getHeader()->getParent()->getFnAttribute("target-features").getValueAsString().contains("+cpa"))
++    return false;
+ 
+   // Debug preservation - before we start removing anything identify which DVI
+   // meet the salvageable criteria and store their DIExpression and SCEVs.

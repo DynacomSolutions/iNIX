@@ -1,0 +1,229 @@
+function	stage	m2v	m2v_reason	air2spv	air2spv_reason
+alpha_linear_premultiply_lpf	fragment	translated		translated	
+alpha_linear_premultiply_lph	fragment	translated		translated	
+alpha_smooth_threshold_lpf	fragment	translated		translated	
+alpha_smooth_threshold_lph	fragment	translated		translated	
+alpha_threshold_lpf	fragment	translated		translated	
+alpha_threshold_lph	fragment	translated		translated	
+apply_apl_dimming_lpf	fragment	translated		translated	
+apply_apl_dimming_lph	fragment	translated		translated	
+asg_50_frag_lpf	fragment	translated		translated	
+asg_50_frag_lph	fragment	translated		translated	
+asg_75_frag_lpf	fragment	translated		translated	
+asg_75_frag_lph	fragment	translated		translated	
+asg_frag_lpf	fragment	translated		translated	
+asg_frag_lph	fragment	translated		translated	
+asg_vert_lpf	vertex	translated		translated	
+asg_vert_lph	vertex	translated		translated	
+attachment_clear_frag_lpf	fragment	translated		translated	
+attachment_clear_frag_lph	fragment	translated		translated	
+axial_shading_frag_lpf	fragment	translated		translated	
+axial_shading_frag_lph	fragment	translated		translated	
+backdrop_capture_compute_tile_lpf	kernel	translated		refused	pointer 1032 mixes {'addr64', 'global'}
+backdrop_capture_compute_tile_lph	kernel	translated		refused	pointer 1056 mixes {'addr64', 'global'}
+blur_copy_compute	kernel	translated		refused	argument kind air.imageblock
+brim_init_lpf	fragment	refused	error: unsupported: UnmatchedVarying; needs NotRepresentable (with vertex fixed_vert_lpf_gen)	translated	
+brim_init_lph	fragment	refused	error: unsupported: UnmatchedVarying; needs NotRepresentable (with vertex fixed_vert_lpf_gen)	translated	
+brim_jump_lpf	fragment	refused	error: unsupported: UnmatchedVarying; needs NotRepresentable (with vertex fixed_vert_lpf_gen)	translated	
+brim_jump_lph	fragment	refused	error: unsupported: UnmatchedVarying; needs NotRepresentable (with vertex fixed_vert_lpf_gen)	translated	
+brim_outline_lpf	fragment	translated		translated	
+brim_outline_lph	fragment	translated		translated	
+buffer_image_blit_frag_lpf	fragment	translated		translated	
+buffer_image_blit_frag_lph	fragment	translated		translated	
+buffer_image_blit_vert_lpf	vertex	translated		translated	
+buffer_image_blit_vert_lph	vertex	translated		translated	
+chromatic_aberration_lpf	fragment	translated		translated	
+chromatic_aberration_lph	fragment	translated		translated	
+chromatic_aberration_map_lpf	fragment	translated		translated	
+chromatic_aberration_map_lph	fragment	translated		translated	
+color_edr_lpf	fragment	translated		translated	
+color_edr_lph	fragment	translated		translated	
+compute_apl	kernel	translated		translated	
+compute_apl_fast	kernel	translated		translated	
+compute_average_luma	kernel	translated		translated	
+compute_clear	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_11	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_15	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_19	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_23	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_27	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_5	kernel	translated		refused	argument kind air.imageblock
+compute_simd_blur_7	kernel	translated		refused	argument kind air.imageblock
+compute_sum_luma	kernel	translated		translated	
+conic_shading_frag_lpf	fragment	translated		translated	
+conic_shading_frag_lph	fragment	translated		translated	
+displacement_map_lpf	fragment	translated		translated	
+displacement_map_lph	fragment	translated		translated	
+downsample_4_compute	kernel	translated		refused	argument kind air.imageblock
+downsample_4_compute_final	kernel	translated		refused	argument kind air.imageblock
+downsample_4_frag_lpf	fragment	translated		translated	
+downsample_4_frag_lph	fragment	translated		translated	
+downsample_6_compute	kernel	translated		refused	argument kind air.imageblock
+downsample_6_frag_lpf	fragment	translated		translated	
+downsample_6_frag_lph	fragment	translated		translated	
+downsample_8_compute	kernel	translated		refused	argument kind air.imageblock
+downsample_8_compute_final	kernel	translated		refused	argument kind air.imageblock
+downsample_8_frag_lpf	fragment	translated		translated	
+downsample_8_frag_lph	fragment	translated		translated	
+downsample_blur_2_compute	kernel	translated		refused	argument kind air.imageblock
+downsample_blur_2_frag_lpf	fragment	translated		translated	
+downsample_blur_2_frag_lph	fragment	translated		translated	
+downsample_blur_4_compute	kernel	translated		refused	argument kind air.imageblock
+downsample_blur_4_frag_lpf	fragment	translated		translated	
+downsample_blur_4_frag_lph	fragment	translated		translated	
+downsample_blur_vert_lpf	vertex	translated		translated	
+downsample_blur_vert_lph	vertex	translated		translated	
+dynamic_system_ootf_decimate	kernel	translated		translated	
+edr_clamp_lpf	fragment	translated		translated	
+edr_clamp_lph	fragment	translated		translated	
+edr_scale_lpf	fragment	translated		translated	
+edr_scale_lph	fragment	translated		translated	
+fixed_frag_lpf_cpf	fragment	translated		refused	unsupported constant 'getelementptr'
+fixed_frag_lph_cpf	fragment	translated		refused	unsupported constant 'getelementptr'
+fixed_frag_lph_cph	fragment	translated		refused	unsupported constant 'getelementptr'
+fixed_vert_lpf_gen	vertex	translated		refused	pointer 85 mixes {'addr64', 'global'}
+fixed_vert_lpf_spc	vertex	translated		refused	pointer 13 mixes {'addr64', 'global'}
+fixed_vert_lph_gen	vertex	translated		refused	pointer 83 mixes {'addr64', 'global'}
+fixed_vert_lph_spc	vertex	translated		refused	pointer 13 mixes {'addr64', 'global'}
+glass_background_all_lpf	fragment	translated		translated	
+glass_background_all_lph	fragment	translated		translated	
+glass_background_c_lpf	fragment	translated		translated	
+glass_background_c_lph	fragment	translated		translated	
+glass_background_ce_lpf	fragment	translated		translated	
+glass_background_ce_lph	fragment	translated		translated	
+glass_background_cr_lpf	fragment	translated		translated	
+glass_background_cr_lph	fragment	translated		translated	
+glass_background_e_lpf	fragment	translated		translated	
+glass_background_e_lph	fragment	translated		translated	
+glass_background_minimal_lpf	fragment	translated		translated	
+glass_background_minimal_lph	fragment	translated		translated	
+glass_background_r_lpf	fragment	translated		translated	
+glass_background_r_lph	fragment	translated		translated	
+glass_background_re_lpf	fragment	translated		translated	
+glass_background_re_lph	fragment	translated		translated	
+glass_background_sdf_all_lpf	fragment	translated		translated	
+glass_background_sdf_all_lph	fragment	translated		translated	
+glass_background_sdf_c_lpf	fragment	translated		translated	
+glass_background_sdf_c_lph	fragment	translated		translated	
+glass_background_sdf_ce_lpf	fragment	translated		translated	
+glass_background_sdf_ce_lph	fragment	translated		translated	
+glass_background_sdf_cr_lpf	fragment	translated		translated	
+glass_background_sdf_cr_lph	fragment	translated		translated	
+glass_background_sdf_e_lpf	fragment	translated		translated	
+glass_background_sdf_e_lph	fragment	translated		translated	
+glass_background_sdf_minimal_lpf	fragment	translated		translated	
+glass_background_sdf_minimal_lph	fragment	translated		translated	
+glass_background_sdf_r_lpf	fragment	translated		translated	
+glass_background_sdf_r_lph	fragment	translated		translated	
+glass_background_sdf_re_lpf	fragment	translated		translated	
+glass_background_sdf_re_lph	fragment	translated		translated	
+glass_foreground_lpf	fragment	translated		translated	
+glass_foreground_lph	fragment	translated		translated	
+glass_foreground_sdf_lpf	fragment	translated		translated	
+glass_foreground_sdf_lph	fragment	translated		translated	
+home_affordance_base_lpf	fragment	translated		translated	
+home_affordance_base_lph	fragment	translated		translated	
+image_rect_blit_frag_lpf	fragment	translated		translated	
+image_rect_blit_frag_lph	fragment	translated		translated	
+image_rect_blit_vert_lpf	vertex	translated		translated	
+image_rect_blit_vert_lph	vertex	translated		translated	
+inplace_copy_lpf	fragment	translated		translated	
+inplace_copy_lph	fragment	translated		translated	
+luma_boost_lpf	fragment	translated		translated	
+luma_boost_lph	fragment	translated		translated	
+narrow_blur_11_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_11_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_11_frag_lpf	fragment	translated		translated	
+narrow_blur_11_frag_lph	fragment	translated		translated	
+narrow_blur_15_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_15_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_15_frag_lpf	fragment	translated		translated	
+narrow_blur_15_frag_lph	fragment	translated		translated	
+narrow_blur_19_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_19_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_19_frag_lpf	fragment	translated		translated	
+narrow_blur_19_frag_lph	fragment	translated		translated	
+narrow_blur_23_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_23_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_23_frag_lpf	fragment	translated		translated	
+narrow_blur_23_frag_lph	fragment	translated		translated	
+narrow_blur_27_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_27_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_27_frag_lpf	fragment	translated		translated	
+narrow_blur_27_frag_lph	fragment	translated		translated	
+narrow_blur_7_compute	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_7_compute_final	kernel	translated		refused	argument kind air.imageblock
+narrow_blur_7_frag_lpf	fragment	translated		translated	
+narrow_blur_7_frag_lph	fragment	translated		translated	
+p3_clamp_lpf	fragment	translated		translated	
+p3_clamp_lph	fragment	translated		translated	
+radial_2ep_frag_lpf	fragment	translated		translated	
+radial_2ep_frag_lph	fragment	translated		translated	
+radial_complex_shading_frag_lpf	fragment	translated		translated	
+radial_complex_shading_frag_lph	fragment	translated		translated	
+radial_shading_frag_lpf	fragment	translated		translated	
+radial_shading_frag_lph	fragment	translated		translated	
+read_surf_frag	fragment	translated		translated	
+read_surf_frag_rg_uint	fragment	translated		translated	
+read_surf_vert	vertex	translated		translated	
+read_write_surf_compute	kernel	translated		translated	
+resolve_blur_weight_frag_lpf	fragment	translated		translated	
+resolve_blur_weight_frag_lph	fragment	translated		translated	
+rgb_to_420f	kernel	translated		translated	
+rim_outline_lpf	fragment	translated		translated	
+rim_outline_lph	fragment	translated		translated	
+sdf_filter_vert_lpf	vertex	translated		translated	
+sdf_filter_vert_lph	vertex	translated		translated	
+sdf_gen_field_lpf	fragment	translated		translated	
+sdf_gen_field_lph	fragment	translated		translated	
+sdf_gen_gradients_lpf	fragment	translated		translated	
+sdf_gen_gradients_lph	fragment	translated		translated	
+simple_rim_lpf	fragment	refused	spirv-val fail: error: line 255: [VUID-RuntimeSpirv-Offset-10213] Image Operand Offset can only be used with OpImage*Gather operations.	translated	
+simple_rim_lph	fragment	refused	spirv-val fail: error: line 314: [VUID-RuntimeSpirv-Offset-10213] Image Operand Offset can only be used with OpImage*Gather operations.	translated	
+single_pass_blur_3_lpf	fragment	translated		translated	
+single_pass_blur_3_lph	fragment	translated		translated	
+std_vert0_lpf	vertex	translated		translated	
+std_vert0_lph	vertex	translated		translated	
+std_vert1_lpf	vertex	translated		translated	
+std_vert1_lph	vertex	translated		translated	
+std_vert2_lpf	vertex	translated		translated	
+std_vert2_lph	vertex	translated		translated	
+stroke_arc_frag_lpf	fragment	translated		translated	
+stroke_arc_frag_lph	fragment	translated		translated	
+stroke_arc_instanced_frag_lpf	fragment	translated		translated	
+stroke_arc_instanced_frag_lph	fragment	translated		translated	
+stroke_arc_instanced_vert_lpf	vertex	translated		translated	
+stroke_arc_instanced_vert_lph	vertex	translated		translated	
+stroke_line_frag_lpf	fragment	translated		translated	
+stroke_line_frag_lph	fragment	translated		translated	
+stroke_line_vert_lpf	vertex	translated		translated	
+stroke_line_vert_lph	vertex	translated		translated	
+sum_apl_and_compute_dimming_factor	kernel	translated		translated	
+tile_average_luma	kernel	translated		refused	argument kind air.imageblock
+tile_average_luma_quad	kernel	translated		refused	argument kind air.imageblock
+tile_downsample_1	kernel	translated		refused	argument kind air.imageblock
+tile_downsample_2	kernel	translated		refused	argument kind air.imageblock
+tile_downsample_4	kernel	translated		refused	argument kind air.imageblock
+tile_downsample_8	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_11	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_15	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_19	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_23	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_27	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_5	kernel	translated		refused	argument kind air.imageblock
+tile_simd_blur_7	kernel	translated		refused	argument kind air.imageblock
+upsample_frag_lpf	fragment	translated		translated	
+upsample_frag_lph	fragment	translated		translated	
+upsample_vert_lpf	vertex	translated		translated	
+upsample_vert_lph	vertex	translated		translated	
+variable_blur_clamp_downsample_frag_lpf	fragment	translated		translated	
+variable_blur_clamp_downsample_frag_lph	fragment	translated		translated	
+variable_blur_copy_base_mip_compute	kernel	translated		refused	argument kind air.imageblock
+variable_blur_downsample_compute	kernel	translated		refused	argument kind air.imageblock
+variable_blur_downsample_compute_agx2	kernel	translated		refused	argument kind air.imageblock
+variable_blur_downsample_frag_lpf	fragment	translated		translated	
+variable_blur_downsample_frag_lph	fragment	translated		translated	
+variable_blur_frag_lpf	fragment	translated		translated	
+variable_blur_frag_lph	fragment	translated		translated	
+variable_blur_vert_lpf	vertex	translated		translated	
+variable_blur_vert_lph	vertex	translated		translated	

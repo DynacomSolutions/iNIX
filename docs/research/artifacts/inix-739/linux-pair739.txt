@@ -1,0 +1,218 @@
+=== INIX-739 HOST
+Linux x86_64
+=== INIX-739 CATALOGUE
+runtime ios com.apple.CoreSimulator.SimRuntime.iOS-27-0
+runtime watchos com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-739 CODESIGN
+--- codesign-phone-pair-standin
+--- codesign-phone-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app: valid on disk
+pair-standin/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin exit 0
+--- codesign-watch-pair-standin
+--- codesign-watch-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin exit 0
+--- codesign-phone-pair-standin-independent
+--- codesign-phone-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin-independent exit 0
+--- codesign-watch-pair-standin-independent
+--- codesign-watch-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin-independent exit 0
+=== INIX-739 CREATE
+id PHONE 847957E2-7E48-4CE3-A764-EC51A17E709A
+id WATCH 8839B2D7-4CAA-407E-8ED8-C23D9D63A772
+--- pair
+89F281D0-ECBE-4382-820F-75EBE29A40B5
+--- pair stderr
+--- pair exit 0
+id PAIR 89F281D0-ECBE-4382-820F-75EBE29A40B5
+--- boot-phone
+--- boot-phone stderr
+--- boot-phone exit 0
+--- boot-watch
+--- boot-watch stderr
+--- boot-watch exit 0
+--- bootstatus-phone
+Monitoring boot status for inix-739-phone (847957E2-7E48-4CE3-A764-EC51A17E709A).
+[2026-11-10 20:36:01 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus-phone stderr
+--- bootstatus-phone exit 0
+--- bootstatus-watch
+Monitoring boot status for inix-739-watch (8839B2D7-4CAA-407E-8ED8-C23D9D63A772).
+[2026-11-10 20:36:01 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus-watch stderr
+--- bootstatus-watch exit 0
+=== INIX-739 CONTROL
+--- control-install
+--- control-install stderr
+--- control-install exit 0
+--- control-launch
+uk.co.dynacom.inix.ioslab: 1098215
+--- control-launch stderr
+--- control-launch exit 0
+--- control-terminate
+--- control-terminate stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate uk.co.dynacom.inix.ioslab.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "uk.co.dynacom.inix.ioslab" failed. found nothing to terminate
+	found nothing to terminate
+--- control-terminate exit 3
+--- control-uninstall
+--- control-uninstall stderr
+--- control-uninstall exit 0
+=== INIX-739 CASE pair-standin
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin
+--- install-phone-pair-standin stderr
+--- install-phone-pair-standin exit 0
+--- listapps-phone-pair-standin
+present
+--- listapps-phone-pair-standin stderr
+--- listapps-phone-pair-standin exit 0
+--- watch-app-after-install-pair-standin
+absent
+--- watch-app-after-install-pair-standin stderr
+--- watch-app-after-install-pair-standin exit 0
+--- launch-phone-pair-standin
+--- launch-phone-pair-standin stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch dev.inix.throwaway.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "dev.inix.throwaway" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-phone-pair-standin exit 3
+--- terminate-phone-pair-standin
+--- terminate-phone-pair-standin stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate dev.inix.throwaway.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "dev.inix.throwaway" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-phone-pair-standin exit 3
+--- watch-app-after-phone-launch-pair-standin
+absent
+--- watch-app-after-phone-launch-pair-standin stderr
+--- watch-app-after-phone-launch-pair-standin exit 0
+--- install-watch-directly-pair-standin
+--- install-watch-directly-pair-standin stderr
+--- install-watch-directly-pair-standin exit 0
+--- listapps-watch-pair-standin
+present
+--- listapps-watch-pair-standin stderr
+--- listapps-watch-pair-standin exit 0
+--- uninstall-watch-pair-standin
+--- uninstall-watch-pair-standin stderr
+--- uninstall-watch-pair-standin exit 0
+--- uninstall-phone-pair-standin
+--- uninstall-phone-pair-standin stderr
+--- uninstall-phone-pair-standin exit 0
+--- watch-app-after-phone-uninstall-pair-standin
+absent
+--- watch-app-after-phone-uninstall-pair-standin stderr
+--- watch-app-after-phone-uninstall-pair-standin exit 0
+=== INIX-739 CASE pair-standin-independent
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin-independent
+--- install-phone-pair-standin-independent stderr
+--- install-phone-pair-standin-independent exit 0
+--- listapps-phone-pair-standin-independent
+present
+--- listapps-phone-pair-standin-independent stderr
+--- listapps-phone-pair-standin-independent exit 0
+--- watch-app-after-install-pair-standin-independent
+absent
+--- watch-app-after-install-pair-standin-independent stderr
+--- watch-app-after-install-pair-standin-independent exit 0
+--- launch-phone-pair-standin-independent
+--- launch-phone-pair-standin-independent stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch dev.inix.throwaway.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "dev.inix.throwaway" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-phone-pair-standin-independent exit 3
+--- terminate-phone-pair-standin-independent
+--- terminate-phone-pair-standin-independent stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate dev.inix.throwaway.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "dev.inix.throwaway" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-phone-pair-standin-independent exit 3
+--- watch-app-after-phone-launch-pair-standin-independent
+absent
+--- watch-app-after-phone-launch-pair-standin-independent stderr
+--- watch-app-after-phone-launch-pair-standin-independent exit 0
+--- install-watch-directly-pair-standin-independent
+--- install-watch-directly-pair-standin-independent stderr
+--- install-watch-directly-pair-standin-independent exit 0
+--- listapps-watch-pair-standin-independent
+present
+--- listapps-watch-pair-standin-independent stderr
+--- listapps-watch-pair-standin-independent exit 0
+--- uninstall-watch-pair-standin-independent
+--- uninstall-watch-pair-standin-independent stderr
+--- uninstall-watch-pair-standin-independent exit 0
+--- uninstall-phone-pair-standin-independent
+--- uninstall-phone-pair-standin-independent stderr
+--- uninstall-phone-pair-standin-independent exit 0
+--- watch-app-after-phone-uninstall-pair-standin-independent
+absent
+--- watch-app-after-phone-uninstall-pair-standin-independent stderr
+--- watch-app-after-phone-uninstall-pair-standin-independent exit 0
+=== INIX-739 LATE-PAIR
+id PHONE2 9CE5D734-554A-4722-8A16-47A18886C790
+--- late-boot-phone
+--- late-boot-phone stderr
+--- late-boot-phone exit 0
+--- late-bootstatus-phone
+Monitoring boot status for inix-739-latephone (9CE5D734-554A-4722-8A16-47A18886C790).
+[2026-11-10 20:41:44 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- late-bootstatus-phone stderr
+--- late-bootstatus-phone exit 0
+--- late-install-phone
+--- late-install-phone stderr
+--- late-install-phone exit 0
+id WATCH2 E4BADCDA-1807-48E8-9167-54F345F41986
+--- late-pair
+459D28B9-075B-450B-A2FB-A75B97E2A67A
+--- late-pair stderr
+--- late-pair exit 0
+id PAIR2 459D28B9-075B-450B-A2FB-A75B97E2A67A
+--- late-boot-watch
+--- late-boot-watch stderr
+--- late-boot-watch exit 0
+--- late-bootstatus-watch
+Monitoring boot status for inix-739-latewatch (E4BADCDA-1807-48E8-9167-54F345F41986).
+[2026-11-10 20:41:45 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- late-bootstatus-watch stderr
+--- late-bootstatus-watch exit 0
+--- late-watch-app-after-pair
+absent
+--- late-watch-app-after-pair stderr
+--- late-watch-app-after-pair exit 0
+=== INIX-739 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-739 END

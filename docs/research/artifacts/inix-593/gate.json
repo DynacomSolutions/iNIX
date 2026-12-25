@@ -1,0 +1,1003 @@
+{
+ "cases": [
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "plist.minos",
+    "load.minos"
+   ],
+   "facts": "facts/ios_lab-sim.json",
+   "id": "x26-ios_lab-sim",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "ios_lab"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "load.platform"
+   ],
+   "facts": "facts/ios_lab-device.json",
+   "id": "x26-ios_lab-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "ios_lab:ios"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "plist.minos",
+    "load.minos"
+   ],
+   "facts": "facts/ios_extensions-sim.json",
+   "id": "x26-ios_extensions-sim",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "ios_extensions"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "load.platform"
+   ],
+   "facts": "facts/ios_extensions-device.json",
+   "id": "x26-ios_extensions-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "ios_extensions:ios"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "facts": "facts/watch_companion-sim.json",
+   "id": "x26-watch_companion-ios",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode26.json",
+    "watch_companion|ios"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "facts": "facts/watch_companion-sim.json",
+   "id": "x26-watch_companion-watch",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode26.json",
+    "watch_companion|watch"
+   ],
+   "slice": "sdk/watchos-sim-26.0.json",
+   "target": {
+    "component": "Watch/CompanionWatch.app",
+    "kind": "watchos-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "facts": "facts/ui_probes-sim.json",
+   "id": "x26-ui_probes-sim",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode26.json",
+    "ui_probes"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "simulator spawn 163, Security policy issue",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "amfi.sim-entitlements"
+   ],
+   "facts": "facts/persist_net-sim.json",
+   "id": "x26-persist_net-sim",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode26.json",
+    "persist_net"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "launched, not alive after 3 s",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "lifecycle.no-runloop"
+   ],
+   "facts": "facts/media_hw_probes-sim.json",
+   "id": "x26-media_hw_probes-sim",
+   "observed": "exited",
+   "record": [
+    "launch-573-xcode26.json",
+    "media_hw_probes"
+   ],
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "plist.minos",
+    "load.minos"
+   ],
+   "facts": "facts/tvos_lab-sim.json",
+   "id": "x26-tvos_lab-sim",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "tvos_lab"
+   ],
+   "slice": "sdk/tvos-sim-26.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "load.platform"
+   ],
+   "facts": "facts/tvos_lab-device.json",
+   "id": "x26-tvos_lab-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode26.json",
+    "tvos_lab:tvos"
+   ],
+   "slice": "sdk/tvos-sim-26.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "SIGABRT: DiskImageKit, built for macOS 27.0",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "load.dylib"
+   ],
+   "facts": "facts/macos_lab.json",
+   "id": "x26-macos_lab-mac",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode26.json",
+    "macos_lab:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "facts": "facts/ui_probes-mac.json",
+   "id": "x26-ui_probes-mac",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode26.json",
+    "ui_probes:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "SIGKILL, AMFI -413 No matching profile found",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "amfi.no-profile"
+   ],
+   "facts": "facts/persist_net-mac.json",
+   "id": "x26-persist_net-mac",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode26.json",
+    "persist_net:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "exit 0 at once",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "expect": [
+    "lifecycle.no-runloop"
+   ],
+   "facts": "facts/media_hw_probes-mac.json",
+   "id": "x26-media_hw_probes-mac",
+   "observed": "exited",
+   "record": [
+    "launch-573-xcode26.json",
+    "media_hw_probes:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "facts": "facts/visionos_lab-sim.json",
+   "id": "x26-visionos_lab",
+   "observed": "not-run",
+   "record": [
+    "launch-573-xcode26.json",
+    "visionos_lab:vision"
+   ],
+   "slice": "sdk/xros-sim-26.0.json",
+   "target": {
+    "kind": "xros-sim",
+    "os": "26.0"
+   },
+   "undetectable": "no visionOS simulator launches any app on these VMs, a stock app included (SurfBoard, 10.INIX-396): the host, not the app"
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/ios_lab-sim.json",
+   "id": "x27-ios_lab-sim",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "ios_lab"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "load.platform"
+   ],
+   "facts": "facts/ios_lab-device.json",
+   "id": "x27-ios_lab-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode27.json",
+    "ios_lab:ios"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "plist.appex-display-name"
+   ],
+   "facts": "facts/ios_extensions-sim.json",
+   "id": "x27-ios_extensions-sim",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode27.json",
+    "ios_extensions"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "load.platform",
+    "plist.appex-display-name"
+   ],
+   "facts": "facts/ios_extensions-device.json",
+   "id": "x27-ios_extensions-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode27.json",
+    "ios_extensions:ios"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/watch_companion-sim.json",
+   "id": "x27-watch_companion-ios",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "watch_companion|ios"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/watch_companion-sim.json",
+   "id": "x27-watch_companion-watch",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "watch_companion|watch"
+   ],
+   "slice": "sdk/watchos-sim-27.0.json",
+   "target": {
+    "component": "Watch/CompanionWatch.app",
+    "kind": "watchos-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/ui_probes-sim.json",
+   "id": "x27-ui_probes-sim",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "ui_probes"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "simulator spawn 163, Security policy issue",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "amfi.sim-entitlements"
+   ],
+   "facts": "facts/persist_net-sim.json",
+   "id": "x27-persist_net-sim",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode27.json",
+    "persist_net"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "launched, not alive after 3 s",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "lifecycle.no-runloop"
+   ],
+   "facts": "facts/media_hw_probes-sim.json",
+   "id": "x27-media_hw_probes-sim",
+   "observed": "exited",
+   "record": [
+    "launch-573-xcode27.json",
+    "media_hw_probes"
+   ],
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/tvos_lab-sim.json",
+   "id": "x27-tvos_lab-sim",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "tvos_lab"
+   ],
+   "slice": "sdk/tvos-sim-27.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "device build on a simulator",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "load.platform"
+   ],
+   "facts": "facts/tvos_lab-device.json",
+   "id": "x27-tvos_lab-device",
+   "observed": "install-refused",
+   "record": [
+    "launch-573-xcode27.json",
+    "tvos_lab:tvos"
+   ],
+   "slice": "sdk/tvos-sim-27.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "SIGABRT: DiskImageKit, built for macOS 27.0",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "load.dylib"
+   ],
+   "facts": "facts/macos_lab.json",
+   "id": "x27-macos_lab-mac",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode27.json",
+    "macos_lab:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/ui_probes-mac.json",
+   "id": "x27-ui_probes-mac",
+   "observed": "launched",
+   "record": [
+    "launch-573-xcode27.json",
+    "ui_probes:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "SIGKILL, AMFI -413 No matching profile found",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "amfi.no-profile"
+   ],
+   "facts": "facts/persist_net-mac.json",
+   "id": "x27-persist_net-mac",
+   "observed": "launch-failed",
+   "record": [
+    "launch-573-xcode27.json",
+    "persist_net:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "exit 0 at once",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "expect": [
+    "lifecycle.no-runloop"
+   ],
+   "facts": "facts/media_hw_probes-mac.json",
+   "id": "x27-media_hw_probes-mac",
+   "observed": "exited",
+   "record": [
+    "launch-573-xcode27.json",
+    "media_hw_probes:mac"
+   ],
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "facts": "facts/visionos_lab-sim.json",
+   "id": "x27-visionos_lab",
+   "observed": "not-run",
+   "record": [
+    "launch-573-xcode27.json",
+    "visionos_lab:vision"
+   ],
+   "slice": "sdk/xros-sim-27.0.json",
+   "target": {
+    "kind": "xros-sim",
+    "os": "27.0"
+   },
+   "undetectable": "no visionOS simulator launches any app on these VMs, a stock app included (SurfBoard, 10.INIX-396): the host, not the app"
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) ios-sim-lifecycle-api",
+   "facts": "facts/a-ioslab.json",
+   "id": "a-ioslab-26",
+   "observed": "launched",
+   "slice": "sdk/ios-sim-26.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) tvos-sim-lifecycle-api",
+   "facts": "facts/a-tvlab.json",
+   "id": "a-tvlab-26",
+   "observed": "launched",
+   "slice": "sdk/tvos-sim-26.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) watchos-sim-lifecycle-api",
+   "facts": "facts/a-watchlab.json",
+   "id": "a-watchlab-26",
+   "observed": "launched",
+   "slice": "sdk/watchos-sim-26.0.json",
+   "target": {
+    "kind": "watchos-sim",
+    "os": "26.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) macos-native-lifecycle-api",
+   "facts": "facts/a-maclab.json",
+   "id": "a-maclab-26",
+   "observed": "launched",
+   "slice": "sdk/macos-26.0.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.0",
+    "sip": false
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/artifacts/inix-258-sim-results.json run 40652298765 ios27-sim-lifecycle-api",
+   "facts": "facts/a-ioslab-min27.json",
+   "id": "a-ioslab-min27-27",
+   "observed": "launched",
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-258-ios27-runtime.md run 40657526030 (the failures of run 40652298765 were a harness bug, see documented) tvos27-sim-lifecycle-api",
+   "facts": "facts/a-tvlab-min27.json",
+   "id": "a-tvlab-min27-27",
+   "observed": "launched",
+   "slice": "sdk/tvos-sim-27.0.json",
+   "target": {
+    "kind": "tvos-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-258-ios27-runtime.md run 40657526030 (the failures of run 40652298765 were a harness bug, see documented) watchos27-sim-lifecycle-api",
+   "facts": "facts/a-watchlab.json",
+   "id": "a-watchlab-27",
+   "observed": "launched",
+   "slice": "sdk/watchos-sim-27.0.json",
+   "target": {
+    "kind": "watchos-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-537-corpus-builds.md run 40920561938 ios27-sim-multiapp-537",
+   "facts": "facts/a-multiapp.json",
+   "id": "a-multiapp-27",
+   "observed": "launched",
+   "slice": "sdk/ios-sim-27.0.json",
+   "target": {
+    "kind": "ios-sim",
+    "os": "27.0"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "facts": "facts/a-catalyst-adhoc.json",
+   "id": "a-catalyst-adhoc-exec",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "LaunchServices -10825",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: LaunchServices -10825",
+   "expect": [
+    "plist.minos"
+   ],
+   "facts": "facts/a-catalyst-adhoc.json",
+   "id": "a-catalyst-adhoc-open",
+   "observed": "launch-failed",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "launchservices",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "facts": "facts/a-catalyst-adhoc-min26.json",
+   "id": "a-catalyst-adhoc-min26-exec",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "facts": "facts/a-catalyst-adhoc-min26.json",
+   "id": "a-catalyst-adhoc-min26-open",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "launchservices",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "facts": "facts/a-catalyst-adhoc-min26-idiom-mac.json",
+   "id": "a-catalyst-adhoc-min26-idiom-mac-exec",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "facts": "facts/a-catalyst-adhoc-min26-idiom-mac.json",
+   "id": "a-catalyst-adhoc-min26-idiom-mac-open",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "launchservices",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "facts": "facts/a-catalyst-devid-notarised.json",
+   "id": "a-catalyst-devid-notarised-exec",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "LaunchServices -10825",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: LaunchServices -10825",
+   "expect": [
+    "plist.minos"
+   ],
+   "facts": "facts/a-catalyst-devid-notarised.json",
+   "id": "a-catalyst-devid-notarised-open",
+   "observed": "launch-failed",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "launchservices",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "facts": "facts/a-catalyst-devid-notarised-min26.json",
+   "id": "a-catalyst-devid-notarised-min26-exec",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "exec",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "facts": "facts/a-catalyst-devid-notarised-min26.json",
+   "id": "a-catalyst-devid-notarised-min26-open",
+   "observed": "launched",
+   "slice": "sdk/macos-26.5.json",
+   "target": {
+    "kind": "macos",
+    "mode": "launchservices",
+    "os": "26.5"
+   }
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): Apple Distribution certificate and its App Store profile",
+   "facts": "facts/prov-store.json",
+   "id": "prov-store-ios",
+   "observed": "not-run",
+   "predict": [
+    "lifecycle.no-runloop"
+   ],
+   "slice": "sdk/ios-27.1.json",
+   "target": {
+    "kind": "ios",
+    "os": "27.1"
+   },
+   "undetectable": "no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted"
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): re-signed with the Apple Development certificate, same App Store profile",
+   "facts": "facts/prov-devcert.json",
+   "id": "prov-devcert-ios",
+   "observed": "not-run",
+   "predict": [
+    "amfi.profile",
+    "lifecycle.no-runloop"
+   ],
+   "slice": "sdk/ios-27.1.json",
+   "target": {
+    "kind": "ios",
+    "os": "27.1"
+   },
+   "undetectable": "no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted"
+  },
+  {
+   "detail": "",
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): Apple Distribution certificate, entitlements naming another team",
+   "facts": "facts/prov-wrongteam.json",
+   "id": "prov-wrongteam-ios",
+   "observed": "not-run",
+   "predict": [
+    "amfi.profile",
+    "amfi.team",
+    "lifecycle.no-runloop"
+   ],
+   "slice": "sdk/ios-27.1.json",
+   "target": {
+    "kind": "ios",
+    "os": "27.1"
+   },
+   "undetectable": "no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted"
+  }
+ ],
+ "documented": [
+  {
+   "evidence": "docs/research/inix-206-arm64e-pac.md section 3",
+   "id": "inix-206-pac-macos-v0",
+   "observed": "killed, rc 137: lld-linked arm64e macOS executable, cpusubtype 0x80000002",
+   "rule": "arm64e.abi",
+   "self_test": "e(abi=0)"
+  },
+  {
+   "evidence": "docs/research/inix-206-arm64e-pac.md section 3",
+   "id": "inix-206-arm64e-sim",
+   "observed": "simctl spawn of any arm64e simulator executable: rc 111",
+   "rule": "arm64e.sim",
+   "self_test": "esim"
+  },
+  {
+   "evidence": "docs/research/inix-429-ptrauth-abi-version.md section 1",
+   "id": "inix-429-bind-opcode",
+   "observed": "dyld: bad bind opcode 0x00 (arm64e at minimum OS 11, no chained fixups)",
+   "rule": "arm64e.fixups",
+   "self_test": "e(abi=1, chained=False)"
+  },
+  {
+   "evidence": "docs/research/inix-245-vm-runtime-sim.md",
+   "id": "inix-245-x86-sim",
+   "observed": "x86_64 iOS simulator binary: could not use 'dyld_sim', exit 134",
+   "rule": "load.arch",
+   "self_test": "x86sim"
+  },
+  {
+   "evidence": "docs/research/inix-508-rcodesign-restricted-entitlements.md section 1 (run 40748417053)",
+   "id": "inix-508-adhoc-restricted",
+   "observed": "AMFI -424, xpcproxy killed, exit 137",
+   "rule": "amfi.adhoc-restricted",
+   "self_test": "adhocr"
+  },
+  {
+   "evidence": "docs/research/inix-424-launch-and-watchos.md section 2",
+   "id": "inix-424-sim-entitlements",
+   "observed": "LaunchdSimError 162 on iOS 26.0 for any signature with entitlements",
+   "rule": "amfi.sim-entitlements",
+   "self_test": "siments"
+  },
+  {
+   "evidence": "docs/research/inix-537-corpus-builds.md (run 40896548402)",
+   "id": "inix-537-multikit",
+   "observed": "dyld: Library not loaded: /Library/Frameworks/MultiKit.framework/MultiKit",
+   "rule": "load.dylib",
+   "self_test": "nolib"
+  },
+  {
+   "evidence": "docs/research/inix-537-corpus-builds.md (run 40909277049)",
+   "id": "inix-537-no-scene",
+   "observed": "the app exited at once on iOS 27.0, no crash report: no UIScene lifecycle",
+   "rule": "lifecycle.no-scene",
+   "self_test": "scene"
+  },
+  {
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (run 40839333290)",
+   "id": "inix-526-xcode-27-on-26",
+   "observed": "Xcode-built 27.0 Catalyst apps on macOS 26.5: Symbol not found: _UIFontTextStyleBody",
+   "rule": "load.symbol",
+   "self_test": "nosym"
+  },
+  {
+   "evidence": "docs/research/inix-117-vm-runtime.md",
+   "id": "inix-117-asan-moved",
+   "observed": "dyld: Library not loaded: @rpath/libclang_rt.asan_osx_dynamic.dylib (binary copied away)",
+   "rule": "load.dylib",
+   "self_test": "rpath3"
+  },
+  {
+   "evidence": "docs/research/inix-573-identity-launch.md (PR #594), 10.INIX-396, 10.INIX-485",
+   "id": "inix-396-visionos",
+   "observed": "no visionOS simulator launches an app on the VMs (SurfBoard, backboardd PHASE audio abort), a stock app included",
+   "undetectable": "a fault of the simulator host, not of the app: the same failure with Apple's own apps"
+  },
+  {
+   "evidence": "docs/research/inix-533-metal-runtime-load.md",
+   "id": "inix-533-mesh",
+   "observed": "segfault in drawMeshThreadgroups on the macOS VM, Xcode's own library too",
+   "undetectable": "a limit of the paravirtual GPU at draw time; the library is byte-equal to Xcode's"
+  },
+  {
+   "evidence": "docs/research/inix-533-metal-runtime-load.md",
+   "id": "inix-533-argument-buffers",
+   "observed": "makeArgumentEncoder traps (argument buffers tier 1)",
+   "undetectable": "a GPU capability of the host, read only at run time"
+  },
+  {
+   "evidence": "docs/research/inix-429-ptrauth-abi-version.md",
+   "id": "inix-429-swift-arm64e",
+   "observed": "Swift arm64e fixtures: bus error, rc 138, with Apple ld and with lld",
+   "undetectable": "wrong pointer authentication in generated code: load commands, imports and signature are valid; only executing the code shows it"
+  },
+  {
+   "evidence": "docs/research/inix-258-ios27-runtime.md (run 40652298765)",
+   "id": "inix-258-harness",
+   "observed": "tvOS and watchOS 27.0 lifecycle fail",
+   "undetectable": "a harness bug (pid read from a CoreSimulator warning line); the same artefacts passed in run 40657526030"
+  },
+  {
+   "evidence": "docs/research/inix-495-uitest-runners.md",
+   "id": "inix-495-macos-uitest",
+   "observed": "macOS XCUITest: the runner launches the app but activation never completes",
+   "undetectable": "a property of the runner's GUI session (no foreground session, 10.INIX-507), not of the bundle"
+  }
+ ],
+ "lanes": {
+  "ios-27.1": "xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+  "ios-sim-26.0": "xcode-26-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+  "ios-sim-27.0": "xcode-27.0-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+  "macos-26.0": "xcode-26-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "macos-26.5": "xcode-26.5-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+  "tvos-sim-26.0": "xcode-26-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+  "tvos-sim-27.0": "xcode-27.0-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+  "watchos-sim-26.0": "xcode-26-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+  "watchos-sim-27.0": "xcode-27.0-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+  "xros-sim-26.0": "xcode-26-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+  "xros-sim-27.0": "xcode-27.0-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk"
+ },
+ "launch_records": [
+  "launch-573-xcode26.json",
+  "launch-573-xcode27.json"
+ ],
+ "schema": "inix-593-gate-cases-v1"
+}

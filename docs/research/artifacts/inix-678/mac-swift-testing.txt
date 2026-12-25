@@ -1,0 +1,37 @@
+=== INIX-490B MACOS
+xcodebuild exit 0
+Test Suite 'All tests' started at 2026-10-28 08:55:03.373.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 08:55:03.373.
+Test Suite 'UnitTests' started at 2026-10-28 08:55:03.374.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' started at 2026-10-28 08:55:04.498.
+Test Suite 'All tests' passed at 2026-10-28 08:55:04.498.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+​​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-cefbopyhyyvfmsbndjavoivqkslv/Logs/Test/Test-Transient Testing-2026.10.28_08-55-00--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started

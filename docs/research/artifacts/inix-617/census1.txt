@@ -1,0 +1,17 @@
+Running as unit: inix617-census1.scope; invocation ID: 99e25db185b941e3b2239585f51ab1d8
+Forge: translated 11 (kernel 11, vertex 0, fragment 0), refused 0, failed libraries 0
+GPUImage3: translated 80 (kernel 0, vertex 5, fragment 75), refused 0, failed libraries 1
+Inferno: translated 0 (kernel 0, vertex 0, fragment 0), refused 34, failed libraries 0
+MetalPetal: translated 84 (kernel 8, vertex 3, fragment 73), refused 5, failed libraries 0
+fx611.metallib: translated 5 (kernel 5, vertex 0, fragment 0), refused 0, failed libraries 0
+llama.cpp: translated 1061 (kernel 1061, vertex 0, fragment 0), refused 3, failed libraries 1
+mlx: translated 7261 (kernel 7261, vertex 0, fragment 0), refused 0, failed libraries 0
+sample-metal: translated 21 (kernel 4, vertex 2, fragment 15), refused 6, failed libraries 0
+total: translated 8523, refused 48, failed libraries 2, libraries 177
+   34  module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_traits_implIDvN_fENcop  {'Inferno': 34}
+    4  argument kind air.render_target  {'MetalPetal': 4}
+    4  argument kind air.vertex_input  {'sample-metal': 4}
+    3  call llvm.usub.sat.iN  {'llama.cpp': 3}
+    2  library: metal.Unsupported: a library without functions  {'GPUImage3': 1, 'llama.cpp': 1}
+    2  pointer argument air.patch_control_point_input  {'sample-metal': 2}
+    1  argument kind air.point_coord  {'MetalPetal': 1}

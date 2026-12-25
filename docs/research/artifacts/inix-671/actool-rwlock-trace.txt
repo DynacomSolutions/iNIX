@@ -1,0 +1,54 @@
+# psynch rw calls in actool (a2, pid 1381709, DXRUN_TRACE=2): syscall entries and the dxrun decisions
+[1399830] psynch_rw_rdlock(306) 0x1ecf45c80 0x140000001583 0x1300 0x1400 lr 0x1804fe33c
+[1419906] psynch_rw_rdlock(306) 0x1ecf45c80 0x140000001683 0x1300 0x1400 lr 0x1804fe33c
+[1419951] psynch_rw_unlock(308) 0x1ecf45c80 0x140000001683 0x1400 0x1402 lr 0x1804fe610
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1683 U 1300 S 1400 waits
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1583 U 1300 S 1400 waits
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1683 U 1400 S 1402 -> 200
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1683 granted 200
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1583 granted 200
+[1419951] psynch_rw_rdlock(306) 0x1ecf45c80 0x140200001701 0x1400 0x1402 lr 0x1804fe33c
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1701 S 1402 -> 140 (no wait)
+[1419951] psynch_rw_rdlock(306) 0x1ecf45c80 0x170000001905 0x1600 0x1700 lr 0x1804fe33c
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1905 U 1600 S 1700 waits
+[1419906] psynch_rw_wrlock(307) 0x1ecf45c80 0x170000001805 0x1500 0x1700 lr 0x1804fe344
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1805 U 1500 S 1700 waits
+[1399830] psynch_rw_unlock(308) 0x1ecf45c80 0x170000001905 0x1700 0x1706 lr 0x1804fe610
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1805 granted 103
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1905 U 1700 S 1706 -> 103
+[1399830] psynch_rw_wrlock(307) 0x1ecf45c80 0x170600001a05 0x1700 0x1706 lr 0x1804fe344
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1a05 U 1700 S 1706 waits
+[1419906] psynch_rw_unlock(308) 0x1ecf45c80 0x180000001a07 0x1800 0x1806 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1a07 U 1800 S 1806 -> 105
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1905 granted 105
+[1419906] psynch_rw_rdlock(306) 0x1ecf45c80 0x190000001b05 0x1800 0x1900 lr 0x1804fe33c
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1b05 U 1800 S 1900 waits
+[1419951] psynch_rw_unlock(308) 0x1ecf45c80 0x190000001b05 0x1900 0x1906 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1b05 U 1900 S 1906 -> 103
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1a05 granted 103
+[1419951] psynch_rw_wrlock(307) 0x1ecf45c80 0x190600001c05 0x1900 0x1906 lr 0x1804fe344
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1c05 U 1900 S 1906 waits
+[1399830] psynch_rw_unlock(308) 0x1ecf45c80 0x1a0000001c07 0x1a00 0x1a06 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1c07 U 1a00 S 1a06 -> 105
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1b05 granted 105
+[1399830] psynch_rw_rdlock(306) 0x1ecf45c80 0x1a0600001d01 0x1a00 0x1a06 lr 0x1804fe33c
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1d01 U 1a00 S 1a06 waits
+[1419906] psynch_rw_unlock(308) 0x1ecf45c80 0x1b0000001d05 0x1b00 0x1b06 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1d05 U 1b00 S 1b06 -> 103
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 1c05 granted 103
+[1419906] psynch_rw_rdlock(306) 0x1ecf45c80 0x1b0600001e01 0x1b00 0x1b06 lr 0x1804fe33c
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1e01 U 1b00 S 1b06 waits
+[1419951] psynch_rw_unlock(308) 0x1ecf45c80 0x1c0000001e03 0x1c00 0x1c02 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 1e03 U 1c00 S 1c02 -> 200
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1d01 granted 200
+dxrun: psynch_rw_rdlock 0x1ecf45c80 L 1e01 granted 200
+[1399830] psynch_rw_wrlock(307) 0x1ecf45c80 0x1f0000002005 0x1e00 0x1f00 lr 0x1804fe344
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 2005 U 1e00 S 1f00 waits
+[1419906] psynch_rw_unlock(308) 0x1ecf45c80 0x1f0000002005 0x1f00 0x1f06 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 2005 U 1f00 S 1f06 -> 103
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 2005 granted 103
+[1419906] psynch_rw_wrlock(307) 0x1ecf45c80 0x200000002107 0x1f00 0x2000 lr 0x1804fe344
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 2107 U 1f00 S 2000 waits
+[1399830] psynch_rw_unlock(308) 0x1ecf45c80 0x200000002107 0x2000 0x2006 lr 0x1804fe610
+dxrun: psynch_rw_unlock 0x1ecf45c80 L 2107 U 2000 S 2006 -> 103
+dxrun: psynch_rw_wrlock 0x1ecf45c80 L 2107 granted 103

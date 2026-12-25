@@ -1,0 +1,50 @@
+{
+ "investigation_id": "INIX-439",
+ "row": "4.INIX-439",
+ "run": "https://github.com/DynacomSolutions/iNIX/actions/runs/39911729207",
+ "runner": "mac-vm-apple, macOS 26.0 (25A354), Xcode 26.0, VirtualMac2,1; GPU device, not a simulator",
+ "verdict": "Each attribute alone crashes MTLCompilerService: memory(argmem: readwrite) alone and captures(none) alone both abort the service, as the combined apple-attr22 does. The control (Apple's own library) is accepted.",
+ "variants": {
+  "apple": {
+   "pso": "OK maxThreads=1024",
+   "service_crashes": 0
+  },
+  "apple-mem22": {
+   "pso": "FAIL CompilerError code=1 XPC_ERROR_CONNECTION_INTERRUPTED",
+   "service_log_fatal_lines": 4,
+   "crash_reports": 4,
+   "pids": [
+    1404,
+    1405,
+    1406,
+    1407
+   ]
+  },
+  "apple-cap22": {
+   "pso": "FAIL CompilerError code=1 XPC_ERROR_CONNECTION_INTERRUPTED",
+   "service_log_fatal_lines": 4,
+   "crash_reports": 4,
+   "pids": [
+    1417,
+    1418,
+    1419,
+    1420
+   ]
+  },
+  "apple-attr22": {
+   "pso": "FAIL CompilerError code=1 XPC_ERROR_CONNECTION_INTERRUPTED",
+   "service_log_fatal_lines": 4,
+   "crash_reports": 4,
+   "pids": [
+    1538,
+    1539,
+    1540,
+    1541
+   ]
+  }
+ },
+ "service_log": "each crashing attempt logs `(MTLCompiler) LLVM ERROR: <private>` (fault level, message redacted by the unified log) right after `Compilation BEGIN ... MTLBuildFunctions - pipeline`; the probe retries 4 times, so 4 service processes die per variant",
+ "crash_report": "MTLCompilerService-*.ips (bug_type 309, app_version 370.63.1): EXC_CRASH, SIGABRT, termination Abort trap: 6, asi `abort() called`; 12 reports for 3 variants",
+ "caveat": "the log window of a variant also holds earlier lines (log show --start rounds down and the previous step's probes ran seconds before); attribution is by process id and timestamp. The LLVM error text is private in the unified log and the reports carry no message, so which LLVM check fires is not read.",
+ "log": "docs/research/artifacts/inix-439/runner-log.txt"
+}

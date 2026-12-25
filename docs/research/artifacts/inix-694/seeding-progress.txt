@@ -1,0 +1,43 @@
+# 10.INIX-694: lsd's first-database progress on device h11 (DXRUN_TRACE=1, OS_ACTIVITY_MODE=disable), sampled every 60 s: time, trace size, the last bundle Info.plist lsd read
+01:16:32 505906  3402:0
+01:17:32 2894007 /Applications/Campo.app/PlugIns/CampoWidgetExtension.appex/Info.plist 3402:343
+01:18:32 3949545 /Applications/NanoMailComposeService.app/Info.plist 3402:366
+01:19:32 4547246 /Applications/DataMigrationMonitor.app/Info.plist 3402:366
+01:20:33 5659911 /Applications/NanoMedications.app/PlugIns/NanoMedicationsWidgetExtension.appex/Info.plist 3402:153
+01:21:33 6313706 /Applications/NanoSharing.app/Extensions/NearbyExampleExtension.appex/Info.plist 3402:86
+01:22:33 7419609 /Applications/NanoCalculator.app/PlugIns/NanoCalculatorWidgetExtension.appex/Info.plist 3402:9
+01:23:33 7994726 /Applications/NanoCalculator.app/PlugIns/NanoCalculatorWidgetExtension.appex/Info.plist 3402:8
+01:24:33 9120015 /Applications/NanoNowPlaying.app/PlugIns/NanoNowPlayingWidgets.appex/Info.plist 3402:6
+01:25:33 9693669 /Applications/NanoNowPlaying.app/PlugIns/NanoNowPlayingWidgets.appex/Info.plist 3402:6
+01:26:33 10416119 /Applications/StoreKitUIService.app/Info.plist 3402:0
+01:27:33 11396768 /Applications/NanoMaps.app/PlugIns/NanoMapsWidgetKitComplicationsExtension.appex/Info.plist 3402:1
+01:28:33 12024659 /Applications/SOSApp.app/PlugIns/SOSWidgetExtension.appex/Info.plist 3402:2
+01:29:33 13103172 /Applications/WorkflowUIWatch.app/Info.plist 3402:2
+01:30:33 13726583 /Applications/NanoContacts.app/PlugIns/NCABIntentsExtension.appex/Info.plist 3402:2
+01:31:33 14796896 /Applications/PreBoard.app/Info.plist 3402:1
+01:32:33 15392351 /Applications/ReBoard.app/Info.plist 3402:1
+01:33:33 16496385 /Applications/DateComplicationsHost.app/PlugIns/DateComplicationsExtension.appex/Info.plist 3402:0
+01:34:33 17106818 /Applications/ClockFace.app/Info.plist 3402:0
+01:35:33 18228871 /Applications/NanoNowPlayingViewService.app/Info.plist 3402:0
+01:36:33 18843063 /Applications/WidgetRenderer_Activities.app/Info.plist 3402:0
+01:37:33 19966286 /Applications/Shortcuts.app/PlugIns/ShortcutsWidgetExtension.appex/Info.plist 3402:0
+01:38:33 20633833 /Applications/NanoSettings.app/PlugIns/NanoSettingsIntents.appex/Info.plist 3402:0
+01:39:33 21694924 /Applications/NanoSettings.app/PlugIns/NanoSettingsIntents.appex/Info.plist 3402:0
+01:40:33 22296366 /Applications/NowExercising.app/Info.plist 3402:0
+01:41:33 22911732 /Applications/NanoTextSizeViewService.app/Info.plist 3402:0
+01:42:33 23999615 /Applications/CelebrationsWatchApp.app/PlugIns/CelebrationsWidgetExtension.appex/Info.plist 3402:0
+01:43:33 24630564 /Applications/NanoNews.app/PlugIns/NanoNewsWidgetExtension.appex/Info.plist 3402:0
+01:44:33 25733676 /Applications/NanoMusicRecognition.app/PlugIns/NanoMusicRecognitionWidget.appex/Info.plist 3402:0
+01:45:33 26309514 /Applications/NanoMusicRecognition.app/PlugIns/NanoMusicRecognitionWidget.appex/Info.plist 3402:0
+01:46:33 27407008 /Applications/NanoMessageUIViewService.app/Info.plist 3402:0
+01:47:33 27994415 /Applications/WidgetRenderer_Default.app/Info.plist 3402:0
+01:48:33 28597276 /Applications/FitnessNotifications.app/Info.plist 3402:0
+01:49:33 29692238 /Applications/QuickboardViewService.app/Info.plist 3402:0
+01:50:33 30295032 /Applications/WidgetRenderer_Snapshots.app/Info.plist 3402:0
+01:51:33 31401566 /Applications/GameCenterWatchPlaceholderApp.app/Info.plist 3402:0
+01:52:33 32003734 /Applications/AXRemoteViewService.app/Info.plist 3402:0
+01:53:33 33103536 /Applications/WorkoutRemoteViewService.app/Info.plist 3402:0
+01:54:33 33703949 /Applications/SafariViewService.app/Info.plist 3402:0
+01:55:33 34658353 /Applications/NanoTranslate.app/PlugIns/NanoTranslateWidgetExtension.appex/Info.plist 3402:0
+# at 03:24 (2 h 8 min): 249 distinct bundle Info.plist files read (all /Applications, CoreServices, framework PlugIns, ExtensionKit), no com.apple.LaunchServices-*.csstore written; data/var/db/lsd held only com.apple.LaunchServices.error, rewritten every ~10 min
+# per-thread CPU at 02:51: seeding thread 11.6 s; 36 threads 4409 s in all (worker threads 160-280 s each)

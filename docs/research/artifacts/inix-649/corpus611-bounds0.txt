@@ -1,0 +1,14 @@
+metalcorpus611 exit 0
+DEVICE name=iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)) argumentBuffers=1
+SUMMARY 224 cases 0 errors
+DIFFERENT    MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurBravoCharlie target: 27 bytes differ, first at 221: b0a5ff9e (Mac) vs b1a5ff9e (Linux)
+DIFFERENT    MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgToMonochrome target: 1476 bytes differ, first at 12: ffffffe8 (Mac) vs 9b9b9be8 (Linux)
+project Forge: same 6, near 1, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project GPUImage3: same 67, near 8, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project MetalPetal: same 68, near 7, different 2, linux-error 0, mac-error 1, no-output 1, missing 0
+project fx: same 5, near 0, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project sample-metal: same 5, near 0, different 0, linux-error 0, mac-error 0, no-output 1, missing 0
+project state: same 35, near 1, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+gate611: 208 cases: same 186, near 17, different 2, linux-error 0, mac-error 1, no-output 2, missing 0
+run_corpus611: PASS
+rc 0 wall 34 s

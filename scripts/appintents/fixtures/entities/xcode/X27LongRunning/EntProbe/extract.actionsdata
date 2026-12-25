@@ -1,0 +1,131 @@
+{
+ "actions": {
+  "ProgressIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "17.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ProgressIntent",
+   "identifier": "ProgressIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe14ProgressIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe14ProgressIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [
+    "com.apple.link.systemProtocol.ProgressReporting",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocolMetadataV2": [
+    "com.apple.link.systemProtocol.ProgressReporting",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocols": [
+    "com.apple.link.systemProtocol.ProgressReporting"
+   ],
+   "title": {
+    "alternatives": [],
+    "key": "Progress"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "RenderIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.RenderIntent",
+   "identifier": "RenderIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe12RenderIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [
+    "com.apple.link.systemProtocol.ProgressReporting",
+    {
+     "empty": {}
+    },
+    "com.apple.link.systemProtocol.LongRunning",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocolMetadataV2": [
+    "com.apple.link.systemProtocol.ProgressReporting",
+    {
+     "empty": {}
+    },
+    "com.apple.link.systemProtocol.LongRunning",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocols": [
+    "com.apple.link.systemProtocol.ProgressReporting",
+    "com.apple.link.systemProtocol.LongRunning"
+   ],
+   "title": {
+    "alternatives": [],
+    "key": "Render"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "27A266a"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

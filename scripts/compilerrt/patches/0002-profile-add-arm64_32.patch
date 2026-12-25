@@ -1,0 +1,18 @@
+diff --git a/compiler-rt/cmake/Modules/AllSupportedArchDefs.cmake b/compiler-rt/cmake/Modules/AllSupportedArchDefs.cmake
+--- a/compiler-rt/cmake/Modules/AllSupportedArchDefs.cmake
++++ b/compiler-rt/cmake/Modules/AllSupportedArchDefs.cmake
+@@ -80,3 +80,3 @@
+ set(ALL_MEMPROF_SUPPORTED_ARCH ${X86_64})
+-set(ALL_PROFILE_SUPPORTED_ARCH ${X86} ${X86_64} ${ARM32} ${ARM64} ${PPC32} ${PPC64}
++set(ALL_PROFILE_SUPPORTED_ARCH ${X86} ${X86_64} ${ARM32} ${ARM64} ${ARM64_32} ${PPC32} ${PPC64}
+     ${MIPS32} ${MIPS64} ${S390X} ${SPARC} ${SPARCV9} ${HEXAGON}
+diff --git a/compiler-rt/cmake/config-ix.cmake b/compiler-rt/cmake/config-ix.cmake
+--- a/compiler-rt/cmake/config-ix.cmake
++++ b/compiler-rt/cmake/config-ix.cmake
+@@ -649,5 +649,5 @@
+   list_intersect(PROFILE_SUPPORTED_ARCH
+     ALL_PROFILE_SUPPORTED_ARCH
+-    SANITIZER_COMMON_SUPPORTED_ARCH)
++    COMPILER_RT_SUPPORTED_ARCH)
+   list_intersect(CTX_PROFILE_SUPPORTED_ARCH
+     ALL_CTX_PROFILE_SUPPORTED_ARCH

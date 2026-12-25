@@ -1,0 +1,89 @@
+{
+ "kind": "maclab",
+ "artefact": "MacLab-macos-universal.zip",
+ "bundle_id": "uk.co.dynacom.inix.macoslab",
+ "window_s": 40,
+ "entitlements": "dropped",
+ "stand_in": "lshost + machbroker: Apple's daemons from the Darwin root as launchd jobs, from their plists",
+ "jobs": [
+  {
+   "program": "/System/Library/CoreServices/coreservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/System/Library/CoreServices/launchservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/lsd",
+   "plist": "/System/Library/LaunchAgents/com.apple.lsd.plist",
+   "as_root": false,
+   "mach_services": 11
+  },
+  {
+   "program": "/usr/libexec/dirhelper",
+   "plist": "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist",
+   "as_root": true,
+   "mach_services": 1
+  }
+ ],
+ "checked_in": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.coreservices.launchservicesd"
+ ],
+ "looked_up_and_served": [
+  "com.apple.CoreServices.coreservicesd"
+ ],
+ "unknown_names": [
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.logd",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo"
+ ],
+ "service_exits": [
+  {
+   "program": "/usr/libexec/lsd",
+   "status": "0x86"
+  }
+ ],
+ "app_pid": null,
+ "app_exit_status": null,
+ "abort_reasons": [],
+ "abort_backtraces": [
+  "0x1804ff8d8 0x180405978 0x1845d39f0 0x1844eb434 0x1844ea8a0 0x1844ea658 0x1844ea4d4 0x1844ea43c 0x1847e1558 0x18480b740 0x1847e0f64 0x1847e0964 0x1847df010 0x18058e538 0x180b079c0 0x180aaba14 0x180b0a424 0x180aacb00 0x180aafc34 0x180b8e588 0x180b8da2c 0x180b8d628 0x180b96ba0 0x180c80950 0x180ca5bf0"
+ ],
+ "abort_frames": [
+  [
+   "libsystem_pthread.dylib`_pthread_kill+0x124",
+   "libsystem_c.dylib`_abort+0x90",
+   "CarbonCore`_CARBONCORE__ABORTING_BECAUSE_THIS_PROCESS_COULD_NOT_CHECKIN_WITH_CORESERVICESD+0x170",
+   "CarbonCore`__SCSessionUniverseByUIDAcquireAndLock+0x35c",
+   "CarbonCore`_FSNodeStorageGetAndLockCurrentUniverse+0x54",
+   "CarbonCore`_FileIDTreeGetAndLockVolumeEntryForDeviceID+0x50",
+   "CarbonCore`__ZN7FSMountC2Ej17FSMountNumberTypePiPKj+0x54",
+   "CarbonCore`_FSMountPrepare+0x3c",
+   "CoreServicesInternal`_MountInfoPrepare+0x40",
+   "CoreServicesInternal`__ZL20parseAttributeBufferPK13__CFAllocatorPKhhPK8attrlistPKvPPvP15_FileAttributesPjh+0xa3c",
+   "CoreServicesInternal`__ZL33corePropertyProviderPrepareValuesPK7__CFURLP11__FileCachePKPK10__CFStringPPKvlSA_PP9__CFError+0x58c",
+   "CoreServicesInternal`__ZL22prepareValuesForBitmapPK7__CFURLP11__FileCacheP19_FilePropertyBitmapPP9__CFError+0x1b8"
+  ]
+ ],
+ "blocked_on": "lsd died (wait status 0x86); abort in CarbonCore`_CARBONCORE__ABORTING_BECAUSE_THIS_PROCESS_COULD_NOT_CHECKIN_WITH_CORESERVICESD",
+ "lifecycle": "refused",
+ "output_tail": [
+  "lshost: unknown \"com.apple.system.opendirectoryd.libinfo\" (0x40000324)",
+  "lshost: msg id 0x400000cf size 252 name \"com.apple.DiskArbitration.diskarbitrationd\" from pid 2976242 ver 2150459890",
+  "lshost: unknown \"com.apple.DiskArbitration.diskarbitrationd\" (0x400000cf)",
+  "lshost: msg id 0x400000cf size 252 name \"com.apple.DiskArbitration.diskarbitrationd\" from pid 2976242 ver 2150459890",
+  "lshost: unknown \"com.apple.DiskArbitration.diskarbitrationd\" (0x400000cf)",
+  "dxrun: bt of 328: lr 0x1804ff8d8 0x180405978 0x1845d39f0 0x1844eb434 0x1844ea8a0 0x1844ea658 0x1844ea4d4 0x1844ea43c 0x1847e1558 0x18480b740 0x1847e0f64 0x1847e0964 0x1847df010 0x18058e538 0x180b079c0 0x180aaba14 0x180b0a424 0x180aacb00 0x180aafc34 0x180b8e588 0x180b8da2c 0x180b8d628 0x180b96ba0 0x180c80950 0x180ca5bf0",
+  "qemu: uncaught target signal 6 (Aborted) - core dumped",
+  "lshost: service pid 2977734 exited status 0x86"
+ ]
+}

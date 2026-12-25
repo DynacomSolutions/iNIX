@@ -1,0 +1,1366 @@
+{
+ "icon--AppIcon.icon": {
+  "assetkit": {
+   "why": ".icon not supported",
+   "write": false
+  },
+  "oracle": {
+   "note": "AppIcon rows of ios-whole-iconcomposer",
+   "renditions": 20
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "common": 10,
+   "extra": 10,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 10,
+   "parse": true,
+   "renditions": 21,
+   "write": true
+  }
+ },
+ "ios--AppIcon-DarkTinted.appiconset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: AppIcon 'AppIcon-DarkTinted' declares size 1024x1024 but no source file matched",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 8,
+   "sha256": "b03a116e30342397e3795df7104b148887bbc7c6c8f3e3fbf8298dee55ccc557"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "ios--AppIcon-Legacy.appiconset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 5,
+   "parse": true,
+   "renditions": 13,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"idiom\", 1], [\"part\", 218], [\"scale\", 1], [\"subtype\", 1792]]]",
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"idiom\", 1], [\"part\", 218], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 22,
+   "sha256": "e6ac3078924bd184c4cfc17420e5d946fb75e3cee805b9e32854a73896292e40"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 23,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--AppIcon-Single.appiconset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: AppIcon 'AppIcon-Single' declares size 1024x1024 but no source file matched",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "3112266c337d0c307b794f8a0809dd3eaeda2270c4d7a7b067bdf901b8c79836"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "ios--Colour-Dark.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Colour-Dark\", [[\"appearance\", 1]]]",
+    "[\"Colour-Dark\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Dark\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-Dark\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "0cc5701290fe3bb5273a3983fac25b27ff15acc988d98664a73374d538be50c9"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-Extended.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-Extended\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Extended\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "3395c776ab2e5d4be8843641286896b7081f7a18d8ee7f23343befd13e14be85"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-Gray.colorset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.keyNotFound: Key 'red' not found in keyed decoding container. Path: colors[0].color.components. Debug description: No value associated with key CodingKeys(stringValue: \"red\", intValue: n",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "3d238ebaed0b9e4d45b14a874f915f2e07f4498abeb222a337d48613b2928cc2"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-Hex.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-Hex\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Hex\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "5eeb3ae92c59b4dac732dfee78ddd67ee72638051c85a60554c6dad2c0d87db4"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-HighContrast.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 4,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 4,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Colour-HighContrast\", [[\"appearance\", 1]]]",
+    "[\"Colour-HighContrast\", [[\"appearance\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-HighContrast\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-HighContrast\", [[\"appearance\", 2], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "b04b3604a9ef1afaad62f17ea7fca81d3d8a83c623c068a46f7e1460b4b8d4cd"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Colour-HighContrast\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-HighContrast\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-HighContrast\", [[\"appearance\", 2], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-HighContrast\", [[\"appearance\", 3], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Colour-Idiom.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 3,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 3,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [
+    "[\"Colour-Idiom\", [[\"idiom\", 1]]]",
+    "[\"Colour-Idiom\", [[\"idiom\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"idiom\", 1], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"idiom\", 2], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 3,
+   "sha256": "778fafac3882d2aa46a44907fa5836c58a49c469eb893b58e65c9bcdb85b5b14"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"idiom\", 1], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-Idiom\", [[\"element\", 85], [\"idiom\", 2], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Colour-P3.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-P3\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-P3\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "69c9a301ec9730d66e6522d0669fc7145b653d65593ac37d328a528b3b0621b7"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-SRGB.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-SRGB\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-SRGB\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "1ac095f9283dfd0e9c278eb7429d9963be3adac794cd1ed6c7ede7f689327aa1"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Colour-System.colorset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.keyNotFound: Key 'color-space' not found in keyed decoding container. Path: colors[0].color. Debug description: No value associated with key CodingKeys(stringValue: \"color-space\", in",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "d11a9667d76b388b15571965a9e96d94c9ec9f6f820ec9055fecef8a40c66fed"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "ios--Data-JSON.dataset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 0,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"Data-JSON\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "fc25c6f71ae800779986e555927d0c1562794d1e710c3b509bc6d3448e35c409"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 0,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Data-JSON\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Image-Appearances.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Image-Appearances\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Image-Appearances\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Appearances\", [[\"appearance\", 2], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Image-Appearances\", [[\"appearance\", 3], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "bbaad811bcba729c3403dfd4dc52280ce5fa324d80ce56766969278fdb2417c3"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Image-Appearances\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Image-Appearances\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Appearances\", [[\"appearance\", 2], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Image-Appearances\", [[\"appearance\", 3], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Image-Idioms.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 3,
+   "sha256": "56f0717866863fdc878f6ca8eff8107f067334b468c5453521095ebec0e9d3d0"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Image-JPEG.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "3d03ae07b1adbf013bf51b160217e4d86463b2857ca656f31d004ab8114e5854"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Image-Scales.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 3,
+   "sha256": "18630223feac3bf3e787ae45f5b60bc5c8b781a836fd19e879be9c5bf8cf0c8e"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Image-Slicing.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": false,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "cf271f1e3dddde077785de70561550f29b4638c0be14962e0db59dd0deaef744"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": false,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Image-Template.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "597c98b79a9832dfd11e632a56decb6f8c53e9db3ff11d6bdb18564464031e4a"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Namespaced": {
+  "oracle": "no car (actool produced none)"
+ },
+ "ios--Symbol-Custom.symbolset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 12,
+   "parse": true,
+   "renditions": 0,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"Symbol-Custom\", [[\"deployment_target\", 1], [\"display_gamut\", 4], [\"element\", 85], [\"graphics_feature_set\", 5], [\"part\", 59], [\"scale\", 1]]]",
+    "[\"Symbol-Custom\", [[\"deployment_target\", 2], [\"display_gamut\", 4], [\"element\", 85], [\"graphics_feature_set\", 5], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 15,
+   "sha256": "240ab4fa0375b1c34f19991f45b5693e851990abd22c4a3b99087251910215c0"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "ios--Variant-Direction.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-Direction\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-Direction\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-Direction\", [[\"direction\", 4], [\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-Direction\", [[\"direction\", 5], [\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "9d801bbba259b45c23f493037bf01770e949dc2f7bd8b8a53072e1da5e9995e4"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-Direction\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-Direction\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-Direction\", [[\"direction\", 4], [\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-Direction\", [[\"direction\", 5], [\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Variant-Gamut.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-Gamut\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-Gamut\", [[\"element\", 85], [\"memory_class\", 1], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "d8811b8ea8d0fb0a3b4fa91575dd1ce7ab28a44687963002076a0efa3fb747bc"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-Gamut\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-Gamut\", [[\"element\", 85], [\"memory_class\", 1], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Variant-MemoryGraphics.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-MemoryGraphics\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-MemoryGraphics\", [[\"element\", 85], [\"glyph_size\", 2], [\"graphic_class\", 1], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "dd994ebf6570a4ab222082f52c92cf1cf3512bcc75b7be500903f69aa5e0146f"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Variant-MemoryGraphics\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-MemoryGraphics\", [[\"element\", 85], [\"glyph_size\", 2], [\"graphic_class\", 1], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Variant-Platforms.imageset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.dataCorrupted: Data was corrupted. Path: images[5].idiom. Debug description: Cannot initialize Idiom from invalid String value vision",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "09fe1c0a63b050f4b5c5b7a8f9fa63cdcdba794c41c70fcfdc8a631d7fa548a1"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "ios--Variant-SizeClass.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 4,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 4,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"glyph_weight\", 1], [\"hue\", 1], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"glyph_weight\", 1], [\"hue\", 2], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "59ff928a7f341475a41908408673823a89e66f06b7adad4fa28c1177dfaf64bc"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 4,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 4,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"glyph_weight\", 1], [\"hue\", 1], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Variant-SizeClass\", [[\"element\", 85], [\"glyph_weight\", 1], [\"hue\", 2], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Vector-PDF-Preserve.imageset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Unsupported asset type: v.pdf",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "6278fa8d1e4e5494d418a22b79cdac2ec56316ef665a1da4ad23760fcb9cde8a"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 4,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Vector-PDF-Preserve\", [[\"element\", 85], [\"part\", 181]]]"
+   ],
+   "sample_missing": [
+    "[\"Vector-PDF-Preserve\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Vector-PDF-Preserve\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Vector-PDF.imageset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Unsupported asset type: v.pdf",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "022148799fcbef82a7decc1c581b6c96f13792493b111f15a26154b737bc40bf"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 3,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"Vector-PDF\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Vector-PDF\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Vector-SVG-Dark.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 8,
+   "sample_extra": [
+    "[\"Vector-SVG-Dark\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 42], [\"scale\", 1]]]",
+    "[\"Vector-SVG-Dark\", [[\"element\", 85], [\"part\", 42], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Vector-SVG-Dark\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 181]]]",
+    "[\"Vector-SVG-Dark\", [[\"element\", 85], [\"part\", 181]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 8,
+   "sha256": "a9ec05ebb39716b54f461ac2ff583aef4470e30d86e4cb992af5841c82b7e681"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 6,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"Vector-SVG-Dark\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Vector-SVG-Dark\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 181], [\"scale\", 3]]]"
+   ],
+   "write": true
+  }
+ },
+ "ios--Vector-SVG.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 4,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "7c6f39785b12885308f6ad5c45cab10c45cba04d7c3d5e235de467efd0c91ebf"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 3,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [
+    "[\"Vector-SVG\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]",
+    "[\"Vector-SVG\", [[\"element\", 85], [\"part\", 181], [\"scale\", 3]]]"
+   ],
+   "write": true
+  }
+ },
+ "macos--AccentColor.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"AccentColor\", []]"
+   ],
+   "sample_missing": [
+    "[\"AccentColor\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "4f8f58d38c064bde761cd3711f99036ec075e61985b9f2a176a0fdf768a54641"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "macos--AppIcon.appiconset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 10,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 11,
+   "parse": true,
+   "renditions": 10,
+   "sample_extra": [
+    "[\"AppIcon\", [[\"element\", 85], [\"idiom\", 7], [\"part\", 220], [\"scale\", 1]]]",
+    "[\"AppIcon\", [[\"element\", 85], [\"idiom\", 7], [\"part\", 220], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"AppIcon\", [[\"element\", 85], [\"part\", 218], [\"scale\", 1]]]",
+    "[\"AppIcon\", [[\"element\", 85], [\"part\", 220], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 13,
+   "sha256": "adb58444d01d4623d55679c0b9bd7b2ffc5e79553237637d40f0255623ad89bd"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": false,
+   "missing": 0,
+   "parse": true,
+   "renditions": 11,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "macos--Colour-Mac.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Colour-Mac\", [[\"appearance\", 1]]]",
+    "[\"Colour-Mac\", []]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Mac\", [[\"appearance\", 1], [\"element\", 85], [\"part\", 217], [\"scale\", 1]]]",
+    "[\"Colour-Mac\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "f35bdf7de0c7dca22207e24044fc530e0a20406564b9f82b14f14daef44e7772"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "macos--Image-Mac-Template.imageset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Unsupported asset type: v.pdf",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 3,
+   "sha256": "3501d1942cfefb40b95193dd8f02aab25cf6e1a3fcaa23dc182c1117de6d941a"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 3,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Image-Mac-Template\", [[\"element\", 85], [\"part\", 181]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Mac-Template\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Image-Mac-Template\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "macos--Image-Mac.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Image-Mac\", [[\"element\", 85], [\"idiom\", 7], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Image-Mac\", [[\"element\", 85], [\"idiom\", 7], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Mac\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Image-Mac\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "fa6bb2b8f892a183f13f0514e07dd51995529364a796422bcf7d1e43c7f35a95"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  }
+ },
+ "tvos--App Icon & Top Shelf Image.brandassets": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 10,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 15,
+   "parse": true,
+   "renditions": 12,
+   "sample_extra": [
+    "[\"Content\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Content\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"App Icon - Large/Back/Content\", [[\"element\", 85], [\"idiom\", 6], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"App Icon - Large/Front/Content\", [[\"element\", 85], [\"idiom\", 6], [\"part\", 181], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 21,
+   "sha256": "c13b1a4af4fd38927809d0665d6a88c8ea57e560956e3eb1e804f55791be1c64"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "tvos--Colour-TV.colorset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-TV\", [[\"idiom\", 3]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-TV\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "88e519d811f17274f910245460ff865e25c2482bdd6132688e25f2d642d17d9f"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-TV\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-TV\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "tvos--Image-TV.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "499d2ba2c6aa80df170832a8b501cea9a18e281170b16791707537ef36a79a9c"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"Image-TV\", [[\"element\", 85], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Image-TV\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-TV\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 181], [\"scale\", 1]]]",
+    "[\"Image-TV\", [[\"element\", 85], [\"idiom\", 3], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "visionos--AppIcon.solidimagestack": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.dataCorrupted: Data was corrupted. Path: images[0].idiom. Debug description: Cannot initialize Idiom from invalid String value visio",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 13,
+   "sha256": "6e5440fe8607c4e0d0a12f90fc6ea30a395b6a057d223e605d260702a3caf701"
+  },
+  "viraptor": {
+   "why": "no Assets.car emitted, no diagnostic",
+   "write": false
+  }
+ },
+ "visionos--Colour-Vision.colorset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.dataCorrupted: Data was corrupted. Path: colors[0].idiom. Debug description: Cannot initialize Idiom from invalid String value vision",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "044feb21f890c747157d9acc8dea30929f9140f9461705922ef88b8f8f184f27"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Colour-Vision\", [[\"element\", 85], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"Colour-Vision\", [[\"element\", 85], [\"idiom\", 8], [\"part\", 217], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "visionos--Image-Vision.imageset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.dataCorrupted: Data was corrupted. Path: images[0].idiom. Debug description: Cannot initialize Idiom from invalid String value vision",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "e5f2fc2e6bbe28689de7965b753f6dc00da97019733d843a422151289e225d61"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Image-Vision\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Vision\", [[\"element\", 85], [\"idiom\", 8], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ },
+ "watchos--AppIcon-Legacy.appiconset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: Could not parse Contents.json: DecodingError.dataCorrupted: Data was corrupted. Path: images[1].idiom. Debug description: Cannot initialize Idiom from invalid String value watch-marketing",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 4,
+   "sha256": "36892c03ae044dfb9d8210bcba24f012ee497b9d44306fda248283ed2779db7a"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 3,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 4,
+   "parse": true,
+   "renditions": 3,
+   "sample_extra": [
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"part\", 218], [\"scale\", 1]]]",
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"part\", 220], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"idiom\", 5], [\"part\", 218], [\"scale\", 1], [\"subtype\", 320]]]",
+    "[\"AppIcon-Legacy\", [[\"element\", 85], [\"idiom\", 5], [\"part\", 220], [\"scale\", 2], [\"subtype\", 320]]]"
+   ],
+   "write": true
+  }
+ },
+ "watchos--AppIcon.appiconset": {
+  "assetkit": {
+   "why": "Fatal error: Error raised at top level: AppIcon 'AppIcon' declares size 1024x1024 but no source file matched",
+   "write": false
+  },
+  "oracle": {
+   "renditions": 2,
+   "sha256": "a5067c8f1d40c2b5ecbe11352cd1e9432624f4334394553392c79f5908326ea8"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 2,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 2,
+   "parse": true,
+   "renditions": 2,
+   "sample_extra": [
+    "[\"AppIcon\", [[\"element\", 85], [\"part\", 218], [\"scale\", 1]]]",
+    "[\"AppIcon\", [[\"element\", 85], [\"part\", 220], [\"scale\", 1]]]"
+   ],
+   "sample_missing": [
+    "[\"AppIcon\", [[\"element\", 85], [\"idiom\", 5], [\"part\", 218], [\"scale\", 1]]]",
+    "[\"AppIcon\", [[\"element\", 85], [\"idiom\", 5], [\"part\", 220], [\"scale\", 1]]]"
+   ],
+   "write": true
+  }
+ },
+ "watchos--Complication.complicationset": {
+  "oracle": "no car (actool produced none)"
+ },
+ "watchos--Image-Watch.imageset": {
+  "assetkit": {
+   "byte_equal": false,
+   "extra": 0,
+   "keys_equal": true,
+   "keys_layout_equal": true,
+   "missing": 0,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [],
+   "sample_missing": [],
+   "write": true
+  },
+  "oracle": {
+   "renditions": 1,
+   "sha256": "b29eeab8249a22c7c6b3f24b8364665b00adc7975168f1955e134d4d44d68bf6"
+  },
+  "viraptor": {
+   "byte_equal": false,
+   "extra": 1,
+   "keys_equal": false,
+   "keys_layout_equal": false,
+   "missing": 1,
+   "parse": true,
+   "renditions": 1,
+   "sample_extra": [
+    "[\"Image-Watch\", [[\"element\", 85], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "sample_missing": [
+    "[\"Image-Watch\", [[\"element\", 85], [\"idiom\", 5], [\"part\", 181], [\"scale\", 2]]]"
+   ],
+   "write": true
+  }
+ }
+}

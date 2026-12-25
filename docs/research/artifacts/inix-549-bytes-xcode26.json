@@ -1,0 +1,30 @@
+{
+ "runs": {
+  "ios-whole-legacy": {
+   "assets": 11,
+   "blob_identical": 9,
+   "differing_facets": [
+    "AppIcon-Legacy",
+    "Colour-Extended",
+    "Colour-Gray",
+    "Image-Idioms",
+    "Image-Scales",
+    "Image-Template"
+   ],
+   "oracle_renditions": 33,
+   "same_facet_and_key": 24,
+   "stand_in_renditions": 33
+  },
+  "macos-whole": {
+   "assets": 3,
+   "blob_identical": 3,
+   "differing_facets": [
+    "Image-Mac"
+   ],
+   "oracle_renditions": 5,
+   "same_facet_and_key": 5,
+   "stand_in_renditions": 5
+  }
+ },
+ "xcode": "26"
+}

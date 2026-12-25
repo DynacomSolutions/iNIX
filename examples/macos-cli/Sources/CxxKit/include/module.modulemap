@@ -1,0 +1,5 @@
+module CxxKit {
+    requires cplusplus
+    header "CxxKit.hpp"
+    export *
+}

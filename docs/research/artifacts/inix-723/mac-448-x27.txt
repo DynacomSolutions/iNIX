@@ -1,0 +1,626 @@
+Xcode 27.0
+Build version 27A266a
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+=== fixed-objc_closure
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-objc_closure.o -o $TMP/apple-fixed-objc_closure
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-objc_closure
+$TMP/apple-fixed-objc_closure [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __const          0x100008000    auth-rebase  0x100003C20 (div=0xC6EB ad=1 key=DA)
+        __DATA_CONST    __const          0x100008008    auth-rebase  0x10000234C (div=0x37E7 ad=1 key=IA)
+        __DATA_CONST    __objc_classlist 0x100008048         rebase  0x10000C2C8
+        __DATA_CONST    __objc_classlist 0x100008050         rebase  0x10000C368
+        __DATA_CONST    __objc_classlist 0x100008058         rebase  0x10000C210
+        __DATA_CONST    __auth_got       0x100008068      auth-bind  Foundation/_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008070      auth-bind  Foundation/_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008078      auth-bind  Foundation/_NSSelectorFromString (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008080      auth-bind  Foundation/_NSStringFromClass (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008088      auth-bind  libobjc/_objc_allocWithZone (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008090      auth-bind  libobjc/_objc_autorelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008098      auth-bind  libobjc/_objc_autoreleaseReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080A0      auth-bind  libobjc/_objc_msgSend (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080A8      auth-bind  libobjc/_objc_msgSendSuper2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080B0      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080B8      auth-bind  libobjc/_objc_retainAutoreleasedReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080C0      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080C8      auth-bind  libswiftCore/_$sSa22_allocateUninitializedySayxG_SpyxGtSiFZ (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080D0      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080D8      auth-bind  libswiftCore/_$sSaySayxGqd__c7ElementQyd__RszSTRd__lufC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080E0      auth-bind  libswiftCore/_$sSl10startIndex0B0QzvgTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080E8      auth-bind  libswiftCore/_$sSl5countSivgTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080F0      auth-bind  libswiftCore/_$sSl9formIndex5aftery0B0Qzz_tFTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000080F8      auth-bind  libswiftCore/_$sSly7ElementQz5IndexQzcirTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008100      auth-bind  libswiftCore/_$ss10_expectEnd2of2isyx_5IndexQztSlRzlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008108      auth-bind  libswiftCore/_$ss15ContiguousArrayV15reserveCapacityyySiF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008110      auth-bind  libswiftCore/_$ss15ContiguousArrayV6appendyyxnF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008118      auth-bind  libswiftCore/_$ss15ContiguousArrayVAByxGycfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008120      auth-bind  libswiftCore/_$ss15ContiguousArrayVMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008128      auth-bind  libswiftCore/_$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008130      auth-bind  libswiftCore/_$ss18_fatalErrorMessage__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008138      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008140      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008148      auth-bind  libswiftCore/__swift_stdlib_reportUnimplementedInitializerInFile (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008150      auth-bind  libswiftCore/_swift_allocObject (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008158      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008160      auth-bind  libswiftCore/_swift_bridgeObjectRetain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008168      auth-bind  libswiftCore/_swift_deallocClassInstance (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008170      auth-bind  libswiftCore/_swift_dynamicCast (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008178      auth-bind  libswiftCore/_swift_getAssociatedTypeWitness (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008180      auth-bind  libswiftCore/_swift_getObjCClassFromMetadata (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008188      auth-bind  libswiftCore/_swift_getObjectType (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008190      auth-bind  libswiftCore/_swift_getTypeByMangledNameInContext2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100008198      auth-bind  libswiftCore/_swift_getTypeByMangledNameInContextInMetadataState2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000081A0      auth-bind  libswiftCore/_swift_getWitnessTable (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000081A8      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000081B0      auth-bind  libswiftCore/_swift_retain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000081B8      auth-bind  libswiftCore/_swift_unknownObjectRetain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x1000081C0           bind  libobjc/_objc_release
+        __DATA_CONST    __got            0x1000081C8           bind  libobjc/_objc_retain
+        __DATA_CONST    __got            0x1000081D0           bind  libswiftCore/_$s5IndexSlTl
+        __DATA_CONST    __got            0x1000081D8           bind  libswiftCore/_$s7ElementSTTl
+        __DATA_CONST    __got            0x1000081E0           bind  libswiftCore/_$sSSN
+        __DATA_CONST    __got            0x1000081E8           bind  libswiftCore/_$sSTTL
+        __DATA_CONST    __got            0x1000081F0           bind  libswiftCore/_$sSayxGSlsMc
+        __DATA_CONST    __got            0x1000081F8           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100008200           bind  libswiftCore/_$sSlTL
+        __DATA_CONST    __got            0x100008208           bind  libswiftCore/_$ss15ContiguousArrayVyxGSTsMc
+        __DATA_CONST    __got            0x100008210           bind  libswiftCore/_$ss5NeverON
+        __DATA_CONST    __got            0x100008218           bind  libswiftCore/_$ss5NeverOs5ErrorsWP
+        __DATA_CONST    __got            0x100008220           bind  libswiftCore/_$syXlN
+        __DATA_CONST    __got            0x100008228           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x10000C018         rebase  0x100003DA0
+        __DATA          __objc_const     0x10000C060         rebase  0x100003DA0
+        __DATA          __objc_const     0x10000C0A8         rebase  0x100003DAC
+        __DATA          __objc_const     0x10000C0E0         rebase  0x100003C40
+        __DATA          __objc_const     0x10000C0E8         rebase  0x100003C06
+        __DATA          __objc_const     0x10000C0F0         rebase  0x100003DC5
+        __DATA          __objc_const     0x10000C118         rebase  0x100003DAC
+        __DATA          __objc_const     0x10000C130         rebase  0x10000C0D8
+        __DATA          __objc_const     0x10000C160         rebase  0x100003DBA
+        __DATA          __objc_selrefs   0x10000C190         rebase  0x100003C08
+        __DATA          __objc_selrefs   0x10000C198         rebase  0x100003C00
+        __DATA          __objc_selrefs   0x10000C1A0         rebase  0x100003BFB
+        __DATA          __objc_selrefs   0x10000C1A8         rebase  0x100003BF3
+        __DATA          __objc_data      0x10000C1C8         rebase  0x100003DBA
+        __DATA          __objc_data      0x10000C1D0    auth-rebase  0x100003948 (div=0xC310 ad=1 key=DA)
+        __DATA          __objc_data      0x10000C200    auth-rebase  0x1000024CC (div=0xBBBF ad=1 key=IA)
+        __DATA          __objc_data      0x10000C208      auth-bind  libswiftCore/_$sBOWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __objc_data      0x10000C210    auth-rebase  0x10000C3D8 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __objc_data      0x10000C218      auth-bind  libobjc/_OBJC_CLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __objc_data      0x10000C220           bind  libobjc/__objc_empty_cache
+        __DATA          __objc_data      0x10000C230    auth-rebase  0x10000C1B2 (div=0x61F8 ad=1 key=DA)
+        __DATA          __objc_data      0x10000C250    auth-rebase  0x100003D74 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x10000C288      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x10000C290      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x10000C298           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x10000C2A8    auth-rebase  0x10000C000 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x10000C2B8    auth-rebase  0x1000020F8 (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x10000C2C0      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x10000C2C8    auth-rebase  0x10000C288 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x10000C2D0      auth-bind  libswiftCore/_OBJC_CLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x10000C2D8           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x10000C2E8    auth-rebase  0x10000C04A (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x10000C308    auth-rebase  0x100003CD8 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x10000C318    auth-rebase  0x100002094 (div=0x9635 ad=1 key=IA)
+        __DATA          __data           0x10000C320    auth-rebase  0x100002138 (div=0xEE72 ad=1 key=IA)
+        __DATA          __data           0x10000C328      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x10000C330    auth-rebase  0x10000C288 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x10000C338           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x10000C348    auth-rebase  0x10000C090 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x10000C358    auth-rebase  0x10000230C (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x10000C360      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x10000C368    auth-rebase  0x10000C328 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x10000C370    auth-rebase  0x10000C2C8 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x10000C378           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x10000C388    auth-rebase  0x10000C102 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x10000C3A8    auth-rebase  0x100003D1C (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x10000C3B8    auth-rebase  0x100001FF4 (div=0x9635 ad=1 key=IA)
+        __DATA          __data           0x10000C3C0    auth-rebase  0x100002240 (div=0xEE72 ad=1 key=IA)
+        __DATA          __data           0x10000C3D0    auth-rebase  0x100001570 (div=0x769B ad=1 key=IA)
+        __DATA          __data           0x10000C3D8      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x10000C3E0      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x10000C3E8           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x10000C3F8    auth-rebase  0x10000C148 (div=0x61F8 ad=1 key=DA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-objc_closure
+$TMP/apple-fixed-objc_closure: replacing existing signature
+rc=0
+RUN apple-ld fixed-objc_closure
+--- $TMP/apple-fixed-objc_closure
+inix448 [9] square obj obj m.Obj
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-objc_closure
+$TMP/lld-fixed-objc_closure: replacing existing signature
+rc=0
+RUN lld fixed-objc_closure
+--- $TMP/lld-fixed-objc_closure
+inix448 [9] square obj obj m.Obj
+rc=0
+=== fixed-part_objc
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-part_objc.o -o $TMP/apple-fixed-part_objc
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-part_objc
+$TMP/apple-fixed-part_objc [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __objc_classlist 0x100004038         rebase  0x1000080C8
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  Foundation/_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  Foundation/_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  Foundation/_NSSelectorFromString (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004060      auth-bind  Foundation/_NSStringFromClass (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004068      auth-bind  libobjc/_objc_allocWithZone (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004070      auth-bind  libobjc/_objc_autorelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004078      auth-bind  libobjc/_objc_autoreleaseReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004080      auth-bind  libobjc/_objc_msgSend (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004088      auth-bind  libobjc/_objc_msgSendSuper2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004090      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004098      auth-bind  libobjc/_objc_retainAutoreleasedReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A0      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A8      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040B0      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040B8      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040C0      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040C8      auth-bind  libswiftCore/_swift_dynamicCast (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040D0      auth-bind  libswiftCore/_swift_getObjCClassFromMetadata (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040D8      auth-bind  libswiftCore/_swift_getObjectType (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040E0      auth-bind  libswiftCore/_swift_unknownObjectRetain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x1000040E8           bind  libobjc/_objc_release
+        __DATA_CONST    __got            0x1000040F0           bind  libobjc/_objc_retain
+        __DATA_CONST    __got            0x1000040F8           bind  libswiftCore/_$sSSN
+        __DATA_CONST    __got            0x100004100           bind  libswiftCore/_$syXlN
+        __DATA_CONST    __got            0x100004108           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x10000154C
+        __DATA          __objc_selrefs   0x100008048         rebase  0x100001527
+        __DATA          __objc_selrefs   0x100008050         rebase  0x100001532
+        __DATA          __objc_selrefs   0x100008058         rebase  0x10000152D
+        __DATA          __objc_selrefs   0x100008060         rebase  0x10000151F
+        __DATA          __objc_data      0x100008080         rebase  0x10000154C
+        __DATA          __objc_data      0x100008088    auth-rebase  0x1000014E0 (div=0xC310 ad=1 key=DA)
+        __DATA          __objc_data      0x1000080B8    auth-rebase  0x100001348 (div=0xBBBF ad=1 key=IA)
+        __DATA          __objc_data      0x1000080C0      auth-bind  libswiftCore/_$sBOWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __objc_data      0x1000080C8    auth-rebase  0x100008118 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __objc_data      0x1000080D0      auth-bind  libobjc/_OBJC_CLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __objc_data      0x1000080D8           bind  libobjc/__objc_empty_cache
+        __DATA          __objc_data      0x1000080E8    auth-rebase  0x10000806A (div=0x61F8 ad=1 key=DA)
+        __DATA          __objc_data      0x100008108    auth-rebase  0x100001574 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008118      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008120      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008128           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008138    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-part_objc
+$TMP/apple-fixed-part_objc: replacing existing signature
+rc=0
+RUN apple-ld fixed-part_objc
+--- $TMP/apple-fixed-part_objc
+inix448 objc obj obj m.Obj
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-part_objc
+$TMP/lld-fixed-part_objc: replacing existing signature
+rc=0
+RUN lld fixed-part_objc
+--- $TMP/lld-fixed-part_objc
+inix448 objc obj obj m.Obj
+rc=0
+=== fixed-part_subclass
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-part_subclass.o -o $TMP/apple-fixed-part_subclass
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-part_subclass
+$TMP/apple-fixed-part_subclass [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __const          0x100004000    auth-rebase  0x100002698 (div=0xC6EB ad=1 key=DA)
+        __DATA_CONST    __const          0x100004008    auth-rebase  0x1000012AC (div=0x37E7 ad=1 key=IA)
+        __DATA_CONST    __objc_classlist 0x100004010         rebase  0x100008188
+        __DATA_CONST    __objc_classlist 0x100004018         rebase  0x100008228
+        __DATA_CONST    __auth_got       0x100004028      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004030      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004040      auth-bind  libswiftCore/_$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  libswiftCore/_$ss18_fatalErrorMessage__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004060      auth-bind  libswiftCore/__swift_stdlib_reportUnimplementedInitializerInFile (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004068      auth-bind  libswiftCore/_swift_allocObject (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004070      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004078      auth-bind  libswiftCore/_swift_deallocClassInstance (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004080      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004088      auth-bind  libswiftCore/_swift_retain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x100004090           bind  libswiftCore/_$sSSN
+        __DATA_CONST    __got            0x100004098           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x1000040A0           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x1000027F4
+        __DATA          __objc_const     0x100008060         rebase  0x1000027F4
+        __DATA          __objc_const     0x1000080A8         rebase  0x100002800
+        __DATA          __objc_const     0x1000080E0         rebase  0x1000026B8
+        __DATA          __objc_const     0x1000080E8         rebase  0x10000280E
+        __DATA          __objc_const     0x1000080F0         rebase  0x100002810
+        __DATA          __objc_const     0x100008118         rebase  0x100002800
+        __DATA          __objc_const     0x100008130         rebase  0x1000080D8
+        __DATA          __data           0x100008148      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008150      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008158           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008168    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008178    auth-rebase  0x100001054 (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x100008180      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x100008188    auth-rebase  0x100008148 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008190      auth-bind  libswiftCore/_OBJC_CLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008198           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x1000081A8    auth-rebase  0x10000804A (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x1000081C8    auth-rebase  0x100002758 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x1000081D8    auth-rebase  0x100000FF0 (div=0x9635 ad=1 key=IA)
+        __DATA          __data           0x1000081E0    auth-rebase  0x100001094 (div=0xEE72 ad=1 key=IA)
+        __DATA          __data           0x1000081E8      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x1000081F0    auth-rebase  0x100008148 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x1000081F8           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008208    auth-rebase  0x100008090 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008218    auth-rebase  0x10000126C (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x100008220      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x100008228    auth-rebase  0x1000081E8 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008230    auth-rebase  0x100008188 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008238           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008248    auth-rebase  0x100008102 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008268    auth-rebase  0x10000279C (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008278    auth-rebase  0x100000F0C (div=0x9635 ad=1 key=IA)
+        __DATA          __data           0x100008280    auth-rebase  0x10000119C (div=0xEE72 ad=1 key=IA)
+        __DATA          __data           0x100008290    auth-rebase  0x100000E50 (div=0x769B ad=1 key=IA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-part_subclass
+$TMP/apple-fixed-part_subclass: replacing existing signature
+rc=0
+RUN apple-ld fixed-part_subclass
+--- $TMP/apple-fixed-part_subclass
+inix448 subclass 9 square
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-part_subclass
+$TMP/lld-fixed-part_subclass: replacing existing signature
+rc=0
+RUN lld fixed-part_subclass
+--- $TMP/lld-fixed-part_subclass
+inix448 subclass 9 square
+rc=0
+=== fixed-part_witness
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-part_witness.o -o $TMP/apple-fixed-part_witness
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-part_witness
+$TMP/apple-fixed-part_witness [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __const          0x100004000    auth-rebase  0x100001A54 (div=0xC6EB ad=1 key=DA)
+        __DATA_CONST    __const          0x100004008    auth-rebase  0x100001734 (div=0x37E7 ad=1 key=IA)
+        __DATA_CONST    __objc_classlist 0x100004010         rebase  0x1000080F0
+        __DATA_CONST    __auth_got       0x100004020      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004028      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004030      auth-bind  libswiftCore/_$sSa22_allocateUninitializedySayxG_SpyxGtSiFZ (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004040      auth-bind  libswiftCore/_$sSaySayxGqd__c7ElementQyd__RszSTRd__lufC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  libswiftCore/_$sSl10startIndex0B0QzvgTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  libswiftCore/_$sSl5countSivgTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  libswiftCore/_$sSl9formIndex5aftery0B0Qzz_tFTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004060      auth-bind  libswiftCore/_$sSly7ElementQz5IndexQzcirTj (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004068      auth-bind  libswiftCore/_$ss10_expectEnd2of2isyx_5IndexQztSlRzlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004070      auth-bind  libswiftCore/_$ss15ContiguousArrayV15reserveCapacityyySiF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004078      auth-bind  libswiftCore/_$ss15ContiguousArrayV6appendyyxnF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004080      auth-bind  libswiftCore/_$ss15ContiguousArrayVAByxGycfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004088      auth-bind  libswiftCore/_$ss15ContiguousArrayVMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004090      auth-bind  libswiftCore/_$ss17_assertionFailure__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004098      auth-bind  libswiftCore/_$ss18_fatalErrorMessage__4file4line5flagss5NeverOs12StaticStringV_A2HSus6UInt32VtF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A0      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A8      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040B0      auth-bind  libswiftCore/_swift_allocObject (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040B8      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040C0      auth-bind  libswiftCore/_swift_deallocClassInstance (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040C8      auth-bind  libswiftCore/_swift_getAssociatedTypeWitness (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040D0      auth-bind  libswiftCore/_swift_getTypeByMangledNameInContext2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040D8      auth-bind  libswiftCore/_swift_getTypeByMangledNameInContextInMetadataState2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040E0      auth-bind  libswiftCore/_swift_getWitnessTable (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040E8      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x1000040F0           bind  libswiftCore/_$s5IndexSlTl
+        __DATA_CONST    __got            0x1000040F8           bind  libswiftCore/_$s7ElementSTTl
+        __DATA_CONST    __got            0x100004100           bind  libswiftCore/_$sSSN
+        __DATA_CONST    __got            0x100004108           bind  libswiftCore/_$sSTTL
+        __DATA_CONST    __got            0x100004110           bind  libswiftCore/_$sSayxGSlsMc
+        __DATA_CONST    __got            0x100004118           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100004120           bind  libswiftCore/_$sSlTL
+        __DATA_CONST    __got            0x100004128           bind  libswiftCore/_$ss15ContiguousArrayVyxGSTsMc
+        __DATA_CONST    __got            0x100004130           bind  libswiftCore/_$ss5NeverON
+        __DATA_CONST    __got            0x100004138           bind  libswiftCore/_$ss5NeverOs5ErrorsWP
+        __DATA_CONST    __got            0x100004140           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x100001B08
+        __DATA          __objc_const     0x100008060         rebase  0x100001B08
+        __DATA          __data           0x1000080B0      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x1000080B8      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x1000080C0           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x1000080D0    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x1000080E0    auth-rebase  0x1000016D0 (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x1000080E8      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x1000080F0    auth-rebase  0x1000080B0 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x1000080F8      auth-bind  libswiftCore/_OBJC_CLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008100           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008110    auth-rebase  0x10000804A (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008130    auth-rebase  0x100001ACC (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008140    auth-rebase  0x100000D5C (div=0x71E8 ad=1 key=IA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-part_witness
+$TMP/apple-fixed-part_witness: replacing existing signature
+rc=0
+RUN apple-ld fixed-part_witness
+--- $TMP/apple-fixed-part_witness
+inix448 witness [4]
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-part_witness
+$TMP/lld-fixed-part_witness: replacing existing signature
+rc=0
+RUN lld fixed-part_witness
+--- $TMP/lld-fixed-part_witness
+inix448 witness [4]
+rc=0
+=== fixed-s2_final
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-s2_final.o -o $TMP/apple-fixed-s2_final
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-s2_final
+$TMP/apple-fixed-s2_final [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __objc_classlist 0x100004000         rebase  0x1000080D0
+        __DATA_CONST    __auth_got       0x100004010      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004018      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004020      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004028      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004030      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_swift_allocObject (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004040      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  libswiftCore/_swift_deallocClassInstance (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x100004058           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100004060           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x100000C74
+        __DATA          __objc_const     0x100008060         rebase  0x100000C74
+        __DATA          __data           0x100008090      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008098      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x1000080A0           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x1000080B0    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x1000080C0    auth-rebase  0x100000B6C (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x1000080C8      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x1000080D0    auth-rebase  0x100008090 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x1000080D8      auth-bind  libswiftCore/_OBJC_CLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x1000080E0           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x1000080F0    auth-rebase  0x10000804A (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008110    auth-rebase  0x100000C90 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008120    auth-rebase  0x100000A4C (div=0x4E1B ad=1 key=IA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-s2_final
+$TMP/apple-fixed-s2_final: replacing existing signature
+rc=0
+RUN apple-ld fixed-s2_final
+--- $TMP/apple-fixed-s2_final
+3
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-s2_final
+$TMP/lld-fixed-s2_final: replacing existing signature
+rc=0
+RUN lld fixed-s2_final
+--- $TMP/lld-fixed-s2_final
+3
+rc=0
+=== fixed-s3_vtable
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-s3_vtable.o -o $TMP/apple-fixed-s3_vtable
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-s3_vtable
+$TMP/apple-fixed-s3_vtable [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __objc_classlist 0x100004000         rebase  0x100008160
+        __DATA_CONST    __objc_classlist 0x100004008         rebase  0x100008200
+        __DATA_CONST    __auth_got       0x100004018      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004020      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004028      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004030      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004040      auth-bind  libswiftCore/_swift_allocObject (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  libswiftCore/_swift_deallocClassInstance (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004060      auth-bind  libswiftCore/_swift_retain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x100004068           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100004070           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x100000E24
+        __DATA          __objc_const     0x100008060         rebase  0x100000E24
+        __DATA          __objc_const     0x1000080A8         rebase  0x100000E2D
+        __DATA          __objc_const     0x1000080F0         rebase  0x100000E2D
+        __DATA          __data           0x100008120      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008128      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008130           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008140    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008150    auth-rebase  0x100000BD0 (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x100008158      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x100008160    auth-rebase  0x100008120 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008168      auth-bind  libswiftCore/_OBJC_CLASS_$__TtCs12_SwiftObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008170           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008180    auth-rebase  0x10000804A (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x1000081A0    auth-rebase  0x100000E4C (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x1000081B0    auth-rebase  0x100000B90 (div=0xC79A ad=1 key=IA)
+        __DATA          __data           0x1000081B8    auth-rebase  0x100000C10 (div=0x7DDD ad=1 key=IA)
+        __DATA          __data           0x1000081C0      auth-bind  libswiftCore/_OBJC_METACLASS_$__TtCs12_SwiftObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x1000081C8    auth-rebase  0x100008120 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x1000081D0           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x1000081E0    auth-rebase  0x100008090 (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x1000081F0    auth-rebase  0x100000D08 (div=0xBBBF ad=1 key=IA)
+        __DATA          __data           0x1000081F8      auth-bind  libswiftCore/_$sBoWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __data           0x100008200    auth-rebase  0x1000081C0 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008208    auth-rebase  0x100008160 (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008210           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008220    auth-rebase  0x1000080DA (div=0x61F8 ad=1 key=DA)
+        __DATA          __data           0x100008240    auth-rebase  0x100000E90 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008250    auth-rebase  0x100000C70 (div=0xC79A ad=1 key=IA)
+        __DATA          __data           0x100008258    auth-rebase  0x100000AB0 (div=0x7DDD ad=1 key=IA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-s3_vtable
+$TMP/apple-fixed-s3_vtable: replacing existing signature
+rc=0
+RUN apple-ld fixed-s3_vtable
+--- $TMP/apple-fixed-s3_vtable
+2
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-s3_vtable
+$TMP/lld-fixed-s3_vtable: replacing existing signature
+rc=0
+RUN lld fixed-s3_vtable
+--- $TMP/lld-fixed-s3_vtable
+2
+rc=0
+=== fixed-s4_witness
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-s4_witness.o -o $TMP/apple-fixed-s4_witness
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-s4_witness
+$TMP/apple-fixed-s4_witness [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __const          0x100004000    auth-rebase  0x100000BD4 (div=0xC6EB ad=1 key=DA)
+        __DATA_CONST    __const          0x100004008    auth-rebase  0x100000B4C (div=0xDEA6 ad=1 key=IA)
+        __DATA_CONST    __const          0x100004018      auth-bind  libswiftCore/_$sytWV (div=0x2E3F ad=1 key=DA)
+        __DATA_CONST    __const          0x100004028    auth-rebase  0x100000C50 (div=0xAE86 ad=1 key=DA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004040      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x100004060           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100004068           bind  libswiftCore/_$sypN
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-s4_witness
+$TMP/apple-fixed-s4_witness: replacing existing signature
+rc=0
+RUN apple-ld fixed-s4_witness
+--- $TMP/apple-fixed-s4_witness
+4
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-s4_witness
+$TMP/lld-fixed-s4_witness: replacing existing signature
+rc=0
+RUN lld fixed-s4_witness
+--- $TMP/lld-fixed-s4_witness
+4
+rc=0
+=== fixed-s5_closure
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-s5_closure.o -o $TMP/apple-fixed-s5_closure
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-s5_closure
+$TMP/apple-fixed-s5_closure [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __auth_got       0x100004008      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004010      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004018      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004020      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004028      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004030      auth-bind  libswiftCore/_swift_release (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004038      auth-bind  libswiftCore/_swift_retain (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x100004040           bind  libswiftCore/_$sSiN
+        __DATA_CONST    __got            0x100004048           bind  libswiftCore/_$sypN
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-s5_closure
+$TMP/apple-fixed-s5_closure: replacing existing signature
+rc=0
+RUN apple-ld fixed-s5_closure
+--- $TMP/apple-fixed-s5_closure
+6
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-s5_closure
+$TMP/lld-fixed-s5_closure: replacing existing signature
+rc=0
+RUN lld fixed-s5_closure
+--- $TMP/lld-fixed-s5_closure
+6
+rc=0
+=== fixed-s6_objc
+--- xcrun ld -arch arm64e -platform_version macos 26.0 27.0 -syslibroot $XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk -lSystem -framework Foundation -L$XCODE.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift docs/research/artifacts/inix-448/objs/fixed-s6_objc.o -o $TMP/apple-fixed-s6_objc
+rc=0
+--- xcrun dyld_info -fixups $TMP/apple-fixed-s6_objc
+$TMP/apple-fixed-s6_objc [arm64e.v1]:
+    -fixups:
+        segment         section          address             type   target
+        __DATA_CONST    __objc_classlist 0x100004038         rebase  0x1000080C0
+        __DATA_CONST    __auth_got       0x100004048      auth-bind  Foundation/_$sSS10FoundationE19_bridgeToObjectiveCSo8NSStringCyF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004050      auth-bind  Foundation/_$sSS10FoundationE36_unconditionallyBridgeFromObjectiveCySSSo8NSStringCSgFZ (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004058      auth-bind  libobjc/_objc_allocWithZone (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004060      auth-bind  libobjc/_objc_autoreleaseReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004068      auth-bind  libobjc/_objc_msgSend (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004070      auth-bind  libobjc/_objc_msgSendSuper2 (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004078      auth-bind  libobjc/_objc_opt_self (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004080      auth-bind  libobjc/_objc_retainAutoreleasedReturnValue (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004088      auth-bind  libswiftCore/_$sSS21_builtinStringLiteral17utf8CodeUnitCount7isASCIISSBp_BwBi1_tcfC (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004090      auth-bind  libswiftCore/_$sSaMa (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x100004098      auth-bind  libswiftCore/_$ss27_allocateUninitializedArrayySayxG_BptBwlF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A0      auth-bind  libswiftCore/_$ss5print_9separator10terminatoryypd_S2StF (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040A8      auth-bind  libswiftCore/_swift_bridgeObjectRelease (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __auth_got       0x1000040B0      auth-bind  libswiftCore/_swift_getObjectType (div=0x0000 ad=1 key=IA)
+        __DATA_CONST    __got            0x1000040B8           bind  libobjc/_objc_release
+        __DATA_CONST    __got            0x1000040C0           bind  libobjc/_objc_retain
+        __DATA_CONST    __got            0x1000040C8           bind  libswiftCore/_$sSSN
+        __DATA_CONST    __got            0x1000040D0           bind  libswiftCore/_$sypN
+        __DATA          __objc_const     0x100008018         rebase  0x1000011B0
+        __DATA          __objc_selrefs   0x100008048         rebase  0x100001198
+        __DATA          __objc_selrefs   0x100008050         rebase  0x10000119A
+        __DATA          __objc_selrefs   0x100008058         rebase  0x100001190
+        __DATA          __objc_data      0x100008078         rebase  0x1000011B0
+        __DATA          __objc_data      0x100008080    auth-rebase  0x100001170 (div=0xC310 ad=1 key=DA)
+        __DATA          __objc_data      0x1000080B0    auth-rebase  0x100001034 (div=0xBBBF ad=1 key=IA)
+        __DATA          __objc_data      0x1000080B8      auth-bind  libswiftCore/_$sBOWV (div=0x2E3F ad=1 key=DA)
+        __DATA          __objc_data      0x1000080C0    auth-rebase  0x100008110 (div=0x6AE1 ad=1 key=DA)
+        __DATA          __objc_data      0x1000080C8      auth-bind  libobjc/_OBJC_CLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __objc_data      0x1000080D0           bind  libobjc/__objc_empty_cache
+        __DATA          __objc_data      0x1000080E0    auth-rebase  0x100008062 (div=0x61F8 ad=1 key=DA)
+        __DATA          __objc_data      0x100008100    auth-rebase  0x1000011D4 (div=0xAE86 ad=1 key=DA)
+        __DATA          __data           0x100008110      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0x6AE1 ad=1 key=DA)
+        __DATA          __data           0x100008118      auth-bind  libobjc/_OBJC_METACLASS_$_NSObject (div=0xB5AB ad=1 key=DA)
+        __DATA          __data           0x100008120           bind  libobjc/__objc_empty_cache
+        __DATA          __data           0x100008130    auth-rebase  0x100008000 (div=0x61F8 ad=1 key=DA)
+rc=0
+--- codesign -s - -f $TMP/apple-fixed-s6_objc
+$TMP/apple-fixed-s6_objc: replacing existing signature
+rc=0
+RUN apple-ld fixed-s6_objc
+--- $TMP/apple-fixed-s6_objc
+obj
+rc=0
+--- codesign -s - -f $TMP/lld-fixed-s6_objc
+$TMP/lld-fixed-s6_objc: replacing existing signature
+rc=0
+RUN lld fixed-s6_objc
+--- $TMP/lld-fixed-s6_objc
+obj
+rc=0
+##### crash reports of the images above
+=== Apple swiftc control objc_closure
+--- xcrun swiftc -target arm64e-apple-macos26.0 scripts/lld-arm64e/swfix/objc_closure.swift -o $TMP/control-objc_closure
+rc=0
+RUN apple-swiftc control objc_closure
+--- $TMP/control-objc_closure
+inix448 [9] square obj obj main.Obj
+rc=0
+=== Apple swiftc control part_objc
+--- xcrun swiftc -target arm64e-apple-macos26.0 scripts/lld-arm64e/swfix/part_objc.swift -o $TMP/control-part_objc
+rc=0
+RUN apple-swiftc control part_objc
+--- $TMP/control-part_objc
+inix448 objc obj obj main.Obj
+rc=0
+=== Apple swiftc control part_subclass
+--- xcrun swiftc -target arm64e-apple-macos26.0 scripts/lld-arm64e/swfix/part_subclass.swift -o $TMP/control-part_subclass
+rc=0
+RUN apple-swiftc control part_subclass
+--- $TMP/control-part_subclass
+inix448 subclass 9 square
+rc=0
+=== Apple swiftc control part_witness
+--- xcrun swiftc -target arm64e-apple-macos26.0 scripts/lld-arm64e/swfix/part_witness.swift -o $TMP/control-part_witness
+rc=0
+RUN apple-swiftc control part_witness
+--- $TMP/control-part_witness
+inix448 witness [4]
+rc=0

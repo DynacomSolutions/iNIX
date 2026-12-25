@@ -1,0 +1,49 @@
+# 10.INIX-694: launchd_sim_trampoline + launchd_sim under dxrun, with lshost as the host launchd (lsim/run.sh, run d; run c for the syscall trace).
+# lshost's own lines, then the ASL message the holding tank sends before exit(1) (lshost LSHOST_SINK_DUMP, out-of-line text):
+lshost: spawned /var/tmp/inix-694/bin/envexec pid 1305467
+lshost: msg id 0x400000ce size 224 name "com.apple.CoreSimulator.SimDevice.B6C9C207-F09E-410E-97FA-2F6542922E10" from pid 1305467 ver 1305467
+lshost: check-in "com.apple.CoreSimulator.SimDevice.B6C9C207-F09E-410E-97FA-2F6542922E10"
+lshost: msg id 0x400000cf size 248 name "com.apple.system.notification_center" from pid 1306771 ver 1306771
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x400000cf size 224 name "com.apple.logd" from pid 1306771 ver 1306771
+lshost: look-up "com.apple.logd"
+lshost: sink msg id 0x2d50 size 112: p P-
+lshost: msg id 0x400000cf size 232 name "com.apple.system.logger" from pid 1306771 ver 1306771
+lshost: look-up "com.apple.system.logger"
+lshost: sink msg id 0x76 size 56: 8 v
+lshost: sink ool 169 bytes:        158 [Level 3] [Time 1793917150] [TimeNanoSec 925905000] [Message No path to launchd_sim specified.] [PID 1306771] [Sender launchd_sim_trampoline] [Facility user]
+lshost: msg id 0x400000cf size 248 name "com.apple.xpc.sim.launchd.rendezvous" from pid 1305467 ver 1305467
+lshost: look-up "com.apple.xpc.sim.launchd.rendezvous"
+
+# parent (pid 1119904): the holding tank spawn has argv[0] only; then the rendezvous look-up and message id 0x2c3, whose reply never comes:
+810:dxrun: exec Darwin RR/sbin/launchd_sim_trampoline via /usr/bin/qemu-aa
+811-    argv[1] RR/sbin/launchd_sim
+812-    argv[2] /var/tmp/inix-694/t/ls1/Library/Developer/CoreSimulator/Devices/B6C9C207-F09E-410E-97FA-2F6542922E10/data/var/run/launchd_bootstrap.plist
+--
+1309:dxrun: exec Darwin RR/sbin/launchd_sim_trampoline via /usr/bin/qemu-a
+1310-dxrun: posix_spawn RR/sbin/launchd_sim_trampoline -> pid 1123087
+1311-[1119904] close(6) 0x7 0x0 0x7f3fca521e00 0x7f3fca521f20 lr 0x100000e9c
+[1119904] mach trap -47 0x7f3fca5220b0 0x200000003 0x2800001513 0x90300000203 0x19c00000000 0x90300000000
+dxrun: MIG 412 on host port 0x203 args 0xffffffff 0x1
+[1119904] mach trap -18 0x103 0x203 0x2800001513 0x90300000203 0x19c00000000 0x90300000000
+[1119904] mach trap -70 0x203 0x180380fb0 0x10 0x7f3fca52217c 0x19c00000000 0x90300000000
+[1119904] mach trap -47 0x3008b4768 0x403914207 0xe080001513 0xc0300000503 0x400000ce00000000 0xc0300000001
+[1119904] mach trap -18 0x103 0x503 0x1801d5220 0x6 0x3008b4640 0x72
+[1119904] pipe(42) 0x7f3fca521f70 0x1 0x459 0xa0 lr 0x100000ae8
+[1119904] posix_spawn(244) 0x7f3fca521f0c 0x7f3fca521f78 0x7f3fca521e00 0x7f3fca521f20 lr 0x1804c3080
+dxrun: exec Darwin RR/sbin/launchd_sim_trampoline via /usr/bin/qemu-aarch6
+dxrun: posix_spawn RR/sbin/launchd_sim_trampoline -> pid 1123087
+[1119904] close(6) 0x7 0x0 0x7f3fca521e00 0x7f3fca521f20 lr 0x100000e9c
+[1119904] read(3) 0x6 0x7f3fca521f30 0x4 0x7f3fca521f20 lr 0x100000b98
+[1119904] mach trap -19 0x103 0x503 0x0 0x1 0x0 0x58
+[1119904] mach trap -47 0x3008b51f8 0x403114207 0xf880001513 0xc0300000503 0x400000cf00000000 0xc0300000001
+[1119904] mach trap -19 0x103 0xe03 0x0 0x1 0x0 0x0
+[1119904] mach trap -18 0x103 0xe03 0x1801d5220 0x3 0x700c084c0 0x0
+[1119904] mach trap -18 0x103 0x503 0x1801d5220 0xfffff0007fc00000 0x700c08440 0x0
+[1119904] mach trap -47 0x7f3fca521ea4 0x400000003 0x2880001513 0x90300000e03 0x2c300000000 0x90300000001
+
+# holding tank (pid 1123087): sets its special port 10 (TASK_DEBUG_CONTROL_PORT), waits on it with a timeout, logs, exits 1:
+416:dxrun: task_set_special_port(10, 0xb03) -> 0
+538:[1123087] mach trap -47 0x7f75eed22ef0 0x404000102 0x0 0x0 0x0 0xb0300000000
+542:[1123087] mach trap -47 0x7f75eed21a20 0x404000106 0x0 0x0 0x0 0xe0300000000
+554:[1123087] exit(1) 0x4e 0x1 0x120a8 0x1ecf45908 lr 0x1803b45f4

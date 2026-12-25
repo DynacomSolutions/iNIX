@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23727" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="wc00-aa-001">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23727"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="sc90-aa-001">
+            <objects>
+                <application id="ap00-aa-001" sceneMemberID="viewController">
+                    <menu key="mainMenu" title="Main Menu" systemMenu="main" id="me00-aa-001"><items><menuItem title="File" id="mi001-aa-01"><modifierMask key="keyEquivalentModifierMask"/><menu key="submenu" title="File" id="me01-aa-001"><items><menuItem title="New" keyEquivalent="n" id="mi002-aa-01"><connections><action selector="newDocument:" target="fr90-aa-001" id="ac02-aa-001"/></connections></menuItem><menuItem isSeparatorItem="YES" id="mi003-aa-01"/><menuItem title="Close" keyEquivalent="w" id="mi004-aa-01"><connections><action selector="performClose:" target="fr90-aa-001" id="ac04-aa-001"/></connections></menuItem></items></menu></menuItem></items></menu>
+
+                </application>
+                <customObject id="fr90-aa-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="sc91-aa-001">
+            <objects>
+                <windowController id="wc00-aa-001" sceneMemberID="viewController">
+                    <window key="window" title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="wi00-aa-001">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="480" height="270"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1680" height="1027"/>
+                    </window>
+                    <connections>
+                        <segue destination="vc00-aa-001" kind="relationship" relationship="window.shadowedContentViewController" id="sg91-aa-001"/>
+                    </connections>
+                </windowController>
+                <customObject id="fr91-aa-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="sc00-aa-001">
+            <objects>
+                <viewController id="vc00-aa-001" sceneMemberID="viewController">
+                    <view key="view" id="vw00-aa-001">
+                        <rect key="frame" x="0.0" y="0.0" width="480" height="270"/>
+                        <autoresizingMask key="autoresizingMask"/>
+
+                    </view>
+                </viewController>
+                <customObject id="fr00-aa-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+</document>

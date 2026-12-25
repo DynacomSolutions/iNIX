@@ -1,0 +1,20 @@
+{
+ "row": ["8.INIX-270", "8.INIX-271"],
+ "host": {"macOS": "26.0 (25A354)", "arch": "arm64", "xcode": "26.0 (17A324)", "runner": "mac-vm-apple", "spctl_status": "assessments disabled"},
+ "artefacts": ["MacLab.app (stapled)", "MacLab.zip", "MacLab.dmg (stapled)"],
+ "results": {
+  "codesign --verify --deep --strict --verbose=2 app": "valid on disk; satisfies its Designated Requirement (exit 0)",
+  "codesign -dvv app": "Authority chain Developer ID Application, Developer ID Certification Authority, Apple Root CA; hardened runtime; Timestamp present; Notarization Ticket=stapled",
+  "spctl --assess --type execute -vv app (quarantine set)": "accepted, source=Notarized Developer ID, override=security disabled",
+  "spctl --assess --type execute -vv app unpacked from zip (quarantine set, not stapled)": "accepted, source=Notarized Developer ID, override=security disabled",
+  "spctl --assess --type open --context context:primary-signature -vv dmg (quarantine set)": "accepted, source=Notarized Developer ID, override=security disabled",
+  "xcrun stapler validate app": "The validate action worked! (exit 0)",
+  "xcrun stapler validate dmg": "The validate action worked! (exit 0)",
+  "hdiutil verify dmg": "checksum VALID (exit 0)",
+  "hdiutil attach -nobrowse -readonly dmg": "mounted as Apple_HFSX; MacLab.app present; codesign --verify --deep --strict on the mounted app: valid, satisfies its Designated Requirement",
+  "first launch from the mounted dmg, alive after 3 s": "NO: aborted (exit 134) in dyld, DiskImageKit.framework not loaded, binary built for macOS 27.0 which is newer than the running OS (minos 27.0, sdk 27.0)"
+ },
+ "inix_verifier": "scripts/signing/adhoc.py rejected the stapled app (files not sealed by CodeResources: ['CodeResources']); Apple's codesign accepts it; adhoc.py now exempts Contents/CodeResources in the macOS layout only",
+ "pkg": "not run: no Developer ID Installer certificate in the secrets (8.INIX-296)",
+ "carrier_branch": "deleted; git ls-remote --heads shows no tmp- branch; branch API returns 404"
+}

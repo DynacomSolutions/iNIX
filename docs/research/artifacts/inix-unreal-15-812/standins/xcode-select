@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$1" in -p|--print-path) echo /Applications/Xcode_27.1.app/Contents/Developer ;; --version) echo "xcode-select version 2420." ;; *) echo "xcode-select stand-in: $*" >&2; exit 1 ;; esac

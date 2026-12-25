@@ -1,0 +1,829 @@
+[
+  {
+    "typeName": "EntProbe.MoreEntity",
+    "mangledTypeName": "8EntProbe10MoreEntityV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+    "line": 5,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "EntProbe.MoreQuery",
+        "substitutedMangledTypeName": "8EntProbe9MoreQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.MoreEntity",
+        "substitutedMangledTypeName": "8EntProbe10MoreEntityV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.MoreEntity",
+        "substitutedMangledTypeName": "8EntProbe10MoreEntityV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntProbe.MoreEntity>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy8EntProbe10MoreEntityVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 8,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_parts",
+        "type": "AppIntents.EntityProperty<Foundation.DateComponents>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.DateComponents>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Parts"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_rich",
+        "type": "AppIntents.EntityProperty<Foundation.AttributedString>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.AttributedString>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rich"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_length",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_file",
+        "type": "AppIntents.EntityProperty<AppIntents.IntentFile>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<AppIntents.IntentFile>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "File"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_dates",
+        "type": "AppIntents.EntityProperty<Swift.Array<Foundation.Date>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Array<Foundation.Date>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Dates"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_maybeFile",
+        "type": "AppIntents.EntityProperty<Swift.Optional<AppIntents.IntentFile>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<AppIntents.IntentFile>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe file"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "More"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "EntProbe.MoreQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "EntProbe.MoreQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "parts",
+        "type": "Foundation.DateComponents",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.DateComponents>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Parts"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 9,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Parts"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$parts",
+        "type": "AppIntents.EntityProperty<Foundation.DateComponents>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 9,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "rich",
+        "type": "Foundation.AttributedString",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.AttributedString>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rich"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 10,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Rich"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$rich",
+        "type": "AppIntents.EntityProperty<Foundation.AttributedString>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 10,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "length",
+        "type": "Foundation.Measurement<Foundation.UnitLength>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 11,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Length"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$length",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 11,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "file",
+        "type": "AppIntents.IntentFile",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<AppIntents.IntentFile>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "File"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 12,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "File"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$file",
+        "type": "AppIntents.EntityProperty<AppIntents.IntentFile>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 12,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "dates",
+        "type": "Swift.Array<Foundation.Date>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Array<Foundation.Date>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Dates"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 13,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Dates"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$dates",
+        "type": "AppIntents.EntityProperty<Swift.Array<Foundation.Date>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 13,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "maybeFile",
+        "type": "Swift.Optional<AppIntents.IntentFile>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<AppIntents.IntentFile>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe file"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 14,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Maybe file"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$maybeFile",
+        "type": "AppIntents.EntityProperty<Swift.Optional<AppIntents.IntentFile>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 14,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 15,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.MoreQuery",
+    "mangledTypeName": "8EntProbe9MoreQueryV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+    "line": 18,
+    "conformances": [
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "EntProbe.MoreEntity",
+        "substitutedMangledTypeName": "8EntProbe10MoreEntityV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.MoreEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe10MoreEntityVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.MoreEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe10MoreEntityVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "EntProbe.MoreEntity",
+        "substitutedMangledTypeName": "8EntProbe10MoreEntityV"
+      }
+    ],
+    "properties": []
+  },
+  {
+    "typeName": "EntProbe.MoreIntent",
+    "mangledTypeName": "8EntProbe10MoreIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+    "line": 23,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe10MoreIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe04MoreC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_more",
+        "type": "AppIntents.IntentParameter<EntProbe.MoreEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 25,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.MoreEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "More"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.MoreEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 24,
+        "valueKind": "RawLiteral",
+        "value": "More"
+      },
+      {
+        "label": "more",
+        "type": "EntProbe.MoreEntity",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 25,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.MoreEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "More"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.MoreEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+            "line": 25,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "More"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$more",
+        "type": "AppIntents.IntentParameter<EntProbe.MoreEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/PropMore/App/Probe.swift",
+        "line": 25,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

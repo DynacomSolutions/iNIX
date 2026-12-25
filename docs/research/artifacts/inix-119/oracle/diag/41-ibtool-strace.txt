@@ -1,0 +1,27 @@
++ bash -c DYLD_PRINT_LIBRARIES=0 ibtool --compile c-trace.storyboardc "$0" --target-device tv 2>&1; echo; log show --last 2m --predicate "process == \"ibtool\" OR process == \"IBAgent-tvOS\" OR process contains \"IBAgent\"" --style compact 2>&1 | tail -60 $REPO/examples/ib-fixtures/tvos/Main.storyboard
+
+Timestamp               Ty Process[PID:TID]
+2026-10-25 01:00:01.229 A  ibtool[1386:1dfd] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:04.560 E  IBAgent-iOS[1470:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 135316 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+2026-10-25 01:00:09.734 Df IBAgent-iOS[1470:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch client: kevent add: "Bad file descriptor" - 0x9 { 0x600002108320[vnode], ident: 4294967295 / 0xffffffff, handler: 0x1850d7e04 }
+2026-10-25 01:00:09.851 E  IBAgent-iOS[1470:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 66164 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+2026-10-25 01:00:10.535 E  IBAgent-iOS[1470:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 135316 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+2026-10-25 01:00:12.717 A  ibtool[1573:2093] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:13.399 A  ibtool[1583:20bc] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:18.475 A  ibtool[1682:2223] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:19.820 A  ibtool[1689:225e] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:19.845 A  ibtool[1689:225f] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:21.404 A  ibtool[1694:2281] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:22.710 A  ibtool[1699:22a3] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:23.971 A  ibtool[1703:22c4] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:25.464 A  ibtool[1715:2313] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:26.898 A  ibtool[1721:2331] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:28.182 A  ibtool[1725:234c] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:29.433 A  ibtool[1731:2377] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:30.910 A  ibtool[1741:23a4] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:32.643 A  ibtool[1777:23fd] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-25 01:00:35.409 E  IBAgent-iOS[1837:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 135316 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+2026-10-25 01:00:40.561 Df IBAgent-iOS[1837:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch client: kevent add: "Bad file descriptor" - 0x9 { 0x600002106710[vnode], ident: 4294967295 / 0xffffffff, handler: 0x1850d7e04 }
+2026-10-25 01:00:40.655 E  IBAgent-iOS[1837:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 66164 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+2026-10-25 01:00:40.976 E  IBAgent-iOS[1837:0] [com.apple.os_debug_log:] assertion failed: 25F71 23A343: libxpc.dylib + 135316 [8E65DA13-E624-392F-8392-B80BF6FEC65E]: 0x8d
+exit=0

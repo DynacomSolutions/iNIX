@@ -1,0 +1,752 @@
+diff --git a/linux-user/aarch64/cpu_loop.c b/linux-user/aarch64/cpu_loop.c
+index e7f643d..5483f9d 100644
+--- a/linux-user/aarch64/cpu_loop.c
++++ b/linux-user/aarch64/cpu_loop.c
+@@ -26,6 +26,626 @@
+ #include "semihosting/common-semi.h"
+ #include "target/arm/syndrome.h"
+ #include "target/arm/cpu-features.h"
++#include "user/mmap.h"
++#include <sched.h>
++
++/*
++ * iNIX 14.806: fast-brk Darwin syscall trampoline state (configured via
++ * prctl(PR_INIX_SET_FAST_BRK)).
++ */
++abi_ulong inix_fast_brk_entry;
++abi_ulong inix_fast_brk_ret;
++uint32_t inix_fast_brk_imm;
++uint32_t inix_fast_brk_ret_imm;
++uint32_t inix_fast_brk_direct;
++uint32_t inix_task_name;
++
++struct inix_fast_ucontext {
++    uint64_t uc_flags;
++    uint64_t uc_link;
++    uint64_t ss_sp;
++    int32_t ss_flags;
++    int32_t ss_pad;
++    uint64_t ss_size;
++    uint64_t uc_sigmask;
++    uint8_t unused[120];
++    uint64_t pad_align;
++    uint64_t fault_address;
++    uint64_t regs[31];
++    uint64_t sp;
++    uint64_t pc;
++    uint64_t pstate;
++    uint64_t pad_reserved;
++    uint32_t reserved_magic;
++    uint32_t reserved_size;
++};
++
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, ss_sp) != 16);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, ss_flags) != 24);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, ss_size) != 32);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, regs) != 184);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, sp) != 432);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, pc) != 440);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, pstate) != 448);
++QEMU_BUILD_BUG_ON(offsetof(struct inix_fast_ucontext, reserved_magic) != 464);
++QEMU_BUILD_BUG_ON(sizeof(struct inix_fast_ucontext) > 512);
++
++static inline bool inix_bsd_ok(CPUARMState *env, uint64_t ret0)
++{
++    env->xregs[0] = ret0;
++    pstate_write(env, pstate_read(env) & ~PSTATE_C);
++    env->pc += 4;
++    return true;
++}
++
++static inline bool inix_bsd_ok2(CPUARMState *env, uint64_t ret0, uint64_t ret1)
++{
++    env->xregs[0] = ret0;
++    env->xregs[1] = ret1;
++    pstate_write(env, pstate_read(env) & ~PSTATE_C);
++    env->pc += 4;
++    return true;
++}
++
++static inline bool inix_bsd_err(CPUARMState *env, uint64_t err)
++{
++    env->xregs[0] = err;
++    pstate_write(env, pstate_read(env) | PSTATE_C);
++    env->pc += 4;
++    return true;
++}
++
++static uint64_t inix_errno_to_darwin(int le);
++
++static inline bool inix_bsd_linux_rc(CPUARMState *env, abi_long rc)
++{
++    if (rc == -QEMU_ERESTARTSYS) {
++        return true;
++    }
++    if (rc < 0 && rc >= -4095) {
++        return inix_bsd_err(env, inix_errno_to_darwin((int)-rc));
++    }
++    return inix_bsd_ok(env, (uint64_t)rc);
++}
++
++static uint64_t inix_errno_to_darwin(int le)
++{
++    if (le <= 0) {
++        return 5;
++    }
++    if (le == 11) {
++        return 35; /* EAGAIN: Linux 11, Darwin 35 */
++    }
++    if (le <= 34) {
++        return (uint64_t)le;
++    }
++    switch (le) {
++    case 35: return 11;   /* EDEADLK */
++    case 36: return 63;   /* ENAMETOOLONG */
++    case 37: return 77;   /* ENOLCK */
++    case 38: return 78;   /* ENOSYS */
++    case 39: return 66;   /* ENOTEMPTY */
++    case 40: return 62;   /* ELOOP */
++    case 42: return 91;   /* ENOMSG */
++    case 43: return 90;   /* EIDRM */
++    case 60: return 99;   /* ENOSTR */
++    case 61: return 93;   /* ENODATA -> ENOATTR */
++    case 62: return 101;  /* ETIME */
++    case 63: return 98;   /* ENOSR */
++    case 67: return 97;   /* ENOLINK */
++    case 71: return 100;  /* EPROTO */
++    case 72: return 95;   /* EMULTIHOP */
++    case 74: return 94;   /* EBADMSG */
++    case 75: return 84;   /* EOVERFLOW */
++    case 84: return 92;   /* EILSEQ */
++    case 87: return 68;   /* EUSERS */
++    case 88: return 38;   /* ENOTSOCK */
++    case 89: return 39;   /* EDESTADDRREQ */
++    case 90: return 40;   /* EMSGSIZE */
++    case 91: return 41;   /* EPROTOTYPE */
++    case 92: return 42;   /* ENOPROTOOPT */
++    case 93: return 43;   /* EPROTONOSUPPORT */
++    case 94: return 44;   /* ESOCKTNOSUPPORT */
++    case 95: return 45;   /* EOPNOTSUPP -> ENOTSUP */
++    case 96: return 46;   /* EPFNOSUPPORT */
++    case 97: return 47;   /* EAFNOSUPPORT */
++    case 98: return 48;   /* EADDRINUSE */
++    case 99: return 49;   /* EADDRNOTAVAIL */
++    case 100: return 50;  /* ENETDOWN */
++    case 101: return 51;  /* ENETUNREACH */
++    case 102: return 52;  /* ENETRESET */
++    case 103: return 53;  /* ECONNABORTED */
++    case 104: return 54;  /* ECONNRESET */
++    case 105: return 55;  /* ENOBUFS */
++    case 106: return 56;  /* EISCONN */
++    case 107: return 57;  /* ENOTCONN */
++    case 108: return 58;  /* ESHUTDOWN */
++    case 109: return 59;  /* ETOOMANYREFS */
++    case 110: return 60;  /* ETIMEDOUT */
++    case 111: return 61;  /* ECONNREFUSED */
++    case 112: return 64;  /* EHOSTDOWN */
++    case 113: return 65;  /* EHOSTUNREACH */
++    case 114: return 37;  /* EALREADY */
++    case 115: return 36;  /* EINPROGRESS */
++    case 116: return 70;  /* ESTALE */
++    case 122: return 69;  /* EDQUOT */
++    case 125: return 89;  /* ECANCELED */
++    case 130: return 105; /* EOWNERDEAD */
++    case 131: return 104; /* ENOTRECOVERABLE */
++    default: return 5;
++    }
++}
++
++static bool inix_handle_fast_brk(CPUState *cs, CPUARMState *env)
++{
++    abi_ulong fast_brk_entry = qatomic_load_acquire(&inix_fast_brk_entry);
++    uint16_t imm;
++
++    if (!fast_brk_entry ||
++        syn_get_ec(env->exception.syndrome) != EC_AA64_BKPT) {
++        return false;
++    }
++
++    imm = env->exception.syndrome & 0xffff;
++
++    if (imm == qatomic_read(&inix_fast_brk_imm)) {
++        uint32_t raw_nr = (uint32_t)env->xregs[16];
++        uint32_t nr = raw_nr;
++        TaskState *ts;
++        abi_ulong ss_sp, ss_size, ss_end, sp, top, frame_sp;
++        struct inix_fast_ucontext *uc;
++
++        if (qatomic_read(&inix_fast_brk_direct)) {
++            if (raw_nr == 0x80000000U) {
++                if (env->xregs[3] == 2) {
++                    env->cp15.tpidr_el[0] = env->xregs[0];
++                    env->pc += 4;
++                    return true;
++                }
++                if (env->xregs[3] == 3) {
++                    env->xregs[0] = env->cp15.tpidr_el[0];
++                    env->pc += 4;
++                    return true;
++                }
++            } else {
++                int32_t snr = (int32_t)raw_nr;
++                if (snr < 0 && snr > -256) {
++                    switch (snr) {
++                    case -59:
++                    case -60:
++                        sched_yield();
++                        env->xregs[0] = 0;
++                        env->pc += 4;
++                        return true;
++                    case -11: { /* _kernelrpc_mach_vm_purgable_control_trap */
++                        uint32_t tname = qatomic_read(&inix_task_name);
++                        if (tname != 0 && (uint32_t)env->xregs[0] == tname) {
++                            if (env->xregs[3] && put_user_s32(0, env->xregs[3]) != 0) {
++                                break;
++                            }
++                            env->xregs[0] = 0;
++                            env->pc += 4;
++                            return true;
++                        }
++                        break;
++                    }
++                    case -14: { /* _kernelrpc_mach_vm_protect */
++                        uint32_t tname = qatomic_read(&inix_task_name);
++                        if (tname != 0 && (uint32_t)env->xregs[0] == tname) {
++                            abi_ulong addr = cpu_untagged_addr(cs, (abi_ulong)env->xregs[1]);
++                            abi_ulong size = (abi_ulong)env->xregs[2];
++                            int vmprot = (int)(env->xregs[4] & 7);
++                            abi_ulong start = addr & ~(abi_ulong)0xfff;
++                            abi_ulong len = size ? (((addr & 0xfff) + size + 0xfff) & ~(abi_ulong)0xfff) : 0;
++                            int rc = (size && len < size) ? -1 : target_mprotect(start, len, vmprot);
++                            env->xregs[0] = rc ? 2 /* KERN_PROTECTION_FAILURE */ : 0;
++                            env->pc += 4;
++                            return true;
++                        }
++                        break;
++                    }
++                    case -70: /* host_create_mach_voucher_trap */
++                        if (env->xregs[3] && put_user_u32(0, env->xregs[3]) != 0) {
++                            break;
++                        }
++                        env->xregs[0] = 0;
++                        env->pc += 4;
++                        return true;
++                    case -72: /* mach_voucher_extract_attr_recipe_trap */
++                        env->xregs[0] = 46; /* KERN_NOT_SUPPORTED */
++                        env->pc += 4;
++                        return true;
++                    default:
++                        break;
++                    }
++                } else if (snr >= 0) {
++                    uint32_t bnr = raw_nr;
++                    const uint64_t *bargs = env->xregs;
++                    if (bnr == 0 || bnr == 198) {
++                        bnr = (uint32_t)env->xregs[0];
++                        bargs = &env->xregs[1];
++                    }
++                    uint64_t arg0 = bargs[0];
++                    switch (bnr) {
++                    case 74: { /* DS_mprotect */
++                        abi_ulong addr = cpu_untagged_addr(cs, (abi_ulong)bargs[0]);
++                        abi_ulong size = (abi_ulong)bargs[1];
++                        int prot = (int)(bargs[2] & 7);
++                        abi_ulong start = addr & ~(abi_ulong)0xfff;
++                        abi_ulong len = size ? (((addr & 0xfff) + size + 0xfff) & ~(abi_ulong)0xfff) : 0;
++                        if (size && len < size) {
++                            return inix_bsd_err(env, 12); /* ENOMEM */
++                        }
++                        int rc = target_mprotect(start, len, prot);
++                        if (rc < 0) {
++                            int le = (rc == -1) ? errno : -rc;
++                            return inix_bsd_err(env, inix_errno_to_darwin(le));
++                        }
++                        return inix_bsd_ok(env, 0);
++                    }
++                    case 75: { /* DS_madvise */
++                        abi_ulong addr = cpu_untagged_addr(cs, (abi_ulong)bargs[0]);
++                        abi_ulong size = (abi_ulong)bargs[1];
++                        int adv = (int)bargs[2];
++                        if ((adv >= 0 && adv <= 3) || adv == 8 || adv == 9) {
++                            return inix_bsd_ok(env, 0);
++                        }
++                        if (adv != 4 && adv != 5 && adv != 7) {
++                            break; /* MADV_ZERO (11) or unknown: fall back to dxrun */
++                        }
++                        if (size == 0) {
++                            return inix_bsd_ok(env, 0);
++                        }
++                        if (addr & 0xfff) {
++                            return inix_bsd_err(env, 22); /* EINVAL */
++                        }
++                        abi_ulong len = (size + 0xfff) & ~(abi_ulong)0xfff;
++                        if (len < size) {
++                            return inix_bsd_err(env, 22); /* EINVAL */
++                        }
++                        abi_long rc = do_syscall(env, TARGET_NR_madvise, addr, len, 4 /* MADV_DONTNEED */, 0, 0, 0, 0, 0);
++                        if (rc < 0) {
++                            return inix_bsd_err(env, inix_errno_to_darwin((int)-rc));
++                        }
++                        return inix_bsd_ok(env, 0);
++                    }
++                    case 199: { /* DS_lseek */
++                        off_t r = lseek((int)bargs[0], (off_t)bargs[1], (int)bargs[2]);
++                        if (r == (off_t)-1) {
++                            return inix_bsd_err(env, inix_errno_to_darwin(errno));
++                        }
++                        return inix_bsd_ok(env, (uint64_t)r);
++                    }
++                    case 153: /* DS_pread */
++                    case 414: /* DS_pread_nocancel */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_pread64,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_long)bargs[3], 0, 0, 0, 0));
++                    case 154: /* DS_pwrite */
++                    case 415: /* DS_pwrite_nocancel */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_pwrite64,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_long)bargs[3], 0, 0, 0, 0));
++                    case 540: /* DS_preadv */
++                    case 542: /* DS_preadv_nocancel */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_preadv,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_long)bargs[3], 0, 0, 0, 0));
++                    case 541: /* DS_pwritev */
++                    case 543: /* DS_pwritev_nocancel */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_pwritev,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_long)bargs[3], 0, 0, 0, 0));
++                    case 117: /* DS_getrusage */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_getrusage,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1], 0, 0, 0, 0, 0, 0));
++                    case 500: /* DS_getentropy */ {
++                        if (bargs[1] <= 256) {
++                            abi_long rc = do_syscall(env, TARGET_NR_getrandom,
++                                                     (abi_ulong)bargs[0],
++                                                     (abi_ulong)bargs[1], 0, 0, 0, 0, 0, 0);
++                            if (rc == -QEMU_ERESTARTSYS) {
++                                return true;
++                            }
++                            if (rc == (abi_long)bargs[1]) {
++                                return inix_bsd_ok(env, 0);
++                            }
++                        }
++                        break;
++                    }
++                    case 485: /* DS_guarded_write_np */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_write,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_ulong)bargs[3], 0, 0, 0, 0, 0));
++                    case 486: /* DS_guarded_pwrite_np */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_pwrite64,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[2],
++                                                                 (abi_ulong)bargs[3],
++                                                                 (abi_long)bargs[4], 0, 0, 0, 0));
++                    case 201: /* DS_ftruncate */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_ftruncate,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_long)bargs[1], 0, 0, 0, 0, 0, 0));
++                    case 95:  /* DS_fsync */
++                    case 408: /* DS_fsync_nocancel */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fsync,
++                                                                 (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 187: /* DS_fdatasync */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fdatasync,
++                                                                 (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 124: /* DS_fchmod */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fchmod,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1], 0, 0, 0, 0, 0, 0));
++                    case 123: /* DS_fchown */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fchown,
++                                                                 (abi_long)(int32_t)bargs[0],
++                                                                 (abi_ulong)bargs[1],
++                                                                 (abi_ulong)bargs[2], 0, 0, 0, 0, 0));
++                    case 13:  /* DS_fchdir */
++                    case 349: /* DS___pthread_fchdir */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fchdir,
++                                                                 (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 60: /* DS_umask */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_umask,
++                                                                 (abi_ulong)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 151: /* DS_getpgid */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_getpgid,
++                                                                 (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 81: /* DS_getpgrp */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_getpgid, 0, 0, 0, 0, 0, 0, 0, 0));
++                    case 310: /* DS_getsid */
++                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_getsid,
++                                                                 (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                    case 92:  /* DS_fcntl */
++                    case 406: /* DS_fcntl_nocancel */ {
++                        int cmd = (int)bargs[1];
++                        switch (cmd) {
++                        case 1: /* F_GETFD */
++                        case 2: /* F_SETFD */
++                            return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fcntl,
++                                                                     (abi_long)(int32_t)bargs[0],
++                                                                     cmd, (abi_ulong)bargs[2], 0, 0, 0, 0, 0));
++                        case 3: /* F_GETFL */ {
++                            abi_long r = do_syscall(env, TARGET_NR_fcntl,
++                                                    (abi_long)(int32_t)bargs[0], 3, 0, 0, 0, 0, 0, 0);
++                            if (r == -QEMU_ERESTARTSYS) {
++                                return true;
++                            }
++                            if (r < 0) {
++                                return inix_bsd_err(env, inix_errno_to_darwin((int)-r));
++                            }
++                            int df = (int)r & 3;
++                            if (r & 04000) { df |= 0x4; } /* O_NONBLOCK */
++                            if (r & 02000) { df |= 0x8; } /* O_APPEND */
++                            return inix_bsd_ok(env, (uint64_t)df);
++                        }
++                        case 4: /* F_SETFL */ {
++                            int lf = 0;
++                            if (bargs[2] & 0x4) { lf |= 04000; } /* O_NONBLOCK */
++                            if (bargs[2] & 0x8) { lf |= 02000; } /* O_APPEND */
++                            return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fcntl,
++                                                                     (abi_long)(int32_t)bargs[0],
++                                                                     4, (abi_ulong)lf, 0, 0, 0, 0, 0));
++                        }
++                        case 5: /* F_GETOWN */
++                            return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fcntl,
++                                                                     (abi_long)(int32_t)bargs[0],
++                                                                     9, 0, 0, 0, 0, 0, 0));
++                        case 6: /* F_SETOWN */
++                            return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fcntl,
++                                                                     (abi_long)(int32_t)bargs[0],
++                                                                     8, (abi_ulong)bargs[2], 0, 0, 0, 0, 0));
++                        case 83: case 97: case 103: /* F_ADDFILESIGS_RETURN / DYLD_SIM */
++                            if (bargs[2] && put_user_s64(0x7fffffffffffLL, bargs[2]) == 0) {
++                                return inix_bsd_ok(env, 0);
++                            }
++                            break;
++                        case 51: /* F_FULLFSYNC */
++                        case 85: /* F_BARRIERFSYNC */
++                            return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_fsync,
++                                                                     (abi_long)(int32_t)bargs[0], 0, 0, 0, 0, 0, 0, 0));
++                        case 44: case 45: case 48: case 55:
++                        case 59: case 61: case 62: case 63: case 64:
++                        case 70: case 73: case 74: case 76:
++                        case 95: case 96: case 98: case 99: case 101: case 104:
++                            return inix_bsd_ok(env, 0);
++                        default:
++                            break;
++                        }
++                        break;
++                    }
++                    case 36:  /* DS_sync */
++                    case 65:  /* DS_msync */
++                    case 96:  /* DS_setpriority */
++                    case 100: /* DS_getpriority */
++                    case 178: /* DS_kdebug_trace_string */
++                    case 179: /* DS_kdebug_trace64 */
++                    case 180: /* DS_kdebug_trace */
++                    case 203: /* DS_mlock */
++                    case 204: /* DS_munlock */
++                    case 296: /* DS_vm_pressure_monitor */
++                    case 323: /* DS_process_policy */
++                    case 327: /* DS_issetugid */
++                    case 331: /* DS___disable_threadsignal */
++                    case 405: /* DS_msync_nocancel */
++                    case 428: /* DS_audit_session_self */
++                    case 440: /* DS_memorystatus_control */
++                    case 444: /* DS_change_fdguard_np */
++                    case 446: /* DS_proc_rlimit_control */
++                        return inix_bsd_ok(env, 0);
++                    case 89:  /* DS_getdtablesize */
++                        return inix_bsd_ok(env, 10240);
++                    case 177: /* DS_kdebug_typefilter */
++                        return inix_bsd_err(env, 2); /* ENOENT */
++                    case 286: /* DS_gettid */
++                        return inix_bsd_err(env, 3); /* ESRCH */
++                    case 294: /* DS_shared_region_check_np */
++                    case 536: /* DS_shared_region_map_and_slide_2_np */
++                        return inix_bsd_err(env, 22); /* EINVAL */
++                    case 462: /* DS_clonefileat */
++                    case 517: /* DS_fclonefileat */
++                        return inix_bsd_err(env, 45); /* ENOTSUP */
++                    case 373: /* DS_ledger */
++                    case 451: /* DS_telemetry */
++                    case 458: /* DS_coalition */
++                    case 459: /* DS_coalition_info */
++                    case 494: /* DS_persona */
++                    case 522: /* DS_necp_session_open */
++                    case 535: /* DS_objc_bp_assist_cfg_np */
++                        return inix_bsd_err(env, 78); /* ENOSYS */
++                    case 478: /* DS_bsdthread_ctl */
++                        if (arg0 != 0x400) {
++                            return inix_bsd_ok(env, 0);
++                        }
++                        break;
++                    case 372: /* DS_thread_selfid */
++                        ts = get_task_state(cs);
++                        if (ts && ts->ts_tid > 0) {
++                            return inix_bsd_ok(env, (uint64_t)(uint32_t)ts->ts_tid);
++                        }
++                        break;
++                    case 20: /* DS_getpid */
++                        return inix_bsd_ok2(env, (uint64_t)(uint32_t)getpid(),
++                                            (uint64_t)(uint32_t)getppid());
++                    case 39: /* DS_getppid */
++                        return inix_bsd_ok(env, (uint64_t)(uint32_t)getppid());
++                    case 24: /* DS_getuid */
++                        return inix_bsd_ok2(env, (uint64_t)getuid(), (uint64_t)geteuid());
++                    case 25: /* DS_geteuid */
++                        return inix_bsd_ok(env, (uint64_t)geteuid());
++                    case 47: /* DS_getgid */
++                        return inix_bsd_ok2(env, (uint64_t)getgid(), (uint64_t)getegid());
++                    case 43: /* DS_getegid */
++                        return inix_bsd_ok(env, (uint64_t)getegid());
++                    default:
++                        break;
++                    }
++                }
++            }
++        }
++
++        if (nr == 0 || nr == 198) {
++            nr = (uint32_t)env->xregs[0];
++        }
++        /* Rare syscalls needing full rt_sigframe (fpsimd / uc_sigmask / sigsuspend). */
++        if (nr == 184 || nr == 48 || nr == 329 || nr == 360 ||
++            nr == 111 || nr == 410) {
++            return false;
++        }
++
++        ts = get_task_state(cs);
++        ss_size = ts->sigaltstack_used.ss_size;
++        if (ss_size == 0) {
++            return false;
++        }
++        ss_sp = ts->sigaltstack_used.ss_sp;
++        ss_end = ss_sp + ss_size;
++        sp = env->xregs[31];
++        top = (sp >= ss_sp && sp <= ss_end) ? sp : ss_end;
++        if (top < ss_sp + 512) {
++            return false;
++        }
++        frame_sp = (top - 512) & ~(abi_ulong)15;
++        if (frame_sp < ss_sp) {
++            return false;
++        }
++
++        uc = lock_user(VERIFY_WRITE, frame_sp, 512, 0);
++        if (!uc) {
++            return false;
++        }
++        __put_user(0, &uc->uc_flags);
++        __put_user(0, &uc->uc_link);
++        __put_user(ss_sp, &uc->ss_sp);
++        __put_user(0, &uc->ss_flags);
++        __put_user(0, &uc->ss_pad);
++        __put_user(ss_size, &uc->ss_size);
++        __put_user(0, &uc->uc_sigmask);
++        __put_user(0, &uc->fault_address);
++#if !HOST_BIG_ENDIAN && !TARGET_BIG_ENDIAN
++        QEMU_BUILD_BUG_ON(sizeof(uc->regs) !=
++                          sizeof(env->xregs) - sizeof(env->xregs[0]));
++        memcpy(uc->regs, env->xregs, sizeof(uc->regs));
++#else
++        for (int i = 0; i < 31; i++) {
++            __put_user(env->xregs[i], &uc->regs[i]);
++        }
++#endif
++        __put_user(sp, &uc->sp);
++        __put_user(env->pc, &uc->pc);
++        __put_user(pstate_read(env), &uc->pstate);
++        __put_user(0, &uc->reserved_magic);
++        __put_user(0, &uc->reserved_size);
++        unlock_user(uc, frame_sp, 512);
++
++        env->xregs[0] = frame_sp;
++        env->xregs[30] = qatomic_read(&inix_fast_brk_ret);
++        env->xregs[31] = frame_sp;
++        env->pc = fast_brk_entry;
++        return true;
++    }
++
++    if (imm == qatomic_read(&inix_fast_brk_ret_imm) &&
++        env->pc == qatomic_read(&inix_fast_brk_ret)) {
++        abi_ulong frame_sp = env->xregs[31];
++        abi_ulong held_ptr = env->xregs[0];
++        uint64_t unblock_mask = 0;
++        struct inix_fast_ucontext *uc;
++        uint64_t pstate;
++
++        uc = lock_user(VERIFY_READ, frame_sp, 512, 1);
++        if (!uc) {
++            return false;
++        }
++        if (held_ptr != 0 && get_user_u64(unblock_mask, held_ptr) != 0) {
++            unlock_user(uc, frame_sp, 0);
++            return false;
++        }
++        if (unblock_mask != 0) {
++            target_sigset_t tset;
++            sigset_t host_set;
++
++            target_sigemptyset(&tset);
++            tset.sig[0] = unblock_mask;
++            target_to_host_sigset_internal(&host_set, &tset);
++            if (do_sigprocmask(SIG_UNBLOCK, &host_set, NULL) ==
++                -QEMU_ERESTARTSYS) {
++                unlock_user(uc, frame_sp, 0);
++                return true;
++            }
++            put_user_u64(0, held_ptr);
++        }
++#if !HOST_BIG_ENDIAN && !TARGET_BIG_ENDIAN
++        QEMU_BUILD_BUG_ON(sizeof(uc->regs) !=
++                          sizeof(env->xregs) - sizeof(env->xregs[0]));
++        memcpy(env->xregs, uc->regs, sizeof(uc->regs));
++#else
++        for (int i = 0; i < 31; i++) {
++            __get_user(env->xregs[i], &uc->regs[i]);
++        }
++#endif
++        __get_user(env->xregs[31], &uc->sp);
++        __get_user(env->pc, &uc->pc);
++        __get_user(pstate, &uc->pstate);
++        pstate_write(env, pstate);
++        unlock_user(uc, frame_sp, 0);
++        return true;
++    }
++
++    return false;
++}
+ 
+ /* Use the exception syndrome to map a cpu exception to a signal. */
+ static void signal_for_exception(CPUARMState *env, vaddr addr)
+@@ -196,7 +816,12 @@ void cpu_loop(CPUARMState *env)
+             signal_for_exception(env, env->exception.vaddress);
+             break;
+         case EXCP_DEBUG:
++            force_sig_fault(TARGET_SIGTRAP, TARGET_TRAP_BRKPT, env->pc);
++            break;
+         case EXCP_BKPT:
++            if (inix_handle_fast_brk(cs, env)) {
++                break;
++            }
+             force_sig_fault(TARGET_SIGTRAP, TARGET_TRAP_BRKPT, env->pc);
+             break;
+         case EXCP_SEMIHOST:
+diff --git a/linux-user/aarch64/target_prctl.h b/linux-user/aarch64/target_prctl.h
+index f918c55..84e5dc8 100644
+--- a/linux-user/aarch64/target_prctl.h
++++ b/linux-user/aarch64/target_prctl.h
+@@ -372,4 +372,55 @@ static abi_long do_prctl_lock_shadow_stack_status(CPUArchState *env,
+ }
+ #define do_prctl_lock_shadow_stack_status do_prctl_lock_shadow_stack_status
+ 
++/*
++ * iNIX 14.806: PR_INIX_SET_FAST_BRK (0x494e4958).
++ * Registers a process-wide fast-path trampoline for brk #brk_imm (entry)
++ * and brk #ret_imm (return) to avoid full SIGTRAP rt_sigframe delivery on
++ * Darwin syscalls. Bit 16 (0x10000) of arg4 enables direct in-QEMU handling
++ * of side-effect-free Darwin syscalls; upper 32 bits of arg4 optionally hold
++ * the process's Mach task port name for direct mach_vm_protect.
++ */
++#define INIX_FAST_BRK_DIRECT 0x10000ULL
++
++extern abi_ulong inix_fast_brk_entry;
++extern abi_ulong inix_fast_brk_ret;
++extern uint32_t inix_fast_brk_imm;
++extern uint32_t inix_fast_brk_ret_imm;
++extern uint32_t inix_fast_brk_direct;
++extern uint32_t inix_task_name;
++
++static abi_long do_prctl_inix_set_fast_brk(CPUArchState *env,
++                                           abi_long arg2, abi_long arg3,
++                                           abi_long arg4, abi_long arg5)
++{
++    abi_ulong entry_pc = (abi_ulong)arg2;
++    abi_ulong ret_pc = (abi_ulong)arg3;
++    abi_ulong brk_arg = (abi_ulong)arg4;
++    abi_ulong brk_imm = brk_arg & 0xffffULL;
++    abi_ulong ret_imm = (abi_ulong)arg5;
++
++    if (entry_pc == 0 && ret_pc == 0 && brk_arg == 0 && ret_imm == 0) {
++        qatomic_set(&inix_fast_brk_entry, 0);
++        qatomic_set(&inix_fast_brk_ret, 0);
++        qatomic_set(&inix_fast_brk_imm, 0);
++        qatomic_set(&inix_fast_brk_ret_imm, 0);
++        qatomic_set(&inix_fast_brk_direct, 0);
++        qatomic_set(&inix_task_name, 0);
++        return 0;
++    }
++    if (entry_pc == 0 || ret_pc == 0 ||
++        (brk_arg & 0xfffe0000ULL) != 0 || (ret_imm & ~0xffffULL) != 0 ||
++        brk_imm == ret_imm) {
++        return -TARGET_EINVAL;
++    }
++    qatomic_set(&inix_fast_brk_ret, ret_pc);
++    qatomic_set(&inix_fast_brk_imm, (uint32_t)brk_imm);
++    qatomic_set(&inix_fast_brk_ret_imm, (uint32_t)ret_imm);
++    qatomic_set(&inix_fast_brk_direct, (brk_arg & INIX_FAST_BRK_DIRECT) ? 1u : 0u);
++    qatomic_set(&inix_task_name, (uint32_t)(brk_arg >> 32));
++    qatomic_store_release(&inix_fast_brk_entry, entry_pc);
++    return 0;
++}
++#define do_prctl_inix_set_fast_brk do_prctl_inix_set_fast_brk
++
+ #endif /* AARCH64_TARGET_PRCTL_H */
+diff --git a/linux-user/syscall.c b/linux-user/syscall.c
+index 87508c1..a252deb 100644
+--- a/linux-user/syscall.c
++++ b/linux-user/syscall.c
+@@ -6569,6 +6569,9 @@ abi_long do_arch_prctl(CPUX86State *env, int code, abi_ulong addr)
+ #ifndef SHADOW_STACK_SET_MARKER
+ # define SHADOW_STACK_SET_MARKER (1u << 1)
+ #endif
++#ifndef PR_INIX_SET_FAST_BRK
++# define PR_INIX_SET_FAST_BRK 0x494e4958
++#endif
+ 
+ #include "target_prctl.h"
+ 
+@@ -6588,6 +6591,13 @@ do_prctl_inval2(CPUArchState *env, abi_long arg2, abi_long arg3)
+     return -TARGET_EINVAL;
+ }
+ 
++static abi_long __attribute__((unused))
++do_prctl_inval4(CPUArchState *env, abi_long arg2, abi_long arg3,
++                abi_long arg4, abi_long arg5)
++{
++    return -TARGET_EINVAL;
++}
++
+ #ifndef do_prctl_get_fp_mode
+ #define do_prctl_get_fp_mode do_prctl_inval0
+ #endif
+@@ -6636,6 +6646,9 @@ do_prctl_inval2(CPUArchState *env, abi_long arg2, abi_long arg3)
+ #ifndef do_prctl_lock_shadow_stack_status
+ #define do_prctl_lock_shadow_stack_status do_prctl_inval1
+ #endif
++#ifndef do_prctl_inix_set_fast_brk
++#define do_prctl_inix_set_fast_brk do_prctl_inval4
++#endif
+ 
+ static abi_long do_prctl_syscall_user_dispatch(CPUArchState *env,
+                                                abi_ulong arg2, abi_ulong arg3,
+@@ -6822,6 +6835,9 @@ static abi_long do_prctl(CPUArchState *env, abi_long option, abi_long arg2,
+     case PR_SET_SYSCALL_USER_DISPATCH:
+         return do_prctl_syscall_user_dispatch(env, arg2, arg3, arg4, arg5);
+ 
++    case PR_INIX_SET_FAST_BRK:
++        return do_prctl_inix_set_fast_brk(env, arg2, arg3, arg4, arg5);
++
+     case PR_CAP_AMBIENT:
+     case PR_CAPBSET_READ:
+     case PR_CAPBSET_DROP:

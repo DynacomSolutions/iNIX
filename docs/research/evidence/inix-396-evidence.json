@@ -1,0 +1,549 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-396",
+ "created_utc": "2026-10-22T14:39:35Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "379b8ffbf12e29273749db0b40f4805324afde0c",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xrsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "ceeecc348401b684882b5f42ae1d1b0760fa85e471865d28023f145544d30344",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watch-vision-probes-sim-artefact",
+   "kind": "fixture",
+   "sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "50 watchOS and visionOS simulator probe bundles built on Linux by scripts/watch-vision-probes/run.py at commit 489e4738bdfafb9c1a0a35ba6fbc7d3c77868375 against the Xcode 27.0 SDKs with INIX_DEPLOYMENT_TARGET=26.0 (visionOS deployment target 26.0; the watchOS simulator probes already target 10.0), packed unsigned by pack_sim.py; nothing is patched after linking",
+    "retrieved_utc": "2026-10-22T14:39:35Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "probe-build-26",
+   "argv": [
+    "env",
+    "INIX_DEPLOYMENT_TARGET=26.0",
+    "python3",
+    "-I",
+    "scripts/watch-vision-probes/run.py",
+    "--only",
+    "watch-sim,vision-sim",
+    "(see inputs)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "2bddf179bcadb945484d2857a9e36aaf1b0711dc31e611afa4410221f2bb02eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "pack-sim-probes",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-vision-probes/pack_sim.py",
+    "--out",
+    "examples/runtime-artefacts/WatchVisionProbes-sim.zip"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "2bddf179bcadb945484d2857a9e36aaf1b0711dc31e611afa4410221f2bb02eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "runtime-evidence-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-vision-probes/runtime_evidence.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  },
+  {
+   "id": "runtime-evidence-check",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-vision-probes/runtime_evidence.py",
+    "check"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  },
+  {
+   "id": "probes-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-vision-probes/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-sim-probes",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "watchos-sim-probes",
+    "(on the mac-vm-apple runner via .github/workflows/runtime-sim.yml, https://github.com/DynacomSolutions/iNIX/actions/runs/39791607384)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  },
+  {
+   "id": "visionos-sim-probes",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "visionos-sim-probes",
+    "(on the mac-vm-apple runner via .github/workflows/runtime-sim.yml, https://github.com/DynacomSolutions/iNIX/actions/runs/39791607384)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  },
+  {
+   "id": "visionos-boot-recipes",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "visionos-boot-recipes",
+    "(on the mac-vm-apple runner via .github/workflows/runtime-sim.yml, https://github.com/DynacomSolutions/iNIX/actions/runs/39789026712)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T14:39:35Z",
+   "log_sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "probe-results",
+   "path": "docs/research/artifacts/inix-396-probe-results.json",
+   "sha256": "f6530ef23e91800ddb8bdf8016e5510fc6a41d6c0760fe8719bbd518e168dd01"
+  },
+  {
+   "id": "artefact-watch-vision-probes-sim",
+   "path": "examples/runtime-artefacts/WatchVisionProbes-sim.zip",
+   "sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c"
+  },
+  {
+   "id": "manifest",
+   "path": "scripts/runner/manifest.json",
+   "sha256": "c291e09f4e1c8a44bd565de0fa0ac64ea6e612b8de9522b7dd8c6570d90fa440"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-evidence-selftest",
+    "runtime-evidence-check",
+    "probes-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "probe-build-26",
+    "pack-sim-probes"
+   ],
+   "output_ids": [
+    "artefact-watch-vision-probes-sim"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "probe-build-26",
+    "pack-sim-probes"
+   ],
+   "output_ids": [
+    "artefact-watch-vision-probes-sim"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "probe-build-26",
+    "pack-sim-probes"
+   ],
+   "output_ids": [
+    "artefact-watch-vision-probes-sim"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "probe-build-26",
+    "pack-sim-probes"
+   ],
+   "output_ids": [
+    "artefact-watch-vision-probes-sim"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runtime cells re-sign the unpacked copies ad hoc on the VM (signing only); real signing is 8.INIX-040 and 7.INIX-179."
+  },
+  "runtime": {
+   "status": "pass",
+   "command_ids": [
+    "watchos-sim-probes",
+    "visionos-sim-probes",
+    "visionos-boot-recipes"
+   ],
+   "output_ids": [
+    "probe-results",
+    "artefact-watch-vision-probes-sim"
+   ],
+   "reason": "Simulator, not device. 50 probe results on the watchOS 26.0 and visionOS 26.0 simulators: 4 blocked, 7 inconclusive, 32 pass, 2 skip, 4 timeout, 1 vm_limit. Only pass and fail enter the capability matrix. visionOS apps cannot be launched on this VM (system shell crash); UI and hardware assertions and 27.x runtimes were not run.",
+   "executor": {
+    "kind": "apple-hardware-host",
+    "artefact_output_ids": [
+     "probe-results"
+    ]
+   }
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Out of scope."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-wrong-output-fails",
+   "stage": "runtime",
+   "description": "a probe that exits 0 with output that differs from its expected pattern is a fail, not a pass",
+   "command_id": "runtime-evidence-selftest",
+   "expected_failure": "fail",
+   "result": "pass"
+  },
+  {
+   "id": "neg-trap-fails",
+   "stage": "runtime",
+   "description": "a probe that traps is a fail",
+   "command_id": "runtime-evidence-selftest",
+   "expected_failure": "fail",
+   "result": "pass"
+  },
+  {
+   "id": "neg-edited-verdict-caught",
+   "stage": "runtime",
+   "description": "a hand-edited verdict in the results file no longer follows from its record",
+   "command_id": "runtime-evidence-selftest",
+   "expected_failure": "stored verdict",
+   "result": "pass"
+  },
+  {
+   "id": "neg-timeout-credits-nothing",
+   "stage": "runtime",
+   "description": "a timed out probe and a UI probe's secondary rows add no matrix coverage",
+   "command_id": "runtime-evidence-selftest",
+   "expected_failure": "no coverage",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "app-groups",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "corebluetooth",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "corebluetooth",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "coredata",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "coredata",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "coregraphics",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "coregraphics",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "coreimage",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "corelocation",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "corelocation",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cryptokit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cryptokit",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "filemanager",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "filemanager",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "keychain",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "keychain",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "network",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "network",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "photos",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "sqlite3",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "sqlite3",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftdata",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftdata",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftui",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "urlsession",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "pass"
+  },
+  {
+   "csv_id": "urlsession",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The shared probes of 7.INIX-215 and 7.INIX-216 were rebuilt for the 26.0 simulator runtimes and run on the watchOS and visionOS 26.0 simulators of the macOS VM: 50 probe results (4 blocked, 7 inconclusive, 32 pass, 2 skip, 4 timeout, 1 vm_limit). 31 capability matrix runtime cells moved to pass or fail. visionOS apps could not be launched in the recorded runs: the system shell (SurfBoard) crashes or hangs on `simctl launch`, Preferences included, after a longer wait with polling and an erase (the runtime has one device type, so a different one was not possible); the visionOS app lifecycle stays a recorded VM limit. Probes whose API needs 27.0, that wait for a network, or that can return before calling the API credit nothing (10.INIX-422)."
+ }
+}

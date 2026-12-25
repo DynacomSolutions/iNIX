@@ -1,0 +1,30 @@
+=== INIX-490 HOST
+Xcode 27.0
+Build version 27A266a
+26.5
+udid C258B74B-55E4-4C25-88A6-64C58F285BD8
+bootstatus exit 0
+=== INIX-490 VOICEOVER
+$RUNNER_TEMP/inix490/p/UITests.xctestrun
+xcodebuild exit 0
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+INIX490 audit: Error Domain=com.apple.xcode.xctest.accessibilityAudit Code=-51 "Invalid XCUIApplication." UserInfo={NSLocalizedDescription=Invalid XCUIApplication.}
+INIX490 enable ok
+INIX490 moveForward failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX490 currentSpeech failed: Error Domain=com.apple.xctest.voiceoverservice Code=3 "No speech available" UserInfo={NSLocalizedDescription=No speech available}
+INIX490 moveBackward failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveBackward command" UserInfo={NSLocalizedDescription=Failed to send moveBackward command}
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+Test Case '-[UITests.UITests testVoiceOverNavigation]' passed (54.048 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.048 (54.066) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.048 (54.078) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 54.048 (54.080) seconds
+** TEST EXECUTE SUCCEEDED **
+=== INIX-490 HOSTED
+xcodebuild exit 142
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix490/h/hosted.xctestrun -destination id=C258B74B-55E4-4C25-88A6-64C58F285BD8
+2026-10-28 03:34:52.113910-0700 UIProbe[3132:18287] failure in void _UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption(void)_block_invoke (UIApplication_RuntimeIssues.m:106) : Application failed to launch: UIScene life cycle is required for apps built with this SDK. See "Transitioning to 
+2026-10-28 03:35:16.236561-0700 UIProbe[3270:19130] failure in void _UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption(void)_block_invoke (UIApplication_RuntimeIssues.m:106) : Application failed to launch: UIScene life cycle is required for apps built with this SDK. See "Transitioning to 
+scripts/xctest/oracle490.sh: line 7:  3089 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+=== INIX-490 END

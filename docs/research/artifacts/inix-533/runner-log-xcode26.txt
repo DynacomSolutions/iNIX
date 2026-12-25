@@ -1,0 +1,464 @@
+=== 533 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 26.0
+Build version 17A324
+/Volumes/Xcode/Xcode.app/Contents/Developer
+== Runtimes ==
+iOS 26.0 (26.0 - 23A343) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+tvOS 26.0 (26.0 - 23J352) - com.apple.CoreSimulator.SimRuntime.tvOS-26-0
+watchOS 26.0 (26.0 - 23R353) - com.apple.CoreSimulator.SimRuntime.watchOS-26-0
+visionOS 26.0 (26.0 - 23M336) - com.apple.CoreSimulator.SimRuntime.xrOS-26-0
+=== 533 LIBRARIES
+      70
+=== 533 BUILD mac
+-rwxr-xr-x  1 admin  staff  100968 Oct 29 05:00 <runner-temp>/inix533/load-mac
+=== 533 BEGIN mac-macosx-libs
+files: 10
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/argbuf-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["use_args"]
+FUNC use_args type=3
+PSO compute use_args: OK maxThreads=1024 width=32
+PSO compute use_args: OK
+RUN use_args OK n=8 first=4.0,8.0,12.0,16.0
+SUMMARY ok
+exit 0 argbuf-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/compute-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "reduce_sum"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC reduce_sum type=3
+PSO compute reduce_sum: OK maxThreads=1024 width=32
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+SUMMARY ok
+exit 0 compute-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/fconst-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scaled"]
+FUNC scaled type=3
+FUNC scaled has function constants ["gain", "useBias"]: specialised below
+FUNC scaled without constants: pipeline made (Metal does not require the values)
+PSO compute scaled(useBias=true, gain=2.5): OK
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+SUMMARY ok
+exit 0 fconst-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/lab-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=1024 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SUMMARY ok
+exit 0 lab-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/labios-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=1024 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SUMMARY ok
+exit 0 labios-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/mesh-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+PSO mesh tri_mesh+mesh_frag: OK
+SKIP mesh draw (set INIX_533_MESHDRAW=1; never on a simulator)
+SUMMARY ok
+exit 0 mesh-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/pipeline-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+FUNC scale_add type=3
+PSO compute scale_add: OK maxThreads=1024 width=32
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+FUNC tri_fragment type=2
+FUNC tri_vertex type=1
+PSO render tri_vertex+tri_fragment: OK
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+SUMMARY ok
+exit 0 pipeline-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/probe-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "fill_colour"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC fill_colour type=2
+SUMMARY ok
+exit 0 probe-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/render-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["frag", "vtx"]
+FUNC frag type=2
+FUNC vtx type=1
+PSO render vtx+frag: OK
+RUN vtx+frag OK pixel(3,3)=[30, 60, 90, 255]
+SUMMARY ok
+exit 0 render-macosx.metallib
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/shader-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=1024 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+SUMMARY ok
+exit 0 shader-macosx.metallib
+=== 533 END mac-macosx-libs
+=== 533 BEGIN mac-xcode-control
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-532/oracle-xcode26/pipeline-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+FILE <runner-workspace>/docs/research/artifacts/inix-532/oracle-xcode26/compute-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "reduce_sum"]
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+FILE <runner-workspace>/docs/research/artifacts/inix-532/oracle-xcode26/fconst-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scaled"]
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+SUMMARY ok
+=== 533 END mac-xcode-control
+=== 533 BEGIN mesh-draw xcode26
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/mesh-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+PSO mesh tri_mesh+mesh_frag: OK
+scripts/metal-wine/load533.sh: line 7:  1783 Segmentation fault: 11  perl -e 'alarm shift; exec @ARGV' "$@"
+exit 139
+=== 533 END mesh-draw
+=== 533 BEGIN mesh-draw oracle-xcode26
+DEVICE name=Apple Paravirtual device argumentBuffers=1 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-532/oracle-xcode26/mesh-macosx.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+PSO mesh tri_mesh+mesh_frag: OK
+scripts/metal-wine/load533.sh: line 7:  1792 Segmentation fault: 11  perl -e 'alarm shift; exec @ARGV' "$@"
+exit 139
+=== 533 END mesh-draw
+=== 533 BUILD ios sdk=26.0
+-rwxr-xr-x  1 admin  staff  101528 Oct 29 05:00 <runner-temp>/inix533/load-ios
+udid 3244AD60-9531-4792-993E-17A048EA9152
+bootstatus exit 142
+=== 533 BEGIN ios-sim *-iphonesimulator.metallib
+files: 10
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/argbuf-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["use_args"]
+FUNC use_args type=3
+PSO compute use_args: OK maxThreads=512 width=32
+PSO compute use_args: OK
+SKIP use_args dispatch: this GPU reports argumentBuffers=0 (makeArgumentEncoder traps)
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 argbuf-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/compute-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "reduce_sum"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC reduce_sum type=3
+PSO compute reduce_sum: OK maxThreads=512 width=32
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 compute-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/fconst-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scaled"]
+FUNC scaled type=3
+FUNC scaled has function constants ["gain", "useBias"]: specialised below
+FUNC scaled without constants: pipeline made (Metal does not require the values)
+PSO compute scaled(useBias=true, gain=2.5): OK
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 fconst-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/lab-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=512 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 lab-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/labios-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=512 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 labios-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/mesh-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 mesh-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/pipeline-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+FUNC scale_add type=3
+PSO compute scale_add: OK maxThreads=512 width=32
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+FUNC tri_fragment type=2
+FUNC tri_vertex type=1
+PSO render tri_vertex+tri_fragment: OK
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 pipeline-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/probe-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "fill_colour"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC fill_colour type=2
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 probe-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/render-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["frag", "vtx"]
+FUNC frag type=2
+FUNC vtx type=1
+PSO render vtx+frag: OK
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+RUN vtx+frag OK pixel(3,3)=[30, 60, 90, 255]
+SUMMARY ok
+exit 0 render-iphonesimulator.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/shader-iphonesimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 shader-iphonesimulator.metallib
+=== 533 END ios-sim *-iphonesimulator.metallib
+=== 533 BEGIN ios-sim *-iphoneos.metallib
+files: 10
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/argbuf-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["use_args"]
+FUNC use_args type=3
+PSO compute use_args: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+PSO compute use_args: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 2 failures
+exit 1 argbuf-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/compute-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "reduce_sum"]
+FUNC add_arrays type=3
+PSO compute add_arrays: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+FUNC reduce_sum type=3
+PSO compute reduce_sum: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 2 failures
+exit 1 compute-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/fconst-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scaled"]
+FUNC scaled type=3
+FUNC scaled has function constants ["gain", "useBias"]: specialised below
+FUNC scaled with constants: FAIL domain=MTLLibraryErrorDomain code=3 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 fconst-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/lab-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 lab-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/labios-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 labios-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/mesh-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 mesh-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/pipeline-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+FUNC scale_add type=3
+PSO compute scale_add: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+FUNC tri_fragment type=2
+FUNC tri_vertex type=1
+PSO render tri_vertex+tri_fragment: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 2 failures
+exit 1 pipeline-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/probe-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "fill_colour"]
+FUNC add_arrays type=3
+PSO compute add_arrays: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+FUNC fill_colour type=2
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 probe-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/render-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["frag", "vtx"]
+FUNC frag type=2
+FUNC vtx type=1
+PSO render vtx+frag: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 render-iphoneos.metallib
+DEVICE name=Apple iOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/shader-iphoneos.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FUNC add_arrays type=3
+PSO compute add_arrays: FAIL domain=CompilerError code=2 Target OS is incompatible: library was not compiled for the simulator
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY 1 failures
+exit 1 shader-iphoneos.metallib
+=== 533 END ios-sim *-iphoneos.metallib
+=== 533 BUILD tvos sdk=26.0
+-rwxr-xr-x  1 admin  staff  101432 Oct 29 05:06 <runner-temp>/inix533/load-tvos
+udid 80522785-E09F-4704-968B-FCCCCD191246
+bootstatus exit 0
+=== 533 BEGIN tvos-sim *-appletvsimulator.metallib
+files: 10
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/argbuf-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["use_args"]
+FUNC use_args type=3
+PSO compute use_args: OK maxThreads=512 width=32
+PSO compute use_args: OK
+SKIP use_args dispatch: this GPU reports argumentBuffers=0 (makeArgumentEncoder traps)
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 argbuf-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/compute-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "reduce_sum"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC reduce_sum type=3
+PSO compute reduce_sum: OK maxThreads=512 width=32
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 compute-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/fconst-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scaled"]
+FUNC scaled type=3
+FUNC scaled has function constants ["gain", "useBias"]: specialised below
+FUNC scaled without constants: pipeline made (Metal does not require the values)
+PSO compute scaled(useBias=true, gain=2.5): OK
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 fconst-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/lab-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=512 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 lab-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/labios-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["lab_fill", "lab_vertex"]
+FUNC lab_fill type=3
+PSO compute lab_fill: OK maxThreads=512 width=32
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+FUNC lab_vertex type=1
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 labios-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/mesh-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["mesh_frag", "tri_mesh"]
+FUNC mesh_frag type=2
+FUNC tri_mesh type=7
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 mesh-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/pipeline-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_add", "tri_fragment", "tri_vertex"]
+FUNC scale_add type=3
+PSO compute scale_add: OK maxThreads=512 width=32
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+FUNC tri_fragment type=2
+FUNC tri_vertex type=1
+PSO render tri_vertex+tri_fragment: OK
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 pipeline-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/probe-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays", "fill_colour"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+FUNC fill_colour type=2
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 probe-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/render-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["frag", "vtx"]
+FUNC frag type=2
+FUNC vtx type=1
+PSO render vtx+frag: OK
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+RUN vtx+frag OK pixel(3,3)=[30, 60, 90, 255]
+SUMMARY ok
+exit 0 render-appletvsimulator.metallib
+DEVICE name=Apple tvOS simulator GPU argumentBuffers=0 family=below apple7
+FILE <runner-workspace>/docs/research/artifacts/inix-533/linux/xcode26/shader-appletvsimulator.metallib
+LOAD makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FUNC add_arrays type=3
+PSO compute add_arrays: OK maxThreads=512 width=32
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+SKIP mesh pipeline: the simulator asserts `not supported in the simulator`
+SUMMARY ok
+exit 0 shader-appletvsimulator.metallib
+=== 533 END tvos-sim *-appletvsimulator.metallib
+=== 533 END

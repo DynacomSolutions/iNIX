@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/build-request-v1.schema.json",
+  "title": "iNIX build stage request, version 1",
+  "description": "Compile, link and assemble an app on Linux. For an .xcodeproj or .xcworkspace project (3.INIX-555) the generic recipe scripts/xcodeproj-ingest/build_project.py runs ingest, plan, to_pif.py, swbuild inside scripts/xcodeproj-ingest/sandbox.sh (no network, unprivileged) and the ad hoc signature check; it needs exactly one of scheme and target. Any other project needs its own recipe (scripts/ios-lab/run.py for examples/ios-ipados-lab, platform ios only). With ipa_dir the build also signs (device ios or tvos for an .xcodeproj), leaving <ipa_dir>/<Name>.ipa. downloads, work, viraptor_actool and rcodesign default to $INIX_DOWNLOADS, $INIX_WORK, $INIX_VIRAPTOR_ACTOOL and $INIX_RCODESIGN; swift_sdks, developer_dir, swbuild, swift_build, host_swift_bin, bitcode_strip and xcode_version_plist to $INIX_SWIFT_SDKS, $INIX_DEVELOPER_DIR, $INIX_SWBUILD, $INIX_SWIFT_BUILD, $INIX_HOST_SWIFT_BIN, $INIX_BITCODE_STRIP and $INIX_XCODE_VERSION_PLIST. Relative paths resolve against the request file's directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project",
+    "platform"
+  ],
+  "properties": {
+    "schema": {
+      "const": "build-request-v1"
+    },
+    "backend": {
+      "enum": [
+        "linux",
+        "macos-ssh"
+      ],
+      "description": "Stage backend; absent means linux. macos-ssh is frozen and refused by every stage (exit 2)."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "ios-simulator",
+        "macos",
+        "tvos",
+        "tvos-simulator",
+        "watchos",
+        "watchos-simulator",
+        "visionos",
+        "visionos-simulator"
+      ],
+      "description": "ios is the iOS device. Every value other than ios needs an .xcodeproj or .xcworkspace project."
+    },
+    "downloads": {
+      "type": "string",
+      "minLength": 1
+    },
+    "work": {
+      "type": "string",
+      "minLength": 1
+    },
+    "viraptor_actool": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rcodesign": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ipa_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "method": {
+      "enum": [
+        "development",
+        "ad-hoc",
+        "app-store-connect",
+        "enterprise",
+        "release-testing",
+        "debugging",
+        "validation"
+      ]
+    },
+    "scheme": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A shared scheme of the .xcodeproj or .xcworkspace; its launch target is built."
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A target of the .xcodeproj or .xcworkspace."
+    },
+    "configuration": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Default: the scheme's LaunchAction configuration, else Debug."
+    },
+    "src_root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Read-only source root in the sandbox; default the project's directory."
+    },
+    "swift_sdks": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Directory holding darwin.artifactbundle (scripts/swiftbuild/make_swift_sdk.py)."
+    },
+    "developer_dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "scripts/swiftbuild/make_developer_dir.py --standins output."
+    },
+    "swbuild": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The patched swbuild."
+    },
+    "swift_build": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The patched SwiftPM driver, for the package PIF."
+    },
+    "host_swift_bin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bitcode_strip": {
+      "type": "string",
+      "minLength": 1
+    },
+    "xcode_version_plist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packages_dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Remote package pins, fetched with git only; default <work>/pkgs."
+    },
+    "read_only": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "More directories the sandboxed build may read, such as what the SDK bundle's symlinks point at."
+    },
+    "p12_file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Sign stage input; absent: ad hoc."
+    },
+    "p12_password_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisioning_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entitlements": {
+      "type": "string",
+      "minLength": 1
+    },
+    "launch_check": {
+      "enum": [
+        "warn",
+        "strict",
+        "off"
+      ],
+      "description": "INIX-607: static launch check (scripts/launch-static/check.py verdict). warn (default) records it, strict fails the stage on static-fail, off skips it. A static result, never a runtime pass."
+    },
+    "launch_host_os": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+      "description": "INIX-610: the host OS version the launch check judges against (check.py verdict --os); default the SDK version"
+    },
+    "harness_part": {
+      "type": "string",
+      "pattern": "^[12]/2$",
+      "description": "13.INIX-905, ios-ipados-lab only: K/2 builds only the targets of part K of scripts/ios-lab/run.py (1/2 the device slices, 2/2 the simulator slices). Part 2 needs launch_check off and no ipa_dir. Default: every target."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+CapEff:	0000000000000000
+Seccomp:	2
+Seccomp_filters:	1
+ls: cannot access '/dev/kvm': No such file or directory
+or equal to 2.0.5.
+--- with unshare (default)
+FAIL fixture-macos
+--- --no-unshare
+      1 PASS render-visionos
+      1 PASS render-tvos
+      1 PASS render-macos
+      1 PASS render-ios-m31
+rc=0
+      1 PASS probe-macos
+      1 PASS pipeline-macos
+      1 PASS pipeline-ios
+      1 PASS lab-macos
+rc=0

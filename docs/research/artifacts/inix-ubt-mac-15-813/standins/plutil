@@ -1,0 +1,4 @@
+#!/bin/sh
+# stand-in: only "-extract KEY raw FILE" for CFBundleShortVersionString of Xcode
+if [ "$1" = -extract ] && [ "$2" = CFBundleShortVersionString ] && [ "$3" = raw ]; then echo 27.1; exit 0; fi
+echo "plutil stand-in: unsupported $*" >&2; exit 1

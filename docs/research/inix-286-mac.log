@@ -1,0 +1,480 @@
+# Round 1 (run 39777778129): nested bundles with no entitlements and no child profiles. Key lines only.
+=====ARTEFACT companion type=ios 234832 bytes=====
+VERIFY FAILED with 2 errors
+            "detail" : "Missing Code Signing Entitlements. No entitlements found in bundle 'dev.inix.throwaway.watchkitapp' for executable 'Payload/CompanionPhone.app/Watch/CompanionWatch.app/CompanionWatch'.\"",
+            "detail" : "Missing architecture. The “CompanionPhone.app/Watch/CompanionWatch.app” bundle is missing the [arm64_32] architecture(s). The arm64_32 architecture is required for watchOS apps and app extensions with a MinimumOSVersion less than 27.0. The arm64 architecture is required for
+=====ARTEFACT ios-ext type=ios 126142 bytes=====
+VERIFY FAILED with 9 errors
+            "detail" : "Missing Code Signing Entitlements. No entitlements found in bundle 'dev.inix.throwaway.notifsvc' for executable 'Payload/IOSExt.app/PlugIns/NotificationService.appex/NotificationService'.\"",
+            "detail" : "Missing Code Signing Entitlements. No entitlements found in bundle 'dev.inix.throwaway.share' for executable 'Payload/IOSExt.app/PlugIns/Share.appex/Share'.\"",
+            "detail" : "Missing Code Signing Entitlements. No entitlements found in bundle 'dev.inix.throwaway.widget' for executable 'Payload/IOSExt.app/PlugIns/Widget.appex/Widget'.\"",
+            "detail" : "Invalid Bundle. Your binary, 'dev.inix.throwaway.notifsvc', has a 64-bit architecture slice, so you must include the \"arm64\" value for the UIRequiredDeviceCapabilities key in your Xcode project. Learn more (https://developer.apple.com/library/content/documentation/General
+            "detail" : "Invalid Bundle. Your binary, 'dev.inix.throwaway.share', has a 64-bit architecture slice, so you must include the \"arm64\" value for the UIRequiredDeviceCapabilities key in your Xcode project. Learn more (https://developer.apple.com/library/content/documentation/General/Re
+            "detail" : "Invalid Bundle. Your binary, 'dev.inix.throwaway.widget', has a 64-bit architecture slice, so you must include the \"arm64\" value for the UIRequiredDeviceCapabilities key in your Xcode project. Learn more (https://developer.apple.com/library/content/documentation/General/R
+            "detail" : "Missing Info.plist value. A value for the key 'CFBundleDisplayName' in bundle IOSExt.app/PlugIns/NotificationService.appex is required.",
+            "detail" : "Missing Info.plist value. A value for the key 'CFBundleDisplayName' in bundle IOSExt.app/PlugIns/Share.appex is required.",
+            "detail" : "Missing Info.plist value. A value for the key 'CFBundleDisplayName' in bundle IOSExt.app/PlugIns/Widget.appex is required.",
+=====ARTEFACT macos type=macos 383492 bytes=====
+VERIFY SUCCEEDED with no errors
+=====ARTEFACT tvos type=appletvos 268444 bytes=====
+VERIFY FAILED with 2 errors
+            "detail" : "Missing Code Signing Entitlements. No entitlements found in bundle 'dev.inix.throwaway.topshelf' for executable 'Payload/TVLab.app/PlugIns/TopShelf.appex/TopShelf'.\"",
+            "detail" : "Invalid Bundle. Your binary, 'dev.inix.throwaway.topshelf', has a 64-bit architecture slice, so you must include the \"arm64\" value for the UIRequiredDeviceCapabilities key in your Xcode project. Learn more (https://developer.apple.com/library/content/documentation/General
+=====ARTEFACT visionos type=visionos 4791827 bytes=====
+VERIFY SUCCEEDED with no errors
+=====ARTEFACT watchonly type=ios 118960 bytes=====
+2026-10-22 12:27:37.581 ERROR: [altool.105375EF0] Cannot determine the platform; please specify --platform. (12)
+
+# Round 2 (run 39778900236): entitlements added, still no child profiles. Key lines only.
+=====ARTEFACT companion type=ios 357637 bytes=====
+VERIFY FAILED with 1 error
+            "detail" : "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.watchkitapp' for the key 'application-identifier' in 'Payload/CompanionPhone.app/Watch/CompanionWatch.app/CompanionWatch'.",
+RESULT companion: REFUSED
+=====ARTEFACT ios-ext type=ios 126760 bytes=====
+VERIFY FAILED with 3 errors
+            "detail" : "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.notifsvc' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/NotificationService.appex/NotificationService'.",
+            "detail" : "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.share' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/Share.appex/Share'.",
+            "detail" : "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.widget' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/Widget.appex/Widget'.",
+RESULT ios-ext: REFUSED
+=====ARTEFACT tvos type=appletvos 268636 bytes=====
+VERIFY FAILED with 1 error
+            "detail" : "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.topshelf' for the key 'application-identifier' in 'Payload/TVLab.app/PlugIns/TopShelf.appex/TopShelf'.",
+RESULT tvos: REFUSED
+=====ARTEFACT watchonly type=watchos 241523 bytes=====
+2026-10-22 12:35:10.455 ERROR: [altool.10153A950] Cannot determine the platform; please specify --platform. (12)
+RESULT watchonly: REFUSED
+=====ARTEFACT watchonly-plain type=watchos 241523 bytes=====
+2026-10-22 12:35:13.536 ERROR: [altool.10129A950] Cannot determine the platform; please specify --platform. (12)
+RESULT watchonly-plain: REFUSED
+
+# Final run (run 39788582680): all artefacts with their child profiles. Full output.
+=====INIX-286-RESULTS-BEGIN=====
+--- altool options that name a platform
+                                          then all of --apple-id, --bundle-version, --bundle-short-version-string AND --platform must be set.
+                  --bundle-short-version-string <string> --platform <platform>
+            --filter-platform <string>    Filter the list of apps by platform {macos | ios | appletvos | visionos}.
+            -t, --platform {macos | ios | appletvos | visionos} Specify the platform of the app.
+            -t, --platform {macos | ios | appletvos | visionos} Specify the platform of the file.
+=====ARTEFACT companion type=ios 365774 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/companion/Payload/CompanionPhone.app
+$TMP/companion/Payload/CompanionPhone.app: valid on disk
+$TMP/companion/Payload/CompanionPhone.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/CompanionPhone.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- nested Payload/CompanionPhone.app/Watch/CompanionWatch.app
+Identifier=dev.inix.throwaway.watchkitapp
+Format=app bundle with Mach-O universal (arm64 arm64_32)
+Signature size=9184
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.watchkitapp"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway watchkitapp | app id EXAMPLE001.dev.inix.throwaway.watchkitapp | device list: none
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:40:10.801  INFO: [ContentDelivery.Uploader.101712970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/companion--ios.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT companion -t ios: VALID
+=====ARTEFACT ios-ext type=ios 151099 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/ios-ext/Payload/IOSExt.app
+$TMP/ios-ext/Payload/IOSExt.app: valid on disk
+$TMP/ios-ext/Payload/IOSExt.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/IOSExt.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+Signature size=9104
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- nested Payload/IOSExt.app/PlugIns/Share.appex
+Identifier=dev.inix.throwaway.share
+Format=bundle with Mach-O thin (arm64)
+Signature size=9104
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.share"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway share | app id EXAMPLE001.dev.inix.throwaway.share | device list: none
+--- nested Payload/IOSExt.app/PlugIns/Widget.appex
+Identifier=dev.inix.throwaway.widget
+Format=bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.widget"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway widget | app id EXAMPLE001.dev.inix.throwaway.widget | device list: none
+--- nested Payload/IOSExt.app/PlugIns/NotificationService.appex
+Identifier=dev.inix.throwaway.notifsvc
+Format=bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.notifsvc"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway notifsvc | app id EXAMPLE001.dev.inix.throwaway.notifsvc | device list: none
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:41:01.102  INFO: [ContentDelivery.Uploader.1015D2970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/ios-ext--ios.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT ios-ext -t ios: VALID
+=====ARTEFACT macos type=macos 383542 bytes=====
+--- pkgutil --check-signature $RUNNER_TEMP/inix-286/macos--macos.pkg
+Package "macos--macos.pkg":
+   Status: signed by a developer certificate issued by Apple (Development)
+   Signed with a trusted timestamp on: 2026-10-22 12:36:45 +0000
+   Certificate Chain:
+    1. 3rd Party Mac Developer Installer: Dynacom Solutions Ltd (EXAMPLE001)
+       Expires: 2027-10-18 02:28:12 +0000
+       SHA256 Fingerprint:
+           26 B3 F9 F5 B1 2E 18 3E 49 F0 FF C2 43 05 92 0B 36 BD 30 6E EE 65
+           79 FF 86 65 0F F7 A0 D6 4F 7B
+       ------------------------------------------------------------------------
+    2. Apple Worldwide Developer Relations Certification Authority
+       Expires: 2030-02-20 00:00:00 +0000
+       SHA256 Fingerprint:
+           DC F2 18 78 C7 7F 41 98 E4 B4 61 4F 03 D6 96 D8 9C 66 C6 60 08 D4
+           24 4E 1B 99 16 1A AC 91 60 1F
+       ------------------------------------------------------------------------
+    3. Apple Root CA
+       Expires: 2035-02-09 21:40:36 +0000
+       SHA256 Fingerprint:
+           B0 B1 73 0E CB C7 FF 45 05 14 2C 49 F1 29 5E 6E DA 6B CA ED 7E 2C
+           68 C5 BE 91 B5 A1 10 01 F0 24
+
+rc=0
+--- codesign --verify --deep --strict --verbose=4 $TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app
+--prepared:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Helpers/lab-helper
+--validated:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Helpers/lab-helper
+--prepared:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--validated:/private$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app: valid on disk
+$TMP/macos/x/dev.inix.throwaway.pkg/Payload/MacLab.app: satisfies its Designated Requirement
+rc=0
+--- nested x/dev.inix.throwaway.pkg/Payload/MacLab.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O universal (x86_64 arm64)
+Signature size=9099
+Authority=3rd Party Mac Developer Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "com.apple.application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+  "com.apple.security.app-sandbox" => true
+  "com.apple.security.files.user-selected.read-write" => true
+  "com.apple.security.network.client" => true
+}
+profile embedded.provisionprofile: iNIX throwaway macOS App Store | app id  | device list: none
+--- nested x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+Identifier=dev.inix.throwaway.loginitem
+Format=app bundle with Mach-O universal (x86_64 arm64)
+Signature size=9100
+Authority=3rd Party Mac Developer Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "com.apple.security.app-sandbox" => true
+}
+--- nested x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+Identifier=dev.inix.throwaway.xpc
+Format=bundle with Mach-O universal (x86_64 arm64)
+Signature size=9100
+Authority=3rd Party Mac Developer Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "com.apple.security.app-sandbox" => true
+  "com.apple.security.network.client" => true
+}
+--- nested x/dev.inix.throwaway.pkg/Payload/MacLab.app/Contents/Helpers/lab-helper
+Identifier=dev.inix.throwaway.helper
+Format=Mach-O universal (x86_64 arm64)
+Signature size=9099
+Authority=3rd Party Mac Developer Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "com.apple.security.app-sandbox" => true
+  "com.apple.security.inherit" => true
+}
+--- altool --validate-app -t macos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:41:33.597  INFO: [ContentDelivery.Uploader.105296970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/macos--macos.pkg'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT macos -t macos: VALID
+=====ARTEFACT tvos type=appletvos 276689 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/tvos/Payload/TVLab.app
+$TMP/tvos/Payload/TVLab.app: valid on disk
+$TMP/tvos/Payload/TVLab.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/TVLab.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway tvOS App Store (Dynacom cert) | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- nested Payload/TVLab.app/PlugIns/TopShelf.appex
+Identifier=dev.inix.throwaway.topshelf
+Format=bundle with Mach-O thin (arm64)
+Signature size=9104
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.topshelf"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway topshelf | app id EXAMPLE001.dev.inix.throwaway.topshelf | device list: none
+--- altool --validate-app -t appletvos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:01.248  INFO: [ContentDelivery.Uploader.1053F6970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/tvos--appletvos.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT tvos -t appletvos: VALID
+=====ARTEFACT visionos type=visionos 4791836 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/visionos/Payload/VisionLab.app
+$TMP/visionos/Payload/VisionLab.app: valid on disk
+$TMP/visionos/Payload/VisionLab.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/VisionLab.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- altool --validate-app -t visionos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:30.730  INFO: [ContentDelivery.Uploader.1059AA970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/visionos--visionos.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT visionos -t visionos: VALID
+=====ARTEFACT watchonly type=watchos 241534 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/watchonly/Payload/CompanionWatch.app
+$TMP/watchonly/Payload/CompanionWatch.app: valid on disk
+$TMP/watchonly/Payload/CompanionWatch.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/CompanionWatch.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O universal (arm64 arm64_32)
+Signature size=9185
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- altool --validate-app -t watchos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:33.886 ERROR: [altool.1012B2970] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly -t watchos: REFUSED
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:36.873 ERROR: [altool.1057BA970] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly -t ios: REFUSED
+=====ARTEFACT watchonly-plain type=watchos 241518 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/watchonly-plain/Payload/CompanionWatch.app
+$TMP/watchonly-plain/Payload/CompanionWatch.app: valid on disk
+$TMP/watchonly-plain/Payload/CompanionWatch.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/CompanionWatch.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O universal (arm64 arm64_32)
+Signature size=9185
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- altool --validate-app -t watchos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:39.985 ERROR: [altool.104F6E970] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly-plain -t watchos: REFUSED
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:42:43.007 ERROR: [altool.104CF6970] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly-plain -t ios: REFUSED
+=====ARTEFACT watchonly-stub type=ios 365809 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/watchonly-stub/Payload/CompanionPhone.app
+$TMP/watchonly-stub/Payload/CompanionPhone.app: valid on disk
+$TMP/watchonly-stub/Payload/CompanionPhone.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/CompanionPhone.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+Signature size=9103
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- nested Payload/CompanionPhone.app/Watch/CompanionWatch.app
+Identifier=dev.inix.throwaway.watchkitapp
+Format=app bundle with Mach-O universal (arm64 arm64_32)
+Signature size=9184
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway.watchkitapp"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: iNIX throwaway watchkitapp | app id EXAMPLE001.dev.inix.throwaway.watchkitapp | device list: none
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 13:43:28.240  INFO: [ContentDelivery.Uploader.104F92970]
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '$RUNNER_TEMP/inix-286/watchonly-stub--ios.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+altool rc=0
+RESULT watchonly-stub -t ios: VALID
+=====INIX-286-RESULTS-END=====

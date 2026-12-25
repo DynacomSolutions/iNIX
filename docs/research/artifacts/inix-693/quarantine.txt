@@ -1,0 +1,31 @@
+# 12.INIX-693: the Quarantine policy calls as libquarantine makes them, seen before this row (dxrun answered ENOATTR to all)
+# spctl on a quarantined app (q1 run, DXRUN_TRACE=2): op 80, {path, size_t *len, char *buf}
+dxrun: __mac_syscall(Quarantine, 80)
+dxrun: Quarantine 80 arg a00094020 7f219c0f24a0 a0005c000 a00094020 a0005c000 7f219c0f2500
+dxrun: Quarantine 80 arg0 bytes 2f7661722f746d702f696e69782d3639332f712f494f534c61622e61707000000000000000000000000000000000000000000000000000000000000000000000
+[3883906]   -> errno 93
+# libquarantine _qtn_file_apply_to_path (qtn693 set, data not yet valid): op 81, {path, len 0x12, buf}; buf bytes:
+dxrun: Quarantine 81 arg 7f3f166fefae 12 300509df0 7f3f166fb900 18f585aa0 7f3f166fb900
+dxrun: Quarantine 81 arg2 bytes 712f303030313b30303030303030303b3b00   ("q/0001;00000000;;")
+
+# with this row's dxrun (fixture scripts/darwinuser/fixtures/qtn693.c)
+$ xattr -w com.apple.quarantine '0083;69a00000;Safari;' f; qtn693 get f
+init_with_path 0
+flags 0x83
+data q/0083;69a00000;Safari;
+exit 0
+$ qtn693 set g 'q/0081;69a00000;Safari;'; xattr -p com.apple.quarantine g
+init_with_data 0
+apply_to_path 0
+0081;69a00000;Safari;
+exit 0
+$ qtn693 get on a file without the flag
+init_with_path -1
+exit 1
+$ getfattr on the host
+# file: var/tmp/inix-693/t/h
+user.darwin.com.apple.quarantine="0083;69a00000;Safari;"
+
+# file: var/tmp/inix-693/t/k
+user.darwin.com.apple.quarantine="0081;69a00000;Safari;"
+

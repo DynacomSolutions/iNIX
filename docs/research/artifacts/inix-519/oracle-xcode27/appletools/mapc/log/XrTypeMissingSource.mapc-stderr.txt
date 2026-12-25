@@ -1,0 +1,23 @@
+2026-10-28 20:20:21.060 mapc[1797:9668] Unarchiving mp/XrTypeMissingSource.cdm
+2026-10-28 20:20:21.061 mapc[1797:9668] = = = = = PRINTING COMPILED MODEL = = = =
+2026-10-28 20:20:21.061 mapc[1797:9668]  
+2026-10-28 20:20:21.061 mapc[1797:9668] -----------------
+2026-10-28 20:20:21.061 mapc[1797:9668] EntityMapping: ThingToThing
+2026-10-28 20:20:21.061 mapc[1797:9668] -----------------
+2026-10-28 20:20:21.061 mapc[1797:9668]     source name: Nope
+2026-10-28 20:20:21.061 mapc[1797:9668]     source hash: (null)
+2026-10-28 20:20:21.061 mapc[1797:9668]     destination name: Thing
+2026-10-28 20:20:21.061 mapc[1797:9668]     destination hash: {length = 32, bytes = 0x0bc6ba75 c48df4e3 3c7d80c5 33627721 ... 7abe2db3 5c4e394b }
+2026-10-28 20:20:21.061 mapc[1797:9668]     mappingType: NSAddEntityMappingType
+2026-10-28 20:20:21.061 mapc[1797:9668]     entityMigrationPolicyClassName: (null)
+2026-10-28 20:20:21.061 mapc[1797:9668]     source expression: FETCH(FUNCTION($manager, "fetchRequestForSourceEntityNamed:predicateString:" , "Nope", "TRUEPREDICATE"), $manager.sourceContext, NO)
+2026-10-28 20:20:21.061 mapc[1797:9668]     userInfo: (null)
+2026-10-28 20:20:21.061 mapc[1797:9668]  
+2026-10-28 20:20:21.061 mapc[1797:9668]     ATTRIBUTE MAPPINGS
+2026-10-28 20:20:21.061 mapc[1797:9668]     -----------------
+2026-10-28 20:20:21.061 mapc[1797:9668]     PropertyMapping: str
+2026-10-28 20:20:21.061 mapc[1797:9668]         valueExpression: FUNCTION($source, "valueForKey:" , "str")
+2026-10-28 20:20:21.061 mapc[1797:9668]         userInfo: (null)
+2026-10-28 20:20:21.061 mapc[1797:9668]  
+2026-10-28 20:20:21.061 mapc[1797:9668]     RELATIONSHIP MAPPINGS
+2026-10-28 20:20:21.061 mapc[1797:9668]     -----------------

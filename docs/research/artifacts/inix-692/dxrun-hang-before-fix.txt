@@ -1,0 +1,21 @@
+# 10.INIX-692: the USDZ load under dxrun with softmtl, before the kevent fix: it never finishes (load dump never printed).
+# 1. The os_log copy (INIX_SOFTMTL_OSLOG=1) from the engine's refresh-rate line on; the Mac (mac-probe-softmtl.txt) logs
+#    "AssetLoadRequest with first assetId ... succeeded loading" for the PrimitiveSphere mesh right after these lines.
+oslog i 0: Refresh rate of main display: unknown |
+oslog e 16: TBB Global TLS count is not == 1, instead it is: %d | 2
+oslog i 0: enableAssetsHFLogs=%d. | 0
+oslog i 0: AssetLoadTracker::loadAssets -- asset count = %zu
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0xaf2e09bce56c2d02 '12623037512473652482 Material (MemoryAsset)asset0.compiledmaterial' 1 0
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0x27a8e8344e976de '178611829682566878 Mesh (PrimitiveSphere)0.080000/64;' 1 0
+#
+# 2. The last semaphore_wait_trap (Mach trap -36) of each thread, from DXRUN_BT=-36, frames named with dladdr (INIX_SOFTMTL_SYM):
+#    63 threads: tbb::internal::rml::private_worker::run+0x2e0 (libusd_ms.dylib) <- private_worker::thread_routine  (idle TBB workers)
+#    1 thread:   _dispatch_sema4_wait <- _dispatch_semaphore_wait_slow <- realityio::LiveSceneManager::updateLiveSceneImpl(
+#                shared_ptr<EngineQueueManager>, bool)+0xd5c (CoreRealityIO) <- LiveSceneManager::performLiveSceneUpdateMaybeAsync block
+#                <- _dispatch_call_block_and_release
+#    and one thread polling every 50 ms (clock_sleep_trap, 0x2faf080 ns), the loader's wait for the load queue.
+# 3. The Mac sample during loads (run 42124715879, sample-threads) shows who would signal it: the main thread runs
+#    "invocation function for block in re::AssetManager::updateNeedManualTicks()" -> re::AssetManager::update(bool, bool): the asset
+#    manager is ticked by a block on the main queue, not by the display link (CoreRE never calls CVDisplayLinkStart, on the Mac either).
+#    Under dxrun no libdispatch timer fired (dispatch-timers.txt); with the timer fix and nothing else changed the load finishes
+#    (dxrun-load.txt), so those ticks depend on a libdispatch timer.

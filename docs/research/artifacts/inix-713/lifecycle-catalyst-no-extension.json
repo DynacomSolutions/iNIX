@@ -1,0 +1,104 @@
+{
+ "kind": "catalyst",
+ "artefact": "CatalystLab-maccatalyst-adhoc-min26.zip",
+ "bundle_id": "uk.co.dynacom.inix.ioslab",
+ "window_s": 40,
+ "entitlements": "as signed",
+ "stand_in": "lshost + machbroker: Apple's daemons from the Darwin root as launchd jobs, from their plists",
+ "exited_by_itself_after_s": 17.5,
+ "jobs": [
+  {
+   "program": "/usr/libexec/secinitd",
+   "plist": "/System/Library/LaunchAgents/com.apple.secinitd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd",
+   "plist": "/System/Library/LaunchAgents/com.apple.containermanagerd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd_system",
+   "plist": "/System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist",
+   "as_root": true,
+   "mach_services": 2
+  },
+  {
+   "program": "/System/Library/CoreServices/coreservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/dirhelper",
+   "plist": "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/System/Library/CoreServices/launchservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/lsd",
+   "plist": "/System/Library/LaunchAgents/com.apple.lsd.plist",
+   "as_root": false,
+   "mach_services": 11
+  }
+ ],
+ "checked_in": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.containermanagerd",
+  "com.apple.containermanagerd.system",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.lsd.advertisingidentifiers",
+  "com.apple.lsd.mapdb",
+  "com.apple.lsd.modifydb",
+  "com.apple.lsd.open",
+  "com.apple.lsd.trustedsignatures",
+  "com.apple.secinitd"
+ ],
+ "looked_up_and_served": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.containermanagerd",
+  "com.apple.lsd.mapdb",
+  "com.apple.secinitd"
+ ],
+ "unknown_names": [
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.containermanagerd",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.logd",
+  "com.apple.lsd.dissemination",
+  "com.apple.mobile.keybagd.UserManager.xpc",
+  "com.apple.mobile.usermanagerd.xpc",
+  "com.apple.securityd.xpc",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.system.opendirectoryd.membership",
+  "com.apple.xpc.activity.unmanaged"
+ ],
+ "service_exits": [],
+ "app_pid": 2161162,
+ "app_exit_status": "0x85",
+ "abort_reasons": [],
+ "abort_backtraces": [],
+ "abort_frames": [],
+ "lifecycle": "refused",
+ "blocked_on": "the app exited by itself (wait status 0x85)",
+ "output_tail": [
+  "  #11    0x7f98b406d394",
+  "  #12    0x7f98b4097d44",
+  "  #13    0x7f98b4038870",
+  "  #14    0x7f98b4045ba4",
+  "  #15    0x7f98b4044b30",
+  "  #16    0x7f98b404448c",
+  "qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped",
+  "lshost: pid 2161162 exited status 0x85"
+ ]
+}

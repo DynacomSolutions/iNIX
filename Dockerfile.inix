@@ -1,0 +1,247 @@
+# Public open-source-only iNIX container image (ghcr.io/dynacomsolutions/inix).
+#
+# Contains ONLY open-source tools and iNIX scripts:
+#   - Swift 6.4.1 (Ubuntu 24.04)
+#   - LLVM 23.1.3 (clang, ld64.lld, llvm-libtool-darwin, dsymutil, llvm-bitcode-strip, llvm-lipo)
+#   - rcodesign 0.29.0 (apple-platform-rs)
+#   - OpenAppleMacrosServer 1.3.0
+#   - dxrun (static freestanding aarch64 ELF), patched qemu-aarch64 + dxtrap.so, and machbroker
+#   - Swift Build (swbuild) and the SwiftPM driver, built here from the pinned public sources with the iNIX patches
+#   - bubblewrap 0.13.1 (the sandbox of inix-xcodebuild; Ubuntu 24.04 has 0.9, which has no overlays) and NumPy 2.4.4
+#   - inix-xcodebuild (scripts/image/inix-xcodebuild)
+#   - Python 3 + iNIX stand-ins and scripts (/opt/inix/share/inix)
+#   - inix Go CLI (/usr/local/bin/inix)
+#
+# Zero proprietary SDKs or runtime files are bundled. Mount or populate a local root
+# via `inix pull` (INIX_ROOT or $HOME/.inix) at runtime.
+#
+# Licences and source code: scripts/image/SOURCES.md. viraptor/actool is not in the image: its repository has no licence text.
+#
+# Build (stages: `smoke` runs the smoke test, `release` is the image and needs its report):
+#   sh scripts/image/build.sh [--push] IMAGE:TAG [IMAGE:TAG ...]
+
+ARG BASE_IMAGE=ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
+
+FROM --platform=linux/amd64 ${BASE_IMAGE} AS base
+ENV DEBIAN_FRONTEND=noninteractive HOME=/root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl xz-utils git python3 unzip zip openssl \
+      binutils libc6-dev libcap2 libcurl4-openssl-dev libedit2 libgcc-13-dev libgfortran5 libglib2.0-0 \
+      libncurses6 libsqlite3-0 libstdc++-13-dev libxml2-dev libz3-dev tzdata zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---- 1. Public binary toolchains (Swift 6.4.1, LLVM 23.1.3, rcodesign 0.29.0, OpenAppleMacrosServer)
+FROM base AS toolchains
+ARG SWIFT_URL=https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
+ARG SWIFT_SHA=7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
+ARG LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
+ARG LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
+ARG RCS_URL=https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
+ARG RCS_SHA=dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+# The COPYING of rcodesign names its crates but has no text for this one
+ARG RING_URL=https://static.crates.io/crates/ring/ring-0.17.8.crate
+ARG RING_SHA=c17fa4cb658e3583423e915b9f3acc01cceaee1860e33d59ebae66adc3a2dc0d
+ARG OAM_URL=https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.3.0/OpenAppleMacrosServer-x86_64
+ARG LLVM_LICENSE_SHA=8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee
+ARG OAM_LICENSE_SHA=df55b4e761e93ba4a447e17e3d9c365a0fc73aeca4c24deecf1044ecc8633d45
+ARG OAM_SHA=bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441
+
+RUN set -eu; \
+    mkdir -p /opt/inix/swift /opt/inix/llvm /opt/inix/bin /tmp/dl; \
+    curl -fsSL -o /tmp/dl/swift.tgz "$SWIFT_URL"; echo "$SWIFT_SHA  /tmp/dl/swift.tgz" | sha256sum -c -; \
+    tar -xzf /tmp/dl/swift.tgz -C /opt/inix/swift --strip-components=1; \
+    curl -fsSL -o /tmp/dl/llvm.txz "$LLVM_URL"; echo "$LLVM_SHA  /tmp/dl/llvm.txz" | sha256sum -c -; \
+    tar -xJf /tmp/dl/llvm.txz -C /opt/inix/llvm --strip-components=1; \
+    curl -fsSL -o /tmp/dl/rcs.tgz "$RCS_URL"; echo "$RCS_SHA  /tmp/dl/rcs.tgz" | sha256sum -c -; \
+    tar -xzf /tmp/dl/rcs.tgz -C /tmp/dl && cp /tmp/dl/apple-codesign-*/rcodesign /opt/inix/bin/rcodesign && chmod 0755 /opt/inix/bin/rcodesign; \
+    curl -fsSL -o /opt/inix/bin/OpenAppleMacrosServer "$OAM_URL"; echo "$OAM_SHA  /opt/inix/bin/OpenAppleMacrosServer" | sha256sum -c -; \
+    chmod 0755 /opt/inix/bin/OpenAppleMacrosServer; \
+    L=/opt/inix/share/licenses; mkdir -p "$L/llvm" "$L/swift" "$L/rcodesign" "$L/OpenAppleMacros"; \
+    curl -fsSL -o "$L/llvm/LICENSE.TXT" https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-23.1.3/LICENSE.TXT; echo "$LLVM_LICENSE_SHA  $L/llvm/LICENSE.TXT" | sha256sum -c -; \
+    curl -fsSL -o "$L/OpenAppleMacros/LICENSE.md" https://raw.githubusercontent.com/xtool-org/OpenAppleMacros/v1.3.0/LICENSE.md; echo "$OAM_LICENSE_SHA  $L/OpenAppleMacros/LICENSE.md" | sha256sum -c -; \
+    cp /opt/inix/swift/usr/share/swift/LICENSE.txt "$L/swift/"; cp /tmp/dl/apple-codesign-*/COPYING "$L/rcodesign/"; \
+    curl -fsSL -o /tmp/dl/ring.tgz "$RING_URL"; echo "$RING_SHA  /tmp/dl/ring.tgz" | sha256sum -c -; \
+    mkdir "$L/rcodesign/ring"; tar -xzf /tmp/dl/ring.tgz -C "$L/rcodesign/ring" --strip-components=1 --wildcards 'ring-*/LICENSE*'; \
+    rm -rf /tmp/dl
+
+# ---- 2. Go CLI (`inix`) and `machbroker`
+FROM base AS go-build
+ARG GO_VERSION=go1.26.5
+ARG GO_SHA256=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
+ARG INIX_VERSION=dev
+ARG INIX_COMMIT=unknown
+ARG INIX_BUILD_DATE=unknown
+
+RUN set -eu; \
+    curl -fsSL -o /tmp/go.tgz "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz"; echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c -; \
+    tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
+ENV PATH="/usr/local/go/bin:${PATH}"
+
+WORKDIR /src
+COPY go.mod go.sum main.go ./
+COPY cmd ./cmd
+COPY internal ./internal
+COPY scripts/embed.go ./scripts/embed.go
+COPY scripts/darwinuser/mkroot.py ./scripts/darwinuser/mkroot.py
+COPY scripts/darwinuser/machbroker ./scripts/darwinuser/machbroker
+RUN set -eu; \
+    mkdir -p /out/bin; \
+    LDFLAGS="-s -w -X inix/inix/cmd.Version=${INIX_VERSION} -X inix/inix/cmd.Commit=${INIX_COMMIT} -X inix/inix/cmd.BuildDate=${INIX_BUILD_DATE}"; \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags "$LDFLAGS" -o /out/bin/inix .; \
+    mkdir -p /tmp/machbroker && cp scripts/darwinuser/machbroker/main.go scripts/darwinuser/machbroker/broker.go /tmp/machbroker/; \
+    printf 'module machbroker\n\ngo 1.20\n' > /tmp/machbroker/go.mod; \
+    (cd /tmp/machbroker && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w" -o /out/bin/machbroker .); \
+    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . | sort -u > /tmp/modules; \
+    grep -q . /tmp/modules; \
+    while read -r m d; do mkdir -p "/out/licenses/$(basename "$m")"; cp "$d"/LICENSE* "/out/licenses/$(basename "$m")/"; done < /tmp/modules; \
+    mkdir -p /out/licenses/go; cp /usr/local/go/LICENSE /out/licenses/go/
+
+# ---- 3. Source archives that the image also carries (GPL-2.0-only QEMU, LGPL-2.0-or-later bubblewrap)
+FROM base AS sources
+ARG BWRAP_URL=https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz
+ARG BWRAP_SHA=0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d
+COPY scripts/darwinuser/qemu/build.sh /src/build.sh
+RUN set -eu; mkdir -p /out; cd /out; \
+    url=$(sed -n 's/^VERSION=//p' /src/build.sh); url="https://download.qemu.org/qemu-$url.tar.xz"; \
+    curl -fsSLO "$url"; echo "$(sed -n 's/^SHA256=//p' /src/build.sh)  $(basename "$url")" | sha256sum -c -; \
+    curl -fsSLO "$BWRAP_URL"; echo "$BWRAP_SHA  $(basename "$BWRAP_URL")" | sha256sum -c -
+
+FROM base AS bwrap-build
+RUN apt-get update && apt-get install -y --no-install-recommends gcc meson ninja-build pkg-config libcap-dev && rm -rf /var/lib/apt/lists/*
+COPY --from=sources /out /sources
+RUN set -eu; mkdir /src; tar -xJf /sources/bubblewrap-*.tar.xz -C /src --strip-components=1; cd /src; \
+    meson setup build --prefix=/usr/local --buildtype=release -Dman=disabled -Dtests=false -Dselinux=disabled -Dbash_completion=disabled -Dzsh_completion=disabled; \
+    ninja -C build; install -D -m 0755 -s build/bwrap /out/bwrap; install -D -m 0644 COPYING /out/licenses/bubblewrap/COPYING
+
+# ---- 4. Patched qemu-aarch64 + dxtrap.so
+FROM base AS qemu-build
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential pkg-config ninja-build python3-venv python3-pip libglib2.0-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/darwinuser/qemu /src/scripts/darwinuser/qemu
+COPY scripts/darwinuser/dxtrap /src/scripts/darwinuser/dxtrap
+COPY --from=sources /out /sources
+RUN set -eu; \
+    export QEMU_TARBALL=/sources/qemu-11.1.3.tar.xz; \
+    sh /src/scripts/darwinuser/qemu/build.sh /opt/inix/dxqemu /tmp/qemu-work; \
+    rm -rf /opt/inix/dxqemu/share; \
+    strip /opt/inix/dxqemu/bin/qemu-aarch64 2>/dev/null || true; \
+    mkdir -p /opt/inix/dxqemu/lib; \
+    CPATH="/opt/inix/dxqemu/include" sh /src/scripts/darwinuser/dxtrap/build.sh /opt/inix/dxqemu/lib/dxtrap.so; \
+    rm -rf /tmp/qemu-work
+
+# ---- 5. dxrun (static freestanding aarch64 ELF built with pinned LLVM clang/lld)
+FROM toolchains AS dxrun-build
+COPY scripts/darwinuser/build.sh /src/scripts/darwinuser/build.sh
+COPY scripts/darwinuser/dxrun /src/scripts/darwinuser/dxrun
+COPY scripts/darwinuser/simfb/cadence.h /src/scripts/darwinuser/simfb/cadence.h
+RUN set -eu; \
+    mkdir -p /out/bin; \
+    CC=/opt/inix/llvm/bin/clang sh /src/scripts/darwinuser/build.sh /out/bin/dxrun
+
+# ---- 6. Swift Build and the SwiftPM driver, from their pinned tags and Package.resolved files. The two stages run at the same time, so
+# SWIFT_JOBS (compile jobs of each) is 2: together they fit a runner with 4 processors and 16 GB.
+FROM toolchains AS swift-src
+ARG SWIFT_JOBS=2
+ENV SWIFT_JOBS=${SWIFT_JOBS}
+RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev libncurses-dev pkg-config && rm -rf /var/lib/apt/lists/*
+COPY scripts/image/build-swift-tools.sh /src/scripts/image/build-swift-tools.sh
+COPY scripts/swiftbuild /src/scripts/swiftbuild
+COPY scripts/ci/swbuild-inputs.sh scripts/ci/swiftpm-driver-inputs.sh /src/scripts/ci/
+
+FROM swift-src AS swbuild-build
+RUN sh /src/scripts/image/build-swift-tools.sh swbuild /work /out && rm -rf /work
+
+FROM swift-src AS driver-build
+RUN sh /src/scripts/image/build-swift-tools.sh driver /work /out && rm -rf /work
+
+FROM swift-src AS swift-tools
+COPY --from=swbuild-build /out /swbuild
+COPY --from=driver-build /out /driver
+RUN set -eu; sh /src/scripts/image/build-swift-tools.sh join /swbuild /driver /opt/inix/swift/usr/lib/swift/linux /opt/inix/swift-build; \
+    mkdir -p /out; cp -R /swbuild/licenses /driver/licenses /out/
+
+# ---- 7. NumPy: the wheel that scripts/ci pins for the CPython of the base image. Its copies of libgfortran and libquadmath (GPL and LGPL, from an unnamed
+# build of GCC) go: the libgfortran of Ubuntu, whose source code is known, takes the place of the first and does not need the second.
+FROM base AS numpy
+COPY scripts/ci/numpy-wheels.txt scripts/ci/numpy-requirements.txt /src/
+RUN set -eu; tag=$(python3 -I -c 'import sys; print("cp%d%d" % sys.version_info[:2])'); \
+    set -- $(awk -v t="$tag" '$1 == t { print $2, $3 }' /src/numpy-wheels.txt); grep -q "sha256:$1" /src/numpy-requirements.txt; \
+    curl -fsSL -o /tmp/numpy.whl "$2"; echo "$1  /tmp/numpy.whl" | sha256sum -c -; \
+    python3 -I -m zipfile -e /tmp/numpy.whl /opt/inix/python; \
+    set -- /opt/inix/python/numpy.libs/libgfortran-*.so*; [ $# -eq 1 ]; [ -f "$1" ]; g=/usr/lib/x86_64-linux-gnu/libgfortran.so.5; [ -f "$g" ]; ln -sf "$g" "$1"; \
+    rm /opt/inix/python/numpy.libs/libquadmath-*.so*; \
+    mkdir -p /out/licenses/numpy; cp /opt/inix/python/numpy-*.dist-info/licenses/LICENSE.txt /out/licenses/numpy/
+
+# ---- 8. Final public runtime image
+FROM base AS final
+
+COPY --from=toolchains /opt/inix/swift /opt/inix/swift
+COPY --from=toolchains /opt/inix/llvm /opt/inix/llvm
+COPY --from=toolchains /opt/inix/bin/rcodesign /opt/inix/bin/rcodesign
+COPY --from=toolchains /opt/inix/bin/OpenAppleMacrosServer /opt/inix/bin/OpenAppleMacrosServer
+COPY --from=go-build /out/bin/inix /usr/local/bin/inix
+COPY --from=go-build /out/bin/machbroker /opt/inix/dxqemu/bin/machbroker
+COPY --from=qemu-build /opt/inix/dxqemu/bin/qemu-aarch64 /opt/inix/dxqemu/bin/qemu-aarch64
+COPY --from=qemu-build /opt/inix/dxqemu/lib/dxtrap.so /opt/inix/dxqemu/lib/dxtrap.so
+COPY --from=dxrun-build /out/bin/dxrun /opt/inix/bin/dxrun
+COPY --from=swift-tools /opt/inix/swift-build /opt/inix/swift-build
+COPY --from=bwrap-build /out/bwrap /usr/local/bin/bwrap
+COPY --from=numpy /opt/inix/python /opt/inix/python
+
+# Licence texts, and the source archives that GPL-2.0 and LGPL-2.0 ask for
+COPY --from=sources /out /opt/inix/share/sources
+COPY --from=toolchains /opt/inix/share/licenses /opt/inix/share/licenses
+COPY --from=go-build /out/licenses /opt/inix/share/licenses
+COPY --from=swift-tools /out/licenses /opt/inix/share/licenses
+COPY --from=bwrap-build /out/licenses /opt/inix/share/licenses
+COPY --from=numpy /out/licenses /opt/inix/share/licenses
+COPY LICENSE THIRD_PARTY_NOTICES.md scripts/image/SOURCES.md /opt/inix/share/inix/
+
+# Install iNIX scripts and stand-ins for runtime use (inix pull, actool/codesign/ibtool stand-ins, etc.)
+COPY scripts /opt/inix/share/inix/scripts
+COPY .github/actions/setup/swift_librarian.py /opt/inix/share/inix/.github/actions/setup/swift_librarian.py
+# The .pth file gives NumPy to every python3, also with -I. IMAGE_ID is part of the cache key of inix-xcodebuild.
+RUN set -eu; d=$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'); mkdir -p "$d" /usr/libexec; echo /opt/inix/python > "$d/inix.pth"; \
+    ln -s /opt/inix/share/inix/scripts/image/inix-xcodebuild /usr/local/bin/inix-xcodebuild; \
+    find /opt/inix/share/inix /opt/inix/swift-build /opt/inix/bin -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1 > /tmp/id; \
+    mv /tmp/id /opt/inix/share/inix/IMAGE_ID
+
+ENV INIX_IN_CONTAINER=1 \
+    INIX_REPO=/opt/inix/share/inix \
+    INIX_SWIFT_BIN=/opt/inix/swift/usr/bin \
+    INIX_LLVM_BIN=/opt/inix/llvm/bin \
+    INIX_CLANG=/opt/inix/llvm/bin/clang \
+    INIX_LD64_LLD=/opt/inix/llvm/bin/ld64.lld \
+    INIX_RCODESIGN=/opt/inix/bin/rcodesign \
+    INIX_OPENAPPLEMACROS=/opt/inix/bin/OpenAppleMacrosServer \
+    INIX_SWBUILD=/opt/inix/swift-build/swbuild \
+    INIX_SWIFT_BUILD=/opt/inix/swift-build/swift-build \
+    INIX_PYDEPS=/opt/inix/python \
+    INIX_DXRUN=/opt/inix/bin/dxrun \
+    DXRUN=/opt/inix/bin/dxrun \
+    QEMU=/opt/inix/dxqemu/bin/qemu-aarch64 \
+    INIX_DXTRAP=/opt/inix/dxqemu/lib/dxtrap.so \
+    INIX_MACHBROKER=/opt/inix/dxqemu/bin/machbroker \
+    PATH="/usr/local/bin:/opt/inix/bin:/opt/inix/swift/usr/bin:/opt/inix/llvm/bin:/opt/inix/dxqemu/bin:${PATH}"
+
+WORKDIR /workspace
+CMD ["inix", "doctor"]
+
+# The expression covers what this file adds. The Ubuntu packages have their own licences (/usr/share/doc/*/copyright).
+ARG INIX_VERSION=dev
+ARG INIX_COMMIT=unknown
+ARG INIX_BUILD_DATE=unknown
+LABEL org.opencontainers.image.source="https://github.com/DynacomSolutions/iNIX" \
+      org.opencontainers.image.description="iNIX open-source toolchain image for building and running Darwin/iOS targets on Linux" \
+      org.opencontainers.image.version="${INIX_VERSION}" \
+      org.opencontainers.image.revision="${INIX_COMMIT}" \
+      org.opencontainers.image.created="${INIX_BUILD_DATE}" \
+      org.opencontainers.image.licenses="MIT AND GPL-2.0-only AND LGPL-2.0-or-later AND MPL-2.0 AND Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND Apache-2.0 WITH Swift-exception AND BSD-3-Clause AND BSD-3-Clause-Open-MPI AND 0BSD AND Zlib AND CC0-1.0"
+
+# ---- 9. Smoke test, and the image that is pushed. `release` needs the report of `smoke`, so one build cannot push an untested image.
+FROM final AS smoke
+RUN set -eu; sh /opt/inix/share/inix/scripts/image/smoke.sh > /smoke.txt 2>&1 || { cat /smoke.txt; exit 1; }; cat /smoke.txt
+
+FROM final AS release
+COPY --from=smoke /smoke.txt /opt/inix/share/inix/SMOKE.txt

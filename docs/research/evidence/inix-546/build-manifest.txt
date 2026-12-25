@@ -1,0 +1,55 @@
+check.py in/WatchIndependent-watchOS-Debug-WatchIndependent.app/WatchIndependent.app: rc=1, 1 failing checks, 1 explained
+    FAIL WatchIndependent.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+check.py in/ExtensionHost-iOS-Debug-ExtensionHost.app/ExtensionHost.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchCompanion-iOS_Simulator-Debug-CompanionWatch.app/CompanionWatch.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchCompanion-iOS_Simulator-Debug-WatchCompanion.app/WatchCompanion.app: rc=0, 0 failing checks, 0 explained
+check.py in/VisionProbe-visionOS_Simulator-Release-VisionProbe.app/VisionProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/ExtensionHost-iOS-Release-ExtensionHost.app/ExtensionHost.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchIndependent-watchOS_Simulator-Release-WatchIndependent.app/WatchIndependent.app: rc=0, 0 failing checks, 0 explained
+check.py in/VisionProbe-visionOS-Release-VisionProbe.app/VisionProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/ExtensionHost-iOS_Simulator-Release-ExtensionHost.app/ExtensionHost.app: rc=0, 0 failing checks, 0 explained
+check.py in/TvProbe-tvOS_Simulator-Debug-TvProbe.app/TvProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchCompanion-iOS-Debug-WatchCompanion.app/WatchCompanion.app: rc=1, 1 failing checks, 1 explained
+    FAIL WatchCompanion.app/CompanionWatch.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+check.py in/WatchCompanion-iOS-Debug-CompanionWatch.app/CompanionWatch.app: rc=1, 1 failing checks, 1 explained
+    FAIL CompanionWatch.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+check.py in/WatchCompanion-iOS-Release-CompanionWatch.app/CompanionWatch.app: rc=1, 1 failing checks, 1 explained
+    FAIL CompanionWatch.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+check.py in/WatchCompanion-iOS-Release-WatchCompanion.app/WatchCompanion.app: rc=1, 1 failing checks, 1 explained
+    FAIL WatchCompanion.app/CompanionWatch.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+check.py in/TvProbe-tvOS-Release-TvProbe.app/TvProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/ExtensionHost-iOS_Simulator-Debug-ExtensionHost.app/ExtensionHost.app: rc=0, 0 failing checks, 0 explained
+check.py in/VisionProbe-visionOS-Debug-VisionProbe.app/VisionProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/TvProbe-tvOS_Simulator-Release-TvProbe.app/TvProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/VisionProbe-visionOS_Simulator-Debug-VisionProbe.app/VisionProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchCompanion-iOS_Simulator-Release-WatchCompanion.app/WatchCompanion.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchCompanion-iOS_Simulator-Release-CompanionWatch.app/CompanionWatch.app: rc=0, 0 failing checks, 0 explained
+check.py in/TvProbe-tvOS-Debug-TvProbe.app/TvProbe.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchIndependent-watchOS_Simulator-Debug-WatchIndependent.app/WatchIndependent.app: rc=0, 0 failing checks, 0 explained
+check.py in/WatchIndependent-watchOS-Release-WatchIndependent.app/WatchIndependent.app: rc=1, 1 failing checks, 1 explained
+    FAIL WatchIndependent.app: Mach-O minos equals the Info.plist minimum (explained: arm64 watchOS slice minos 26.0)
+FAIL WatchIndependent.app (watchos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 16/17, failed ['WatchIndependent.app: Mach-O minos equals the Info.plist minimum']
+ok   ExtensionHost.app (iphoneos): 7 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 37/37
+ok   CompanionWatch.app (watchsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   WatchCompanion.app (iphonesimulator): 8 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 39/39
+ok   VisionProbe.app (xrsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   ExtensionHost.app (iphoneos): 7 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 37/37
+ok   WatchIndependent.app (watchsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   VisionProbe.app (xros): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   ExtensionHost.app (iphonesimulator): 7 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 37/37
+ok   TvProbe.app (appletvsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+FAIL WatchCompanion.app (iphoneos): 8 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 38/39, failed ['WatchCompanion.app/CompanionWatch.app: Mach-O minos equals the Info.plist minimum']
+FAIL CompanionWatch.app (watchos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 16/17, failed ['CompanionWatch.app: Mach-O minos equals the Info.plist minimum']
+FAIL CompanionWatch.app (watchos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 16/17, failed ['CompanionWatch.app: Mach-O minos equals the Info.plist minimum']
+FAIL WatchCompanion.app (iphoneos): 8 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 38/39, failed ['WatchCompanion.app/CompanionWatch.app: Mach-O minos equals the Info.plist minimum']
+ok   TvProbe.app (appletvos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   ExtensionHost.app (iphonesimulator): 7 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 37/37
+ok   VisionProbe.app (xros): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   TvProbe.app (appletvsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   VisionProbe.app (xrsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   WatchCompanion.app (iphonesimulator): 8 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 39/39
+ok   CompanionWatch.app (watchsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   TvProbe.app (appletvos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+ok   WatchIndependent.app (watchsimulator): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 17/17
+FAIL WatchIndependent.app (watchos): 3 paths equal=True, Info.plist equal=True, executable bytes equal=True, ipa members equal=n/a, checker 16/17, failed ['WatchIndependent.app: Mach-O minos equals the Info.plist minimum']
+roundtrip: 24 bundles, 6 failing, 6 of them explained by the watchOS arm64 minos 26.0 slice, 0 unexplained

@@ -1,0 +1,226 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-055",
+ "created_utc": "2026-10-22T06:19:06Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0bbb80fe0ce6a70ddfe976a815e0b29fa6659aa1",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [],
+ "commands": [
+  {
+   "id": "ios-lab-metal-cold",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:16:15Z",
+   "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-metal-warm",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:16:54Z",
+   "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-metal-poison",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-22T06:17:06Z",
+   "log_sha256": "86bebad77b4a23f92bea25ec32b37420ffcf46db76aeb8831a5ac46dc7e5a149",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-metal-keypoison-second-installer-hash",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:17:07Z",
+   "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-metal-keypoison-other-wine-version",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:18:11Z",
+   "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-metal-keypoison-planted-prefix-identity",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:18:17Z",
+   "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "report",
+   "path": "docs/research/artifacts/inix-369/ios-lab-metal-perf-report.json",
+   "sha256": "17a9234de98d097b1e96deea1ba0a6cdc0313847dd5f9cb4cef31a4bb5f1f85f"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-metal-cold",
+    "ios-lab-metal-warm",
+    "ios-lab-metal-poison",
+    "ios-lab-metal-keypoison-second-installer-hash",
+    "ios-lab-metal-keypoison-other-wine-version",
+    "ios-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-metal-cold",
+    "ios-lab-metal-warm",
+    "ios-lab-metal-poison",
+    "ios-lab-metal-keypoison-second-installer-hash",
+    "ios-lab-metal-keypoison-other-wine-version",
+    "ios-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-metal-cold",
+    "ios-lab-metal-warm",
+    "ios-lab-metal-poison",
+    "ios-lab-metal-keypoison-second-installer-hash",
+    "ios-lab-metal-keypoison-other-wine-version",
+    "ios-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-metal-cold",
+    "ios-lab-metal-warm",
+    "ios-lab-metal-poison",
+    "ios-lab-metal-keypoison-second-installer-hash",
+    "ios-lab-metal-keypoison-other-wine-version",
+    "ios-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is executed on an Apple platform."
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-poisoned-cache-false-pass",
+   "stage": "compile",
+   "description": "a cell whose output follows a poisoned cache is reported FALSE-PASS",
+   "command_id": "ios-lab-metal-cold",
+   "expected_failure": "FALSE-PASS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-nondeterministic-cell",
+   "stage": "compile",
+   "description": "a cell whose output differs between cold and warm is reported DIFFERENT",
+   "command_id": "ios-lab-metal-cold",
+   "expected_failure": "DIFFERENT",
+   "result": "pass"
+  },
+  {
+   "id": "neg-failing-cold-run",
+   "stage": "compile",
+   "description": "a cell that fails its cold run is bad and gets no warm or poison run",
+   "command_id": "ios-lab-metal-cold",
+   "expected_failure": "cold_ok",
+   "result": "pass"
+  },
+  {
+   "id": "neg-cache-unused",
+   "stage": "compile",
+   "description": "a cell with an empty cache is flagged cache-unused instead of passing isolation silently",
+   "command_id": "ios-lab-metal-cold",
+   "expected_failure": "cache-unused",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "ios-lab-metal: byte-equal, isolation failed-loudly. Host load before 60.0 on 128 CPUs. The negatives are proven offline by perf.py --self-test."
+ }
+}

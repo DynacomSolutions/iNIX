@@ -1,0 +1,347 @@
+== STEP host
+launchd: iNIX stand-in
+domains:gui
+print gui/UID rc=0 first=DOMAIN = {
+print user/UID rc=0 first=DOMAIN = {
+print missing service rc=113 Bad request. Could not find service "dev.inix.none751" in domain for user gui: UID
+print system rc=0 first=system = {
+== STEP err: print gui/99999
+rc=112
+Bad request.
+Could not find domain for user gui: 99999
+== STEP err: print user/99999
+rc=1
+Could not print domain: 1: Operation not permitted
+== STEP err: print bogus
+rc=64
+Unrecognized target specifier.
+Usage: launchctl print <domain-target> | <service-target>
+<service-target> takes a form of <domain-target>/<service-id>.
+Please refer to `man launchctl` for explanation of the <domain-target> specifiers.
+== STEP err: bootout bogus
+rc=64
+Unrecognized target specifier.
+Usage: launchctl bootout [--wait] <domain-target> [service-path1, service-path2, ...] | <service-target>
+        --wait  Waits for bootout to complete before returning. Only applicable
+                to a single service target. (WARNING: this may block
+                indefinitely).
+<service-target> takes a form of <domain-target>/<service-id>.
+Please refer to `man launchctl` for explanation of the <domain-target> specifiers.
+== STEP err: bootout gui/UID/dev.inix.none751
+rc=3
+Boot-out failed: 3: No such process
+== STEP err: kickstart gui/UID/dev.inix.none751
+rc=113
+Could not find service "dev.inix.none751" in domain for user gui: UID
+== STEP err: kill TERM gui/UID/dev.inix.none751
+rc=113
+Could not find service "dev.inix.none751" in domain for user gui: UID
+== STEP err: bootstrap gui/UID
+rc=0
+
+== STEP err: frobnicate
+rc=1
+Unrecognized subcommand: frobnicate
+Usage: launchctl <subcommand> ... | help [subcommand]
+Many subcommands take a target specifier that refers to a domain or service
+within that domain. The available specifier forms are:
+
+system/[service-name]
+Targets the system-wide domain or service within. Root privileges are required
+to make modifications.
+== STEP err: list dev.inix.none751
+rc=113
+Could not find service "dev.inix.none751" in domain for port
+== DOMAIN gui
+== STEP print-before
+rc=113
+Bad request.
+Could not find service "LABEL" in domain for user gui: UID
+== STEP bootstrap
+rc=0
+
+== STEP attested
+rc=0
+== RAW print-running
+DOMAIN/LABEL = {
+	active count = 1
+	path = WORK/LaunchAgents/LABEL.plist
+	type = LaunchAgent
+	state = running
+
+	program = WORK/agent751
+	arguments = {
+		WORK/agent751
+		serve
+		PORT
+	}
+
+	stdout path = WORK/gui-agent.log
+	stderr path = WORK/gui-agent.log
+	inherited environment = {
+		SSH_AUTH_SOCK => <repo-root>/.data/_host/tmp/inix-751/state-m/com.apple.launchd.inix/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		HOME => HOME
+		PROBE_VALUE => a value with spaces
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+		XPC_SERVICE_NAME => LABEL
+	}
+
+	domain = DOMAIN
+	minimum runtime = 10
+	exit timeout = 5
+	runs = 1
+	pid = PID
+	last exit code = (never exited)
+
+	spawn type = daemon (3)
+
+	properties = keepalive | runatload | inferred program
+}
+== END
+== STEP print-running
+DOMAIN/LABEL = {
+active count = 1
+path = WORK/LaunchAgents/LABEL.plist
+type = LaunchAgent
+state = running
+program = WORK/agent751
+stdout path = WORK/gui-agent.log
+stderr path = WORK/gui-agent.log
+runs = 1
+last exit code = (never exited)
+last terminating signal = 
+pid set = yes
+	arguments = {
+		WORK/agent751
+		serve
+		PORT
+	}
+== STEP agent-start
+start pid=PID ppid=PPID uid=UID euid=EUID
+cwd=/
+stdin=chr
+env DYLD_SHARED_REGION HOME LOGNAME OSLogRateLimit PATH PROBE_VALUE SHELL SSH_AUTH_SOCK TMPDIR USER XPC_FLAGS XPC_SERVICE_NAME __CFPREFERENCES_AVOID_DAEMON
+PROBE_VALUE=a value with spaces
+XPC_SERVICE_NAME=LABEL
+reply=attested LABEL
+attested and ready
+== STEP listener
+hello LABEL
+== STEP bootstrap-again
+rc=5
+Bootstrap failed: 5: Input/output error
+Try re-running the command as root for richer errors.
+== STEP list-label
+rc=0
+{
+	"StandardOutPath" = "WORK/gui-agent.log";
+	"LimitLoadToSessionType" = "Aqua";
+	"StandardErrorPath" = "WORK/gui-agent.log";
+	"Label" = "LABEL";
+	"OnDemand" = false;
+	"LastExitStatus" = 0;
+	"PID" = PID;
+	"Program" = "WORK/agent751";
+	"ProgramArguments" = (
+		"WORK/agent751";
+		"serve";
+		"PORT";
+	);
+};
+== STEP list-line
+PID	0	LABEL
+== STEP keepalive-after-kill9
+rc=0
+== RAW print-after-kill9
+DOMAIN/LABEL = {
+	active count = 1
+	path = WORK/LaunchAgents/LABEL.plist
+	type = LaunchAgent
+	state = running
+
+	program = WORK/agent751
+	arguments = {
+		WORK/agent751
+		serve
+		PORT
+	}
+
+	stdout path = WORK/gui-agent.log
+	stderr path = WORK/gui-agent.log
+	inherited environment = {
+		SSH_AUTH_SOCK => <repo-root>/.data/_host/tmp/inix-751/state-m/com.apple.launchd.inix/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		HOME => HOME
+		PROBE_VALUE => a value with spaces
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+		XPC_SERVICE_NAME => LABEL
+	}
+
+	domain = DOMAIN
+	minimum runtime = 10
+	exit timeout = 5
+	runs = 2
+	pid = PID
+	last terminating signal = Killed: 9
+
+	spawn type = daemon (3)
+
+	properties = keepalive | runatload | inferred program
+}
+== END
+state = running
+runs = 2
+last exit code = 
+last terminating signal = Killed: 9
+== STEP kickstart-k
+rc=0
+
+== STEP kickstart-restarted
+rc=0
+got SIGTERM lines = 0
+0
+state = running
+runs = 3
+last exit code = 0
+last terminating signal = 
+== STEP kill-bad-signal
+rc=64
+Invalid signal.
+Usage: launchctl kill <signal-number|signal-name> <service-target>
+== STEP kill-term
+rc=0
+
+== STEP kill-term-restarted
+rc=0
+got SIGTERM lines = 0
+0
+state = running
+runs = 4
+last exit code = 0
+last terminating signal = 
+== STEP bootout
+rc=0
+
+== STEP bootout-stopped
+rc=0
+got SIGTERM lines = 0
+0
+== STEP print-after-bootout
+rc=113
+Bad request.
+Could not find service "LABEL" in domain for user gui: UID
+== STEP bootout-again
+rc=3
+Boot-out failed: 3: No such process
+== STEP bootstrap-missing-file
+rc=5
+Bootstrap failed: 5: Input/output error
+Try re-running the command as root for richer errors.
+== STEP bootstrap-no-program
+rc=5
+Bootstrap failed: 5: Input/output error
+Try re-running the command as root for richer errors.
+== STEP bootstrap-exit
+rc=0
+
+== RAW print-exited
+DOMAIN/XLABEL = {
+	active count = 0
+	path = WORK/LaunchAgents/XLABEL.plist
+	type = LaunchAgent
+	state = not running
+
+	program = WORK/agent751
+	arguments = {
+		WORK/agent751
+		exit
+		3
+	}
+
+	stdout path = WORK/gui-exit.log
+	inherited environment = {
+		SSH_AUTH_SOCK => <repo-root>/.data/_host/tmp/inix-751/state-m/com.apple.launchd.inix/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		XPC_SERVICE_NAME => XLABEL
+	}
+
+	domain = DOMAIN
+	minimum runtime = 10
+	exit timeout = 5
+	runs = 1
+	last exit code = 3
+
+	spawn type = daemon (3)
+
+	properties = runatload | inferred program
+}
+== END
+== STEP print-exited
+state = not running
+runs = 1
+last exit code = 3
+last terminating signal = 
+pid set = no
+== STEP list-line-exited
+-	3	XLABEL
+== STEP kill-not-running
+rc=3
+No process to signal.
+== STEP kickstart-p-exited
+rc=0
+PID
+== STEP kickstart-exited-ran
+rc=0
+state = not running
+runs = 2
+last exit code = 3
+== STEP bootout-exited
+rc=0
+
+== STEP load-w
+rc=0
+
+== STEP load-running
+rc=0
+== STEP load-again
+rc=0
+Load failed: 5: Input/output error
+Try running `launchctl bootstrap` as root for richer errors.
+== STEP unload
+rc=0
+
+== STEP print-after-unload
+rc=113
+Bad request.
+Could not find service "LABEL" in domain for user gui: UID
+== STEP unload-not-loaded
+rc=0
+Unload failed: 5: Input/output error
+Try running `launchctl bootout` as root for richer errors.
+== STEP bootstrap-system-nonroot
+rc=5
+Bootstrap failed: 5: Input/output error
+Try re-running the command as root for richer errors.
+== DONE

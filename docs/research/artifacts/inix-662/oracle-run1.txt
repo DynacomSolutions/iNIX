@@ -1,0 +1,760 @@
+=== INIX-662 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+udid 350A6881-01D3-46C5-BC4D-E27842E4FE69
+bootstatus exit 0
+runtime root /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+<runner-temp>/inix662/a/iossimulator/UIProbe.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+<runner-temp>/inix662/a/iossimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix662/a/iossimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+<runner-temp>/inix662/a/iossimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix662/a/iossimulator/UIProbe.app: replacing existing signature
+=== INIX-662 XCODEBUILD
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix662/h/hosted.xctestrun -destination id=350A6881-01D3-46C5-BC4D-E27842E4FE69 -resultBundlePath <runner-temp>/inix662/r.xcresult
+Writing result bundle at path:
+	<runner-temp>/inix662/r.xcresult
+2026-11-02 21:18:15.057704-0800 UIProbe[2480:13168] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-11-02 21:18:15.060058-0800 UIProbe[2480:13710] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-11-02 21:18:15.126790-0800 UIProbe[2480:13707] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-11-02 21:18:15.352.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:18:15.353.
+Test Suite 'UnitTests' started at 2026-11-02 21:18:15.353.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.010) seconds
+Test session results, code coverage, and logs:
+	<runner-temp>/inix662/r.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-662 RESULT BUNDLE
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "350A6881-01D3-46C5-BC4D-E27842E4FE69",
+      "deviceName" : "inix-662",
+      "modelName" : "iPhone 17",
+      "osBuildNumber" : "24A434",
+      "osVersion" : "27.0",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "duration" : "0.0014s",
+                  "durationInSeconds" : 0.0014289617538452148,
+                  "name" : "testArithmetic()",
+                  "nodeIdentifier" : "UnitTests/testArithmetic()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.00077s",
+                  "durationInSeconds" : 0.0007729530334472656,
+                  "name" : "testExpectation()",
+                  "nodeIdentifier" : "UnitTests/testExpectation()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "duration" : "0.0035s",
+                  "durationInSeconds" : 0.0034760236740112305,
+                  "name" : "testThrowing()",
+                  "nodeIdentifier" : "UnitTests/testThrowing()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                }
+              ],
+              "name" : "UnitTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+            }
+          ],
+          "name" : "UnitTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+        }
+      ],
+      "name" : "Test Plan",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Test Scheme Action"
+    }
+  ]
+}
+--- <runner-temp>/inix662/diag/0_Test_inix-662_Diagnostics/UnitTests-4FB82A63-4FC6-4E1D-8B6F-EFDC90A22C2D-Configuration-Test Scheme Action-Iteration-1/UnitTests-0C56A3D1-ABB0-4FBF-9176-DC99D211E38A/StandardOutputAndStandardError.txt
+2026-11-02 21:18:15.057704-0800 UIProbe[2480:13168] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-11-02 21:18:15.060058-0800 UIProbe[2480:13710] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-11-02 21:18:15.126790-0800 UIProbe[2480:13707] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'All tests' started at 2026-11-02 21:18:15.352.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:18:15.353.
+Test Suite 'UnitTests' started at 2026-11-02 21:18:15.353.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:18:15.362.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.006 (0.010) seconds
+=== INIX-662 HOST ENVIRONMENT
+--- <runner-temp>/inix662/cap/host-2480.env
+<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Bundle/Application/B97EB651-AB7E-4CD0-9D95-F7F86C014B4D/UIProbe.app/UIProbe
+IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69/syslogsock
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+SIMULATOR_MAINSCREEN_HEIGHT=2622
+SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/memory_warning_simulation
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/com.apple.coresimulator.audio.plist
+SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/350A6881-01D3-46C5-BC4D-E27842E4FE69
+SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS
+PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_HOST_HOME=<mac-home>
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application
+SIMULATOR_BOOT_TIME=1793683026
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+SIMULATOR_MAINSCREEN_PITCH=460.000000
+SIMULATOR_MAINSCREEN_WIDTH=1206
+SIMULATOR_MODEL_IDENTIFIER=iPhone18,3
+SIMULATOR_PRODUCT_CLASS=V57
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_ARCHS=arm64
+SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_DEVICE_NAME=inix-662
+SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application
+SIMULATOR_MAINSCREEN_SCALE=3.000000
+SIMULATOR_UDID=350A6881-01D3-46C5-BC4D-E27842E4FE69
+SIMULATOR_VERSION_INFO=CoreSimulator
+CA_ASSERT_MAIN_THREAD_TRANSACTIONS=0
+RUN_DESTINATION_DEVICE_NAME=inix-662
+LLVM_PROFILE_FILE=/dev/null
+XCInjectBundleInto=unused
+DYLD_LIBRARY_PATH=<runner-temp>/inix662/h:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib:<runner-temp>/inix662/h:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib
+XCTestBundlePath=PlugIns/UnitTests.xctest
+RUN_DESTINATION_DEVICE_PLATFORM_IDENTIFIER=com.apple.platform.iphonesimulator
+RUN_DESTINATION_DEVICE_UDID=350A6881-01D3-46C5-BC4D-E27842E4FE69
+DYLD_INSERT_LIBRARIES=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+_DYLD_CLOSURE_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/Application/A61F475B-D049-4948-8A29-921A4C348142
+XCTestSessionIdentifier=F4F6A407-97BE-4EE2-B69B-7F806F0FA598
+NSUnbufferedIO=YES
+__XPC_LLVM_PROFILE_FILE=/dev/null
+TERM=dumb
+XCTestBundleInjectPath=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/Application/A61F475B-D049-4948-8A29-921A4C348142
+XCTestConfigurationFilePath=
+SWIFT_BACKTRACE=enable=no
+OS_ACTIVITY_DT_MODE=YES
+HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/Application/A61F475B-D049-4948-8A29-921A4C348142
+DYLD_FRAMEWORK_PATH=<runner-temp>/inix662/h:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks:<runner-temp>/inix662/h:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks
+CA_DEBUG_TRANSACTIONS=0
+TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/Application/A61F475B-D049-4948-8A29-921A4C348142/tmp
+XPC_SERVICE_NAME=UIKitApplication:uk.co.dynacom.inix.uiprobe[d4ac][rb-legacy]
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.JyH18Iyy79/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.1ALfCAhqRy/com.apple.testmanagerd.unix-domain.socket
+RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.hWfuIRV13b/com.apple.webinspectord_sim.socket
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS
+XPC_FLAGS=1
+=== INIX-662 XCTESTCONFIGURATION
+=== INIX-662 TESTMANAGERD
+--- <runner-temp>/inix662/cap/tmd-2165.env
+/Volumes/Xcode/Runtimes/iOS
+IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69/syslogsock
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+SIMULATOR_MAINSCREEN_HEIGHT=2622
+SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/memory_warning_simulation
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/com.apple.coresimulator.audio.plist
+SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/350A6881-01D3-46C5-BC4D-E27842E4FE69
+SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS
+PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_HOST_HOME=<mac-home>
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application
+SIMULATOR_BOOT_TIME=1793683026
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+SIMULATOR_MAINSCREEN_PITCH=460.000000
+SIMULATOR_MAINSCREEN_WIDTH=1206
+SIMULATOR_MODEL_IDENTIFIER=iPhone18,3
+SIMULATOR_PRODUCT_CLASS=V57
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_ARCHS=arm64
+SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_DEVICE_NAME=inix-662
+SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application
+SIMULATOR_MAINSCREEN_SCALE=3.000000
+SIMULATOR_UDID=350A6881-01D3-46C5-BC4D-E27842E4FE69
+SIMULATOR_VERSION_INFO=CoreSimulator
+XPC_SERVICE_NAME=com.apple.testmanagerd
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.JyH18Iyy79/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.1ALfCAhqRy/com.apple.testmanagerd.unix-domain.socket
+RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.hWfuIRV13b/com.apple.webinspectord_sim.socket
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS
+CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS
+HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/tmp/
+XPC_FLAGS=19
+--- <runner-temp>/inix662/cap/tmd-2341.env
+/usr/libexec/testmanagerd
+--- <runner-temp>/inix662/cap/tmd-2165.lsof
+COMMAND    PID  USER   FD   TYPE DEVICE   SIZE/OFF                NODE NAME
+testmanag 2165 admin  cwd    DIR   1,20        704                   2 /
+testmanag 2165 admin  txt    REG    1,4    1511344              173205 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+testmanag 2165 admin  txt    REG    1,4     701824              174030 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/dyld_sim
+testmanag 2165 admin  txt    REG   1,20    2374000 1152921500312573277 /usr/lib/dyld
+testmanag 2165 admin  txt    REG    1,4 2043297792              916662 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+testmanag 2165 admin  txt    REG    1,4 1786019840              916661 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64.01
+testmanag 2165 admin    0r   CHR    3,2        0t0                 343 /dev/null
+testmanag 2165 admin    1u   CHR    3,2        0t0                 343 /dev/null
+testmanag 2165 admin    2u   CHR    3,2        0t0                 343 /dev/null
+testmanag 2165 admin    9r   DIR   1,22        128                  17 /System/Volumes/Preboot/Cryptexes/OS
+--- <runner-temp>/inix662/cap/tmd-2341.lsof
+COMMAND    PID  USER   FD   TYPE DEVICE SIZE/OFF                NODE NAME
+testmanag 2341 admin  cwd    DIR   1,20      704                   2 /
+testmanag 2341 admin  txt    REG   1,20  2859936 1152921500312575729 /usr/libexec/testmanagerd
+testmanag 2341 admin  txt    REG   1,20  2374000 1152921500312573277 /usr/lib/dyld
+testmanag 2341 admin    0r   CHR    3,2      0t0                 343 /dev/null
+testmanag 2341 admin    1u   CHR    3,2      0t0                 343 /dev/null
+testmanag 2341 admin    2u   CHR    3,2      0t0                 343 /dev/null
+Warning: Please switch to user/foreground/com.apple.testmanagerd service identifier (rdar://78126471)
+user/501/com.apple.testmanagerd = {
+	active count = 4
+	path = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/LaunchDaemons/com.apple.testmanagerd.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+	global environment = {
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69/syslogsock
+		SIMULATOR_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.350A6881-01D3-46C5-BC4D-E27842E4FE69
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		IPHONE_SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		LS_ENABLE_BUNDLE_LOCALIZATION_CACHING => 1
+		SIMULATOR_HID_SYSTEM_MANAGER => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+		SIMULATOR_MAINSCREEN_HEIGHT => 2622
+		SIMULATOR_MEMORY_WARNINGS => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/memory_warning_simulation
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/com.apple.coresimulator.audio.plist
+		SIMULATOR_LOG_ROOT => <mac-home>/Library/Logs/CoreSimulator/350A6881-01D3-46C5-BC4D-E27842E4FE69
+		SIMULATOR_RUNTIME_BUILD_VERSION => 24A434
+		DYLD_ROOT_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+		SIMULATOR_HOST_HOME => <mac-home>
+		SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		IPHONE_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_BOOT_TIME => 1793683026
+		SIMULATOR_CAPABILITIES => /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype/Contents/Resources/capabilities.plist
+		SIMULATOR_FRAMEBUFFER_FRAMEWORK => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+		SIMULATOR_LEGACY_ASSET_SUFFIX => iphone
+		SIMULATOR_MAINSCREEN_PITCH => 460.000000
+		SIMULATOR_MAINSCREEN_WIDTH => 1206
+		SIMULATOR_MODEL_IDENTIFIER => iPhone18,3
+		SIMULATOR_PRODUCT_CLASS => V57
+		SIMULATOR_RUNTIME_VERSION => 27.0
+		SIMULATOR_ARCHS => arm64
+		SIMULATOR_AUDIO_SETTINGS_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/var/run/simulatoraudio/audiosettings.plist
+		SIMULATOR_DEVICE_NAME => inix-662
+		SIMULATOR_EXTENDED_DISPLAY_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_MAINSCREEN_SCALE => 3.000000
+		SIMULATOR_UDID => 350A6881-01D3-46C5-BC4D-E27842E4FE69
+		SIMULATOR_VERSION_INFO => CoreSimulator 1171.7 - Device: inix-662 (350A6881-01D3-46C5-BC4D-E27842E4FE69) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17
+	}
+
+	inherited environment = {
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.JyH18Iyy79/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.1ALfCAhqRy/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.hWfuIRV13b/com.apple.webinspectord_sim.socket
+	}
+
+	default environment = {
+		DYLD_FALLBACK_FRAMEWORK_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+		DYLD_FALLBACK_LIBRARY_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/tmp/
+	}
+
+	environment = {
+		XPC_SERVICE_NAME => com.apple.testmanagerd
+	}
+
+	domain = user/501
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 2165
+	immediate reason = ipc (socket)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+=== INIX-662 UNIFIED LOG
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-02 21:17:31.900 Df InputUI[2022:2b34] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:31.901 Df InputUI[2022:2b34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:31.901 Df InputUI[2022:2b34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:31.901 Df InputUI[2022:2b34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:32.983 Df WidgetRenderer_Default[2076:2c54] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:32.984 Df WidgetRenderer_Default[2076:2c54] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:32.984 Df WidgetRenderer_Default[2076:2c54] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:32.984 Df WidgetRenderer_Default[2076:2c54] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:33.629 Df PosterBoard[1939:28e0] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:33.630 Df PosterBoard[1939:28e0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:33.630 Df PosterBoard[1939:28e0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:33.630 Df PosterBoard[1939:28e0] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.398 Df GradientPosterExtension[2164:2d79] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:36.398 Df GradientPosterExtension[2164:2d79] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.398 Df GradientPosterExtension[2164:2d79] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.399 Df GradientPosterExtension[2164:2d79] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.407 Df ExtragalacticPoster[2167:2d83] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:36.408 Df ExtragalacticPoster[2167:2d83] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.415 Df ExtragalacticPoster[2167:2d83] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.416 Df ExtragalacticPoster[2167:2d83] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.604 Df Unity2025Poster[2168:2d90] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:36.604 Df Unity2025Poster[2168:2d90] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.604 Df Unity2025Poster[2168:2d90] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:36.604 Df Unity2025Poster[2168:2d90] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:37.135 Df MercuryPosterExtension[2169:2d9a] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:37.136 Df MercuryPosterExtension[2169:2d9a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:37.136 Df MercuryPosterExtension[2169:2d9a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:37.136 Df MercuryPosterExtension[2169:2d9a] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.013 Df AegirPoster[2173:2da5] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:38.014 Df AegirPoster[2173:2da5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.014 Df AegirPoster[2173:2da5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.014 Df AegirPoster[2173:2da5] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.308 Df InfographPoster[2175:2dc1] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:38.309 Df InfographPoster[2175:2dc1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.309 Df InfographPoster[2175:2dc1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.309 Df InfographPoster[2175:2dc1] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.975 Df ClockPosterExtension[2204:2dfb] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:38.975 Df ClockPosterExtension[2204:2dfb] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.975 Df ClockPosterExtension[2204:2dfb] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:38.975 Df ClockPosterExtension[2204:2dfb] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:39.456 Df UnityPoster[2210:2e09] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:39.457 Df UnityPoster[2210:2e09] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:39.457 Df UnityPoster[2210:2e09] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:39.457 Df UnityPoster[2210:2e09] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:40.752 Df PhotosPosterProvider[2218:2e34] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:40.753 Df PhotosPosterProvider[2218:2e34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:40.753 Df PhotosPosterProvider[2218:2e34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:40.753 Df PhotosPosterProvider[2218:2e34] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.157 Df ImagePlaygroundPosterExtension[2222:2e4c] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:41.157 Df ImagePlaygroundPosterExtension[2222:2e4c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.158 Df ImagePlaygroundPosterExtension[2222:2e4c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.158 Df ImagePlaygroundPosterExtension[2222:2e4c] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.668 Df PridePosterExtension[2223:2e55] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:41.669 Df PridePosterExtension[2223:2e55] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.669 Df PridePosterExtension[2223:2e55] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:41.669 Df PridePosterExtension[2223:2e55] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:43.101 Df AmbientPhotoFramePosterProvider[2237:2ea6] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:43.101 Df AmbientPhotoFramePosterProvider[2237:2ea6] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:43.101 Df AmbientPhotoFramePosterProvider[2237:2ea6] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:43.101 Df AmbientPhotoFramePosterProvider[2237:2ea6] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.342 Df WeatherPoster[2250:2ed8] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:44.342 Df WeatherPoster[2250:2ed8] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.342 Df WeatherPoster[2250:2ed8] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.342 Df WeatherPoster[2250:2ed8] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.407 Df CollectionsPoster[2251:2eda] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:44.407 Df CollectionsPoster[2251:2eda] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.407 Df CollectionsPoster[2251:2eda] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.407 Df CollectionsPoster[2251:2eda] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.534 Df EmojiPosterExtension[2252:2edc] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:44.534 Df EmojiPosterExtension[2252:2edc] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.534 Df EmojiPosterExtension[2252:2edc] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:44.535 Df EmojiPosterExtension[2252:2edc] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:46.521 Df MercuryPosterExtension[2255:2f25] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:17:46.521 Df MercuryPosterExtension[2255:2f25] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:46.522 Df MercuryPosterExtension[2255:2f25] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:46.522 Df MercuryPosterExtension[2255:2f25] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:17:51.353 A  testmanagerd[2165:2d7f] (libsystem_containermanager.dylib) container_query_t
+2026-11-02 21:17:51.353 Df testmanagerd[2165:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24A434 - 612 - 0x4
+2026-11-02 21:17:51.355 Df testmanagerd[2165:2d7f] [com.apple.containermanager:query] Query; personaid = 4294967295, type = NOPERSONA, name = <unknown>, origin [pid = 0, personaid = 0], proximate [pid = 0, personaid = 0], euid = 501, uid = 501, class = 10, identifier = [(null)](0), gidentifier = [(null)](0), flags = 900000003
+2026-11-02 21:17:51.363 I  testmanagerd[2165:2d7f] [com.apple.containermanager:query] Query result; index [0] [daemon:com.apple.testmanagerd:501::(9690AC58-F6D8-4D71-9F92-B2CA10D23C90):{501:20:u+rwx,g+rx,o+rx}] {NEW} <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535
+2026-11-02 21:17:51.364 A  testmanagerd[2165:2d7f] (libsystem_containermanager.dylib) container_copy_sandbox_token
+2026-11-02 21:17:51.364 Df testmanagerd[2165:2d7f] Successfully created data container at file://<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535/
+2026-11-02 21:17:51.365 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Data container URL: file://<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535/
+2026-11-02 21:17:51.366 Df testmanagerd[2165:2d7f] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535/tmp/Attachments
+2026-11-02 21:17:51.367 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming remote runner connections from <NSXPCListener: 0x1024c48c0> service: com.apple.dt.xctestd.remote.runner
+2026-11-02 21:17:51.367 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101cce9e0] activating connection: mach=true listener=true peer=false name=com.apple.dt.xctestd.remote.runner
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101cce9e0] listener failed to activate: xpc_error=[1: Operation not permitted]
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101cce9e0] invalidated after a failed init
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from <NSXPCListener: 0x1024c4980> service: com.apple.testmanagerd.control
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101ccef00] activating connection: mach=true listener=true peer=false name=com.apple.testmanagerd.control
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from named socket com.apple.testmanagerd.unix-domain.socket
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from named socket com.apple.testmanagerd.remote-automation.uds
+2026-11-02 21:17:51.368 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] IDE connected over socket 5
+2026-11-02 21:17:51.368 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] IDE connected over socket 6
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming test runner connections from <NSXPCListener: 0x1024c49c0> service: com.apple.testmanagerd
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101ccf100] activating connection: mach=true listener=true peer=false name=com.apple.testmanagerd
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Listening for incoming test target connections from <NSXPCListener: 0x1024c4a00> service: com.apple.dt.xctestd.target
+2026-11-02 21:17:51.368 Df testmanagerd[2165:2d7f] [com.apple.xpc:connection] [0x101ccf280] activating connection: mach=true listener=true peer=false name=com.apple.dt.xctestd.target
+2026-11-02 21:17:51.371 Df testmanagerd[2165:3079] [com.apple.xpc:connection] [0x102590000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-11-02 21:17:51.694 Df testmanagerd[2165:307b] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535/tmp/Attachments/ as attachments directory
+2026-11-02 21:17:51.695 Df testmanagerd[2165:307c] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Data/InternalDaemon/23D15893-66F7-450B-A21C-1F26E7DBE535/tmp/Attachments/ as attachments directory
+2026-11-02 21:17:51.702 Df testmanagerd[2165:307b] [com.apple.dt.xctest:HarnessSession] Harness initiated session for test runner with id F4F6A407-97BE-4EE2-B69B-7F806F0FA598
+2026-11-02 21:17:51.702 Df testmanagerd[2165:307d] [com.apple.dt.xctest:HarnessSession] Waiting for harness to handle response to session initiation before notifying delegate
+2026-11-02 21:17:51.703 Df testmanagerd[2165:307d] [com.apple.dt.xctest:Default] Setting session <XCTDaemon.XCTDHarnessSession: 0x1024f8be0> for identifier F4F6A407-97BE-4EE2-B69B-7F806F0FA598
+2026-11-02 21:17:51.703 Df testmanagerd[2165:307c] [com.apple.dt.xctest:HarnessSession] Initiating control session with harness capabilities <XCTCapabilities: 0x101cc9ae0>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:17:51.703 Df testmanagerd[2165:307c] [com.apple.dt.xctest:HarnessSession] Harness initiated control session
+2026-11-02 21:17:51.703 Df testmanagerd[2165:307c] [com.apple.dt.xctest:Default] Adding control session <XCTDaemon.XCTDHarnessSession: 0x1024f8d20> with capabilities <XCTCapabilities: 0x101cc9ae0>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:17:51.703 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1024f8d20> to the set of unidentified harness sessions
+2026-11-02 21:17:51.703 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1024f8be0> to the set of unidentified harness sessions
+2026-11-02 21:17:51.707 Df testmanagerd[2165:2d7f] [com.apple.dt.xctest:Default] Launched testmanagerd from /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd, modified on Thursday, 3 September 2026 at 2:58:48 AM Pacific Daylight Time
+2026-11-02 21:18:14.478 Df Family[2604:3549] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:18:14.478 Df Family[2604:3549] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.478 Df Family[2604:3549] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.478 Df Family[2604:3549] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.808 Df UIProbe[2480:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24A434 - 612 - 0x4
+2026-11-02 21:18:14.891 Df UIProbe[2480:3370] [com.apple.UIKit.tracing:UITraceManager] UITraceInitialize: registering notify listener
+2026-11-02 21:18:14.891 Df UIProbe[2480:3370] [com.apple.UIKit.tracing:UITraceManager] handle_trace_notification: received notify (state=0)
+2026-11-02 21:18:14.892 Df UIProbe[2480:3370] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-11-02 21:18:14.892 Df UIProbe[2480:358b] [com.apple.xpc:connection] [0x104140000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-11-02 21:18:14.893 Df UIProbe[2480:358d] [com.apple.xpc:connection] [0x104140140] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-11-02 21:18:14.894 A  UIProbe[2480:358c] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-11-02 21:18:14.900 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason added: 10; deactivation reasons: 0 -> 1024; animating application lifecycle event: 0
+2026-11-02 21:18:14.900 Df UIProbe[2480:3370] [com.apple.runningboard:connection] Initializing connection
+2026-11-02 21:18:14.900 Df UIProbe[2480:3370] [com.apple.runningboard:process] Removing all cached process handles
+2026-11-02 21:18:14.900 Df UIProbe[2480:358d] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-11-02 21:18:14.901 Df UIProbe[2480:3370] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.open
+2026-11-02 21:18:14.901 Df UIProbe[2480:358b] [com.apple.UIKit:BackgroundTask] Creating new assertion because there is no existing background assertion.
+2026-11-02 21:18:14.901 Df UIProbe[2480:358b] [com.apple.UIKit:BackgroundTask] Creating new background assertion
+2026-11-02 21:18:14.901 Df UIProbe[2480:3370] [com.apple.BoardServices:Injection] activating monitor for service com.apple.frontboard.workspace-service
+2026-11-02 21:18:14.901 Df UIProbe[2480:358b] [com.apple.UIKit:BackgroundTask] Created new background assertion <BKSProcessAssertion: 0x1041a82d0>
+2026-11-02 21:18:14.901 Df UIProbe[2480:358d] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-11-02 21:18:14.901 Df UIProbe[2480:358d] [com.apple.xpc:connection] [0x104140280] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-11-02 21:18:14.901 I  UIProbe[2480:358b] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 0 for uk.co.dynacom.inix.uiprobe" ID:(null) target:2480>
+2026-11-02 21:18:14.901 A  UIProbe[2480:358f] (RunningBoardServices) didChangeInheritances
+2026-11-02 21:18:14.902 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.frontboard.systemappservices
+2026-11-02 21:18:14.902 Df UIProbe[2480:358d] [com.apple.runningboard:connection] Handshake succeeded
+2026-11-02 21:18:14.902 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x104144ba0; target: com.apple.frontboard.systemappservices; service: com.apple.frontboard.workspace-service>
+2026-11-02 21:18:14.902 Df UIProbe[2480:358d] [com.apple.runningboard:connection] Identity resolved as app<uk.co.dynacom.inix.uiprobe((null))>
+2026-11-02 21:18:14.902 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x10411db80 com.apple.frontboard.systemappservices> attempting immediate handshake from activate
+2026-11-02 21:18:14.902 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x10411db80 com.apple.frontboard.systemappservices> sent handshake
+2026-11-02 21:18:14.902 Df UIProbe[2480:3370] [com.apple.runningboard:general] Added observer for process assertions expiration warning: <_RBSExpirationWarningClient: 0x104144f80>
+2026-11-02 21:18:14.902 Df UIProbe[2480:358b] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x1041a82d0>
+2026-11-02 21:18:14.902 Df UIProbe[2480:358b] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x1040dc980>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 190 (elapsed = 0).
+2026-11-02 21:18:14.902 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIApplicationSceneKeyboardSettings on FBSSceneSettings
+2026-11-02 21:18:14.903 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneOcclusionSettings> on FBSSceneSettings
+2026-11-02 21:18:14.903 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneInterfaceProtectionSettings> on FBSSceneSettings
+2026-11-02 21:18:14.903 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneDestructionClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.904 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferencesHostSettingsExtension on FBSSceneSettings
+2026-11-02 21:18:14.904 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneSafeAreaSettingsExtension on FBSSceneSettings
+2026-11-02 21:18:14.904 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneBarPositionSettingsExtension on FBSSceneSettings
+2026-11-02 21:18:14.905 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneLayoutPreferenceClientSettingsExtension on FBSSceneClientSettings
+2026-11-02 21:18:14.905 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIHomeAffordanceHostSceneSettings> on FBSSceneSettings
+2026-11-02 21:18:14.905 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISystemShellSceneHostingEnvironmentSettings on FBSSceneSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentSettings on FBSSceneSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRenderingEnvironmentClientSettings on FBSSceneClientSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneTransitioningHostSettings> on FBSSceneSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:3370] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:18:14.906 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneActivationInteractionSettings> on FBSSceneSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneFocusSystemSettings> on FBSSceneSettings
+2026-11-02 21:18:14.906 Df UIProbe[2480:3370] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.907 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationSettingsExtension on FBSSceneSettings
+2026-11-02 21:18:14.907 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneOrientationClientSettingsExtension on FBSSceneClientSettings
+2026-11-02 21:18:14.907 Df UIProbe[2480:3370] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.907 Df UIProbe[2480:3370] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:18:14.907 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneRegionSettings on FBSSceneSettings
+2026-11-02 21:18:14.907 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneWindowingControlClientSettings on FBSSceneClientSettings
+2026-11-02 21:18:14.908 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UICompanionSceneInterestClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.908 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIResourceConditionsSceneSettings> on FBSSceneSettings
+2026-11-02 21:18:14.908 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason added: 11; deactivation reasons: 1024 -> 3072; animating application lifecycle event: 0
+2026-11-02 21:18:14.908 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UIKeyboardInputScenePairingSettings on FBSSceneSettings
+2026-11-02 21:18:14.908 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingContentSizePreferenceClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.908 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension _UISceneHostingTraitCollectionPropagationSettings on FBSSceneSettings
+2026-11-02 21:18:14.909 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationSettings> on FBSSceneSettings
+2026-11-02 21:18:14.909 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingSheetPresentationClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.909 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneSettings
+2026-11-02 21:18:14.910 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIKit__UITypedKeyValueSceneSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.910 Df UIProbe[2480:3370] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x104140b40> for initial
+2026-11-02 21:18:14.910 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneHostingViewControllerPreferencePropagationClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.910 Df UIProbe[2480:358b] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneZoomTransitionSettings> on FBSSceneSettings
+2026-11-02 21:18:14.910 Df UIProbe[2480:3370] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x104140b40> for CADisplay KVO
+2026-11-02 21:18:14.911 Df UIProbe[2480:3592] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneSettingsCore on FBSSceneSettings
+2026-11-02 21:18:14.911 Df UIProbe[2480:3592] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneClientSettingsCore on FBSSceneClientSettings
+2026-11-02 21:18:14.911 Df UIProbe[2480:3370] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 1, category name = (null)
+2026-11-02 21:18:14.912 Df UIProbe[2480:3370] [com.apple.Accessibility:AXSupportCommon] Read CategoryName: per-app = 0, category name = (null)
+2026-11-02 21:18:14.914 Df UIProbe[2480:3592] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneSettings setting counterpart class: UIApplicationSceneSettings
+2026-11-02 21:18:14.914 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason removed: 10; deactivation reasons: 3072 -> 2048; animating application lifecycle event: 0
+2026-11-02 21:18:14.915 Df UIProbe[2480:3592] [com.apple.FrontBoard:SceneExtension] UIMutableApplicationSceneClientSettings setting counterpart class: UIApplicationSceneClientSettings
+2026-11-02 21:18:14.915 Df UIProbe[2480:3592] [com.apple.FrontBoard:SceneExtension] Realizing settings extension FBSSceneTransitionContextCore on FBSSceneTransitionContext
+2026-11-02 21:18:14.915 I  UIProbe[2480:3592] [com.apple.FrontBoard:Common] [FBSScene] [(FBSceneManager):sceneID:uk.co.dynacom.inix.uiprobe-default] Created client agent: <UIApplicationSceneClientAgent: 0x104218010>
+2026-11-02 21:18:14.919 Df UIProbe[2480:3370] [com.apple.xpc:connection] [0x104141400] activating connection: mach=true listener=false peer=false name=com.apple.testmanagerd
+2026-11-02 21:18:14.920 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] Received new test session connection from process with PID 2480
+2026-11-02 21:18:14.920 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] Creating XCTDAutomationModeInterface.sharedInterface
+2026-11-02 21:18:14.920 I  UIProbe[2480:3370] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "app_launch_measurement: pageins recording enabled" ID:(null) target:2480>
+2026-11-02 21:18:14.921 Df UIProbe[2480:3370] [com.apple.app_launch_measurement:ApplicationLaunch] alm_acquire_pageins_recording_assertion: acquired pageins recording assertion!
+2026-11-02 21:18:14.924 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Will add backgroundTask with taskName: Persistent SceneSession Map Update, expirationHandler: <__NSGlobalBlock__: 0x222a2e0c0>
+2026-11-02 21:18:14.924 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Reusing background assertion <BKSProcessAssertion: 0x1041a82d0>
+2026-11-02 21:18:14.924 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Incrementing reference count for background assertion <BKSProcessAssertion: 0x1041a82d0>
+2026-11-02 21:18:14.924 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Created background task <_UIBackgroundTaskInfo: 0x10424c800>: taskID = 2, taskName = Persistent SceneSession Map Update, creationTime = 190 (elapsed = 0).
+2026-11-02 21:18:14.924 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason added: 5; deactivation reasons: 2048 -> 2080; animating application lifecycle event: 1
+2026-11-02 21:18:14.925 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.925 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.926 Df UIProbe[2480:3370] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x1042587e0>; with scene: <UIWindowScene: 0x1038fe0d0>
+2026-11-02 21:18:14.926 Df UIProbe[2480:3370] [com.apple.BacklightServices:scenes] 0x104052430 setDelegate:<0x104053f60 _UIBacklightEnvironment> hasDelegate:YES for environment:sceneID:uk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.926 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.926 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] Initialized with scene: <UIWindowScene: 0x1038fe0d0>; behavior: <_UIEventDeferringBehavior_iOS: 0x1042622c0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-11-02 21:18:14.927 Df UIProbe[2480:3370] [com.apple.GenerativeModels:availability] UserDefaults(com.apple.gms.availability, 501
+2026-11-02 21:18:14.930 I  UIProbe[2480:3370] [com.apple.GenerativeModels:availability] Enhanced Siri read: bootState=notWritten
+2026-11-02 21:18:14.930 I  UIProbe[2480:3370] [com.apple.GenerativeModels:availability] Enhanced Siri returning: unavailable [startupInProgress=true, isAvailableRaw=false, rawReasonCodes=[]]
+2026-11-02 21:18:14.930 Df UIProbe[2480:3370] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.gms.availability.notification
+2026-11-02 21:18:14.930 Df UIProbe[2480:3370] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.os-eligibility-domain.change.greymatter
+2026-11-02 21:18:14.930 Df UIProbe[2480:3370] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.language.changed
+2026-11-02 21:18:14.931 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.931 Df UIProbe[2480:3370] [com.apple.xpc:connection] [0x104141a40] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-11-02 21:18:14.931 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policy observer <BKSHIDEventDeliveryPolicyObserver: 0x1042592d0; process scope; policy: UNKNOWN> added
+2026-11-02 21:18:14.931 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] set observing:YES
+2026-11-02 21:18:14.932 Df UIProbe[2480:3590] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] - connection activation
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x1042592d0; process scope; <target; generation: 13; finalStringToken>> was:(null)
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] 0x1042592d0 _UIKeyWindowSceneObserver-0x104053e40 setToken:com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to LastOneWins
+2026-11-02 21:18:14.932 Df UIProbe[2480:3590] [com.apple.BackBoard:EventDelivery] will update observations for 0 observers
+2026-11-02 21:18:14.932 Df testmanagerd[2165:3079] [com.apple.dt.xctest:Default] Init XCTDAutomationModeInterface, automationModeFunctions.registerAutomationModeChangeHandler is 0x100d7f628, from stack (
+	0   testmanagerd                        0x0000000100bf5c1c -[XCTDAutomationModeInterface initWithAutomationModeFunctions:] + 148
+	1   testmanagerd                        0x0000000100bf5b60 __46+[XCTDAutomationModeInterface sharedInterface]_block_invoke + 140
+	2   libdispatch.dylib                   0x00000001e6435fb8 _dispatch_client_callout + 12
+	3   libdispatch.dylib                   0x00000001e641dfa0 _dispatch_once_callout + 28
+	4   testmanagerd                        0x0000000100bf5acc +[XCTDAutomationModeInterface sharedInterface] + 40
+	5   testmanagerd                        0x0000000100c0f504 -[XCTestSession initWithNSXPCConnection:delegate:diagnosticsProvider:targetBootstrapSessionProvider:] + 92
+	6   testmanagerd                        0x0000000100c19a50 -[XCTDDaemon listener:shouldAcceptNewConnection:] + 256
+	7   Foundation                          0x00000001c06ab890 service_connection_handler_make_connection + 140
+	8   libxpc.dylib                        0x00000001c0113a30 _
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Scene target of keyboard event deferring environment did change: target=1; ancestor=0; scene: UIWindowScene: 0x1038fe0d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] Scene target of event deferring environments did update: scene: 0x1038fe0d0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x1038fe0d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Stack[KeyWindow] 0x104053ab0: Taking no further action for migration from LastOneWins -> SystemShellManaged as there are no scenes
+2026-11-02 21:18:14.932 Df testmanagerd[2165:3079] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Setting default evaluation strategy for UIUserInterfaceIdiomPhone to SystemShellManaged
+2026-11-02 21:18:14.932 Df testmanagerd[2165:3079] [com.apple.xpc:connection] [0x102590140] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-11-02 21:18:14.932 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Key window needs update: 0; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1038fe0d0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x0; reason: UIWindowScene: 0x1038fe0d0: Window scene became target of keyboard environment
+2026-11-02 21:18:14.933 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.933 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.933 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policy observer <BKSHIDEventDeliveryPolicyObserver: 0x1042584d0; process scope; policy: UNKNOWN> added
+2026-11-02 21:18:14.933 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] set observing:YES
+2026-11-02 21:18:14.934 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x1042584d0; process scope; <target; generation: 13; finalStringToken>> was:(null)
+2026-11-02 21:18:14.934 Df UIProbe[2480:3592] [com.apple.BackBoard:EventDelivery] will update observations for 0 observers
+2026-11-02 21:18:14.934 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] 0x1042584d0  setToken:com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.934 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardFocusAssistant] Event deferring policy changed: finalScene:N->Y (token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:14.934 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardSceneDelegate] Scene gained keyboard focus (scene: <UIWindowScene: 0x1038fe0d0>, responder: (nil), wantsKB: N)
+2026-11-02 21:18:14.935 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-11-02 21:18:14.935 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardArbiterClientLog] -[_UIRemoteKeyboards prepareToMoveKeyboard:withIAV:isIAVRelevant:showing:notifyRemote:forScene:] position: {{0, 0}, {0, 0}} visible: 0; notifyRemote: 1; isMinimized: NO
+2026-11-02 21:18:14.935 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.935 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.935 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardScene] Requesting keyboard scene for (FBSceneManager):sceneID:uk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.xpc:connection] [0x104318140] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] FBSWorkspace registering source: com.apple.UIKit.KeyboardManagement.hosted
+2026-11-02 21:18:14.936 Df UIProbe[2480:3370] [com.apple.FrontBoard:Common] FBSWorkspace connected to endpoint : <BSServiceConnectionEndpoint: 0x104263600; target: NL:com.apple.UIKit.KeyboardManagement.hosted; service: com.apple.frontboard.workspace-service>
+2026-11-02 21:18:14.941 Df UIProbe[2480:3592] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x10411ee40 com.apple.UIKit.KeyboardManagement.hosted> attempting delayed handshake from activation handler
+2026-11-02 21:18:14.942 Df UIProbe[2480:3592] [com.apple.FrontBoard:Common] <FBSWorkspaceScenesClient:0x10411ee40 com.apple.UIKit.KeyboardManagement.hosted> sent handshake
+2026-11-02 21:18:14.942 A  UIProbe[2480:3590] (RunningBoardServices) didChangeInheritances
+2026-11-02 21:18:14.944 Df UIProbe[2480:3593] [com.apple.xpc:connection] [0x104318780] activating connection: mach=true listener=false peer=false name=com.apple.fontservicesd
+2026-11-02 21:18:14.945 Df UIProbe[2480:3590] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIKeyboardInputSceneSettings> on FBSSceneSettings
+2026-11-02 21:18:14.945 Df UIProbe[2480:3590] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UIKeyboardInputSceneClientSettings> on FBSSceneClientSettings
+2026-11-02 21:18:14.946 I  UIProbe[2480:3590] [com.apple.FrontBoard:Common] [FBSScene] [com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default] Created client agent: <UIApplicationSceneClientAgent: 0x104218a40>
+2026-11-02 21:18:14.951 Df UIProbe[2480:358d] [com.apple.xpc:connection] [0x104319180] activating connection: mach=false listener=false peer=false name=(anonymous)
+2026-11-02 21:18:14.962 Df UIProbe[2480:3370] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-11-02 21:18:15.003 I  UIProbe[2480:3370] [com.apple.DesignLibrary:defaults] liveTuning=false
+2026-11-02 21:18:15.023 Df UIProbe[2480:3370] [com.apple.UIKit:Orientation] <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE) Scene updated orientation preferences: none -> ( Pu Ll Lr )
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Key window API is scene-level: YES
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] UIWindowScene: 0x1038fe0d0: Window became key in scene: UIWindow: 0x1041e4000; contextId: 0x6A174B41: reason: UIWindowScene: 0x1038fe0d0: Window requested to become key in scene: 0x1041e4000
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Key window needs update: 1; currentKeyWindowScene: 0x0; evaluatedKeyWindowScene: 0x1038fe0d0; currentApplicationKeyWindow: 0x0; evaluatedApplicationKeyWindow: 0x1041e4000; reason: UIWindowScene: 0x1038fe0d0: Window requested to become key in scene: 0x1041e4000
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Window did become application key: UIWindow: 0x1041e4000; contextId: 0x6A174B41; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] Begin local event deferring requested for token: 0x1041f6400; environments: 1; reason: UIWindowScene: 0x1038fe0d0: Begin event deferring in keyboardFocus for window: 0x1041e4000
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] [keyboardFocus] Start observing context for local target window: 0x1041e4000; contextId: 0x6A174B41
+2026-11-02 21:18:15.025 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] [keyboardFocus] Began tracking context for local target window: 0x1041e4000; contextId: 0x6A174B41
+2026-11-02 21:18:15.025 Df UIProbe[2480:3593] [com.apple.BackBoard:EventDelivery] BKSHIDEventDeliveryManager - connection activation
+2026-11-02 21:18:15.026 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.026 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.026 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 5; deactivation reasons: 2080
+2026-11-02 21:18:15.026 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason added: 12; deactivation reasons: 2080 -> 6176; animating application lifecycle event: 1
+2026-11-02 21:18:15.027 Df UIProbe[2480:3593] [com.apple.BackBoard:EventDelivery] will update observations for 2 observers
+2026-11-02 21:18:15.027 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason removed: 11; deactivation reasons: 6176 -> 4128; animating application lifecycle event: 1
+2026-11-02 21:18:15.027 Df UIProbe[2480:3370] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <_UISceneIntelligenceSupportSettings> on FBSSceneSettings
+2026-11-02 21:18:15.027 Df UIProbe[2480:3593] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] policy-per (
+    <0x1042592d0; _UIKeyWindowSce…ver-0x104053e40; fb/FBSceneManag…uiprobe-default; <target; generation: 13; finalStringToken>>,
+    <0x1042584d0; _UIKeyboardFocu…ant-0x1041f5f80; fb/FBSceneManag…uiprobe-default; <target; generation: 13; finalStringToken>>
+)
+2026-11-02 21:18:15.027 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.027 Df UIProbe[2480:3370] [com.apple.FrontBoard:SceneExtension] Ingesting properties from UIApplicationSceneSettings...
+2026-11-02 21:18:15.027 Df UIProbe[2480:358d] [com.apple.UIIntelligenceSupport:xpc] establishing connection to agent
+2026-11-02 21:18:15.027 Df UIProbe[2480:358d] [com.apple.xpc:session] [0x10705d950] Session created.
+2026-11-02 21:18:15.027 Df UIProbe[2480:358d] [com.apple.xpc:session] [0x10705d950] Session created from connection [0x1070fb480]
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] will update observations for 2 observers
+2026-11-02 21:18:15.028 Df UIProbe[2480:358d] [com.apple.xpc:connection] [0x1070fb480] activating connection: mach=true listener=false peer=false name=com.apple.uiintelligencesupport.agent
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] policyStatus:<0x1042592d0; _UIKeyWindowSceneObserver-0x104053e40; fb/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default; <ancestor; generation: 14; finalStringToken>> was:<target; generation: 13; finalStringToken>
+2026-11-02 21:18:15.028 Df UIProbe[2480:3370] [com.apple.FrontBoard:SceneExtension] Realizing settings extension <UIApplicationSceneSettings[derived]> on FBSSceneSettings
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] policyDidChange: 0x1042592d0 -> <_UIKeyWindowSceneObserver: 0x104053e40> now:<ancestor; generation: 14; finalStringToken>
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] policyStatus:<0x1042584d0; _UIKeyboardFocusAssistant-0x1041f5f80; fb/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default; <ancestor; generation: 14; finalStringToken>> was:<target; generation: 13; finalStringToken>
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] policyDidChange: 0x1042584d0 -> <_UIKeyboardFocusAssistant: 0x1041f5f80> now:<ancestor; generation: 14; finalStringToken>
+2026-11-02 21:18:15.028 Df UIProbe[2480:358e] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] policy-per (
+    <0x1042592d0; _UIKeyWindowSce…ver-0x104053e40; fb/FBSceneManag…uiprobe-default; <ancestor; generation: 14; finalStringToken>>,
+    <0x1042584d0; _UIKeyboardFocu…ant-0x1041f5f80; fb/FBSceneManag…uiprobe-default; <ancestor; generation: 14; finalStringToken>>
+)
+2026-11-02 21:18:15.028 Df UIProbe[2480:358d] [com.apple.xpc:session] [0x10705d950] Session activated
+2026-11-02 21:18:15.028 Df UIProbe[2480:3370] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <_UIScenePostSettingsUpdateResponseComponent: 0x10712a2e0>: Scheduling <_UIScenePostSettingsUpdateWindowLayout: 0x104219450>
+2026-11-02 21:18:15.029 Df UIProbe[2480:3370] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <_UIScenePostSettingsUpdateResponseComponent: 0x10712a2e0>: Reducing <_UIScenePostSettingsUpdateWindowLayout: 0x1042186c0> into <_UIScenePostSettingsUpdateWindowLayout: 0x104219450>
+2026-11-02 21:18:15.029 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.029 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.049 Df UIProbe[2480:3370] [com.apple.xpc:connection] [0x1071683c0] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-11-02 21:18:15.049 I  UIProbe[2480:3370] [com.apple.launchservices:db] LaunchServices database schema version: 33554481
+2026-11-02 21:18:15.051 A  UIProbe[2480:358e] (RunningBoardServices) didChangeInheritances
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [D99C9824-1EFD-432E-9B02-0DC49C834DD1] (reporting strategy default)>
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [D2B1B266-8A31-4E2B-AFE4-D2C4CB2C997C] (reporting strategy default)>
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.network:activity] Set activity <nw_activity 50:1 [D99C9824-1EFD-432E-9B02-0DC49C834DD1] (reporting strategy default)> as the global parent
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x1040dc980>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 190 (elapsed = 0), _expireHandler: (null)
+2026-11-02 21:18:15.056 Df UIProbe[2480:3370] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x1041a82d0> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x1040dc980>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 190 (elapsed = 0))
+2026-11-02 21:18:15.057 I  UIProbe[2480:3370] [com.apple.PointerUI:Common] Activating Connection: <BSXPC(com.apple.PointerUI.pointeruid.service[C:4-1])-as(com.apple.PointerUI.pointeruid.default-service):0x1041aa170>
+2026-11-02 21:18:15.057 Df UIProbe[2480:358e] [com.apple.CoreAnalytics:client] No XPC connection in Simulator
+2026-11-02 21:18:15.057 E  UIProbe[2480:3370] [com.apple.BoardServices:XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-11-02 21:18:15.060 E  UIProbe[2480:358e] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-11-02 21:18:15.060 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x10427b280] Scene target of event deferring environments did update: scene: 0x1038fe0d0; current systemShellManagesKeyboardFocus: 1; systemShellManagesKeyboardFocusForScene: 1; eligibleForRecordRemoval: 1;
+2026-11-02 21:18:15.060 Df UIProbe[2480:3370] [com.apple.UIKit:KeyWindow] Scene became target of keyboard event deferring environment: UIWindowScene: 0x1038fe0d0; scene identity: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.060 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardFocusAssistant] Event deferring policy changed: finalScene:Y->Y (token: com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.061 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.061 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.063 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.063 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.063 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason removed: 12; deactivation reasons: 4128 -> 32; animating application lifecycle event: 1
+2026-11-02 21:18:15.063 Df UIProbe[2480:3370] [com.apple.KeyboardArbiter:Client] Send setDeactivating: N (-DeactivationReason:SuspendedEventsOnly)
+2026-11-02 21:18:15.064 Df UIProbe[2480:3370] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 32 -> 0; animating application lifecycle event: 0
+2026-11-02 21:18:15.064 Df UIProbe[2480:3370] [com.apple.KeyboardArbiter:Client] applicationDidBecomeActive (force:N)
+2026-11-02 21:18:15.065 Df UIProbe[2480:3370] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <_UIScenePostSettingsUpdateResponseComponent: 0x10712a2e0>: Scheduling <_UIScenePostSettingsUpdateWindowLayout: 0x10421a010>
+2026-11-02 21:18:15.066 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x1038fe0d0> (E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE)
+2026-11-02 21:18:15.066 Df UIProbe[2480:3370] [com.apple.UIKit:DisplayLink] Legacy remapping target changed from '(null)' to '67701E93-6E41-4187-9516-58312E312741'
+2026-11-02 21:18:15.068 Df UIProbe[2480:3370] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x107168a00> for initial
+2026-11-02 21:18:15.068 Df UIProbe[2480:3370] [com.apple.UIKit:UIScreen] Evaluated capturing state as 0 on <UIScreen: 0x107168a00> for CADisplay KVO
+2026-11-02 21:18:15.069 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.069 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Should send trait collection or coordinate space update, interface style 1 -> 1, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.070 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.070 Df UIProbe[2480:3370] [com.apple.UIKit:HomeAffordanceObservation] Initializing: <_UIHomeAffordanceSceneNotifier: 0x10421faa0>; with scene: <_UIKeyboardInputScene: 0x107028f00>
+2026-11-02 21:18:15.070 Df UIProbe[2480:3370] [com.apple.BacklightServices:scenes] 0x1071def10 setDelegate:<0x1071deeb0 _UIBacklightEnvironment> hasDelegate:YES for environment:KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.071 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.071 Df UIProbe[2480:3370] [com.apple.UIKit:EventDeferring] [0x1071f1d80] Initialized with scene: <_UIKeyboardInputScene: 0x107028f00>; behavior: <_UIEventDeferringBehavior_iOS: 0x1043c76e0>; availableForProcess: 1, systemShellManagesKeyboardFocus: 1
+2026-11-02 21:18:15.071 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.071 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policy observer <BKSHIDEventDeliveryPolicyObserver: 0x10421fbf0; process scope; policy: UNKNOWN> added
+2026-11-02 21:18:15.071 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] set observing:YES
+2026-11-02 21:18:15.072 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policyStatus:<BKSHIDEventDeliveryPolicyObserver: 0x10421fbf0; process scope; <target; generation: 14>> was:(null)
+2026-11-02 21:18:15.072 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] [BKSHIDEventObserver] 0x10421fbf0 _UIKeyWindowSceneObserver-0x1071def70 setToken:com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.072 Df UIProbe[2480:3370] [com.apple.BackBoard:EventDelivery] policyStatus:<0x10421fbf0; _UIKeyWindowSceneObserver-0x1071def70; com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Auk.co.dynacom.inix.uiprobe-default; <none; generation: 0>> was:<target; generation: 14>
+2026-11-02 21:18:15.072 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.072 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.073 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.073 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.073 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.074 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.075 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.075 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.075 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.076 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.077 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.077 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.078 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardScene] Notifying observers of geometry update -> app scene 1: {{0, 0}, {402, 874}}, keyboard scene: 1: {{0, 0}, {402, 874}}
+2026-11-02 21:18:15.078 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.078 Df UIProbe[2480:3593] [com.apple.BackBoard:EventDelivery] will update observations for 0 observers
+2026-11-02 21:18:15.078 Df UIProbe[2480:3370] [com.apple.UIKit:ScenePostSettingsUpdateResponse] <_UIScenePostSettingsUpdateResponseComponent: 0x1071de130>: Scheduling <_UIScenePostSettingsUpdateWindowLayout: 0x10421a3d0>
+2026-11-02 21:18:15.078 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.078 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 0, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.081 Df UIProbe[2480:3370] [com.apple.KeyboardArbiter:Client] applicationWillResume note:UIApplicationWillEnterForegroundNotification
+2026-11-02 21:18:15.081 Df UIProbe[2480:3370] [com.apple.KeyboardArbiter:Client] startConnection
+2026-11-02 21:18:15.082 I  UIProbe[2480:3370] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "BSNSXPCTransport[C:3-2]" ID:(null) target:<<OS_xpc_endpoint: <endpoint>>>>
+2026-11-02 21:18:15.084 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.085 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardScene] Notifying observers of geometry update -> app scene 1: {{0, 0}, {402, 874}}, keyboard scene: 1: {{0, 0}, {402, 874}}
+2026-11-02 21:18:15.086 Df UIProbe[2480:3370] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:uk.co.dynacom.inix.uiprobe-default  persistentID: E09F9979-53CE-4D26-8EFF-AF2EEA77EDFE
+2026-11-02 21:18:15.086 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Scene did update interface style to 1, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.086 Df UIProbe[2480:3370] [com.apple.UIKit:InterfaceStyle] Push traits update to screen for new style 1, <_UIKeyboardInputScene: 0x107028f00> (KeyboardInputScene-com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default)
+2026-11-02 21:18:15.087 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardScene] Keyboard scene for com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default successfully connected: com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Auk.co.dynacom.inix.uip
+2026-11-02 21:18:15.087 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardScene] reloadInputViews for keyboard scene com.apple.UIKit.KeyboardManagement.hosted/com.apple.InputUI.keyboard:KeyboardInputScene-com.apple.frontboard.systemappservices%2FFBSceneManager%3AsceneID%253Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.087 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardSceneDelegate] forceReloadInputViews
+2026-11-02 21:18:15.087 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardSceneDelegate] Try reloading input views for responder:(nil) requiresKB:N force:Y scene-identity:com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.087 Df UIProbe[2480:3370] [com.apple.UIKit:KeyboardSceneDelegate] Reloading input views for key-window scene responder:(nil) requiresKB:N force:Y scene-identity:com.apple.frontboard.systemappservices/FBSceneManager:sceneID%3Auk.co.dynacom.inix.uiprobe-default
+2026-11-02 21:18:15.088 Df UIProbe[2480:3370] [com.apple.KeyboardArbiter:Client] startConnection callback handleKeyboardChange:N (hasFocus:Y hasActiveInput:N expectingInitialState:Y disabled:N hasInfo:N isWritingTOols:N)
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:] networkd_settings_read_from_file_locked initialized networkd settings by reading plist directly
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:activity] <nw_activity 50:1 [D99C9824-1EFD-432E-9B02-0DC49C834DD1] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 12800ms
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:activity] <nw_activity 50:2 [D2B1B266-8A31-4E2B-AFE4-D2C4CB2C997C] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 12801ms
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [D99C9824-1EFD-432E-9B02-0DC49C834DD1] (global parent) (reporting strategy default) complete (reason success)>
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.network:activity] Unset the global parent activity
+2026-11-02 21:18:15.126 Df UIProbe[2480:3370] [com.apple.app_launch_measurement:ApplicationLaunch] alm_release_pageins_recording_assertion: releasing pageins recording assertion
+2026-11-02 21:18:15.126 E  UIProbe[2480:358b] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-11-02 21:18:15.165 Df testmanagerd[2165:3079] [com.apple.xpc:connection] [0x102590140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+installed container <mac-home>/Library/Developer/CoreSimulator/Devices/350A6881-01D3-46C5-BC4D-E27842E4FE69/data/Containers/Bundle/Application/B97EB651-AB7E-4CD0-9D95-F7F86C014B4D/UIProbe.app
+no xctestconfiguration captured
+scripts/darwinuser/oracle662.sh: line 11:  2063 Terminated: 15          ( end=$((SECONDS+300)); while [ $SECONDS -lt $end ]; do
+    find "$D/data" /private/var/folders "$TMPDIR" -name '*.xctestconfiguration' 2> /dev/null | while read -r f; do
+        b="$W/cap/$(basename "$f")"; [ -f "$b" ] || cp "$f" "$b" 2> /dev/null;
+    done; for p in $(pgrep -f "UIProbe.app/UIProbe");
+    do
+        [ -f "$W/cap/host-$p.env" ] || ps -wwE -o pid,ppid,command -p "$p" > "$W/cap/host-$p.env" 2>&1;
+    done; for p in $(pgrep -f "usr/libexec/testmanagerd");
+    do
+        [ -f "$W/cap/tmd-$p.env" ] || { ps -wwE -o pid,ppid,command -p "$p" > "$W/cap/tmd-$p.env" 2>&1; lsof -p "$p" > "$W/cap/tmd-$p.lsof" 2>&1; };
+    done; sleep 0.3;
+done )
+=== INIX-662 END

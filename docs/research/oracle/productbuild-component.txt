@@ -1,0 +1,67 @@
+Sanitised output of Apple's productbuild (macOS VM, Xcode 26 tools), 8.INIX-274. Command: productbuild --component App.app /Applications component.pkg
+App.app: dev.inix.throwaway, CFBundleShortVersionString 1.0, CFBundleVersion 7, LSMinimumSystemVersion 27.0, universal executable. No signing, no Apple account.
+With --product (a requirements plist holding os 27.0) the xar listing, member table, Distribution and PackageInfo were identical to this output.
+Times, inodes, owners and hashes are removed; every line below is otherwise as printed.
+
+== xar -tf
+dev.inix.throwaway.pkg
+dev.inix.throwaway.pkg/Bom
+dev.inix.throwaway.pkg/Payload
+dev.inix.throwaway.pkg/PackageInfo
+Distribution
+
+== members (path, type, mode, encoding) and TOC checksum style: sha1
+dev.inix.throwaway.pkg	directory	0700	-
+dev.inix.throwaway.pkg/Bom	file	0644	application/x-gzip
+dev.inix.throwaway.pkg/Payload	file	0644	application/octet-stream
+dev.inix.throwaway.pkg/PackageInfo	file	-	application/x-gzip
+Distribution	file	-	application/x-gzip
+
+== Distribution (no trailing newline)
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <pkg-ref id="dev.inix.throwaway">
+        <bundle-version>
+            <bundle CFBundleShortVersionString="1.0" CFBundleVersion="7" id="dev.inix.throwaway" path="App.app"/>
+        </bundle-version>
+    </pkg-ref>
+    <product id="dev.inix.throwaway" version="1.0"/>
+    <title>App</title>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="27.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="dev.inix.throwaway"/>
+        </line>
+    </choices-outline>
+    <choice id="default" title="App" versStr="1.0"/>
+    <choice id="dev.inix.throwaway" title="App" visible="false" customLocation="/Applications">
+        <pkg-ref id="dev.inix.throwaway"/>
+    </choice>
+    <pkg-ref id="dev.inix.throwaway" version="1.0.0" onConclusion="none" installKBytes="33" updateKBytes="0">#dev.inix.throwaway.pkg</pkg-ref>
+</installer-gui-script>
+
+== PackageInfo
+<?xml version="1.0" encoding="utf-8"?>
+<pkg-info overwrite-permissions="true" relocatable="false" identifier="dev.inix.throwaway" postinstall-action="none" version="1.0.0" format-version="2" generator-version="InstallCmds-864 (25A354)" install-location="/Applications" auth="root" preserve-xattr="true">
+    <payload numberOfFiles="6" installKBytes="33"/>
+    <bundle path="./App.app" id="dev.inix.throwaway" CFBundleShortVersionString="1.0" CFBundleVersion="7"/>
+    <bundle-version>
+        <bundle id="dev.inix.throwaway"/>
+    </bundle-version>
+    <upgrade-bundle>
+        <bundle id="dev.inix.throwaway"/>
+    </upgrade-bundle>
+    <update-bundle/>
+    <atomic-update-bundle/>
+    <strict-identifier>
+        <bundle id="dev.inix.throwaway"/>
+    </strict-identifier>
+    <relocate>
+        <bundle id="dev.inix.throwaway"/>
+    </relocate>
+</pkg-info>

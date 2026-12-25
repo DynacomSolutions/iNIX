@@ -1,0 +1,37 @@
+=== codesign CatalystLab-maccatalyst-adhoc
+$TMP/CatalystLab-maccatalyst-adhoc/IOSLab.app: valid on disk
+$TMP/CatalystLab-maccatalyst-adhoc/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== spctl CatalystLab-maccatalyst-adhoc
+$TMP/CatalystLab-maccatalyst-adhoc/IOSLab.app: rejected
+exit 3
+=== codesign CatalystLab-maccatalyst-adhoc-min26
+$TMP/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: valid on disk
+$TMP/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== spctl CatalystLab-maccatalyst-adhoc-min26
+$TMP/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: rejected
+exit 3
+=== codesign CatalystLab-maccatalyst-adhoc-min26-idiom-mac
+$TMP/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: valid on disk
+$TMP/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== spctl CatalystLab-maccatalyst-adhoc-min26-idiom-mac
+$TMP/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: rejected
+exit 3
+=== codesign CatalystLab-maccatalyst-devid-notarised
+$TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: valid on disk
+$TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== spctl CatalystLab-maccatalyst-devid-notarised
+$TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: rejected
+source=Unnotarized Developer ID
+exit 3
+=== codesign CatalystLab-maccatalyst-devid-notarised-min26
+$TMP/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: valid on disk
+$TMP/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== spctl CatalystLab-maccatalyst-devid-notarised-min26
+$TMP/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: rejected
+source=Unnotarized Developer ID
+exit 3

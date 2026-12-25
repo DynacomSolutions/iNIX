@@ -1,0 +1,673 @@
+{
+ "rows": "7.INIX-178",
+ "date": "2026-10-23",
+ "simulator_not_device": true,
+ "note": "Three runs of codesign-verify.yml scope pair-inix-178 on mac-vm-apple (macOS 26.0, Xcode 26.0), paired iPhone 17 (iOS 26.0) and Apple Watch Series 11 46mm (watchOS 26.0). pair-standin and pair-standin-independent were built and signed on Linux (ad hoc, no entitlements); pair-xcode is the Xcode-built control (scripts/install/xcode_pair.py). Each side sends every channel 6 times. run1 = GitHub run 39900684446, run2 = 39903965882 (adds late_pair), run3 = 39911336037 (cases in reverse name order). The watch app was installed on the watch directly in every case, because the companion install never pushed it.",
+ "runs": {
+  "run1": {
+   "github_run": 39900684446,
+   "host": "26.0",
+   "xcode": "Xcode 26.0 Build version 17A324",
+   "ios_runtime": "iOS 26.0",
+   "watchos_runtime": "watchOS 26.0",
+   "watch_device": "Apple Watch Series 11 (46mm)",
+   "cases": [
+    {
+     "case": "pair-standin-independent",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": true,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {}
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 5,
+        "message": 5
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [
+       "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}"
+      ],
+      "watch": [
+       "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7018 \"Companion app is not installed.\" UserInfo={NSLocalizedDescription=Companion app is not installed., NSLocalizedRecoverySuggestion=Install the Companion app."
+      ]
+     }
+    },
+    {
+     "case": "pair-standin",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    },
+    {
+     "case": "pair-xcode",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    }
+   ],
+   "late_pair": null
+  },
+  "run2": {
+   "github_run": 39903965882,
+   "host": "26.0",
+   "xcode": "Xcode 26.0 Build version 17A324",
+   "ios_runtime": "iOS 26.0",
+   "watchos_runtime": "watchOS 26.0",
+   "watch_device": "Apple Watch Series 11 (46mm)",
+   "cases": [
+    {
+     "case": "pair-standin-independent",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": true,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {}
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {}
+      }
+     },
+     "wc_errors": {
+      "phone": [
+       "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+       "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7007 \"WatchConnectivity session on paired device is not reachable.\" UserInfo={NSLocalizedDescription=WatchConnectivity session on paired device is not reachable."
+      ],
+      "watch": [
+       "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7004 \"WatchConnectivity session has not been activated.\" UserInfo={NSLocalizedRecoverySuggestion=Activate the WatchConnectivity session., NSLocalizedDescription="
+      ]
+     }
+    },
+    {
+     "case": "pair-standin",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    },
+    {
+     "case": "pair-xcode",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    }
+   ],
+   "late_pair": [
+    {
+     "case": "pair-standin-independent",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    },
+    {
+     "case": "pair-standin",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    },
+    {
+     "case": "pair-xcode",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    }
+   ]
+  },
+  "run3": {
+   "github_run": 39911336037,
+   "host": "26.0",
+   "xcode": "Xcode 26.0 Build version 17A324",
+   "ios_runtime": "iOS 26.0",
+   "watchos_runtime": "watchOS 26.0",
+   "watch_device": "Apple Watch Series 11 (46mm)",
+   "cases": [
+    {
+     "case": "pair-xcode",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    },
+    {
+     "case": "pair-standin",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": null,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    },
+    {
+     "case": "pair-standin-independent",
+     "watch_keys": {
+      "WKApplication": true,
+      "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+      "WKRunsIndependentlyOfCompanionApp": true,
+      "WKWatchOnly": null
+     },
+     "install_phone": 0,
+     "companion_install_ladder": [
+      {
+       "step": "wait_after_install",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "launch_phone_app",
+       "watch_app_listed_after_s": null,
+       "waited_s": 60
+      },
+      {
+       "step": "reboot_watch",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      },
+      {
+       "step": "reboot_both",
+       "watch_app_listed_after_s": null,
+       "waited_s": 90
+      }
+     ],
+     "watch_app_pushed_by_companion": false,
+     "watch_app_installed_directly": 0,
+     "launch_phone": 0,
+     "launch_watch": 0,
+     "wc_summary": {
+      "phone": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      },
+      "watch": {
+       "sent": {
+        "context": 6,
+        "file": 6,
+        "message": 6,
+        "userInfo": 6
+       },
+       "received": {
+        "context": 6,
+        "message": 6
+       }
+      }
+     },
+     "wc_errors": {
+      "phone": [],
+      "watch": []
+     }
+    }
+   ],
+   "late_pair": [
+    {
+     "case": "pair-xcode",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    },
+    {
+     "case": "pair-standin",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    },
+    {
+     "case": "pair-standin-independent",
+     "install_phone": 0,
+     "pair": 0,
+     "watch_app_listed_after_s": null
+    }
+   ]
+  }
+ }
+}

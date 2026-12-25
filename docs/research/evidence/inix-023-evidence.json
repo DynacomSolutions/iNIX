@@ -1,0 +1,1030 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-023",
+  "created_utc": "2026-10-17T06:47:57Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "e247913edb1a70648b8486725167c43bd38a2b22",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "shared-core-sources",
+      "kind": "source",
+      "sha256": "89fe91f89873184632283a9336f9702163933c665369e6852fe86689fc8640cf",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/shared-core Sources and Tests (hash of per-file hashes)",
+        "retrieved_utc": "2026-10-17T06:47:57Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "host-swift-test",
+      "argv": [
+        "swift",
+        "test",
+        "--scratch-path",
+        "$WORK/host"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:52Z",
+      "log_sha256": "747c586d5fe8021c0880815d0f79a2213348e8797715aa22f08da375e9a0a120",
+      "log_sanitised": true
+    },
+    {
+      "id": "coverage-validate",
+      "argv": [
+        "python3",
+        "-I",
+        "$REPO/scripts/coverage/validate.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:56Z",
+      "log_sha256": "05b94fad54acb21ef7a58e13fbbe4d627dcafa024b4d5aa16d4af62cc44d7d5f",
+      "log_sanitised": true
+    },
+    {
+      "id": "coverage-self-test",
+      "argv": [
+        "python3",
+        "-I",
+        "$REPO/scripts/coverage/validate.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:56Z",
+      "log_sha256": "7abb890378f2e04461f1378e59c68663e11dfe446d2f6a1dcf27e5fcf8f7e6c4",
+      "log_sanitised": true
+    },
+    {
+      "id": "spm-macos-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$WORK/b-spm-macos-arm64",
+        "-Xswiftc",
+        "-resource-dir",
+        "-Xswiftc",
+        "$WORK/swift-res/lib/swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "c83405fb35aac3590e2f335ef65c7e159d3a160bc4e0faecfd4e2819b1afead7",
+      "log_sanitised": true
+    },
+    {
+      "id": "spm-ios-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$WORK/b-spm-ios-arm64",
+        "-Xswiftc",
+        "-resource-dir",
+        "-Xswiftc",
+        "$WORK/swift-res/lib/swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "a7d3b752be3807c0035fdffcdf2d44df16a3a86bc786b6cac6dab79594ad21cf",
+      "log_sanitised": true
+    },
+    {
+      "id": "spm-ios-sim-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$WORK/b-spm-ios-sim-arm64",
+        "-Xswiftc",
+        "-resource-dir",
+        "-Xswiftc",
+        "$WORK/swift-res/lib/swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "d5d142a50c4ebb7b29b596982c25b67813115121a6ed12f2807bdadf444142dd",
+      "log_sanitised": true
+    },
+    {
+      "id": "swiftc-tvos-arm64",
+      "argv": [
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-tvos17.0",
+        "-sdk",
+        "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+        "-resource-dir",
+        "$WORK/swift-res/lib/swift",
+        "-Xcc",
+        "-isystem",
+        "-Xcc",
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+        "-module-cache-path",
+        "$WORK/mc-swiftc-tvos-arm64",
+        "-Xcc",
+        "-fmodules-cache-path=$WORK/cmc-swiftc-tvos-arm64",
+        "-swift-version",
+        "6",
+        "-parse-as-library",
+        "-module-name",
+        "ShareCore",
+        "-wmo",
+        "-emit-module",
+        "-emit-module-path",
+        "$WORK/out-swiftc-tvos-arm64/ShareCore.swiftmodule",
+        "-c",
+        "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+        "-o",
+        "$WORK/out-swiftc-tvos-arm64/ShareCore.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "swiftc-watchos-arm64",
+      "argv": [
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64_32-apple-watchos10.0",
+        "-sdk",
+        "$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+        "-resource-dir",
+        "$WORK/swift-res/lib/swift",
+        "-Xcc",
+        "-isystem",
+        "-Xcc",
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+        "-module-cache-path",
+        "$WORK/mc-swiftc-watchos-arm64",
+        "-Xcc",
+        "-fmodules-cache-path=$WORK/cmc-swiftc-watchos-arm64",
+        "-swift-version",
+        "6",
+        "-parse-as-library",
+        "-module-name",
+        "ShareCore",
+        "-wmo",
+        "-emit-module",
+        "-emit-module-path",
+        "$WORK/out-swiftc-watchos-arm64/ShareCore.swiftmodule",
+        "-c",
+        "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+        "-o",
+        "$WORK/out-swiftc-watchos-arm64/ShareCore.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "swiftc-visionos-arm64",
+      "argv": [
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-xros1.0",
+        "-sdk",
+        "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+        "-resource-dir",
+        "$WORK/swift-res/lib/swift",
+        "-Xcc",
+        "-isystem",
+        "-Xcc",
+        "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+        "-module-cache-path",
+        "$WORK/mc-swiftc-visionos-arm64",
+        "-Xcc",
+        "-fmodules-cache-path=$WORK/cmc-swiftc-visionos-arm64",
+        "-swift-version",
+        "6",
+        "-parse-as-library",
+        "-module-name",
+        "ShareCore",
+        "-wmo",
+        "-emit-module",
+        "-emit-module-path",
+        "$WORK/out-swiftc-visionos-arm64/ShareCore.swiftmodule",
+        "-c",
+        "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+        "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+        "-o",
+        "$WORK/out-swiftc-visionos-arm64/ShareCore.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:47:57Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "spm-macos-arm64:ShareCore.swiftmodule",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/Modules/ShareCore.swiftmodule",
+      "sha256": "6226c5578d1594e7a208d66bc65cdac6e052ba05069c747aca3ab203a51be4eb"
+    },
+    {
+      "id": "spm-macos-arm64:Concurrency.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/Concurrency.swift.o",
+      "sha256": "b6e0ba02d03d9ba1c2a25c42d8123b63b3727b95c08ddd72d7d2fc32cf314207"
+    },
+    {
+      "id": "spm-macos-arm64:Dates.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/Dates.swift.o",
+      "sha256": "e3fb4fb3d2beba2bb26b5ed866109d3c85ee5e192d4a54c895de4e9dfe62423a"
+    },
+    {
+      "id": "spm-macos-arm64:Errors.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/Errors.swift.o",
+      "sha256": "9ca78336e756601f9a06471ac53070fdf549df4626f7981f91612bab21773741"
+    },
+    {
+      "id": "spm-macos-arm64:FoundationKit.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/FoundationKit.swift.o",
+      "sha256": "61765dbca826e241fdb35a727f55cbe7533c8981b7210f192e478414f95d3f5f"
+    },
+    {
+      "id": "spm-macos-arm64:Models.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/Models.swift.o",
+      "sha256": "66e068997ec16c1996a12cead197b34c9dbcf474d0945d497a1a223c0397986a"
+    },
+    {
+      "id": "spm-macos-arm64:Observing.swift.o",
+      "path": "b-spm-macos-arm64/arm64-apple-macosx/debug/ShareCore.build/Observing.swift.o",
+      "sha256": "b8e5c758b94ee6d70d0654bd400de389ff8f2513f81311a6cf42ed5711cd0d7b"
+    },
+    {
+      "id": "spm-ios-arm64:ShareCore.swiftmodule",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/Modules/ShareCore.swiftmodule",
+      "sha256": "075875b83d239ea5bcdd5a2eec114ac6921d49be53a2c7301fe5413d0ab12480"
+    },
+    {
+      "id": "spm-ios-arm64:Concurrency.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/Concurrency.swift.o",
+      "sha256": "038fb4e1f74874d8a7a282a0c95eaa4ce61e1019efcfcc35d734dd78c55b1a8b"
+    },
+    {
+      "id": "spm-ios-arm64:Dates.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/Dates.swift.o",
+      "sha256": "fb1c3ad12656371c54c9eaeec2d8d4792324608a38bc2dfdb87db6d8a400f9c5"
+    },
+    {
+      "id": "spm-ios-arm64:Errors.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/Errors.swift.o",
+      "sha256": "949dce203f5eff16ca141cbb0e6e17a9980e0ea8655b643d0480e199fcfad38b"
+    },
+    {
+      "id": "spm-ios-arm64:FoundationKit.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/FoundationKit.swift.o",
+      "sha256": "5175c59231b49c28151a0634f73426930709a505c43d8ef24afcfd616fbfca60"
+    },
+    {
+      "id": "spm-ios-arm64:Models.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/Models.swift.o",
+      "sha256": "d9031fffb62bd4113dec23bc1775c9a8a558b745397e019a70e03ad44548c15b"
+    },
+    {
+      "id": "spm-ios-arm64:Observing.swift.o",
+      "path": "b-spm-ios-arm64/arm64-apple-ios/debug/ShareCore.build/Observing.swift.o",
+      "sha256": "bb300179b162abcb88cb6eaa488bd2493735e3d056c64a0ee205bbf5f69c1d6a"
+    },
+    {
+      "id": "spm-ios-sim-arm64:ShareCore.swiftmodule",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/Modules/ShareCore.swiftmodule",
+      "sha256": "10439fc45d0d346c657db45ae0ed26bf2006d88f4944963c3cfe8bd7afb0d929"
+    },
+    {
+      "id": "spm-ios-sim-arm64:Concurrency.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/Concurrency.swift.o",
+      "sha256": "477154f013ea7ff29caeb64c7732719b4bd909b6232dccb8ea810f2232d3ef69"
+    },
+    {
+      "id": "spm-ios-sim-arm64:Dates.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/Dates.swift.o",
+      "sha256": "0ad633d97e3235a85d1be8cdb027493acb9c91876c1ad7a4106fc7ae468bf916"
+    },
+    {
+      "id": "spm-ios-sim-arm64:Errors.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/Errors.swift.o",
+      "sha256": "b1c2697ec8809ffec45907da243c5a2cf4ebeebf403126d89e2c18ac03bf2196"
+    },
+    {
+      "id": "spm-ios-sim-arm64:FoundationKit.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/FoundationKit.swift.o",
+      "sha256": "f8458b77eb3e88fd94633cf757b9d12077868557c0c3cd9ac560f195a80db4c8"
+    },
+    {
+      "id": "spm-ios-sim-arm64:Models.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/Models.swift.o",
+      "sha256": "a27ff2a21fcf1fd35f58fc53336270d02e34a8b933ff1643a03cbf02fa70a84e"
+    },
+    {
+      "id": "spm-ios-sim-arm64:Observing.swift.o",
+      "path": "b-spm-ios-sim-arm64/arm64-apple-ios-simulator/debug/ShareCore.build/Observing.swift.o",
+      "sha256": "e8f6f3eacc6df8108ed4d0ef047bc8610e4b7415c438ec5f5480e053e11d36b4"
+    },
+    {
+      "id": "swiftc-tvos-arm64:ShareCore.abi.json",
+      "path": "out-swiftc-tvos-arm64/ShareCore.abi.json",
+      "sha256": "4277ac6b49f8511196028a5ac20f5b1b1dfa754c24615d34068089f0b1739728"
+    },
+    {
+      "id": "swiftc-tvos-arm64:ShareCore.o",
+      "path": "out-swiftc-tvos-arm64/ShareCore.o",
+      "sha256": "942a148554457ccdf8d69ea3c4b2b6a0c6cedc0ed742209a5f27bf44be012ff4"
+    },
+    {
+      "id": "swiftc-tvos-arm64:ShareCore.swiftdoc",
+      "path": "out-swiftc-tvos-arm64/ShareCore.swiftdoc",
+      "sha256": "c3685de8e7c4fe2bb2f32ee9d5b75331db91af9157b34dd2a543e7769823a441"
+    },
+    {
+      "id": "swiftc-tvos-arm64:ShareCore.swiftmodule",
+      "path": "out-swiftc-tvos-arm64/ShareCore.swiftmodule",
+      "sha256": "88a7250f7efafa1c033f4ac69b38081b4abe4199926b482e1045e28105610562"
+    },
+    {
+      "id": "swiftc-tvos-arm64:ShareCore.swiftsourceinfo",
+      "path": "out-swiftc-tvos-arm64/ShareCore.swiftsourceinfo",
+      "sha256": "52936377b257e15540c1674ff5438ee2db981675aa978ebaf6ef611c8aa5f1cd"
+    },
+    {
+      "id": "swiftc-watchos-arm64:ShareCore.abi.json",
+      "path": "out-swiftc-watchos-arm64/ShareCore.abi.json",
+      "sha256": "4277ac6b49f8511196028a5ac20f5b1b1dfa754c24615d34068089f0b1739728"
+    },
+    {
+      "id": "swiftc-watchos-arm64:ShareCore.o",
+      "path": "out-swiftc-watchos-arm64/ShareCore.o",
+      "sha256": "9f3cca424b921d157b3bfa60429502677bb539a724190b83aa7337638e4ca850"
+    },
+    {
+      "id": "swiftc-watchos-arm64:ShareCore.swiftdoc",
+      "path": "out-swiftc-watchos-arm64/ShareCore.swiftdoc",
+      "sha256": "99128d70f87ec6a75c94713d2638b3a7a7ea7747acea1004236f47559931ccf0"
+    },
+    {
+      "id": "swiftc-watchos-arm64:ShareCore.swiftmodule",
+      "path": "out-swiftc-watchos-arm64/ShareCore.swiftmodule",
+      "sha256": "b0df8e0e544a3fb7b08b71d9df2ba22e5c74992f28a25523e9002a5650307958"
+    },
+    {
+      "id": "swiftc-watchos-arm64:ShareCore.swiftsourceinfo",
+      "path": "out-swiftc-watchos-arm64/ShareCore.swiftsourceinfo",
+      "sha256": "f012bd513351c60b3d7d9950936b18f72a9eba4e22687ba7bad7e565be1fee84"
+    },
+    {
+      "id": "swiftc-visionos-arm64:ShareCore.abi.json",
+      "path": "out-swiftc-visionos-arm64/ShareCore.abi.json",
+      "sha256": "4277ac6b49f8511196028a5ac20f5b1b1dfa754c24615d34068089f0b1739728"
+    },
+    {
+      "id": "swiftc-visionos-arm64:ShareCore.o",
+      "path": "out-swiftc-visionos-arm64/ShareCore.o",
+      "sha256": "7fc1dee39210c350734da4a75ef62cd2bd6ef3724454744f45275f8e0409aefe"
+    },
+    {
+      "id": "swiftc-visionos-arm64:ShareCore.swiftdoc",
+      "path": "out-swiftc-visionos-arm64/ShareCore.swiftdoc",
+      "sha256": "f30ef68cd2171f43762efe714739cb160ff9a0ef0ae9f87f5b7da2bd9cb52f34"
+    },
+    {
+      "id": "swiftc-visionos-arm64:ShareCore.swiftmodule",
+      "path": "out-swiftc-visionos-arm64/ShareCore.swiftmodule",
+      "sha256": "c1d6e09f05a3adb2f834865459876e6721270b7e99d0ccc4f4d0e3f4868ea56e"
+    },
+    {
+      "id": "swiftc-visionos-arm64:ShareCore.swiftsourceinfo",
+      "path": "out-swiftc-visionos-arm64/ShareCore.swiftsourceinfo",
+      "sha256": "3bd764cbe1795c99d263cd342651e20ae10d677ac5d2bbee84521921799aff64"
+    },
+    {
+      "id": "coverage-manifest",
+      "path": "examples/shared-core/coverage.json",
+      "sha256": "6a3a155db9adf780926b583e8822fe309fef33b73f5f6a376e240d232ce86615"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "coverage-validate",
+        "coverage-self-test"
+      ],
+      "output_ids": [
+        "coverage-manifest"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "spm-macos-arm64",
+        "spm-ios-arm64",
+        "spm-ios-sim-arm64",
+        "swiftc-tvos-arm64",
+        "swiftc-watchos-arm64",
+        "swiftc-visionos-arm64"
+      ],
+      "output_ids": [
+        "spm-macos-arm64:Concurrency.swift.o",
+        "spm-macos-arm64:Dates.swift.o",
+        "spm-macos-arm64:Errors.swift.o",
+        "spm-macos-arm64:FoundationKit.swift.o",
+        "spm-macos-arm64:Models.swift.o",
+        "spm-macos-arm64:Observing.swift.o",
+        "spm-ios-arm64:Concurrency.swift.o",
+        "spm-ios-arm64:Dates.swift.o",
+        "spm-ios-arm64:Errors.swift.o",
+        "spm-ios-arm64:FoundationKit.swift.o",
+        "spm-ios-arm64:Models.swift.o",
+        "spm-ios-arm64:Observing.swift.o",
+        "spm-ios-sim-arm64:Concurrency.swift.o",
+        "spm-ios-sim-arm64:Dates.swift.o",
+        "spm-ios-sim-arm64:Errors.swift.o",
+        "spm-ios-sim-arm64:FoundationKit.swift.o",
+        "spm-ios-sim-arm64:Models.swift.o",
+        "spm-ios-sim-arm64:Observing.swift.o",
+        "swiftc-tvos-arm64:ShareCore.o",
+        "swiftc-watchos-arm64:ShareCore.o",
+        "swiftc-visionos-arm64:ShareCore.o"
+      ]
+    },
+    "link": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "library target only; no executable linked"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "package has no resources"
+    },
+    "packaging": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "library only"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "library only"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "tests ran on the Linux host only; no Apple device or hardware host executed the library"
+    },
+    "distribution": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "library only"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "validator-rejects-uncovered",
+      "stage": "source_inspection",
+      "description": "validator fails on a capability with no assertion, a missing test or symbol, an unowned or uncovered inventory row and an overclaimed platform status",
+      "command_id": "coverage-self-test",
+      "expected_failure": "no assertion",
+      "result": "pass"
+    }
+  ],
+  "coverage": [
+    {
+      "csv_id": "foundation",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "foundation-locale",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "observation",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-actor",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-codable",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-concurrency",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-dep-scan",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "iOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "tvOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "watchOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "visionOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "macOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "iOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "tvOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "watchOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "swift-error",
+      "platform": "visionOS",
+      "assertion": "runtime",
+      "result": "not_run"
+    }
+  ],
+  "conclusion": {
+    "result": "pass",
+    "statement": "ShareCore (Foundation, Codable, dates and locales, async/await, actors, cancellation, typed errors, Observation) passes its host tests on Linux and compiles for macOS arm64, iOS device and iOS simulator through native SwiftPM and for tvOS, watchOS and visionOS through direct swiftc. Nothing ran on an Apple platform; runtime remains not_run. Cross builds needed the Linux toolchain's Clang resource dir because the global bundle's usr/lib/clang/17/include was absent."
+  }
+}

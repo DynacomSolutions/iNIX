@@ -1,0 +1,502 @@
+Current runner version: '2.338.0'
+Using custom Actions results URL: 'https://<cache-host>/'
+Runner name: 'mac-vm-apple-runner-cv6t5'
+Runner group name: 'apple-builders'
+Machine name: 'mac-vm-apple-runner-cv6t5-18eb301f'
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Complete job name: TextureConverter and actool texture sets
+##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+with:
+  repository: DynacomSolutions/iNIX
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: DynacomSolutions/iNIX
+##[group]Getting Git version info
+Working directory is '<runner-workspace>'
+[command]/opt/homebrew/bin/git version
+git version 2.51.0
+##[endgroup]
+Copying '<mac-home>/.gitconfig' to '<runner-temp>/ec8ade56-879b-497e-9b96-7af384526119/.gitconfig'
+Temporarily overriding HOME='<runner-temp>/ec8ade56-879b-497e-9b96-7af384526119' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory <runner-workspace>
+Deleting the contents of '<runner-workspace>'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/opt/homebrew/bin/git init <runner-workspace>
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in <runner-workspace>/.git/
+[command]/opt/homebrew/bin/git remote add origin https://github.com/DynacomSolutions/iNIX
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/opt/homebrew/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/opt/homebrew/bin/git config --file <runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/opt/homebrew/bin/git config --local includeIf.gitdir:<runner-workspace>/.git.path <runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local includeIf.gitdir:<runner-workspace>/.git/worktrees/*.path <runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +717690ef8dd6f22a3f024cc3d3243163c8e68939:refs/remotes/origin/inix-409
+From https://github.com/DynacomSolutions/iNIX
+ * [new ref]         717690ef8dd6f22a3f024cc3d3243163c8e68939 -> origin/inix-409
+[command]/opt/homebrew/bin/git branch --list --remote origin/inix-409
+  origin/inix-409
+[command]/opt/homebrew/bin/git rev-parse refs/remotes/origin/inix-409
+717690ef8dd6f22a3f024cc3d3243163c8e68939
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/opt/homebrew/bin/git sparse-checkout disable
+[command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/opt/homebrew/bin/git checkout --progress --force -B inix-409 refs/remotes/origin/inix-409
+Switched to a new branch 'inix-409'
+branch 'inix-409' set up to track 'origin/inix-409'.
+##[endgroup]
+[command]/opt/homebrew/bin/git log -1 --format=%H
+717690ef8dd6f22a3f024cc3d3243163c8e68939
+##[group]Run set +e
+^[[36;1mset +e^[[0m
+^[[36;1mxcodebuild -version; sw_vers; xcode-select -p^[[0m
+^[[36;1mxcrun --find TextureConverter; xcrun --find texturetool^[[0m
+^[[36;1mls /Applications/Xcode_26.app/Contents/Developer/usr/bin | grep -i textur^[[0m
+^[[36;1mls /Applications/Xcode_26.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin | grep -i textur^[[0m
+^[[36;1mxcrun TextureConverter --version^[[0m
+^[[36;1mxcrun TextureConverter 2>&1 | head -80^[[0m
+^[[36;1mtrue^[[0m
+shell: /bin/bash -e {0}
+##[endgroup]
+Xcode 26.0
+Build version 17A324
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+/Applications/Xcode_26.app/Contents/Developer
+/Applications/Xcode_26.app/Contents/Developer/usr/bin/TextureConverter
+xcrun: error: sh -c '/Applications/Xcode_26.app/Contents/Developer/usr/bin/xcodebuild -sdk /Applications/Xcode_26.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find texturetool 2> /dev/null' failed with exit code 17664: (null) (errno=No such file or directory)
+xcrun: error: unable to find utility "texturetool", not a developer tool or in PATH
+TextureAtlas
+TextureConverter
+Error: Did not recognize parameter 1 '--version'
+
+TextureConverter 4.0.200200
+Usage: /Applications/Xcode_26.app/Contents/Developer/usr/bin/TextureConverter [Options] Arguments...
+
+Options:
+--ASTC_HDR                   - Decode KTX ASTC images as HDR.
+--alpha_mode=value           - Alpha mode (default: "Ignore").
+--alpha_reference=value      - Alpha reference for alpha to coverage (default: "0.950000").
+--alpha_to_coverage          - Use alpha to coverage.
+--alpha_weight               - Use alpha weight when compressing.
+--build_array                - Build a 2D texture array by combining input textures. Can not be combined with --build_cubemap, --build_volume or --build_mips.
+--build_cubemap              - Build a cubemap by combining input textures. Input textures should be specified in +X/-X/+Y/-Y/+Z/-Z order. Can not be combined with --build_array, --build_volume or --build_mips.
+--build_mips                 - Build a 2D mip mapped image by combining input textures. Only 2D source images can be combined and each image must be half the width and height of the previous image. Can not be combined with --build_array, --build_cubemap or --build_volume.
+--build_volume               - Build a volume by combining input textures. Can not be combined with --build_array, --build_cubemap or --build_mips.
+--channel_weighting=value    - Channel weighting (default: "Perceptual").
+--check_date                 - Compare the date/time of the source file to the output file (if present) & skip compression if the output file is newer. Can be combined with --check_details.
+--check_details              - Compare the compression options and TextureConverter version against the output file (if present) & skip compression if not needed. Only supported for KTX files. Can be combined with --check_date.
+--compare=value              - Comparison file path (default: "").
+--compression_format=value   - Compression format (default: "None").
+--compression_quality=value  - Compression quality (default: "Production").
+--compressor=value           - Compressor library (default: "Auto").
+--crop_uniform_content       - Crop images with uniform content.
+--decompressed=value         - Decompressed file path (default: "").
+--decompression_format=value - Decompression format (default: "Auto").
+--decompressor=value         - Decompressor library (default: "Auto").
+--disable_annotation         - Disable KTX file annotation.
+--disable_multithreading     - Disable multithreading.
+--file_format=value          - File format (default: "Auto").
+--flip_x                     - Flip image along x-axis.
+--flip_y                     - Flip image along y-axis.
+--flip_z                     - Flip image along z-axis.
+--format=value               - Format (default: "None").
+--gamma_in=value             - Gamma for input image, "sRGB" or float value. (default: "1.000000").
+--gamma_out=value            - Gamma for output texture, "sRGB" or float value. (default: "1.000000").
+--gamut_in=value             - Color gamut of input texture. (default: "").
+--gamut_out=value            - Color gamut for output texture. (default: "").
+--max_extent=value           - Maximum image extent (default: "16384").
+--max_mipmaps=value          - Maximum number of mipmaps. If set to 0 uses the number of mipmaps in the intput texture (default: "15").
+--metrics                    - Report error metrics.
+--mipmap_filter=value        - Filter for mipmap generation (default: "Kaiser").
+--mode=value                 - Operation mode (default: "Compress").
+--normal_map                 - Treat image as normal map.
+--output=value               - Output file path (default: "").
+--progressbar                - Display progress bar.
+--pvrtc_punch_through=value  - PVRTC punch through mode (default: "Unused").
+--resize_filter=value        - Resize filter (default: "Mitchell").
+--resize_round_mode=value    - Resize round mode (default: "None").
+--rgbm_encoding              - Use RGBM encoding.
+--rgbm_range=value           - Range for RGBM encoding (default: "6.000000").
+--scale_range                - Scale image to entire color range.
+--srgb_format                - Use sRGB pixel format.
+--time                       - Output processing time in milliseconds.
+--verbose                    - Verbose output.
+--wrap_mode=value            - Wrap mode (default: "Mirror").
+
+Compressors:
+Auto, ARM, ETC2COMP, ISPC, NVTT, PVRTC, STB.
+
+Decompressors:
+Auto, ARM, GPU, NVTT, PVRTC.
+
+Uncompressed formats:
+BGRA8, R16, R32, R8, RG16, RG32, RG8, RGB16, RGB32, RGB8, RGBA16, RGBA32, RGBA8.
+
+ARM compression formats:
+ASTC10x10, ASTC10x10_HDR, ASTC10x5, ASTC10x5_HDR, ASTC10x6, ASTC10x6_HDR, ASTC10x8, ASTC10x8_HDR, ASTC12x10, ASTC12x10_HDR, ASTC12x12, ASTC12x12_HDR, ASTC4x4, ASTC4x4_HDR, ASTC5x4, ASTC5x4_HDR, ASTC5x5, ASTC5x5_HDR, ASTC6x5, ASTC6x5_HDR, ASTC6x6, ASTC6x6_HDR, ASTC8x5, ASTC8x5_HDR, ASTC8x6, ASTC8x6_HDR, ASTC8x8, ASTC8x8_HDR.
+
+ETC2COMP compression formats:
+EAC_R11, EAC_RG11, EAC_RGBA8, ETC2_RGB8, ETC2_RGB8A1.
+
+ISPC compression formats:
+ASTC4x4, ASTC5x4, ASTC5x5, ASTC6x5, ASTC6x6, ASTC8x5, ASTC8x6, ASTC8x8, BC1, BC3, BC4, BC5, BC6U, BC7, ETC2_RGB8.
+
+NVTT compression formats:
+BC1, BC2, BC3, BC4, BC5, BC6S, BC6U, BC7, EAC_R11, EAC_RGBA8, ETC2_RGB8.
+
+PVRTC compression formats:
+PVRTC_RGBA_2BPP, PVRTC_RGBA_4BPP, PVRTC_RGB_2BPP, PVRTC_RGB_4BPP.
+PVRTC support in Metal is now deprecated. Usage of ASTC/ETC2/BC formats is recommended instead.
+
+STB compression formats:
+BC1, BC3, BC4, BC5.
+
+Input file formats:
+BMP, DDS, EXR, HDR, HEIC, JPG, KTX, KTX2, PNG, TGA, TIFF, WEBP.
+
+Output file formats:
+Auto, Auto, DDS, EXR, H, KTX, KTX2.
+
+Operation modes:
+Compare, Compress, Convert, Decompress, Examine.
+
+Compression qualities:
+Fastest, Highest, Normal, Production.
+
+Alpha modes:
+Ignore, Premultiply, Preserve.
+
+Color gamuts:
+DisplayP3, sRGB.
+
+Channel weighting modes:
+Linear, Perceptual.
+
+Resize filters:
+Box, Kaiser, Mitchell, Triangle.
+
+Resize round modes:
+NearestMultipleOfFour, NearestPowerOfTwo, NextMultipleOfFour, NextPowerOfTwo, None, PreviousMultipleOfFour, PreviousPowerOfTwo.
+
+Mipmap filters:
+Box, Kaiser, Triangle.
+
+Wrap modes:
+Clamp, Mirror, Repeat.
+
+PVRTC punch through modes:
+Allowed, Forced, Unused.
+
+
+Examples
+========
+
+To compress a source file to ASTC4x4 at highest quality with mip-maps:
+	TextureConverter --compression_format=ASTC4x4 --compression_quality=Highest --output=Output.ktx2 Input.png
+
+To compress a source file to BC1 at highest quality with no mip-maps:
+	TextureConverter --max_mipmaps=1 --compression_format=BC1 --compression_quality=Highest --output=Output.ktx2 Input.png
+
+To build a cube map from multiple source files:
+	TextureConverter --mode=convert --build_cubemap --output=Cubemap.ktx2 X_Pos.png X_Neg.png Y_Pos.png Y_Neg.png Z_Pos.png Z_Neg.png
+
+To build a volume texture from multiple source files and compress to BC1:
+	TextureConverter --compression_format=BC1 --build_volume --output=Volume.ktx2 Slice1.png Slice2.png Slice3.png Slice4.png
+
+To decompress a source file:
+	TextureConverter --mode=decompress --output=Output.ktx2 Input.ktx2
+
+To compare two images:
+	TextureConverter --mode=compare --compare=Input2.ktx2 Input1.ktx2
+
+Error: Missing input file path!
+TextureConverter
+Usage options:
+       TextureConverter --h : Detailed Usage
+       TextureConverter -h  : TextureTool Compatibility Mode Usage
+##[group]Run set +e
+^[[36;1mset +e^[[0m
+^[[36;1mmkdir -p out^[[0m
+^[[36;1mbash scripts/metal-wine/texture_cases.sh "$(xcrun --find TextureConverter)" examples/texture-fixtures out/tex^[[0m
+^[[36;1mcat out/tex/results.txt^[[0m
+^[[36;1mtrue^[[0m
+shell: /bin/bash -e {0}
+##[endgroup]
+scripts/metal-wine/texture_cases.sh: line 17:  1076 Abort trap: 6           "$TC" $args --output="$OUT/$name.ktx2" "$IN/$input" > "$OUT/$name.log" 2>&1
+conv-base rc=0
+conv-gamut-sRGB rc=0
+conv-gamut-DisplayP3 rc=0
+conv-gamma-in-srgb rc=0
+conv-gamma-in-22 rc=0
+conv-gamma-out-srgb rc=0
+conv-gamma-out-22 rc=0
+conv-gamma-both-srgb rc=0
+conv-gamma-in-srgb-out-22 rc=0
+conv-srgb-format rc=0
+conv-alpha-Ignore rc=0
+conv-alpha-Premultiply rc=0
+conv-alpha-Preserve rc=0
+conv-alpha-premul-gamma rc=0
+conv-alpha-coverage rc=0
+conv-alpha-coverage-05 rc=0
+conv-scale-range rc=0
+conv-base-odd rc=0
+resize-round-None rc=0
+resize-round-NearestMultipleOfFour rc=0
+resize-round-NearestPowerOfTwo rc=0
+resize-round-NextMultipleOfFour rc=0
+resize-round-NextPowerOfTwo rc=0
+resize-round-PreviousMultipleOfFour rc=0
+resize-round-PreviousPowerOfTwo rc=0
+resize-filter-Box rc=0
+resize-filter-Kaiser rc=0
+resize-filter-Mitchell rc=0
+resize-filter-Triangle rc=0
+resize-filter-box-round rc=0
+hdr-base rc=0
+hdr-gamma-out-srgb rc=0
+hdr-gamut-p3 rc=0
+cmp-BC1 rc=0
+dec/cmp-BC1 rc=0
+cmp-BC3 rc=0
+dec/cmp-BC3 rc=0
+cmp-BC4 rc=0
+dec/cmp-BC4 rc=0
+cmp-BC5 rc=0
+dec/cmp-BC5 rc=0
+cmp-BC7 rc=134
+cmp-ASTC4x4 rc=0
+dec/cmp-ASTC4x4 rc=0
+cmp-ASTC6x6 rc=0
+dec/cmp-ASTC6x6 rc=0
+cmp-ASTC8x8 rc=0
+dec/cmp-ASTC8x8 rc=0
+cmp-ETC2_RGB8 rc=0
+dec/cmp-ETC2_RGB8 rc=0
+cmp-EAC_RGBA8 rc=0
+dec/cmp-EAC_RGBA8 rc=0
+cmp-BC7-fastest rc=0
+dec/cmp-BC7-fastest rc=0
+cmp-BC7-highest rc=0
+dec/cmp-BC7-highest rc=0
+cmp-BC7-linear rc=0
+dec/cmp-BC7-linear rc=0
+cmp-BC7-ispc rc=0
+dec/cmp-BC7-ispc rc=0
+cmp-BC7-srgb rc=0
+dec/cmp-BC7-srgb rc=0
+cmp-BC6U-exr rc=0
+dec/cmp-BC6U-exr rc=0
+cmp-ASTC4x4_HDR-hdr rc=0
+dec/cmp-ASTC4x4_HDR-hdr rc=0
+examine-swatch rc=0
+resize-ext-None rc=0
+resize-ext-NearestMultipleOfFour rc=0
+resize-ext-NearestPowerOfTwo rc=0
+resize-ext-NextMultipleOfFour rc=0
+resize-ext-NextPowerOfTwo rc=0
+resize-ext-PreviousMultipleOfFour rc=0
+resize-ext-PreviousPowerOfTwo rc=0
+resize-ext-90 rc=0
+conv-crop-uniform rc=0
+cmp-BC1-round-pot rc=0
+dec/cmp-BC1-round-pot rc=0
+cmp-BC1-mip-Box rc=0
+dec/cmp-BC1-mip-Box rc=0
+cmp-BC1-mip-Kaiser rc=0
+dec/cmp-BC1-mip-Kaiser rc=0
+cmp-BC1-mip-Triangle rc=0
+dec/cmp-BC1-mip-Triangle rc=0
+cmp-BC1-no-annotation rc=0
+dec/cmp-BC1-no-annotation rc=0
+cmp-BC1-max-mips-3 rc=0
+dec/cmp-BC1-max-mips-3 rc=0
+cmp-BC5-normal rc=0
+dec/cmp-BC5-normal rc=0
+cmp-BC7-rgbm rc=0
+dec/cmp-BC7-rgbm rc=0
+cmp-BC1-wrap-clamp rc=0
+dec/cmp-BC1-wrap-clamp rc=0
+##[group]Run set +e
+^[[36;1mset +e^[[0m
+^[[36;1mF=examples/texture-fixtures; P=out/actool; mkdir -p $P^[[0m
+^[[36;1mA=/Applications/Xcode_26.app/Contents^[[0m
+^[[36;1mfor f in $A/SharedFrameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation $A/SharedFrameworks/AssetCatalogFoundation.framework/Versions/A/Resources/* $A/Developer/usr/bin/actool; do^[[0m
+^[[36;1m  [ -f "$f" ] && strings -a "$f" | grep -i -E 'texture(set| ?converter)|TextureConverter|mipmap|pixel-?format|interpretation' | sort -u | head -80 > $P/strings-$(basename $f).txt^[[0m
+^[[36;1mdone^[[0m
+^[[36;1mmk() {  # NAME CONTENTS-JSON^[[0m
+^[[36;1m  d=$P/$1/X.xcassets; mkdir -p $d/Wall.textureset^[[0m
+^[[36;1m  echo '{"info":{"author":"xcode","version":1}}' > $d/Contents.json^[[0m
+^[[36;1m  cp $F/swatch.png $F/odd.png $d/Wall.textureset/^[[0m
+^[[36;1m  printf '%s\n' "$2" > $d/Wall.textureset/Contents.json^[[0m
+^[[36;1m}^[[0m
+^[[36;1mmk g1 '{"info":{"author":"xcode","version":1},"textures":[{"idiom":"universal","filename":"swatch.png"}]}'^[[0m
+^[[36;1mmk g2 '{"info":{"author":"xcode","version":1},"images":[{"idiom":"universal","filename":"swatch.png"}]}'^[[0m
+^[[36;1mmk g3 '{"info":{"author":"xcode","version":1},"properties":{"interpretation":"color"},"images":[{"idiom":"universal","filename":"swatch.png"}]}'^[[0m
+^[[36;1mfor g in g1 g2 g3; do^[[0m
+^[[36;1m  for plat in iphoneos macosx; do^[[0m
+^[[36;1m    echo "+ actool $g $plat"^[[0m
+^[[36;1m    mkdir -p $P/$g/car-$plat^[[0m
+^[[36;1m    xcrun actool --output-format human-readable-text --notices --warnings --errors --platform $plat --minimum-deployment-target 17.0 --compile $P/$g/car-$plat --output-partial-info-plist $P/$g/car-$plat/p.plist $P/$g/X.xcassets 2>&1 | tee $P/$g/car-$plat/actool.log | head -30^[[0m
+^[[36;1m    echo "rc=${PIPESTATUS[0]}"^[[0m
+^[[36;1m    [ -f $P/$g/car-$plat/Assets.car ] && xcrun assetutil --info $P/$g/car-$plat/Assets.car > $P/$g/car-$plat/info.json 2>&1^[[0m
+^[[36;1m  done^[[0m
+^[[36;1mdone^[[0m
+^[[36;1mtrue^[[0m
+shell: /bin/bash -e {0}
+##[endgroup]
++ actool g1 iphoneos
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g1/car-iphoneos/p.plist
+
+rc=0
++ actool g1 macosx
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g1/car-macosx/p.plist
+
+rc=0
++ actool g2 iphoneos
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g2/car-iphoneos/p.plist
+
+rc=0
++ actool g2 macosx
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g2/car-macosx/p.plist
+
+rc=0
++ actool g3 iphoneos
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g3/car-iphoneos/p.plist
+
+rc=0
++ actool g3 macosx
+/* com.apple.actool.compilation-results */
+<runner-workspace>/out/actool/g3/car-macosx/p.plist
+
+rc=0
+##[group]Run tar -C out -czf out.tgz tex
+^[[36;1mtar -C out -czf out.tgz tex^[[0m
+^[[36;1mprintf '=====BEGIN tex.tgz.b64=====\n'; base64 < out.tgz | fold -w 120; printf '=====END tex.tgz.b64=====\n'^[[0m
+^[[36;1mcd out^[[0m
+^[[36;1mfind actool -type f \( -name '*.txt' -o -name '*.log' -o -name '*.json' -o -name '*.plist' -o -name Contents.json \) | sort | while read -r f; do^[[0m
+^[[36;1m  printf '=====BEGIN %s=====\n' "$f"; cat "$f"; printf '\n=====END %s=====\n' "$f"^[[0m
+^[[36;1mdone^[[0m
+^[[36;1mfind actool -name Assets.car | sort | while read -r f; do^[[0m
+^[[36;1m  printf '=====BEGIN %s.b64=====\n' "$f"; base64 < "$f" | fold -w 120; printf '\n=====END %s.b64=====\n' "$f"^[[0m
+^[[36;1mdone^[[0m
+shell: /bin/bash -e {0}
+##[endgroup]
+##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+with:
+  name: apple-tools-oracle-texture
+  path: out/
+  if-no-files-found: ignore
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+  archive: true
+##[endgroup]
+With the provided path, there will be 213 files uploaded
+Artifact name is valid!
+Root directory input is valid!
+Uploading artifact: apple-tools-oracle-texture.zip
+Beginning upload of artifact content to blob storage
+Uploaded bytes 702517
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact is 486d404511d4c20803550cf4ded2aac71f06d9c97e2744e1dadcc048ff78525f
+Finalizing artifact upload
+Artifact apple-tools-oracle-texture successfully finalized. Artifact ID 65036084023081
+Artifact apple-tools-oracle-texture has been successfully uploaded! Final size is 702517 bytes. Artifact ID is 65036084023081
+Artifact download URL: https://github.com/DynacomSolutions/iNIX/actions/runs/39847370350/artifacts/65036084023081
+Post job cleanup.
+[command]/opt/homebrew/bin/git version
+git version 2.51.0
+Copying '<mac-home>/.gitconfig' to '<runner-temp>/aff1c4f3-aa1d-4652-8e66-69ddbb2315bc/.gitconfig'
+Temporarily overriding HOME='<runner-temp>/aff1c4f3-aa1d-4652-8e66-69ddbb2315bc' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/opt/homebrew/bin/git config --global --add safe.directory <runner-workspace>
+Removing SSH command configuration
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:<runner-workspace>/.git.path
+includeif.gitdir:<runner-workspace>/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:<runner-workspace>/.git.path
+<runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:<runner-workspace>/.git.path \/Users\/admin\/falcondev\-runner\/_work\/_temp\/git\-credentials\-92fc8839\-bc39\-499b\-b857\-1fe34630a485\.config
+[command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:<runner-workspace>/.git/worktrees/*.path
+<runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:<runner-workspace>/.git/worktrees/*.path \/Users\/admin\/falcondev\-runner\/_work\/_temp\/git\-credentials\-92fc8839\-bc39\-499b\-b857\-1fe34630a485\.config
+[command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-92fc8839\-bc39\-499b\-b857\-1fe34630a485\.config
+[command]/opt/homebrew/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config
+[command]/opt/homebrew/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-92fc8839\-bc39\-499b\-b857\-1fe34630a485\.config
+[command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '<runner-temp>/git-credentials-92fc8839-bc39-499b-b857-1fe34630a485.config'
+Cleaning up orphan processes
+Terminate orphan process: pid (1250) (ibtoold)

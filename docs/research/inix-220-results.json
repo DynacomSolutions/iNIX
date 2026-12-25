@@ -1,0 +1,18 @@
+{
+ "sign_command": "$DEV/usr/bin/codesign --force --sign <CERT SHA-1> --entitlements ResApp.app.xcent --timestamp=none --generate-entitlement-der ResApp.app",
+ "identity": "Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+ "team": "EXAMPLE001",
+ "profile": "Dynacom iNIX Throwaway App Store",
+ "bundle_id": "dev.inix.throwaway",
+ "entitlement_keys": [
+  "application-identifier",
+  "beta-reports-active",
+  "com.apple.developer.team-identifier",
+  "get-task-allow",
+  "keychain-access-groups"
+ ],
+ "sealed_files": 13,
+ "ipa_members": 24,
+ "profile_embedded": true,
+ "cms": "verified over the CodeDirectory"
+}

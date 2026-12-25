@@ -1,0 +1,675 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		7E5700090000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E5700010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E5700030000000000000001;
+			remoteInfo = DesktopTest;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		7E5700040000000000000001 /* DesktopTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DesktopTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000002 /* DesktopTestTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DesktopTestTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000003 /* DesktopTestUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DesktopTestUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000004 /* WatchTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000005 /* TVTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TVTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000006 /* VisionTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VisionTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7E5700050000000000000001 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = App; sourceTree = "<group>"; };
+		7E5700050000000000000002 /* Model */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Model; sourceTree = "<group>"; };
+		7E5700050000000000000003 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
+		7E5700050000000000000004 /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = UITests; sourceTree = "<group>"; };
+		7E5700050000000000000005 /* watchOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = watchOS; sourceTree = "<group>"; };
+		7E5700050000000000000006 /* tvOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = tvOS; sourceTree = "<group>"; };
+		7E5700050000000000000007 /* visionOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = visionOS; sourceTree = "<group>"; };
+		7E5700050000000000000008 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Shared; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7E5700070000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7E5700020000000000000001 /* TestApps */ = {
+			isa = PBXGroup;
+			children = (
+				7E5700020000000000000003 /* macOS */,
+				7E5700050000000000000005 /* watchOS */,
+				7E5700050000000000000006 /* tvOS */,
+				7E5700050000000000000007 /* visionOS */,
+				7E5700050000000000000008 /* Shared */,
+				7E5700020000000000000002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7E5700020000000000000002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E5700040000000000000001 /* DesktopTest.app */,
+				7E5700040000000000000002 /* DesktopTestTests.xctest */,
+				7E5700040000000000000003 /* DesktopTestUITests.xctest */,
+				7E5700040000000000000004 /* WatchTest.app */,
+				7E5700040000000000000005 /* TVTest.app */,
+				7E5700040000000000000006 /* VisionTest.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7E5700020000000000000003 /* macOS */ = {
+			isa = PBXGroup;
+			children = (
+				7E5700050000000000000001 /* App */,
+				7E5700050000000000000002 /* Model */,
+				7E5700050000000000000003 /* Tests */,
+				7E5700050000000000000004 /* UITests */,
+			);
+			path = macOS;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E5700030000000000000001 /* DesktopTest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000001 /* Build configuration list for PBXNativeTarget "DesktopTest" */;
+			buildPhases = (
+				7E5700060000000000000001 /* Sources */,
+				7E5700070000000000000001 /* Frameworks */,
+				7E5700080000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000001 /* App */,
+				7E5700050000000000000002 /* Model */,
+			);
+			name = DesktopTest;
+			productName = DesktopTest;
+			productReference = 7E5700040000000000000001 /* DesktopTest.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7E5700030000000000000002 /* DesktopTestTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000002 /* Build configuration list for PBXNativeTarget "DesktopTestTests" */;
+			buildPhases = (
+				7E5700060000000000000002 /* Sources */,
+				7E5700070000000000000002 /* Frameworks */,
+				7E5700080000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000002 /* Model */,
+				7E5700050000000000000003 /* Tests */,
+			);
+			name = DesktopTestTests;
+			productName = DesktopTestTests;
+			productReference = 7E5700040000000000000002 /* DesktopTestTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7E5700030000000000000003 /* DesktopTestUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000003 /* Build configuration list for PBXNativeTarget "DesktopTestUITests" */;
+			buildPhases = (
+				7E5700060000000000000003 /* Sources */,
+				7E5700070000000000000003 /* Frameworks */,
+				7E5700080000000000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E57000A0000000000000003 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000004 /* UITests */,
+			);
+			name = DesktopTestUITests;
+			productName = DesktopTestUITests;
+			productReference = 7E5700040000000000000003 /* DesktopTestUITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7E5700030000000000000004 /* WatchTest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000004 /* Build configuration list for PBXNativeTarget "WatchTest" */;
+			buildPhases = (
+				7E5700060000000000000004 /* Sources */,
+				7E5700070000000000000004 /* Frameworks */,
+				7E5700080000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000005 /* watchOS */,
+				7E5700050000000000000008 /* Shared */,
+			);
+			name = WatchTest;
+			productName = WatchTest;
+			productReference = 7E5700040000000000000004 /* WatchTest.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7E5700030000000000000005 /* TVTest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000005 /* Build configuration list for PBXNativeTarget "TVTest" */;
+			buildPhases = (
+				7E5700060000000000000005 /* Sources */,
+				7E5700070000000000000005 /* Frameworks */,
+				7E5700080000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000006 /* tvOS */,
+				7E5700050000000000000008 /* Shared */,
+			);
+			name = TVTest;
+			productName = TVTest;
+			productReference = 7E5700040000000000000005 /* TVTest.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7E5700030000000000000006 /* VisionTest */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000006 /* Build configuration list for PBXNativeTarget "VisionTest" */;
+			buildPhases = (
+				7E5700060000000000000006 /* Sources */,
+				7E5700070000000000000006 /* Frameworks */,
+				7E5700080000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000007 /* visionOS */,
+				7E5700050000000000000008 /* Shared */,
+			);
+			name = VisionTest;
+			productName = VisionTest;
+			productReference = 7E5700040000000000000006 /* VisionTest.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7E5700010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = 7E57000B0000000000000100 /* Build configuration list for PBXProject "TestApps" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 7E5700020000000000000001;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7E5700020000000000000002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7E5700030000000000000001 /* DesktopTest */,
+				7E5700030000000000000002 /* DesktopTestTests */,
+				7E5700030000000000000003 /* DesktopTestUITests */,
+				7E5700030000000000000004 /* WatchTest */,
+				7E5700030000000000000005 /* TVTest */,
+				7E5700030000000000000006 /* VisionTest */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7E5700080000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7E5700060000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700060000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700060000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700060000000000000004 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700060000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700060000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E57000A0000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E5700030000000000000001 /* DesktopTest */;
+			targetProxy = 7E5700090000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		7E57000C0000000000000100 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000100 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		7E57000C0000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Desktop Test";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Desktop Test";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		7E57000C0000000000000002 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.tests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.tests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7E57000C0000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.uitests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DesktopTest.app/Contents/MacOS/DesktopTest";
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000003 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.uitests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DesktopTest.app/Contents/MacOS/DesktopTest";
+			};
+			name = Release;
+		};
+		7E57000C0000000000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Test";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.watch;
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Test";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.watch;
+				SDKROOT = watchos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		7E57000C0000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LEADERBOARD_IDENTIFIER_PREFIX = "";
+				ASSETCATALOG_COMPILER_LEADERBOARD_SET_IDENTIFIER_PREFIX = "";
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX TV Test";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.tv;
+				SDKROOT = appletvos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LEADERBOARD_IDENTIFIER_PREFIX = "";
+				ASSETCATALOG_COMPILER_LEADERBOARD_SET_IDENTIFIER_PREFIX = "";
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX TV Test";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.tv;
+				SDKROOT = appletvos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
+		7E57000C0000000000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Vision Test";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.vision;
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Debug;
+		};
+		7E57000D0000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "iNIX Vision Test";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.vision;
+				SDKROOT = xros;
+				SUPPORTED_PLATFORMS = "xros xrsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 7;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7E57000B0000000000000100 /* Build configuration list for PBXProject "TestApps" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000100 /* Debug */,
+				7E57000D0000000000000100 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000001 /* Build configuration list for PBXNativeTarget "DesktopTest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000001 /* Debug */,
+				7E57000D0000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000002 /* Build configuration list for PBXNativeTarget "DesktopTestTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000002 /* Debug */,
+				7E57000D0000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000003 /* Build configuration list for PBXNativeTarget "DesktopTestUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000003 /* Debug */,
+				7E57000D0000000000000003 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000004 /* Build configuration list for PBXNativeTarget "WatchTest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000004 /* Debug */,
+				7E57000D0000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000005 /* Build configuration list for PBXNativeTarget "TVTest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000005 /* Debug */,
+				7E57000D0000000000000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000006 /* Build configuration list for PBXNativeTarget "VisionTest" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000006 /* Debug */,
+				7E57000D0000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 7E5700010000000000000001 /* Project object */;
+}

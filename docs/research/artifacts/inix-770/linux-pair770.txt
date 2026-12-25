@@ -1,0 +1,211 @@
+=== INIX-739 HOST
+Linux x86_64
+=== INIX-739 CATALOGUE
+runtime ios com.apple.CoreSimulator.SimRuntime.iOS-27-0
+runtime watchos com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-739 CODESIGN
+--- codesign-phone-pair-standin
+--- codesign-phone-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app: valid on disk
+pair-standin/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin exit 0
+--- codesign-watch-pair-standin
+--- codesign-watch-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin exit 0
+--- codesign-phone-pair-standin-independent
+--- codesign-phone-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin-independent exit 0
+--- codesign-watch-pair-standin-independent
+--- codesign-watch-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin-independent exit 0
+=== INIX-739 CREATE
+id PHONE EF896FCF-FAD2-4F84-9DDE-6216CFF132A1
+id WATCH B73A985E-A1F0-4BE3-8839-7B5D309BC975
+--- pair
+DE52DBB6-4E52-4719-9589-D263A092D499
+--- pair stderr
+--- pair exit 0
+id PAIR DE52DBB6-4E52-4719-9589-D263A092D499
+--- boot-phone
+--- boot-phone stderr
+--- boot-phone exit 0
+--- boot-watch
+--- boot-watch stderr
+--- boot-watch exit 0
+--- bootstatus-phone
+Monitoring boot status for inix-739-phone (EF896FCF-FAD2-4F84-9DDE-6216CFF132A1).
+[2026-11-11 07:07:48 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus-phone stderr
+--- bootstatus-phone exit 0
+--- bootstatus-watch
+Monitoring boot status for inix-739-watch (B73A985E-A1F0-4BE3-8839-7B5D309BC975).
+[2026-11-11 07:07:49 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:01.
+	Finished
+
+--- bootstatus-watch stderr
+--- bootstatus-watch exit 0
+=== INIX-739 CONTROL
+--- control-install
+--- control-install stderr
+--- control-install exit 0
+--- control-launch
+uk.co.dynacom.inix.ioslab: 718319
+--- control-launch stderr
+--- control-launch exit 0
+--- control-alive
+ 718319
+--- control-alive stderr
+--- control-alive exit 0
+--- control-terminate
+--- control-terminate stderr
+--- control-terminate exit 0
+--- control-gone
+--- control-gone stderr
+--- control-gone exit 1
+--- control-uninstall
+--- control-uninstall stderr
+--- control-uninstall exit 0
+=== INIX-739 CASE pair-standin
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin
+--- install-phone-pair-standin stderr
+--- install-phone-pair-standin exit 0
+--- listapps-phone-pair-standin
+present
+--- listapps-phone-pair-standin stderr
+--- listapps-phone-pair-standin exit 0
+--- watch-app-after-install-pair-standin
+absent
+--- watch-app-after-install-pair-standin stderr
+--- watch-app-after-install-pair-standin exit 0
+--- launch-phone-pair-standin
+dev.inix.throwaway: 756795
+--- launch-phone-pair-standin stderr
+--- launch-phone-pair-standin exit 0
+--- alive-phone-pair-standin
+ 756795
+--- alive-phone-pair-standin stderr
+--- alive-phone-pair-standin exit 0
+--- terminate-phone-pair-standin
+--- terminate-phone-pair-standin stderr
+--- terminate-phone-pair-standin exit 0
+--- gone-phone-pair-standin
+--- gone-phone-pair-standin stderr
+--- gone-phone-pair-standin exit 1
+--- watch-app-after-phone-launch-pair-standin
+absent
+--- watch-app-after-phone-launch-pair-standin stderr
+--- watch-app-after-phone-launch-pair-standin exit 0
+--- install-watch-directly-pair-standin
+--- install-watch-directly-pair-standin stderr
+--- install-watch-directly-pair-standin exit 0
+--- listapps-watch-pair-standin
+present
+--- listapps-watch-pair-standin stderr
+--- listapps-watch-pair-standin exit 0
+--- uninstall-watch-pair-standin
+--- uninstall-watch-pair-standin stderr
+--- uninstall-watch-pair-standin exit 0
+--- uninstall-phone-pair-standin
+--- uninstall-phone-pair-standin stderr
+--- uninstall-phone-pair-standin exit 0
+--- watch-app-after-phone-uninstall-pair-standin
+absent
+--- watch-app-after-phone-uninstall-pair-standin stderr
+--- watch-app-after-phone-uninstall-pair-standin exit 0
+=== INIX-739 CASE pair-standin-independent
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin-independent
+--- install-phone-pair-standin-independent stderr
+--- install-phone-pair-standin-independent exit 0
+--- listapps-phone-pair-standin-independent
+present
+--- listapps-phone-pair-standin-independent stderr
+--- listapps-phone-pair-standin-independent exit 0
+--- watch-app-after-install-pair-standin-independent
+absent
+--- watch-app-after-install-pair-standin-independent stderr
+--- watch-app-after-install-pair-standin-independent exit 0
+--- launch-phone-pair-standin-independent
+dev.inix.throwaway: 842337
+--- launch-phone-pair-standin-independent stderr
+--- launch-phone-pair-standin-independent exit 0
+--- alive-phone-pair-standin-independent
+ 842337
+--- alive-phone-pair-standin-independent stderr
+--- alive-phone-pair-standin-independent exit 0
+--- terminate-phone-pair-standin-independent
+--- terminate-phone-pair-standin-independent stderr
+--- terminate-phone-pair-standin-independent exit 0
+--- gone-phone-pair-standin-independent
+--- gone-phone-pair-standin-independent stderr
+--- gone-phone-pair-standin-independent exit 1
+--- watch-app-after-phone-launch-pair-standin-independent
+absent
+--- watch-app-after-phone-launch-pair-standin-independent stderr
+--- watch-app-after-phone-launch-pair-standin-independent exit 0
+--- install-watch-directly-pair-standin-independent
+--- install-watch-directly-pair-standin-independent stderr
+--- install-watch-directly-pair-standin-independent exit 0
+--- listapps-watch-pair-standin-independent
+present
+--- listapps-watch-pair-standin-independent stderr
+--- listapps-watch-pair-standin-independent exit 0
+--- uninstall-watch-pair-standin-independent
+--- uninstall-watch-pair-standin-independent stderr
+--- uninstall-watch-pair-standin-independent exit 0
+--- uninstall-phone-pair-standin-independent
+--- uninstall-phone-pair-standin-independent stderr
+--- uninstall-phone-pair-standin-independent exit 0
+--- watch-app-after-phone-uninstall-pair-standin-independent
+absent
+--- watch-app-after-phone-uninstall-pair-standin-independent stderr
+--- watch-app-after-phone-uninstall-pair-standin-independent exit 0
+=== INIX-739 LATE-PAIR
+id PHONE2 6F9AC41C-7E9B-4C49-B946-B59AABC58819
+--- late-boot-phone
+--- late-boot-phone stderr
+--- late-boot-phone exit 0
+--- late-bootstatus-phone
+Monitoring boot status for inix-739-latephone (6F9AC41C-7E9B-4C49-B946-B59AABC58819).
+[2026-11-11 07:14:42 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- late-bootstatus-phone stderr
+--- late-bootstatus-phone exit 0
+--- late-install-phone
+--- late-install-phone stderr
+--- late-install-phone exit 0
+id WATCH2 F5D1352B-A7BE-403B-BE3D-C002F9FCD8D2
+--- late-pair
+F9CF71E0-0CEC-40BA-8E39-F152D9027857
+--- late-pair stderr
+--- late-pair exit 0
+id PAIR2 F9CF71E0-0CEC-40BA-8E39-F152D9027857
+--- late-boot-watch
+--- late-boot-watch stderr
+--- late-boot-watch exit 0
+--- late-bootstatus-watch
+Monitoring boot status for inix-739-latewatch (F5D1352B-A7BE-403B-BE3D-C002F9FCD8D2).
+[2026-11-11 07:14:42 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- late-bootstatus-watch stderr
+--- late-bootstatus-watch exit 0
+--- late-watch-app-after-pair
+absent
+--- late-watch-app-after-pair stderr
+--- late-watch-app-after-pair exit 0
+=== INIX-739 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-739 END

@@ -1,0 +1,4533 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-025",
+ "created_utc": "2026-10-30T10:56:57Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0a9c68471fee4fb9f78a3ff7df0142435d7b3773",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "llvm-objdump-23.1.3",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "671a2a8278d172b5026d8d0aac7360d0e3390709c285ba3109f235b0b7addd46",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "ui-probes-sources",
+   "kind": "source",
+   "sha256": "51a9101ad5971e235e15bd89ec40e23969d7d4b4209f5f556d022dfa43116eaa",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/ui-probes (concatenated file contents in path order)",
+    "retrieved_utc": "2026-10-30T10:56:57Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "viraptor-actool",
+   "kind": "toolchain",
+   "sha256": "a3a01cccc53dd7edbbd45e34c990540034314813cdd10a2a1cda51a6759e4cae",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "viraptor/actool e7a65f308dea3aa25cf885d2ae33a0caec4448bb built from source (docs/research/inix-018-assets.md)",
+    "retrieved_utc": "2026-10-30T10:56:57Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "res-xcstrings",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "xcstrings",
+    "$REPO/examples/ui-probes/resources/Localizable.xcstrings",
+    "$WORK/res/lproj"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "d1b8ac0ff64a2c34965280882cd5dc332585bb44011efcbe7afeb6e9341be032",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-privacy",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "privacy",
+    "$WORK/res/privacy-report.plist",
+    "$REPO/examples/ui-probes/resources/PrivacyInfo.xcprivacy"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "660f50cbbcaf16eea08b35a7eedd11ee51eac6126ff436ff338cb6b9de7c227a",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-keys",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/validate_keys.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "31f3b1465435b549cc94769c32d6c86f51c059bfe464ecbed0698916906e52ea",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-nib",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ib/xib2nib.py",
+    "$REPO/examples/ui-probes/resources/BadgeView.xib",
+    "$WORK/res/BadgeView.nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-ios-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-assets-ios",
+   "argv": [
+    "<data-dir>/toolchains/viraptor-actool/actool",
+    "--compile",
+    "$WORK/res/assets-ios",
+    "--platform",
+    "iphoneos",
+    "--minimum-deployment-target",
+    "17.0",
+    "--target-device",
+    "iphone",
+    "--target-device",
+    "ipad",
+    "--output-partial-info-plist",
+    "$WORK/res/assets-ios/p.plist",
+    "$WORK/res/Assets.xcassets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:23Z",
+   "log_sha256": "664c115e129d940f2311991ee03caf26bc19c97a54a40e29eea5c2eebb6e3a81",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-prog-ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-prog-ios.o",
+    "$WORK/out/shim-ios.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-prog-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-prog-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:03Z",
+   "log_sha256": "1e8d9d7de9e9985d46d1a655b576c62a6e3f7f7b5ce59fb877629a5f5cb4d9a1",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-prog-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:03Z",
+   "log_sha256": "0aa654a7ea3ee71fce6244a31586bcf8f434d6d1e266230c6bef71bad5cf7216",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-prog-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:03Z",
+   "log_sha256": "346831b18400e6f976dbcd342ca9e3f266c57b3332b485186b4d4738333ae3d5",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-prog-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:04Z",
+   "log_sha256": "1490cbc57891e76771dbdba8cedf53118839d06e30a43b135677a22acdc590d6",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-ios-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-prog-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:04Z",
+   "log_sha256": "341fad36167dfbe5709d8b8a24c19fd61583731b5fa6b7465d8597f5f7020480",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-res-ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:04Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-res-ios.o",
+    "$WORK/out/shim-ios.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-res-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:05Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-res-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI",
+    "--resources",
+    "--assets",
+    "--nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:05Z",
+   "log_sha256": "1f7c8de5e5d6b07b28ade2370c2818394dc40fada98e191f9923499ed556380d",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-res-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:05Z",
+   "log_sha256": "40e3803e184799164da1392421655169ea2b9e9278851fa791a61a8f91992347",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-res-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:05Z",
+   "log_sha256": "399fe6ecf918d23cf9d189a5eb456bfe508aed3942c1b45a516291933446e4bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-res-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:05Z",
+   "log_sha256": "a8f0a2bab57e1a3000d7a105c86b0a76b3fb7df0d54a9811ae4f4af3adbad398",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-ios-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-res-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:06Z",
+   "log_sha256": "b60ba002121a8d66a889a2b3031215ab205b85d1dc6489f79ec85531b7481610",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-prog-ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:06Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-prog-ios.o",
+    "$WORK/out/shim-ios.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-prog-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:06Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-prog-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "dcf30a20b1e236347940a369c6ab2ceda4070818df8495f82b6fa87978ad81fc",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-prog-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "c5cf2fd90977523ac94bdabd9b981d6118e94300a77fdc7e018a83d1886d365f",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-prog-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "060910d9e160b9c1c03efb6b2f623ef3deaece2fedf44ff35e7f68b1bd757bcb",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-prog-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "129cce5a598d6b65236808e7eb86d825e0f7e6216605bdb0ad9d5d5442a9bcf6",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-ios-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-prog-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "9d8da8c088744e1f138f29d2da7af59d10b93483cb8c1217833316f179e721f2",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-res-ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:07Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-res-ios.o",
+    "$WORK/out/shim-ios.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-res-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-res-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--resources",
+    "--assets",
+    "--nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "c95ccc0f1e6eefc389fe74e8d8c9dc3334ba313ac89898acb3728a93c4df6b24",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-res-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "fef5a3e3a522fe1fa7f48fb57e4cceb422bb0f2be1de200df6d8b96b7ca2ed52",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-res-ios.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "c6f641504b5d08e3b59b7320a161539c547aa3da52f15d405464de9f1176c298",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-res-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "004e0e4244da9c3a1407dff2cf8e790c15aad07e17bb2318e7012d9eadf4e3de",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-ios-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-res-ios.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "7fdbbc7aaef4885700d5efd6982cfb60dd9d5e9bc602bdb12d130176e796576c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/probes/neg/bad_appkit_ios.swift",
+    "-o",
+    "$WORK/out/neg-ios.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "5e91a8f7cdc6f346ce5f3262201e5f8aafc9dcdcce079db323f2e59c086c5c7b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-lproj-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-missing-lproj-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:52:08Z",
+   "log_sha256": "e04cb1e8a3352992dd4e49d351f4843ca37d29e2cec865d707839b5f5ed279a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arabic-plural-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-arabic-plural-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "c96b7a852b8c28388475413ddecf8c4a8023cf3cc08a293d5aa756da06ab971a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-minos-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "98acb0ce5b3ed53cb9f343009bff3e89f1412dae1548c6765d6a5047c503b74e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-sdk-ios.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "26.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "5d1f9a862d2bcf75e562a5b560996e94594afd65d8262b103d206fdcbceffdc6",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-assets-iossimulator",
+   "argv": [
+    "<data-dir>/toolchains/viraptor-actool/actool",
+    "--compile",
+    "$WORK/res/assets-iossimulator",
+    "--platform",
+    "iphonesimulator",
+    "--minimum-deployment-target",
+    "17.0",
+    "--target-device",
+    "iphone",
+    "--target-device",
+    "ipad",
+    "--output-partial-info-plist",
+    "$WORK/res/assets-iossimulator/p.plist",
+    "$WORK/res/Assets.xcassets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "4ec9ec79b311bc5614ce158a5410b3a058966a10d7e09f45e59c4b4edcb1bac0",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-prog-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-prog-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-prog-iossimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-prog-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "1c441ed7e00097cf36a7b922397025abb808ba5ec25bc7cb76d254f0ba199b06",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-prog-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "c802db853a9aac42f24b51cd342718bf56b0b98290a094a7364db6f557b30471",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-prog-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "84c41e7a25b30efae70370db9943a4e7343511685719b76f4ead83031ef94640",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-prog-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "3f801318d418db59f8e060c365238655afa033684f7fa07174080249ae5b8103",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-iossimulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-prog-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:36Z",
+   "log_sha256": "ef7f9f57b4d3a15d13703c96825ef53d8f1be18ccaf9cb9f10b39efe9d918249",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-res-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-res-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-res-iossimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-res-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI",
+    "--resources",
+    "--assets",
+    "--nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "09af78c958bf53893cfa23613d4a7f936c64147ed355b0033cad0316ad32c900",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-res-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "15cf2f572ff26c1c88f19c0b36de89d59db061b4a025095bd9e37067b3efb05c",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-res-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "a6e2bc974062c64ae834cb83fbc0153afb99c5731f3bfc68ad389922b1894231",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-res-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "a37faa3c87d0c3078355a6d83d63b1987e149817369c642aa24234e45d024e6f",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-iossimulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-res-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "46ebc16b91e7df53396426ae51f661da1abba806b9c760dc5d2dc684a68cde7b",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-prog-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-prog-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-prog-iossimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-prog-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:39Z",
+   "log_sha256": "9b88e8c3ddc95afb43a4e8cffa555a550adadf5d947424c52539e3f427d16909",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-prog-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:39Z",
+   "log_sha256": "ade141edbadabf5e9f827a379f703d4e6d986f9fef1e155c6002db61add61aac",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-prog-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:40Z",
+   "log_sha256": "dd054b382add010d5d534dc83054cdbc57bd36d065ffb4113866044357a05c89",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-prog-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:40Z",
+   "log_sha256": "4f295c76eb0e9dfdb5746a2c4d9dc74db9458ea67ba17e770704e3c86812438d",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-iossimulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-prog-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:40Z",
+   "log_sha256": "3414ffba99d08f99129ff3e890795ad6bf84f0dd98d682c1e6b6013c2be22797",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-res-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-res-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-res-iossimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-res-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "UIKit",
+    "--resources",
+    "--assets",
+    "--nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:41Z",
+   "log_sha256": "8f009bd228d6b0c0370293c961fe197fa2267f188e141df2a7910fe01a2236e8",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-res-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:41Z",
+   "log_sha256": "a411117d755c0b765dd0e33373c08526c2d5865a6a60ac798d0d79f0c513a70c",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-res-iossimulator.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:41Z",
+   "log_sha256": "3d3aee9391b346fc8149cb06aaf0c9a9d637a7a6b869c6dc234f7c39c5b52267",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-res-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:41Z",
+   "log_sha256": "bef1e9a89eb308dfd146d895a8a8398e8489b8a401723b6177b212c776558ff0",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-iossimulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-res-iossimulator.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "e5dad140431b35f17f7fd1e14f51ccc1fe956eca905b55653fae9f5c6c73e10e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-iossimulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/probes/neg/bad_appkit_ios.swift",
+    "-o",
+    "$WORK/out/neg-iossimulator.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "5e91a8f7cdc6f346ce5f3262201e5f8aafc9dcdcce079db323f2e59c086c5c7b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-lproj-iossimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-missing-lproj-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "dd061635b9b057abbfb822a48fd3a368689648cc2d8de524cfa8502970a71657",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arabic-plural-iossimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-arabic-plural-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "4ba938ec1c6deff42964d8a01db2bc94d2973bc05e43acf8f0b7c0c945f5d933",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-iossimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-minos-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.1",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "664c171d40772f2fe417e18cab2bfcddab012ccee96405188080fd7a520d9993",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-iossimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-sdk-iossimulator.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "26.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "8c3d83ad0f66e80f277213fc27cad0b38cfb94b4b5ac3c26864e3e35faa34dc4",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-tvos-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-tvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-prog-tvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-prog-tvos.o",
+    "$WORK/out/shim-tvos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-prog-tvos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-prog-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "b6f5ee32ed0c7896783d55a36b2c7de9775672edba9663275e8c531fec045445",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-prog-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "d10682931e3314e252c36b55a5de764d50db79e6acd81f77411b34380c1ecb30",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-prog-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "06ffa93c8d995e48092733a2df7234c6f2327e4735fdc919aba6c8fe513e447e",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-prog-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "32a9c2756f16c5ec36914e3f0d123bf6858ca23c465c8084ca4f56da0079a290",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-tvos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-prog-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:07Z",
+   "log_sha256": "a8e1d4be20f5e5db2933e71609d447654fa7206586e5712534c37abc2526148d",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-res-tvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-res-tvos.o",
+    "$WORK/out/shim-tvos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-res-tvos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-res-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "UIKit",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "a555bfd310f95081b68d75f449dfde18698182c6b7de05f155d9fa6a4bee47c1",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-res-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "71d0543794b501718e7c594ec2160711bcd6035d2aacde8cd3d72033d034e71c",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-res-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "07959023cfd48f042c8bd94dc5ed7b4ab14514df5e59bf8a206f3c777730d201",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-res-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "3c9f0b7427bb0e7980ceb3b4fbdc201fac84c8667ed40df3d33645190e14b8b2",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-tvos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-res-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "7d21b27c23fd7af0d604202158f27393238e5235dbdcb21774faa3ee735622f8",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-prog-tvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-prog-tvos.o",
+    "$WORK/out/shim-tvos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-prog-tvos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:10Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-prog-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "UIKit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:10Z",
+   "log_sha256": "3719064e74847d17c549b80d111c98f58fe51aa927d92c92a6ec57d2195a2716",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-prog-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:10Z",
+   "log_sha256": "10f5bf8108d14388f0afe9546f317298f754ac64a6d35baca343809f8fbc4660",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-prog-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:11Z",
+   "log_sha256": "2a054dad98b87895cc67cbaad25d8c5811c2ce71a36c918ee62a4f049ea16bfd",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-prog-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:11Z",
+   "log_sha256": "7b9f7f487c658762fb98c3c313920997f1544738934a7c91d1d5470633b0a540",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-tvos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-prog-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:11Z",
+   "log_sha256": "0d9341cdd3293fdbe8f8d645cf9cb966a89893dc16f41355876eefb5e16ccfc5",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/native-res-tvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:11Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-res-tvos.o",
+    "$WORK/out/shim-tvos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/native-res-tvos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-res-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "UIKit",
+    "--resources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "7690a5a7938661f5e6da0200cfb84b536d545373d2e128fdf4a63c223c882728",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-res-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "e16469b43f1b0783877204b6c9f5d7bd0b775956a3d8b998902a2068f23609e7",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-res-tvos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "c6e517e0a8b3609ebf65fb216e8a3755b5ac2a6c910015d2070685df84a02b9f",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-res-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "3926781a5173a2b353bd354820583ca32414dc2ec7b6bb29bcc2a64f060950cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-tvos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-res-tvos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "d78b8833aa92ae9eef11955e0917da9bca4aa437a12cedc4ac69c5477e06c687",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-tvos",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/probes/neg/bad_uikit_tvos.swift",
+    "-o",
+    "$WORK/out/neg-tvos.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "464a8f7dd1d88b41a1f098c7580af882e00c6d4d3dc4c8c829286a8c30bddb64",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-lproj-tvos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-missing-lproj-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:55:12Z",
+   "log_sha256": "d250d21283606427119f204093c13c2b4e6429519ad0d0e640c8add13cd01ec8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arabic-plural-tvos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-arabic-plural-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "a95d34b6c523afa7d9a62bc7529ad6b83bf9646269446295eb2eb03b4940ba69",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-tvos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-minos-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "c86ebcb3aa79bb9c627df7b78e5dca068ae46bdf407d4174e660f3e91d451331",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-tvos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-sdk-tvos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "26.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "82729f02294cdada6069784eb5be11dba9f4104ee22ab9aedf0e2425508985a8",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-macos-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-macos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "res-assets-macos",
+   "argv": [
+    "<data-dir>/toolchains/viraptor-actool/actool",
+    "--compile",
+    "$WORK/res/assets-macos",
+    "--platform",
+    "macosx",
+    "--minimum-deployment-target",
+    "14.0",
+    "--target-device",
+    "mac",
+    "--output-partial-info-plist",
+    "$WORK/res/assets-macos/p.plist",
+    "$WORK/res/Assets.xcassets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "319201fb1a4f8c2622efeef196180247fc6925e2f26eec382285fb509da263a3",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-prog-macos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-prog-macos.o",
+    "$WORK/out/shim-macos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-prog-macos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:50Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-prog-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "AppKit",
+    "--framework",
+    "SwiftUI"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:50Z",
+   "log_sha256": "0f16646b4370c9c9681e21cb2dc28a27d411295b98fa04270958c33a42a7a35e",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-prog-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:51Z",
+   "log_sha256": "449a5c1a2040e4197fcb7227950cf48f613535a7f9f6744f0964989bbc35e69c",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-prog-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:51Z",
+   "log_sha256": "32947332d92add5a83b0576a53261fd6513aef12f5cf534253834c5a4752fac4",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-prog-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:51Z",
+   "log_sha256": "0bec8b111a6145c388ef8c11bbd5e83ac964094d874d773332d6f1f47d937d24",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-prog-macos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-prog-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:51Z",
+   "log_sha256": "bedddb21425c1aed433ec1e16d9ac602119f04b3c7ffc87422d90394f1dc2ef4",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/swiftui/ProbeViews.swift",
+    "-o",
+    "$WORK/out/swiftui-res-macos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swiftui-res-macos.o",
+    "$WORK/out/shim-macos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "SwiftUI",
+    "-o",
+    "$WORK/out/swiftui-res-macos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/swiftui-res-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "AppKit",
+    "--framework",
+    "SwiftUI",
+    "--resources",
+    "--assets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "73d69faacfe1de29db37e73ff8b8badb20e87f818a0ab0c043d87c7d7ab01816",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/swiftui-res-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "7374c88405afbd15cc06e31390dacc2cf09c2b1d3194856b1ab103a5a692eedf",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/swiftui-res-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "deefdb8a1a8afb2452e3dc6789b5963f1dfa5eaf7e7b72e5e51dcb4162b892dc",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/swiftui-res-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "fbff1f22cfa356200dd3b7ed8476e9ed6833c700ecea183bdc006067d3962178",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftui-res-macos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/swiftui-res-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "5897e0bb46ffe8d843a3eedc7a4119cdd5a028598c83b3b0596d36eb49441d40",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/appkit/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/appkit/AppKitProbes.swift",
+    "-o",
+    "$WORK/out/native-prog-macos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:53Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-prog-macos.o",
+    "$WORK/out/shim-macos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "AppKit",
+    "-o",
+    "$WORK/out/native-prog-macos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-prog-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "AppKit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "d76d98a6bd99bdf4da993e30693185431300e153e3b05fe92e188217a1a1f774",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-prog-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "cb1b925cad93303e644870ef55187733478b073a74c37fc7cd89c9ae417a8311",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-prog-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "783d014dd21ee550eb8461bfd17d3f4c54cd16cba7eb53dc5e930f13940c81d9",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-prog-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "579ec8d6ad68b566efed3586e4e3b0a927e4971f989aa46f80f1de92f94f7a88",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-prog-macos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-prog-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "fd22a7dfc07d0a022e31a288086b7d46cd20bd1f88eb98cf905a879ea914c3d2",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/appkit/ResourceApp.swift",
+    "$REPO/examples/ui-probes/probes/appkit/AppKitProbes.swift",
+    "-o",
+    "$WORK/out/native-res-macos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/native-res-macos.o",
+    "$WORK/out/shim-macos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "AppKit",
+    "-o",
+    "$WORK/out/native-res-macos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:55Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/native-res-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "AppKit",
+    "--resources",
+    "--assets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:55Z",
+   "log_sha256": "6e6eb7a30ad70916cdb1136d243b5cff7dff72dc775a3bdd4be440f14d153353",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/signed/native-res-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:55Z",
+   "log_sha256": "def013fe50223c22a69d40d643e1a4846dd8935087048af3758129c7e90a83ab",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "Probe",
+    "$WORK/out/signed/native-res-macos.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "99e0365db91969875051e94fe2263d551830b3e5bc18d82165fb7c07d39f9738",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/signed/native-res-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "5096bfe6b1647b92c9ef666987e37cebadc36d1b24f07e441d607462b3b63d41",
+   "log_sanitised": true
+  },
+  {
+   "id": "native-res-macos-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed/native-res-macos.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "4f9c33e600c0921834925c370b5eb228bcbc3c2ef64816c7e5824352c4700d94",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-macos",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/probes/neg/bad_uikit_macos.swift",
+    "-o",
+    "$WORK/out/neg-macos.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "d82e7682b6709cdcf9e2026c4374dea5c0c3ec8b248e02d5bdb07ec4c514db15",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-lproj-macos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-missing-lproj-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "2fe9b7cb062a903b7b3b39c9c8aae2aede7b75796604a3c3a1aad8a1ee3c6d39",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arabic-plural-macos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-arabic-plural-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "7110a0e08de6f9763c8d77f540a04e7ff8b2c30cd9928b23af55c083a79f2e1c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-macos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-minos-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "0dc66092099130b430d0d32f8f58ec2ffd917628fc5f69f84c4d1755ec1e0574",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-macos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/assert_app.py",
+    "$WORK/out/mut-wrong-sdk-macos.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "macos",
+    "--minos",
+    "14.0",
+    "--sdk",
+    "26.0",
+    "--framework",
+    "SwiftUI",
+    "--resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "43a890a7adcbf8046a8c3955289386cd0cce0866661f31273a77c07599c7f5db",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-l10n-key",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/validate_keys.py",
+    "--catalogue",
+    "$WORK/res/missing-key.xcstrings"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "d4e77e04d1be2f584892019e05eaf55a22543093c77e6850757cb9a91ecb87c6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-l10n-locale",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ui-probes/validate_keys.py",
+    "--catalogue",
+    "$WORK/res/missing-locale.xcstrings"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:56Z",
+   "log_sha256": "b25a01618628b5ff37bc3724bdefff55be6d63e445d422c47cdad3b04b7126c1",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "swiftui-prog-ios-obj",
+   "path": "out/swiftui-prog-ios.o",
+   "sha256": "c18800aa87e0451f5a853fec3110416fddf68999643ac2e54b2f4025537db73b"
+  },
+  {
+   "id": "swiftui-prog-ios",
+   "path": "out/swiftui-prog-ios",
+   "sha256": "b958e481f4bef2606a99678bcca3c1daf5582a5267ac1d710f57a05a47e70e1e"
+  },
+  {
+   "id": "swiftui-prog-ios-plist",
+   "path": "out/swiftui-prog-ios.app/Info.plist",
+   "sha256": "e62ac3446f4527ef11cdfe97540bd3e0ef4e0513435f5e5af39c572fca929d8a"
+  },
+  {
+   "id": "swiftui-prog-ios-signed-exe",
+   "path": "out/signed/swiftui-prog-ios.app/Probe",
+   "sha256": "9d6a88bce2234e4238e4e444403226e22bb0aefe47bb57b3a2146f87d4250eda"
+  },
+  {
+   "id": "swiftui-res-ios-obj",
+   "path": "out/swiftui-res-ios.o",
+   "sha256": "d3e5452d493f28643a18e1aecbe06bd852a763fe67e5231851dac237a8914b2b"
+  },
+  {
+   "id": "swiftui-res-ios",
+   "path": "out/swiftui-res-ios",
+   "sha256": "9a8c7b12e18161ab4d6bd106d4d8b9781a7391a12152db417ad663db3d5b603f"
+  },
+  {
+   "id": "swiftui-res-ios-plist",
+   "path": "out/swiftui-res-ios.app/Info.plist",
+   "sha256": "7b70d2d605492e7566004450dd5b93ad77cd925a74a8826c66f84cc95806b8eb"
+  },
+  {
+   "id": "swiftui-res-ios-signed-exe",
+   "path": "out/signed/swiftui-res-ios.app/Probe",
+   "sha256": "38e2be6138b33413a6ae6a854da2ff1363e77074dd8fe10f856853e08cc0c84d"
+  },
+  {
+   "id": "native-prog-ios-obj",
+   "path": "out/native-prog-ios.o",
+   "sha256": "62d3db4669d6fa33ae5d7fa559f21ac6a4264dddb6b6fc5df3dc6591ed647dcc"
+  },
+  {
+   "id": "native-prog-ios",
+   "path": "out/native-prog-ios",
+   "sha256": "4b580ff8bd83e06fb0fad75cad2482de9a2e11dbd445a22f2731f27fecb2953b"
+  },
+  {
+   "id": "native-prog-ios-plist",
+   "path": "out/native-prog-ios.app/Info.plist",
+   "sha256": "e62ac3446f4527ef11cdfe97540bd3e0ef4e0513435f5e5af39c572fca929d8a"
+  },
+  {
+   "id": "native-prog-ios-signed-exe",
+   "path": "out/signed/native-prog-ios.app/Probe",
+   "sha256": "f1f6b46ae29f8a3a9dde23822164bf185c61dd542ba928deb38ab142acbc28c3"
+  },
+  {
+   "id": "native-res-ios-obj",
+   "path": "out/native-res-ios.o",
+   "sha256": "95363459425eb4dcba4e5773b7a5bc7a2c12d2cc3acb9c4ce9b6be14a0da33f6"
+  },
+  {
+   "id": "native-res-ios",
+   "path": "out/native-res-ios",
+   "sha256": "a1fd1eb33bc27338c89498b1d284798e7f5b27e83c93393ff1c4ab8c368de6fb"
+  },
+  {
+   "id": "native-res-ios-plist",
+   "path": "out/native-res-ios.app/Info.plist",
+   "sha256": "7b70d2d605492e7566004450dd5b93ad77cd925a74a8826c66f84cc95806b8eb"
+  },
+  {
+   "id": "native-res-ios-signed-exe",
+   "path": "out/signed/native-res-ios.app/Probe",
+   "sha256": "a07fcee909e64ac3928e3b6733795ad6c561373042f595c14d668a761415513f"
+  },
+  {
+   "id": "swiftui-prog-iossimulator-obj",
+   "path": "out/swiftui-prog-iossimulator.o",
+   "sha256": "c2e361fdc457d9f7985982c29e70407c0cd29de13fd0dcb06ab57f20743d5aaa"
+  },
+  {
+   "id": "swiftui-prog-iossimulator",
+   "path": "out/swiftui-prog-iossimulator",
+   "sha256": "b5661ee0986767c504f1fa759a910878764628171161fb69d6cd85249ec17f52"
+  },
+  {
+   "id": "swiftui-prog-iossimulator-plist",
+   "path": "out/swiftui-prog-iossimulator.app/Info.plist",
+   "sha256": "a554ed8ca154a73ecbec94700e86b53ede4fc35597cf9778c240358e6488a76d"
+  },
+  {
+   "id": "swiftui-prog-iossimulator-signed-exe",
+   "path": "out/signed/swiftui-prog-iossimulator.app/Probe",
+   "sha256": "66a90f9ad65941f483dc33f13c5b3a68ec31768c4452263bf076dabdb687fd8f"
+  },
+  {
+   "id": "swiftui-res-iossimulator-obj",
+   "path": "out/swiftui-res-iossimulator.o",
+   "sha256": "25898153e48c0177c54ec01229feffb8741328c43fd7f4d19c72946cf15d304a"
+  },
+  {
+   "id": "swiftui-res-iossimulator",
+   "path": "out/swiftui-res-iossimulator",
+   "sha256": "c7b13922a5e05da40c8c285c44baf17c67869a83245fbf6e15aa11dcf7610256"
+  },
+  {
+   "id": "swiftui-res-iossimulator-plist",
+   "path": "out/swiftui-res-iossimulator.app/Info.plist",
+   "sha256": "3c1412d6e53d0748b64f20eb9c5751dfa18951deee9e7246e41c97294f8b6d4e"
+  },
+  {
+   "id": "swiftui-res-iossimulator-signed-exe",
+   "path": "out/signed/swiftui-res-iossimulator.app/Probe",
+   "sha256": "3424bee20039a901a930e922efa8e0cab57162a1a833083fb0e605b28089ec45"
+  },
+  {
+   "id": "native-prog-iossimulator-obj",
+   "path": "out/native-prog-iossimulator.o",
+   "sha256": "bdd8d7f4c44e8b8bf4288ffdf2450a3633f321d1de466689f78c99099ea94b81"
+  },
+  {
+   "id": "native-prog-iossimulator",
+   "path": "out/native-prog-iossimulator",
+   "sha256": "1e2e77f5bf9222ee84648c16e6823fd7fe228ca9f0ea46a5ad6a189d467b930f"
+  },
+  {
+   "id": "native-prog-iossimulator-plist",
+   "path": "out/native-prog-iossimulator.app/Info.plist",
+   "sha256": "a554ed8ca154a73ecbec94700e86b53ede4fc35597cf9778c240358e6488a76d"
+  },
+  {
+   "id": "native-prog-iossimulator-signed-exe",
+   "path": "out/signed/native-prog-iossimulator.app/Probe",
+   "sha256": "9dfa2e3bbaa12533ffa26647c680c1a673770c5ce883a52b13319fb219548746"
+  },
+  {
+   "id": "native-res-iossimulator-obj",
+   "path": "out/native-res-iossimulator.o",
+   "sha256": "c4ed7b575e43979902d839500bc7a5e4d659d55f07c5b22a896f568abd030d51"
+  },
+  {
+   "id": "native-res-iossimulator",
+   "path": "out/native-res-iossimulator",
+   "sha256": "b391370e150ca7c3bad5d0028089909aefa60439daeb515582b04f146b878a76"
+  },
+  {
+   "id": "native-res-iossimulator-plist",
+   "path": "out/native-res-iossimulator.app/Info.plist",
+   "sha256": "3c1412d6e53d0748b64f20eb9c5751dfa18951deee9e7246e41c97294f8b6d4e"
+  },
+  {
+   "id": "native-res-iossimulator-signed-exe",
+   "path": "out/signed/native-res-iossimulator.app/Probe",
+   "sha256": "2e6447ef8582e7f5389952c92a715e7296862334da9a1ffd6554723e9ce63a0b"
+  },
+  {
+   "id": "swiftui-prog-tvos-obj",
+   "path": "out/swiftui-prog-tvos.o",
+   "sha256": "45e9751d19e7374e855d9015f21690dce905542b0cb61d5250187d2cfe2c5bcb"
+  },
+  {
+   "id": "swiftui-prog-tvos",
+   "path": "out/swiftui-prog-tvos",
+   "sha256": "8eaec94024d300abb715e81ee7c9499fddc160d6e79da6721d39319abbc7c560"
+  },
+  {
+   "id": "swiftui-prog-tvos-plist",
+   "path": "out/swiftui-prog-tvos.app/Info.plist",
+   "sha256": "4d0058e9612c17f486a5b4c20fae33ca32ca1fe999586a78cd71cc36c418151e"
+  },
+  {
+   "id": "swiftui-prog-tvos-signed-exe",
+   "path": "out/signed/swiftui-prog-tvos.app/Probe",
+   "sha256": "0c4ced42287866a2e668d79865de057f4664f39618a155504b830ea9f5df6454"
+  },
+  {
+   "id": "swiftui-res-tvos-obj",
+   "path": "out/swiftui-res-tvos.o",
+   "sha256": "26440f57d3edbb5de90fed0cb62af44227bf0d298e3bbff14d5560afe7dba06b"
+  },
+  {
+   "id": "swiftui-res-tvos",
+   "path": "out/swiftui-res-tvos",
+   "sha256": "3fdae97285c3f097d3ad4a2bb8393f0c26ad45cdd5f070489d0d6a78ecd88381"
+  },
+  {
+   "id": "swiftui-res-tvos-plist",
+   "path": "out/swiftui-res-tvos.app/Info.plist",
+   "sha256": "eb0d11371ef65ce9c4808c3f5db390888c15bdb8b02bde687c1e13c6e9435d72"
+  },
+  {
+   "id": "swiftui-res-tvos-signed-exe",
+   "path": "out/signed/swiftui-res-tvos.app/Probe",
+   "sha256": "ff27d2211313e6b949aec8f42a9d257416f0af2715d658055ec5cd9e7ae1abbd"
+  },
+  {
+   "id": "native-prog-tvos-obj",
+   "path": "out/native-prog-tvos.o",
+   "sha256": "5444e4a6c58b48856f2d517ce5c37111ad150172b0b0d6f6aabdb378ddd30175"
+  },
+  {
+   "id": "native-prog-tvos",
+   "path": "out/native-prog-tvos",
+   "sha256": "8e0e34f4fdf59b2d4a5ff8b8c8009a5ebaa9b488cecb6c4eb50be8f5f3b60291"
+  },
+  {
+   "id": "native-prog-tvos-plist",
+   "path": "out/native-prog-tvos.app/Info.plist",
+   "sha256": "4d0058e9612c17f486a5b4c20fae33ca32ca1fe999586a78cd71cc36c418151e"
+  },
+  {
+   "id": "native-prog-tvos-signed-exe",
+   "path": "out/signed/native-prog-tvos.app/Probe",
+   "sha256": "f64e965f599f532557106a38b62c0d9cbdee8dd637d1e87b0b2ee28ca6a9ac8f"
+  },
+  {
+   "id": "native-res-tvos-obj",
+   "path": "out/native-res-tvos.o",
+   "sha256": "676d98ff2fcf39dd6ebfc6bb9dc579b42ff7c56eef7ce8360e63824e20c6a3ff"
+  },
+  {
+   "id": "native-res-tvos",
+   "path": "out/native-res-tvos",
+   "sha256": "f5438204b66d5c478dca8a8545092916d57edbbbcb815c0573cdbf437ede123e"
+  },
+  {
+   "id": "native-res-tvos-plist",
+   "path": "out/native-res-tvos.app/Info.plist",
+   "sha256": "eb0d11371ef65ce9c4808c3f5db390888c15bdb8b02bde687c1e13c6e9435d72"
+  },
+  {
+   "id": "native-res-tvos-signed-exe",
+   "path": "out/signed/native-res-tvos.app/Probe",
+   "sha256": "137ff490118d84549f1a4e9048d9651cac4fd9c098119e0846456c4e89dd6c68"
+  },
+  {
+   "id": "swiftui-prog-macos-obj",
+   "path": "out/swiftui-prog-macos.o",
+   "sha256": "81529885c1c5165ee7d2264eee67baebfd55b65456e919cd3965692b3f30592d"
+  },
+  {
+   "id": "swiftui-prog-macos",
+   "path": "out/swiftui-prog-macos",
+   "sha256": "fac995c85a579b8cc1dee2af7e9f738a7d150aec322d3476d05841ff9c66f29b"
+  },
+  {
+   "id": "swiftui-prog-macos-plist",
+   "path": "out/swiftui-prog-macos.app/Contents/Info.plist",
+   "sha256": "f36d4d6ad5e2ed5b804caaace0a4f6121ddbfc250796780c444c0bb5c8b7a383"
+  },
+  {
+   "id": "swiftui-prog-macos-signed-exe",
+   "path": "out/signed/swiftui-prog-macos.app/Contents/MacOS/Probe",
+   "sha256": "74428358aa53e904c84ae0dc1e04fc25b0053fc1467ee30830b06bcb1c8b3e59"
+  },
+  {
+   "id": "swiftui-res-macos-obj",
+   "path": "out/swiftui-res-macos.o",
+   "sha256": "9f7d18bdb296645f059522be9ba56cb8aa8c601735323a6b00bd9c9c2bb23514"
+  },
+  {
+   "id": "swiftui-res-macos",
+   "path": "out/swiftui-res-macos",
+   "sha256": "2f671d5c9ae6677393a6c061757d6e78d52f4437439caa4b13b4d87a9de42fcb"
+  },
+  {
+   "id": "swiftui-res-macos-plist",
+   "path": "out/swiftui-res-macos.app/Contents/Info.plist",
+   "sha256": "4eed4cf0480db05a6a7c58d3e663a0d99907183f2dda15914a09daa8966b819f"
+  },
+  {
+   "id": "swiftui-res-macos-signed-exe",
+   "path": "out/signed/swiftui-res-macos.app/Contents/MacOS/Probe",
+   "sha256": "fc3678e31407f2fb119ede8e4904b446927caf20195fe1fd3f9f37865cc53130"
+  },
+  {
+   "id": "native-prog-macos-obj",
+   "path": "out/native-prog-macos.o",
+   "sha256": "a1661d76c7cde5515c4ee739731dde6075c8d721a6777b6dfe6d54cc1984b63b"
+  },
+  {
+   "id": "native-prog-macos",
+   "path": "out/native-prog-macos",
+   "sha256": "447568dee87dd610ff348cc0dbf1db549f499e4161dd522125b6727cb39271e0"
+  },
+  {
+   "id": "native-prog-macos-plist",
+   "path": "out/native-prog-macos.app/Contents/Info.plist",
+   "sha256": "f36d4d6ad5e2ed5b804caaace0a4f6121ddbfc250796780c444c0bb5c8b7a383"
+  },
+  {
+   "id": "native-prog-macos-signed-exe",
+   "path": "out/signed/native-prog-macos.app/Contents/MacOS/Probe",
+   "sha256": "1f1a355c46c30eec8ee5dcc79798953b215e4917d6099e35054f6806d019ba39"
+  },
+  {
+   "id": "native-res-macos-obj",
+   "path": "out/native-res-macos.o",
+   "sha256": "fe239c87f7a8c8493a9754c33a18965b8d9f44b6f41cecc2d1c9d2a788a679c6"
+  },
+  {
+   "id": "native-res-macos",
+   "path": "out/native-res-macos",
+   "sha256": "859ba659c87ddd6808c60e1323484defab825b3298b88b5bde81c00f1d44f89c"
+  },
+  {
+   "id": "native-res-macos-plist",
+   "path": "out/native-res-macos.app/Contents/Info.plist",
+   "sha256": "4eed4cf0480db05a6a7c58d3e663a0d99907183f2dda15914a09daa8966b819f"
+  },
+  {
+   "id": "native-res-macos-signed-exe",
+   "path": "out/signed/native-res-macos.app/Contents/MacOS/Probe",
+   "sha256": "af452899904ddee6b3d12bef100921c0531e7241ab2b44c32842ff058cfd3069"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "builds only; no source-only claim"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "swiftui-prog-ios-compile",
+    "swiftui-res-ios-compile",
+    "native-prog-ios-compile",
+    "native-res-ios-compile",
+    "swiftui-prog-iossimulator-compile",
+    "swiftui-res-iossimulator-compile",
+    "native-prog-iossimulator-compile",
+    "native-res-iossimulator-compile",
+    "swiftui-prog-tvos-compile",
+    "swiftui-res-tvos-compile",
+    "native-prog-tvos-compile",
+    "native-res-tvos-compile",
+    "swiftui-prog-macos-compile",
+    "swiftui-res-macos-compile",
+    "native-prog-macos-compile",
+    "native-res-macos-compile"
+   ],
+   "output_ids": [
+    "swiftui-prog-ios-obj",
+    "swiftui-res-ios-obj",
+    "native-prog-ios-obj",
+    "native-res-ios-obj",
+    "swiftui-prog-iossimulator-obj",
+    "swiftui-res-iossimulator-obj",
+    "native-prog-iossimulator-obj",
+    "native-res-iossimulator-obj",
+    "swiftui-prog-tvos-obj",
+    "swiftui-res-tvos-obj",
+    "native-prog-tvos-obj",
+    "native-res-tvos-obj",
+    "swiftui-prog-macos-obj",
+    "swiftui-res-macos-obj",
+    "native-prog-macos-obj",
+    "native-res-macos-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "swiftui-prog-ios-link",
+    "swiftui-res-ios-link",
+    "native-prog-ios-link",
+    "native-res-ios-link",
+    "swiftui-prog-iossimulator-link",
+    "swiftui-res-iossimulator-link",
+    "native-prog-iossimulator-link",
+    "native-res-iossimulator-link",
+    "swiftui-prog-tvos-link",
+    "swiftui-res-tvos-link",
+    "native-prog-tvos-link",
+    "native-res-tvos-link",
+    "swiftui-prog-macos-link",
+    "swiftui-res-macos-link",
+    "native-prog-macos-link",
+    "native-res-macos-link"
+   ],
+   "output_ids": [
+    "swiftui-prog-ios",
+    "swiftui-res-ios",
+    "native-prog-ios",
+    "native-res-ios",
+    "swiftui-prog-iossimulator",
+    "swiftui-res-iossimulator",
+    "native-prog-iossimulator",
+    "native-res-iossimulator",
+    "swiftui-prog-tvos",
+    "swiftui-res-tvos",
+    "native-prog-tvos",
+    "native-res-tvos",
+    "swiftui-prog-macos",
+    "swiftui-res-macos",
+    "native-prog-macos",
+    "native-res-macos"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "res-xcstrings",
+    "res-privacy",
+    "res-keys",
+    "res-nib",
+    "res-assets-ios",
+    "res-assets-iossimulator",
+    "res-assets-macos"
+   ],
+   "output_ids": [
+    "swiftui-prog-ios-plist",
+    "swiftui-res-ios-plist",
+    "native-prog-ios-plist",
+    "native-res-ios-plist",
+    "swiftui-prog-iossimulator-plist",
+    "swiftui-res-iossimulator-plist",
+    "native-prog-iossimulator-plist",
+    "native-res-iossimulator-plist",
+    "swiftui-prog-tvos-plist",
+    "swiftui-res-tvos-plist",
+    "native-prog-tvos-plist",
+    "native-res-tvos-plist",
+    "swiftui-prog-macos-plist",
+    "swiftui-res-macos-plist",
+    "native-prog-macos-plist",
+    "native-res-macos-plist"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "swiftui-prog-ios-assert",
+    "swiftui-res-ios-assert",
+    "native-prog-ios-assert",
+    "native-res-ios-assert",
+    "swiftui-prog-iossimulator-assert",
+    "swiftui-res-iossimulator-assert",
+    "native-prog-iossimulator-assert",
+    "native-res-iossimulator-assert",
+    "swiftui-prog-tvos-assert",
+    "swiftui-res-tvos-assert",
+    "native-prog-tvos-assert",
+    "native-res-tvos-assert",
+    "swiftui-prog-macos-assert",
+    "swiftui-res-macos-assert",
+    "native-prog-macos-assert",
+    "native-res-macos-assert"
+   ],
+   "output_ids": [
+    "swiftui-prog-ios-plist",
+    "swiftui-res-ios-plist",
+    "native-prog-ios-plist",
+    "native-res-ios-plist",
+    "swiftui-prog-iossimulator-plist",
+    "swiftui-res-iossimulator-plist",
+    "native-prog-iossimulator-plist",
+    "native-res-iossimulator-plist",
+    "swiftui-prog-tvos-plist",
+    "swiftui-res-tvos-plist",
+    "native-prog-tvos-plist",
+    "native-res-tvos-plist",
+    "swiftui-prog-macos-plist",
+    "swiftui-res-macos-plist",
+    "native-prog-macos-plist",
+    "native-res-macos-plist"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "swiftui-prog-ios-sign-app",
+    "swiftui-prog-ios-adhoc-app",
+    "swiftui-prog-ios-sign-id-app",
+    "swiftui-prog-ios-sign-id-check-app",
+    "swiftui-res-ios-sign-app",
+    "swiftui-res-ios-adhoc-app",
+    "swiftui-res-ios-sign-id-app",
+    "swiftui-res-ios-sign-id-check-app",
+    "native-prog-ios-sign-app",
+    "native-prog-ios-adhoc-app",
+    "native-prog-ios-sign-id-app",
+    "native-prog-ios-sign-id-check-app",
+    "native-res-ios-sign-app",
+    "native-res-ios-adhoc-app",
+    "native-res-ios-sign-id-app",
+    "native-res-ios-sign-id-check-app",
+    "swiftui-prog-iossimulator-sign-app",
+    "swiftui-prog-iossimulator-adhoc-app",
+    "swiftui-prog-iossimulator-sign-id-app",
+    "swiftui-prog-iossimulator-sign-id-check-app",
+    "swiftui-res-iossimulator-sign-app",
+    "swiftui-res-iossimulator-adhoc-app",
+    "swiftui-res-iossimulator-sign-id-app",
+    "swiftui-res-iossimulator-sign-id-check-app",
+    "native-prog-iossimulator-sign-app",
+    "native-prog-iossimulator-adhoc-app",
+    "native-prog-iossimulator-sign-id-app",
+    "native-prog-iossimulator-sign-id-check-app",
+    "native-res-iossimulator-sign-app",
+    "native-res-iossimulator-adhoc-app",
+    "native-res-iossimulator-sign-id-app",
+    "native-res-iossimulator-sign-id-check-app",
+    "swiftui-prog-tvos-sign-app",
+    "swiftui-prog-tvos-adhoc-app",
+    "swiftui-prog-tvos-sign-id-app",
+    "swiftui-prog-tvos-sign-id-check-app",
+    "swiftui-res-tvos-sign-app",
+    "swiftui-res-tvos-adhoc-app",
+    "swiftui-res-tvos-sign-id-app",
+    "swiftui-res-tvos-sign-id-check-app",
+    "native-prog-tvos-sign-app",
+    "native-prog-tvos-adhoc-app",
+    "native-prog-tvos-sign-id-app",
+    "native-prog-tvos-sign-id-check-app",
+    "native-res-tvos-sign-app",
+    "native-res-tvos-adhoc-app",
+    "native-res-tvos-sign-id-app",
+    "native-res-tvos-sign-id-check-app",
+    "swiftui-prog-macos-sign-app",
+    "swiftui-prog-macos-adhoc-app",
+    "swiftui-prog-macos-sign-id-app",
+    "swiftui-prog-macos-sign-id-check-app",
+    "swiftui-res-macos-sign-app",
+    "swiftui-res-macos-adhoc-app",
+    "swiftui-res-macos-sign-id-app",
+    "swiftui-res-macos-sign-id-check-app",
+    "native-prog-macos-sign-app",
+    "native-prog-macos-adhoc-app",
+    "native-prog-macos-sign-id-app",
+    "native-prog-macos-sign-id-check-app",
+    "native-res-macos-sign-app",
+    "native-res-macos-adhoc-app",
+    "native-res-macos-sign-id-app",
+    "native-res-macos-sign-id-check-app"
+   ],
+   "output_ids": [
+    "swiftui-prog-ios-signed-exe",
+    "swiftui-res-ios-signed-exe",
+    "native-prog-ios-signed-exe",
+    "native-res-ios-signed-exe",
+    "swiftui-prog-iossimulator-signed-exe",
+    "swiftui-res-iossimulator-signed-exe",
+    "native-prog-iossimulator-signed-exe",
+    "native-res-iossimulator-signed-exe",
+    "swiftui-prog-tvos-signed-exe",
+    "swiftui-res-tvos-signed-exe",
+    "native-prog-tvos-signed-exe",
+    "native-res-tvos-signed-exe",
+    "swiftui-prog-macos-signed-exe",
+    "swiftui-res-macos-signed-exe",
+    "native-prog-macos-signed-exe",
+    "native-res-macos-signed-exe"
+   ]
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device, simulator or hardware host; no probe was executed, so no accessibility, Dynamic Type, VoiceOver, reduced-motion, plural or layout-direction behaviour is verified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-unavailable-ios",
+   "stage": "compile",
+   "description": "iOS: bad_appkit_ios.swift must not compile (no such module 'AppKit')",
+   "command_id": "neg-unavailable-ios",
+   "expected_failure": "no such module 'AppKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-lproj-ios",
+   "stage": "packaging",
+   "description": "iOS: bundle without fr.lproj must be rejected",
+   "command_id": "neg-missing-lproj-ios",
+   "expected_failure": "FAIL lproj set",
+   "result": "pass"
+  },
+  {
+   "id": "neg-arabic-plural-ios",
+   "stage": "packaging",
+   "description": "iOS: ar stringsdict without the few form must be rejected",
+   "command_id": "neg-arabic-plural-ios",
+   "expected_failure": "FAIL ar: stringsdict",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-ios",
+   "stage": "link",
+   "description": "iOS: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-ios",
+   "expected_failure": "FAIL LC_BUILD_VERSION minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-ios",
+   "stage": "link",
+   "description": "iOS: bundle asserted at SDK 26.0 (built with 27.0) must be rejected",
+   "command_id": "neg-wrong-sdk-ios",
+   "expected_failure": "FAIL LC_BUILD_VERSION sdk 26.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-iossimulator",
+   "stage": "compile",
+   "description": "iOSSimulator: bad_appkit_ios.swift must not compile (no such module 'AppKit')",
+   "command_id": "neg-unavailable-iossimulator",
+   "expected_failure": "no such module 'AppKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-lproj-iossimulator",
+   "stage": "packaging",
+   "description": "iOSSimulator: bundle without fr.lproj must be rejected",
+   "command_id": "neg-missing-lproj-iossimulator",
+   "expected_failure": "FAIL lproj set",
+   "result": "pass"
+  },
+  {
+   "id": "neg-arabic-plural-iossimulator",
+   "stage": "packaging",
+   "description": "iOSSimulator: ar stringsdict without the few form must be rejected",
+   "command_id": "neg-arabic-plural-iossimulator",
+   "expected_failure": "FAIL ar: stringsdict",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-iossimulator",
+   "stage": "link",
+   "description": "iOSSimulator: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-iossimulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-iossimulator",
+   "stage": "link",
+   "description": "iOSSimulator: bundle asserted at SDK 26.0 (built with 27.0) must be rejected",
+   "command_id": "neg-wrong-sdk-iossimulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION sdk 26.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-tvos",
+   "stage": "compile",
+   "description": "tvOS: bad_uikit_tvos.swift must not compile (unavailable)",
+   "command_id": "neg-unavailable-tvos",
+   "expected_failure": "unavailable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-lproj-tvos",
+   "stage": "packaging",
+   "description": "tvOS: bundle without fr.lproj must be rejected",
+   "command_id": "neg-missing-lproj-tvos",
+   "expected_failure": "FAIL lproj set",
+   "result": "pass"
+  },
+  {
+   "id": "neg-arabic-plural-tvos",
+   "stage": "packaging",
+   "description": "tvOS: ar stringsdict without the few form must be rejected",
+   "command_id": "neg-arabic-plural-tvos",
+   "expected_failure": "FAIL ar: stringsdict",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-tvos",
+   "stage": "link",
+   "description": "tvOS: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-tvos",
+   "expected_failure": "FAIL LC_BUILD_VERSION minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-tvos",
+   "stage": "link",
+   "description": "tvOS: bundle asserted at SDK 26.0 (built with 27.0) must be rejected",
+   "command_id": "neg-wrong-sdk-tvos",
+   "expected_failure": "FAIL LC_BUILD_VERSION sdk 26.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-macos",
+   "stage": "compile",
+   "description": "macOS: bad_uikit_macos.swift must not compile (no such module 'UIKit')",
+   "command_id": "neg-unavailable-macos",
+   "expected_failure": "no such module 'UIKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-lproj-macos",
+   "stage": "packaging",
+   "description": "macOS: bundle without fr.lproj must be rejected",
+   "command_id": "neg-missing-lproj-macos",
+   "expected_failure": "FAIL lproj set",
+   "result": "pass"
+  },
+  {
+   "id": "neg-arabic-plural-macos",
+   "stage": "packaging",
+   "description": "macOS: ar stringsdict without the few form must be rejected",
+   "command_id": "neg-arabic-plural-macos",
+   "expected_failure": "FAIL ar: stringsdict",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-macos",
+   "stage": "link",
+   "description": "macOS: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-macos",
+   "expected_failure": "FAIL LC_BUILD_VERSION minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-macos",
+   "stage": "link",
+   "description": "macOS: bundle asserted at SDK 26.0 (built with 27.0) must be rejected",
+   "command_id": "neg-wrong-sdk-macos",
+   "expected_failure": "FAIL LC_BUILD_VERSION sdk 26.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-l10n-key",
+   "stage": "resource_processing",
+   "description": "a probe uses probe.greeting but the catalogue lacks it: validator must fail",
+   "command_id": "neg-missing-l10n-key",
+   "expected_failure": "key 'probe.greeting' used in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-l10n-locale",
+   "stage": "resource_processing",
+   "description": "probe.title has no Arabic value: validator must fail",
+   "command_id": "neg-missing-l10n-locale",
+   "expected_failure": "has no ar localisation",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "assertion": "compile",
+   "csv_id": "accessibility",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "accessibility",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "accessibility",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "accessibility",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "accessibility",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "accessibility",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "accessibility",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "accessibility",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "accessibility",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "appkit",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "appkit",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "appkit",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "asset-catalog",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "asset-catalog",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "asset-catalog",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "asset-catalog",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "asset-catalog",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "asset-catalog",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-stringsdict",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-stringsdict",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-stringsdict",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-stringsdict",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-stringsdict",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-stringsdict",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-xcstrings",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-xcstrings",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-xcstrings",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "l10n-xcstrings",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "l10n-xcstrings",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "l10n-xcstrings",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "privacy-manifest",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "privacy-manifest",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "privacy-manifest",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "privacy-manifest",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "privacy-manifest",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "privacy-manifest",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "storyboard",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "storyboard",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "storyboard",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui-navstack",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui-navstack",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui-navstack",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui-navstack",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui-navstack",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui-navstack",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "swiftui-navstack",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "swiftui-navstack",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "swiftui-navstack",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "uikit",
+   "platform": "tvOS",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "16 of 16 probe builds (SwiftUI and UIKit/AppKit, programmatic and resource-backed, iOS, iOS simulator, tvOS, macOS) compiled, linked, were bundled unsigned and passed the Mach-O, Info.plist and resource assertions: {'native-prog-ios': True, 'native-prog-iossimulator': True, 'native-prog-macos': True, 'native-prog-tvos': True, 'native-res-ios': True, 'native-res-iossimulator': True, 'native-res-macos': True, 'native-res-tvos': True, 'swiftui-prog-ios': True, 'swiftui-prog-iossimulator': True, 'swiftui-prog-macos': True, 'swiftui-prog-tvos': True, 'swiftui-res-ios': True, 'swiftui-res-iossimulator': True, 'swiftui-res-macos': True, 'swiftui-res-tvos': True}. Nothing was executed."
+ }
+}

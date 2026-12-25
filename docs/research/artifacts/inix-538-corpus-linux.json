@@ -1,0 +1,1953 @@
+{
+ "schema": "xcodeproj-corpus-linux-v1",
+ "results": [
+  {
+   "project": "Alamofire",
+   "xcodeproj": "Alamofire.xcodeproj",
+   "slug": "Alamofire__Alamofire.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Alamofire iOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "Alamofire iOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Alamofire iOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "Alamofire macOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Alamofire macOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Alamofire macOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Alamofire tvOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "Alamofire tvOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Alamofire tvOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "Alamofire watchOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    },
+    {
+     "name": "Alamofire watchOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Alamofire watchOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    },
+    {
+     "name": "Alamofire visionOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "xros",
+      "xrsimulator"
+     ]
+    },
+    {
+     "name": "Alamofire visionOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Alamofire visionOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "xros",
+      "xrsimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Alamofire",
+   "xcodeproj": "Example/iOS Example.xcodeproj",
+   "slug": "Alamofire__Example_iOS_Example.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "iOS Example",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Alamofire",
+   "xcodeproj": "watchOS Example/watchOS Example.xcodeproj",
+   "slug": "Alamofire__watchOS_Example_watchOS_Example.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "watchOS Example",
+     "product_type": "com.apple.product-type.application.watchapp2-container",
+     "disposition": "mapped",
+     "dependencies": [
+      "watchOS Example WatchKit App"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "watchOS Example WatchKit App",
+     "product_type": "com.apple.product-type.application.watchapp2",
+     "disposition": "mapped",
+     "dependencies": [
+      "watchOS Example WatchKit Extension"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    },
+    {
+     "name": "watchOS Example WatchKit Extension",
+     "product_type": "com.apple.product-type.watchkit2-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "Charts.xcodeproj",
+   "slug": "Charts__Charts.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "DGCharts",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "DGChartsTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "DGCharts"
+     ],
+     "package_products": [
+      "SnapshotTesting"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [
+    "remote"
+   ],
+   "unsupported": [
+    "phase",
+    "remote_package",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "slug": "Charts__ChartsDemo-iOS_ChartsDemo-iOS.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "ChartsDemo-iOS",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "ChartsDemo-iOS-Swift",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj",
+   "slug": "Charts__ChartsDemo-macOS_ChartsDemo-macOS.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "ChartsDemo-macOS",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase"
+   ],
+   "pif": {
+    "ChartsDemo-macOS": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "Eureka",
+   "xcodeproj": "Eureka.xcodeproj",
+   "slug": "Eureka__Eureka.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Eureka",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXHeadersBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "EurekaTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Eureka"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Eureka",
+   "xcodeproj": "Example.xcodeproj",
+   "slug": "Eureka__Example.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Example",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "ExampleUITests",
+     "product_type": "com.apple.product-type.bundle.ui-testing",
+     "disposition": "mapped",
+     "dependencies": [
+      "Example"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "slug": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Kingfisher-Demo",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "Kingfisher-tvOS-Demo",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "Kingfisher-macOS-Demo",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Kingfisher-watchOS-Demo",
+     "product_type": "com.apple.product-type.application.watchapp2",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kingfisher-watchOS-Demo Extension"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    },
+    {
+     "name": "Kingfisher-watchOS-Demo Extension",
+     "product_type": "com.apple.product-type.watchkit2-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase"
+   ],
+   "pif": {
+    "Kingfisher-tvOS-Demo": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: appletvos, appletvsimulator)",
+    "Kingfisher-macOS-Demo": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Kingfisher.xcodeproj",
+   "slug": "Kingfisher__Kingfisher.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Kingfisher",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXHeadersBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "KingfisherTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kingfisher"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "unknown_modifier",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "slug": "lottie-ios__Example_Example.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Example (Multiplatform)",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "Lottie"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator",
+      "iphoneos",
+      "iphonesimulator",
+      "macosx",
+      "xros",
+      "xrsimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [],
+   "pif": {}
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "Lottie.xcodeproj",
+   "slug": "lottie-ios__Lottie.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Lottie-iOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "Lottie-macOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Lottie-tvOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "Lottie-visionOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "xros",
+      "xrsimulator"
+     ]
+    },
+    {
+     "name": "LottieTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Lottie-iOS"
+     ],
+     "package_products": [
+      "SnapshotTesting",
+      "Difference"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [
+    "remote",
+    "remote"
+   ],
+   "unsupported": [
+    "expansion_depth",
+    "phase",
+    "remote_package",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/SizeTest/SizeTest.xcodeproj",
+   "slug": "lottie-ios__script_SizeTest_SizeTest.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "SizeTest",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "Lottie"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "no_shared_scheme",
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/test-carthage/CarthageTest.xcodeproj",
+   "slug": "lottie-ios__script_test-carthage_CarthageTest.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "CarthageTest",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator",
+      "iphoneos",
+      "iphonesimulator",
+      "macosx",
+      "xros",
+      "xrsimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "no_shared_scheme",
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "Maccy",
+   "xcodeproj": "Maccy.xcodeproj",
+   "slug": "Maccy__Maccy.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Maccy",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "Sauce",
+      "SwiftHEXColors",
+      "KeyboardShortcuts",
+      "Sparkle",
+      "Settings",
+      "LaunchAtLogin",
+      "Defaults",
+      "Fuse",
+      "Logging"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "MaccyTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Maccy"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "MaccyUITests",
+     "product_type": "com.apple.product-type.bundle.ui-testing",
+     "disposition": "mapped",
+     "dependencies": [
+      "Maccy"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [
+    "remote",
+    "remote",
+    "remote",
+    "remote",
+    "remote",
+    "remote",
+    "remote",
+    "remote",
+    "remote"
+   ],
+   "unsupported": [
+    "phase",
+    "remote_package",
+    "unresolved_variable"
+   ],
+   "pif": {
+    "Maccy": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "slug": "NetNewsWire__NetNewsWire.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "NetNewsWire",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [
+      "Subscribe to Feed",
+      "NetNewsWire Share Extension"
+     ],
+     "package_products": [
+      "Account",
+      "ErrorLog",
+      "Secrets",
+      "Sparkle",
+      "CrashReporter",
+      "Articles",
+      "ArticlesDatabase",
+      "SyncDatabase",
+      "Zip",
+      "RSWeb",
+      "HTMLMetadata",
+      "ActivityLog",
+      "Images",
+      "RSParser",
+      "RSCore",
+      "RSCoreResources",
+      "RSTree",
+      "RSDatabase"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXShellScriptBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXShellScriptBuildPhase",
+      "PBXShellScriptBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NetNewsWireTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "NetNewsWire"
+     ],
+     "package_products": [
+      "Articles",
+      "RSCore",
+      "RSParser"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NetNewsWire-iOS",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [
+      "NetNewsWire iOS Share Extension",
+      "NetNewsWire iOS Widget Extension"
+     ],
+     "package_products": [
+      "Account",
+      "ErrorLog",
+      "Articles",
+      "ArticlesDatabase",
+      "Secrets",
+      "SyncDatabase",
+      "Zip",
+      "RSWeb",
+      "HTMLMetadata",
+      "ActivityLog",
+      "Images",
+      "RSParser",
+      "RSCore",
+      "RSTree",
+      "RSDatabase"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXShellScriptBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "Subscribe to Feed",
+     "product_type": "com.apple.product-type.app-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NetNewsWire iOS Share Extension",
+     "product_type": "com.apple.product-type.app-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "Account",
+      "RSCore",
+      "RSTree",
+      "Images"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXShellScriptBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "NetNewsWire iOS Widget Extension",
+     "product_type": "com.apple.product-type.app-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "RSWeb"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXShellScriptBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "NetNewsWire-iOSTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "NetNewsWire-iOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "NetNewsWire Share Extension",
+     "product_type": "com.apple.product-type.app-extension",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "Account",
+      "RSCore"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [
+    "remote",
+    "remote",
+    "remote"
+   ],
+   "unsupported": [
+    "optional_include_missing",
+    "phase",
+    "remote_package",
+    "scheme_action",
+    "synchronized_group",
+    "unresolved_variable"
+   ],
+   "pif": {
+    "NetNewsWire": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "slug": "Nuke__Nuke.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Nuke",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXShellScriptBuildPhase",
+      "PBXSourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeThreadSafetyTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukePerformanceTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Nuke",
+      "NukeExtensions",
+      "NukeUI",
+      "NukeTestsHost"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeTestsHost",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [
+      "NukeExtensions",
+      "Nuke"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeUI",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXShellScriptBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeUITests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "NukeUI"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeExtensions",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "NukeUI"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXShellScriptBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeExtensionsTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "NukeUI",
+      "NukeExtensions"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeVideo",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXShellScriptBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeVideoTests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "NukeVideo"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "NukeDemo",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [
+      "Nuke",
+      "NukeUI",
+      "NukeVideo",
+      "NukeExtensions"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "synchronized_group",
+    "unresolved_variable"
+   ],
+   "pif": {
+    "NukeTestsHost": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)",
+    "NukeDemo": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "ReactiveSwift",
+   "xcodeproj": "ReactiveSwift.xcodeproj",
+   "slug": "ReactiveSwift__ReactiveSwift.xcodeproj",
+   "ingest": "refused",
+   "reason": "ingest: refused: a file the project needs is not there: /var/tmp/inix-538/src/ReactiveSwift/Carthage/Checkouts/xcconfigs/Base/Configurations/Debug.xcconfig (No such file or directory)"
+  },
+  {
+   "project": "SnapKit",
+   "xcodeproj": "Example-iOS/Example-iOS.xcodeproj",
+   "slug": "SnapKit__Example-iOS_Example-iOS.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Example-iOS",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [
+      "SnapKit"
+     ],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "no_shared_scheme",
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "slug": "stats__Stats.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Stats",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [
+      "RAM",
+      "Disk",
+      "Net",
+      "Battery",
+      "Sensors",
+      "GPU",
+      "CPU",
+      "Kit",
+      "Bluetooth",
+      "Clock",
+      "WidgetsExtension",
+      "Remote"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXShellScriptBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "LaunchAtLogin",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "SMC",
+     "product_type": "com.apple.product-type.tool",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Kit",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "CPU",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "GPU",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "RAM",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Disk",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Net",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Battery",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Sensors",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Bluetooth",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Clock",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Remote",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [
+      "Kit"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "Stats"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "Helper",
+     "product_type": "com.apple.product-type.tool",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "WidgetsExtension",
+     "product_type": "com.apple.product-type.app-extension",
+     "disposition": "mapped",
+     "dependencies": [
+      "CPU",
+      "GPU",
+      "RAM",
+      "Disk",
+      "Net"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXShellScriptBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "unresolved_variable"
+   ],
+   "pif": {
+    "Stats": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)",
+    "LaunchAtLogin": "to_pif: refused: no iphoneos configuration (to_pif builds iOS device applications only: macosx)"
+   }
+  },
+  {
+   "project": "SwiftyJSON",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "slug": "SwiftyJSON__Example_Example.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "Example",
+     "product_type": "com.apple.product-type.application",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase",
+      "PBXCopyFilesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "no_shared_scheme",
+    "phase"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "SwiftyJSON",
+   "xcodeproj": "SwiftyJSON.xcodeproj",
+   "slug": "SwiftyJSON__SwiftyJSON.xcodeproj",
+   "ingest": "ok",
+   "targets": [
+    {
+     "name": "SwiftyJSON iOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "SwiftyJSON iOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "SwiftyJSON iOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "iphoneos",
+      "iphonesimulator"
+     ]
+    },
+    {
+     "name": "SwiftyJSON macOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "SwiftyJSON macOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "SwiftyJSON macOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "macosx"
+     ]
+    },
+    {
+     "name": "SwiftyJSON watchOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "watchos",
+      "watchsimulator"
+     ]
+    },
+    {
+     "name": "SwiftyJSON tvOS",
+     "product_type": "com.apple.product-type.framework",
+     "disposition": "mapped",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [
+      "PBXHeadersBuildPhase",
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "SwiftyJSON tvOS Tests",
+     "product_type": "com.apple.product-type.bundle.unit-test",
+     "disposition": "mapped",
+     "dependencies": [
+      "SwiftyJSON tvOS"
+     ],
+     "package_products": [],
+     "phases": [
+      "PBXSourcesBuildPhase",
+      "PBXFrameworksBuildPhase",
+      "PBXResourcesBuildPhase"
+     ],
+     "sdks": [
+      "appletvos",
+      "appletvsimulator"
+     ]
+    },
+    {
+     "name": "SwiftLint",
+     "product_type": null,
+     "disposition": "unsupported",
+     "dependencies": [],
+     "package_products": [],
+     "phases": [],
+     "sdks": []
+    }
+   ],
+   "packages": [],
+   "unsupported": [
+    "phase",
+    "target",
+    "unresolved_variable"
+   ],
+   "pif": {}
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "slug": "wikipedia-ios__Wikipedia.xcodeproj",
+   "ingest": "refused",
+   "reason": "ingest: refused: a file the project needs is not there: /var/tmp/inix-538/src/wikipedia-ios/Configurations/OpenSourceDebug.xcconfig (No such file or directory)"
+  }
+ ]
+}

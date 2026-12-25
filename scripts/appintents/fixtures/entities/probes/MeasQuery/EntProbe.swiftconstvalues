@@ -1,0 +1,1112 @@
+[
+  {
+    "typeName": "EntProbe.SampleEntity",
+    "mangledTypeName": "8EntProbe12SampleEntityV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+    "line": 5,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "EntProbe.SampleQuery",
+        "substitutedMangledTypeName": "8EntProbe11SampleQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.SampleEntity",
+        "substitutedMangledTypeName": "8EntProbe12SampleEntityV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.SampleEntity",
+        "substitutedMangledTypeName": "8EntProbe12SampleEntityV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntProbe.SampleEntity>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy8EntProbe12SampleEntityVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 8,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_mass",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Mass"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_length",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_duration",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Duration"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_temperature",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe temperature"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "Sample"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "EntProbe.SampleQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "EntProbe.SampleQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "mass",
+        "type": "Foundation.Measurement<Foundation.UnitMass>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Mass"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+            "line": 9,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Mass"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$mass",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 9,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "length",
+        "type": "Foundation.Measurement<Foundation.UnitLength>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+            "line": 10,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Length"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$length",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 10,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "duration",
+        "type": "Foundation.Measurement<Foundation.UnitDuration>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Duration"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+            "line": 11,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Duration"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$duration",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 11,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "temperature",
+        "type": "Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe temperature"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+            "line": 12,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Maybe temperature"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$temperature",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 12,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.SampleQuery",
+    "mangledTypeName": "8EntProbe11SampleQueryV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+    "line": 16,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Foundation.NSPredicate",
+        "substitutedMangledTypeName": "So11NSPredicateC"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "EntProbe.SampleEntity",
+        "substitutedMangledTypeName": "8EntProbe12SampleEntityV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.SampleEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12SampleEntityVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.SampleEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12SampleEntityVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "EntProbe.SampleEntity",
+        "substitutedMangledTypeName": "8EntProbe12SampleEntityV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<EntProbe.SampleEntity, Foundation.NSPredicate>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<EntProbe.SampleEntity, Foundation.NSPredicate>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<EntProbe.SampleEntity, Foundation.NSPredicate>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$mass",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$mass",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.NotEqualToComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanOrEqualToComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanOrEqualToComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>, Foundation.Measurement<Foundation.UnitMass>, Foundation.Measurement<Foundation.UnitMass>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitMass>, Foundation.Measurement<Foundation.UnitMass>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>, Foundation.Measurement<Foundation.UnitLength>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$length",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$length",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>, Foundation.Measurement<Foundation.UnitLength>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>, Foundation.Measurement<Foundation.UnitLength>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitLength>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>, Foundation.Measurement<Foundation.UnitDuration>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$duration",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$duration",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>, Foundation.Measurement<Foundation.UnitDuration>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitDuration>>, Foundation.Measurement<Foundation.UnitDuration>, Foundation.Measurement<Foundation.UnitDuration>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitDuration>, Foundation.Measurement<Foundation.UnitDuration>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>, Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$temperature",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$temperature",
+                                  "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.SampleEntity, EntProbe.SampleEntity, AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>, Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>>, Swift.Optional<Foundation.Measurement<Foundation.UnitTemperature>>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitTemperature>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<EntProbe.SampleEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 38,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<EntProbe.SampleEntity>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<EntProbe.SampleEntity>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<EntProbe.SampleEntity>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$mass",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$mass",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitMass>>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<EntProbe.SampleEntity>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.SampleEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$length",
+                              "rootType": "EntProbe.SampleEntity",
+                              "components": [
+                                {
+                                  "label": "$length",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitLength>>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.SampleIntent",
+    "mangledTypeName": "8EntProbe12SampleIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+    "line": 46,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe12SampleIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe06SampleC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_sample",
+        "type": "AppIntents.IntentParameter<EntProbe.SampleEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 48,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.SampleEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Sample"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.SampleEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 47,
+        "valueKind": "RawLiteral",
+        "value": "Sample"
+      },
+      {
+        "label": "sample",
+        "type": "EntProbe.SampleEntity",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 48,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.SampleEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Sample"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.SampleEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+            "line": 48,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Sample"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$sample",
+        "type": "AppIntents.IntentParameter<EntProbe.SampleEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/MeasQuery/App/Probe.swift",
+        "line": 48,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

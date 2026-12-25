@@ -1,0 +1,83 @@
+=== linux-signed fat64 (3.INIX-387)
+696cc23d50e7b690458a0b93918a6d28b3d69ec5ca27dd1376f140b9651fadaa  fat64-signed.dylib
+header cafebabf00000002 entries 0100000700000003000000000000100000000000000038600000000c000000000100000c000000000000000000008000000000000000d8600000000e00000000
+--- lipo -info fat64-signed.dylib
+Architectures in the fat file: fat64-signed.dylib are: x86_64 arm64 
+rc=0
+--- lipo -archs fat64-signed.dylib
+x86_64 arm64
+rc=0
+--- codesign --verify --strict -vvv fat64-signed.dylib
+fat64-signed.dylib: code object is not signed at all
+rc=1
+--- codesign --verify --strict -vvv t.x86_64.bin
+t.x86_64.bin: valid on disk
+t.x86_64.bin: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv t.x86_64.bin
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.CSBDQAZohR/t.x86_64.bin
+Identifier=s64.dylib
+Format=Mach-O thin (x86_64)
+CodeDirectory v=20400 size=258 flags=0x2(adhoc) hashes=3+2 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=f02aa6fcef0065a12dd82f1b1129314b6b783655
+CandidateCDHashFull sha256=f02aa6fcef0065a12dd82f1b1129314b6b783655731548df8be5846edc0f2b43
+Hash choices=sha256
+CMSDigest=f02aa6fcef0065a12dd82f1b1129314b6b783655731548df8be5846edc0f2b43
+CMSDigestType=2
+CDHash=f02aa6fcef0065a12dd82f1b1129314b6b783655
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=0 size=12
+rc=0
+--- codesign --verify --strict -vvv t.arm64.bin
+t.arm64.bin: valid on disk
+t.arm64.bin: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv t.arm64.bin
+Executable=/private/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/tmp.CSBDQAZohR/t.arm64.bin
+Identifier=s64.dylib
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=578 flags=0x2(adhoc) hashes=13+2 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=a5a6652a0a0b7624471e6d2db8da4ceaee7e9bcc
+CandidateCDHashFull sha256=a5a6652a0a0b7624471e6d2db8da4ceaee7e9bcca82461bd962f907acc5df796
+Hash choices=sha256
+CMSDigest=a5a6652a0a0b7624471e6d2db8da4ceaee7e9bcca82461bd962f907acc5df796
+CMSDigestType=2
+CDHash=a5a6652a0a0b7624471e6d2db8da4ceaee7e9bcc
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=0 size=12
+rc=0
+--- codesign --verify --strict -vvv t.fat.bin
+t.fat.bin: valid on disk
+t.fat.bin: satisfies its Designated Requirement
+rc=0
+--- lipo -archs t.fat.bin
+x86_64 arm64
+rc=0
+d.arm64.bin: replacing existing signature
+--- codesign --verify --strict -vvv apple.fat64.bin
+apple.fat64.bin: code object is not signed at all
+rc=1
+36d5a796a3bb7394c85f7f60d617835c6a5d61347a2209127df61e4cc48d7444  x.bin
+--- xattr x.bin
+rc=0
+--- codesign --force --sign - x.bin
+rc=0
+36d5a796a3bb7394c85f7f60d617835c6a5d61347a2209127df61e4cc48d7444  x.bin
+--- xattr x.bin
+com.apple.cs.CodeDirectory
+com.apple.cs.CodeRequirements
+com.apple.cs.CodeSignature
+rc=0
+--- codesign --verify --strict -vvv x.bin
+x.bin: valid on disk
+x.bin: satisfies its Designated Requirement
+rc=0
+=====INIX-355-RESULTS-END=====

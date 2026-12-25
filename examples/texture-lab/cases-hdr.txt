@@ -1,0 +1,38 @@
+# name|input|TextureConverter options (4.INIX-545b lab, mode texture-lab-hdr)
+lab-ramp-exr-RGBA32|ramp.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+lab-ramp-exr-RGBA16|ramp.exr|--mode=convert --compression_format=RGBA16 --max_mipmaps=1
+lab-ramp-exr-BC6U|ramp.exr|--compression_format=BC6U
+lab-ramp-exr-BC6S|ramp.exr|--compression_format=BC6S
+lab-ramp-exr-ASTC4x4_HDR|ramp.exr|--compression_format=ASTC4x4_HDR
+lab-ramp-exr-ASTC6x6_HDR|ramp.exr|--compression_format=ASTC6x6_HDR
+lab-ramp-exr-ASTC8x8_HDR|ramp.exr|--compression_format=ASTC8x8_HDR
+lab-ramp-exr-RGBA32-gout|ramp.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+lab-ramp-exr-RGBA32-mips|ramp.exr|--mode=convert --compression_format=RGBA32
+lab-ramp16-exr-RGBA32|ramp16.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+lab-ramp16-exr-RGBA16|ramp16.exr|--mode=convert --compression_format=RGBA16 --max_mipmaps=1
+lab-ramp16-exr-BC6U|ramp16.exr|--compression_format=BC6U
+lab-ramp16-exr-BC6S|ramp16.exr|--compression_format=BC6S
+lab-ramp16-exr-ASTC4x4_HDR|ramp16.exr|--compression_format=ASTC4x4_HDR
+lab-ramp16-exr-ASTC6x6_HDR|ramp16.exr|--compression_format=ASTC6x6_HDR
+lab-ramp16-exr-ASTC8x8_HDR|ramp16.exr|--compression_format=ASTC8x8_HDR
+lab-ramp16-exr-RGBA32-gout|ramp16.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+lab-ramp16-exr-RGBA32-mips|ramp16.exr|--mode=convert --compression_format=RGBA32
+lab-ramp-hdr-RGBA32|ramp.hdr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+lab-ramp-hdr-RGBA16|ramp.hdr|--mode=convert --compression_format=RGBA16 --max_mipmaps=1
+lab-ramp-hdr-BC6U|ramp.hdr|--compression_format=BC6U
+lab-ramp-hdr-BC6S|ramp.hdr|--compression_format=BC6S
+lab-ramp-hdr-ASTC4x4_HDR|ramp.hdr|--compression_format=ASTC4x4_HDR
+lab-ramp-hdr-ASTC6x6_HDR|ramp.hdr|--compression_format=ASTC6x6_HDR
+lab-ramp-hdr-ASTC8x8_HDR|ramp.hdr|--compression_format=ASTC8x8_HDR
+lab-ramp-hdr-RGBA32-gout|ramp.hdr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+lab-ramp-hdr-RGBA32-mips|ramp.hdr|--mode=convert --compression_format=RGBA32
+lab-sky-exr-RGBA32|sky.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+lab-sky-exr-RGBA16|sky.exr|--mode=convert --compression_format=RGBA16 --max_mipmaps=1
+lab-sky-exr-BC6U|sky.exr|--compression_format=BC6U
+lab-sky-exr-BC6S|sky.exr|--compression_format=BC6S
+lab-sky-exr-ASTC4x4_HDR|sky.exr|--compression_format=ASTC4x4_HDR
+lab-sky-exr-ASTC6x6_HDR|sky.exr|--compression_format=ASTC6x6_HDR
+lab-sky-exr-ASTC8x8_HDR|sky.exr|--compression_format=ASTC8x8_HDR
+lab-sky-exr-RGBA32-gout|sky.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+lab-sky-exr-RGBA32-mips|sky.exr|--mode=convert --compression_format=RGBA32
+lab-rgbm-BC7|ramp.exr|--compression_format=BC7 --rgbm_encoding

@@ -1,0 +1,46 @@
+DIFF pac-ios.dylib
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pac-ios.exe
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pac-iossim.dylib
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pac-iossim.exe
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pac-macos.dylib
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pac-macos.exe
+    sub: 2147483650 != 2164260866
+    section only in lld: __DATA,__objc_classrefs
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methtype
+DIFF pacsw-ios.dylib
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methlist
+    section only in apple: __TEXT,__objc_methtype
+    fixup only in lld x2: __objc_data auth-rebase IA 0x0 1 __text
+DIFF pacsw-ios.exe
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methlist
+    section only in apple: __TEXT,__objc_methtype
+    fixup only in lld x2: __objc_data auth-rebase IA 0x0 1 __text
+DIFF pacsw-macos.dylib
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methlist
+    section only in apple: __TEXT,__objc_methtype
+    fixup only in lld x2: __objc_data auth-rebase IA 0x0 1 __text
+DIFF pacsw-macos.exe
+    sub: 2147483650 != 2164260866
+    section only in apple: __TEXT,__objc_classname
+    section only in apple: __TEXT,__objc_methlist
+    section only in apple: __TEXT,__objc_methtype
+    fixup only in lld x2: __objc_data auth-rebase IA 0x0 1 __text

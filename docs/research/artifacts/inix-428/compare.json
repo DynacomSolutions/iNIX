@@ -1,0 +1,2540 @@
+{
+ "cmp-ASTC4x4": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   4592,
+   4592
+  ],
+  "equal": true
+ },
+ "cmp-ASTC4x4_HDR-hdr": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5936,
+   5936
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-ASTC6x6": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2416,
+   2416
+  ],
+  "equal": true
+ },
+ "cmp-ASTC8x8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   1536,
+   1536
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC1": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2512,
+   2512
+  ],
+  "equal": true
+ },
+ "cmp-BC1-max-mips-3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5480,
+   5480
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true
+  ]
+ },
+ "cmp-BC1-mip-Box": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5680,
+   5680
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC1-mip-Kaiser": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5664,
+   5664
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ]
+ },
+ "cmp-BC1-mip-Triangle": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5688,
+   5688
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC1-no-annotation": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5568,
+   5568
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ]
+ },
+ "cmp-BC1-round-pot": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5696,
+   5696
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ]
+ },
+ "cmp-BC1-wrap-clamp": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5680,
+   5680
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   4608,
+   4608
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC4": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2512,
+   2512
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC5": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   4608,
+   4608
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC5-normal": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10928,
+   10928
+  ],
+  "equal": true
+ },
+ "cmp-BC6U-exr": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5936,
+   5936
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC7": {
+  "rc": [
+   "3",
+   "134"
+  ],
+  "file": [
+   false,
+   false
+  ]
+ },
+ "cmp-BC7-fastest": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10928,
+   10928
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false
+  ]
+ },
+ "cmp-BC7-highest": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10928,
+   10928
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC7-ispc": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10896,
+   10896
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false
+  ]
+ },
+ "cmp-BC7-linear": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10912,
+   10912
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC7-rgbm": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   5952,
+   5952
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-BC7-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   10944,
+   10944
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-EAC_RGBA8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   4608,
+   4608
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true
+  ]
+ },
+ "cmp-ETC2_RGB8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2520,
+   2520
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true
+  ]
+ },
+ "conv-alpha-Ignore": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12632,
+   12632
+  ],
+  "equal": true
+ },
+ "conv-alpha-Premultiply": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12656,
+   12656
+  ],
+  "equal": true
+ },
+ "conv-alpha-Preserve": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12652,
+   12652
+  ],
+  "equal": true
+ },
+ "conv-alpha-coverage": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12656,
+   12656
+  ],
+  "equal": true
+ },
+ "conv-alpha-coverage-05": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12676,
+   12676
+  ],
+  "equal": true
+ },
+ "conv-alpha-premul-gamma": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12684,
+   12684
+  ],
+  "equal": true
+ },
+ "conv-base": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12632,
+   12632
+  ],
+  "equal": true
+ },
+ "conv-base-odd": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30344,
+   30344
+  ],
+  "equal": true
+ },
+ "conv-crop-uniform": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12656,
+   12656
+  ],
+  "equal": true
+ },
+ "conv-gamma-both-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12660,
+   12660
+  ],
+  "equal": true
+ },
+ "conv-gamma-in-22": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12644,
+   12644
+  ],
+  "equal": true
+ },
+ "conv-gamma-in-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12644,
+   12644
+  ],
+  "equal": true
+ },
+ "conv-gamma-in-srgb-out-22": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12660,
+   12660
+  ],
+  "equal": true
+ },
+ "conv-gamma-out-22": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12644,
+   12644
+  ],
+  "equal": true
+ },
+ "conv-gamma-out-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12648,
+   12648
+  ],
+  "equal": true
+ },
+ "conv-gamut-DisplayP3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12632,
+   12632
+  ],
+  "equal": true
+ },
+ "conv-gamut-sRGB": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12632,
+   12632
+  ],
+  "equal": true
+ },
+ "conv-scale-range": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12648,
+   12648
+  ],
+  "equal": true
+ },
+ "conv-srgb-format": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12648,
+   12648
+  ],
+  "equal": true
+ },
+ "dec/cmp-ASTC4x4": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16872,
+   16872
+  ],
+  "equal": true
+ },
+ "dec/cmp-ASTC4x4_HDR-hdr": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   22336,
+   22336
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 4096
+  }
+ },
+ "dec/cmp-ASTC6x6": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16872,
+   16872
+  ],
+  "equal": true
+ },
+ "dec/cmp-ASTC8x8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16872,
+   16872
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 3072
+  }
+ },
+ "dec/cmp-BC1": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16876,
+   16876
+  ],
+  "equal": true
+ },
+ "dec/cmp-BC1-max-mips-3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   39600,
+   39600
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-mip-Box": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-mip-Kaiser": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-mip-Triangle": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-no-annotation": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-round-pot": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   false
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC1-wrap-clamp": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    6,
+    4,
+    6,
+    0
+   ],
+   "mean": [
+    0.0064,
+    0.0051,
+    0.0091,
+    0.0
+   ],
+   "pixels_differing": 34,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16876,
+   16876
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 3072
+  }
+ },
+ "dec/cmp-BC4": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   4548,
+   4548
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "dec/cmp-BC5": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   8656,
+   8656
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "dec/cmp-BC5-normal": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   20344,
+   20344
+  ],
+  "equal": true
+ },
+ "dec/cmp-BC6U-exr": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   22340,
+   22340
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 4096
+  }
+ },
+ "dec/cmp-BC7-fastest": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   false,
+   false,
+   true,
+   true,
+   true,
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC7-highest": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC7-ispc": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false
+  ],
+  "pixels": {
+   "max": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "mean": [
+    0.4251,
+    0.4251,
+    0.4251,
+    0.0
+   ],
+   "pixels_differing": 3188,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC7-linear": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   true,
+   true,
+   false,
+   false,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 0,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-BC7-rgbm": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   22340,
+   22340
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0156
+   ],
+   "pixels_differing": 44,
+   "pixels": 4096
+  }
+ },
+ "dec/cmp-BC7-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   40252,
+   40252
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true
+  ],
+  "pixels": {
+   "max": [
+    3,
+    0,
+    2,
+    0
+   ],
+   "mean": [
+    0.0365,
+    0.0,
+    0.028,
+    0.0
+   ],
+   "pixels_differing": 228,
+   "pixels": 7500
+  }
+ },
+ "dec/cmp-EAC_RGBA8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   16876,
+   16876
+  ],
+  "equal": true
+ },
+ "dec/cmp-ETC2_RGB8": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   12780,
+   12780
+  ],
+  "equal": true
+ },
+ "examine-swatch": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   false,
+   false
+  ]
+ },
+ "hdr-base": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   65888,
+   65888
+  ],
+  "equal": true
+ },
+ "hdr-gamma-out-srgb": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   65904,
+   65904
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pixels_differing": 442,
+   "pixels": 4096
+  }
+ },
+ "hdr-gamut-p3": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   65888,
+   65888
+  ],
+  "equal": true
+ },
+ "resize-ext-90": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7756,
+   7756
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-NearestMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7796,
+   7796
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-NearestPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7792,
+   7792
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-NextMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7796,
+   7796
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-NextPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7792,
+   7792
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-None": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7756,
+   7756
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-PreviousMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7800,
+   7800
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-ext-PreviousPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   7796,
+   7796
+  ],
+  "equal": false,
+  "parts_equal": {
+   "header": true,
+   "index": true,
+   "dfd": true,
+   "kvd": true,
+   "levels": false
+  },
+  "levels_equal": [
+   false
+  ],
+  "pixels": {
+   "max": [
+    0,
+    0,
+    1,
+    0
+   ],
+   "mean": [
+    0.0,
+    0.0,
+    0.0005,
+    0.0
+   ],
+   "pixels_differing": 1,
+   "pixels": 1850
+  }
+ },
+ "resize-filter-Box": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2176,
+   2176
+  ],
+  "equal": true
+ },
+ "resize-filter-Kaiser": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2180,
+   2180
+  ],
+  "equal": true
+ },
+ "resize-filter-Mitchell": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2156,
+   2156
+  ],
+  "equal": true
+ },
+ "resize-filter-Triangle": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   2180,
+   2180
+  ],
+  "equal": true
+ },
+ "resize-filter-box-round": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30396,
+   30396
+  ],
+  "equal": true
+ },
+ "resize-round-NearestMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30384,
+   30384
+  ],
+  "equal": true
+ },
+ "resize-round-NearestPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30380,
+   30380
+  ],
+  "equal": true
+ },
+ "resize-round-NextMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30380,
+   30380
+  ],
+  "equal": true
+ },
+ "resize-round-NextPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30376,
+   30376
+  ],
+  "equal": true
+ },
+ "resize-round-None": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30344,
+   30344
+  ],
+  "equal": true
+ },
+ "resize-round-PreviousMultipleOfFour": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30384,
+   30384
+  ],
+  "equal": true
+ },
+ "resize-round-PreviousPowerOfTwo": {
+  "rc": [
+   "0",
+   "0"
+  ],
+  "file": [
+   true,
+   true
+  ],
+  "bytes": [
+   30380,
+   30380
+  ],
+  "equal": true
+ }
+}

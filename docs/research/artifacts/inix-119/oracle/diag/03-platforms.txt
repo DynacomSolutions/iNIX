@@ -1,0 +1,43 @@
++ bash -c D=$(xcode-select -p); ls -la "$D/Platforms"; ls -la "$D/Platforms/AppleTVOS.platform" "$D/Platforms/AppleTVSimulator.platform"; ls "$D/Platforms/AppleTVOS.platform/Developer/SDKs" "$D/Platforms/AppleTVSimulator.platform/Developer/SDKs"
+total 0
+drwxr-xr-x  12 root  staff  408 Sep 20  2025 .
+drwxr-xr-x   9 root  staff  306 Sep 20  2025 ..
+drwxr-xr-x   9 root  staff  306 Sep 20  2025 AppleTVOS.platform
+drwxr-xr-x   7 root  staff  238 Sep 20  2025 AppleTVSimulator.platform
+drwxr-xr-x   7 root  staff  238 Sep 20  2025 DriverKit.platform
+drwxr-xr-x   8 root  staff  272 Sep 20  2025 MacOSX.platform
+drwxr-xr-x   9 root  staff  306 Sep 20  2025 WatchOS.platform
+drwxr-xr-x   7 root  staff  238 Sep 20  2025 WatchSimulator.platform
+drwxr-xr-x   9 root  staff  306 Sep 20  2025 XROS.platform
+drwxr-xr-x   8 root  staff  272 Sep 20  2025 XRSimulator.platform
+drwxr-xr-x  10 root  staff  340 Sep 20  2025 iPhoneOS.platform
+drwxr-xr-x   8 root  staff  272 Sep 20  2025 iPhoneSimulator.platform
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform:
+total 184
+drwxr-xr-x   9 root  staff     306 Sep 20  2025 .
+drwxr-xr-x  12 root  staff     408 Sep 20  2025 ..
+drwxr-xr-x   5 root  staff     170 Sep 20  2025 Developer
+drwxr-xr-x   8 root  staff     272 Sep 20  2025 DeviceSupport
+-rw-r--r--   8 root  staff  107919 Sep 20  2025 Icon.icns
+-rw-r--r--   1 root  staff    1569 Sep 20  2025 Info.plist
+drwxr-xr-x   7 root  staff     238 Sep 20  2025 _CodeSignature
+drwxr-xr-x   5 root  staff     170 Sep 20  2025 usr
+-rw-r--r--   1 root  staff     524 Sep 20  2025 version.plist
+
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform:
+total 184
+drwxr-xr-x   7 root  staff     238 Sep 20  2025 .
+drwxr-xr-x  12 root  staff     408 Sep 20  2025 ..
+drwxr-xr-x   5 root  staff     170 Sep 20  2025 Developer
+-rw-r--r--   8 root  staff  107919 Sep 20  2025 Icon.icns
+-rw-r--r--   1 root  staff    1850 Sep 20  2025 Info.plist
+drwxr-xr-x   7 root  staff     238 Sep 20  2025 _CodeSignature
+-rw-r--r--   1 root  staff     524 Sep 20  2025 version.plist
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs:
+AppleTVOS.sdk
+AppleTVOS26.0.sdk
+
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/SDKs:
+AppleTVSimulator.sdk
+AppleTVSimulator26.0.sdk
+exit=0

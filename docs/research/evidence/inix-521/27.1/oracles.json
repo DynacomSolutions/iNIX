@@ -1,0 +1,408 @@
+[
+ {
+  "id": "actool-all",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "all",
+   "runner": "xcode27"
+  },
+  "run_id": 40811832983,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811832983",
+  "wall_s": 2149,
+  "jobs": [
+   {
+    "name": "actool and assetutil (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 2075,
+    "run_s": 73
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "actool-icon497",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "icon497",
+   "runner": "xcode27"
+  },
+  "run_id": 40811845644,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811845644",
+  "wall_s": 2319,
+  "jobs": [
+   {
+    "name": "Icon Composer probe catalogues (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 2285,
+    "run_s": 34
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "actool-symbols122",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "symbols122",
+   "runner": "xcode27"
+  },
+  "run_id": 40811858248,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811858248",
+  "wall_s": 3294,
+  "jobs": [
+   {
+    "name": "generated asset and string symbols (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 3217,
+    "run_s": 76
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "actool-payload234",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "payload234",
+   "runner": "xcode27"
+  },
+  "run_id": 40811870539,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811870539",
+  "wall_s": 3457,
+  "jobs": [
+   {
+    "name": "assetutil and CoreUI over cars written on Linux (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 3426,
+    "run_s": 30
+   }
+  ],
+  "xcode_in_log": [
+   "26.0",
+   "27.0"
+  ]
+ },
+ {
+  "id": "actool-texture460",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "texture460",
+   "runner": "xcode27"
+  },
+  "run_id": 40811881706,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811881706",
+  "wall_s": 4294,
+  "jobs": [
+   {
+    "name": "texture set catalogues (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 4247,
+    "run_s": 46
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "ibtool",
+  "component": "ibtool",
+  "workflow": "ib-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "ref": "inix-521"
+  },
+  "run_id": 40811892486,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811892486",
+  "wall_s": 492,
+  "jobs": [
+   {
+    "name": "ibtool compile and link",
+    "conclusion": "success",
+    "queued_s": 71,
+    "run_s": 420
+   }
+  ],
+  "xcode_in_log": [
+   "26.0"
+  ]
+ },
+ {
+  "id": "appletools",
+  "component": "momc, mapc, coremlc, metal",
+  "workflow": "apple-tools-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "mode": "tools"
+  },
+  "run_id": 40811903709,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811903709",
+  "wall_s": 1075,
+  "jobs": [
+   {
+    "name": "metal, momc, mapc, coremlc",
+    "conclusion": "success",
+    "queued_s": 970,
+    "run_s": 105
+   }
+  ],
+  "xcode_in_log": [
+   "26.0"
+  ]
+ },
+ {
+  "id": "app-intents",
+  "component": "App Intents",
+  "workflow": "appshortcuts-ssu-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "runner": "xcode27"
+  },
+  "run_id": 40811914739,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811914739",
+  "wall_s": 2696,
+  "jobs": [
+   {
+    "name": "build and print (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 2645,
+    "run_s": 50
+   }
+  ],
+  "xcode_in_log": [
+   "26.0",
+   "27.0"
+  ]
+ },
+ {
+  "id": "signing-suite",
+  "component": "signing",
+  "workflow": "codesign-verify.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": ""
+  },
+  "run_id": 40811926434,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811926434",
+  "wall_s": 547,
+  "jobs": [
+   {
+    "name": "codesign --verify on macOS",
+    "conclusion": "success",
+    "queued_s": 518,
+    "run_s": 29
+   }
+  ],
+  "xcode_in_log": [
+   "26.0"
+  ]
+ },
+ {
+  "id": "signing-x1",
+  "component": "signing, LLVM (arm64e.x1)",
+  "workflow": "codesign-verify.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "arm64e-x1-inix-419"
+  },
+  "run_id": 40811938207,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811938207",
+  "wall_s": 1487,
+  "jobs": [
+   {
+    "name": "codesign --verify on macOS",
+    "conclusion": "success",
+    "queued_s": 1461,
+    "run_s": 26
+   }
+  ],
+  "xcode_in_log": []
+ },
+ {
+  "id": "gatekeeper",
+  "component": "signing",
+  "workflow": "gatekeeper.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27"
+  },
+  "run_id": 40811952113,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811952113",
+  "wall_s": 1406,
+  "jobs": [
+   {
+    "name": "Gatekeeper and stapler on macOS (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 1360,
+    "run_s": 46
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "xcodebuild-settings",
+  "component": "Swift Build",
+  "workflow": "xcodebuild-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "suite": "settings"
+  },
+  "run_id": 40811963538,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811963538",
+  "wall_s": 788,
+  "jobs": [
+   {
+    "name": "xcodebuild -showBuildSettings",
+    "conclusion": "success",
+    "queued_s": 573,
+    "run_s": 214
+   }
+  ],
+  "xcode_in_log": [
+   "26.0"
+  ]
+ },
+ {
+  "id": "xcode-bundles",
+  "component": "Swift Build",
+  "workflow": "xcode-bundles-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "scope": "bundles"
+  },
+  "run_id": 40811974856,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811974856",
+  "wall_s": 1253,
+  "jobs": [
+   {
+    "name": "build and manifest",
+    "conclusion": "success",
+    "queued_s": 1079,
+    "run_s": 173
+   }
+  ],
+  "xcode_in_log": [
+   "26.0"
+  ]
+ },
+ {
+  "id": "xctest",
+  "component": "Swift Build, XCTest",
+  "workflow": "xctest-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27"
+  },
+  "run_id": 40811986445,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811986445",
+  "wall_s": 1645,
+  "jobs": [
+   {
+    "name": "XCTest bundles on Xcode 27",
+    "conclusion": "success",
+    "queued_s": 1546,
+    "run_s": 98
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ },
+ {
+  "id": "runtime-sim",
+  "component": "SDK, runtime",
+  "workflow": "runtime-sim.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27",
+   "only": "ios27-sim-lifecycle-api,tvos27-sim-lifecycle-api,watchos27-sim-lifecycle-api,watchos-sim-probes"
+  },
+  "run_id": 40811993244,
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40811993244",
+  "wall_s": 3745,
+  "jobs": [
+   {
+    "name": "simulator lifecycle and API (Xcode 27)",
+    "conclusion": "success",
+    "queued_s": 3521,
+    "run_s": 223
+   }
+  ],
+  "xcode_in_log": [
+   "27.0"
+  ]
+ }
+]

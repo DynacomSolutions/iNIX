@@ -1,0 +1,31 @@
+10.INIX-713: the Sandbox policy's extension calls as dxrun sees them at __mac_syscall("Sandbox", N), from a DXRUN_TRACE=2 run of
+mac688.py jobs catalyst (DXRUN_TASKTOKENS=1, private root /var/tmp/inix-713/root), with dxrun's stand-in. Each 'arg' line is the first eight
+64-bit words of the argument block before the call; a 'word N ->' line is the C string word N points at; 'word N @' the first 32 bytes
+there. Stack addresses are shown as (stack). Observed only.
+
+secinitd (issue, for the app's container root; the app's pid is 0xc64ee = 812270):
+dxrun: Sandbox 51 arg 0x(stack): 0 c64ee c64ee (stack) (stack) 40 3009987b0 10000c000
+dxrun: Sandbox 5 arg 0x(stack): 100009076 0 a00034000 30020 700ec8000 c64ee c64ee 700cbe190
+dxrun: Sandbox 5 word 0 -> "com.apple.sandbox.container"
+dxrun: Sandbox 5 word 2 -> "/var/tmp/inix-713/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data"
+dxrun: Sandbox 5 word 4 @: 0 0 4d101af01b90021 456048b04a5
+dxrun: Sandbox 5 word 7 @: 1000001ecf5e749 60000000078c 642e6f632e6b7519 692e6d6f63616e79
+dxrun: Sandbox extension issued: 84a3f525481e51796fbc8513ab44b066becb4a8a;00030020;com.apple.sandbox.container;812270;812270;/var/tmp/inix-713/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data
+
+the app (consume the token from secinitd's reply; word 1 is the token's length with the NUL, word 2 points at word 3, where the handle goes):
+dxrun: Sandbox 6 arg 0x(stack): 30093e120 a5 (stack) 0 30093e070 300000520 (stack) 19034415c
+dxrun: Sandbox 6 word 0 -> "84a3f525481e51796fbc8513ab44b066becb4a8a;00030020;com.apple.sandbox.container;812270;812270;/var/tmp/inix-713/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data"
+dxrun: Sandbox 6 word 4 -> "/var/tmp/inix-713/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data"
+dxrun: Sandbox extension consumed, handle 1: 84a3f525481e51796fbc8513ab44b066becb4a8a;00030020;com.apple.sandbox.container;812270;812270;/var/tmp/inix-713/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data
+
+the app (issue, for its own bundle; no pid):
+dxrun: Sandbox 5 arg 0x(stack): 18df2fb88 0 700c91051 0 701104000 0 0 0
+dxrun: Sandbox 5 word 0 -> "com.apple.app-sandbox.read"
+dxrun: Sandbox 5 word 2 -> "/var/tmp/inix-713/w-cat/IOSLab.app"
+dxrun: Sandbox 5 word 4 @: 0 0 0 0
+dxrun: Sandbox extension issued: d7079eb7418b7d2cee6bd36d084946deb80a89ea;00000000;com.apple.app-sandbox.read;0;0;/var/tmp/inix-713/w-cat/IOSLab.app
+
+launchservicesd (consume the app's bundle token, which reached it from the app):
+dxrun: Sandbox 6 arg 0x(stack): a00020000 74 (stack) 0 300b3d100 300b3c5e0 (stack) 100049ba0
+dxrun: Sandbox 6 word 0 -> "d7079eb7418b7d2cee6bd36d084946deb80a89ea;00000000;com.apple.app-sandbox.read;0;0;/var/tmp/inix-713/w-cat/IOSLab.app"
+dxrun: Sandbox extension consumed, handle 1: d7079eb7418b7d2cee6bd36d084946deb80a89ea;00000000;com.apple.app-sandbox.read;0;0;/var/tmp/inix-713/w-cat/IOSLab.app

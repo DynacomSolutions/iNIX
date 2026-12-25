@@ -1,0 +1,15 @@
+// INIX-099: wildcard versus exact [sdk=] patterns against versioned and bare SDK names
+M[sdk=macosx*] = mac
+M[sdk=iphone*] = ios
+M[sdk=iphoneos] = exact-dev
+M[sdk=iphonesimulator] = exact-sim
+E[sdk=iphoneos] = bare
+E[sdk=iphoneos26.0] = versioned
+W[sdk=iphoneos*] = w
+W[sdk=iphoneos26*] = w26
+V[sdk=*26.0] = v26
+F[sdk=embedded] = fallback
+F = plain
+H[sdk=embedded] = fb-only
+G[sdk=iphoneos] = g-exact
+G[sdk=iphoneos*] = g-wild

@@ -1,0 +1,98 @@
+{
+ "actions": {
+  "NameIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "26.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.NameIntent",
+   "identifier": "NameIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe10NameIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Name"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "27A266a"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "NameQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "26.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 32,
+   "defaultQueryForEntity": false,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "",
+   "fullyQualifiedIdentifier": "EntProbe.NameQuery",
+   "identifier": "NameQuery",
+   "inputValueType": {
+    "primitive": {
+     "wrapper": {
+      "typeIdentifier": 0
+     }
+    }
+   },
+   "mangledTypeName": "8EntProbe9NameQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "NameQuery",
+   "resultValueType": {
+    "primitive": {
+     "wrapper": {
+      "typeIdentifier": 0
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

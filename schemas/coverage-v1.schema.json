@@ -1,0 +1,898 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/coverage-v1.schema.json",
+  "title": "iNIX shared-core API coverage manifest, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "package", "inventory", "builds", "consumers", "capabilities"],
+  "properties": {
+    "schema_version": {"const": "coverage-v1"},
+    "package": {"type": "string", "minLength": 1, "description": "Swift package directory relative to the repository root."},
+    "inventory": {"type": "string", "minLength": 1, "description": "API inventory CSV; csv_id values refer to its id column."},
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "platform", "method", "triple", "result"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "platform": {"$ref": "#/$defs/crossPlatform"},
+          "method": {"enum": ["swiftpm-native", "swiftc-direct"]},
+          "triple": {"type": "string", "minLength": 1},
+          "result": {"enum": ["pass", "fail", "not_run"]}
+        }
+      }
+    },
+    "consumers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["row", "app", "status"],
+        "properties": {
+          "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"},
+          "app": {"type": "string", "minLength": 1},
+          "status": {"enum": ["planned", "linked"]}
+        }
+      }
+    },
+    "canaries": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Current-release API and compiler canaries (5.INIX-028); ids and symbols live in examples/api-canaries/canaries.json.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "file", "symbol", "platforms", "availability", "assertion"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "csv_id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["api", "compiler"]},
+          "file": {"type": "string", "minLength": 1, "description": "Source relative to the repository root."},
+          "symbol": {"type": "string", "minLength": 1},
+          "platforms": {"type": "array", "minItems": 1, "items": {"enum": ["macOS", "iOS", "tvOS", "watchOS", "visionOS"]}},
+          "availability": {"type": "string", "minLength": 1, "description": "Availability text copied from the 27.0 SDK."},
+          "assertion": {"type": "string", "minLength": 1, "description": "Evidence record and checks that prove the canary."}
+        }
+      }
+    },
+    "visionos_lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "canary_gate", "capabilities", "features", "gaps"],
+      "description": "examples/visionos-lab (7.INIX-037); built by scripts/visionos-lab/run.py. No status is stronger than cross-compiled.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands back the builds and the canary gate."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "result"],
+            "properties": {"id": {"enum": ["device", "simulator"]}, "triple": {"type": "string", "minLength": 1}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "canary_gate": {"type": "string", "minLength": 1, "description": "Evidence command id of the 5.INIX-028 gate run on the visionOS device build."},
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 7.INIX-037.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["cross-compiled", "packaged", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "features": {
+          "type": "array", "minItems": 1,
+          "description": "Lab features named by the row text; each symbol must appear in its file, and the status follows the builds.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "not-run"]}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "tvos_lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "canary_gate", "capabilities", "features", "gaps"],
+      "description": "examples/tvos-lab (6.INIX-031); built by scripts/tvos-lab/run.py. No status is stronger than cross-compiled.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands back the builds and the canary gate."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "result"],
+            "properties": {"id": {"enum": ["device", "simulator", "simulator-x86_64"]}, "triple": {"type": "string", "minLength": 1}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "canary_gate": {"type": "string", "minLength": 1, "description": "Evidence command id of the 5.INIX-028 gate run on the tvOS device build."},
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 6.INIX-031.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["cross-compiled", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "features": {
+          "type": "array", "minItems": 1,
+          "description": "Lab features named by the row text; each symbol must appear in its file, and the status follows the builds.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "not-run"]}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "ios_lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "canary_gate", "capabilities", "features", "gaps"],
+      "description": "examples/ios-ipados-lab (6.INIX-029); built by scripts/ios-lab/run.py. No status is stronger than cross-compiled.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands back the builds and the canary gate."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "result"],
+            "properties": {"id": {"enum": ["device", "simulator", "simulator-x86_64", "device-arm64e", "device-arm64e-x1"]}, "triple": {"type": "string", "minLength": 1}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "canary_gate": {"type": "string", "minLength": 1, "description": "Evidence command id of the 5.INIX-028 gate run on the iOS device build."},
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 6.INIX-029.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["cross-compiled", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "features": {
+          "type": "array", "minItems": 1,
+          "description": "Lab features named by the row text; each symbol must appear in its file, and the status follows the builds.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "not-run"]}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "watch_companion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "codec", "negatives", "capabilities", "features", "gaps"],
+      "description": "examples/watch-companion (7.INIX-036); built by scripts/watch-companion/build.py. No status is stronger than cross-compiled; no message was delivered between a paired iPhone and Watch.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands and negative tests back this block."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "command", "result"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_-]+$"}, "triple": {"type": "string", "minLength": 1}, "command": {"type": "string", "minLength": 1, "description": "Evidence command id of the link."}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "codec": {
+          "type": "object", "additionalProperties": false, "required": ["command", "tests", "cases"],
+          "properties": {"command": {"type": "string", "minLength": 1, "description": "Evidence command id of the Linux swift test run."}, "tests": {"type": "string", "minLength": 1, "description": "Test file relative to the repository root."},
+            "cases": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^test[A-Za-z0-9_]+$"}}}
+        },
+        "negatives": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": "Evidence negative test ids that must be recorded as reproduced."},
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 7.INIX-036.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "not-run"]}}}
+        },
+        "features": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "not-run"]}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "ios_extensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "extensions", "capabilities", "gaps"],
+      "description": "examples/ios-extensions (6.INIX-030); built by scripts/ios-ext/run.py. packaged: compiled, linked, assembled with the extensions in PlugIns, signed ad hoc and asserted on all three iOS slices. Never stronger than packaged.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands back the builds and whose negative tests are required to pass."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "result"],
+            "properties": {"id": {"enum": ["device", "simulator", "simulator-x86_64"]}, "triple": {"type": "string", "minLength": 1}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "extensions": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per embedded extension; point must equal NSExtensionPointIdentifier in config/info.json and symbol must appear in file.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "point", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[A-Za-z0-9]+$"}, "point": {"type": "string", "minLength": 1}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["packaged", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 6.INIX-030.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["packaged", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "macos_lab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["package", "evidence", "builds", "canary_gates", "capabilities", "features", "gaps"],
+      "description": "examples/macos-lab (6.INIX-032); built by scripts/macos-lab/run.py. cross-compiled: compiled and linked for both architectures; packaged: also assembled, signed ad hoc and asserted. Never stronger than packaged.",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "evidence": {"type": "string", "minLength": 1, "description": "evidence-v1 record whose commands back the builds and the canary gates."},
+        "builds": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "triple", "result"],
+            "properties": {"id": {"enum": ["arm64", "x86_64", "bundle"]}, "triple": {"type": "string", "minLength": 1}, "result": {"enum": ["pass", "fail", "not_run"]}}}
+        },
+        "canary_gates": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "description": "Evidence command ids of the 5.INIX-028 gate run on each thin gate executable."},
+        "capabilities": {
+          "type": "array", "minItems": 1,
+          "description": "One entry per inventory row owned by 6.INIX-032.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "csv_id", "summary", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "csv_id": {"type": "string", "minLength": 1}, "summary": {"type": "string", "minLength": 1},
+              "file": {"type": "string", "minLength": 1, "description": "Relative to the package."}, "symbol": {"type": "string", "minLength": 1},
+              "status": {"enum": ["cross-compiled", "packaged", "not-run"]}, "reason": {"type": "string", "minLength": 1}, "row": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}
+        },
+        "features": {
+          "type": "array", "minItems": 1,
+          "description": "Lab features named by the row text; each symbol must appear in its file, and the status follows the builds.",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "file", "symbol", "status"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "file": {"type": "string", "minLength": 1}, "symbol": {"type": "string", "minLength": 1}, "status": {"enum": ["cross-compiled", "packaged", "not-run"]}}}
+        },
+        "gaps": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["id", "reason", "rows"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "reason": {"type": "string", "minLength": 1}, "rows": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"}}}}
+        }
+      }
+    },
+    "media_hw_probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "evidence",
+        "builds",
+        "probes"
+      ],
+      "description": "Media, graphics and hardware API probes (5.INIX-026); built by scripts/media-hw/run.py. Statuses are never stronger than cross-compiled; hardware and GPU runtime is needs-apple.",
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "builds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "api",
+              "platform",
+              "result"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+-(ios|iossimulator|tvos|macos)$"
+              },
+              "api": {
+                "type": "string",
+                "minLength": 1
+              },
+              "platform": {
+                "enum": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              }
+            }
+          }
+        },
+        "probes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "csv_id",
+              "symbol",
+              "file",
+              "platforms",
+              "hardware_runtime"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "csv_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hardware_runtime": {
+                "const": "needs-apple"
+              },
+              "unavailable_by": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "platforms": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS",
+                  "watchOS",
+                  "visionOS"
+                ],
+                "properties": {
+                  "iOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  },
+                  "iOSSimulator": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  },
+                  "tvOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  },
+                  "macOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  },
+                  "watchOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  },
+                  "visionOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "unavailable",
+                      "not-run"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ui_probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "evidence",
+        "builds",
+        "probes",
+        "gaps"
+      ],
+      "description": "UI, accessibility and localisation probes (5.INIX-025); built by scripts/ui-probes/run.py. Statuses are never stronger than cross-compiled for Apple-only behaviour.",
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "evidence-v1 record whose commands and negative tests back the builds and `unavailable` cells."
+        },
+        "builds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "platform",
+              "kind",
+              "variant",
+              "result"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(swiftui|native)-(prog|res)-(ios|iossimulator|tvos|macos)$"
+              },
+              "platform": {
+                "enum": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "swiftui",
+                  "native"
+                ]
+              },
+              "variant": {
+                "enum": [
+                  "programmatic",
+                  "resource-backed"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_run"
+                ]
+              }
+            }
+          }
+        },
+        "probes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "csv_id",
+              "summary",
+              "file",
+              "symbol",
+              "platforms"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "csv_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source relative to the repository root."
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "builds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Build ids that compile the probe."
+              },
+              "tests": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Host tests (Class.testMethod) in examples/ui-probes/Tests."
+              },
+              "platforms": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS",
+                  "watchOS",
+                  "visionOS"
+                ],
+                "properties": {
+                  "linux": {
+                    "enum": [
+                      "host-tested"
+                    ]
+                  },
+                  "iOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "iOSSimulator": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "tvOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "macOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "watchOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "visionOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "csv_id",
+              "reason"
+            ],
+            "properties": {
+              "csv_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "row": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "persist_net": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "evidence",
+        "builds",
+        "probes",
+        "gaps"
+      ],
+      "description": "Persistence, networking and security probes (5.INIX-024); built by scripts/persist-net/run.py. Statuses are never stronger than cross-compiled for Apple-only behaviour.",
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "evidence-v1 record whose commands and negative tests back the builds and `unavailable` cells."
+        },
+        "builds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "platform",
+              "result"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^(urlsession|network|filemanager|sqlite|coredata|swiftdata|keychain|cryptokit)-(ios|iossimulator|tvos|macos)$"
+              },
+              "platform": {
+                "enum": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not_run"
+                ]
+              }
+            }
+          }
+        },
+        "probes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "csv_id",
+              "summary",
+              "file",
+              "symbol",
+              "platforms"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "csv_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Source relative to the repository root."
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "builds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Build ids that compile the probe."
+              },
+              "tests": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Host tests (Class.testMethod) in examples/persist-net/Tests."
+              },
+              "platforms": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "iOS",
+                  "iOSSimulator",
+                  "tvOS",
+                  "macOS",
+                  "watchOS",
+                  "visionOS"
+                ],
+                "properties": {
+                  "linux": {
+                    "enum": [
+                      "host-tested"
+                    ]
+                  },
+                  "iOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "iOSSimulator": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "tvOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "macOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "watchOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  },
+                  "visionOS": {
+                    "enum": [
+                      "cross-compiled",
+                      "not-run",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "csv_id",
+              "reason"
+            ],
+            "properties": {
+              "csv_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "row": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.INIX-[0-9]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "csv_id", "summary", "symbols", "assertions", "platforms"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "csv_id": {"type": "string", "minLength": 1},
+          "summary": {"type": "string", "minLength": 1},
+          "symbols": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "file"],
+              "properties": {"name": {"type": "string", "minLength": 1}, "file": {"type": "string", "minLength": 1}}
+            }
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "id"],
+              "properties": {
+                "kind": {"enum": ["test", "build"]},
+                "id": {"type": "string", "minLength": 1, "description": "test: Class.testMethod in the test target; build: an id from builds."}
+              }
+            }
+          },
+          "platforms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["linux", "macOS", "iOS", "iOSSimulator", "tvOS", "watchOS", "visionOS"],
+            "properties": {
+              "linux": {"$ref": "#/$defs/status"},
+              "macOS": {"$ref": "#/$defs/status"},
+              "iOS": {"$ref": "#/$defs/status"},
+              "iOSSimulator": {"$ref": "#/$defs/status"},
+              "tvOS": {"$ref": "#/$defs/status"},
+              "watchOS": {"$ref": "#/$defs/status"},
+              "visionOS": {"$ref": "#/$defs/status"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "status": {"enum": ["host-tested", "cross-compiled", "not-run"]},
+    "crossPlatform": {"enum": ["macOS", "iOS", "iOSSimulator", "tvOS", "watchOS", "visionOS"]}
+  }
+}

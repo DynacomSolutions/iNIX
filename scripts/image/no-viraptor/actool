@@ -1,0 +1,8 @@
+#!/bin/sh
+# mo-v3vqcw: takes the place of viraptor/actool in the public image. That project names MIT in Cargo.toml only and its repository has no licence
+# text, so the image does not carry it. The actool stand-in calls it only for the catalogues that iNIX's own writers do not take.
+cat >&2 <<'M'
+this asset catalog needs viraptor/actool, which the iNIX image does not contain because its repository has no licence text.
+Build https://github.com/viraptor/actool (commit e7a65f308dea3aa25cf885d2ae33a0caec4448bb) on the host, set INIX_VIRAPTOR_ACTOOL to the binary and start `inix run` again: it mounts the file.
+M
+exit 1

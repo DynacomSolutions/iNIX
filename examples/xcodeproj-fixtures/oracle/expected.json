@@ -1,0 +1,4276 @@
+{
+"arch": {
+"App|iphoneos|Debug|-": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "x86_64",
+"H": "reversed",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"A": "star",
+"B": "simstar",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "x86_64",
+"H": "reversed",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "glob",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"A": "star",
+"B": "",
+"C": "none",
+"D": "",
+"E": "base",
+"EXCLUDED_ARCHS": "",
+"H": "",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"cond-then-plain": {
+"App|iphoneos|Debug|-": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"F": "base -sim -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"F": "base -late",
+"G": "fallback",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"condition-keys": {
+"App|iphoneos|Debug|-": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "App",
+"T1": "app",
+"TARGET_NAME": "App"
+},
+"Core|iphoneos|Debug|-": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphoneos|Debug|arm64": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphoneos|Debug|x86_64": {
+"C": "d",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphoneos|Release|-": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphoneos|Release|arm64": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphoneos|Release|x86_64": {
+"C": "r",
+"M": "exact-dev",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Debug|-": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Debug|arm64": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Debug|x86_64": {
+"C": "d",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Release|-": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Release|arm64": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|iphonesimulator|Release|x86_64": {
+"C": "r",
+"M": "exact-sim",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Debug|-": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Debug|arm64": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Debug|x86_64": {
+"C": "d",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Release|-": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Release|arm64": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+},
+"Core|macosx|Release|x86_64": {
+"C": "r",
+"M": "mac",
+"N": "n",
+"PRODUCT_NAME": "Core",
+"T1": "core",
+"TARGET_NAME": "Core"
+}
+},
+"continuation": {
+"App|iphoneos|Debug|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"AFTER_CONT": "ok",
+"CONT": "a b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"include": {
+"App|iphoneos|Debug|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"INC_AFTER": "nested-after",
+"INC_FROM": "nested",
+"INC_OVERRIDE": "outer",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"inherited-levels": {
+"App|iphoneos|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphoneos|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphoneos|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphoneos|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphoneos|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphoneos|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|iphonesimulator|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|iphonesimulator|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|iphonesimulator|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|iphonesimulator|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|iphonesimulator|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-x-sim t-s",
+"Z": "p-x-sim p-s-sim p-x-sim t-x"
+},
+"App|macosx|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|macosx|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|macosx|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|macosx|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|macosx|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+},
+"App|macosx|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "p-x t-x t-s",
+"W": "p-x p-x t-s",
+"Z": "t-x"
+}
+},
+"pbxproj-key-order": {
+"App|iphoneos|Debug|-": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"K": "plain",
+"L": "x",
+"M": "s",
+"OTHER_LDFLAGS": "-a -b",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"K": "cond",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"K": "plain",
+"L": "y",
+"M": "s",
+"OTHER_LDFLAGS": "-a",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"plain-then-cond": {
+"App|iphoneos|Debug|-": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"F": "base -sim -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"F": "base -sim -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"F": "base -sim -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"F": "base -sim -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"F": "base -sim -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"F": "base -sim -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"F": "base -dbg",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"F": "base -rel",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"project|App|Debug|iphoneos": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphoneos@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphoneos@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphoneos@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphonesimulator": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphonesimulator@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphonesimulator@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Debug|iphonesimulator@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphoneos": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphoneos@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphoneos@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphoneos@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphonesimulator": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphonesimulator@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphonesimulator@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|App|Release|iphonesimulator@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "1.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+"PRODUCT_NAME": "App",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "App"
+},
+"project|Core|Debug|iphoneos": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphoneos@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphoneos@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphoneos@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphonesimulator": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphonesimulator@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphonesimulator@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Debug|iphonesimulator@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Debug",
+"GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphoneos": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphoneos@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphoneos@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphoneos@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "iPhone Developer",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_LDFLAGS": "-ObjC",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+"PLATFORM_NAME": "iphoneos",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphoneos26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphonesimulator": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphonesimulator@26.0": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphonesimulator@26.0+base": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"project|Core|Release|iphonesimulator@26.0+embedded": {
+"BUNDLE_PREFIX": "com.example",
+"CODE_SIGN_IDENTITY": "-",
+"CONFIGURATION": "Release",
+"GENERATE_INFOPLIST_FILE": "YES",
+"IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+"MARKETING_VERSION": "2.0",
+"OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+"PLATFORM_NAME": "iphonesimulator",
+"PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+"PRODUCT_NAME": "Core",
+"PROJECT_NAME": "App",
+"SDKROOT": "iphoneos",
+"SDK_NAME": "iphonesimulator26.0",
+"SRCROOT": ".",
+"SWIFT_OPTIMIZATION_LEVEL": "-O",
+"SWIFT_VERSION": "6.0",
+"TARGET_NAME": "Core"
+},
+"sdk-layers": {
+"App|iphoneos@26.0+base|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+base|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+base|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+base|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+base|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+base|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0+embedded|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos@26.0|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-ver",
+"Z": "lo-plain hi-wild"
+},
+"App|iphoneos|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphoneos|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphoneos|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphoneos|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphoneos|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphoneos|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "hi-exact"
+},
+"App|iphonesimulator@26.0+base|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+base|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+base|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+base|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+base|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+base|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0+embedded|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator@26.0|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-wild",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|iphonesimulator|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "lo-exact",
+"Z": "lo-plain hi-wild"
+},
+"App|macosx@26.0+base|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+base|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+base|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+base|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+base|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+base|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0+embedded|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "hi-fb",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx@26.0|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Debug|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Debug|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Debug|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Release|-": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Release|arm64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+},
+"App|macosx|Release|x86_64": {
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"Y": "",
+"Z": "lo-plain"
+}
+},
+"sdk-multi": {
+"App|iphoneos@26.0+base|Debug|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+base|Debug|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+base|Debug|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+base|Release|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+base|Release|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+base|Release|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Debug|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Debug|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Debug|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Release|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Release|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0+embedded|Release|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Debug|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Debug|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Debug|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Release|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Release|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos@26.0|Release|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"D": "twin",
+"D2": "",
+"I": "a c",
+"J": "j-dev j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Debug|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Debug|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Debug|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Release|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Release|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+base|Release|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Debug|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Debug|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Debug|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Release|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Release|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0+embedded|Release|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Debug|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Debug|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Debug|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-dbg",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Release|-": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Release|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator@26.0|Release|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a c",
+"J": "j-sim j1",
+"P": "sim-rel",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-exact",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-exact",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "dbg",
+"PRODUCT_NAME": "App",
+"Q": "q-exact",
+"R": "x64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "a64",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"D": "",
+"D2": "twin2",
+"I": "a b c",
+"J": "j-sim j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "x64",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Debug|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Debug|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Debug|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Release|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Release|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+base|Release|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Debug|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Debug|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Debug|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Release|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Release|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0+embedded|Release|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Debug|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Debug|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Debug|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Release|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Release|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx@26.0|Release|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"D": "",
+"D2": "",
+"I": "c",
+"J": "j0 j1",
+"P": "",
+"PRODUCT_NAME": "App",
+"Q": "",
+"R": "mac-any",
+"TARGET_NAME": "App"
+}
+},
+"sdk-wild-exact": {
+"App|iphoneos@26.0+base|Debug|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+base|Debug|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+base|Debug|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+base|Release|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+base|Release|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+base|Release|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Debug|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Debug|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Debug|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Release|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Release|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0+embedded|Release|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Debug|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Debug|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Debug|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Release|-": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Release|arm64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos@26.0|Release|x86_64": {
+"E": "versioned",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": "w26"
+},
+"App|iphoneos|Debug|-": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphoneos|Debug|arm64": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphoneos|Debug|x86_64": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphoneos|Release|-": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphoneos|Release|arm64": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphoneos|Release|x86_64": {
+"E": "bare",
+"F": "plain",
+"G": "g-wild",
+"H": "",
+"M": "exact-dev",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": "w"
+},
+"App|iphonesimulator@26.0+base|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+base|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+base|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+base|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+base|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+base|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0+embedded|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator@26.0|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "ios",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|iphonesimulator|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|iphonesimulator|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|iphonesimulator|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|iphonesimulator|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|iphonesimulator|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|iphonesimulator|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "exact-sim",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx@26.0+base|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+base|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+base|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+base|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+base|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+base|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0+embedded|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "fb-only",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx@26.0|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "v26",
+"W": ""
+},
+"App|macosx|Debug|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx|Debug|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx|Debug|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx|Release|-": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx|Release|arm64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+},
+"App|macosx|Release|x86_64": {
+"E": "",
+"F": "plain",
+"G": "",
+"H": "",
+"M": "mac",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App",
+"V": "",
+"W": ""
+}
+},
+"settings-over-xcconfig": {
+"App|iphoneos|Debug|-": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|arm64": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Debug|x86_64": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|-": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|arm64": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphoneos|Release|x86_64": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|-": {
+"F": "base -sim -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|arm64": {
+"F": "base -sim -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"F": "base -sim -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|-": {
+"F": "base -sim -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|arm64": {
+"F": "base -sim -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|iphonesimulator|Release|x86_64": {
+"F": "base -sim -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|-": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|arm64": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Debug|x86_64": {
+"F": "base -dbg -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|-": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|arm64": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+},
+"App|macosx|Release|x86_64": {
+"F": "base -rel -pb",
+"PRODUCT_NAME": "App",
+"TARGET_NAME": "App"
+}
+},
+"syntax": {
+"App|iphoneos|Debug|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphoneos|Debug|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphoneos|Debug|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphoneos|Release|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphoneos|Release|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphoneos|Release|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Debug|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Debug|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Debug|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Release|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Release|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|iphonesimulator|Release|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Debug|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Debug|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Debug|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Release|-": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Release|arm64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+},
+"App|macosx|Release|x86_64": {
+"BRACE": "app-y",
+"EMPTY": "",
+"ID": "App",
+"INH_BRACE": "pre post",
+"INH_FIRST": "only",
+"LOW": "app",
+"NEST": "app-x",
+"PRODUCT_NAME": "App",
+"Q": "\"a b\" c",
+"SEMI": "v",
+"SPACED": "value with spaces",
+"TARGET_NAME": "App",
+"UNDEF": "",
+"UP": "APP",
+"URL": "https:"
+}
+}
+}

@@ -1,0 +1,178 @@
+{
+ "actions": {
+  "OtherIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib2.OtherIntent",
+   "identifier": "OtherIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "7EntLib211OtherIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "7EntLib211OtherIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "entity",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Entity"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "OtherEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Other intent"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "OtherEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntLib2.OtherQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Other Entity"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib2.OtherEntity",
+   "mangledTypeName": "7EntLib211OtherEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "OtherEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Red"
+      }
+     },
+     "identifier": "red"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Blue"
+      }
+     },
+     "identifier": "raw-blue"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Other Kind"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib2.OtherKind",
+   "identifier": "OtherKind",
+   "isSystem": false,
+   "mangledTypeName": "7EntLib29OtherKindO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "OtherQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "OtherEntity",
+   "fullyQualifiedIdentifier": "EntLib2.OtherQuery",
+   "identifier": "OtherQuery",
+   "mangledTypeName": "7EntLib210OtherQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "OtherQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "OtherEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

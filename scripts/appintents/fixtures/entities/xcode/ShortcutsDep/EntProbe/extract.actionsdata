@@ -1,0 +1,55 @@
+{
+ "actions": {
+  "AppIntent1": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.AppIntent1",
+   "identifier": "AppIntent1",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe10AppIntent1V",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe10AppIntent1V",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "App intent"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

@@ -1,0 +1,92 @@
+# Priority 2: a validation path for the standalone watchOS-only IPA (run 39806791199 and 39807137480; altool 26.0.18, Xcode 26.0)
+--- altool options that name a platform
+                                          then all of --apple-id, --bundle-version, --bundle-short-version-string AND --platform must be set.
+                  --bundle-short-version-string <string> --platform <platform>
+            --filter-platform <string>    Filter the list of apps by platform {macos | ios | appletvos | visionos}.
+            -t, --platform {macos | ios | appletvos | visionos} Specify the platform of the app.
+            -t, --platform {macos | ios | appletvos | visionos} Specify the platform of the file.
+--- ContentDelivery resources
+/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources:
+AppStoreText-README.md
+Info.plist
+TransporterShim
+altool
+altool-app.app
+altoolShim
+en.lproj
+swinfo
+version.plist
+
+/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Versions/A/Resources:
+AppStoreText-README.md
+Info.plist
+TransporterShim
+altool
+altool-app.app
+altoolShim
+en.lproj
+swinfo
+version.plist
+--- tools
+iTMSTransporter: /Applications/Xcode_26.app/Contents/Developer/usr/bin/iTMSTransporter
+Transporter: xcrun: error: unable to find utility "Transporter", not a developer tool or in PATH
+altool: /Applications/Xcode_26.app/Contents/Developer/usr/bin/altool
+--- strings: platform detection
+# /Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Versions/A/ContentDelivery
+--platform
+CFBundleSupportedPlatforms
+Could not determine the platform string.
+T@"NSDictionary",&,N,V_embeddedWatchOSInfoPlist
+WatchOS.platform
+_embeddedWatchOSInfoPlist
+com.apple.platform.watchos
+embeddedWatchOSInfoPlist
+setEmbeddedWatchOSInfoPlist:
+watchOS
+watchos
+=====ARTEFACT watchonly type=watchos 241525 bytes=====
+--- codesign --verify --deep --strict --verbose=4 $TMP/watchonly/Payload/CompanionWatch.app
+$TMP/watchonly/Payload/CompanionWatch.app: valid on disk
+$TMP/watchonly/Payload/CompanionWatch.app: satisfies its Designated Requirement
+rc=0
+--- nested Payload/CompanionWatch.app
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O universal (arm64 arm64_32)
+Signature size=9185
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+TeamIdentifier=EXAMPLE001
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+}
+profile embedded.mobileprovision: Dynacom iNIX Throwaway App Store | app id EXAMPLE001.dev.inix.throwaway | device list: none
+--- altool --validate-app -t watchos
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 15:39:47.659 ERROR: [altool.1037A9F90] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly -t watchos: REFUSED
+--- altool --validate-app -t ios
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+
+2026-10-22 15:39:50.720 ERROR: [altool.102FD1F90] Cannot determine the platform; please specify --platform. (12)
+altool rc=0
+RESULT watchonly -t ios: REFUSED
+--- iTMSTransporter -help
+iTMSTransporter is now part of Transporter.
+
+Please install Transporter from the Mac App Store (https://apps.apple.com/us/app/transporter/id1450874784?mt=12) and try again.
+TransporterShim
+TransporterShim
+iTMSTransporter: /Applications/Xcode_26.app/Contents/Developer/usr/bin/iTMSTransporter
+Transporter: xcrun: error: unable to find utility "Transporter", not a developer tool or in PATH
+--- iTMSTransporter -help
+iTMSTransporter is now part of Transporter.
+Please install Transporter from the Mac App Store (https://apps.apple.com/us/app/transporter/id1450874784?mt=12) and try again.
+--- iTMSTransporter -m verify (watchonly)
+iTMSTransporter is now part of Transporter.
+Please install Transporter from the Mac App Store (https://apps.apple.com/us/app/transporter/id1450874784?mt=12) and try again.
+transporter rc=1
+

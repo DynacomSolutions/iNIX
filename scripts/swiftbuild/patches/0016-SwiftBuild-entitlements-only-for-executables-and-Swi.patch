@@ -1,0 +1,53 @@
+From e7bff87e4deca8427c316ce8e5f8ad35ebc76270 Mon Sep 17 00:00:00 2001
+From: iNIX <inix@dynacom.solutions>
+Date: Fri, 30 Oct 2026 14:46:38 +0700
+Subject: [PATCH] SwiftBuild: entitlements only for executables, and Swift
+ linker args for an ld64.lld -r link
+
+swbuild's provisioning delegate gave every target the product type's
+entitlements, so a simulator framework was linked with __entitlements and a
+device framework signed with them. Xcode supplies entitlements only when
+supportsEntitlements (MACH_O_TYPE mh_execute) is set; do the same.
+
+A relocatable (-r) link dropped the additional linker arguments of the Swift
+compiler (-fobjc-link-runtime, the Swift library search paths, -add_ast_path)
+unless the linker was ld64. ld64.lld, discovered as lld, takes them like ld64
+on an Apple platform. (3.INIX-571)
+---
+ Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift  | 3 ++-
+ .../ConsoleCommands/SWBServiceConsoleBuildCommand.swift      | 5 ++++-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift b/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
+index f96d52e..c0c8a78 100644
+--- a/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
++++ b/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
+@@ -578,7 +578,8 @@ public final class LdLinkerSpec : GenericLinkerSpec, SpecIdentifierType, @unchec
+             // If we are producing an object file then the additional linker args are not added. This is because
+             // some linkers like GNU Gold will not accept link libraries when producing object files through
+             // partial linking and the "-r" flag.
+-            if let linkerContext = (optionContext as? DiscoveredLdLinkerToolSpecInfo), linkerContext.linker != .ld64 && machOTypeString == "mh_object" {
++            // ld64.lld (discovered as lld) writes Mach-O like ld64 and takes the same arguments with -r, so an Apple platform keeps them, as with ld64.
++            if let linkerContext = (optionContext as? DiscoveredLdLinkerToolSpecInfo), linkerContext.linker != .ld64 && !(linkerContext.linker == .lld && cbc.producer.isApplePlatform) && machOTypeString == "mh_object" {
+                 continue
+             }
+ 
+diff --git a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+index bfd26de..5182f0d 100644
+--- a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
++++ b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+@@ -490,7 +490,10 @@ fileprivate func runBuildOperation(startInfo: SwiftBuildMessage.BuildStartedInfo
+ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sendable {
+     public func provisioningTaskInputs(targetGUID: String, provisioningSourceData: SWBProvisioningTaskInputsSourceData) async -> SWBProvisioningTaskInputs {
+         let identity = provisioningSourceData.signingCertificateIdentifier
+-        if identity == "-" {
++        if identity == "-" && !provisioningSourceData.supportsEntitlements {
++            // Only an executable (MACH_O_TYPE mh_execute) takes entitlements, as in Xcode: a framework, bundle or library is signed and linked without them.
++            return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: [:], simulatedEntitlements: [:], appIdentifierPrefix: nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
++        } else if identity == "-" {
+             let signedEntitlements = provisioningSourceData.entitlementsDestination == "Signature"
+             ? provisioningSourceData.productTypeEntitlements.merging(["application-identifier": .plString(provisioningSourceData.bundleIdentifier)], uniquingKeysWith: { _, new in new }).merging(provisioningSourceData.projectEntitlements ?? [:], uniquingKeysWith: { _, new in new })
+             : [:]
+-- 
+2.56.0
+

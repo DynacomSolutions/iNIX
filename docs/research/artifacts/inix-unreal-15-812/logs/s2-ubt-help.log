@@ -1,0 +1,10 @@
+agent-run: session run-a44b0c3f53-c-10de0d2100 on <ci-node> (exec, worktree <worktree-root>/t3-h-a5402360e67f/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+Failed to create CoreCLR, HRESULT: 0x8007054F
+rc=0
+
+real	0m0.587s
+user	0m0.452s
+sys	0m0.066s
+elapsed=1
+agent-run exit 0

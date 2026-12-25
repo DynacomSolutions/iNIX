@@ -1,0 +1,1202 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-022",
+ "created_utc": "2026-10-17T12:45:06Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "fc6c4fbdea4ae3b30c932242769a338ed7147dfa",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "swift-build-DarwinPackageTypes.xcspec",
+   "kind": "source",
+   "sha256": "aaf559cb96f89229f4f5435a7563235f63264bf381a109b5a135a0315a681717",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "swiftlang/swift-build Sources/SWBApplePlatform/Specs/DarwinPackageTypes.xcspec at 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (tag swift-6.4.1-RELEASE)",
+    "retrieved_utc": "2026-10-17T12:44:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swift-build-DarwinProductTypes.xcspec",
+   "kind": "source",
+   "sha256": "5870057078f08a1b1d12c0b02b043ab47ec13f2fbe3841208b5070647f850048",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "swiftlang/swift-build Sources/SWBApplePlatform/Specs/DarwinProductTypes.xcspec at 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (tag swift-6.4.1-RELEASE)",
+    "retrieved_utc": "2026-10-17T12:44:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swift-build-watchOSShared.xcspec",
+   "kind": "source",
+   "sha256": "72b90bf5afed37a619771b7c3521c403f18ab9c5da65753b27928a0bd6b58683",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "swiftlang/swift-build Sources/SWBApplePlatform/Specs/watchOSShared.xcspec at 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (tag swift-6.4.1-RELEASE)",
+    "retrieved_utc": "2026-10-17T12:44:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swift-build-InfoPlistProcessorTaskAction.swift",
+   "kind": "source",
+   "sha256": "529f64ebc3e60f015ed18dd9ecb9fef71c94fec2f8b2f6da8871deea98b2394f",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "swiftlang/swift-build Sources/SWBTaskExecution/TaskActions/InfoPlistProcessorTaskAction.swift at 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (tag swift-6.4.1-RELEASE)",
+    "retrieved_utc": "2026-10-17T12:44:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swift-build-PackageTypes.xcspec",
+   "kind": "source",
+   "sha256": "f5c6f9a13a200b050f236ad8367234e5e4f245b9c0bef655852ce5cb1448ec9b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "swiftlang/swift-build Sources/SWBUniversalPlatform/Specs/PackageTypes.xcspec at 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (tag swift-6.4.1-RELEASE)",
+    "retrieved_utc": "2026-10-17T12:44:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-appletvos",
+   "kind": "sdk",
+   "sha256": "dd3fc337c231e8078bb17a7ca56d3ff4547936e08671ddac31e1787f106cd38b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-appletvsimulator",
+   "kind": "sdk",
+   "sha256": "c5c6ad1dc81fdf3e84a8947aee1346918c26ad47d8461efe6c3bc1641f0efff1",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-driverkit",
+   "kind": "sdk",
+   "sha256": "b690f4f9406d044a459299f5f23f5e0d9c4ea9e232393909bae20aac3faa310e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-macosx",
+   "kind": "sdk",
+   "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-watchos",
+   "kind": "sdk",
+   "sha256": "5af382a87985f8cd0a536b9a865f173aba5d131d8fb7b3dcfeff842cc9c539c7",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-watchsimulator",
+   "kind": "sdk",
+   "sha256": "4913744b506f17b89a747f09ecc3495ca86db614a5d523c0498d5d4ae49cccc1",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-xros",
+   "kind": "sdk",
+   "sha256": "d229bd0c4b2d201cd2e2e987bd1056512bfedacd4a2eea55c5819dc87868fed7",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-xrsimulator",
+   "kind": "sdk",
+   "sha256": "e6bf56f7455934ca262efc0947daea8a7cf78015e0eff6bdd503bbcd6f8bd84b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-iphoneos",
+   "kind": "sdk",
+   "sha256": "2227b37c40c85b24d2b9ade62cdf8f6a889f1ff36e79019a2d5136264768f112",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-iphonesimulator",
+   "kind": "sdk",
+   "sha256": "b8c86f02919d336244af1509b95b3bdaf9fd1151ee97ba188f5f77b301ed4a1e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDKSettings.json from the public Cirrus tart image, INIX-006 section 7",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-SwissKnife.ipa",
+   "kind": "dependency",
+   "sha256": "cca77fe9467ae0c8f261859bb89a4379b59823970aa76770f02c11f762534a38",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-MiniWatts-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "3325a991710d3b9cb9bbd8e2bd37c2a5e8ab48edc3cbb8abdb23aae06a7853e0",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-TAVAttendance.ipa",
+   "kind": "dependency",
+   "sha256": "6816a26a62a5807c23cc1d936795f09ca0b3c75fb4ea450e55ef687afcdc91d3",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Harbour-v4.2.9-63.ipa",
+   "kind": "dependency",
+   "sha256": "544e103224fc35508639f9cb75efbf2e8118e3d2e2e7eef115e65c3520d38482",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-EKA2L1-iOS-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "7e6732298adb2a3bef6ab4ed6e42a63a4d5351f337c4357039f401427f382e07",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Asspp.ipa",
+   "kind": "dependency",
+   "sha256": "07119bdc1447406fe8a813ffaf3abc1e735ded83a7c7a14d06ed44cdbc9b6625",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-swift-radio-v4.0.0-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "2a6f79c1a2bc88ca9abdd68665a7a89549c607e82425aece249f6c5e36922c38",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Ksign.ipa",
+   "kind": "dependency",
+   "sha256": "1932bfd9615d0511045474fa3d11be1f1040776969f872507d57ebf36fa5f8e4",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-NOOP-v8.2.0-ios.ipa",
+   "kind": "dependency",
+   "sha256": "da09a1073ff46344de5c89b538563c092b751ec9f96320dd145bf259a3bce35f",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-XCStringsEditor_0.9.1.zip",
+   "kind": "dependency",
+   "sha256": "c15298f030a8b6f28719978f089fd994d9fcccd6521f3dbff4f8eda9cff25d7e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-VisualDiffer-2.2.2-alpha.1.zip",
+   "kind": "dependency",
+   "sha256": "e1486f06f960b5505091db8698f69435722c0e158fa92c50d2ae74c5a07e2bed",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset built by upstream with Xcode (see INIX-086); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-00-iNIXProbe",
+   "kind": "fixture",
+   "sha256": "34c3a52881f431365632e7eec8f22b2f9e9dd2feb14ad1c09e6a6cd0e2e83323",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: 20261016-linux-toolchain-probes/app27-container3/iNIXProbe-macos-arm64.app/Contents/MacOS/iNIXProbe",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-01-Hello",
+   "kind": "fixture",
+   "sha256": "9ecc1bea40f7f60c4bbfbd310406dacdb6fb9c53360cb041a6ba8532dfc8ae30",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: 20261017-inix-007-ios27/p-dev2/xtool/Hello.app/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-02-Hello",
+   "kind": "fixture",
+   "sha256": "4dc399d833f33afbf829ee1f526c10f57d28cd0a5adbba05604b8481ba215878",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: 20261017-inix-007-ios27/run/proj-sim/xtool/Hello.app/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-03-c-device-arm64",
+   "kind": "fixture",
+   "sha256": "be9ad5c178482d914dd5bad6f4b3aa410646c26ac96219bad61c88bf40a9bba5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-009/work/out/c-device-arm64",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-04-c-sim-arm64",
+   "kind": "fixture",
+   "sha256": "837dabe20ca634582363e5771a4ef0a18e3ab7f24c8ba7e232a455c32d0a6ab8",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-009/work/out/c-sim-arm64",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-05-ld64-watchsim-arm64-c",
+   "kind": "fixture",
+   "sha256": "92a91cf452fbd941710bf1630ca7b91dc2a6bd1d4dd685701da09a6ecc3b94fe",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-010/w1/out/ld64-watchsim-arm64-c",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-06-ld64-watchos-arm64-c",
+   "kind": "fixture",
+   "sha256": "576f2b8cf5ece53c85a0f85dc8dbdb06e07f51935adfaf0ead71ff880ab94dae",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-010/w2/out/ld64-watchos-arm64-c",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-07-lld-xros-arm64-c",
+   "kind": "fixture",
+   "sha256": "84b46d5b0a83e05d64c6ec884e737f6478b51e24e874ef34e3db2a8fc9f6be9a",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-010/w2/out/lld-xros-arm64-c",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-08-lld-xrsim-arm64-c",
+   "kind": "fixture",
+   "sha256": "8d347dcb54b93de2b99b600c2ea0332e863361bb0ce01686d33ef378e76f253e",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-010/w2/out/lld-xrsim-arm64-c",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-09-partial.plist",
+   "kind": "fixture",
+   "sha256": "4500218a662e87fe1f3204e1310cb0b889d119dc9ffdf89534bf9440e85d0b50",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-018/oracle/ios--Colour-Dark.colorset/partial.plist",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-10-Assets.car",
+   "kind": "fixture",
+   "sha256": "09f534bdf53501c598f28d7c14398d294222f563fca06bf47c4cf25b11063926",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-018/vi/Assets.car",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "product-11-PrivacyInfo.xcprivacy",
+   "kind": "fixture",
+   "sha256": "4e62cbb8204740aad88dba791e0c69674445fe6e48161000820999e20619f7ac",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "built or generated on this Linux host in an earlier row: inix-020/work/Hello.app/PrivacyInfo.xcprivacy",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "cite-DarwinPackageTypes.xcspec",
+   "argv": [
+    "git",
+    "-C",
+    "$SWIFT_BUILD",
+    "show",
+    "495f7280b7d9a2eba9230d016c1b3d97bd10b2a6:Sources/SWBApplePlatform/Specs/DarwinPackageTypes.xcspec"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "aaf559cb96f89229f4f5435a7563235f63264bf381a109b5a135a0315a681717",
+   "log_sanitised": true
+  },
+  {
+   "id": "cite-DarwinProductTypes.xcspec",
+   "argv": [
+    "git",
+    "-C",
+    "$SWIFT_BUILD",
+    "show",
+    "495f7280b7d9a2eba9230d016c1b3d97bd10b2a6:Sources/SWBApplePlatform/Specs/DarwinProductTypes.xcspec"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "5870057078f08a1b1d12c0b02b043ab47ec13f2fbe3841208b5070647f850048",
+   "log_sanitised": true
+  },
+  {
+   "id": "cite-watchOSShared.xcspec",
+   "argv": [
+    "git",
+    "-C",
+    "$SWIFT_BUILD",
+    "show",
+    "495f7280b7d9a2eba9230d016c1b3d97bd10b2a6:Sources/SWBApplePlatform/Specs/watchOSShared.xcspec"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "72b90bf5afed37a619771b7c3521c403f18ab9c5da65753b27928a0bd6b58683",
+   "log_sanitised": true
+  },
+  {
+   "id": "cite-InfoPlistProcessorTaskAction.swift",
+   "argv": [
+    "git",
+    "-C",
+    "$SWIFT_BUILD",
+    "show",
+    "495f7280b7d9a2eba9230d016c1b3d97bd10b2a6:Sources/SWBTaskExecution/TaskActions/InfoPlistProcessorTaskAction.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "529f64ebc3e60f015ed18dd9ecb9fef71c94fec2f8b2f6da8871deea98b2394f",
+   "log_sanitised": true
+  },
+  {
+   "id": "cite-PackageTypes.xcspec",
+   "argv": [
+    "git",
+    "-C",
+    "$SWIFT_BUILD",
+    "show",
+    "495f7280b7d9a2eba9230d016c1b3d97bd10b2a6:Sources/SWBUniversalPlatform/Specs/PackageTypes.xcspec"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "f5c6f9a13a200b050f236ad8367234e5e4f245b9c0bef655852ce5cb1448ec9b",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:45Z",
+   "log_sha256": "3346908936cfd9c7ba5f42182b6e3129f362ac17acec11b107548367f4b4c33a",
+   "log_sanitised": true
+  },
+  {
+   "id": "sdk-table",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/oracle.py",
+    "sdk-table",
+    "$SDKS"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:47Z",
+   "log_sha256": "829d09f224ff1bd8b7043e488b7b19bf87866dff28642ba44181753e99cb2d61",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-Asspp",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-as/Payload/Asspp.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:47Z",
+   "log_sha256": "466c4cd5aad09823f36ac41c8d442d68a2a449dd9f44d937576f4cc68f84ea97",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-EKA2L1",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-ek/Payload/EKA2L1.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:47Z",
+   "log_sha256": "5031d2ff8aa3fa1b3b053abd2a6f8387ef5701dff40720cd3dd2110e8c5ced09",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-Harbour",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-hb/Payload/Harbour.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:47Z",
+   "log_sha256": "0158deb2e46e5a76a47f8eb3e6f9e2e9e4479d97fa4b05ced5bf47871e7eca68",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-Ksign",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-ks/Payload/Ksign.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:47Z",
+   "log_sha256": "a008826f2e2e6c2ee0dec679bf6d941c2ce3f566f828c07b8d816e01526cc85e",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-MiniWatts",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-mw/Payload/MiniWatts.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "393adf133ebf003ffd2a8ad565a4613a535b8983b43d5fd680ad8d49e6f67397",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-NOOP",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-np/Payload/NOOP.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "7849460f8e2a27ed68ec75fe31c09a0ff2479928fbf3ebeb9781e1aafe976a0f",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-SwissKnife",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-sk/Payload/SwissKnife.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "47dde08f9c008376a9d54b37753b99cbd8f0b1a0a051130f0d851f97f94f09a1",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-SwiftRadio",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-sr/Payload/SwiftRadio.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "ab21bbddedd87246884ac53521864ace0784b7d4b6b2924f94da2e3182d61617",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-TAVAttendance",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-tav/Payload/TAVAttendance.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "d9101c659cf2d15212bf13e9d7f5e2b50632d484b761c5e80a496fb87ce3e6ef",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-VisualDiffer",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/vd/VisualDiffer.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "a809817002d0fc5263104abd903c7d184fad60bda6801f1967547c37d6309753",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-XCStringsEditor",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/xse/XCStringsEditor.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "3ff81e863f72297f7711c1cfcdf099e9aa4123ba64b0dadf86b1cc99b672d665",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-Asspp",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-as/Asspp.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:48Z",
+   "log_sha256": "841777e092624ba12d87218f296c0007981e02698ca52fc7cee60eaee10c96b4",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-EKA2L1-iOS-unsigned",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-ek/EKA2L1-iOS-unsigned.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:49Z",
+   "log_sha256": "e68e5afac98789e9b5e07d24b5f7179418078b8189a2c9c58d275b11eb853dc5",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-Harbour-v4.2.9-63",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-hb/Harbour-v4.2.9-63.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:49Z",
+   "log_sha256": "ff59f35d0624efaeb8fd291e063877268d5bebb9180dc88a7fe04b245b3167d5",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-Ksign",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-ks/Ksign.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:50Z",
+   "log_sha256": "9bf52f43ad8b1d5b1eabc719aff925bf0d40598ebf77640d9c376aeaf79b834a",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-MiniWatts-unsigned",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-mw/MiniWatts-unsigned.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:50Z",
+   "log_sha256": "370b0b4fcdcbc699136e52cbe585efa22651a21d4cd8ce700dea15ab3ead3061",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-NOOP-v8.2.0-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-np/NOOP-v8.2.0-ios.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:50Z",
+   "log_sha256": "8dbd4b0c2b6ecaf63b3568221d66388fe7e60f0f8d556be30e3c6089cb5095df",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-SwissKnife",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-sk/SwissKnife.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:51Z",
+   "log_sha256": "2be6cdea4f63aef893e9d4cfad795f3a9996ec5a4cd94aa78b8dc523d1ac858c",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-swift-radio-v4.0.0-unsigned",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-sr/swift-radio-v4.0.0-unsigned.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:51Z",
+   "log_sha256": "b0afe47bbb671d59a4c9af64f66cc333eef4af3c58edaf3da05532dffb4e0e3f",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-xcode-ipa-TAVAttendance",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/ipa-tav/TAVAttendance.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:51Z",
+   "log_sha256": "79b0915f64576dcbe2c744462ce3d0d2d91ebb276151e439ec3fd4d9001e45bd",
+   "log_sanitised": true
+  },
+  {
+   "id": "roundtrip-xcode",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/oracle.py",
+    "roundtrip",
+    "$DOWNLOADS/ipa-as/Payload/Asspp.app",
+    "$DOWNLOADS/ipa-ek/Payload/EKA2L1.app",
+    "$DOWNLOADS/ipa-hb/Payload/Harbour.app",
+    "$DOWNLOADS/ipa-ks/Payload/Ksign.app",
+    "$DOWNLOADS/ipa-mw/Payload/MiniWatts.app",
+    "$DOWNLOADS/ipa-np/Payload/NOOP.app",
+    "$DOWNLOADS/ipa-sk/Payload/SwissKnife.app",
+    "$DOWNLOADS/ipa-sr/Payload/SwiftRadio.app",
+    "$DOWNLOADS/ipa-tav/Payload/TAVAttendance.app",
+    "$DOWNLOADS/vd/VisualDiffer.app",
+    "$DOWNLOADS/xse/XCStringsEditor.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:51Z",
+   "log_sha256": "4749cf586b5d0cf098859711210897d09462e2e618cbadd60952b99287a70080",
+   "log_sanitised": true
+  },
+  {
+   "id": "assemble-products",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/oracle.py",
+    "products",
+    "$SCRATCH",
+    "$SDKS",
+    "$SCRATCH/inix-022/ev/prod"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:44:57Z",
+   "log_sha256": "c13589a7e461c52f664f61c18ab57222f91acad9c84d3f96a38f127db7e1660b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-framework-at-root",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-022/ev/neg-framework-at-root/SwiftRadio.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:05Z",
+   "log_sha256": "78088817a1854b446a0c92e9903e7836f98a30fa99314638827df14a370ed457",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-macos-flat-layout",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-022/ev/neg-macos-flat-layout/XCStringsEditor.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:05Z",
+   "log_sha256": "c726d01ed80185a3bb849f1ff7b954db3c4db3ea6486d4ed4573744bc82df347",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-bundle-id",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-022/ev/neg-missing-bundle-id/Harbour.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:06Z",
+   "log_sha256": "1b589578dfa05e5a3df14bc82ebb72e94eb96c7b202b6453170b438de4e74b59",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appex-in-frameworks",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-022/ev/neg-appex-in-frameworks/Harbour.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:06Z",
+   "log_sha256": "1305789640bb048f712730a19a5552e3a50e0fc48ffe59d2570e5f909d009499",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-epic12-ios-probe",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/20261016-linux-toolchain-probes/app26-container/iNIXProbe-ios-arm64.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:06Z",
+   "log_sha256": "081c8707f9534fb7955397bc61000c7a17ba1eefddae086bfb602693ac9ac3ac",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-epic12-macos-probe",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/20261016-linux-toolchain-probes/app27-container3/iNIXProbe-macos-arm64.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:06Z",
+   "log_sha256": "1b054578af04f389a932c685f8f4d7f9e7bbdbe0b63a4dfcafb2df59f29094c4",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-inix-007-xtool-hello",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/20261017-inix-007-ios27/p-dev2/xtool/Hello.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T12:45:06Z",
+   "log_sha256": "ee770da55a9ae32f0a6fd14690053b281ffebeef7dbf59346d984ba70fbe9a92",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "assembled-appletvos",
+   "path": "(scratch, not committed) appletvos/Hello.app",
+   "sha256": "da8567292d262c44a122ef78b08925a17b457f0eab098e513d43d26490fbd933"
+  },
+  {
+   "id": "assembled-appletvsimulator",
+   "path": "(scratch, not committed) appletvsimulator/Hello.app",
+   "sha256": "24ed0058ceaee5b15cd6b1a9635b14c8b8f6dc1d46d8bb3f04095c668e7aff6b"
+  },
+  {
+   "id": "assembled-iphoneos",
+   "path": "(scratch, not committed) iphoneos/Hello.app",
+   "sha256": "b2926084991321c36ab6d3b6715729a277886a091d2c6a87bddce08d415f54ce"
+  },
+  {
+   "id": "assembled-iphonesimulator",
+   "path": "(scratch, not committed) iphonesimulator/Hello.app",
+   "sha256": "e62d00b4656b05c79d15ac6fd7171ef0eeff351944a530aaea4ae4643a8852b8"
+  },
+  {
+   "id": "assembled-macosx",
+   "path": "(scratch, not committed) macosx/Hello.app",
+   "sha256": "b3ce12c3e254fbacc9c6e4d2cbe1ce532fb3b6b942e8fe0b305174e83472b01b"
+  },
+  {
+   "id": "assembled-watchos",
+   "path": "(scratch, not committed) watchos/Hello.app",
+   "sha256": "967711023fdcc7335630b2bcf58df20b2cdaf0ecc68237c09b977d856ea62bec"
+  },
+  {
+   "id": "assembled-watchsimulator",
+   "path": "(scratch, not committed) watchsimulator/Hello.app",
+   "sha256": "760870ceb624592cfdcf9a0563bcf269ba3881fcc431cdd5234b8270e57c9c94"
+  },
+  {
+   "id": "assembled-xros",
+   "path": "(scratch, not committed) xros/Hello.app",
+   "sha256": "2acb070f9eaf36d3ae4f519f9e8bb33ea9af07502e5ac8989e71463ea787332b"
+  },
+  {
+   "id": "assembled-xrsimulator",
+   "path": "(scratch, not committed) xrsimulator/Hello.app",
+   "sha256": "d0a5d82609e6d6012b96fad10e3d98e1ae2a7e67bad8c3131de4ac7f6612632d"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "cite-DarwinPackageTypes.xcspec",
+    "cite-DarwinProductTypes.xcspec",
+    "cite-watchOSShared.xcspec",
+    "cite-InfoPlistProcessorTaskAction.swift",
+    "cite-PackageTypes.xcspec"
+   ],
+   "output_ids": [
+    "assembled-appletvos"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code compiled; compiled products from rows 2.INIX-007, 009, 010 and 8 are inputs"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code linked"
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "roundtrip-xcode"
+   ],
+   "output_ids": [
+    "assembled-appletvos"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "selftest",
+    "sdk-table",
+    "check-xcode-Asspp",
+    "check-xcode-EKA2L1",
+    "check-xcode-Harbour",
+    "check-xcode-Ksign",
+    "check-xcode-MiniWatts",
+    "check-xcode-NOOP",
+    "check-xcode-SwissKnife",
+    "check-xcode-SwiftRadio",
+    "check-xcode-TAVAttendance",
+    "check-xcode-VisualDiffer",
+    "check-xcode-XCStringsEditor",
+    "check-xcode-ipa-Asspp",
+    "check-xcode-ipa-EKA2L1-iOS-unsigned",
+    "check-xcode-ipa-Harbour-v4.2.9-63",
+    "check-xcode-ipa-Ksign",
+    "check-xcode-ipa-MiniWatts-unsigned",
+    "check-xcode-ipa-NOOP-v8.2.0-ios",
+    "check-xcode-ipa-SwissKnife",
+    "check-xcode-ipa-swift-radio-v4.0.0-unsigned",
+    "check-xcode-ipa-TAVAttendance",
+    "roundtrip-xcode",
+    "assemble-products"
+   ],
+   "output_ids": [
+    "assembled-appletvos",
+    "assembled-appletvsimulator",
+    "assembled-iphoneos",
+    "assembled-iphonesimulator",
+    "assembled-macosx",
+    "assembled-watchos",
+    "assembled-watchsimulator",
+    "assembled-xros",
+    "assembled-xrsimulator"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned; the macOS _CodeSignature folder is an empty placeholder; signing is epic 8"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "nothing was run on a device or simulator"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no archive or IPA was produced; out of scope"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-framework-at-root",
+   "stage": "packaging",
+   "description": "checker rejects: framework at root",
+   "command_id": "neg-framework-at-root",
+   "expected_failure": "sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-flat-layout",
+   "stage": "packaging",
+   "description": "checker rejects: macos flat layout",
+   "command_id": "neg-macos-flat-layout",
+   "expected_failure": "Info.plist at Contents/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-bundle-id",
+   "stage": "packaging",
+   "description": "checker rejects: missing bundle id",
+   "command_id": "neg-missing-bundle-id",
+   "expected_failure": "required Info.plist keys",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appex-in-frameworks",
+   "stage": "packaging",
+   "description": "checker rejects: appex in frameworks",
+   "command_id": "neg-appex-in-frameworks",
+   "expected_failure": "sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-epic12-ios-probe",
+   "stage": "packaging",
+   "description": "checker rejects: epic12 ios probe",
+   "command_id": "neg-epic12-ios-probe",
+   "expected_failure": "DTPlatformName",
+   "result": "pass"
+  },
+  {
+   "id": "neg-epic12-macos-probe",
+   "stage": "packaging",
+   "description": "checker rejects: epic12 macos probe",
+   "command_id": "neg-epic12-macos-probe",
+   "expected_failure": "DTPlatformName",
+   "result": "pass"
+  },
+  {
+   "id": "neg-inix-007-xtool-hello",
+   "stage": "packaging",
+   "description": "checker rejects: inix 007 xtool hello",
+   "command_id": "neg-inix-007-xtool-hello",
+   "expected_failure": "DTPlatformName",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "asset-catalog",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "asset-catalog",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "asset-catalog",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "asset-catalog",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "asset-catalog",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "unverified"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The assembler lays out iOS, tvOS, watchOS and visionOS flat bundles and macOS deep bundles (device and simulator, 9 platforms) with frameworks, app extensions, a companion watch app, resources and merged Info.plists from earlier rows' Mach-O products; the checker passes all of them and 11 Xcode-built public apps (9 iOS, 2 macOS) and the 9 Xcode-exported IPAs, and re-assembling those 11 gives identical trees, Info.plists and (iOS) IPA member names. Not shown: any Xcode-built tvOS, watchOS or visionOS bundle (none public in the sample), macOS app extensions, signing, runtime, archives."
+ }
+}

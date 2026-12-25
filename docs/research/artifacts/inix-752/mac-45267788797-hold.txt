@@ -1,0 +1,53 @@
+--- hold-aqua
+wsprobe: audit asid 100002
+wsprobe: screens before 1
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: virtual created 1 applied 1 id 4
+wsprobe: t 0.5 online 2 screens 1
+wsprobe: main 1 online err 0 count 2 active err 0 count 2
+wsprobe: online[0] 1
+wsprobe: online[1] 4
+wsprobe: display 4 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 0B868567-1DC1-4DB5-AD76-2BCD93D62951 ioport 0
+wsprobe: callbacks 0
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase end
+--- hold-aqua exit 0
+--- hold-aqua-app
+wsprobe: audit asid 100002
+wsprobe: app policy set 1
+wsprobe: screens before 1
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: virtual created 1 applied 1 id 5
+wsprobe: t 0.5 online 2 screens 1
+wsprobe: main 1 online err 0 count 2 active err 0 count 2
+wsprobe: online[0] 1
+wsprobe: online[1] 5
+wsprobe: display 5 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 0B868567-1DC1-4DB5-AD76-2BCD93D62951 ioport 0
+wsprobe: callbacks 0
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase end
+--- hold-aqua-app exit 0
+--- hold-background
+wsprobe: audit asid 100023
+wsprobe: app policy set 1
+wsprobe: screens before 1
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: virtual created 1 applied 1 id 9
+wsprobe: t 0.5 online 2 screens 1
+wsprobe: main 1 online err 0 count 2 active err 0 count 2
+wsprobe: online[0] 1
+wsprobe: online[1] 9
+wsprobe: display 9 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 0B868567-1DC1-4DB5-AD76-2BCD93D62951 ioport 0
+wsprobe: callbacks 0
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase end
+--- hold-background exit 0

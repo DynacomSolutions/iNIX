@@ -1,0 +1,134 @@
+{
+ "application": {
+  "depth": 0,
+  "enabled": true,
+  "frame": [
+   0,
+   0,
+   402,
+   874
+  ],
+  "help": null,
+  "identifier": null,
+  "label": "ScreenProbe",
+  "role": "AXApplication",
+  "roleDescription": "application",
+  "subrole": null,
+  "traits": [
+   "None"
+  ],
+  "value": null
+ },
+ "elements": [
+  {
+   "depth": 1,
+   "enabled": true,
+   "frame": [
+    20,
+    120,
+    200,
+    30
+   ],
+   "help": null,
+   "identifier": "probe.label",
+   "label": "iNIX probe",
+   "role": "AXStaticText",
+   "roleDescription": "text",
+   "subrole": null,
+   "traits": [
+    "StaticText",
+    "Scrollable"
+   ],
+   "value": null
+  },
+  {
+   "depth": 1,
+   "enabled": true,
+   "frame": [
+    20,
+    160,
+    100,
+    40
+   ],
+   "help": null,
+   "identifier": "probe.button",
+   "label": "Tap",
+   "role": "AXButton",
+   "roleDescription": "button",
+   "subrole": null,
+   "traits": [
+    "Scrollable",
+    "Button"
+   ],
+   "value": null
+  },
+  {
+   "depth": 1,
+   "enabled": true,
+   "frame": [
+    20,
+    210,
+    63,
+    28
+   ],
+   "help": null,
+   "identifier": "probe.switch",
+   "label": null,
+   "role": "AXCheckBox",
+   "roleDescription": "switch",
+   "subrole": "AXSwitch",
+   "traits": [
+    "Scrollable",
+    "Button",
+    "Toggle"
+   ],
+   "value": "1"
+  },
+  {
+   "depth": 1,
+   "enabled": true,
+   "frame": [
+    20,
+    250,
+    200,
+    30
+   ],
+   "help": null,
+   "identifier": "probe.slider",
+   "label": null,
+   "role": "AXSlider",
+   "roleDescription": "slider",
+   "subrole": null,
+   "traits": [
+    "Scrollable",
+    "Adjustable"
+   ],
+   "value": 0.5
+  },
+  {
+   "depth": 1,
+   "enabled": true,
+   "frame": [
+    20,
+    290,
+    200,
+    34
+   ],
+   "help": null,
+   "identifier": "probe.field",
+   "label": null,
+   "role": "AXTextField",
+   "roleDescription": "text field",
+   "subrole": null,
+   "traits": [
+    "TextEntry",
+    "Scrollable",
+    "TextOperationsAvailable"
+   ],
+   "value": "Name"
+  }
+ ],
+ "pid": 3097,
+ "source": "AXPTranslator",
+ "version": 1
+}

@@ -1,0 +1,18 @@
+diff --git a/accel/tcg/tb-hash.h b/accel/tcg/tb-hash.h
+index 0f79f6d..e82a31c 100644
+--- a/accel/tcg/tb-hash.h
++++ b/accel/tcg/tb-hash.h
+@@ -56,7 +56,12 @@ static inline unsigned int tb_jmp_cache_hash_func(vaddr pc)
+ /* In user-mode we can get better hashing because we do not have a TLB */
+ static inline unsigned int tb_jmp_cache_hash_func(vaddr pc)
+ {
+-    return (pc ^ (pc >> TB_JMP_CACHE_BITS)) & (TB_JMP_CACHE_SIZE - 1);
++    /* iNIX 14.806: AArch64 instruction PCs are 4-byte aligned (bits [1:0] == 0),
++     * so shifting by 2 uses all 4096 jump-cache buckets without increasing RAM
++     * footprint, and folding bits [26..37] mixes shared-cache framework offsets. */
++    vaddr p = pc >> 2;
++    return (p ^ (p >> TB_JMP_CACHE_BITS) ^ (p >> (2 * TB_JMP_CACHE_BITS)))
++        & (TB_JMP_CACHE_SIZE - 1);
+ }
+ 
+ #endif /* CONFIG_SOFTMMU */

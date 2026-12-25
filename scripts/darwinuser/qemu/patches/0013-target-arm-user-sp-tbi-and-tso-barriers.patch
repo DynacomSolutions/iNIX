@@ -1,0 +1,394 @@
+--- a/target/arm/tcg/translate-a64.c
++++ b/target/arm/tcg/translate-a64.c
+@@ -227,7 +227,21 @@
+     } else if (!regime_has_2_ranges(s->mmu_idx)) {
+         /* Force tag byte to all zero */
+         tcg_gen_extract_i64(dst, src, 0, 56);
+-    } else {
++    }
++#ifdef CONFIG_USER_ONLY
++    else if (tbi == 1) {
++        /*
++         * In user-only mode (TBI0=1, TBI1=0), clearing bits [63:56] via
++         * logical shifts is ABI-equivalent to sextract+and:
++         * - bit 55 == 0: clears bits [63:56] identically.
++         * - bit 55 == 1: leaves bit 55 set (0x0080...), which is
++         *   non-canonical / invalid user VA on x86_64 and faults identically.
++         */
++        tcg_gen_shli_i64(dst, src, 8);
++        tcg_gen_shri_i64(dst, dst, 8);
++    }
++#endif
++    else {
+         /* Sign-extend from bit 55.  */
+         tcg_gen_sextract_i64(dst, src, 0, 56);
+ 
+@@ -282,6 +296,21 @@
+     return clean;
+ }
+ 
++static TCGv_i64 clean_data_tbi_rn(DisasContext *s, TCGv_i64 addr, int rn)
++{
++    TCGv_i64 clean = tcg_temp_new_i64();
++#ifdef CONFIG_USER_ONLY
++    if (rn == 31 && !s->mte_active[0]) {
++        tcg_gen_mov_i64(clean, addr);
++    } else {
++        gen_top_byte_ignore(s, clean, addr, s->tbid);
++    }
++#else
++    tcg_gen_mov_i64(clean, addr);
++#endif
++    return clean;
++}
++
+ /* Insert a zero tag into src, with the result at dst. */
+ static void gen_address_with_allocation_tag0(TCGv_i64 dst, TCGv_i64 src)
+ {
+@@ -306,7 +335,7 @@
+ static TCGv_i64 gen_mte_check1_mmuidx(DisasContext *s, TCGv_i64 addr,
+                                       bool is_write, bool tag_checked,
+                                       MemOp memop, bool is_unpriv,
+-                                      int core_idx)
++                                      int core_idx, bool elide_tbi)
+ {
+     if (tag_checked && s->mte_active[is_unpriv] &&
+         (is_write || !s->mte_store_only[is_unpriv])) {
+@@ -326,21 +355,37 @@
+ 
+         return ret;
+     }
++#ifdef CONFIG_USER_ONLY
++    if (elide_tbi && !s->mte_active[is_unpriv]) {
++        TCGv_i64 clean = tcg_temp_new_i64();
++        tcg_gen_mov_i64(clean, addr);
++        return clean;
++    }
++#endif
+     return clean_data_tbi(s, addr);
+ }
+ 
++static TCGv_i64 gen_mte_check1_rn(DisasContext *s, TCGv_i64 addr,
++                                  bool is_write, bool tag_checked,
++                                  MemOp memop, int rn)
++{
++    return gen_mte_check1_mmuidx(s, addr, is_write, tag_checked, memop,
++                                 false, get_mem_index(s), rn == 31);
++}
++
+ TCGv_i64 gen_mte_check1(DisasContext *s, TCGv_i64 addr, bool is_write,
+                         bool tag_checked, MemOp memop)
+ {
+     return gen_mte_check1_mmuidx(s, addr, is_write, tag_checked, memop,
+-                                 false, get_mem_index(s));
++                                 false, get_mem_index(s), false);
+ }
+ 
+ /*
+  * For MTE, check multiple logical sequential accesses.
+  */
+-TCGv_i64 gen_mte_checkN(DisasContext *s, TCGv_i64 addr, bool is_write,
+-                        bool tag_checked, int total_size, MemOp single_mop)
++static TCGv_i64 gen_mte_checkN_rn(DisasContext *s, TCGv_i64 addr,
++                                  bool is_write, bool tag_checked,
++                                  int total_size, MemOp single_mop, int rn)
+ {
+     if (tag_checked && s->mte_active[0] &&
+         (is_write || !s->mte_store_only[0])) {
+@@ -360,9 +405,23 @@
+ 
+         return ret;
+     }
++#ifdef CONFIG_USER_ONLY
++    if (rn == 31 && !s->mte_active[0]) {
++        TCGv_i64 clean = tcg_temp_new_i64();
++        tcg_gen_mov_i64(clean, addr);
++        return clean;
++    }
++#endif
+     return clean_data_tbi(s, addr);
+ }
+ 
++TCGv_i64 gen_mte_checkN(DisasContext *s, TCGv_i64 addr, bool is_write,
++                        bool tag_checked, int total_size, MemOp single_mop)
++{
++    return gen_mte_checkN_rn(s, addr, is_write, tag_checked, total_size,
++                             single_mop, -1);
++}
++
+ /*
+  * Generate the special alignment check that applies to AccType_ATOMIC
+  * and AccType_ORDERED insns under FEAT_LSE2: the access need not be
+@@ -3478,7 +3537,7 @@
+ 
+     s->is_ldex = true;
+     dirty_addr = cpu_reg_sp(s, rn);
+-    clean_addr = gen_mte_check1(s, dirty_addr, false, rn != 31, memop);
++    clean_addr = gen_mte_check1_rn(s, dirty_addr, false, rn != 31, memop, rn);
+ 
+     g_assert(size <= 3);
+     if (is_pair) {
+@@ -3543,7 +3602,7 @@
+      */
+ 
+     /* See AArch64.ExclusiveMonitorsPass() and AArch64.IsExclusiveVA(). */
+-    clean_addr = clean_data_tbi(s, cpu_reg_sp(s, rn));
++    clean_addr = clean_data_tbi_rn(s, cpu_reg_sp(s, rn), rn);
+     tcg_gen_brcond_i64(TCG_COND_NE, clean_addr, cpu_exclusive_addr, fail_label);
+ 
+     /*
+@@ -3570,7 +3629,7 @@
+         memop |= MO_ALIGN;
+     }
+     memop = finalize_memop(s, memop);
+-    gen_mte_check1(s, cpu_reg_sp(s, rn), true, rn != 31, memop);
++    gen_mte_check1_rn(s, cpu_reg_sp(s, rn), true, rn != 31, memop, rn);
+ 
+     tmp = tcg_temp_new_i64();
+     if (is_pair) {
+@@ -3643,7 +3702,8 @@
+         gen_check_sp_alignment(s);
+     }
+     memop = check_atomic_align(s, rn, size);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, rn), true, rn != 31, memop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, rn), true, rn != 31,
++                                   memop, rn);
+     tcg_gen_atomic_cmpxchg_i64(tcg_rs, clean_addr, tcg_rs, tcg_rt,
+                                memidx, memop);
+ }
+@@ -3665,7 +3725,8 @@
+ 
+     /* This is a single atomic access, despite the "pair". */
+     memop = check_atomic_align(s, rn, size + 1);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, rn), true, rn != 31, memop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, rn), true, rn != 31,
++                                   memop, rn);
+ 
+     if (size == 2) {
+         TCGv_i64 cmp = tcg_temp_new_i64();
+@@ -3736,7 +3797,7 @@
+         gen_check_sp_alignment(s);
+     }
+     if (a->lasr) {
+-        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_STRL);
++        tcg_gen_mb(TCG_MO_LD_ST | TCG_MO_ST_ST | TCG_BAR_STRL);
+     }
+     gen_store_exclusive(s, a->rs, a->rt, a->rt2, a->rn, a->sz, false);
+     return true;
+@@ -3749,7 +3810,7 @@
+     }
+     gen_load_exclusive(s, a->rt, a->rt2, a->rn, a->sz, false);
+     if (a->lasr) {
+-        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_LDAQ);
++        tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST | TCG_BAR_LDAQ);
+     }
+     return true;
+ }
+@@ -3771,12 +3832,13 @@
+     if (a->rn == 31) {
+         gen_check_sp_alignment(s);
+     }
+-    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_STRL);
++    tcg_gen_mb(TCG_MO_LD_ST | TCG_MO_ST_ST | TCG_BAR_STRL);
+     memop = check_ordered_align(s, a->rn, 0, true, a->sz);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, a->rn),
+-                                true, a->rn != 31, memop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, a->rn),
++                                   true, a->rn != 31, memop, a->rn);
+     do_gpr_st(s, cpu_reg(s, a->rt), clean_addr, memop, true, a->rt,
+               iss_sf, a->lasr);
++    tcg_gen_mb(TCG_MO_ST_LD | TCG_BAR_SC);
+     return true;
+ }
+ 
+@@ -3795,11 +3857,11 @@
+         gen_check_sp_alignment(s);
+     }
+     memop = check_ordered_align(s, a->rn, 0, false, a->sz);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, a->rn),
+-                                false, a->rn != 31, memop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, a->rn),
++                                   false, a->rn != 31, memop, a->rn);
+     do_gpr_ld(s, cpu_reg(s, a->rt), clean_addr, memop, false, true,
+               a->rt, iss_sf, a->lasr);
+-    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_LDAQ);
++    tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST | TCG_BAR_LDAQ);
+     return true;
+ }
+ 
+@@ -3809,7 +3871,7 @@
+         gen_check_sp_alignment(s);
+     }
+     if (a->lasr) {
+-        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_STRL);
++        tcg_gen_mb(TCG_MO_LD_ST | TCG_MO_ST_ST | TCG_BAR_STRL);
+     }
+     gen_store_exclusive(s, a->rs, a->rt, a->rt2, a->rn, a->sz, true);
+     return true;
+@@ -3822,7 +3884,7 @@
+     }
+     gen_load_exclusive(s, a->rt, a->rt2, a->rn, a->sz, true);
+     if (a->lasr) {
+-        tcg_gen_mb(TCG_MO_ALL | TCG_BAR_LDAQ);
++        tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST | TCG_BAR_LDAQ);
+     }
+     return true;
+ }
+@@ -3891,8 +3953,9 @@
+         tcg_gen_addi_i64(*dirty_addr, *dirty_addr, offset);
+     }
+ 
+-    *clean_addr = gen_mte_checkN(s, *dirty_addr, is_store,
+-                                 (a->w || a->rn != 31), 2 << a->sz, mop);
++    *clean_addr = gen_mte_checkN_rn(s, *dirty_addr, is_store,
++                                    (a->w || a->rn != 31), 2 << a->sz, mop,
++                                    a->rn);
+ }
+ 
+ static void op_addr_ldstpair_post(DisasContext *s, arg_ldstpair *a,
+@@ -4120,7 +4183,7 @@
+     memidx = core_a64_user_mem_index(s, a->unpriv);
+     *clean_addr = gen_mte_check1_mmuidx(s, *dirty_addr, is_store,
+                                         a->w || a->rn != 31,
+-                                        mop, a->unpriv, memidx);
++                                        mop, a->unpriv, memidx, a->rn == 31);
+ }
+ 
+ static void op_addr_ldst_imm_post(DisasContext *s, arg_ldst_imm *a,
+@@ -4302,8 +4365,8 @@
+         gen_check_sp_alignment(s);
+     }
+     mop = check_atomic_align(s, a->rn, mop);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, a->rn), false,
+-                                a->rn != 31, mop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, a->rn), false,
++                                   a->rn != 31, mop, a->rn);
+     tcg_rs = read_cpu_reg(s, a->rs, true);
+     tcg_rt = cpu_reg(s, a->rt);
+     if (invert) {
+@@ -4362,8 +4425,8 @@
+         gen_check_sp_alignment(s);
+     }
+     mop = check_atomic_align(s, a->rn, MO_128);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, a->rn), false,
+-                                a->rn != 31, mop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, a->rn), false,
++                                   a->rn != 31, mop, a->rn);
+ 
+     rlo = (s->be_data == MO_LE ? a->rt : a->rt2);
+     rhi = (s->be_data == MO_LE ? a->rt2 : a->rt);
+@@ -4408,18 +4471,17 @@
+         gen_check_sp_alignment(s);
+     }
+     mop = check_ordered_align(s, a->rn, 0, false, a->sz);
+-    clean_addr = gen_mte_check1(s, cpu_reg_sp(s, a->rn), false,
+-                                a->rn != 31, mop);
++    clean_addr = gen_mte_check1_rn(s, cpu_reg_sp(s, a->rn), false,
++                                   a->rn != 31, mop, a->rn);
+     /*
+      * LDAPR* are a special case because they are a simple load, not a
+      * fetch-and-do-something op.
+-     * The architectural consistency requirements here are weaker than
+-     * full load-acquire (we only need "load-acquire processor consistent"),
+-     * but we choose to implement them as full LDAQ.
++     * RCpc acquire loads order against subsequent loads/stores (LD_LD|LD_ST)
++     * and do not require ST_LD ordering against prior STLR.
+      */
+     do_gpr_ld(s, cpu_reg(s, a->rt), clean_addr, mop, false,
+               true, a->rt, iss_sf, true);
+-    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_LDAQ);
++    tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST | TCG_BAR_LDAQ);
+     return true;
+ }
+ 
+@@ -4484,15 +4546,15 @@
+     mop = check_ordered_align(s, a->rn, a->imm, false, mop);
+     dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     tcg_gen_addi_i64(dirty_addr, dirty_addr, a->imm);
+-    clean_addr = clean_data_tbi(s, dirty_addr);
++    clean_addr = clean_data_tbi_rn(s, dirty_addr, a->rn);
+ 
+     /*
+-     * Load-AcquirePC semantics; we implement as the slightly more
+-     * restrictive Load-Acquire.
++     * Load-AcquirePC semantics: RCpc orders against subsequent loads/stores
++     * (LD_LD|LD_ST) and does not require ST_LD ordering against prior STLR.
+      */
+     do_gpr_ld(s, cpu_reg(s, a->rt), clean_addr, mop, a->ext, true,
+               a->rt, iss_sf, true);
+-    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_LDAQ);
++    tcg_gen_mb(TCG_MO_LD_LD | TCG_MO_LD_ST | TCG_BAR_LDAQ);
+     return true;
+ }
+ 
+@@ -4515,11 +4577,12 @@
+     mop = check_ordered_align(s, a->rn, a->imm, true, mop);
+     dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     tcg_gen_addi_i64(dirty_addr, dirty_addr, a->imm);
+-    clean_addr = clean_data_tbi(s, dirty_addr);
++    clean_addr = clean_data_tbi_rn(s, dirty_addr, a->rn);
+ 
+-    /* Store-Release semantics */
+-    tcg_gen_mb(TCG_MO_ALL | TCG_BAR_STRL);
++    /* Store-Release semantics (RCsc ST_LD barrier moved after store) */
++    tcg_gen_mb(TCG_MO_LD_ST | TCG_MO_ST_ST | TCG_BAR_STRL);
+     do_gpr_st(s, cpu_reg(s, a->rt), clean_addr, mop, true, a->rt, iss_sf, true);
++    tcg_gen_mb(TCG_MO_ST_LD | TCG_BAR_SC);
+     return true;
+ }
+ 
+@@ -4597,8 +4660,8 @@
+      * Issue the MTE check vs the logical repeat count, before we
+      * promote consecutive little-endian elements below.
+      */
+-    clean_addr = gen_mte_checkN(s, tcg_rn, false, a->p || a->rn != 31, total,
+-                                finalize_memop_asimd(s, size));
++    clean_addr = gen_mte_checkN_rn(s, tcg_rn, false, a->p || a->rn != 31, total,
++                                   finalize_memop_asimd(s, size), a->rn);
+ 
+     /*
+      * Consecutive little-endian elements from a single register
+@@ -4688,8 +4751,8 @@
+      * Issue the MTE check vs the logical repeat count, before we
+      * promote consecutive little-endian elements below.
+      */
+-    clean_addr = gen_mte_checkN(s, tcg_rn, true, a->p || a->rn != 31, total,
+-                                finalize_memop_asimd(s, size));
++    clean_addr = gen_mte_checkN_rn(s, tcg_rn, true, a->p || a->rn != 31, total,
++                                   finalize_memop_asimd(s, size), a->rn);
+ 
+     /*
+      * Consecutive little-endian elements from a single register
+@@ -4750,8 +4813,8 @@
+     tcg_rn = cpu_reg_sp(s, a->rn);
+ 
+     mop = finalize_memop_asimd(s, a->scale);
+-    clean_addr = gen_mte_checkN(s, tcg_rn, true, a->p || a->rn != 31,
+-                                total, mop);
++    clean_addr = gen_mte_checkN_rn(s, tcg_rn, true, a->p || a->rn != 31,
++                                   total, mop, a->rn);
+ 
+     tcg_ebytes = tcg_constant_i64(1 << a->scale);
+     for (xs = 0, rt = a->rt; xs < a->selem; xs++, rt = (rt + 1) % 32) {
+@@ -4790,8 +4853,8 @@
+     tcg_rn = cpu_reg_sp(s, a->rn);
+ 
+     mop = finalize_memop_asimd(s, a->scale);
+-    clean_addr = gen_mte_checkN(s, tcg_rn, false, a->p || a->rn != 31,
+-                                total, mop);
++    clean_addr = gen_mte_checkN_rn(s, tcg_rn, false, a->p || a->rn != 31,
++                                   total, mop, a->rn);
+ 
+     tcg_ebytes = tcg_constant_i64(1 << a->scale);
+     for (xs = 0, rt = a->rt; xs < a->selem; xs++, rt = (rt + 1) % 32) {
+@@ -4830,8 +4893,8 @@
+     tcg_rn = cpu_reg_sp(s, a->rn);
+ 
+     mop = finalize_memop_asimd(s, a->scale);
+-    clean_addr = gen_mte_checkN(s, tcg_rn, false, a->p || a->rn != 31,
+-                                total, mop);
++    clean_addr = gen_mte_checkN_rn(s, tcg_rn, false, a->p || a->rn != 31,
++                                   total, mop, a->rn);
+ 
+     tcg_ebytes = tcg_constant_i64(1 << a->scale);
+     for (xs = 0, rt = a->rt; xs < a->selem; xs++, rt = (rt + 1) % 32) {

@@ -1,0 +1,26 @@
+SAME         fx719@macosx:fx_unpack 
+SAME         fx719@macosx:fx_unpack_h 
+SAME         fx719@macosx:fx_pack 
+SAME         fx719@macosx:fx_pack_h 
+SAME         fx719@macosx:fx_cube_read 
+DIFFERENT    fx719@macosx:fx_cube_read_h buf0: 715 bytes differ, first at 74: 7c03219e (Mac) vs 0000219e (Linux)
+SAME         fx719@macosx:fx_cube_read_u 
+SAME         fx719@macosx:fx_gather_px 
+SAME         fx719@macosx:fx_indirect 
+SAME         fx719@macosx:fx_noaa 
+SAME         fx719@macosx:fx_draw_indirect 
+SAME         fx719@macosx:fx_fcidx0 
+SAME         fx719@macosx:fx_fcidx1 
+SAME         fx719@macosx:fx_read1 
+NEAR         fx719@macosx:fx_msaa4 target: 34 bytes differ, first at 286: 60801020 (Mac) vs 5f801020 (Linux)
+NEAR         fx719@macosx:fx_msaa4_odd target: 98 bytes differ, first at 283: d32773cc (Mac) vs d22673cb (Linux)
+DIFFERENT    fx719@macosx:fx_msaa4_h target: 210 bytes differ, first at 560: 00300036 (Mac) vs ff2fff35 (Linux)
+NEAR         fx719@macosx:fx_msaa4_sample target: 544 bytes differ, first at 280: 2d1d4040 (Mac) vs 2c1d4040 (Linux)
+NEAR         fx719@macosx:fx_msaa4_dz0 target: 34 bytes differ, first at 286: 60801020 (Mac) vs 5f801020 (Linux)
+NEAR         fx719@macosx:fx_msaa4_dzmin target: 34 bytes differ, first at 286: 60801020 (Mac) vs 5f801020 (Linux)
+NEAR         fx719@macosx:fx_msaa4_dzmax target: 34 bytes differ, first at 286: 60801020 (Mac) vs 5f801020 (Linux)
+DIFFERENT    fx719@macosx:fx_bicubic_imp buf0: 2772 bytes differ, first at 1088: e1e0e03a (Mac) vs c1c0c03a (Linux)
+DIFFERENT    fx719@macosx:fx_bicubic_imp_h buf0: 6130 bytes differ, first at 520: 100d9080 (Mac) vs 090d0080 (Linux)
+SAME         fx719@macosx:fx_linear_imp_h 
+project fx719: same 14, near 6, different 4, linux-error 0, mac-error 0, no-output 0, missing 0
+gate611: 24 cases: same 14, near 6, different 4, linux-error 0, mac-error 0, no-output 0, missing 0

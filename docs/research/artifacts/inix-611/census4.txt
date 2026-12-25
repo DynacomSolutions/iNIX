@@ -1,0 +1,37 @@
+Forge: translated 7 (kernel 7, vertex 0, fragment 0), refused 4, failed libraries 0
+GPUImage3: translated 79 (kernel 0, vertex 5, fragment 74), refused 1, failed libraries 1
+Inferno: translated 0 (kernel 0, vertex 0, fragment 0), refused 34, failed libraries 0
+MetalPetal: translated 84 (kernel 8, vertex 3, fragment 73), refused 5, failed libraries 0
+llama.cpp: translated 95 (kernel 95, vertex 0, fragment 0), refused 969, failed libraries 1
+mlx: translated 6386 (kernel 6386, vertex 0, fragment 0), refused 875, failed libraries 0
+sample-metal: translated 21 (kernel 4, vertex 2, fragment 15), refused 6, failed libraries 0
+total: translated 6672, refused 1894, failed libraries 2, libraries 176
+  719  unknown type token 'bfloat'  {'mlx': 719}
+  462  sub-word store to threadgroup memory (would race)  {'llama.cpp': 436, 'mlx': 26}
+  229  vector layout ('vec', N, ('float',))  {'llama.cpp': 229}
+  109  spirv-val: error: line N: block <ID> 'N[%x]' exits the selection headed by <ID> 'N[%x]', but not via a structured exit |  {'GPUImage3': 1, 'llama.cpp': 31, 'mlx': 77}
+  104  vector of N  {'llama.cpp': 98, 'mlx': 6}
+   55  global initialiser bytes  {'llama.cpp': 55}
+   35  spirv-val: error: line N: Expected unsigned int scalar or vector type as Result Type: ConvertFToU |   %x = OpConvertFToU  {'llama.cpp': 21, 'mlx': 14}
+   34  module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_traits_implIDvN_fENcop  {'Inferno': 34}
+   29  call llvm.memcpy.pN.pN.iN  {'llama.cpp': 29}
+   26  call air.simd_sum.fN  {'llama.cpp': 24, 'mlx': 2}
+   22  call air.simd_shuffle_down.u.iN  {'mlx': 22}
+   16  call air.simd_shuffle_xor.fN  {'llama.cpp': 16}
+   15  call llvm.memset.pN.iN  {'llama.cpp': 11, 'mlx': 4}
+   12  call air.simd_max.fN  {'llama.cpp': 10, 'mlx': 2}
+    4  function constant type ushortN  {'Forge': 4}
+    4  argument kind air.render_target  {'MetalPetal': 4}
+    4  argument kind air.vertex_input  {'sample-metal': 4}
+    3  call air.simd_shuffle.fN  {'llama.cpp': 3}
+    2  library: metal.Unsupported: a library without functions  {'GPUImage3': 1, 'llama.cpp': 1}
+    2  call air.simd_sum.s.iN  {'llama.cpp': 2}
+    2  pointer argument air.patch_control_point_input  {'sample-metal': 2}
+    1  argument kind air.point_coord  {'MetalPetal': 1}
+    1  call air.atomic.local.store.iN  {'llama.cpp': 1}
+    1  call air.simd_min.fN  {'llama.cpp': 1}
+    1  call air.simd_sum.vNfN  {'llama.cpp': 1}
+    1  call air.simd_prefix_inclusive_sum.fN  {'llama.cpp': 1}
+    1  call air.load.system_coherent.volatile.iN.pNiN  {'mlx': 1}
+    1  call air.store.system_coherent.volatile.iN.pNiN  {'mlx': 1}
+    1  call air.atomic.fence  {'mlx': 1}

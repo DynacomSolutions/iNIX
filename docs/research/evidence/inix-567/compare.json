@@ -1,0 +1,1498 @@
+{
+ "schema": "inix-567-watch-followups-v1",
+ "lanes": {
+  "26": {
+   "xcode": "Xcode 26.0",
+   "devfam": {
+    "devfam-iphoneos-default": {
+     "xcode": [
+      1
+     ],
+     "linux": [
+      1
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphoneos-all": {
+     "xcode": [
+      1,
+      2
+     ],
+     "linux": [
+      1,
+      2
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphonesimulator-default": {
+     "xcode": [
+      1
+     ],
+     "linux": [
+      1
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphonesimulator-all": {
+     "xcode": [
+      1,
+      2
+     ],
+     "linux": [
+      1,
+      2
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvos-default": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvos-all": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvsimulator-default": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvsimulator-all": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchos-default": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchos-all": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchsimulator-default": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchsimulator-all": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xros-default": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xros-all": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xrsimulator-default": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xrsimulator-all": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-macosx-default": {
+     "xcode": null,
+     "linux": null,
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-macosx-all": {
+     "xcode": null,
+     "linux": null,
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    }
+   },
+   "adhoc": {
+    "adhoc-devfam-iphoneos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-watchos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-xros-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-macosx-Debug": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Debug-noinject": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Release": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Release-noinject": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-watch-watchos-Debug": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Debug-noinject": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Release": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Release-noinject": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    }
+   },
+   "bundles": {
+    "assets-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "30fda702f889f2f462a8b3f955ec0d790bfd18c0cf557e716e1b0d088ed1c1a7",
+       "xcode": "dd110f4c5ac9179377771ae74b66cfe0a13fc86635a5ecf36599078f127763ef",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "ae6450779c42694e5feee0f5248ce7e9e1d079bbda5725850cb5297c96a8bf15",
+       "xcode": "cdc860df5da8fb70a47aecda6d7e92b3198c1ce09b43a0768b057c0afd35729d",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "deb54404c5d01a43f7806005b7b49378d39c0e60c03e56564a53e0a8edcf5acb",
+       "xcode": "580cda62d8a8a5be7e192f25e69db9c69108396aad7b2b25158b3e35e803e839",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "failed",
+     "verdict": "refused",
+     "reason": "a WatchKit storyboard: Xcode's ibtool compiles it to Base.lproj/Interface.plist, a binary plist of controllers, items and the nextPage order (oracle567.sh section E records it), whose CFDictionary key order differs between the compile and link steps; the Linux ibtool stand-in (4.INIX-551's area) has no WatchKit writer yet, so it refuses: follow-up",
+     "linux_errors": [
+      "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS and tvOS storyboards are supported"
+     ]
+    },
+    "assets-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "e4be80d4c8ff269ed6873c5ea54cc15546b7404352eb87e2da93f2a6a6774b22",
+       "xcode": "f1a76dc3ec5537c741fe6fbe4849df208534dff6ada82914414859c012a5e7dc",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "09497daec4fed7b140416c03cf8a39a51a14214bf4c40f320daf6aaeb3f528a5",
+       "xcode": "be11c93a41df79ad963dd224524e1bd2cf2f84c9fee09b174c5506f25e12a744",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "61dc369cb33f03c8b551ab3b5f1b20e92b0e6d4787d77161bb8a92d5d8704d2a",
+       "xcode": "b465aa9afb30c1405b69b7f1b0300984f4648228bd2e0a4e3e1124e7014e2ec4",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "failed",
+     "verdict": "refused",
+     "reason": "a WatchKit storyboard: Xcode's ibtool compiles it to Base.lproj/Interface.plist, a binary plist of controllers, items and the nextPage order (oracle567.sh section E records it), whose CFDictionary key order differs between the compile and link steps; the Linux ibtool stand-in (4.INIX-551's area) has no WatchKit writer yet, so it refuses: follow-up",
+     "linux_errors": [
+      "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS and tvOS storyboards are supported"
+     ]
+    }
+   },
+   "lipo": {
+    "rev:x86_64,arm64": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    },
+    "rev:arm64,x86_64": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    },
+    "rev:x86_64": {
+     "xcode": "6f5939daff2a1836abccfbb332c360b3d2d1e6b1bbea4d71f10bba1d525bd9d6",
+     "linux": "6f5939daff2a1836abccfbb332c360b3d2d1e6b1bbea4d71f10bba1d525bd9d6",
+     "equal": true
+    },
+    "rev:arm64": {
+     "xcode": "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122",
+     "linux": "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122",
+     "equal": true
+    },
+    "i386:i386": {
+     "xcode": "ca87dae841dd1f8fff3b98a6b786e4763e8a62c1642fd7eacd8d48bf532ad93a",
+     "linux": "ca87dae841dd1f8fff3b98a6b786e4763e8a62c1642fd7eacd8d48bf532ad93a",
+     "equal": true
+    },
+    "i386:i386,x86_64": {
+     "xcode": "045ff589fa2253f369a2a4bcf375409ce0fd40c422f1528a77055ce00ca6c659",
+     "linux": "045ff589fa2253f369a2a4bcf375409ce0fd40c422f1528a77055ce00ca6c659",
+     "equal": true
+    },
+    "i386:x86_64,i386": {
+     "xcode": "045ff589fa2253f369a2a4bcf375409ce0fd40c422f1528a77055ce00ca6c659",
+     "linux": "045ff589fa2253f369a2a4bcf375409ce0fd40c422f1528a77055ce00ca6c659",
+     "equal": true
+    },
+    "i386:arm64,i386": {
+     "xcode": "87a10b912e482b11ed9af0b53affc365f3ad9b485d4cda46c498273c6c6e2cb5",
+     "linux": "87a10b912e482b11ed9af0b53affc365f3ad9b485d4cda46c498273c6c6e2cb5",
+     "equal": true
+    },
+    "i386:arm64,i386,x86_64": {
+     "xcode": "2a093023c2c0dd6bed3818119b7025e4f9f4e6f9a0b534163da3be5ba4d77b44",
+     "linux": "2a093023c2c0dd6bed3818119b7025e4f9f4e6f9a0b534163da3be5ba4d77b44",
+     "equal": true
+    }
+   },
+   "deployment": {
+    "dt-low-watchsimulator": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "dt-xcode-watchsimulator": {
+     "xcode": "10.0",
+     "linux": "10.0",
+     "equal": true
+    }
+   },
+   "xcode_version_settings": {
+    "xcode": {
+     "XCODE_PRODUCT_BUILD_VERSION": "17A324",
+     "XCODE_VERSION_ACTUAL": "2600",
+     "XCODE_VERSION_MAJOR": "2600",
+     "XCODE_VERSION_MINOR": "2600"
+    },
+    "linux": {
+     "XCODE_VERSION_MAJOR": "2600",
+     "XCODE_VERSION_MINOR": "2600",
+     "XCODE_VERSION_ACTUAL": "2600",
+     "XCODE_PRODUCT_BUILD_VERSION": "17A324"
+    },
+    "equal": true
+   },
+   "actool_alamo": {
+    "symbols": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./DerivedSources/GeneratedAssetSymbols-Index.plist": true,
+      "./DerivedSources/GeneratedAssetSymbols.h": true,
+      "./DerivedSources/GeneratedAssetSymbols.swift": true
+     }
+    },
+    "thinned": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./assetcatalog_dependencies": true,
+      "./assetcatalog_generated_info.plist": true
+     }
+    }
+   },
+   "lipo_inputs_equal": true,
+   "lipo_create_thin": {
+    "inputs": {
+     "xcode": {
+      "ar-arm64": "d6a714ffbbe1a3d2402bfa13f3831f423355b338c434bb86cfcf1077be0ec6df",
+      "ar-x86_64": "e636b597a41f5232aa196a8b67ced7c0cabcf4b3b938a166f88ed46f6562bffa",
+      "ar4-arm64": "60d63aad4a60e21a97031f4c5d7d438230d078f001bc471cdb31be5eeed57c00",
+      "dy-arm64": "09769c87402226a245bd6b71dc75a50b20f92244e625d61cce86a0108a8a60da",
+      "dy-arm64e": "e4cdc9e77fe6768d5d6c4caefbe8a1ff0cacfcf8892ef09852c8d184f05f2f53",
+      "dy-x86_64": "b04565539968ef35ea7cf53838cd9a333e3257f697bfa672deb4b2907d768ae2",
+      "dylib": "7bad468f416f329e29faf52745f5a99d098f857e49bc7f0c6fa8aa51c7086c0b",
+      "exe0-x86_64": "62fa7bfc3919d616786bf815661bb829b9d16d67d95ccee394744d99e485286a",
+      "i386": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+      "obj-arm64": "f635b6b968397e7ae2193b891e4c56d8bdca7d76c6e8d3498b376eba0281498e",
+      "obj-x86_64": "a74003f826440a14625258300b4659550aebbd4c6e4383496f4431178099ee79",
+      "obj4-arm64": "7155fd2cbabb556f53dffbb8485e80dc25ab83bb5ff26cd96f6b0e64b9d773e3",
+      "objv-x86_64": "d824154cc1776b4301823935f026990b24880e21a8dfcf7c14a72c65ab9f852e",
+      "wk-arm64": "cd24e6b9c4004a72f7c1b9cc54ff6016117f1ae80c838f874c18896f89ed9fbf",
+      "wk-x86_64": "e514ebdf820afb1658b84a764e0b46b687b7ac9f9112389dedfb4de594206caf"
+     },
+     "linux": {
+      "ar-arm64": "d6a714ffbbe1a3d2402bfa13f3831f423355b338c434bb86cfcf1077be0ec6df",
+      "ar-x86_64": "e636b597a41f5232aa196a8b67ced7c0cabcf4b3b938a166f88ed46f6562bffa",
+      "ar4-arm64": "60d63aad4a60e21a97031f4c5d7d438230d078f001bc471cdb31be5eeed57c00",
+      "dy-arm64": "09769c87402226a245bd6b71dc75a50b20f92244e625d61cce86a0108a8a60da",
+      "dy-arm64e": "e4cdc9e77fe6768d5d6c4caefbe8a1ff0cacfcf8892ef09852c8d184f05f2f53",
+      "dy-x86_64": "b04565539968ef35ea7cf53838cd9a333e3257f697bfa672deb4b2907d768ae2",
+      "dylib": "7bad468f416f329e29faf52745f5a99d098f857e49bc7f0c6fa8aa51c7086c0b",
+      "exe0-x86_64": "62fa7bfc3919d616786bf815661bb829b9d16d67d95ccee394744d99e485286a",
+      "i386": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+      "obj-arm64": "f635b6b968397e7ae2193b891e4c56d8bdca7d76c6e8d3498b376eba0281498e",
+      "obj-x86_64": "a74003f826440a14625258300b4659550aebbd4c6e4383496f4431178099ee79",
+      "obj4-arm64": "7155fd2cbabb556f53dffbb8485e80dc25ab83bb5ff26cd96f6b0e64b9d773e3",
+      "objv-x86_64": "d824154cc1776b4301823935f026990b24880e21a8dfcf7c14a72c65ab9f852e",
+      "wk-arm64": "cd24e6b9c4004a72f7c1b9cc54ff6016117f1ae80c838f874c18896f89ed9fbf",
+      "wk-x86_64": "e514ebdf820afb1658b84a764e0b46b687b7ac9f9112389dedfb4de594206caf"
+     },
+     "equal": true
+    },
+    "create-exe": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    },
+    "create-exe-rev": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    },
+    "create-exe-one": {
+     "xcode": "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122",
+     "linux": "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122",
+     "equal": true
+    },
+    "create-dylib": {
+     "xcode": "9af7aa4cf5ec2bbe93426d24340360c898e213733096fe0e4a3f0afb56dbf094",
+     "linux": "9af7aa4cf5ec2bbe93426d24340360c898e213733096fe0e4a3f0afb56dbf094",
+     "equal": true
+    },
+    "create-dylib-e": {
+     "xcode": "4c091869ebcff21275a43eb80a6f5c8c26872c705134386d24a5fe774bde2087",
+     "linux": "4c091869ebcff21275a43eb80a6f5c8c26872c705134386d24a5fe774bde2087",
+     "equal": true
+    },
+    "create-exe-i386": {
+     "xcode": "e8ed47ccb4a706b988caec930827b949028cc64d0cc2de40b06279c7d8aa7e27",
+     "linux": "e8ed47ccb4a706b988caec930827b949028cc64d0cc2de40b06279c7d8aa7e27",
+     "equal": true
+    },
+    "create-obj": {
+     "xcode": "33998bdbd55f5fc1ef206fb1f742fc05f1e8df80c75d7c59df475e38c6ded456",
+     "linux": "33998bdbd55f5fc1ef206fb1f742fc05f1e8df80c75d7c59df475e38c6ded456",
+     "equal": true
+    },
+    "create-ar": {
+     "xcode": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "linux": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "equal": true
+    },
+    "create-ar-rev": {
+     "xcode": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "linux": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "equal": true
+    },
+    "create-exe0": {
+     "xcode": "cc75d5765c413dce01230352fc42ab076df44350f2557f63c8faa987209d656b",
+     "linux": "cc75d5765c413dce01230352fc42ab076df44350f2557f63c8faa987209d656b",
+     "equal": true
+    },
+    "create-objv": {
+     "xcode": "abf895021792058ebae4f1789e8572f1597390ee645ae091c38dd3bba21f3233",
+     "linux": "abf895021792058ebae4f1789e8572f1597390ee645ae091c38dd3bba21f3233",
+     "equal": true
+    },
+    "create-i386-dy": {
+     "xcode": "405577724893b1d78235c191a593c78fd6214a9bedaa72fcac41411eeb979e21",
+     "linux": "405577724893b1d78235c191a593c78fd6214a9bedaa72fcac41411eeb979e21",
+     "equal": true
+    },
+    "create-i386-dy-arm": {
+     "xcode": "af6a59d62ae9388742317f4727f3bde3d9a0546e64e268e1abf4ca86939d5a5b",
+     "linux": "af6a59d62ae9388742317f4727f3bde3d9a0546e64e268e1abf4ca86939d5a5b",
+     "equal": true
+    },
+    "create-obj4": {
+     "xcode": "5fcefedd768e9f12262b8165a071ca3e59d5140cc099e3305d1e4ac918eea6ef",
+     "linux": "5fcefedd768e9f12262b8165a071ca3e59d5140cc099e3305d1e4ac918eea6ef",
+     "equal": true
+    },
+    "create-ar4": {
+     "xcode": "bccc311fe22070f199277d8153b04c47080a5379b07f095d86adfa33aaee1b4e",
+     "linux": "bccc311fe22070f199277d8153b04c47080a5379b07f095d86adfa33aaee1b4e",
+     "equal": true
+    },
+    "thin-rev-arm64": {
+     "xcode": "cd24e6b9c4004a72f7c1b9cc54ff6016117f1ae80c838f874c18896f89ed9fbf",
+     "linux": "cd24e6b9c4004a72f7c1b9cc54ff6016117f1ae80c838f874c18896f89ed9fbf",
+     "equal": true
+    },
+    "thin-rev-x86_64": {
+     "xcode": "e514ebdf820afb1658b84a764e0b46b687b7ac9f9112389dedfb4de594206caf",
+     "linux": "e514ebdf820afb1658b84a764e0b46b687b7ac9f9112389dedfb4de594206caf",
+     "equal": true
+    },
+    "thin-i386-i386": {
+     "xcode": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+     "linux": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+     "equal": true
+    },
+    "thin-dylib-arm64e": {
+     "xcode": "e4cdc9e77fe6768d5d6c4caefbe8a1ff0cacfcf8892ef09852c8d184f05f2f53",
+     "linux": "e4cdc9e77fe6768d5d6c4caefbe8a1ff0cacfcf8892ef09852c8d184f05f2f53",
+     "equal": true
+    },
+    "thin-dylib-x86_64": {
+     "xcode": "b04565539968ef35ea7cf53838cd9a333e3257f697bfa672deb4b2907d768ae2",
+     "linux": "b04565539968ef35ea7cf53838cd9a333e3257f697bfa672deb4b2907d768ae2",
+     "equal": true
+    }
+   }
+  },
+  "27": {
+   "xcode": "Xcode 27.0",
+   "devfam": {
+    "devfam-iphoneos-default": {
+     "xcode": [
+      1
+     ],
+     "linux": [
+      1
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphoneos-all": {
+     "xcode": [
+      1,
+      2
+     ],
+     "linux": [
+      1,
+      2
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphonesimulator-default": {
+     "xcode": [
+      1
+     ],
+     "linux": [
+      1
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-iphonesimulator-all": {
+     "xcode": [
+      1,
+      2
+     ],
+     "linux": [
+      1,
+      2
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvos-default": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvos-all": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvsimulator-default": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-appletvsimulator-all": {
+     "xcode": [
+      3
+     ],
+     "linux": [
+      3
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchos-default": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchos-all": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchsimulator-default": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-watchsimulator-all": {
+     "xcode": [
+      4
+     ],
+     "linux": [
+      4
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xros-default": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xros-all": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xrsimulator-default": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-xrsimulator-all": {
+     "xcode": [
+      7
+     ],
+     "linux": [
+      7
+     ],
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-macosx-default": {
+     "xcode": null,
+     "linux": null,
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    },
+    "devfam-macosx-all": {
+     "xcode": null,
+     "linux": null,
+     "equal": true,
+     "xcode_rc": "rc=0",
+     "linux_status": "built"
+    }
+   },
+   "adhoc": {
+    "adhoc-devfam-iphoneos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-iphoneos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-appletvos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-watchos-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-watchos-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-devfam-xros-Debug": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Debug-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Release": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-xros-Release-noinject": {
+     "xcode": [
+      "\"DevFam\" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor."
+     ],
+     "linux": "built",
+     "equal": false,
+     "gap": "Xcode refuses every ad hoc device build of an app outside macOS (requires a provisioning profile); Linux refuses only watchOS ones (3.INIX-567) and still signs iOS, tvOS and visionOS device builds ad hoc, which e2e_pif.sh and the corpus builds use: follow-up"
+    },
+    "adhoc-devfam-macosx-Debug": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Debug-noinject": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Release": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-devfam-macosx-Release-noinject": {
+     "xcode": "built",
+     "linux": "built",
+     "equal": true
+    },
+    "adhoc-watch-watchos-Debug": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Debug-noinject": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Release": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    },
+    "adhoc-watch-watchos-Release-noinject": {
+     "xcode": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "equal": true
+    }
+   },
+   "bundles": {
+    "assets-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "4aa4d59d98fc0b0f9eb2cc0764d7b3fc665ed1e091f8852b27ec84d19bab97df",
+       "xcode": "ff21590292a23856776de8e5878c087dce496bd75a22b148b79befd8039bbf5b",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "fef6c409944680cfd891cf6c9ad5eff0c49442507d9aca779e35ddae495691e4",
+       "xcode": "3a98678258c5793c24a1af02aad0a62c56d91c95e90e942e8cebe685eb00dfd2",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "3b251baeea255a2b9e8717abfa020b03685b8ec7a098b50f08fe1d8d6a93c301",
+       "xcode": "ab3cd10d5157a2c06b20446a9d8b07cb8c42294edb82507393251056cccf131b",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "failed",
+     "verdict": "refused",
+     "reason": "a WatchKit storyboard: Xcode's ibtool compiles it to Base.lproj/Interface.plist, a binary plist of controllers, items and the nextPage order (oracle567.sh section E records it), whose CFDictionary key order differs between the compile and link steps; the Linux ibtool stand-in (4.INIX-551's area) has no WatchKit writer yet, so it refuses: follow-up",
+     "linux_errors": [
+      "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS and tvOS storyboards are supported"
+     ]
+    },
+    "assets-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "32085a0ea5b076f3b5a08f4cb9674fc4e25c1693d89717212ae101edaa94e465",
+       "xcode": "2a24fd7b7742665815bc2f46ad400696a049e00047bb17bdde40fbd084e7129b",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "eef5b9aa2299f34cd646dc97092ce03876c2ee4d7916fee97d7f0cfd0067c19a",
+       "xcode": "a28d0bf66fc88a1589d6be9c2d970304e8490576379bbea9762519a802a20166",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "c0978f2df201dd8ae79573af6bfa8b2675ed06302226d18d6883a753f0de64ea",
+       "xcode": "a2d7ae482b1e95dea079a9e505da1b0c066439eb86ee29bff528b094b582c635",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "failed",
+     "verdict": "refused",
+     "reason": "a WatchKit storyboard: Xcode's ibtool compiles it to Base.lproj/Interface.plist, a binary plist of controllers, items and the nextPage order (oracle567.sh section E records it), whose CFDictionary key order differs between the compile and link steps; the Linux ibtool stand-in (4.INIX-551's area) has no WatchKit writer yet, so it refuses: follow-up",
+     "linux_errors": [
+      "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS and tvOS storyboards are supported"
+     ]
+    }
+   },
+   "lipo": {
+    "rev:x86_64,arm64": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    },
+    "rev:arm64,x86_64": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    },
+    "rev:x86_64": {
+     "xcode": "892cf915b84b4fee913e6f9e5be154a94cd1de21fe018b150c0aacd2ef6abc46",
+     "linux": "892cf915b84b4fee913e6f9e5be154a94cd1de21fe018b150c0aacd2ef6abc46",
+     "equal": true
+    },
+    "rev:arm64": {
+     "xcode": "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c",
+     "linux": "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c",
+     "equal": true
+    },
+    "i386:i386": {
+     "xcode": "28fb79c18931e933b5f2d569ad1681d478ba4256845480dd4470c774519dc2e5",
+     "linux": "28fb79c18931e933b5f2d569ad1681d478ba4256845480dd4470c774519dc2e5",
+     "equal": true
+    },
+    "i386:i386,x86_64": {
+     "xcode": "6af51bb5924cc05b218253dbc57fe1e30914dcabb3105c19b73cc46050d95f4c",
+     "linux": "6af51bb5924cc05b218253dbc57fe1e30914dcabb3105c19b73cc46050d95f4c",
+     "equal": true
+    },
+    "i386:x86_64,i386": {
+     "xcode": "6af51bb5924cc05b218253dbc57fe1e30914dcabb3105c19b73cc46050d95f4c",
+     "linux": "6af51bb5924cc05b218253dbc57fe1e30914dcabb3105c19b73cc46050d95f4c",
+     "equal": true
+    },
+    "i386:arm64,i386": {
+     "xcode": "afba8389939eacd784f9a3377e08a2a22a98e10456857fccbc356f20e9cd0c9c",
+     "linux": "afba8389939eacd784f9a3377e08a2a22a98e10456857fccbc356f20e9cd0c9c",
+     "equal": true
+    },
+    "i386:arm64,i386,x86_64": {
+     "xcode": "48dee3df9cc68bc0f4e2454cf91a940d1f0ddca3f6fb73f40eb935ba043f2341",
+     "linux": "48dee3df9cc68bc0f4e2454cf91a940d1f0ddca3f6fb73f40eb935ba043f2341",
+     "equal": true
+    }
+   },
+   "deployment": {
+    "dt-low-watchsimulator": {
+     "xcode": [
+      "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 3.0, but the range of supported deployment target versions is 9.0 to 27.0.x."
+     ],
+     "linux": [
+      "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 3.0, but the range of supported deployment target versions is 9.0 to 27.0.x."
+     ],
+     "equal": true
+    },
+    "dt-xcode-watchsimulator": {
+     "xcode": "11.0",
+     "linux": "11.0",
+     "equal": true
+    }
+   },
+   "xcode_version_settings": {
+    "xcode": {
+     "XCODE_PRODUCT_BUILD_VERSION": "27A266a",
+     "XCODE_VERSION_ACTUAL": "2700",
+     "XCODE_VERSION_MAJOR": "2700",
+     "XCODE_VERSION_MINOR": "2700"
+    },
+    "linux": {
+     "XCODE_VERSION_MAJOR": "2700",
+     "XCODE_VERSION_MINOR": "2700",
+     "XCODE_VERSION_ACTUAL": "2700",
+     "XCODE_PRODUCT_BUILD_VERSION": "27A266a"
+    },
+    "equal": true
+   },
+   "actool_alamo": {
+    "symbols": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./DerivedSources/GeneratedAssetSymbols-Index.plist": true,
+      "./DerivedSources/GeneratedAssetSymbols.h": true,
+      "./DerivedSources/GeneratedAssetSymbols.swift": true
+     }
+    },
+    "thinned": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./assetcatalog_dependencies": true,
+      "./assetcatalog_generated_info.plist": true
+     }
+    }
+   },
+   "lipo_inputs_equal": true,
+   "lipo_create_thin": {
+    "inputs": {
+     "xcode": {
+      "ar-arm64": "d6a714ffbbe1a3d2402bfa13f3831f423355b338c434bb86cfcf1077be0ec6df",
+      "ar-x86_64": "e636b597a41f5232aa196a8b67ced7c0cabcf4b3b938a166f88ed46f6562bffa",
+      "ar4-arm64": "60d63aad4a60e21a97031f4c5d7d438230d078f001bc471cdb31be5eeed57c00",
+      "dy-arm64": "5c9eb4086305ddcfc7a3a6efe1d166d0e3a132bcbfb5a3322cdd723b932d3530",
+      "dy-arm64e": "ad6d3057310d71d67dda6136a9d5abfa8e06cbb5bd26372bd5493a1ca118e47b",
+      "dy-x86_64": "9e42a6b107d4357270f3f6e2a584bf58baa80701ce63e8de84230cb242e45283",
+      "dylib": "01dd1bdfd17926b6b66ccc6b8b38c1db31e036560e6d2b820f8a3ed39897884a",
+      "exe0-x86_64": "62fa7bfc3919d616786bf815661bb829b9d16d67d95ccee394744d99e485286a",
+      "i386": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+      "obj-arm64": "f635b6b968397e7ae2193b891e4c56d8bdca7d76c6e8d3498b376eba0281498e",
+      "obj-x86_64": "a74003f826440a14625258300b4659550aebbd4c6e4383496f4431178099ee79",
+      "obj4-arm64": "7155fd2cbabb556f53dffbb8485e80dc25ab83bb5ff26cd96f6b0e64b9d773e3",
+      "objv-x86_64": "d824154cc1776b4301823935f026990b24880e21a8dfcf7c14a72c65ab9f852e",
+      "wk-arm64": "57e72e325d0d38825dbdfb13a2d5f10d814888265b828331792ac134b1bdaf49",
+      "wk-x86_64": "09e2733ad531bafdc40c357a9e02a4b7d95ed8d41f0533a2d5aa893e4274bc44"
+     },
+     "linux": {
+      "ar-arm64": "d6a714ffbbe1a3d2402bfa13f3831f423355b338c434bb86cfcf1077be0ec6df",
+      "ar-x86_64": "e636b597a41f5232aa196a8b67ced7c0cabcf4b3b938a166f88ed46f6562bffa",
+      "ar4-arm64": "60d63aad4a60e21a97031f4c5d7d438230d078f001bc471cdb31be5eeed57c00",
+      "dy-arm64": "5c9eb4086305ddcfc7a3a6efe1d166d0e3a132bcbfb5a3322cdd723b932d3530",
+      "dy-arm64e": "ad6d3057310d71d67dda6136a9d5abfa8e06cbb5bd26372bd5493a1ca118e47b",
+      "dy-x86_64": "9e42a6b107d4357270f3f6e2a584bf58baa80701ce63e8de84230cb242e45283",
+      "dylib": "01dd1bdfd17926b6b66ccc6b8b38c1db31e036560e6d2b820f8a3ed39897884a",
+      "exe0-x86_64": "62fa7bfc3919d616786bf815661bb829b9d16d67d95ccee394744d99e485286a",
+      "i386": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+      "obj-arm64": "f635b6b968397e7ae2193b891e4c56d8bdca7d76c6e8d3498b376eba0281498e",
+      "obj-x86_64": "a74003f826440a14625258300b4659550aebbd4c6e4383496f4431178099ee79",
+      "obj4-arm64": "7155fd2cbabb556f53dffbb8485e80dc25ab83bb5ff26cd96f6b0e64b9d773e3",
+      "objv-x86_64": "d824154cc1776b4301823935f026990b24880e21a8dfcf7c14a72c65ab9f852e",
+      "wk-arm64": "57e72e325d0d38825dbdfb13a2d5f10d814888265b828331792ac134b1bdaf49",
+      "wk-x86_64": "09e2733ad531bafdc40c357a9e02a4b7d95ed8d41f0533a2d5aa893e4274bc44"
+     },
+     "equal": true
+    },
+    "create-exe": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    },
+    "create-exe-rev": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    },
+    "create-exe-one": {
+     "xcode": "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c",
+     "linux": "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c",
+     "equal": true
+    },
+    "create-dylib": {
+     "xcode": "cc24bd0bb2951d2e36c3dec566500107d4a1d8d0f02faa13e3844aaf87004317",
+     "linux": "cc24bd0bb2951d2e36c3dec566500107d4a1d8d0f02faa13e3844aaf87004317",
+     "equal": true
+    },
+    "create-dylib-e": {
+     "xcode": "9b8cacbd159ec26355eabad998f31356c82c9e0236911ebed97f50207f7b8831",
+     "linux": "9b8cacbd159ec26355eabad998f31356c82c9e0236911ebed97f50207f7b8831",
+     "equal": true
+    },
+    "create-exe-i386": {
+     "xcode": "48dee3df9cc68bc0f4e2454cf91a940d1f0ddca3f6fb73f40eb935ba043f2341",
+     "linux": "48dee3df9cc68bc0f4e2454cf91a940d1f0ddca3f6fb73f40eb935ba043f2341",
+     "equal": true
+    },
+    "create-obj": {
+     "xcode": "db40607f0d0a997849f4349c6aeeb48d2a5e3fc72b4352fb9a6d4e5fb1614c89",
+     "linux": "db40607f0d0a997849f4349c6aeeb48d2a5e3fc72b4352fb9a6d4e5fb1614c89",
+     "equal": true
+    },
+    "create-ar": {
+     "xcode": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "linux": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "equal": true
+    },
+    "create-ar-rev": {
+     "xcode": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "linux": "8e07a3c421cdf1ac4759fa5450f6fa6b6f562ec45faf9e5e2e9c99ffbfce4323",
+     "equal": true
+    },
+    "create-exe0": {
+     "xcode": "d03ef77b296e0c71434718a79b94f1e312525456ca34d01ebba5b0a90b8cf206",
+     "linux": "d03ef77b296e0c71434718a79b94f1e312525456ca34d01ebba5b0a90b8cf206",
+     "equal": true
+    },
+    "create-objv": {
+     "xcode": "02f363f0e6c7991e9d7147259da2e856d571972b08f70fe5db7fcc57dcc60f21",
+     "linux": "02f363f0e6c7991e9d7147259da2e856d571972b08f70fe5db7fcc57dcc60f21",
+     "equal": true
+    },
+    "create-i386-dy": {
+     "xcode": "8eb1b04f81a627077c8f85c5b8d4859fd5e76dd30e4d32019935035c1718851b",
+     "linux": "8eb1b04f81a627077c8f85c5b8d4859fd5e76dd30e4d32019935035c1718851b",
+     "equal": true
+    },
+    "create-i386-dy-arm": {
+     "xcode": "8098dbaec6d9e6c4d434dfd55f63f1971ad1d859c8ba2599fbe0b74270fc1cd5",
+     "linux": "8098dbaec6d9e6c4d434dfd55f63f1971ad1d859c8ba2599fbe0b74270fc1cd5",
+     "equal": true
+    },
+    "create-obj4": {
+     "xcode": "68a72e9f865fa01b472055694a0475556f003f4c9fd3cb715080a8ffb8c308c8",
+     "linux": "68a72e9f865fa01b472055694a0475556f003f4c9fd3cb715080a8ffb8c308c8",
+     "equal": true
+    },
+    "create-ar4": {
+     "xcode": "bccc311fe22070f199277d8153b04c47080a5379b07f095d86adfa33aaee1b4e",
+     "linux": "bccc311fe22070f199277d8153b04c47080a5379b07f095d86adfa33aaee1b4e",
+     "equal": true
+    },
+    "thin-rev-arm64": {
+     "xcode": "57e72e325d0d38825dbdfb13a2d5f10d814888265b828331792ac134b1bdaf49",
+     "linux": "57e72e325d0d38825dbdfb13a2d5f10d814888265b828331792ac134b1bdaf49",
+     "equal": true
+    },
+    "thin-rev-x86_64": {
+     "xcode": "09e2733ad531bafdc40c357a9e02a4b7d95ed8d41f0533a2d5aa893e4274bc44",
+     "linux": "09e2733ad531bafdc40c357a9e02a4b7d95ed8d41f0533a2d5aa893e4274bc44",
+     "equal": true
+    },
+    "thin-i386-i386": {
+     "xcode": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+     "linux": "f3b3d08f2b2f4311a55b738a71bcb95519c416938666e9eb8442401a2447f708",
+     "equal": true
+    },
+    "thin-dylib-arm64e": {
+     "xcode": "ad6d3057310d71d67dda6136a9d5abfa8e06cbb5bd26372bd5493a1ca118e47b",
+     "linux": "ad6d3057310d71d67dda6136a9d5abfa8e06cbb5bd26372bd5493a1ca118e47b",
+     "equal": true
+    },
+    "thin-dylib-x86_64": {
+     "xcode": "9e42a6b107d4357270f3f6e2a584bf58baa80701ce63e8de84230cb242e45283",
+     "linux": "9e42a6b107d4357270f3f6e2a584bf58baa80701ce63e8de84230cb242e45283",
+     "equal": true
+    }
+   }
+  }
+ },
+ "gate": "pass"
+}

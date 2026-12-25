@@ -1,0 +1,1866 @@
+# 10.INIX-715: Mac oracle run 42195571846 (xcode26, inix-715 549b0912): probe715 device answers, formats, render pipelines, function attributes, reflection, encoder sequence
+=== 715 HOST
+=== 715 BUILD
+=== 715 BEGIN snapshot xcode26
+P715 DEV name "Apple Paravirtual device"
+P715 DEV families 1001 1002 1003 1004 1005 2001 2002 3001 3002 3003
+P715 DEV areBarycentricCoordsSupported 1
+P715 DEV areProgrammableSamplePositionsSupported 1
+P715 DEV areRasterOrderGroupsSupported 1
+P715 DEV argumentBuffersSupport 1
+P715 DEV hasUnifiedMemory 1
+P715 DEV isDepth24Stencil8PixelFormatSupported 0
+P715 DEV isHeadless 0
+P715 DEV isLowPower 0
+P715 DEV isRemovable 0
+P715 DEV location 0
+P715 DEV locationNumber 0
+P715 DEV maxArgumentBufferSamplerCount 96
+P715 DEV maxBufferLength 8589934592
+P715 DEV maxThreadgroupMemoryLength 32768
+P715 DEV maxTransferRate 0
+P715 DEV maximumConcurrentCompilationTaskCount 2
+P715 DEV peerCount 0
+P715 DEV peerGroupID 0
+P715 DEV peerIndex 0
+P715 DEV queryTimestampFrequency 0
+P715 DEV readWriteTextureSupport 2
+P715 DEV recommendedMaxWorkingSetSize 11453251584
+P715 DEV registryID 4294967705
+P715 DEV shouldMaximizeConcurrentCompilation 0
+P715 DEV sparseTileSizeInBytes 16384
+P715 DEV supports32BitFloatFiltering 1
+P715 DEV supports32BitMSAA 1
+P715 DEV supportsBCTextureCompression 1
+P715 DEV supportsDynamicLibraries 0
+P715 DEV supportsFunctionPointers 0
+P715 DEV supportsFunctionPointersFromRender 0
+P715 DEV supportsPlacementSparse throws NSInvalidArgumentException
+P715 DEV supportsPrimitiveMotionBlur 0
+P715 DEV supportsPullModelInterpolation 1
+P715 DEV supportsQueryTextureLOD 0
+P715 DEV supportsRaytracing 0
+P715 DEV supportsRaytracingFromRender 0
+P715 DEV supportsRenderDynamicLibraries 0
+P715 DEV supportsShaderBarycentricCoordinates 1
+P715 DEV supportsLayeredRendering 1
+P715 DEV supportsSeparateDepthStencil 1
+P715 DEV productName "Paravirtual device" Paravirtual device
+P715 DEV maxTextureLayers 2048
+P715 DEV maxComputeThreadgroupMemory 65536
+P715 DEV supportsArrayOfTextures 1
+P715 DEV supportsWritableArrayOfTextures 0
+P715 DEV supportsReadWriteTextureArgumentsTier2 1
+P715 DEV supportsSIMDReduction 1
+P715 DEV supportsSIMDShufflesAndBroadcast 0
+P715 DEV supportsQuadShufflesAndBroadcast 1
+P715 DEV supportsFloat16BCubicFiltering 1
+P715 DEV supportsNorm16BCubicFiltering 1
+P715 DEV supportsCommandBufferJump 1
+P715 DEV supportsBufferWithIOSurface 1
+P715 DEV targetDeviceArchitecture obj <MTLTargetDeviceArchitecture: 0x9daca8980>
+P715 DEV supportsTextureWriteRoundingMode: 0:1 1:1 2:1 3:0
+P715 DEV supportsComputeCompressedTextureWrite 0
+P715 DEV supportsTextureSwizzle 1
+P715 DEV supportsDynamicAttributeStride 1
+P715 DEV isFloat32FilteringSupported 1
+P715 DEV isMsaa32bSupported 1
+P715 DEV supportsAtomicFloat 0
+P715 DEV supportsAtomicWaitNotify 0
+P715 DEV supportsConditionalLoadStore 1
+P715 DEV supportsFP8 0
+P715 DEV supportsMXU 0
+P715 DEV supportsSIMDShuffleAndFill 1
+P715 DEV MPSSupportsMTLDevice 1
+P715 DEV architecture.name "air64_v27"
+P715 DEV readWriteTextureSupport 2 argumentBuffersSupport 1
+P715 DEV supportsTextureSampleCount:1 1
+P715 DEV supportsTextureSampleCount:2 1
+P715 DEV supportsTextureSampleCount:4 1
+P715 DEV supportsTextureSampleCount:8 0
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:10 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:25 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:55 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:70 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:71 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:80 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:81 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:105 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:115 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:125 16
+P715 FMT 81 ok=1 fmt=81 usage=3
+=== 715 END snapshot
+=== 715 BEGIN formats 55
+P715 FMT 55 ok=1 fmt=55 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 70
+P715 FMT 70 ok=1 fmt=70 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 71
+P715 FMT 71 ok=1 fmt=71 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 80
+P715 FMT 80 ok=1 fmt=80 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 81
+P715 FMT 81 ok=1 fmt=81 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 115
+P715 FMT 115 ok=1 fmt=115 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 125
+P715 FMT 125 ok=1 fmt=125 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 500
+P715 FMT 500 ok=1 fmt=500 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 501
+P715 FMT 501 ok=1 fmt=501 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 502
+P715 FMT 502 ok=1 fmt=502 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 503
+P715 FMT 503 ok=1 fmt=503 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 504
+P715 FMT 504 ok=1 fmt=504 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 505
+P715 FMT 505 ok=1 fmt=505 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 520
+P715 FMT 520 ok=1 fmt=520 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 550
+P715 FMT 550 ok=1 fmt=550 usage=3
+=== 715 END formats
+=== 715 BEGIN formats 552
+P715 FMT 552 ok=1 fmt=552 usage=3
+=== 715 END formats
+=== 715 BEGIN srgb715 xcode26
+=== 715 END srgb715
+=== 715 BEGIN render710 xcode26
+R710 DEVICE Apple Paravirtual device
+R710 FAMILIES 1001,1002,1003,1004,1005,2001,2002,3001,3002,3003
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+R710 CASE scene frames=2 stable=1 fnv=6467b584acba3f2d nonbg=60
+=== 715 END render710
+=== 715 BEGIN render710seq xcode26
+P715 hooks function reflection=1
+P715 hooks mps unary=1 scale=0
+P715 hooks 359 methods (device and textures)
+P715 REFL fn:computeSDFGradient opt=0 binding sdfTexture type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:computeSDFGradient opt=0 binding gradientTexture type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:computeSDFGradient opt=0 binding boundingBoxOrigin type=0 index=0 access=0 used=1 argument=1 size=8 align=8 datatype=34 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 binding input type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:unwarpVideo opt=0 binding output type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:unwarpVideo opt=0 binding videoWarpAtlasParams type=0 index=0 access=0 used=1 argument=1 size=84 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member rateMax offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member rateMin offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u offset=8 type=1
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.h offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.x0 offset=8 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.y0 offset=12 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w0 offset=16 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w1 offset=20 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w1_minus_w0_recip offset=24 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w offset=36 type=1
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.w offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.h offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x0 offset=8 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x1 offset=12 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x2 offset=16 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x3 offset=20 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x4 offset=24 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y0 offset=28 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y1 offset=32 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y2 offset=36 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y4 offset=40 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.transposeEnable offset=44 type=53
+P715 REFL fn:unwarpVideo opt=0 binding videoVrrMapData type=0 index=1 access=0 used=1 argument=1 size=0 align=4 datatype=0 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 binding videoVrrRenderingParams type=0 index=2 access=0 used=1 argument=1 size=32 align=8 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrWarpMode offset=0 type=49
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrScreenSize offset=8 type=4
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrTextureSizeReciprocal offset=16 type=4
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrDebugMode offset=24 type=29
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding yuvTexture type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding alphaTexture type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding bgraTexture type=2 index=2 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:D2F6H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:D2F6H opt=0 params member dim offset=0 type=44
+P715 REFL fn:D2F6H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:D2F6H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:D2F6H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:D2F6H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:D2F6H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:D2F6H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:D2F6H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:D2F6H opt=0 params member scale offset=112 type=3
+P715 REFL fn:bilinear_scale opt=0 binding src type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinear_scale opt=0 binding dst type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinear_scale opt=0 binding s type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:bilinear_scale opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=32 align=8 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:bilinear_scale opt=0 params member inv_scale offset=0 type=4
+P715 REFL fn:bilinear_scale opt=0 params member translation offset=8 type=4
+P715 REFL fn:bilinear_scale opt=0 params member destination_origin offset=16 type=42
+P715 REFL fn:bilinear_scale opt=0 params member destination_size offset=20 type=42
+P715 REFL fn:bilinear_scale opt=0 params member offset offset=24 type=38
+P715 REFL fn:D2F6V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:D2F6V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:D2F6V opt=0 params member dim offset=0 type=44
+P715 REFL fn:D2F6V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:D2F6V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:D2F6V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:D2F6V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:D2F6V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:D2F6V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:D2F6V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:D2F6V opt=0 params member scale offset=112 type=3
+P715 REFL fn:F7H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:F7H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:F7H opt=0 params member dim offset=0 type=44
+P715 REFL fn:F7H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:F7H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:F7H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:F7H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:F7H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:F7H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:F7H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:F7H opt=0 params member scale offset=112 type=3
+P715 REFL fn:F7V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:F7V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:F7V opt=0 params member dim offset=0 type=44
+P715 REFL fn:F7V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:F7V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:F7V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:F7V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:F7V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:F7V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:F7V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:F7V opt=0 params member scale offset=112 type=3
+P715 REFL fn:U2P3F3H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:U2P3F3H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:U2P3F3H opt=0 params member dim offset=0 type=44
+P715 REFL fn:U2P3F3H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:U2P3F3H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:U2P3F3H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:U2P3F3H opt=0 params member scale offset=112 type=3
+P715 REFL fn:U2P3F3V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:U2P3F3V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:U2P3F3V opt=0 params member dim offset=0 type=44
+P715 REFL fn:U2P3F3V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:U2P3F3V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:U2P3F3V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:U2P3F3V opt=0 params member scale offset=112 type=3
+P715 REFL fn:vsUnlit opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 binding uniformsMaterial type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member colorTint offset=0 type=6
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member opacityThreshold offset=16 type=3
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:vsUnlit opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member opacityScale offset=20 type=3
+P715 REFL fn:fsUnlit opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:fsUnlit opt=3 binding entityConstants type=0 index=2 access=0 used=0 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:vsUnlit opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:vsUnlit opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:fsUnlit opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:fsUnlit opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:fsUnlit opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:vsUnlit opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:fsUnlit opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:vsUnlit opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:vsUnlit opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:vsUnlit opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:fsUnlit opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:fsUnlit opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:fsUnlit opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:vsUnlit opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:vsUnlit opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:fsUnlit opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:vsUnlit opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsUnlit opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:vsUnlit opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:fsUnlit opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:vsUnlit opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:vsUnlit opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:vsUnlit opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:vsUnlit opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:vsUnlit opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsUnlit opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:vsUnlit opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:vsUnlit opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:vsUnlit opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:fsUnlit opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:fsUnlit opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:fsUnlit opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:vsUnlit opt=3 binding uvConstants type=0 index=5 access=0 used=1 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvTransform offset=0 type=6
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvOffset offset=16 type=4
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvTransform1 offset=32 type=6
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvOffset1 offset=48 type=4
+P715 REFL fn:fsUnlit opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:fsUnlit opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:fsUnlit opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:fsUnlit opt=3 binding tonemapParams type=0 index=6 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 tonemapParams member whitePoint offset=0 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverWhitePoint offset=4 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member x0 offset=8 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member x1 offset=12 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member y0 offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member y1 offset=20 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member exposure offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member pivotFactor offset=28 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member contrast offset=32 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverPivotFactor offset=36 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverContrast offset=40 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments offset=44 type=2 array(len=3 stride=24 element=1)
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].offsX offset=0 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].offsY offset=4 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].scaleX offset=8 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].scaleY offset=12 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].lnA offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].B offset=20 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member colorRangeScaler offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member useBakedLUTs offset=120 type=53
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverExposure offset=124 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member edrScalar offset=128 type=3
+P715 REFL fn:fsUnlit opt=3 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsUnlit opt=3 binding textureBaseColor_sampler type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsUnlit opt=3 binding textureOpacity_sampler type=3 index=1 access=0 used=0 argument=1
+P715 REFL fn:fsUnlit opt=3 binding samplerIndexMap type=0 index=8 access=0 used=0 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 binding dmSampler type=3 index=2 access=0 used=0 argument=1
+P715 REFL fn:vsUnlit opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding uvConstants type=0 index=5 access=0 used=1 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding uniformsMaterial type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding entityConstants type=0 index=2 access=0 used=0 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding tonemapParams type=0 index=6 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsUnlit opt=0 binding textureBaseColor_sampler type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsUnlit opt=0 binding textureOpacity_sampler type=3 index=1 access=0 used=0 argument=1
+P715 REFL fn:fsUnlit opt=0 binding samplerIndexMap type=0 index=8 access=0 used=0 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding dmSampler type=3 index=2 access=0 used=0 argument=1
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: UnlitMaterialDefinition vsUnlit+fsUnlit [] [] 115
+P715 FN vsUnlit type=1 constants=0 vertexAttributes=15 stageInputAttributes=15
+P715 FNA vsUnlit position index=0 type=5 active=1
+P715 FNA vsUnlit color index=1 type=6 active=0
+P715 FNA vsUnlit normal index=2 type=5 active=0
+P715 FNA vsUnlit tangent index=3 type=5 active=0
+P715 FNA vsUnlit bitangent index=4 type=5 active=0
+P715 FNA vsUnlit vertDistanceToPlatterEdge index=5 type=3 active=0
+P715 FNA vsUnlit lightmapTexcoord index=6 type=4 active=0
+P715 FNA vsUnlit texcoord index=7 type=4 active=1
+P715 FNA vsUnlit texcoord1 index=8 type=4 active=0
+P715 FNA vsUnlit uv2 index=9 type=6 active=0
+P715 FNA vsUnlit uv3 index=10 type=6 active=0
+P715 FNA vsUnlit uv4 index=11 type=6 active=0
+P715 FNA vsUnlit uv5 index=12 type=6 active=0
+P715 FNA vsUnlit uv6 index=13 type=6 active=0
+P715 FNA vsUnlit uv7 index=14 type=6 active=0
+P715 FN fsUnlit type=2 constants=0 vertexAttributes=0 stageInputAttributes=0
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding outputColorCopy type=2 index=0 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding inputColor type=2 index=1 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding constants type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 constants member backgroundColor offset=0 type=6
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 constants member useOutputColorCopy offset=16 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 binding entityConstants type=0 index=0 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 binding viewConstants type=0 index=1 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=0 binding entityConstants type=0 index=0 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=0 binding viewConstants type=0 index=1 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding outputColorCopy type=2 index=0 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding inputColor type=2 index=1 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding constants type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: realityRendererBackgroundDefinition realityRendererBackgroundVertexShader+realityRendererBackgroundInlineFragmentShader [] [] 80
+P715 FN realityRendererBackgroundVertexShader type=1 constants=0 vertexAttributes=2 stageInputAttributes=2
+P715 FNA realityRendererBackgroundVertexShader position index=0 type=6 active=1
+P715 FNA realityRendererBackgroundVertexShader texcoord index=1 type=4 active=0
+P715 FN realityRendererBackgroundInlineFragmentShader type=2 constants=0 vertexAttributes=0 stageInputAttributes=0
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+P715 REFL fn:vsRealityPbr opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:fsRealityPbr opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:vsRealityPbr opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:fsRealityPbr opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:vsRealityPbr opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsRealityPbr opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:vsRealityPbr opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:fsRealityPbr opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:fsRealityPbr opt=3 binding realityPbrConstantsArray type=0 index=0 access=0 used=1 argument=1 size=160 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member baseColorTint offset=0 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member metallicScale offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member specularScale offset=20 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member roughnessScale offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveScale offset=28 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveScaleRGBA offset=32 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailBaseColorIntensity offset=48 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailNormalIntensity offset=52 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailMetallicIntensity offset=56 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailRoughnessIntensity offset=60 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailSpecularIntensity offset=64 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member lightmapIntensityLV offset=68 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member clearcoatScale offset=72 type=3
+P715 REFL fn:vsRealityPbr opt=3 binding vertexConstants type=0 index=5 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member uvTransform offset=0 type=6
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member uvOffset offset=16 type=4
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member meshScale offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member clearcoatRoughnessScale offset=76 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member opacityThreshold offset=80 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member ssoSamplingRadius offset=84 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member ssoSamplingBias offset=88 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member anisotropyLevelScale offset=92 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member anisotropyAngleScale offset=96 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveColor offset=112 type=5
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member sheenColor offset=128 type=5
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member opacityScale offset=144 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding iblConstants type=0 index=6 access=0 used=1 argument=1 size=208 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member rotation offset=0 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member intensityScale offset=48 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member mixFactor offset=52 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member mixColor offset=64 type=5
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member whitePointCorrection offset=80 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member wpcStrength offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member rotationBlend offset=144 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member blendFactor offset=192 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member postBlendSumFactor offset=196 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding specMaxEssAvgTable type=0 index=8 access=0 used=1 argument=1 size=2 align=4 datatype=16 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 binding tonemapParams type=0 index=10 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member whitePoint offset=0 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverWhitePoint offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member x0 offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member x1 offset=12 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member y0 offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member y1 offset=20 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member exposure offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member pivotFactor offset=28 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member contrast offset=32 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverPivotFactor offset=36 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverContrast offset=40 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments offset=44 type=2 array(len=3 stride=24 element=1)
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].offsX offset=0 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].offsY offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].scaleX offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].scaleY offset=12 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].lnA offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].B offset=20 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member colorRangeScaler offset=116 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member useBakedLUTs offset=120 type=53
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverExposure offset=124 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member edrScalar offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureRoughness type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureSpecular type=2 index=2 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureMetallic type=2 index=3 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureAmbientOcclusion type=2 index=4 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureEmissive type=2 index=5 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureNormal type=2 index=6 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureBrdf type=2 index=7 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureSpecMaxEss type=2 index=8 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding texturePrefilteredDiffuse type=2 index=9 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding texturePrefilteredSpecular type=2 index=10 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureAreaLightMaps type=2 index=11 access=0 used=0 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding tonemapLUT type=2 index=12 access=0 used=1 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding ispTonemapLUT type=2 index=14 access=0 used=0 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding dynamicSamplers type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsRealityPbr opt=3 binding samplerIndexMap type=0 index=13 access=0 used=1 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding vertexConstants type=0 index=5 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding realityPbrConstantsArray type=0 index=0 access=0 used=1 argument=1 size=160 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding iblConstants type=0 index=6 access=0 used=1 argument=1 size=208 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding specMaxEssAvgTable type=0 index=8 access=0 used=1 argument=1 size=2 align=4 datatype=16 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding tonemapParams type=0 index=10 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureRoughness type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureSpecular type=2 index=2 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureMetallic type=2 index=3 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureAmbientOcclusion type=2 index=4 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureEmissive type=2 index=5 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureNormal type=2 index=6 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureBrdf type=2 index=7 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureSpecMaxEss type=2 index=8 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding texturePrefilteredDiffuse type=2 index=9 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding texturePrefilteredSpecular type=2 index=10 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureAreaLightMaps type=2 index=11 access=0 used=0 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding tonemapLUT type=2 index=12 access=0 used=1 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding ispTonemapLUT type=2 index=14 access=0 used=0 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding dynamicSamplers type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsRealityPbr opt=0 binding samplerIndexMap type=0 index=13 access=0 used=1 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: Ball_baseColor_0.18_0.18_0.18_1_ vsRealityPbr+fsRealityPbr [] [] 115
+P715 FN vsRealityPbr type=1 constants=0 vertexAttributes=15 stageInputAttributes=15
+P715 FNA vsRealityPbr position index=0 type=5 active=1
+P715 FNA vsRealityPbr color index=1 type=6 active=0
+P715 FNA vsRealityPbr normal index=2 type=5 active=1
+P715 FNA vsRealityPbr tangent index=3 type=5 active=1
+P715 FNA vsRealityPbr bitangent index=4 type=5 active=1
+P715 FNA vsRealityPbr vertDistanceToPlatterEdge index=5 type=3 active=0
+P715 FNA vsRealityPbr lightmapTexcoord index=6 type=4 active=0
+P715 FNA vsRealityPbr texcoord index=7 type=4 active=1
+P715 FNA vsRealityPbr texcoord1 index=8 type=4 active=0
+P715 FNA vsRealityPbr uv2 index=9 type=6 active=0
+P715 FNA vsRealityPbr uv3 index=10 type=6 active=0
+P715 FNA vsRealityPbr uv4 index=11 type=6 active=0
+P715 FNA vsRealityPbr uv5 index=12 type=6 active=0
+P715 FNA vsRealityPbr uv6 index=13 type=6 active=0
+P715 FNA vsRealityPbr uv7 index=14 type=6 active=0
+R710 CASE scene frames=2 stable=1 fnv=6467b584acba3f2d nonbg=60
+=== 715 END render710seq
+=== 715 BEGIN render710probe xcode26
+P715 DEV name "Apple Paravirtual device"
+P715 DEV families 1001 1002 1003 1004 1005 2001 2002 3001 3002 3003
+P715 DEV areBarycentricCoordsSupported 1
+P715 DEV areProgrammableSamplePositionsSupported 1
+P715 DEV areRasterOrderGroupsSupported 1
+P715 DEV argumentBuffersSupport 1
+P715 DEV hasUnifiedMemory 1
+P715 DEV isDepth24Stencil8PixelFormatSupported 0
+P715 DEV isHeadless 0
+P715 DEV isLowPower 0
+P715 DEV isRemovable 0
+P715 DEV location 0
+P715 DEV locationNumber 0
+P715 DEV maxArgumentBufferSamplerCount 96
+P715 DEV maxBufferLength 8589934592
+P715 DEV maxThreadgroupMemoryLength 32768
+P715 DEV maxTransferRate 0
+P715 DEV maximumConcurrentCompilationTaskCount 2
+P715 DEV peerCount 0
+P715 DEV peerGroupID 0
+P715 DEV peerIndex 0
+P715 DEV queryTimestampFrequency 0
+P715 DEV readWriteTextureSupport 2
+P715 DEV recommendedMaxWorkingSetSize 11453251584
+P715 DEV registryID 4294967705
+P715 DEV shouldMaximizeConcurrentCompilation 0
+P715 DEV sparseTileSizeInBytes 16384
+P715 DEV supports32BitFloatFiltering 1
+P715 DEV supports32BitMSAA 1
+P715 DEV supportsBCTextureCompression 1
+P715 DEV supportsDynamicLibraries 0
+P715 DEV supportsFunctionPointers 0
+P715 DEV supportsFunctionPointersFromRender 0
+P715 DEV supportsPlacementSparse throws NSInvalidArgumentException
+P715 DEV supportsPrimitiveMotionBlur 0
+P715 DEV supportsPullModelInterpolation 1
+P715 DEV supportsQueryTextureLOD 0
+P715 DEV supportsRaytracing 0
+P715 DEV supportsRaytracingFromRender 0
+P715 DEV supportsRenderDynamicLibraries 0
+P715 DEV supportsShaderBarycentricCoordinates 1
+P715 DEV supportsLayeredRendering 1
+P715 DEV supportsSeparateDepthStencil 1
+P715 DEV productName "Paravirtual device" Paravirtual device
+P715 DEV maxTextureLayers 2048
+P715 DEV maxComputeThreadgroupMemory 65536
+P715 DEV supportsArrayOfTextures 1
+P715 DEV supportsWritableArrayOfTextures 0
+P715 DEV supportsReadWriteTextureArgumentsTier2 1
+P715 DEV supportsSIMDReduction 1
+P715 DEV supportsSIMDShufflesAndBroadcast 0
+P715 DEV supportsQuadShufflesAndBroadcast 1
+P715 DEV supportsFloat16BCubicFiltering 1
+P715 DEV supportsNorm16BCubicFiltering 1
+P715 DEV supportsCommandBufferJump 1
+P715 DEV supportsBufferWithIOSurface 1
+P715 DEV targetDeviceArchitecture obj <MTLTargetDeviceArchitecture: 0xbb6ca8980>
+P715 DEV supportsTextureWriteRoundingMode: 0:1 1:1 2:1 3:0
+P715 DEV supportsComputeCompressedTextureWrite 0
+P715 DEV supportsTextureSwizzle 1
+P715 DEV supportsDynamicAttributeStride 1
+P715 DEV isFloat32FilteringSupported 1
+P715 DEV isMsaa32bSupported 1
+P715 DEV supportsAtomicFloat 0
+P715 DEV supportsAtomicWaitNotify 0
+P715 DEV supportsConditionalLoadStore 1
+P715 DEV supportsFP8 0
+P715 DEV supportsMXU 0
+P715 DEV supportsSIMDShuffleAndFill 1
+P715 DEV MPSSupportsMTLDevice 1
+P715 DEV architecture.name "air64_v27"
+P715 DEV readWriteTextureSupport 2 argumentBuffersSupport 1
+P715 DEV supportsTextureSampleCount:1 1
+P715 DEV supportsTextureSampleCount:2 1
+P715 DEV supportsTextureSampleCount:4 1
+P715 DEV supportsTextureSampleCount:8 0
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:10 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:25 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:55 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:70 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:71 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:80 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:81 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:105 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:115 16
+P715 DEV minimumLinearTextureAlignmentForPixelFormat:125 16
+P715 CALL 1 DEV supportsFamily: (1001) -> 1
+P715 CALL 2 DEV supportsFamily: (1008) -> 0
+P715 CALL 3 DEV supportsFamily: (1002) -> 1
+P715 CALL 4 DEV supportsFamily: (1004) -> 1
+P715 CALL 5 DEV newTextureWithDescriptor: (desc(type=2 fmt=80 8x8x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=80 8x8 usage=3)
+P715 CALL 6 DEV newTextureWithDescriptor: (desc(type=2 fmt=80 8x8x1 mips=1 arr=1 samples=1 usage=3 storage=0)) -> tex(type=2 fmt=80 8x8 usage=3)
+P715 CALL 7 DEV newHeapWithDescriptor: (...) -> ...
+P715 CALL 8 DEV newCommandQueueWithDescriptor: (...) -> ...
+P715 CALL 9 DEV newCommandQueue (...) -> ...
+P715 CALL 10 DEV newTextureWithDescriptor: (desc(type=2 fmt=80 8x8x1 mips=1 arr=1 samples=1 usage=4 storage=2)) -> tex(type=2 fmt=80 8x8 usage=4)
+P715 CALL 11 CB device () first ()
+P715 CALL 12 CB errorOptions () first ()
+P715 CALL 13 CB renderCommandEncoderWithDescriptor: (obj) first (obj)
+P715 CALL 14 CB computeCommandEncoderWithDescriptor: (obj) first (obj)
+P715 CALL 15 CB computeCommandEncoder () first ()
+P715 CALL 16 DEV newLibraryWithSource:options:error: (...) -> ...
+P715 hooks function reflection=1
+P715 hooks mps unary=1 scale=0
+P715 hooks 359 methods (device and textures)
+P715 CALL 17 HEAP type () -> 0
+P715 CALL 18 DEV productName () -> "Paravirtual device"
+P715 CALL 19 DEV name () -> "Apple Paravirtual device"
+R710 DEVICE Apple Paravirtual device
+P715 CALL 20 DEV supportsFamily: (1003) -> 1
+P715 CALL 21 DEV supportsFamily: (1005) -> 1
+P715 CALL 22 DEV supportsFamily: (1006) -> 0
+P715 CALL 23 DEV supportsFamily: (1007) -> 0
+P715 CALL 24 DEV supportsFamily: (1009) -> 0
+P715 CALL 25 DEV supportsFamily: (1010) -> 0
+P715 CALL 26 DEV supportsFamily: (2001) -> 1
+P715 CALL 27 DEV supportsFamily: (2002) -> 1
+P715 CALL 28 DEV supportsFamily: (3001) -> 1
+P715 CALL 29 DEV supportsFamily: (3002) -> 1
+P715 CALL 30 DEV supportsFamily: (3003) -> 1
+P715 CALL 31 DEV supportsFamily: (4001) -> 0
+P715 CALL 32 DEV supportsFamily: (4002) -> 0
+P715 CALL 33 DEV supportsFamily: (5001) -> 0
+P715 CALL 34 DEV supportsFamily: (5002) -> 0
+R710 FAMILIES 1001,1002,1003,1004,1005,2001,2002,3001,3002,3003
+P715 CALL 35 DEV supportsRasterizationRateMapWithLayerCount: (2) -> 1
+P715 CALL 36 DEV areProgrammableSamplePositionsSupported () -> 1
+P715 CALL 37 DEV supportsVertexAmplificationCount: (2) -> 1
+P715 CALL 38 DEV supportsLayeredRendering () -> 1
+P715 CALL 39 DEV supportsSeparateDepthStencil () -> 1
+P715 CALL 40 DEV newBufferWithBytes:length:options: (...) -> ...
+P715 CALL 41 DEV newSamplerStateWithDescriptor: (...) -> ...
+P715 CALL 42 CB blitCommandEncoder () first ()
+P715 CALL 43 CB addCompletedHandler: (ptr) first (ptr)
+P715 CALL 44 CB commit () first ()
+P715 CALL 45 CB status () first ()
+P715 CALL 46 CB waitUntilCompleted () first ()
+P715 CALL 47 DEV maxTextureLayers () -> 2048
+P715 CALL 48 HEAP device () -> obj
+P715 CALL 49 DEV newTextureWithDescriptor: (desc(type=2 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=0 storage=2)) -> tex(type=2 fmt=70 1x1 usage=23)
+P715 CALL 50 DEV newTextureWithDescriptor: (desc(type=5 fmt=115 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=5 fmt=115 1x1 usage=1)
+P715 CALL 51 DEV newTextureWithDescriptor: (desc(type=7 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=7 fmt=70 1x1 usage=1)
+P715 CALL 52 DEV newTextureWithDescriptor: (desc(type=2 fmt=70 64x64x1 mips=7 arr=1 samples=1 usage=1 storage=2)) -> tex(type=2 fmt=70 64x64 usage=1)
+P715 CALL 53 DEV newTextureWithDescriptor: (desc(type=3 fmt=115 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=3 fmt=115 1x1 usage=1)
+P715 CALL 54 DEV newTextureWithDescriptor: (desc(type=6 fmt=115 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=6 fmt=115 1x1 usage=1)
+P715 CALL 55 DEV newTextureWithDescriptor: (desc(type=0 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=0 fmt=70 1x1 usage=1)
+P715 CALL 56 DEV newTextureWithDescriptor: (desc(type=1 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=1 fmt=70 1x1 usage=1)
+P715 CALL 57 DEV newTextureWithDescriptor: (desc(type=9 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=9 fmt=70 1x1 usage=1)
+P715 CALL 58 DEV newTextureWithDescriptor: (desc(type=2 fmt=70 1x1x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=70 1x1 usage=3)
+P715 CALL 59 DEV newTextureWithDescriptor: (desc(type=2 fmt=115 1x1x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=2 fmt=115 1x1 usage=1)
+P715 CALL 60 DEV newTextureWithDescriptor: (desc(type=2 fmt=73 1x1x1 mips=1 arr=1 samples=1 usage=0 storage=2)) -> tex(type=2 fmt=73 1x1 usage=23)
+P715 CALL 61 DEV newLibraryWithURL:error: (...) -> ...
+P715 CALL 62 DEV newFence (...) -> ...
+P715 CALL 63 DEV newEvent (...) -> ...
+P715 CALL 64 DEV newBufferWithLength:options: (...) -> ...
+P715 CALL 65 DEV newTextureWithDescriptor: (desc(type=2 fmt=115 128x128x1 mips=1 arr=1 samples=1 usage=1 storage=1)) -> tex(type=2 fmt=115 128x128 usage=1)
+P715 CALL 66 DEV newTextureWithDescriptor: (desc(type=2 fmt=25 32x32x1 mips=1 arr=1 samples=1 usage=1 storage=1)) -> tex(type=2 fmt=25 32x32 usage=1)
+P715 CALL 67 DEV newTextureWithDescriptor: (desc(type=3 fmt=115 64x64x1 mips=1 arr=2 samples=1 usage=1 storage=1)) -> tex(type=3 fmt=115 64x64 usage=1)
+P715 CALL 68 DEV isFloat32FilteringSupported () -> 1
+P715 CALL 69 DEV isMsaa32bSupported () -> 1
+P715 CALL 70 DEV newTextureWithDescriptor: (desc(type=3 fmt=55 34x34x1 mips=1 arr=256 samples=1 usage=1 storage=1)) -> tex(type=3 fmt=55 34x34 usage=1)
+P715 CALL 71 DEV supportsFunctionPointers () -> 0
+P715 CALL 72 DEV supportsTextureWriteRoundingMode: (0) -> 1
+P715 CALL 73 DEV argumentBuffersSupport () -> 1
+P715 CALL 74 DEV supportsRaytracing () -> 0
+P715 REFL fn:computeSDFGradient opt=0 binding sdfTexture type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:computeSDFGradient opt=0 binding gradientTexture type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:computeSDFGradient opt=0 binding boundingBoxOrigin type=0 index=0 access=0 used=1 argument=1 size=8 align=8 datatype=34 struct=0 pointer=1 vdbuffer=0
+P715 CALL 75 DEV newComputePipelineStateWithDescriptor:options:reflection:error: (...) -> ...
+P715 CALL 76 DEV newLibraryWithFile:error: (...) -> ...
+P715 CALL 77 DEV supportsBufferWithIOSurface () -> 1
+P715 CALL 78 DEV supportsTextureSwizzle () -> 1
+P715 CALL 79 DEV maxBufferLength () -> 8589934592
+P715 CALL 80 DEV newTextureWithDescriptor: (desc(type=2 fmt=70 64x64x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=2 fmt=70 64x64 usage=1)
+P715 CALL 81 DEV supportsShaderBarycentricCoordinates () -> 1
+P715 CALL 82 DEV newTextureWithDescriptor: (desc(type=2 fmt=80 64x64x1 mips=1 arr=1 samples=1 usage=7 storage=0)) -> tex(type=2 fmt=80 64x64 usage=7)
+P715 CALL 83 DEV newDefaultLibraryWithBundle:error: (...) -> ...
+P715 REFL fn:unwarpVideo opt=0 binding input type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:unwarpVideo opt=0 binding output type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:unwarpVideo opt=0 binding videoWarpAtlasParams type=0 index=0 access=0 used=1 argument=1 size=84 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member rateMax offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member rateMin offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u offset=8 type=1
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.h offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.x0 offset=8 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.y0 offset=12 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w0 offset=16 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w1 offset=20 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member u.w1_minus_w0_recip offset=24 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w offset=36 type=1
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.w offset=0 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.h offset=4 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x0 offset=8 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x1 offset=12 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x2 offset=16 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x3 offset=20 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.x4 offset=24 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y0 offset=28 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y1 offset=32 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y2 offset=36 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.y4 offset=40 type=3
+P715 REFL fn:unwarpVideo opt=0 videoWarpAtlasParams member w.transposeEnable offset=44 type=53
+P715 REFL fn:unwarpVideo opt=0 binding videoVrrMapData type=0 index=1 access=0 used=1 argument=1 size=0 align=4 datatype=0 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 binding videoVrrRenderingParams type=0 index=2 access=0 used=1 argument=1 size=32 align=8 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrWarpMode offset=0 type=49
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrScreenSize offset=8 type=4
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrTextureSizeReciprocal offset=16 type=4
+P715 REFL fn:unwarpVideo opt=0 videoVrrRenderingParams member videoVrrDebugMode offset=24 type=29
+P715 CALL 84 DEV newComputePipelineStateWithFunction:error: (...) -> ...
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding yuvTexture type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding alphaTexture type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinearScaleWithAlpha opt=0 binding bgraTexture type=2 index=2 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 CALL 85 DEV supportsTextureWriteRoundingMode: (2) -> 1
+P715 CALL 86 TEX [fmt=81 usage=3] textureType () -> 2
+P715 CALL 87 TEX [fmt=81 usage=3] width () -> 8
+P715 CALL 88 TEX [fmt=81 usage=3] height () -> 8
+P715 CALL 89 DEV newTextureWithDescriptor: (desc(type=2 fmt=81 8x8x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=81 8x8 usage=3)
+P715 CALL 91 TEX [fmt=81 usage=3] arrayLength () -> 1
+P715 CALL 92 DEV minimumLinearTextureAlignmentForPixelFormat: (81) -> 16
+P715 CALL 93 CB computeCommandEncoderWithDispatchType: (0) first (0)
+P715 REFL fn:D2F6H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:D2F6H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:D2F6H opt=0 params member dim offset=0 type=44
+P715 REFL fn:D2F6H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:D2F6H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:D2F6H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:D2F6H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:D2F6H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:D2F6H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:D2F6H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:D2F6H opt=0 params member scale offset=112 type=3
+P715 REFL fn:bilinear_scale opt=0 binding src type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinear_scale opt=0 binding dst type=2 index=1 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:bilinear_scale opt=0 binding s type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:bilinear_scale opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=32 align=8 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:bilinear_scale opt=0 params member inv_scale offset=0 type=4
+P715 REFL fn:bilinear_scale opt=0 params member translation offset=8 type=4
+P715 REFL fn:bilinear_scale opt=0 params member destination_origin offset=16 type=42
+P715 REFL fn:bilinear_scale opt=0 params member destination_size offset=20 type=42
+P715 REFL fn:bilinear_scale opt=0 params member offset offset=24 type=38
+P715 CALL 94 ENC setComputePipelineState: (obj) first (obj)
+P715 CALL 95 ENC setTexture:atIndex: (tex(type=2 fmt=81 8x8 usage=3),0) first (tex(type=2 fmt=81 8x8 usage=3),0)
+P715 CALL 96 ENC setTexture:atIndex: (tex(type=2 fmt=81 8x8 usage=3),1) first (tex(type=2 fmt=81 8x8 usage=3),1)
+P715 CALL 97 ENC setSamplerState:atIndex: (obj,0) first (obj,0)
+P715 CALL 98 ENC setBytes:length:atIndex: (ptr,32,0) first (ptr,32,0)
+P715 CALL 99 ENC memoryBarrierWithScope: (3) first (3)
+P715 CALL 100 CB retainedReferences () first ()
+P715 CALL 102 DEV minimumLinearTextureAlignmentForPixelFormat: (115) -> 16
+P715 REFL fn:D2F6V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:D2F6V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:D2F6V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:D2F6V opt=0 params member dim offset=0 type=44
+P715 REFL fn:D2F6V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:D2F6V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:D2F6V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:D2F6V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:D2F6V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:D2F6V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:D2F6V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:D2F6V opt=0 params member scale offset=112 type=3
+P715 CALL 103 HEAP size () -> 2097152
+P715 CALL 104 HEAP newTextureWithDescriptor: (desc(type=2 fmt=115 8x10x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=115 8x10 usage=3)
+P715 CALL 105 ENC setTexture:atIndex: (tex(type=2 fmt=115 8x10 usage=3),0) first (tex(type=2 fmt=115 8x10 usage=3),0)
+P715 CALL 106 ENC setBytes:length:atIndex: (ptr,*,0) first (ptr,128,0)
+P715 CALL 107 HEAP maxAvailableSizeWithAlignment: (256) -> 2096128
+P715 REFL fn:F7H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:F7H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:F7H opt=0 params member dim offset=0 type=44
+P715 REFL fn:F7H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:F7H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:F7H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:F7H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:F7H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:F7H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:F7H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:F7H opt=0 params member scale offset=112 type=3
+P715 CALL 108 HEAP newTextureWithDescriptor: (desc(type=2 fmt=115 10x10x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=115 10x10 usage=3)
+P715 CALL 109 ENC setTexture:atIndex: (tex(type=2 fmt=115 10x10 usage=3),0) first (tex(type=2 fmt=115 10x10 usage=3),0)
+P715 CALL 110 ENC setTexture:atIndex: (tex(type=2 fmt=115 8x10 usage=3),1) first (tex(type=2 fmt=115 8x10 usage=3),1)
+P715 REFL fn:F7V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:F7V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:F7V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:F7V opt=0 params member dim offset=0 type=44
+P715 REFL fn:F7V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:F7V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:F7V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:F7V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:F7V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:F7V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:F7V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:F7V opt=0 params member scale offset=112 type=3
+P715 CALL 111 HEAP maxAvailableSizeWithAlignment: (256) -> 2094080
+P715 CALL 112 HEAP newTextureWithDescriptor: (desc(type=2 fmt=115 10x8x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=115 10x8 usage=3)
+P715 CALL 113 ENC setTexture:atIndex: (tex(type=2 fmt=115 10x8 usage=3),0) first (tex(type=2 fmt=115 10x8 usage=3),0)
+P715 CALL 114 ENC setTexture:atIndex: (tex(type=2 fmt=115 10x10 usage=3),1) first (tex(type=2 fmt=115 10x10 usage=3),1)
+P715 REFL fn:U2P3F3H opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3H opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3H opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:U2P3F3H opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:U2P3F3H opt=0 params member dim offset=0 type=44
+P715 REFL fn:U2P3F3H opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:U2P3F3H opt=0 params member l0 offset=16 type=6
+P715 REFL fn:U2P3F3H opt=0 params member l1 offset=32 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w0 offset=48 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w1 offset=64 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w2 offset=80 type=6
+P715 REFL fn:U2P3F3H opt=0 params member w3 offset=96 type=6
+P715 REFL fn:U2P3F3H opt=0 params member scale offset=112 type=3
+P715 CALL 115 HEAP newTextureWithDescriptor: (desc(type=2 fmt=115 6x6x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=115 6x6 usage=3)
+P715 CALL 116 ENC setTexture:atIndex: (tex(type=2 fmt=115 6x6 usage=3),0) first (tex(type=2 fmt=115 6x6 usage=3),0)
+P715 CALL 117 ENC setTexture:atIndex: (tex(type=2 fmt=115 10x8 usage=3),1) first (tex(type=2 fmt=115 10x8 usage=3),1)
+P715 REFL fn:U2P3F3V opt=0 binding out type=2 index=0 access=2 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3V opt=0 binding src type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=3 depth=0 arraylength=1
+P715 REFL fn:U2P3F3V opt=0 binding sam type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:U2P3F3V opt=0 binding params type=0 index=0 access=0 used=1 argument=1 size=128 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:U2P3F3V opt=0 params member dim offset=0 type=44
+P715 REFL fn:U2P3F3V opt=0 params member st_origin offset=8 type=4
+P715 REFL fn:U2P3F3V opt=0 params member l0 offset=16 type=6
+P715 REFL fn:U2P3F3V opt=0 params member l1 offset=32 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w0 offset=48 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w1 offset=64 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w2 offset=80 type=6
+P715 REFL fn:U2P3F3V opt=0 params member w3 offset=96 type=6
+P715 REFL fn:U2P3F3V opt=0 params member scale offset=112 type=3
+P715 CALL 118 HEAP maxAvailableSizeWithAlignment: (256) -> 2095616
+P715 CALL 119 HEAP newTextureWithDescriptor: (desc(type=2 fmt=115 8x6x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=115 8x6 usage=3)
+P715 CALL 120 ENC setTexture:atIndex: (tex(type=2 fmt=115 8x6 usage=3),0) first (tex(type=2 fmt=115 8x6 usage=3),0)
+P715 CALL 121 ENC setTexture:atIndex: (tex(type=2 fmt=115 6x6 usage=3),1) first (tex(type=2 fmt=115 6x6 usage=3),1)
+P715 CALL 122 ENC setTexture:atIndex: (tex(type=2 fmt=115 8x6 usage=3),1) first (tex(type=2 fmt=115 8x6 usage=3),1)
+P715 CALL 123 DEV newTextureWithDescriptor: (desc(type=2 fmt=55 8x8x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 8x8 usage=3)
+P715 CALL 125 DEV minimumLinearTextureAlignmentForPixelFormat: (55) -> 16
+P715 CALL 126 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x8 usage=3),0) first (tex(type=2 fmt=55 8x8 usage=3),0)
+P715 CALL 127 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x8 usage=3),1) first (tex(type=2 fmt=55 8x8 usage=3),1)
+P715 CALL 129 HEAP maxAvailableSizeWithAlignment: (256) -> 2097152
+P715 CALL 130 HEAP newTextureWithDescriptor: (desc(type=2 fmt=55 8x10x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 8x10 usage=3)
+P715 CALL 131 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x10 usage=3),0) first (tex(type=2 fmt=55 8x10 usage=3),0)
+P715 CALL 132 HEAP maxAvailableSizeWithAlignment: (256) -> 2096640
+P715 CALL 133 HEAP newTextureWithDescriptor: (desc(type=2 fmt=55 10x10x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 10x10 usage=3)
+P715 CALL 134 ENC setTexture:atIndex: (tex(type=2 fmt=55 10x10 usage=3),0) first (tex(type=2 fmt=55 10x10 usage=3),0)
+P715 CALL 135 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x10 usage=3),1) first (tex(type=2 fmt=55 8x10 usage=3),1)
+P715 CALL 136 HEAP newTextureWithDescriptor: (desc(type=2 fmt=55 10x8x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 10x8 usage=3)
+P715 CALL 137 ENC setTexture:atIndex: (tex(type=2 fmt=55 10x8 usage=3),0) first (tex(type=2 fmt=55 10x8 usage=3),0)
+P715 CALL 138 ENC setTexture:atIndex: (tex(type=2 fmt=55 10x10 usage=3),1) first (tex(type=2 fmt=55 10x10 usage=3),1)
+P715 CALL 139 HEAP newTextureWithDescriptor: (desc(type=2 fmt=55 6x6x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 6x6 usage=3)
+P715 CALL 140 ENC setTexture:atIndex: (tex(type=2 fmt=55 6x6 usage=3),0) first (tex(type=2 fmt=55 6x6 usage=3),0)
+P715 CALL 141 ENC setTexture:atIndex: (tex(type=2 fmt=55 10x8 usage=3),1) first (tex(type=2 fmt=55 10x8 usage=3),1)
+P715 CALL 142 HEAP maxAvailableSizeWithAlignment: (256) -> 2096384
+P715 CALL 143 HEAP newTextureWithDescriptor: (desc(type=2 fmt=55 8x6x1 mips=1 arr=1 samples=1 usage=3 storage=2)) -> tex(type=2 fmt=55 8x6 usage=3)
+P715 CALL 144 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x6 usage=3),0) first (tex(type=2 fmt=55 8x6 usage=3),0)
+P715 CALL 145 ENC setTexture:atIndex: (tex(type=2 fmt=55 6x6 usage=3),1) first (tex(type=2 fmt=55 6x6 usage=3),1)
+P715 CALL 146 ENC setTexture:atIndex: (tex(type=2 fmt=55 8x6 usage=3),1) first (tex(type=2 fmt=55 8x6 usage=3),1)
+P715 CALL 147 DEV newTextureWithDescriptor: (desc(type=5 fmt=25 64x64x1 mips=1 arr=1 samples=1 usage=1 storage=2)) -> tex(type=5 fmt=25 64x64 usage=1)
+P715 CALL 148 DEV newTextureWithDescriptor: (desc(type=2 fmt=70 120x92x1 mips=7 arr=1 samples=1 usage=1 storage=1)) -> tex(type=2 fmt=70 120x92 usage=1)
+P715 CALL 149 HEAP setPurgeableState: (3) -> 2
+P715 CALL 150 TEX [fmt=81 usage=3] device () -> obj
+P715 CALL 151 DEV newTextureWithDescriptor: (desc(type=5 fmt=25 128x128x1 mips=8 arr=1 samples=1 usage=1 storage=2)) -> tex(type=5 fmt=25 128x128 usage=1)
+P715 CALL 152 DEV newTextureWithDescriptor: (desc(type=2 fmt=25 256x256x1 mips=9 arr=1 samples=1 usage=1 storage=1)) -> tex(type=2 fmt=25 256x256 usage=1)
+P715 CALL 153 DEV newTextureWithDescriptor: (desc(type=0 fmt=55 1024x1x1 mips=1 arr=1 samples=1 usage=1 storage=1)) -> tex(type=0 fmt=55 1024x1 usage=1)
+P715 CALL 154 DEV newTextureWithDescriptor: (desc(type=3 fmt=115 40x32x1 mips=1 arr=2 samples=1 usage=7 storage=2)) -> tex(type=3 fmt=115 40x32 usage=7)
+P715 CALL 155 DEV newTextureWithDescriptor: (desc(type=3 fmt=115 56x48x1 mips=1 arr=2 samples=1 usage=7 storage=2)) -> tex(type=3 fmt=115 56x48 usage=7)
+P715 CALL 156 DEV newTextureWithDescriptor: (desc(type=3 fmt=115 224x192x1 mips=1 arr=2 samples=1 usage=7 storage=2)) -> tex(type=3 fmt=115 224x192 usage=7)
+P715 CALL 157 CB setLabel: ("UploadCommandBuffer") first ("UploadCommandBuffer")
+P715 CALL 158 CB setLabel: ("Initial CB 1") first ("Initial CB 1")
+P715 CALL 159 DEV newTextureWithDescriptor: (desc(type=2 fmt=115 64x64x1 mips=1 arr=1 samples=1 usage=5 storage=2)) -> tex(type=2 fmt=115 64x64 usage=5)
+P715 CALL 160 DEV newTextureWithDescriptor: (desc(type=2 fmt=252 64x64x1 mips=1 arr=1 samples=1 usage=4 storage=2)) -> tex(type=2 fmt=252 64x64 usage=4)
+P715 CALL 161 DEV newTextureWithDescriptor: (desc(type=2 fmt=253 64x64x1 mips=1 arr=1 samples=1 usage=4 storage=2)) -> tex(type=2 fmt=253 64x64 usage=4)
+P715 CALL 162 ENC waitForFence:beforeStages: (obj,1) first (obj,1)
+P715 CALL 163 ENC setCullMode: (2) first (2)
+P715 CALL 164 ENC setTriangleFillMode: (0) first (0)
+P715 CALL 165 ENC setStencilFrontReferenceValue:backReferenceValue: (0,0) first (0,0)
+P715 REFL fn:fsUnlit opt=3 binding uniformsMaterial type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member colorTint offset=0 type=6
+P715 REFL fn:vsUnlit opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member opacityThreshold offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 uniformsMaterial member opacityScale offset=20 type=3
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:fsUnlit opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 binding entityConstants type=0 index=2 access=0 used=0 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsUnlit opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:vsUnlit opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:fsUnlit opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:vsUnlit opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:fsUnlit opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:vsUnlit opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:fsUnlit opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:fsUnlit opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:vsUnlit opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:fsUnlit opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:vsUnlit opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsUnlit opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:fsUnlit opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:fsUnlit opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:fsUnlit opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:fsUnlit opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:vsUnlit opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:fsUnlit opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:vsUnlit opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:vsUnlit opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsUnlit opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsUnlit opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:fsUnlit opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:vsUnlit opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsUnlit opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:fsUnlit opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:vsUnlit opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:vsUnlit opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsUnlit opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsUnlit opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:vsUnlit opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:fsUnlit opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsUnlit opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:vsUnlit opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsUnlit opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsUnlit opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:vsUnlit opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:fsUnlit opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:fsUnlit opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:vsUnlit opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:fsUnlit opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:vsUnlit opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:vsUnlit opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:fsUnlit opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:vsUnlit opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:vsUnlit opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:fsUnlit opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:vsUnlit opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:vsUnlit opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:fsUnlit opt=3 binding tonemapParams type=0 index=6 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 binding uvConstants type=0 index=5 access=0 used=1 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvTransform offset=0 type=6
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvOffset offset=16 type=4
+P715 REFL fn:fsUnlit opt=3 tonemapParams member whitePoint offset=0 type=3
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvTransform1 offset=32 type=6
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverWhitePoint offset=4 type=3
+P715 REFL fn:vsUnlit opt=3 uvConstants member uvOffset1 offset=48 type=4
+P715 REFL fn:fsUnlit opt=3 tonemapParams member x0 offset=8 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member x1 offset=12 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member y0 offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member y1 offset=20 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member exposure offset=24 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member pivotFactor offset=28 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member contrast offset=32 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverPivotFactor offset=36 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverContrast offset=40 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments offset=44 type=2 array(len=3 stride=24 element=1)
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].offsX offset=0 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].offsY offset=4 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].scaleX offset=8 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].scaleY offset=12 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].lnA offset=16 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member segments[].B offset=20 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member colorRangeScaler offset=116 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member useBakedLUTs offset=120 type=53
+P715 REFL fn:fsUnlit opt=3 tonemapParams member oneOverExposure offset=124 type=3
+P715 REFL fn:fsUnlit opt=3 tonemapParams member edrScalar offset=128 type=3
+P715 REFL fn:fsUnlit opt=3 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsUnlit opt=3 binding textureBaseColor_sampler type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsUnlit opt=3 binding textureOpacity_sampler type=3 index=1 access=0 used=0 argument=1
+P715 REFL fn:fsUnlit opt=3 binding samplerIndexMap type=0 index=8 access=0 used=0 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=3 binding dmSampler type=3 index=2 access=0 used=0 argument=1
+P715 CALL 166 DEV newDepthStencilStateWithDescriptor: (...) -> ...
+P715 CALL 167 DEV supportsTextureSampleCount: (1) -> 1
+P715 REFL fn:vsUnlit opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsUnlit opt=0 binding uvConstants type=0 index=5 access=0 used=1 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding uniformsMaterial type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding entityConstants type=0 index=2 access=0 used=0 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding tonemapParams type=0 index=6 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsUnlit opt=0 binding textureBaseColor_sampler type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsUnlit opt=0 binding textureOpacity_sampler type=3 index=1 access=0 used=0 argument=1
+P715 REFL fn:fsUnlit opt=0 binding samplerIndexMap type=0 index=8 access=0 used=0 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsUnlit opt=0 binding dmSampler type=3 index=2 access=0 used=0 argument=1
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: UnlitMaterialDefinition vsUnlit+fsUnlit [] [] 115
+P715 FN vsUnlit type=1 constants=0 vertexAttributes=15 stageInputAttributes=15
+P715 FNA vsUnlit position index=0 type=5 active=1
+P715 FNA vsUnlit color index=1 type=6 active=0
+P715 FNA vsUnlit normal index=2 type=5 active=0
+P715 FNA vsUnlit tangent index=3 type=5 active=0
+P715 FNA vsUnlit bitangent index=4 type=5 active=0
+P715 FNA vsUnlit vertDistanceToPlatterEdge index=5 type=3 active=0
+P715 FNA vsUnlit lightmapTexcoord index=6 type=4 active=0
+P715 FNA vsUnlit texcoord index=7 type=4 active=1
+P715 FNA vsUnlit texcoord1 index=8 type=4 active=0
+P715 FNA vsUnlit uv2 index=9 type=6 active=0
+P715 FNA vsUnlit uv3 index=10 type=6 active=0
+P715 FNA vsUnlit uv4 index=11 type=6 active=0
+P715 FNA vsUnlit uv5 index=12 type=6 active=0
+P715 FNA vsUnlit uv6 index=13 type=6 active=0
+P715 FNA vsUnlit uv7 index=14 type=6 active=0
+P715 FN fsUnlit type=2 constants=0 vertexAttributes=0 stageInputAttributes=0
+P715 CALL 168 DEV newRenderPipelineStateWithDescriptor:options:reflection:error: (...) -> ...
+P715 CALL 169 ENC setRenderPipelineState: (obj) first (obj)
+P715 CALL 170 ENC setDepthStencilState: (obj) first (obj)
+P715 CALL 171 ENC setVertexBuffer:offset:atIndex: (buf,*,1) first (buf(len=65536),28160,1)
+P715 CALL 172 ENC setVertexBuffer:offset:atIndex: (buf,*,2) first (buf(len=65536),28416,2)
+P715 CALL 173 ENC setVertexBuffer:offset:atIndex: (buf,*,3) first (buf(len=65536),28672,3)
+P715 CALL 174 ENC setVertexBuffer:offset:atIndex: (buf,*,4) first (buf(len=65536),29696,4)
+P715 CALL 175 ENC setFragmentBuffer:offset:atIndex: (buf,*,1) first (buf(len=65536),28160,1)
+P715 CALL 176 ENC setFragmentBuffer:offset:atIndex: (buf,*,2) first (buf(len=65536),28416,2)
+P715 CALL 177 ENC setFragmentBuffer:offset:atIndex: (buf,*,3) first (buf(len=65536),28672,3)
+P715 CALL 178 ENC setFragmentBuffer:offset:atIndex: (buf,*,4) first (buf(len=65536),29696,4)
+P715 CALL 179 ENC setVertexBuffer:offset:atIndex: (buf,*,5) first (buf(len=65536),29952,5)
+P715 CALL 180 ENC setVertexBuffer:offset:atIndex: (buf,0,0) first (buf(len=1392),0,0)
+P715 CALL 181 ENC setVertexBuffer:offset:atIndex: (buf,*,6) first (buf(len=1392),576,6)
+P715 CALL 182 ENC setFragmentBuffer:offset:atIndex: (buf,*,0) first (buf(len=65536),30208,0)
+P715 CALL 183 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),0) first (tex(type=2 fmt=70 1x1 usage=23),0)
+P715 CALL 184 ENC setFragmentBuffer:offset:atIndex: (buf,0,6) first (buf(len=132),0,6)
+P715 CALL 185 ENC setFragmentBuffer:offset:atIndex: (buf,*,8) first (buf(len=65536),27904,8)
+P715 CALL 186 ENC setFragmentSamplerState:atIndex: (obj,0) first (obj,0)
+P715 CALL 187 ENC setFragmentSamplerState:atIndex: (obj,1) first (obj,1)
+P715 CALL 188 ENC setFragmentSamplerState:atIndex: (obj,2) first (obj,2)
+P715 CALL 189 ENC setFrontFacingWinding: (1) first (1)
+P715 CALL 190 ENC setViewports:count: (ptr,1) first (ptr,1)
+P715 CALL 191 ENC drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset: (3,36,0,buf,0) first (3,36,0,buf(len=72),0)
+P715 CALL 192 ENC updateFence:afterStages: (obj,2) first (obj,2)
+P715 CALL 193 ENC waitForFence:beforeStages: (obj,2) first (obj,2)
+P715 CALL 194 ENC setCullMode: (0) first (0)
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding outputColorCopy type=2 index=0 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 binding entityConstants type=0 index=0 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding inputColor type=2 index=1 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 binding constants type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 constants member backgroundColor offset=0 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=3 constants member useOutputColorCopy offset=16 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 binding viewConstants type=0 index=1 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:realityRendererBackgroundVertexShader opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:realityRendererBackgroundVertexShader opt=0 binding entityConstants type=0 index=0 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundVertexShader opt=0 binding viewConstants type=0 index=1 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding outputColorCopy type=2 index=0 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding inputColor type=2 index=1 access=0 used=1 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:realityRendererBackgroundInlineFragmentShader opt=0 binding constants type=0 index=0 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: realityRendererBackgroundDefinition realityRendererBackgroundVertexShader+realityRendererBackgroundInlineFragmentShader [] [] 80
+P715 FN realityRendererBackgroundVertexShader type=1 constants=0 vertexAttributes=2 stageInputAttributes=2
+P715 FNA realityRendererBackgroundVertexShader position index=0 type=6 active=1
+P715 FNA realityRendererBackgroundVertexShader texcoord index=1 type=4 active=0
+P715 FN realityRendererBackgroundInlineFragmentShader type=2 constants=0 vertexAttributes=0 stageInputAttributes=0
+P715 CALL 195 ENC setVertexBuffer:offset:atIndex: (buf,*,0) first (buf(len=65536),30720,0)
+P715 CALL 196 ENC setVertexBuffer:offset:atIndex: (buf,0,2) first (buf(len=64),0,2)
+P715 CALL 197 ENC setFragmentTexture:atIndex: (tex(type=3 fmt=70 1x1 usage=23),0) first (tex(type=3 fmt=70 1x1 usage=23),0)
+P715 CALL 198 ENC setFragmentTexture:atIndex: (tex(type=3 fmt=115 64x64 usage=5),1) first (tex(type=3 fmt=115 64x64 usage=5),1)
+P715 CALL 199 ENC drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset: (3,6,0,buf,0) first (3,6,0,buf(len=12),0)
+P715 CALL 200 CB addScheduledHandler: (ptr) first (ptr)
+P715 CALL 201 CB setLabel: ("SharedEventSignalBuffer") first ("SharedEventSignalBuffer")
+P715 CALL 202 CB encodeSignalEvent:value: (obj,1) first (obj,1)
+P715 CALL 203 CB setLabel: ("Initial CB 2") first ("Initial CB 2")
+P715 CALL 204 CB encodeWaitForEvent:value: (obj,1) first (obj,1)
+P715 CALL 205 CB encodeSignalEvent:value: (obj,2) first (obj,2)
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+P715 CALL 206 CB setLabel: ("Initial CB 3") first ("Initial CB 3")
+P715 CALL 207 CB encodeWaitForEvent:value: (obj,2) first (obj,2)
+P715 REFL fn:vsRealityPbr opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:vsRealityPbr opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:vsRealityPbr opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:fsRealityPbr opt=3 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member objectToCrWorld offset=0 type=15
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member normalToCrWorld offset=64 type=11
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member povcControl offset=112 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member screenSpaceDepthBias offset=116 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsRealityPbr opt=3 instanceConstantsArray member userInstanceIndex offset=120 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsRealityPbr opt=3 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member lodDrawInfo offset=0 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member fadeOpacity offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member tintFactor offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member debugMode offset=12 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice offset=16 type=1
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice.offset offset=0 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member clippingIndexSlice.count offset=2 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member samplerIndexCount offset=20 type=33
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member sfFactor offset=24 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member instanceCount offset=28 type=33
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member fakeFresnelOpacityBasedBoostFactor offset=32 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btTextureReadIndex offset=36 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member stencilReferenceValue offset=37 type=49
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member receivesIBLShadow offset=38 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member environmentLightingWeight offset=40 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member portalPlane offset=48 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member dfColor offset=64 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member dfColorStraight offset=80 type=6
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member entityIdentifier offset=96 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member meshPartIdentifier offset=104 type=85
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btUIBreakthroughEnabled offset=112 type=53
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member btUIBreakthroughInfluence offset=114 type=16
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member meshShadowIntensity offset=116 type=3
+P715 REFL fn:vsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member lightGroupIdentifier offset=120 type=41
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member depthMitigationTransitionFactor offset=124 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member sceneUnderstandingTransitionFactor offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionTransitionFactor offset=132 type=3
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member invPortalLightBlendDistance offset=136 type=16
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member automaticallyInstanced offset=138 type=53
+P715 REFL fn:fsRealityPbr opt=3 entityConstants member visualDepthStaticOcclusionDepthBias offset=140 type=16
+P715 REFL fn:fsRealityPbr opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToViewArray offset=0 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToPhysicalCameraArray offset=128 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToProjArray offset=256 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crWorldToHomographyArray offset=384 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewToProjArray offset=512 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member projToViewArray offset=640 type=2 array(len=2 stride=64 element=15)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member crwsCameraPositionArray offset=768 type=2 array(len=2 stride=16 element=5)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vrrMapPhysicalSizeArray offset=800 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportPercentsArray offset=832 type=2 array(len=2 stride=16 element=6)
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportPercents offset=864 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetSize offset=880 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vrrMapScreenSize offset=896 type=6
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetColorFormats offset=912 type=32
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member renderTargetDepthStencilFormatSampleCount offset=928 type=30
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member tonemapInPlace offset=936 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member viewportCount offset=940 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member useVertexAmplification offset=944 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsRealityPbr opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member povcClipDistance offset=948 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member cameraEye offset=952 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member additiveTintColor offset=960 type=5
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingFadeoutDistanceNormalization offset=976 type=16
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingTotalFadeoutDistance offset=978 type=16
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member vignettingPivotPosition offset=992 type=5
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:vsRealityPbr opt=3 viewConstants member portalClipPlane offset=1008 type=6
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:vsRealityPbr opt=3 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:fsRealityPbr opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member crwsReferencePosition offset=0 type=5
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member time offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding realityPbrConstantsArray type=0 index=0 access=0 used=1 argument=1 size=160 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member baseColorTint offset=0 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member metallicScale offset=16 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member frameCount offset=20 type=33
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member specularScale offset=20 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member immersiveEnvironmentCompositingOpacity offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member roughnessScale offset=24 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member immersiveEnvironmentCurveState offset=28 type=49
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveScale offset=28 type=3
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member dfColor offset=32 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveScaleRGBA offset=32 type=6
+P715 REFL fn:vsRealityPbr opt=3 globalConstants member dfColorStraight offset=48 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailBaseColorIntensity offset=48 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailNormalIntensity offset=52 type=3
+P715 REFL fn:vsRealityPbr opt=3 binding vertexConstants type=0 index=5 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailMetallicIntensity offset=56 type=3
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member uvTransform offset=0 type=6
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailRoughnessIntensity offset=60 type=3
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member uvOffset offset=16 type=4
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member detailSpecularIntensity offset=64 type=3
+P715 REFL fn:vsRealityPbr opt=3 vertexConstants member meshScale offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member lightmapIntensityLV offset=68 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member clearcoatScale offset=72 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member clearcoatRoughnessScale offset=76 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member opacityThreshold offset=80 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member ssoSamplingRadius offset=84 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member ssoSamplingBias offset=88 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member anisotropyLevelScale offset=92 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member anisotropyAngleScale offset=96 type=3
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member emissiveColor offset=112 type=5
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member sheenColor offset=128 type=5
+P715 REFL fn:fsRealityPbr opt=3 realityPbrConstantsArray member opacityScale offset=144 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding iblConstants type=0 index=6 access=0 used=1 argument=1 size=208 align=16 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member rotation offset=0 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member intensityScale offset=48 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member mixFactor offset=52 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member mixColor offset=64 type=5
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member whitePointCorrection offset=80 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member wpcStrength offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member rotationBlend offset=144 type=11
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member blendFactor offset=192 type=3
+P715 REFL fn:fsRealityPbr opt=3 iblConstants member postBlendSumFactor offset=196 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding specMaxEssAvgTable type=0 index=8 access=0 used=1 argument=1 size=2 align=4 datatype=16 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 binding tonemapParams type=0 index=10 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=1 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member whitePoint offset=0 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverWhitePoint offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member x0 offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member x1 offset=12 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member y0 offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member y1 offset=20 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member exposure offset=24 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member pivotFactor offset=28 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member contrast offset=32 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverPivotFactor offset=36 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverContrast offset=40 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments offset=44 type=2 array(len=3 stride=24 element=1)
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].offsX offset=0 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].offsY offset=4 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].scaleX offset=8 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].scaleY offset=12 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].lnA offset=16 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member segments[].B offset=20 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member colorRangeScaler offset=116 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member useBakedLUTs offset=120 type=53
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member oneOverExposure offset=124 type=3
+P715 REFL fn:fsRealityPbr opt=3 tonemapParams member edrScalar offset=128 type=3
+P715 REFL fn:fsRealityPbr opt=3 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureRoughness type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureSpecular type=2 index=2 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureMetallic type=2 index=3 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureAmbientOcclusion type=2 index=4 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureEmissive type=2 index=5 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureNormal type=2 index=6 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureBrdf type=2 index=7 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureSpecMaxEss type=2 index=8 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding texturePrefilteredDiffuse type=2 index=9 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding texturePrefilteredSpecular type=2 index=10 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding textureAreaLightMaps type=2 index=11 access=0 used=0 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding tonemapLUT type=2 index=12 access=0 used=1 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding ispTonemapLUT type=2 index=14 access=0 used=0 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=3 binding dynamicSamplers type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsRealityPbr opt=3 binding samplerIndexMap type=0 index=13 access=0 used=1 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=1 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:vsRealityPbr opt=0 binding vertexConstants type=0 index=5 access=0 used=1 argument=1 size=32 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding instanceConstantsArray type=0 index=1 access=0 used=0 argument=1 size=256 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding entityConstants type=0 index=2 access=0 used=1 argument=1 size=160 align=32 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding viewConstants type=0 index=3 access=0 used=1 argument=1 size=1024 align=256 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding globalConstants type=0 index=4 access=0 used=0 argument=1 size=64 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding realityPbrConstantsArray type=0 index=0 access=0 used=1 argument=1 size=160 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding iblConstants type=0 index=6 access=0 used=1 argument=1 size=208 align=16 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding specMaxEssAvgTable type=0 index=8 access=0 used=1 argument=1 size=2 align=4 datatype=16 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding tonemapParams type=0 index=10 access=0 used=1 argument=1 size=132 align=4 datatype=1 struct=0 pointer=1 vdbuffer=0
+P715 REFL fn:fsRealityPbr opt=0 binding textureBaseColor type=2 index=0 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureRoughness type=2 index=1 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureSpecular type=2 index=2 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureMetallic type=2 index=3 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureAmbientOcclusion type=2 index=4 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureEmissive type=2 index=5 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureNormal type=2 index=6 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureBrdf type=2 index=7 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureSpecMaxEss type=2 index=8 access=0 used=1 argument=1 texturetype=2 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding texturePrefilteredDiffuse type=2 index=9 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding texturePrefilteredSpecular type=2 index=10 access=0 used=1 argument=1 texturetype=5 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding textureAreaLightMaps type=2 index=11 access=0 used=0 argument=1 texturetype=3 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding tonemapLUT type=2 index=12 access=0 used=1 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding ispTonemapLUT type=2 index=14 access=0 used=0 argument=1 texturetype=0 datatype=16 depth=0 arraylength=1
+P715 REFL fn:fsRealityPbr opt=0 binding dynamicSamplers type=3 index=0 access=0 used=1 argument=1
+P715 REFL fn:fsRealityPbr opt=0 binding samplerIndexMap type=0 index=13 access=0 used=1 argument=1 size=1 align=4 datatype=49 struct=0 pointer=1 vdbuffer=0
+P715 PIPE newRenderPipelineStateWithDescriptor:options:reflection:error: Ball_baseColor_0.18_0.18_0.18_1_ vsRealityPbr+fsRealityPbr [] [] 115
+P715 FN vsRealityPbr type=1 constants=0 vertexAttributes=15 stageInputAttributes=15
+P715 FNA vsRealityPbr position index=0 type=5 active=1
+P715 FNA vsRealityPbr color index=1 type=6 active=0
+P715 FNA vsRealityPbr normal index=2 type=5 active=1
+P715 FNA vsRealityPbr tangent index=3 type=5 active=1
+P715 FNA vsRealityPbr bitangent index=4 type=5 active=1
+P715 FNA vsRealityPbr vertDistanceToPlatterEdge index=5 type=3 active=0
+P715 FNA vsRealityPbr lightmapTexcoord index=6 type=4 active=0
+P715 FNA vsRealityPbr texcoord index=7 type=4 active=1
+P715 FNA vsRealityPbr texcoord1 index=8 type=4 active=0
+P715 FNA vsRealityPbr uv2 index=9 type=6 active=0
+P715 FNA vsRealityPbr uv3 index=10 type=6 active=0
+P715 FNA vsRealityPbr uv4 index=11 type=6 active=0
+P715 FNA vsRealityPbr uv5 index=12 type=6 active=0
+P715 FNA vsRealityPbr uv6 index=13 type=6 active=0
+P715 FNA vsRealityPbr uv7 index=14 type=6 active=0
+P715 FN fsRealityPbr type=2 constants=0 vertexAttributes=0 stageInputAttributes=0
+P715 CALL 208 ENC setVertexBuffer:offset:atIndex: (buf,*,7) first (buf(len=268800),50688,7)
+P715 CALL 209 ENC setVertexBuffer:offset:atIndex: (buf,*,8) first (buf(len=268800),101376,8)
+P715 CALL 210 ENC setVertexBuffer:offset:atIndex: (buf,*,9) first (buf(len=268800),152064,9)
+P715 CALL 211 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),1) first (tex(type=2 fmt=70 1x1 usage=23),1)
+P715 CALL 212 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),2) first (tex(type=2 fmt=70 1x1 usage=23),2)
+P715 CALL 213 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),3) first (tex(type=2 fmt=70 1x1 usage=23),3)
+P715 CALL 214 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),4) first (tex(type=2 fmt=70 1x1 usage=23),4)
+P715 CALL 215 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),5) first (tex(type=2 fmt=70 1x1 usage=23),5)
+P715 CALL 216 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=70 1x1 usage=23),6) first (tex(type=2 fmt=70 1x1 usage=23),6)
+P715 CALL 217 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=115 128x128 usage=1),7) first (tex(type=2 fmt=115 128x128 usage=1),7)
+P715 CALL 218 ENC setFragmentTexture:atIndex: (tex(type=2 fmt=25 32x32 usage=1),8) first (tex(type=2 fmt=25 32x32 usage=1),8)
+P715 CALL 219 ENC setFragmentTexture:atIndex: (tex(type=5 fmt=115 1x1 usage=1),9) first (tex(type=5 fmt=115 1x1 usage=1),9)
+P715 CALL 220 ENC setFragmentTexture:atIndex: (tex(type=5 fmt=115 1x1 usage=1),10) first (tex(type=5 fmt=115 1x1 usage=1),10)
+P715 CALL 221 ENC setFragmentTexture:atIndex: (tex(type=3 fmt=115 64x64 usage=1),11) first (tex(type=3 fmt=115 64x64 usage=1),11)
+P715 CALL 222 ENC setFragmentTexture:atIndex: (tex(type=0 fmt=55 1024x1 usage=1),12) first (tex(type=0 fmt=55 1024x1 usage=1),12)
+P715 CALL 223 ENC setFragmentTexture:atIndex: (tex(type=0 fmt=55 1024x1 usage=1),14) first (tex(type=0 fmt=55 1024x1 usage=1),14)
+P715 CALL 224 ENC setFragmentBuffer:offset:atIndex: (buf,*,6) first (buf(len=65536),26112,6)
+P715 CALL 225 ENC setFragmentBuffer:offset:atIndex: (buf,0,10) first (buf(len=132),0,10)
+P715 CALL 226 ENC setFragmentBuffer:offset:atIndex: (buf,0,8) first (buf(len=64),0,8)
+P715 CALL 227 ENC setFragmentBuffer:offset:atIndex: (buf,*,13) first (buf(len=65536),27904,13)
+P715 CALL 228 ENC setFragmentSamplerState:atIndex: (obj,3) first (obj,3)
+P715 CALL 229 ENC setFragmentSamplerState:atIndex: (obj,4) first (obj,4)
+P715 CALL 230 ENC setFragmentSamplerState:atIndex: (obj,5) first (obj,5)
+P715 CALL 231 ENC setFragmentSamplerState:atIndex: (obj,6) first (obj,6)
+P715 CALL 232 ENC setFragmentSamplerState:atIndex: (obj,7) first (obj,7)
+P715 CALL 233 ENC drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset: (3,*,0,buf,0) first (3,24192,0,buf(len=48384),0)
+P715 CALL 234 CB encodeSignalEvent:value: (obj,3) first (obj,3)
+P715 CALL 235 CB setLabel: ("Initial CB 4") first ("Initial CB 4")
+P715 CALL 236 CB encodeWaitForEvent:value: (obj,3) first (obj,3)
+P715 CALL 237 CB encodeSignalEvent:value: (obj,4) first (obj,4)
+R710 CASE scene frames=2 stable=1 fnv=6467b584acba3f2d nonbg=60
+P715 COUNT CB addCompletedHandler: 54
+P715 COUNT CB addScheduledHandler: 4
+P715 COUNT CB blitCommandEncoder 37
+P715 COUNT CB commit 60
+P715 COUNT CB computeCommandEncoder 1
+P715 COUNT CB computeCommandEncoderWithDescriptor: 5
+P715 COUNT CB computeCommandEncoderWithDispatchType: 4
+P715 COUNT CB device 272
+P715 COUNT CB encodeSignalEvent:value: 8
+P715 COUNT CB encodeWaitForEvent:value: 3
+P715 COUNT CB errorOptions 212
+P715 COUNT CB renderCommandEncoderWithDescriptor: 9
+P715 COUNT CB retainedReferences 17
+P715 COUNT CB setLabel: 12
+P715 COUNT CB status 93
+P715 COUNT CB waitUntilCompleted 43
+P715 COUNT ENC drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset: 8
+P715 COUNT ENC memoryBarrierWithScope: 17
+P715 COUNT ENC setBytes:length:atIndex: 14
+P715 COUNT ENC setComputePipelineState: 14
+P715 COUNT ENC setCullMode: 8
+P715 COUNT ENC setDepthStencilState: 8
+P715 COUNT ENC setFragmentBuffer:offset:atIndex: 36
+P715 COUNT ENC setFragmentSamplerState:atIndex: 22
+P715 COUNT ENC setFragmentTexture:atIndex: 38
+P715 COUNT ENC setFrontFacingWinding: 8
+P715 COUNT ENC setRenderPipelineState: 8
+P715 COUNT ENC setSamplerState:atIndex: 14
+P715 COUNT ENC setStencilFrontReferenceValue:backReferenceValue: 8
+P715 COUNT ENC setTexture:atIndex: 28
+P715 COUNT ENC setTriangleFillMode: 8
+P715 COUNT ENC setVertexBuffer:offset:atIndex: 46
+P715 COUNT ENC setViewports:count: 8
+P715 COUNT ENC updateFence:afterStages: 8
+P715 COUNT ENC waitForFence:beforeStages: 8
+=== 715 END render710probe
+=== 715 BEGIN b64 render710
+=== 715 END b64 render710
+=== 715 BEGIN b64 probe715.dylib
+=== 715 END b64 probe715.dylib
+=== 715 BEGIN b64 srgb715
+=== 715 END b64 srgb715
+=== 715 END

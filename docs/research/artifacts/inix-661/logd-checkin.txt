@@ -1,0 +1,17 @@
+# 10.INIX-661: logd standalone after host_get_atm_diagnostic_flag (MIG 225) is answered
+3343:dxrun: MIG 225 on host port 0x203 args 0x5000009 0x0
+--- trace tail
+[126723] madvise(75) 0x301834000 0x4000 0x7 0x0 lr 0x1c00c2f68
+[126723] madvise(75) 0x30184c000 0xc000 0x7 0x0 lr 0x1c00c2f68
+[126723] lstat64(340) 0x1c829f8a7 0x7f0ef3ffe060 0x403 0x403 lr 0x1c8271678
+    path /etc/localtime
+[126723] open(5) 0x30133dc70 0x30a 0x1a4 0x7f0ef3ffe5c3 lr 0x30068b984
+    path /var/tmp/inix-660/device/data/var/db/diagnostics/logd.0.log
+[126723] lseek(199) 0x4 0x0 0x2 0x7f0ef3ffe5c3 lr 0x100007598
+[126723] fsync(95) 0x4 0x0 0x2 0x7f0ef3ffe5c3 lr 0x1000075a4
+[126723] write(4) 0x4 0x7f0ef3ffe578 0x4b 0x7f0ef3ffe5c3 lr 0x1cfbd0880
+[126723] lseek(199) 0x4 0x0 0x2 0x7f0ef3ffe5c3 lr 0x100007598
+[126723] fsync(95) 0x4 0x0 0x2 0x7f0ef3ffe5c3 lr 0x1000075a4
+[126723] exit(1) 0x1 0x1 0x120a8 0x22ebc4548 lr 0x1c827a804
+--- logd's own log, var/db/diagnostics/logd.0.log
+2026-11-03 13:23:37+0700 logd[126723]: failed to checkin to com.apple.logd

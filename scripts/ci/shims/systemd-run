@@ -1,0 +1,7 @@
+#!/bin/sh
+# INIX-433: stand-in for `systemd-run --user --scope [-p PROP]... CMD...` in a CI pod. The pod has no systemd, and its own memory limit replaces the scope.
+# Anything but that exact form fails, so a cell can never run unconfined by accident.
+[ "${1:-}" = --user ] && [ "${2:-}" = --scope ] || { echo "systemd-run shim: only 'systemd-run --user --scope [-q] [-p X]... CMD' is supported" >&2; exit 2; }
+shift 2
+while :; do case "${1:-}" in -p) shift 2 ;; -q) shift ;; --) shift; break ;; *) break ;; esac; done
+exec "$@"

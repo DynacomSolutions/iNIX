@@ -1,0 +1,70 @@
+#!/usr/bin/env -S python3 -I
+"""10.INIX-781: `swift` for swift-rs (the Swift packages of a Tauri iOS app) on Linux; every other call goes to the next `swift` on PATH unchanged.
+
+swift-rs builds each package with Xcode's SwiftPM: `swift build --sdk SDK -c CONF (--triple T | --arch A -Xswiftc -sdk -Xswiftc SDK -Xswiftc -target
+-Xswiftc T) --build-path P -Xcc --target=T -Xcxx --target=T`, then links P/CONF/libNAME.a. iNIX's SwiftPM builds for an Apple platform with the
+setup action's Swift SDK bundle instead (docs/consumer-ci.md): this rewrites that one form to `swift build --swift-sdk ARCH-apple-ios[-simulator]|
+ARCH-apple-macosx --build-system native -c CONF --build-path P -Xswiftc -target -Xswiftc T -Xcc ... -Xcxx ...`
+(T keeps the deployment target that swift-rs chose), and links P/CONF to P/TRIPLE/CONF as Xcode's SwiftPM lays it out.
+The bundle's own librarian serves static products: setup names it libtool, so SwiftPM gives libtool's arguments (10.INIX-798).
+"""
+import os, re, subprocess, sys
+
+ME = os.path.realpath(__file__)
+
+
+def real_swift():
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        t = os.path.join(d, "swift")
+        if os.path.isfile(t) and os.access(t, os.X_OK) and os.path.realpath(t) != ME: return t
+    sys.exit("swift (iNIX, Tauri): no other swift on PATH (the setup action's swift component puts it there)")
+
+
+def rewrite(a):
+    """The swift-rs form, rewritten; None for any other call."""
+    if a[:1] != ["build"] or "--sdk" not in a: return None
+    sdk = a[a.index("--sdk") + 1] if a.index("--sdk") + 1 < len(a) else ""
+    plat = next((p for p in ("iPhoneOS", "iPhoneSimulator", "MacOSX") if re.search(rf"/{p}[0-9.]*\.sdk/?$", sdk)), None)
+    if not plat: return None
+    out, triple, arch, conf, bp, i = [], None, None, "debug", None, 1
+    while i < len(a):
+        x = a[i]
+        if x in ("--sdk", "--triple", "--arch", "-c", "--configuration", "--build-path") and i + 1 < len(a):
+            v = a[i + 1]
+            if x == "--triple": triple = v
+            elif x == "--arch": arch = v
+            elif x in ("-c", "--configuration"): conf = v; out += ["-c", v]
+            elif x == "--build-path": bp = v; out += [x, v]
+            i += 2; continue
+        if x == "-Xswiftc" and i + 3 < len(a) and a[i + 1] in ("-sdk", "-target") and a[i + 2] == "-Xswiftc":
+            if a[i + 1] == "-target": triple = triple or a[i + 3]
+            i += 4; continue
+        out.append(x); i += 1
+    if not triple or not bp: return None
+    if re.match(r"^x86_64-apple-(macos|ios|tvos|watchos)", triple):   # 10.INIX-919, 10.INIX-942
+        sys.stderr.write("swift (iNIX, Tauri): x86_64 Apple targets are not supported: iNIX builds arm64 only (use arm64-apple-macosx or arm64-apple-ios-simulator)\n"); sys.exit(2)
+    m = re.match(r"^(arm64|x86_64)-apple-(ios|macosx)", triple)
+    if not m: return None
+    name = f"{m.group(1)}-apple-{m.group(2)}" + ("-simulator" if plat == "iPhoneSimulator" else "")
+    os.makedirs(bp, exist_ok=True)
+    # the setup action's SDK folder (INIX_SWIFT_SDKS_PATH; inix-xcodebuild's INIX_XCODEPROJ_SDKS), so a job that moves HOME still finds the bundle
+    sp = os.environ.get("INIX_SWIFT_SDKS_PATH") or os.environ.get("INIX_XCODEPROJ_SDKS")
+    sdks = ["--swift-sdks-path", sp] if sp and "--swift-sdks-path" not in out else []
+    return ["build", "--swift-sdk", name, *sdks, "--build-system", "native", "-Xswiftc", "-target", "-Xswiftc", triple] + out, bp, name, conf
+
+
+def main():
+    a = sys.argv[1:]; sw = real_swift()
+    r = rewrite(a)
+    if r is None: os.execv(sw, [sw] + a)
+    argv, bp, name, conf = r
+    sys.stderr.write("swift (iNIX, Tauri): " + " ".join(argv) + "\n")
+    rc = subprocess.run([sw] + argv).returncode
+    if rc == 0:
+        link = os.path.join(bp, conf)
+        if not os.path.lexists(link): os.symlink(os.path.join(name, conf), link)
+    sys.exit(rc)
+
+
+if __name__ == "__main__":
+    main()

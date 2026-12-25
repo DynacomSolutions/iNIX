@@ -1,0 +1,4 @@
+#!/bin/sh
+# 10.INIX-745: Tauri's bundler runs `xattr -crs APP` before signing to drop Finder and quarantine attributes (Apple QA1940).
+# A Linux build has none of those macOS attributes, so there is nothing to clear.
+exit 0

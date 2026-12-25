@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --compile c-booted2/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --module IBFixtures --target-device tv --minimum-deployment-target 17.0
+exit=255

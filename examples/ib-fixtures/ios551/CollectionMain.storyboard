@@ -1,0 +1,1289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23727" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="0A2-7C-869">
+    <device id="retina5_5" orientation="portrait" appearance="dark"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23721"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Normal Loading View Controller-->
+        <scene sceneID="94D-90-86E">
+            <objects>
+                <collectionViewController id="9A9-22-4F8" customClass="FxNormalLoadingViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="681-FE-2B4">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="C5E-BB-A52">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="collectionViewCell" id="2F2-A5-E45" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="CD5-16-FE0">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="CD5-16-FE0" secondAttribute="bottom" id="73D-DD-AC3"/>
+                                    <constraint firstAttribute="trailing" secondItem="CD5-16-FE0" secondAttribute="trailing" id="A04-5B-C6E"/>
+                                    <constraint firstItem="CD5-16-FE0" firstAttribute="top" secondItem="2F2-A5-E45" secondAttribute="top" id="ABF-3D-E15"/>
+                                    <constraint firstItem="CD5-16-FE0" firstAttribute="leading" secondItem="2F2-A5-E45" secondAttribute="leading" id="213-38-EB2"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="CD5-16-FE0" id="F3C-A3-8BD"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="9A9-22-4F8" id="37A-AE-11C"/>
+                            <outlet property="delegate" destination="9A9-22-4F8" id="750-4F-FCE"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="FB0-BF-BAC"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="186-DA-3F6" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1851" y="-451"/>
+        </scene>
+        <!--Transition View Controller-->
+        <scene sceneID="4EC-09-13F">
+            <objects>
+                <viewController id="FF6-A4-42A" customClass="FxTransitionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="D31-12-8DF">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="AB5-F4-D0D">
+                                <rect key="frame" x="82" y="89" width="250" height="250"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" secondItem="AB5-F4-D0D" secondAttribute="height" multiplier="1:1" id="993-AC-C00"/>
+                                    <constraint firstAttribute="width" constant="250" id="8A0-6F-D80"/>
+                                </constraints>
+                            </imageView>
+                            <pickerView contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="407-66-BEB">
+                                <rect key="frame" x="0.0" y="359" width="414" height="377"/>
+                                <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                <connections>
+                                    <outlet property="dataSource" destination="FF6-A4-42A" id="B93-7F-FDB"/>
+                                    <outlet property="delegate" destination="FF6-A4-42A" id="A7F-55-090"/>
+                                </connections>
+                            </pickerView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="DD5-F7-AE4"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="AB5-F4-D0D" firstAttribute="centerX" secondItem="DD5-F7-AE4" secondAttribute="centerX" id="B61-3A-7FF"/>
+                            <constraint firstItem="407-66-BEB" firstAttribute="top" secondItem="AB5-F4-D0D" secondAttribute="bottom" constant="20" id="1B6-C9-638"/>
+                            <constraint firstItem="DD5-F7-AE4" firstAttribute="bottom" secondItem="407-66-BEB" secondAttribute="bottom" id="FBD-0A-93B"/>
+                            <constraint firstItem="DD5-F7-AE4" firstAttribute="trailing" secondItem="407-66-BEB" secondAttribute="trailing" id="2B6-92-F80"/>
+                            <constraint firstItem="407-66-BEB" firstAttribute="leading" secondItem="DD5-F7-AE4" secondAttribute="leading" id="5EB-44-872"/>
+                            <constraint firstItem="AB5-F4-D0D" firstAttribute="top" secondItem="DD5-F7-AE4" secondAttribute="top" constant="25" id="1A1-CF-A28"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="imageView" destination="AB5-F4-D0D" id="156-15-051"/>
+                        <outlet property="transitionPickerView" destination="407-66-BEB" id="848-8A-BB3"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="031-A2-9A8" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2654" y="-452"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="D07-94-1A6">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="0A2-7C-869" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="7E6-47-F0E">
+                        <rect key="frame" x="0.0" y="20" width="414" height="44"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="8C9-64-884" kind="relationship" relationship="rootViewController" id="803-62-C34"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="33B-32-F29" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="295" y="647"/>
+        </scene>
+        <!--Main View Controller-->
+        <scene sceneID="E19-22-A9C">
+            <objects>
+                <tableViewController id="8C9-64-884" customClass="FxMainViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="plain" separatorStyle="default" rowHeight="44" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" id="8B0-B2-DBE">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <sections>
+                            <tableViewSection id="CD2-7E-86D">
+                                <cells>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="514-39-3BC">
+                                        <rect key="frame" x="0.0" y="50" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="514-39-3BC" id="D33-03-A42">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 1" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="EC1-EE-7E2">
+                                                    <rect key="frame" x="19.999999999999996" y="11.999999999999998" width="41.666666666666657" height="20.333333333333329"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="EC1-EE-7E2" firstAttribute="leading" secondItem="D33-03-A42" secondAttribute="leading" constant="20" symbolic="YES" id="FAE-75-966"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="EC1-EE-7E2" secondAttribute="trailing" constant="20" symbolic="YES" id="480-84-698"/>
+                                                <constraint firstItem="EC1-EE-7E2" firstAttribute="centerY" secondItem="D33-03-A42" secondAttribute="centerY" id="928-F3-D7D"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="9A9-22-4F8" kind="show" id="ECC-97-425"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="007-37-BCA">
+                                        <rect key="frame" x="0.0" y="94" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="007-37-BCA" id="3DD-FB-80D">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 2" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="A0A-44-C03">
+                                                    <rect key="frame" x="20" y="11.999999999999998" width="86" height="20.333333333333329"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="A0A-44-C03" secondAttribute="trailing" constant="20" symbolic="YES" id="8ED-91-CBE"/>
+                                                <constraint firstItem="A0A-44-C03" firstAttribute="leading" secondItem="3DD-FB-80D" secondAttribute="leading" constant="20" symbolic="YES" id="F47-B8-047"/>
+                                                <constraint firstItem="A0A-44-C03" firstAttribute="centerY" secondItem="3DD-FB-80D" secondAttribute="centerY" id="237-36-B6B"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="642-AA-701" kind="show" id="CEA-1A-F0A"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="A2C-10-4FF">
+                                        <rect key="frame" x="0.0" y="138" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="A2C-10-4FF" id="E1F-21-9B6">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 3" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="2DB-DF-7D3">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="75" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="2DB-DF-7D3" firstAttribute="centerY" secondItem="E1F-21-9B6" secondAttribute="centerY" id="69F-25-B28"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="2DB-DF-7D3" secondAttribute="trailing" constant="20" symbolic="YES" id="4B9-BF-9A9"/>
+                                                <constraint firstItem="2DB-DF-7D3" firstAttribute="leading" secondItem="E1F-21-9B6" secondAttribute="leading" constant="20" symbolic="YES" id="131-82-5F0"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="FF6-A4-42A" kind="show" id="CB5-8D-247"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="25D-41-85F">
+                                        <rect key="frame" x="0.0" y="182" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="25D-41-85F" id="693-C0-14E">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 4" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="263-B5-F80">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="51" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="263-B5-F80" secondAttribute="trailing" constant="20" symbolic="YES" id="EA6-BE-C0E"/>
+                                                <constraint firstItem="263-B5-F80" firstAttribute="centerY" secondItem="693-C0-14E" secondAttribute="centerY" id="4BE-2E-57E"/>
+                                                <constraint firstItem="263-B5-F80" firstAttribute="leading" secondItem="693-C0-14E" secondAttribute="leading" constant="20" symbolic="YES" id="E10-9A-48B"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="9A0-A6-12D" kind="show" id="948-F9-9D5"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="022-7F-03D">
+                                        <rect key="frame" x="0.0" y="226" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="022-7F-03D" id="DB5-7F-BA4">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 5" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="68B-61-476">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="77" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="68B-61-476" firstAttribute="leading" secondItem="DB5-7F-BA4" secondAttribute="leading" constant="20" symbolic="YES" id="06E-00-CD0"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="68B-61-476" secondAttribute="trailing" constant="20" symbolic="YES" id="A56-F6-655"/>
+                                                <constraint firstItem="68B-61-476" firstAttribute="centerY" secondItem="DB5-7F-BA4" secondAttribute="centerY" id="0EE-42-F47"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="FB7-14-DED" kind="show" id="CC6-97-2E6"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="92F-2D-645">
+                                        <rect key="frame" x="0.0" y="270" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="92F-2D-645" id="AC6-69-F13">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 6" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="B25-02-309">
+                                                    <rect key="frame" x="20.000000000000007" y="11.666666666666664" width="119.66666666666669" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="B25-02-309" secondAttribute="trailing" constant="20" symbolic="YES" id="311-64-E40"/>
+                                                <constraint firstItem="B25-02-309" firstAttribute="centerY" secondItem="AC6-69-F13" secondAttribute="centerY" id="36E-1D-52E"/>
+                                                <constraint firstItem="B25-02-309" firstAttribute="leading" secondItem="AC6-69-F13" secondAttribute="leading" constant="20" symbolic="YES" id="C15-4F-287"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="764-A6-F5B" kind="show" id="44A-0B-B7C"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="DC1-F2-A53">
+                                        <rect key="frame" x="0.0" y="314" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="DC1-F2-A53" id="8DC-6A-E1C">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 7" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="06B-B7-256">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="26" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="06B-B7-256" secondAttribute="trailing" constant="20" symbolic="YES" id="36B-52-947"/>
+                                                <constraint firstItem="06B-B7-256" firstAttribute="leading" secondItem="8DC-6A-E1C" secondAttribute="leading" constant="20" symbolic="YES" id="7B7-C7-E44"/>
+                                                <constraint firstItem="06B-B7-256" firstAttribute="centerY" secondItem="8DC-6A-E1C" secondAttribute="centerY" id="41B-52-061"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="E23-7A-0FC" kind="show" id="BEF-4D-369"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="141-9B-A63">
+                                        <rect key="frame" x="0.0" y="358" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="141-9B-A63" id="108-83-29B">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 8" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="514-C0-984">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="78" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="514-C0-984" firstAttribute="leading" secondItem="108-83-29B" secondAttribute="leading" constant="20" symbolic="YES" id="D75-E2-F00"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="514-C0-984" secondAttribute="trailing" constant="20" symbolic="YES" id="F94-DF-A17"/>
+                                                <constraint firstItem="514-C0-984" firstAttribute="centerY" secondItem="108-83-29B" secondAttribute="centerY" id="EB5-96-6D7"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="A46-0E-F02" kind="show" id="D44-93-82C"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="FA0-49-DCA">
+                                        <rect key="frame" x="0.0" y="402" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="FA0-49-DCA" id="902-2A-38E">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 9" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="AAE-F4-131">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="67" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="AAE-F4-131" firstAttribute="centerY" secondItem="902-2A-38E" secondAttribute="centerY" id="615-A9-55C"/>
+                                                <constraint firstItem="AAE-F4-131" firstAttribute="leading" secondItem="902-2A-38E" secondAttribute="leading" constant="20" symbolic="YES" id="20A-56-F5C"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="AAE-F4-131" secondAttribute="trailing" constant="20" symbolic="YES" id="552-4A-FA7"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="85B-D7-7B1" kind="show" id="EB8-89-D55"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="231-B5-62D">
+                                        <rect key="frame" x="0.0" y="446" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="231-B5-62D" id="2C9-31-CD7">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 10" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="558-E8-3FF">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="154.33333333333334" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="558-E8-3FF" secondAttribute="trailing" constant="20" symbolic="YES" id="2DB-3E-649"/>
+                                                <constraint firstItem="558-E8-3FF" firstAttribute="leading" secondItem="2C9-31-CD7" secondAttribute="leading" constant="20" symbolic="YES" id="24C-D1-345"/>
+                                                <constraint firstItem="558-E8-3FF" firstAttribute="centerY" secondItem="2C9-31-CD7" secondAttribute="centerY" id="A08-A5-21D"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="543-2C-A6B" kind="show" id="0E3-5C-E21"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="FEA-F7-FF1">
+                                        <rect key="frame" x="0.0" y="490" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="FEA-F7-FF1" id="7C3-86-9E2">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 11" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="C8A-05-0AD">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="135.33333333333334" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="C8A-05-0AD" firstAttribute="leading" secondItem="7C3-86-9E2" secondAttribute="leading" constant="20" symbolic="YES" id="DAE-97-F91"/>
+                                                <constraint firstItem="C8A-05-0AD" firstAttribute="centerY" secondItem="7C3-86-9E2" secondAttribute="centerY" id="D05-AF-B90"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="C8A-05-0AD" secondAttribute="trailing" constant="20" symbolic="YES" id="6A0-4F-A9A"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="51F-FC-889" kind="show" id="F41-DF-520"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="BB4-19-47A">
+                                        <rect key="frame" x="0.0" y="534" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="BB4-19-47A" id="5B4-4F-920">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 12" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="89B-28-C32">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="125" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="89B-28-C32" secondAttribute="trailing" constant="20" symbolic="YES" id="DED-CE-90A"/>
+                                                <constraint firstItem="89B-28-C32" firstAttribute="leading" secondItem="5B4-4F-920" secondAttribute="leading" constant="20" symbolic="YES" id="120-72-410"/>
+                                                <constraint firstItem="89B-28-C32" firstAttribute="centerY" secondItem="5B4-4F-920" secondAttribute="centerY" id="A9E-3E-CD2"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="186-46-233" kind="show" id="C89-E6-C26"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="B53-2D-C36">
+                                        <rect key="frame" x="0.0" y="578" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="B53-2D-C36" id="BA0-C4-191">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 13" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="769-2F-BB9">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="148.66666666666666" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="769-2F-BB9" firstAttribute="centerY" secondItem="BA0-C4-191" secondAttribute="centerY" id="A28-54-E38"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="769-2F-BB9" secondAttribute="trailing" constant="20" symbolic="YES" id="455-1C-633"/>
+                                                <constraint firstItem="769-2F-BB9" firstAttribute="leading" secondItem="BA0-C4-191" secondAttribute="leading" constant="20" symbolic="YES" id="18B-91-B72"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="001-0C-48C" kind="show" id="2C5-8E-47B"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="869-A7-4BE">
+                                        <rect key="frame" x="0.0" y="622" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="869-A7-4BE" id="D8C-FC-1EC">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 14" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="594-C9-112">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="194.66666666666666" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="594-C9-112" secondAttribute="trailing" constant="20" symbolic="YES" id="45C-13-854"/>
+                                                <constraint firstItem="594-C9-112" firstAttribute="leading" secondItem="D8C-FC-1EC" secondAttribute="leading" constant="20" symbolic="YES" id="99E-C4-C79"/>
+                                                <constraint firstItem="594-C9-112" firstAttribute="centerY" secondItem="D8C-FC-1EC" secondAttribute="centerY" id="052-F9-A2B"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="2A0-D9-2C0" kind="show" id="B8B-1A-55B"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="5D3-BC-9A2">
+                                        <rect key="frame" x="0.0" y="666" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="5D3-BC-9A2" id="05E-6F-AD0">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 15" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="6F1-70-40D">
+                                                    <rect key="frame" x="20.000000000000007" y="11.666666666666664" width="98.666666666666686" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="6F1-70-40D" secondAttribute="trailing" constant="20" symbolic="YES" id="94A-22-347"/>
+                                                <constraint firstItem="6F1-70-40D" firstAttribute="leading" secondItem="05E-6F-AD0" secondAttribute="leading" constant="20" symbolic="YES" id="AED-E8-374"/>
+                                                <constraint firstItem="6F1-70-40D" firstAttribute="centerY" secondItem="05E-6F-AD0" secondAttribute="centerY" id="994-A6-968"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="677-76-5AD" kind="show" id="106-EF-778"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="021-25-DE4">
+                                        <rect key="frame" x="0.0" y="710" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="021-25-DE4" id="BC4-BC-61E">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 16" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="C3C-0C-2F3">
+                                                    <rect key="frame" x="20" y="11.666666666666664" width="80" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="C3C-0C-2F3" firstAttribute="leading" secondItem="BC4-BC-61E" secondAttribute="leading" constant="20" symbolic="YES" id="85D-B2-0C3"/>
+                                                <constraint firstItem="C3C-0C-2F3" firstAttribute="centerY" secondItem="BC4-BC-61E" secondAttribute="centerY" id="0DF-01-7BF"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="C3C-0C-2F3" secondAttribute="trailing" constant="20" symbolic="YES" id="7A4-2A-045"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="6EA-2E-83B" kind="show" id="FBE-F9-D90"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="83D-4C-552">
+                                        <rect key="frame" x="0.0" y="754" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="83D-4C-552" id="97A-96-AF0">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 17" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="BD7-E5-3B1">
+                                                    <rect key="frame" x="19.999999999999993" y="11.666666666666664" width="125.33333333333331" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="BD7-E5-3B1" secondAttribute="trailing" constant="20" symbolic="YES" id="27E-8B-6D4"/>
+                                                <constraint firstItem="BD7-E5-3B1" firstAttribute="centerY" secondItem="97A-96-AF0" secondAttribute="centerY" id="2A7-38-16A"/>
+                                                <constraint firstItem="BD7-E5-3B1" firstAttribute="leading" secondItem="97A-96-AF0" secondAttribute="leading" constant="20" symbolic="YES" id="141-80-982"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="829-6C-348" kind="show" id="288-44-A39"/>
+                                        </connections>
+                                    </tableViewCell>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" id="79D-57-819">
+                                        <rect key="frame" x="0.0" y="798" width="414" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="79D-57-819" id="042-89-058">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 18" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="6BE-14-C4D">
+                                                    <rect key="frame" x="19.999999999999996" y="11.666666666666664" width="54.666666666666657" height="21"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="6BE-14-C4D" secondAttribute="trailing" constant="20" symbolic="YES" id="6F7-9F-123"/>
+                                                <constraint firstItem="6BE-14-C4D" firstAttribute="centerY" secondItem="042-89-058" secondAttribute="centerY" id="35C-09-D94"/>
+                                                <constraint firstItem="6BE-14-C4D" firstAttribute="leading" secondItem="042-89-058" secondAttribute="leading" constant="20" symbolic="YES" id="9FC-79-71B"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <segue destination="6E8-69-FDC" kind="show" id="F32-B5-5F5"/>
+                                        </connections>
+                                    </tableViewCell>
+                                </cells>
+                            </tableViewSection>
+                        </sections>
+                        <connections>
+                            <outlet property="dataSource" destination="8C9-64-884" id="A0E-FF-FD2"/>
+                            <outlet property="delegate" destination="8C9-64-884" id="710-75-470"/>
+                        </connections>
+                    </tableView>
+                    <navigationItem key="navigationItem" id="244-82-210"/>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="37B-98-99E" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1044" y="645"/>
+        </scene>
+        <!--Infinity Collection View Controller-->
+        <scene sceneID="059-84-3CC">
+            <objects>
+                <collectionViewController id="9A0-A6-12D" customClass="FxInfinityCollectionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="DBC-59-4F6">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="47A-16-28F">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="InfinityCell" id="9AA-CD-8BA" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="983-09-C0C">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="983-09-C0C" secondAttribute="trailing" id="D9E-3F-949"/>
+                                    <constraint firstAttribute="bottom" secondItem="983-09-C0C" secondAttribute="bottom" id="BEC-90-0C5"/>
+                                    <constraint firstItem="983-09-C0C" firstAttribute="top" secondItem="9AA-CD-8BA" secondAttribute="top" id="B7D-F3-579"/>
+                                    <constraint firstItem="983-09-C0C" firstAttribute="leading" secondItem="9AA-CD-8BA" secondAttribute="leading" id="2D7-17-DE0"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="983-09-C0C" id="0CD-3F-379"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="9A0-A6-12D" id="163-2B-FC1"/>
+                            <outlet property="delegate" destination="9A0-A6-12D" id="EA0-50-CC4"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="BD5-A8-7EE"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="531-D8-4D9" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3442" y="-452"/>
+        </scene>
+        <!--Text Attachment View Controller-->
+        <scene sceneID="EDD-42-C95">
+            <objects>
+                <viewController id="186-46-233" customClass="FxTextAttachmentViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="973-90-008">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 19" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8B1-D7-796">
+                                <rect key="frame" x="82" y="375" width="250" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="250" id="8BA-C1-79D"/>
+                                    <constraint firstAttribute="height" constant="50" id="036-2A-0B1"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="907-D8-625"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="8B1-D7-796" firstAttribute="centerX" secondItem="907-D8-625" secondAttribute="centerX" id="2F9-E9-2FE"/>
+                            <constraint firstItem="8B1-D7-796" firstAttribute="centerY" secondItem="907-D8-625" secondAttribute="centerY" id="5F6-8A-B4A"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="68A-95-6A5"/>
+                    <connections>
+                        <outlet property="label" destination="8B1-D7-796" id="320-B1-425"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="B0E-6E-6DC" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4407" y="-419"/>
+        </scene>
+        <!--Processor Collection View Controller-->
+        <scene sceneID="E58-84-B0D">
+            <objects>
+                <collectionViewController id="FB7-14-DED" customClass="FxProcessorCollectionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="368-EC-D3C">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="C94-F7-DDE">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ProcessorCell" id="F3D-D8-D2D" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="2CA-32-299">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstItem="2CA-32-299" firstAttribute="leading" secondItem="F3D-D8-D2D" secondAttribute="leading" id="17A-88-FA9"/>
+                                    <constraint firstAttribute="trailing" secondItem="2CA-32-299" secondAttribute="trailing" id="CA5-05-F40"/>
+                                    <constraint firstAttribute="bottom" secondItem="2CA-32-299" secondAttribute="bottom" id="F63-47-047"/>
+                                    <constraint firstItem="2CA-32-299" firstAttribute="top" secondItem="F3D-D8-D2D" secondAttribute="top" id="F89-8E-F86"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="2CA-32-299" id="44E-F3-632"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="FB7-14-DED" id="9E6-85-251"/>
+                            <outlet property="delegate" destination="FB7-14-DED" id="AD1-B7-A11"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="DF0-D6-057"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="B0E-9B-DCF" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1851" y="316"/>
+        </scene>
+        <!--High Resolution Collection View Controller-->
+        <scene sceneID="445-86-993">
+            <objects>
+                <collectionViewController id="764-A6-F5B" customClass="FxHighResolutionCollectionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="FAC-66-56B">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="BF1-5F-B09">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="HighResolution" id="34A-78-191" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="CA0-44-7A6">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="CA0-44-7A6" secondAttribute="bottom" id="61F-90-CA8"/>
+                                    <constraint firstItem="CA0-44-7A6" firstAttribute="top" secondItem="34A-78-191" secondAttribute="top" id="E3C-B3-4A5"/>
+                                    <constraint firstItem="CA0-44-7A6" firstAttribute="leading" secondItem="34A-78-191" secondAttribute="leading" id="531-5E-254"/>
+                                    <constraint firstAttribute="trailing" secondItem="CA0-44-7A6" secondAttribute="trailing" id="172-D9-CF3"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="CA0-44-7A6" id="B7B-6F-77C"/>
+                                    <segue destination="924-81-227" kind="show" identifier="showImage" id="2EA-44-676"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="764-A6-F5B" id="A38-BA-582"/>
+                            <outlet property="delegate" destination="764-A6-F5B" id="E0C-60-648"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="E8B-4D-86E"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="CC2-81-B6B" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2654" y="315"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="8CA-92-056">
+            <objects>
+                <viewController id="E23-7A-0FC" customClass="FxGIFViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="29C-D0-1A3">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 20" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="0BB-92-AD6">
+                                <rect key="frame" x="16" y="72" width="99" height="21"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="55B-D8-144">
+                                <rect key="frame" x="89" y="101" width="236" height="236"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="236" id="A49-56-A0D"/>
+                                    <constraint firstAttribute="height" constant="236" id="CE0-B7-51C"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 21" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="76C-41-35C">
+                                <rect key="frame" x="20" y="357" width="156" height="21"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="0F0-01-DFF" customClass="FxAnimatedImageView" customModule="IBFixtures">
+                                <rect key="frame" x="89" y="386" width="236" height="236"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="236" id="EF4-17-627"/>
+                                    <constraint firstAttribute="height" constant="236" id="5A6-01-9A7"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="21F-64-0BF"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="55B-D8-144" firstAttribute="centerX" secondItem="21F-64-0BF" secondAttribute="centerX" id="CBA-52-818"/>
+                            <constraint firstItem="55B-D8-144" firstAttribute="top" secondItem="0BB-92-AD6" secondAttribute="bottom" constant="8" id="A6F-F9-8B9"/>
+                            <constraint firstItem="76C-41-35C" firstAttribute="leading" secondItem="21F-64-0BF" secondAttribute="leading" constant="20" id="A6C-28-ABA"/>
+                            <constraint firstItem="0BB-92-AD6" firstAttribute="leading" secondItem="21F-64-0BF" secondAttribute="leading" constant="16" id="977-82-0C0"/>
+                            <constraint firstItem="0F0-01-DFF" firstAttribute="centerX" secondItem="21F-64-0BF" secondAttribute="centerX" id="979-71-0DD"/>
+                            <constraint firstItem="21F-64-0BF" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="76C-41-35C" secondAttribute="trailing" constant="20" symbolic="YES" id="99C-E5-8BA"/>
+                            <constraint firstItem="0BB-92-AD6" firstAttribute="top" secondItem="21F-64-0BF" secondAttribute="top" constant="8" id="DDB-34-F47"/>
+                            <constraint firstItem="0F0-01-DFF" firstAttribute="top" secondItem="76C-41-35C" secondAttribute="bottom" constant="8" id="916-CC-5ED"/>
+                            <constraint firstItem="76C-41-35C" firstAttribute="top" secondItem="55B-D8-144" secondAttribute="bottom" constant="20" id="6D3-FE-C7C"/>
+                            <constraint firstItem="21F-64-0BF" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="0BB-92-AD6" secondAttribute="trailing" constant="20" symbolic="YES" id="B90-98-1B3"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="animatedImageView" destination="0F0-01-DFF" id="9A9-26-8B1"/>
+                        <outlet property="imageView" destination="55B-D8-144" id="CB2-17-E6A"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="F42-F8-AE4" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4206" y="646"/>
+        </scene>
+        <!--Heavy View Controller-->
+        <scene sceneID="7B8-FB-26E">
+            <objects>
+                <viewController id="A46-0E-F02" customClass="FxGIFHeavyViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="BBF-06-7DB">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="6E2-9A-B24"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="5F0-F4-39D"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="037-C9-9E4" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="5070" y="679"/>
+        </scene>
+        <!--Detail Image View Controller-->
+        <scene sceneID="5EE-AB-5E2">
+            <objects>
+                <viewController id="924-81-227" customClass="FxDetailImageViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="9BA-91-76A">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" minimumZoomScale="0.10000000000000001" maximumZoomScale="20" translatesAutoresizingMaskIntoConstraints="NO" id="8E3-56-48F">
+                                <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                                <subviews>
+                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="3A2-65-572" userLabel="Content View">
+                                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                                        <subviews>
+                                            <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="AF5-5B-D0E">
+                                                <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                                            </imageView>
+                                        </subviews>
+                                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                        <constraints>
+                                            <constraint firstAttribute="bottom" secondItem="AF5-5B-D0E" secondAttribute="bottom" id="329-66-D78"/>
+                                            <constraint firstItem="AF5-5B-D0E" firstAttribute="leading" secondItem="3A2-65-572" secondAttribute="leading" id="F3A-AB-01B"/>
+                                            <constraint firstAttribute="trailing" secondItem="AF5-5B-D0E" secondAttribute="trailing" id="54A-A1-12B"/>
+                                            <constraint firstItem="AF5-5B-D0E" firstAttribute="top" secondItem="3A2-65-572" secondAttribute="top" id="8CE-BF-945"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="3A2-65-572" firstAttribute="top" secondItem="8E3-56-48F" secondAttribute="top" id="6F9-18-7AF"/>
+                                    <constraint firstAttribute="bottom" secondItem="3A2-65-572" secondAttribute="bottom" id="9D1-A4-1E2"/>
+                                    <constraint firstAttribute="trailing" secondItem="3A2-65-572" secondAttribute="trailing" id="67D-E6-ECF"/>
+                                    <constraint firstItem="3A2-65-572" firstAttribute="height" secondItem="8E3-56-48F" secondAttribute="height" priority="250" id="354-15-D99"/>
+                                    <constraint firstItem="3A2-65-572" firstAttribute="width" secondItem="8E3-56-48F" secondAttribute="width" priority="250" id="72B-61-4C4"/>
+                                    <constraint firstItem="3A2-65-572" firstAttribute="leading" secondItem="8E3-56-48F" secondAttribute="leading" id="EC6-34-1D1"/>
+                                </constraints>
+                            </scrollView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 22" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="117-D9-4A8">
+                                <rect key="frame" x="207" y="716" width="0.0" height="0.0"/>
+                                <color key="backgroundColor" systemColor="secondarySystemBackgroundColor"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <color key="highlightedColor" systemColor="secondaryLabelColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="26A-69-55B"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="26A-69-55B" firstAttribute="trailing" secondItem="8E3-56-48F" secondAttribute="trailing" id="A6E-8B-9EB"/>
+                            <constraint firstAttribute="bottom" secondItem="8E3-56-48F" secondAttribute="bottom" id="569-AD-43F"/>
+                            <constraint firstItem="8E3-56-48F" firstAttribute="top" secondItem="9BA-91-76A" secondAttribute="top" id="35D-B5-7E3"/>
+                            <constraint firstItem="117-D9-4A8" firstAttribute="centerX" secondItem="26A-69-55B" secondAttribute="centerX" id="0D1-5D-3B8"/>
+                            <constraint firstItem="8E3-56-48F" firstAttribute="leading" secondItem="26A-69-55B" secondAttribute="leading" id="CB0-E1-5E2"/>
+                            <constraint firstItem="26A-69-55B" firstAttribute="bottom" secondItem="117-D9-4A8" secondAttribute="bottom" constant="20" id="15A-4A-F27"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="imageView" destination="AF5-5B-D0E" id="DA5-E6-4FB"/>
+                        <outlet property="infoLabel" destination="117-D9-4A8" id="7A8-1D-DBF"/>
+                        <outlet property="scrollView" destination="8E3-56-48F" id="348-E6-FAA"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="FA6-2F-508" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3419" y="315"/>
+        </scene>
+        <!--Indicator Collection View Controller-->
+        <scene sceneID="255-2A-6C2">
+            <objects>
+                <collectionViewController id="85B-D7-7B1" customClass="FxIndicatorCollectionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="8BA-BB-7CC">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="01F-61-F4E">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="IndicatorCell" id="3DF-40-9D1" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="5FF-DB-E71">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="5FF-DB-E71" secondAttribute="trailing" id="0FD-CF-01E"/>
+                                    <constraint firstItem="5FF-DB-E71" firstAttribute="top" secondItem="3DF-40-9D1" secondAttribute="top" id="B87-D8-D95"/>
+                                    <constraint firstAttribute="bottom" secondItem="5FF-DB-E71" secondAttribute="bottom" id="3A7-4F-EA1"/>
+                                    <constraint firstItem="5FF-DB-E71" firstAttribute="leading" secondItem="3DF-40-9D1" secondAttribute="leading" id="EF1-8B-FEE"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="5FF-DB-E71" id="590-01-8E9"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="85B-D7-7B1" id="D09-CD-BAB"/>
+                            <outlet property="delegate" destination="85B-D7-7B1" id="497-D1-1E9"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="1E1-ED-B72"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="607-92-1EF" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1851" y="1062"/>
+        </scene>
+        <!--ProgressiveJPEG View Controller-->
+        <scene sceneID="029-8E-058">
+            <objects>
+                <viewController id="51F-FC-889" customClass="FxProgressiveJPEGViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="1E0-40-10E">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="8EE-4B-BE0">
+                                <rect key="frame" x="0.0" y="74" width="414" height="414"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" secondItem="8EE-4B-BE0" secondAttribute="height" multiplier="1:1" id="EAC-5A-E1A"/>
+                                </constraints>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 23" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="BB1-60-668">
+                                <rect key="frame" x="0.0" y="518" width="414" height="0.0"/>
+                                <fontDescription key="fontDescription" name="DINAlternate-Bold" family="DIN Alternate" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="920-20-A3E"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="8EE-4B-BE0" firstAttribute="centerX" secondItem="920-20-A3E" secondAttribute="centerX" id="148-38-A5C"/>
+                            <constraint firstItem="BB1-60-668" firstAttribute="width" secondItem="1E0-40-10E" secondAttribute="width" id="9C4-88-169"/>
+                            <constraint firstItem="8EE-4B-BE0" firstAttribute="top" secondItem="920-20-A3E" secondAttribute="top" constant="10" id="003-DB-00B"/>
+                            <constraint firstItem="920-20-A3E" firstAttribute="trailing" secondItem="8EE-4B-BE0" secondAttribute="trailing" id="C6D-33-0D3"/>
+                            <constraint firstItem="8EE-4B-BE0" firstAttribute="leading" secondItem="920-20-A3E" secondAttribute="leading" id="445-E9-50E"/>
+                            <constraint firstItem="BB1-60-668" firstAttribute="centerX" secondItem="920-20-A3E" secondAttribute="centerX" id="60E-A1-14A"/>
+                            <constraint firstItem="BB1-60-668" firstAttribute="top" secondItem="8EE-4B-BE0" secondAttribute="bottom" constant="30" id="CB6-38-AC1"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="imageView" destination="8EE-4B-BE0" id="CDB-91-D1E"/>
+                        <outlet property="progressLabel" destination="BB1-60-668" id="579-A8-416"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="FDD-EB-69C" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3441" y="1074"/>
+        </scene>
+        <!--Image Data Provider Collection View Controller-->
+        <scene sceneID="E87-FA-F9D">
+            <objects>
+                <collectionViewController id="543-2C-A6B" customClass="FxImageDataProviderCollectionViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="C3F-78-385">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="5C8-3B-464">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ImageDataProviderCell" id="56E-CC-FB4" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="493-E9-6AF">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="493-E9-6AF" secondAttribute="trailing" id="A52-32-F13"/>
+                                    <constraint firstItem="493-E9-6AF" firstAttribute="leading" secondItem="56E-CC-FB4" secondAttribute="leading" id="891-72-3CC"/>
+                                    <constraint firstAttribute="bottom" secondItem="493-E9-6AF" secondAttribute="bottom" id="BB6-36-E84"/>
+                                    <constraint firstItem="493-E9-6AF" firstAttribute="top" secondItem="56E-CC-FB4" secondAttribute="top" id="4E6-B1-DD7"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="493-E9-6AF" id="62E-3B-AAF"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="543-2C-A6B" id="07C-8C-1A7"/>
+                            <outlet property="delegate" destination="543-2C-A6B" id="0CD-92-348"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="518-8B-213"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="48C-D3-2A4" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2654" y="1061"/>
+        </scene>
+        <!--Live Photo View Controller-->
+        <scene sceneID="B49-A1-4E4">
+            <objects>
+                <viewController id="6EA-2E-83B" customClass="FxLivePhotoViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="35E-57-5C6">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="D1D-8E-F4D"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="A04-BC-F08"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="A6D-15-610" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1851" y="2398"/>
+        </scene>
+        <!--Asset Image Generator View Controller-->
+        <scene sceneID="54C-D6-A62">
+            <objects>
+                <viewController id="2A0-D9-2C0" customClass="FxAVAssetImageGeneratorViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="E19-36-755">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="56D-DE-EE7">
+                                <rect key="frame" x="87" y="114" width="240" height="240"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="240" id="34E-EF-1F0"/>
+                                    <constraint firstAttribute="width" constant="240" id="975-51-281"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="73C-6A-26E"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="56D-DE-EE7" firstAttribute="centerX" secondItem="73C-6A-26E" secondAttribute="centerX" id="ABA-11-6C9"/>
+                            <constraint firstItem="56D-DE-EE7" firstAttribute="top" secondItem="73C-6A-26E" secondAttribute="top" constant="50" id="AAB-9C-B58"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="CA4-5A-9E3"/>
+                    <connections>
+                        <outlet property="imageView" destination="56D-DE-EE7" id="829-1D-1FE"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="B3E-2B-9D5" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1850.7246376811595" y="1735.5978260869567"/>
+        </scene>
+        <!--Network Metrics View Controller-->
+        <scene sceneID="BAD-9D-6E7">
+            <objects>
+                <viewController id="829-6C-348" customClass="FxNetworkMetricsViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="7C3-4E-E0E">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <viewLayoutGuide key="safeArea" id="AE1-C2-2AB"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="21C-56-653"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="562-A8-D39" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2654" y="-1114"/>
+        </scene>
+        <!--SwiftUI View Controller-->
+        <scene sceneID="CFB-6C-735">
+            <objects>
+                <hostingController id="6E8-69-FDC" customClass="FxSwiftUIViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <navigationItem key="navigationItem" id="7C4-43-8CF"/>
+                </hostingController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="096-C9-EAD" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1043" y="1452"/>
+        </scene>
+        <!--Auto Sizing Table View Controller-->
+        <scene sceneID="2BE-00-5BB">
+            <objects>
+                <viewController id="642-AA-701" customClass="FxAutoSizingTableViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="685-67-ADE">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" sectionFooterHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="38D-69-C7B">
+                                <rect key="frame" x="0.0" y="64" width="414" height="672"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <prototypes>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="AutoSizingTableViewCell" id="D4F-D2-490" customClass="FxAutoSizingTableViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="50" width="414" height="30.333333969116211"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="D4F-D2-490" id="039-B6-650">
+                                            <rect key="frame" x="0.0" y="0.0" width="414" height="30.333333969116211"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="711-AC-4CB">
+                                                    <rect key="frame" x="16" y="15" width="374" height="0.33333333333333393"/>
+                                                </imageView>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Fixture text 24" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="65B-B0-CB3">
+                                                    <rect key="frame" x="398" y="15.333333333333334" width="0.0" height="0.0"/>
+                                                    <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstAttribute="bottom" secondItem="711-AC-4CB" secondAttribute="bottom" constant="15" id="B07-57-040"/>
+                                                <constraint firstAttribute="trailing" secondItem="65B-B0-CB3" secondAttribute="trailing" constant="16" id="1D9-8A-EAB"/>
+                                                <constraint firstItem="711-AC-4CB" firstAttribute="top" secondItem="039-B6-650" secondAttribute="top" constant="15" id="C89-6F-2B6"/>
+                                                <constraint firstItem="65B-B0-CB3" firstAttribute="leading" secondItem="711-AC-4CB" secondAttribute="trailing" constant="8" id="222-FB-C61"/>
+                                                <constraint firstItem="65B-B0-CB3" firstAttribute="centerY" secondItem="039-B6-650" secondAttribute="centerY" id="E99-07-537"/>
+                                                <constraint firstItem="711-AC-4CB" firstAttribute="leading" secondItem="039-B6-650" secondAttribute="leading" constant="16" id="4C6-E8-584"/>
+                                                <constraint firstItem="711-AC-4CB" firstAttribute="centerY" secondItem="039-B6-650" secondAttribute="centerY" id="E26-5B-246"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                        <connections>
+                                            <outlet property="leadingImageView" destination="711-AC-4CB" id="FB8-FE-BDE"/>
+                                            <outlet property="sizeLabel" destination="65B-B0-CB3" id="A0A-D1-542"/>
+                                        </connections>
+                                    </tableViewCell>
+                                </prototypes>
+                                <connections>
+                                    <outlet property="dataSource" destination="642-AA-701" id="42F-2E-1E2"/>
+                                </connections>
+                            </tableView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="413-EF-CC4"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstAttribute="bottom" secondItem="38D-69-C7B" secondAttribute="bottom" id="E68-20-520"/>
+                            <constraint firstItem="413-EF-CC4" firstAttribute="trailing" secondItem="38D-69-C7B" secondAttribute="trailing" id="A51-D1-7D6"/>
+                            <constraint firstItem="38D-69-C7B" firstAttribute="top" secondItem="413-EF-CC4" secondAttribute="top" id="8D1-26-B44"/>
+                            <constraint firstItem="38D-69-C7B" firstAttribute="leading" secondItem="413-EF-CC4" secondAttribute="leading" id="E7E-2D-A79"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="2FC-7A-43B"/>
+                    <connections>
+                        <outlet property="tableView" destination="38D-69-C7B" id="810-9F-58A"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="1B1-00-945" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2653.6231884057975" y="1735.5978260869567"/>
+        </scene>
+        <!--Orientation Images View Controller-->
+        <scene sceneID="B41-F4-698">
+            <objects>
+                <collectionViewController id="001-0C-48C" customClass="FxOrientationImagesViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="E77-DA-41E">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="5ED-86-439">
+                            <size key="itemSize" width="250" height="250"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="10" maxX="0.0" maxY="10"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="collectionViewCell" id="A21-81-0D9" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="82" y="10" width="250" height="250"/>
+                                <autoresizingMask key="autoresizingMask"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="63A-42-FFE">
+                                            <rect key="frame" x="0.0" y="0.0" width="250" height="250"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstAttribute="trailing" secondItem="63A-42-FFE" secondAttribute="trailing" id="177-CE-169"/>
+                                    <constraint firstItem="63A-42-FFE" firstAttribute="top" secondItem="A21-81-0D9" secondAttribute="top" id="040-D7-5DF"/>
+                                    <constraint firstAttribute="bottom" secondItem="63A-42-FFE" secondAttribute="bottom" id="487-47-EBF"/>
+                                    <constraint firstItem="63A-42-FFE" firstAttribute="leading" secondItem="A21-81-0D9" secondAttribute="leading" id="4B0-D1-5C6"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="63A-42-FFE" id="196-C3-F04"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="001-0C-48C" id="F7C-62-A2A"/>
+                            <outlet property="delegate" destination="001-0C-48C" id="7B5-D7-3B5"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" id="938-CD-8B1"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="5B8-7F-428" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1851" y="-1114"/>
+        </scene>
+        <!--Picker Result View Controller-->
+        <scene sceneID="9E0-67-D7D">
+            <objects>
+                <viewController id="677-76-5AD" customClass="FxPHPickerResultViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="AD4-6B-AE9">
+                        <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="81C-7E-9DD">
+                                <rect key="frame" x="87" y="114" width="240" height="240"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="240" id="097-AB-72B"/>
+                                    <constraint firstAttribute="width" constant="240" id="74D-05-52A"/>
+                                </constraints>
+                            </imageView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="62F-E2-4E3">
+                                <rect key="frame" x="167.33333333333334" y="404" width="79.666666666666657" height="34.333333333333314"/>
+                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                <state key="normal" title="Fixture text 25"/>
+                                <buttonConfiguration key="configuration" style="plain" title="Fixture text 26"/>
+                                <connections>
+                                    <action selector="onTapButton" destination="677-76-5AD" eventType="touchUpInside" id="784-FF-30D"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="BD9-84-28D"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="62F-E2-4E3" firstAttribute="centerX" secondItem="81C-7E-9DD" secondAttribute="centerX" id="2EB-20-970"/>
+                            <constraint firstItem="62F-E2-4E3" firstAttribute="top" secondItem="81C-7E-9DD" secondAttribute="bottom" constant="50" id="AF3-5C-B69"/>
+                            <constraint firstItem="81C-7E-9DD" firstAttribute="centerX" secondItem="BD9-84-28D" secondAttribute="centerX" id="3FB-9C-D71"/>
+                            <constraint firstItem="81C-7E-9DD" firstAttribute="top" secondItem="BD9-84-28D" secondAttribute="top" constant="50" id="196-2D-322"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="FF8-46-4E7"/>
+                    <connections>
+                        <outlet property="imageView" destination="81C-7E-9DD" id="17F-A9-04C"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="8A0-7F-26B" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1850.7246376811595" y="1735.5978260869567"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.23529411764705882" green="0.23529411764705882" blue="0.2627450980392157" alpha="0.59999999999999998" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="secondarySystemBackgroundColor">
+            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

@@ -1,0 +1,596 @@
+{
+ "gaps": [
+  {
+   "id": "app-store-connect-validation",
+   "owner": "8.INIX-266",
+   "status": "gap",
+   "what": "8.INIX-266 validated the companion, visionOS and legacy watch-only IPAs with altool; the standalone watchOS-only IPA has no validation path without an upload (altool has no watchOS platform, 8.INIX-424)"
+  },
+  {
+   "id": "device-install",
+   "owner": "8.INIX-267",
+   "status": "gap",
+   "what": "installation on a physical Apple Watch, a paired iPhone and an Apple Vision Pro (8.INIX-267 installed and launched on simulators; the visionOS launch hits the VM SurfBoard limit)"
+  },
+  {
+   "id": "codesign-verify",
+   "owner": "8.INIX-253",
+   "status": "gap",
+   "what": "Apple's codesign --verify --deep --strict on the nested signatures"
+  },
+  {
+   "id": "embedded-profile-seal",
+   "owner": "8.INIX-255",
+   "status": "gap",
+   "what": "embedded.mobileprovision sealed into the signed bundles and the signed entitlements compared with it"
+  }
+ ],
+ "openssl": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+ "rcodesign": "apple-codesign 0.29.0",
+ "variants": {
+  "companion": {
+   "cases": [
+    {
+     "class": "main-executable",
+     "name": "main-exe-byte",
+     "reason": "CompanionPhone: executable pages differ from the CodeDirectory (executable changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "info-plist",
+     "name": "info-plist-appended",
+     "reason": "CompanionPhone: Info slot differs from Info.plist",
+     "result": "rejected"
+    },
+    {
+     "class": "code-resources",
+     "name": "coderesources-appended",
+     "reason": "CompanionPhone: Resources slot differs from CodeResources",
+     "result": "rejected"
+    },
+    {
+     "class": "sealed-resource",
+     "name": "sealed-resource-changed",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "unsealed-file",
+     "name": "file-added",
+     "reason": "files not sealed by CodeResources: ['extra.bin']",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-xml",
+     "name": "entitlements-xml-blob-flipped",
+     "reason": "CompanionPhone: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-der",
+     "name": "entitlements-der-blob-flipped",
+     "reason": "CompanionPhone: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "hardened-runtime-flag",
+     "name": "codedirectory-runtime-flag-toggled",
+     "reason": "CompanionPhone: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:crypto/cms/cms_smime.c:462:)",
+     "result": "rejected"
+    },
+    {
+     "class": "cms-signature",
+     "name": "cms-signature-flipped",
+     "reason": "CompanionPhone: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:crypto/cms/cms_sd.c:1004:)",
+     "result": "rejected"
+    },
+    {
+     "class": "ad-hoc-downgrade",
+     "name": "root-resigned-ad-hoc",
+     "reason": "CompanionPhone: signature is ad hoc, an identity signature was expected",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-tamper",
+     "name": "profile-byte-flipped",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-removed",
+     "name": "profile-removed",
+     "reason": "sealed file missing: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-swapped",
+     "name": "profile-swapped-for-another-valid-profile",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-lacks-entitlement",
+     "name": "profile-without-app-group",
+     "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-other-certificate",
+     "name": "profile-for-another-certificate",
+     "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-expired",
+     "name": "profile-expired",
+     "reason": ".: profile check rejected: profile expired 2026-10-22",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-executable",
+     "name": "nested-app-exe-byte",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-info",
+     "name": "nested-app-info-edited",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/Info.plist",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-removed",
+     "name": "nested-app-removed",
+     "reason": "sealed file missing: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-resigned",
+     "name": "nested-app-resigned-other-flags",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-other-identity",
+     "name": "nested-resigned-other-identity",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "signing-order",
+     "name": "watch-app-left-unsigned",
+     "reason": "$WORK/companion/t-watch-app-left-unsigned/Watch/CompanionWatch.app/CompanionWatch: Error: binary does not have code signature data",
+     "result": "rejected"
+    },
+    {
+     "class": "signing-order",
+     "name": "watch-app-resigned-after-phone-app",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    }
+   ],
+   "control": {
+    "items": 2,
+    "kinds": {
+     ".app": 2
+    },
+    "nested_sealed": [],
+    "profile_capabilities": [
+     "App Groups",
+     "App ID",
+     "Debugging (development profiles only)",
+     "Team"
+    ],
+    "sealed_files": 6,
+    "slices": 2
+   },
+   "ipa": "pass",
+   "rules": "pass"
+  },
+  "independent": {
+   "cases": [
+    {
+     "class": "main-executable",
+     "name": "main-exe-byte",
+     "reason": "CompanionPhone: executable pages differ from the CodeDirectory (executable changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "info-plist",
+     "name": "info-plist-appended",
+     "reason": "CompanionPhone: Info slot differs from Info.plist",
+     "result": "rejected"
+    },
+    {
+     "class": "code-resources",
+     "name": "coderesources-appended",
+     "reason": "CompanionPhone: Resources slot differs from CodeResources",
+     "result": "rejected"
+    },
+    {
+     "class": "sealed-resource",
+     "name": "sealed-resource-changed",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "unsealed-file",
+     "name": "file-added",
+     "reason": "files not sealed by CodeResources: ['extra.bin']",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-xml",
+     "name": "entitlements-xml-blob-flipped",
+     "reason": "CompanionPhone: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-der",
+     "name": "entitlements-der-blob-flipped",
+     "reason": "CompanionPhone: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "hardened-runtime-flag",
+     "name": "codedirectory-runtime-flag-toggled",
+     "reason": "CompanionPhone: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:crypto/cms/cms_smime.c:462:)",
+     "result": "rejected"
+    },
+    {
+     "class": "cms-signature",
+     "name": "cms-signature-flipped",
+     "reason": "CompanionPhone: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:crypto/cms/cms_sd.c:1004:)",
+     "result": "rejected"
+    },
+    {
+     "class": "ad-hoc-downgrade",
+     "name": "root-resigned-ad-hoc",
+     "reason": "CompanionPhone: signature is ad hoc, an identity signature was expected",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-tamper",
+     "name": "profile-byte-flipped",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-removed",
+     "name": "profile-removed",
+     "reason": "sealed file missing: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-swapped",
+     "name": "profile-swapped-for-another-valid-profile",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-lacks-entitlement",
+     "name": "profile-without-app-group",
+     "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-other-certificate",
+     "name": "profile-for-another-certificate",
+     "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-expired",
+     "name": "profile-expired",
+     "reason": ".: profile check rejected: profile expired 2026-10-22",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-executable",
+     "name": "nested-app-exe-byte",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-info",
+     "name": "nested-app-info-edited",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/Info.plist",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-removed",
+     "name": "nested-app-removed",
+     "reason": "sealed file missing: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-app-resigned",
+     "name": "nested-app-resigned-other-flags",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "nested-other-identity",
+     "name": "nested-resigned-other-identity",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    },
+    {
+     "class": "signing-order",
+     "name": "watch-app-left-unsigned",
+     "reason": "$WORK/independent/t-watch-app-left-unsigned/Watch/CompanionWatch.app/CompanionWatch: Error: binary does not have code signature data",
+     "result": "rejected"
+    },
+    {
+     "class": "signing-order",
+     "name": "watch-app-resigned-after-phone-app",
+     "reason": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch",
+     "result": "rejected"
+    }
+   ],
+   "control": {
+    "items": 2,
+    "kinds": {
+     ".app": 2
+    },
+    "nested_sealed": [],
+    "profile_capabilities": [
+     "App Groups",
+     "App ID",
+     "Debugging (development profiles only)",
+     "Team"
+    ],
+    "sealed_files": 6,
+    "slices": 2
+   },
+   "ipa": "pass",
+   "rules": "pass"
+  },
+  "profiles": {
+   "companion-development": {
+    "result": "pass"
+   },
+   "companion-distribution": {
+    "result": "pass"
+   },
+   "negative-watch-not-covered": {
+    "reason": "watch: bundle id TESTTEAM01.uk.co.dynacom.inix.companion.watchkitapp does not match profile App ID TESTTEAM01.uk.co.dyna",
+    "result": "rejected"
+   }
+  },
+  "vision": {
+   "cases": [
+    {
+     "class": "main-executable",
+     "name": "main-exe-byte",
+     "reason": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "info-plist",
+     "name": "info-plist-appended",
+     "reason": "VisionLab: Info slot differs from Info.plist",
+     "result": "rejected"
+    },
+    {
+     "class": "code-resources",
+     "name": "coderesources-appended",
+     "reason": "VisionLab: Resources slot differs from CodeResources",
+     "result": "rejected"
+    },
+    {
+     "class": "sealed-resource",
+     "name": "sealed-resource-changed",
+     "reason": "sealed file changed: Assets.car",
+     "result": "rejected"
+    },
+    {
+     "class": "unsealed-file",
+     "name": "file-added",
+     "reason": "files not sealed by CodeResources: ['extra.bin']",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-xml",
+     "name": "entitlements-xml-blob-flipped",
+     "reason": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-der",
+     "name": "entitlements-der-blob-flipped",
+     "reason": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+     "result": "rejected"
+    },
+    {
+     "class": "hardened-runtime-flag",
+     "name": "codedirectory-runtime-flag-toggled",
+     "reason": "VisionLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:crypto/cms/cms_smime.c:462:)",
+     "result": "rejected"
+    },
+    {
+     "class": "cms-signature",
+     "name": "cms-signature-flipped",
+     "reason": "VisionLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:crypto/cms/cms_sd.c:1004:)",
+     "result": "rejected"
+    },
+    {
+     "class": "ad-hoc-downgrade",
+     "name": "root-resigned-ad-hoc",
+     "reason": "VisionLab: signature is ad hoc, an identity signature was expected",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-tamper",
+     "name": "profile-byte-flipped",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-removed",
+     "name": "profile-removed",
+     "reason": "sealed file missing: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-swapped",
+     "name": "profile-swapped-for-another-valid-profile",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-lacks-entitlement",
+     "name": "profile-without-app-group",
+     "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-other-certificate",
+     "name": "profile-for-another-certificate",
+     "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-expired",
+     "name": "profile-expired",
+     "reason": ".: profile check rejected: profile expired 2026-10-22",
+     "result": "rejected"
+    }
+   ],
+   "control": {
+    "items": 1,
+    "kinds": {
+     ".app": 1
+    },
+    "nested_sealed": [],
+    "profile_capabilities": [
+     "App Groups",
+     "App ID",
+     "Debugging (development profiles only)",
+     "Team"
+    ],
+    "sealed_files": 4,
+    "slices": 1
+   },
+   "ipa": "pass",
+   "rules": "pass"
+  },
+  "watch-standalone": {
+   "cases": [
+    {
+     "class": "main-executable",
+     "name": "main-exe-byte",
+     "reason": "Solo: executable pages differ from the CodeDirectory (executable changed after signing; sha1)",
+     "result": "rejected"
+    },
+    {
+     "class": "info-plist",
+     "name": "info-plist-appended",
+     "reason": "Solo: Info slot differs from Info.plist (sha1)",
+     "result": "rejected"
+    },
+    {
+     "class": "code-resources",
+     "name": "coderesources-appended",
+     "reason": "Solo: Resources slot differs from CodeResources (sha1)",
+     "result": "rejected"
+    },
+    {
+     "class": "sealed-resource",
+     "name": "sealed-resource-changed",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "unsealed-file",
+     "name": "file-added",
+     "reason": "files not sealed by CodeResources: ['extra.bin']",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-xml",
+     "name": "entitlements-xml-blob-flipped",
+     "reason": "Solo: Entitlements blob differs from the CodeDirectory slot digest (sha1)",
+     "result": "rejected"
+    },
+    {
+     "class": "entitlements-der",
+     "name": "entitlements-der-blob-flipped",
+     "reason": "Solo: DER Entitlements blob differs from the CodeDirectory slot digest (sha1)",
+     "result": "rejected"
+    },
+    {
+     "class": "hardened-runtime-flag",
+     "name": "codedirectory-runtime-flag-toggled",
+     "reason": "Solo: the SHA-1 and SHA-256 CodeDirectories differ in flags, limit, page size or identifier",
+     "result": "rejected"
+    },
+    {
+     "class": "cms-signature",
+     "name": "cms-signature-flipped",
+     "reason": "Solo: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:crypto/cms/cms_sd.c:1004:)",
+     "result": "rejected"
+    },
+    {
+     "class": "ad-hoc-downgrade",
+     "name": "root-resigned-ad-hoc",
+     "reason": "Solo: signature is ad hoc, an identity signature was expected",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-tamper",
+     "name": "profile-byte-flipped",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-removed",
+     "name": "profile-removed",
+     "reason": "sealed file missing: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-swapped",
+     "name": "profile-swapped-for-another-valid-profile",
+     "reason": "sealed file changed: embedded.mobileprovision",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-lacks-entitlement",
+     "name": "profile-without-app-group",
+     "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-other-certificate",
+     "name": "profile-for-another-certificate",
+     "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+     "result": "rejected"
+    },
+    {
+     "class": "profile-expired",
+     "name": "profile-expired",
+     "reason": ".: profile check rejected: profile expired 2026-10-22",
+     "result": "rejected"
+    }
+   ],
+   "control": {
+    "items": 1,
+    "kinds": {
+     ".app": 1
+    },
+    "nested_sealed": [],
+    "profile_capabilities": [
+     "App Groups",
+     "App ID",
+     "Debugging (development profiles only)",
+     "Team"
+    ],
+    "sealed_files": 1,
+    "slices": 1
+   },
+   "ipa": "pass",
+   "rules": "pass"
+  }
+ }
+}

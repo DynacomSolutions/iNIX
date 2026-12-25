@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder.AppleTV.Storyboard" version="3.0" toolsVersion="14460.31" targetRuntime="AppleTV" propertyAccessControl="none" useAutolayout="YES" colorMatched="YES" initialViewController="B58-C0-335">
+    <device id="appleTV" orientation="landscape">
+        <adaptation id="light"/>
+    </device>
+    <dependencies>
+        <deployment identifier="tvOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="14460.20"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Navigation Controller-->
+        <scene sceneID="8C5-1E-9A2">
+            <objects>
+                <navigationController id="B58-C0-335" sceneMemberID="viewController">
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="ABF-24-028">
+                        <rect key="frame" x="0.0" y="0.0" width="1920" height="145"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="BDB-DC-F07" kind="relationship" relationship="rootViewController" id="A0A-17-1D5"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="17B-53-8BA" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1492" y="887"/>
+        </scene>
+        <!--Title-->
+        <scene sceneID="D10-6F-8F9">
+            <objects>
+                <collectionViewController id="BDB-DC-F07" customClass="FxNormalLoadingViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <collectionView key="view" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="prototypes" id="8AC-2F-EF8">
+                        <rect key="frame" x="0.0" y="0.0" width="1920" height="1080"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <collectionViewFlowLayout key="collectionViewLayout" scrollDirection="horizontal" minimumLineSpacing="60" minimumInteritemSpacing="100" id="1AC-34-0C1">
+                            <size key="itemSize" width="500" height="500"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="40" minY="40" maxX="40" maxY="40"/>
+                        </collectionViewFlowLayout>
+                        <cells>
+                            <collectionViewCell opaque="NO" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="collectionViewCell" id="BB8-B3-400" customClass="FxImageCollectionViewCell" customModule="IBFixtures" customModuleProvider="target">
+                                <rect key="frame" x="40" y="188" width="500" height="500"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <view key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center">
+                                    <rect key="frame" x="0.0" y="0.0" width="500" height="500"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                    <subviews>
+                                        <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="4B1-9D-422">
+                                            <rect key="frame" x="98" y="68" width="394" height="424"/>
+                                        </imageView>
+                                    </subviews>
+                                </view>
+                                <constraints>
+                                    <constraint firstItem="4B1-9D-422" firstAttribute="leading" secondItem="BB8-B3-400" secondAttribute="leadingMargin" id="ED4-DC-A1F"/>
+                                    <constraint firstAttribute="bottomMargin" secondItem="4B1-9D-422" secondAttribute="bottom" id="2A0-58-B50"/>
+                                    <constraint firstItem="4B1-9D-422" firstAttribute="top" secondItem="BB8-B3-400" secondAttribute="topMargin" id="FA2-8C-C25"/>
+                                    <constraint firstAttribute="trailingMargin" secondItem="4B1-9D-422" secondAttribute="trailing" id="228-93-9D1"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="cellImageView" destination="4B1-9D-422" id="00A-AA-B49"/>
+                                </connections>
+                            </collectionViewCell>
+                        </cells>
+                        <connections>
+                            <outlet property="dataSource" destination="BDB-DC-F07" id="F69-AF-963"/>
+                            <outlet property="delegate" destination="BDB-DC-F07" id="02C-9A-669"/>
+                        </connections>
+                    </collectionView>
+                    <navigationItem key="navigationItem" title="Fixture text 1" id="893-75-F3D"/>
+                </collectionViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="BD1-0B-149" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="539" y="887"/>
+        </scene>
+    </scenes>
+</document>

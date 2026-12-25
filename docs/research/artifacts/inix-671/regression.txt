@@ -1,0 +1,46 @@
+# final dxrun (psynchrw.c + trap.c EAGAIN mapping), qemu-aarch64 neoverse-n2, DXROOT=/var/tmp/inix-563/root
+# rwlock671 [ROUNDS] via run.sh; brokerfeat/ipcpair via broker.sh run.sh 300; flags666 via run.sh 60 ... /tmp; go test -count=1
+== brokerfeat
+brokerfeat parent: request argument checks as XNU (INVALID_VALUE, INVALID_ARGUMENT, INVALID_CAPABILITY, INVALID_RIGHT)
+brokerfeat parent: no-senders at once and on the last send right (mscount 0, 1); a replaced request's right sends send-once
+brokerfeat parent: port-destroyed returns the receive right; dead-name and immediate send-possible add user references
+brokerfeat parent: the spawnee reached its special (posix_spawnattr_setspecialport_np) and registered ports
+brokerfeat parent: no-senders after the other process dropped its send right; send-once notification from it
+brokerfeat spawnee: special and registered ports inherited; port-deleted; 301 302 303 in order on the moved right
+brokerfeat parent: dead-name notification after the spawnee exited
+brokerfeat parent: the fork child has a new name space with the bootstrap port; fork() cleared the registered ports
+brokerfeat: ok
+rc=0
+== ipcpair
+ipcpair parent: 4000 "from the grandchild"
+ipcpair parent: 1000 "ping" with a send right and 100000 out-of-line bytes intact
+ipcpair child: got 1100 "pong" and 3000 "via the moved receive right" on the moved receive right
+ipcpair parent: the exited child's port is a dead name (MACH_SEND_INVALID_DEST)
+ipcpair: ok
+rc=0
+== flags666
+flags666: ok
+rc=0
+== go test
+ok  	inix/inix/scripts/darwinuser/machbroker	(cached)
+rc=0
+== rwlock671 300
+rwlock671: phase 1 readers-behind-writer ok
+rwlock671: phase 2 writer-behind-reader ok
+rwlock671: phase 3 writers-behind-writer ok
+rwlock671: phase 4 stress (300 rounds, 141 writes) ok
+rwlock671: ok
+rc=0
+== rwlock671 2000
+rwlock671: phase 1 readers-behind-writer ok
+rwlock671: phase 2 writer-behind-reader ok
+rwlock671: phase 3 writers-behind-writer ok
+rwlock671: phase 4 stress (2000 rounds, 978 writes) ok
+rwlock671: ok
+rc=0
+== rwlock671 300 under dxrun.670
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1804fe43c, fault address 0x1804fe43c, insn 0xd4360020
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+timeout: the monitored command dumped core
+rc=133
+ok  	inix/inix/scripts/darwinuser/machbroker	2.800s

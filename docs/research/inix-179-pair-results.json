@@ -1,0 +1,367 @@
+{
+ "cases": {
+  "pair-adhoc-companion": {
+   "case": "pair-adhoc-companion",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39795435463 (final)",
+   "steps": {
+    "apple_resigned_launch_phone": {
+     "install": 0,
+     "launch": 0,
+     "output": "dev.inix.throwaway: 2931"
+    },
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "evices/44989975-1A8C-4814-98E4-29C82D8126F4/data/Containers/Bundle/Application/D8E645AE-D6DA-4877-AEEE-0D759AA3A088/CompanionPhone.app/CompanionPhone:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform IOSSIMULATOR\n    minos 17.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "Executable=$HOME/Library/Developer/CoreSimulator/Devices/44989975-1A8C-4814-98E4-29C82D8126F4/data/Containers/Bundle/Application/D8E645AE-D6DA-4877-AEEE-0D759AA3A088/CompanionPhone.app/CompanionPhone\nIdentifier=dev.inix.throwaway\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3179 flags=0x2(adhoc) hashes=89+7 location=embedded\nSignature=adhoc\nInfo.plist entries=27\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=5\nInternal requirements count=0 size=12\n[Dict]\n\t[Key] get-task-allow\n\t[Value]\n\t\t[Bool] true"
+     },
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "launch_watch": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "es/78D988F1-290A-43C7-B027-2C271B46A008/data/Containers/Bundle/Application/DCD43A37-EDFD-49D4-8939-52D0847098A5/CompanionWatch.app/CompanionWatch:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform WATCHOSSIMULATOR\n    minos 10.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "Executable=$HOME/Library/Developer/CoreSimulator/Devices/78D988F1-290A-43C7-B027-2C271B46A008/data/Containers/Bundle/Application/DCD43A37-EDFD-49D4-8939-52D0847098A5/CompanionWatch.app/CompanionWatch\nIdentifier=dev.inix.throwaway.watchkitapp\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3191 flags=0x2(adhoc) hashes=89+7 location=embedded\nSignature=adhoc\nInfo.plist entries=23\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=0\nInternal requirements count=0 size=12\n[Dict]\n\t[Key] get-task-allow\n\t[Value]\n\t\t[Bool] true"
+     },
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 45
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-adhoc-independent": {
+   "case": "pair-adhoc-independent",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39795435463 (final)",
+   "steps": {
+    "apple_resigned_launch_phone": {
+     "install": 0,
+     "launch": 0,
+     "output": "dev.inix.throwaway: 3408"
+    },
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "evices/44989975-1A8C-4814-98E4-29C82D8126F4/data/Containers/Bundle/Application/6DF6FACC-FBE2-4C1C-B152-236344F86E41/CompanionPhone.app/CompanionPhone:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform IOSSIMULATOR\n    minos 17.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "Executable=$HOME/Library/Developer/CoreSimulator/Devices/44989975-1A8C-4814-98E4-29C82D8126F4/data/Containers/Bundle/Application/6DF6FACC-FBE2-4C1C-B152-236344F86E41/CompanionPhone.app/CompanionPhone\nIdentifier=dev.inix.throwaway\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3179 flags=0x2(adhoc) hashes=89+7 location=embedded\nSignature=adhoc\nInfo.plist entries=27\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=5\nInternal requirements count=0 size=12\n[Dict]\n\t[Key] get-task-allow\n\t[Value]\n\t\t[Bool] true"
+     },
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "launch_watch": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "es/78D988F1-290A-43C7-B027-2C271B46A008/data/Containers/Bundle/Application/271181AF-A704-4063-B2A3-01156F2FF29A/CompanionWatch.app/CompanionWatch:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform WATCHOSSIMULATOR\n    minos 10.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "Executable=$HOME/Library/Developer/CoreSimulator/Devices/78D988F1-290A-43C7-B027-2C271B46A008/data/Containers/Bundle/Application/271181AF-A704-4063-B2A3-01156F2FF29A/CompanionWatch.app/CompanionWatch\nIdentifier=dev.inix.throwaway.watchkitapp\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3191 flags=0x2(adhoc) hashes=89+7 location=embedded\nSignature=adhoc\nInfo.plist entries=24\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=0\nInternal requirements count=0 size=12\n[Dict]\n\t[Key] get-task-allow\n\t[Value]\n\t\t[Bool] true"
+     },
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+    "WKRunsIndependentlyOfCompanionApp": true,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-companion": {
+   "case": "pair-companion",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39788601661 (signed with the real identity and the child profiles)",
+   "steps": {
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "alive_after_3s": false,
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "launch_watch": {
+     "alive_after_3s": false,
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-independent": {
+   "case": "pair-independent",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39788601661 (signed with the real identity and the child profiles)",
+   "steps": {
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "alive_after_3s": false,
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "launch_watch": {
+     "alive_after_3s": false,
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+    "WKRunsIndependentlyOfCompanionApp": true,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-mismatch": {
+   "case": "pair-mismatch",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39788601661 (signed with the real identity and the child profiles)",
+   "steps": {
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 1,
+     "output": "ionAppBundleIdentifier key in WatchKit 2.0 app's Info.plist: dev.inix.throwaway.other (expected dev.inix.throwaway) Underlying error (domain=IXUserPresentableErrorDomain, code=1): \tUnable to Install \u201ciNIX throwaway\u201d \tPlease try again later."
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway.other",
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-raw-companion": {
+   "case": "pair-raw-companion",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39795435463 (final)",
+   "steps": {
+    "apple_resigned_launch_phone": {
+     "install": 0,
+     "launch": 0,
+     "output": "dev.inix.throwaway: 3837"
+    },
+    "codesign_phone": {
+     "exit": 1,
+     "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix179-dq2of833/Payload/CompanionPhone.app: invalid resource directory (directory or signature have been modified)"
+    },
+    "codesign_watch": {
+     "exit": 1,
+     "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix179-dq2of833/Payload/CompanionPhone.app/Watch/CompanionWatch.app: invalid resource directory (directory or signature have been modified)"
+    },
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "evices/44989975-1A8C-4814-98E4-29C82D8126F4/data/Containers/Bundle/Application/E89282B4-1437-47C2-9354-243803DC492B/CompanionPhone.app/CompanionPhone:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform IOSSIMULATOR\n    minos 17.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "4-1437-47C2-9354-243803DC492B/CompanionPhone.app/CompanionPhone\nIdentifier=dev.inix.throwaway\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3190 flags=0x0(none) hashes=89+7 location=embedded\nSignature size=9104\nAuthority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)\nAuthority=Apple Worldwide Developer Relations Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 22, 2026 at 1:20:47\u202fPM\nInfo.plist entries=27\nTeamIdentifier=EXAMPLE001\nSealed Resources=none\nInternal requirements count=1 size=192\n[Dict]\n\t[Key] application-identifier\n\t[Value]\n\t\t[String] EXAMPLE001.dev.inix.throwaway\n\t[Key] com.apple.developer.team-identifier\n\t[Value]\n\t\t[String] EXAMPLE001"
+     },
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "launch_watch": {
+     "alive_after_3s": false,
+     "diagnosis": {
+      "build": "es/78D988F1-290A-43C7-B027-2C271B46A008/data/Containers/Bundle/Application/22E3055C-A129-4CBD-B6BD-100BD07450F9/CompanionWatch.app/CompanionWatch:\nLoad command 12\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform WATCHOSSIMULATOR\n    minos 10.0\n      sdk 27.0\n   ntools 1\n     tool 4\n  version 23.1.3",
+      "codesign": "450F9/CompanionWatch.app/CompanionWatch\nIdentifier=dev.inix.throwaway.watchkitapp\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=3202 flags=0x0(none) hashes=89+7 location=embedded\nSignature size=9103\nAuthority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)\nAuthority=Apple Worldwide Developer Relations Certification Authority\nAuthority=Apple Root CA\nTimestamp=Oct 22, 2026 at 1:20:46\u202fPM\nInfo.plist entries=23\nTeamIdentifier=EXAMPLE001\nSealed Resources=none\nInternal requirements count=1 size=204\n[Dict]\n\t[Key] application-identifier\n\t[Value]\n\t\t[String] EXAMPLE001.dev.inix.throwaway.watchkitapp\n\t[Key] com.apple.developer.team-identifier\n\t[Value]\n\t\t[String] EXAMPLE001"
+     },
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "spawn": {
+      "exit": 162,
+      "output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=162):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=162):\n\tCodesigning issue"
+     }
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "WKWatchOnly": null
+   }
+  },
+  "pair-watchonly": {
+   "case": "pair-watchonly",
+   "phone": "dev.inix.throwaway",
+   "run": "run 39788601661 (signed with the real identity and the child profiles)",
+   "steps": {
+    "codesign_phone": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "codesign_watch": {
+     "exit": 0,
+     "output": "valid on disk, satisfies its Designated Requirement"
+    },
+    "install_phone": {
+     "exit": 1,
+     "output": "hrowaway\u201d Please try again later. Watch-only apps cannot be contained in companion apps installed on the companion. Underlying error (domain=IXUserPresentableErrorDomain, code=1): \tUnable to Install \u201ciNIX throwaway\u201d \tPlease try again later."
+    }
+   },
+   "watch": "dev.inix.throwaway.watchkitapp",
+   "watch_keys": {
+    "WKApplication": true,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "WKWatchOnly": true
+   }
+  }
+ },
+ "control": {
+  "bundle": "uk.co.dynacom.inix.ioslab",
+  "install": 0,
+  "launch": 0,
+  "output": "uk.co.dynacom.inix.ioslab: 2403"
+ },
+ "host": "26.0",
+ "ios_runtime": "iOS 26.0",
+ "simulator_not_device": true,
+ "watch_device": "Apple Watch Series 11 (46mm)",
+ "watchos_runtime": "watchOS 26.0",
+ "xcode": "Xcode 26.0 Build version 17A324"
+}

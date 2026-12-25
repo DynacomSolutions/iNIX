@@ -1,0 +1,665 @@
+{
+ "comment": "4.INIX-532: Xcode 26 oracle cases",
+ "cases": [
+  {
+   "id": "lab-macosx",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "lab-iphoneos",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "lab-appletvos",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "lab-xros",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "labios-macosx",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "labios-iphoneos",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "labios-appletvos",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "labios-xros",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "pipeline-macosx",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "pipeline-iphoneos",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "pipeline-appletvos",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "pipeline-xros",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "probe-macosx",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "probe-iphoneos",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "probe-appletvos",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "probe-xros",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "shader-macosx",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "shader-iphoneos",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "shader-appletvos",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "shader-xros",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "compute-macosx",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "compute-iphoneos",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "compute-appletvos",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "compute-xros",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "render-macosx",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "render-iphoneos",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "render-appletvos",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "render-xros",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "argbuf-macosx",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "argbuf-iphoneos",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "argbuf-appletvos",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "argbuf-xros",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "fconst-macosx",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "fconst-iphoneos",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "fconst-appletvos",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "fconst-xros",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "mesh-macosx",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mesh-iphoneos",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mesh-appletvos",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mesh-xros",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "lab-iphonesimulator",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "lab-appletvsimulator",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "lab-xrsimulator",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "labios-iphonesimulator",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "labios-appletvsimulator",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "labios-xrsimulator",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "pipeline-iphonesimulator",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "pipeline-appletvsimulator",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "pipeline-xrsimulator",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "probe-iphonesimulator",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "probe-appletvsimulator",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "probe-xrsimulator",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "shader-iphonesimulator",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "shader-appletvsimulator",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "shader-xrsimulator",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "compute-iphonesimulator",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "compute-appletvsimulator",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "compute-xrsimulator",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "render-iphonesimulator",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "render-appletvsimulator",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "render-xrsimulator",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "argbuf-iphonesimulator",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "argbuf-appletvsimulator",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "argbuf-xrsimulator",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "fconst-iphonesimulator",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "fconst-appletvsimulator",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "fconst-xrsimulator",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "mesh-iphonesimulator",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "mesh-appletvsimulator",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "mesh-xrsimulator",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  },
+  {
+   "id": "object-macosx",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "macosx",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "object-iphoneos",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "iphoneos",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "object-appletvos",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "appletvos",
+   "args": [
+    "-mtvos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "object-xros",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "xros",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0"
+   ]
+  },
+  {
+   "id": "object-iphonesimulator",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "iphonesimulator",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator"
+   ]
+  },
+  {
+   "id": "object-appletvsimulator",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "appletvsimulator",
+   "args": [
+    "-target",
+    "air64-apple-tvos26.0-simulator"
+   ]
+  },
+  {
+   "id": "object-xrsimulator",
+   "src": "examples/metal-wine-corpus/object.metal",
+   "sdk": "xrsimulator",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0-simulator"
+   ]
+  }
+ ]
+}

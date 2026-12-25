@@ -1,0 +1,190 @@
+{
+ "_comment": "4.INIX-584: every workflow dispatch that runs a texture or TextureConverter job on a Mac. status fixture-only: the Xcode output of that scope is committed under `fixtures` for each release in `xcode`, and a Linux cell named in `consumers` reads it; nobody needs to dispatch the scope again. mac_inventory.py checks that every texture selector of the two oracle workflows is listed here, that the fixtures exist and that the consumer cells exist.",
+ "entries": [
+  {
+   "id": "tc-cases",
+   "workflow": "apple-tools-oracle.yml",
+   "selector": "inputs.mode == 'texture'",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "docs/research/artifacts/inix-528/oracle/tex"
+    ],
+    "27": [
+     "docs/research/artifacts/inix-528/oracle-xcode27/tex"
+    ]
+   },
+   "consumers": [
+    "texture-native-tc27"
+   ],
+   "what": "69 TextureConverter cases of examples/texture-fixtures and an actool texture set probe"
+  },
+  {
+   "id": "tc-probe",
+   "workflow": "apple-tools-oracle.yml",
+   "selector": "inputs.mode == 'texture-probe'",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "docs/research/artifacts/inix-528/oracle/probe"
+    ],
+    "27": [
+     "docs/research/artifacts/inix-528/oracle-xcode27/probe"
+    ]
+   },
+   "consumers": [
+    "assets-texture-probe528",
+    "assets-texture-probe528-xcode26"
+   ],
+   "what": "flag byte, strings and actool matrix of the texture set catalogues"
+  },
+  {
+   "id": "tc-trace",
+   "workflow": "apple-tools-oracle.yml",
+   "selector": "inputs.mode == 'texture-trace'",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "docs/research/artifacts/inix-528/oracle/trace"
+    ],
+    "27": [
+     "docs/research/artifacts/inix-528/oracle-xcode27/trace"
+    ]
+   },
+   "consumers": [
+    "assets-texture-probe528"
+   ],
+   "what": "actool texture set trace"
+  },
+  {
+   "id": "tc-lab",
+   "workflow": "apple-tools-oracle.yml",
+   "selector": "startsWith(inputs.mode, 'texture-lab-')",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "docs/research/artifacts/inix-584/oracle-xcode26/lab-gamma",
+     "docs/research/artifacts/inix-584/oracle-xcode26/lab-mips",
+     "docs/research/artifacts/inix-584/oracle-xcode26/lab-enc",
+     "docs/research/artifacts/inix-584/oracle-xcode26/lab-hdr",
+     "docs/research/artifacts/inix-584/oracle-xcode26/lab-curves"
+    ],
+    "27": [
+     "docs/research/artifacts/inix-545/oracle-xcode27/lab-gamma",
+     "docs/research/artifacts/inix-545/oracle-xcode27/lab-mips",
+     "docs/research/artifacts/inix-545/oracle-xcode27/lab-enc",
+     "docs/research/artifacts/inix-545/oracle-xcode27/lab-hdr",
+     "docs/research/artifacts/inix-545/oracle-xcode27/lab-curves"
+    ]
+   },
+   "consumers": [
+    "texture-native-lab-expect",
+    "texture-native-tc27"
+   ],
+   "what": "the five case lists of examples/texture-lab; the Xcode 26 set is the one texture-lab-all capture of 4.INIX-584 (run 41098514163)"
+  },
+  {
+   "id": "actool-texture237",
+   "workflow": "actool-oracle.yml",
+   "selector": "inputs.scope == 'texture237'",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "docs/research/artifacts/inix-237",
+     "docs/research/artifacts/inix-237-textures.json"
+    ],
+    "27": [
+     "examples/asset-oracle-xcode27/t237",
+     "docs/research/artifacts/inix-497-textures27.json"
+    ]
+   },
+   "consumers": [
+    "assets-vtexture-selftest"
+   ],
+   "what": "visionOS texture probe catalogues (distance fields and normals of 66 layers)"
+  },
+  {
+   "id": "actool-texture460",
+   "workflow": "actool-oracle.yml",
+   "selector": "inputs.scope == 'texture460'",
+   "xcode": [
+    "26",
+    "27"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "26": [
+     "examples/asset-oracle/t460",
+     "examples/asset-oracle/t471"
+    ],
+    "27": [
+     "examples/asset-oracle-xcode27/t460",
+     "examples/asset-oracle-xcode27/t471"
+    ]
+   },
+   "consumers": [
+    "assets-texturecar-selftest",
+    "assets-texture-probe528"
+   ],
+   "what": "texture set catalogues for several platforms and TextureConverter ASTC encode/decode pairs"
+  },
+  {
+   "id": "tc-271",
+   "workflow": "apple-tools-oracle.yml",
+   "selector": "inputs.mode == 'texture-271'",
+   "xcode": [
+    "27.1"
+   ],
+   "status": "fixture-only",
+   "fixtures": {
+    "27.1": [
+     "docs/research/artifacts/inix-606/oracle606-41136181665.json",
+     "docs/research/artifacts/inix-606/texture-converter-27.0-27.1-bytes.json"
+    ]
+   },
+   "consumers": [
+    "texture-271-equal",
+    "refit-selftest"
+   ],
+   "what": "4.INIX-606: the Xcode 27.1 TextureConverter (from the Cirrus image) and the installed 27.0 one over the fixtures and the five labs on one Mac; every 27.1 output is the committed 27.0 file (sha256 kept), so the 27.0 fixtures stand for 27.1"
+  }
+ ],
+ "remaining_mac_dependencies": [
+  {
+   "what": "actool-oracle.yml scope payload234 (CoreUI decodes the Linux-written texture cars)",
+   "reason": "CoreUI is a macOS framework with no Linux build; the result of the last decode (20 cars, 182 of 182 pixel hashes, docs/research/artifacts/inix-497-coreui27.json) is committed but a car changed on Linux is not re-decoded by CoreUI in CI; the Linux cells compare the cars with the committed actool cars instead"
+  },
+  {
+   "what": "Xcode 26 cases tc27 --xcode=26 refuses",
+   "reason": "fixtures 64 equal, 4 refused of 68 (all four are BC7 cases on which Xcode 26 itself aborts and wrote no file); labs: every refusal is a case Apple's 26 tool crashed on (BC7 NVTT with an out-of-range level, BC4/BC5 with srgb_format) or the three rules in docs/research/inix-601-tc27-xcode26.md; their Xcode 26 output is committed. No Wine route remains"
+  },
+  {
+   "what": "a new TextureConverter or Xcode release",
+   "reason": "a release newer than 26.0, 27.0 and 27.1 may change the tool. First run scripts/sdk/refit.py diff and bytes on the Cirrus images (no Mac): if the tool is relinked or identical but for Apple's build directory, the existing fixtures hold, as for 27.1 (4.INIX-606). Otherwise its output is not committed until someone dispatches the scopes once"
+  },
+  {
+   "what": "cases Xcode refuses or does not write",
+   "reason": "tc27 refuses what it cannot reproduce byte for byte (lab_expect.json lists the counts); these are covered by the committed Apple output, not by running a tool"
+  }
+ ]
+}

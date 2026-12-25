@@ -1,0 +1,33 @@
+{
+ "devices_registered": 0,
+ "profile_count": 20,
+ "profile_types": [
+  "IOS_APP_STORE",
+  "MAC_APP_STORE",
+  "TVOS_APP_STORE"
+ ],
+ "attempts": [
+  {
+   "profileType": "IOS_APP_DEVELOPMENT",
+   "devices": 0,
+   "result": "HTTP 409: ENTITY_ERROR.RELATIONSHIP.REQUIRED Relationship is required but was not provided. The relationship 'devices' is required but was not provided with this request."
+  },
+  {
+   "profileType": "IOS_APP_ADHOC",
+   "devices": 0,
+   "result": "HTTP 409: ENTITY_ERROR.RELATIONSHIP.REQUIRED Relationship is required but was not provided. The relationship 'devices' is required but was not provided with this request."
+  },
+  {
+   "profileType": "TVOS_APP_DEVELOPMENT",
+   "devices": 0,
+   "result": "HTTP 409: ENTITY_ERROR.RELATIONSHIP.REQUIRED Relationship is required but was not provided. The relationship 'devices' is required but was not provided with this request."
+  },
+  {
+   "profileType": "TVOS_APP_ADHOC",
+   "devices": 0,
+   "result": "HTTP 409: ENTITY_ERROR.RELATIONSHIP.REQUIRED Relationship is required but was not provided. The relationship 'devices' is required but was not provided with this request."
+  }
+ ],
+ "deleted_probe_profiles": 0,
+ "unchanged": true
+}

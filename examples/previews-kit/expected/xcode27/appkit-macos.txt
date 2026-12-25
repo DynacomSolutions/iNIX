@@ -1,0 +1,159 @@
+@__swiftmacro_11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX3_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX3_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/AppKitPreviews.swift"
+    }
+    static var line: Int {
+        4
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                NSView()
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX7_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX7_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/AppKitPreviews.swift"
+    }
+    static var line: Int {
+        8
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Named view") {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                NSTextField(labelWithString: "named")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX11_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX11_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/AppKitPreviews.swift"
+    }
+    static var line: Int {
+        12
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Controller") {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                NSViewController()
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX16_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX16_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/AppKitPreviews.swift"
+    }
+    static var line: Int {
+        17
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Available controller") {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                NSViewController()
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX20_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf3_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025AppKitPreviewsswift_jqFBgfMX20_0_33_9DE9565AA51D26039212C024670DE05DLl7PreviewfMf3_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/AppKitPreviews.swift"
+    }
+    static var line: Int {
+        21
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Fixed layout", traits: .fixedLayout(width: 200, height: 100)) {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                let view = NSView()
+                view.wantsLayer = true
+                return view
+            }
+        }
+    }
+}
+------------------------------
+rc=0
+

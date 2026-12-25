@@ -1,0 +1,576 @@
+{
+ "Alamofire__Alamofire.xcodeproj": {
+  "cells": 86,
+  "comparisons": 6888,
+  "destination_cells": 24,
+  "destination_choice": {
+   "agree": 8,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "maccatalyst": 4,
+   "macosx": 4,
+   "watchos": 2,
+   "watchsimulator": 2,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 76,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 158,
+  "substituted": 362
+ },
+ "Alamofire__Example_iOS_Example.xcodeproj": {
+  "cells": 18,
+  "comparisons": 999,
+  "destination_cells": 6,
+  "destination_choice": {
+   "agree": 2,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 4,
+   "iphonesimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 14,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 28,
+  "substituted": 18
+ },
+ "Alamofire__watchOS_Example_watchOS_Example.xcodeproj": {
+  "cells": 32,
+  "comparisons": 1862,
+  "destination_cells": 8,
+  "destination_choice": {
+   "agree": 0,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "watchos": 2,
+   "watchsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 16,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 56,
+  "substituted": 0
+ },
+ "Charts__Charts.xcodeproj": {
+  "cells": 48,
+  "comparisons": 3528,
+  "destination_cells": 12,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "macosx": 4
+  },
+  "destination_refusals": {
+   "agree": 8,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {
+   "MACOSX_DEPLOYMENT_TARGET": 24
+  },
+  "not_compared_examples": {
+   "MACOSX_DEPLOYMENT_TARGET": [
+    "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)",
+    "Charts__Charts.xcodeproj__Debug__appletvos.json",
+    "DGCharts"
+   ]
+  },
+  "sdk_not_supported": 24,
+  "substituted": 48
+ },
+ "Charts__ChartsDemo-iOS_ChartsDemo-iOS.xcodeproj": {
+  "cells": 46,
+  "comparisons": 2623,
+  "destination_cells": 16,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 8,
+   "iphonesimulator": 4
+  },
+  "destination_refusals": {
+   "agree": 24,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {
+   "SWIFT_OBJC_INTERFACE_HEADER_NAME": 30
+  },
+  "not_compared_examples": {
+   "SWIFT_OBJC_INTERFACE_HEADER_NAME": [
+    "$(SWIFT_MODULE_NAME)-Swift.h",
+    "Charts__ChartsDemo-iOS_ChartsDemo-iOS.xcodeproj__Debug__appletvos.json",
+    "ChartsDemo-iOS"
+   ]
+  },
+  "sdk_not_supported": 30,
+  "substituted": 0
+ },
+ "Charts__ChartsDemo-macOS_ChartsDemo-macOS.xcodeproj": {
+  "cells": 12,
+  "comparisons": 678,
+  "destination_cells": 4,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "macosx": 4
+  },
+  "destination_refusals": {
+   "agree": 16,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 32,
+  "substituted": 0
+ },
+ "Eureka__Eureka.xcodeproj": {
+  "cells": 26,
+  "comparisons": 1664,
+  "destination_cells": 8,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "maccatalyst": 4
+  },
+  "destination_refusals": {
+   "agree": 12,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 42,
+  "substituted": 20
+ },
+ "Eureka__Example.xcodeproj": {
+  "cells": 24,
+  "comparisons": 1327,
+  "destination_cells": 6,
+  "destination_choice": {
+   "agree": 2,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 4,
+   "iphonesimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 14,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 42,
+  "substituted": 0
+ },
+ "Kingfisher__Demo_Kingfisher-Demo.xcodeproj": {
+  "cells": 66,
+  "comparisons": 4221,
+  "destination_cells": 24,
+  "destination_choice": {
+   "agree": 8,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "maccatalyst": 4,
+   "macosx": 4,
+   "watchos": 2,
+   "watchsimulator": 2,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 56,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 78,
+  "substituted": 0
+ },
+ "Kingfisher__Kingfisher.xcodeproj": {
+  "cells": 80,
+  "comparisons": 7332,
+  "destination_cells": 20,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "macosx": 4,
+   "watchos": 2,
+   "watchsimulator": 2,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 0,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 0,
+  "substituted": 60
+ },
+ "Maccy__Maccy.xcodeproj": {
+  "cells": 20,
+  "comparisons": 1362,
+  "destination_cells": 4,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "macosx": 4
+  },
+  "destination_refusals": {
+   "agree": 16,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 64,
+  "substituted": 31
+ },
+ "NetNewsWire__NetNewsWire.xcodeproj": {
+  "cells": 76,
+  "comparisons": 6308,
+  "destination_cells": 32,
+  "destination_choice": {
+   "agree": 8,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 10,
+   "iphonesimulator": 10,
+   "macosx": 12
+  },
+  "destination_refusals": {
+   "agree": 80,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 136,
+  "substituted": 30
+ },
+ "Nuke__Nuke.xcodeproj": {
+  "cells": 340,
+  "comparisons": 21490,
+  "destination_cells": 104,
+  "destination_choice": {
+   "agree": 20,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "macosx": 104
+  },
+  "destination_refusals": {
+   "agree": 16,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 24,
+  "substituted": 38
+ },
+ "SnapKit__Example-iOS_Example-iOS.xcodeproj": {
+  "cells": 30,
+  "comparisons": 1875,
+  "destination_cells": 10,
+  "destination_choice": {
+   "agree": 2,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 4,
+   "iphonesimulator": 2,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 10,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 20,
+  "substituted": 30
+ },
+ "SwiftyJSON__Example_Example.xcodeproj": {
+  "cells": 18,
+  "comparisons": 927,
+  "destination_cells": 6,
+  "destination_choice": {
+   "agree": 2,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 4,
+   "iphonesimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 14,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 28,
+  "substituted": 0
+ },
+ "SwiftyJSON__SwiftyJSON.xcodeproj": {
+  "cells": 72,
+  "comparisons": 4436,
+  "destination_cells": 24,
+  "destination_choice": {
+   "agree": 12,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "maccatalyst": 4,
+   "macosx": 8,
+   "watchos": 2,
+   "watchsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 76,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 132,
+  "substituted": 52
+ },
+ "lottie-ios__Example_Example.xcodeproj": {
+  "cells": 48,
+  "comparisons": 3606,
+  "destination_cells": 16,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "macosx": 4,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 4,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 8,
+  "substituted": 0
+ },
+ "lottie-ios__Lottie.xcodeproj": {
+  "cells": 54,
+  "comparisons": 3963,
+  "destination_cells": 20,
+  "destination_choice": {
+   "agree": 8,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "maccatalyst": 4,
+   "macosx": 4,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 60,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 86,
+  "substituted": 144
+ },
+ "lottie-ios__script_SizeTest_SizeTest.xcodeproj": {
+  "cells": 18,
+  "comparisons": 1233,
+  "destination_cells": 6,
+  "destination_choice": {
+   "agree": 2,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "iphoneos": 4,
+   "iphonesimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 14,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 28,
+  "substituted": 0
+ },
+ "lottie-ios__script_test-carthage_CarthageTest.xcodeproj": {
+  "cells": 48,
+  "comparisons": 3480,
+  "destination_cells": 16,
+  "destination_choice": {
+   "agree": 4,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "appletvos": 2,
+   "appletvsimulator": 2,
+   "iphoneos": 2,
+   "iphonesimulator": 2,
+   "macosx": 4,
+   "xros": 2,
+   "xrsimulator": 2
+  },
+  "destination_refusals": {
+   "agree": 4,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 8,
+  "substituted": 0
+ },
+ "stats__Stats.xcodeproj": {
+  "cells": 144,
+  "comparisons": 10920,
+  "destination_cells": 72,
+  "destination_choice": {
+   "agree": 64,
+   "disagree": [],
+   "not_planned": []
+  },
+  "destination_keys": {
+   "macosx": 72
+  },
+  "destination_refusals": {
+   "agree": 256,
+   "disagree": []
+  },
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 0,
+  "not_compared": {},
+  "sdk_not_supported": 288,
+  "substituted": 128
+ }
+}

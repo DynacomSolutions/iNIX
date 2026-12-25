@@ -1,0 +1,846 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-124",
+ "created_utc": "2026-10-17T13:57:18Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "55d85497193bf5fe765ebc9610b0816681f6df02",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "xar",
+   "version": "1.6.1 (mackyle/xar 66d451dab1ef859dd0c83995f2379335d35e53c9, BSD-3-Clause, built from source)",
+   "sha256": "7647533de7a9e43b3116547696db0eb7b186e57d15a80953e8ef7c3d250316bb"
+  },
+  {
+   "name": "mkbom (bomutils)",
+   "version": "hogliux/bomutils c247002e2f49878bab32dd0fcf805810ae0992cb, GPL-2.0, built from source",
+   "sha256": "43613b5851b46fae9b879ff4028da303226f539c181bfdc4ea291d0881911bbc"
+  },
+  {
+   "name": "7zz",
+   "version": "7-Zip 26.04 (LGPL-2.1 with unRAR restriction)",
+   "sha256": "d1bc79f00e9815b24048ab167690bdd1dbc387de7dbc47e8d75d68689e49cf4f"
+  },
+  {
+   "name": "hfsdump",
+   "version": "hfsfuse 0.1-3f49d96 (BSD-2-Clause)",
+   "sha256": "84198cb546f2e00f9cccd553765ef2c5eec427fdd886d48d74f9fa3e2968ef5c"
+  },
+  {
+   "name": "xorriso",
+   "version": "xorriso 1.5.8.pl02",
+   "sha256": "3dab038fd129b742e69f2f731143016673e2e6a594fe7e2b3b9173b0f38579d6"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "public-xcsoar-create-ios-archive.sh",
+   "kind": "source",
+   "sha256": "13deaf64aacf66ea3e6a83147d8656d3cae5b90ecdbe49c350d537176e58c4ac",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "XCSoar/XCSoar darwin/create-ios-archive.sh at 2cb5f5a98940a142207c5051988fc0a94271e3be (writes an .xcarchive Info.plist, Products/Applications and dSYMs)",
+    "retrieved_utc": "2026-10-17T20:30:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "public-bitrise-xcarchive.go",
+   "kind": "source",
+   "sha256": "91fb80c4dfcc0cdcd02c77a821d06d76f9908b1ce4d92f87d87cf2bd55f46948",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "bitrise-io/go-xcode xcarchive/xcarchive.go at 1be3b689547305ba61dd627bbde8db6adbec3385 (reads ApplicationProperties.ApplicationPath, Products/, dSYMs/)",
+    "retrieved_utc": "2026-10-17T20:30:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "public-bitrise-ios.go",
+   "kind": "source",
+   "sha256": "a8291a751657518f07bee96bb280666f926bf6bcafae93df3c8784a0526ced8a",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "bitrise-io/go-xcode xcarchive/ios.go at 1be3b689547305ba61dd627bbde8db6adbec3385",
+    "retrieved_utc": "2026-10-17T20:30:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "public-bitrise-utils.go",
+   "kind": "source",
+   "sha256": "4bcb7c23d278933bf3a9d9545eaa0b4aaab42020e7eb36209ff038a564c69712",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "bitrise-io/go-xcode xcarchive/utils.go at 1be3b689547305ba61dd627bbde8db6adbec3385 (dSYM discovery)",
+    "retrieved_utc": "2026-10-17T20:30:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "apple-cltools-pkg",
+   "kind": "dependency",
+   "sha256": "d55351824fd17742fd6e1e7a252fa1028698f32147ee48be9a6b75442bf30575",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Apple CLTools_macOSNMOS_SDK.pkg from the public Xcode 27 Cirrus image (INIX-006); third-party, not committed, read only",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-proto-Hello",
+   "kind": "fixture",
+   "sha256": "88abf200a35d226f0fd48f909e51c3b40826562d608e67f6e80ffa8cadb97859",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: proto/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-proto-Core.framework-Core",
+   "kind": "fixture",
+   "sha256": "777637145fd65b4746eb58c841e639c2b753d997227f4876ab4b64de243c5a7a",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: proto/Core.framework/Core",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-proto-Hello.dSYM-Contents-Resources-DWARF-Hello",
+   "kind": "fixture",
+   "sha256": "e03869930bb331ee062a8678723ff6b130bbed9087fa75e8a061ee3e94d9619e",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: proto/Hello.dSYM/Contents/Resources/DWARF/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-proto-Core.framework.dSYM-Contents-Resources-DWARF-Core",
+   "kind": "fixture",
+   "sha256": "08af9dadc88ee94cd8321b14698d5692d333d689f8da1f58440acaf970d20ff5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: proto/Core.framework.dSYM/Contents/Resources/DWARF/Core",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-full-macos-fat-Hello",
+   "kind": "fixture",
+   "sha256": "8968768adb9ccfc86d2db67bb1ddfcc126fb7a357b3d109e0009c4e9cebc33b2",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: full/macos-fat/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-011-full-macos-fat-Hello.dSYM-Contents-Resources-DWARF-Hello",
+   "kind": "fixture",
+   "sha256": "089e0f57faa565b715c894d5248e5a17493a82070add7ec8b4e5f04b748f6811",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "linked and dsymutil-ed on this Linux host in INIX-011: full/macos-fat/Hello.dSYM/Contents/Resources/DWARF/Hello",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "selftest-124",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/selftest124.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:10Z",
+   "log_sha256": "2b90f20ce69ad44c672ace818227b25eced1ce779ada386aea0ecc6d2db99b8f",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest-022",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:11Z",
+   "log_sha256": "5152a7b15377a934b575ae0545c53fa3ea47882675fb7e0019d1eb1fb0eba927",
+   "log_sanitised": true
+  },
+  {
+   "id": "archive-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "xcarchive",
+    "$SCRATCH/inix-124/ev/ios.json",
+    "$SCRATCH/inix-124/ev/ios",
+    "--dwarf",
+    "Hello.app=$SCRATCH/inix-011/proto/Hello.dSYM/Contents/Resources/DWARF/Hello",
+    "--dwarf",
+    "Core.framework=$SCRATCH/inix-011/proto/Core.framework.dSYM/Contents/Resources/DWARF/Core"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "e063ec2bfea81cf90542f3748771a4c6d53d5d2afdb6abbd584f0f1ed989fdca",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-archive-ios",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/ios/Hello.xcarchive"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "fce20c614dfbc306e0f3a055863fd896560236c9b48f4661f50f11a8b60a4d8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "archive-macos-universal",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "xcarchive",
+    "$SCRATCH/inix-124/ev/mac.json",
+    "$SCRATCH/inix-124/ev/mac",
+    "--dwarf",
+    "Hello.app=$SCRATCH/inix-011/full/macos-fat/Hello.dSYM/Contents/Resources/DWARF/Hello"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "649ec5e470cb69f4bd473bc4e3baac05458a0167d666e5f8d5707a19d68a6757",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-archive-macos-universal",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/mac/Hello.xcarchive",
+    "--no-macho"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "921f2edc3b0c7aaf18f2ca4ccf3ccfc9559d067ff79b093e02bfa1bff9511716",
+   "log_sanitised": true
+  },
+  {
+   "id": "export-ipa-development",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "export-ipa",
+    "$SCRATCH/inix-124/ev/ios/Hello.xcarchive",
+    "$SCRATCH/inix-124/ev/exp-development",
+    "--method",
+    "development"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "7c792efeea90803e8d95e7fc76dcda7cfdbf7dd197ddc1de35c467cce093bb1f",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-ipa-development",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/exp-development/Hello.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "14485140d854260e1ad58c630cfa6f6bee0fb005538d251efcaec7c3cf5314ca",
+   "log_sanitised": true
+  },
+  {
+   "id": "export-ipa-ad-hoc",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "export-ipa",
+    "$SCRATCH/inix-124/ev/ios/Hello.xcarchive",
+    "$SCRATCH/inix-124/ev/exp-ad-hoc",
+    "--method",
+    "ad-hoc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "ce956abd85df43def3b63203d43014cd61179ed6c9f3cd867066f85b3a89a175",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-ipa-ad-hoc",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/exp-ad-hoc/Hello.ipa"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:19Z",
+   "log_sha256": "14485140d854260e1ad58c630cfa6f6bee0fb005538d251efcaec7c3cf5314ca",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-dsym-from-other-binary",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-dsym-from-other-binary/Hello.xcarchive"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "fe16b09f4696ab7ebc204b3ee3eba0fce4b01a153c2dc9f11ba45b4beacee211",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-macos-dsym-single-slice",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-macos-dsym-single-slice/Hello.xcarchive",
+    "--no-macho"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "80428249862d0b6e03fee126a1b2fb0771a8879682d04f41e821a8a7f52e7916",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bcsymbolmaps",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-bcsymbolmaps/Hello.xcarchive"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "399291ab9c36c65f01435f7064f8d2ec37590099bd8d4b9e4827517b965c050e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-dsyms",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-no-dsyms/Hello.xcarchive"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "9751f562bbc5cb1e3c5dee198316ad5e76449eb283b42d32ce27f6c19f8915c7",
+   "log_sanitised": true
+  },
+  {
+   "id": "pkg-product",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "pkg",
+    "$SCRATCH/inix-124/ev/mac/Hello.xcarchive/Products/Applications/Hello.app",
+    "$SCRATCH/inix-124/ev/Hello-product.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "910611cc1dee372605ed9a26ab66f269045c08b009e77ef71b6b7e54c4dc0303",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-pkg-product",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/Hello-product.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "0ebe55b8f0d6b240b47b1522cd3e683c3a6f6007a2dc8fde19bdf1ac4ecf7875",
+   "log_sanitised": true
+  },
+  {
+   "id": "pkg-component",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "pkg",
+    "$SCRATCH/inix-124/ev/mac/Hello.xcarchive/Products/Applications/Hello.app",
+    "$SCRATCH/inix-124/ev/Hello-component.pkg",
+    "--component"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "5f37fe76c860d3a6fab6ca6dac1d464390f6474579d1fd069bbc883de9862e6a",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-pkg-component",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/Hello-component.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "17b5806c8056ad52a01cc74ce9e7cda7bf7d3b9265d9da702161e78d2ef17eb2",
+   "log_sanitised": true
+  },
+  {
+   "id": "dmg",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/dist.py",
+    "dmg",
+    "$SCRATCH/inix-124/ev/mac/Hello.xcarchive/Products/Applications/Hello.app",
+    "$SCRATCH/inix-124/ev/Hello.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:20Z",
+   "log_sha256": "dcd5f34cc5135360eff01b85fbe38c8ac5c1dd14c60ce4c1197155ff0464d2e6",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-dmg",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/Hello.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "6a7af964fea78bcb06ac0de21d12fc6423cd9c01a4b557848acf160ef79b908b",
+   "log_sanitised": true
+  },
+  {
+   "id": "xar-list",
+   "argv": [
+    "$SCRATCH/inix-124/xar-src/xar/src/xar",
+    "-tf",
+    "$SCRATCH/inix-124/ev/Hello-product.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "f976299e940929797fe251bb2846b4d442fdb6b158de092d03f72b5096075f97",
+   "log_sanitised": true
+  },
+  {
+   "id": "xar-extract",
+   "argv": [
+    "$SCRATCH/inix-124/xar-src/xar/src/xar",
+    "-xf",
+    "$SCRATCH/inix-124/ev/Hello-component.pkg",
+    "-C",
+    "$SCRATCH/inix-124/ev/xar-x"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "payload-gzip-test",
+   "argv": [
+    "gzip",
+    "-t",
+    "$SCRATCH/inix-124/ev/xar-x/Payload"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "payload-cpio-list",
+   "argv": [
+    "sh",
+    "-c",
+    "gzip -dc $SCRATCH/inix-124/ev/xar-x/Payload | cpio -it 2>&1"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "03d832247132edae8872899f0da50a397c325ee7dc716f0afeb18347786b91cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "mkbom",
+   "argv": [
+    "$SCRATCH/inix-124/bomutils-src/build/bin/mkbom",
+    "-u",
+    "0",
+    "-g",
+    "80",
+    "$SCRATCH/inix-124/ev/stage",
+    "$SCRATCH/inix-124/ev/ref.bom"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "bom-identical",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import sys;sys.path.insert(0,'scripts/bundle');import archive as a;b=open('$SCRATCH/inix-124/ev/ref.bom','rb').read();m=a.bom_write(a.tree('$SCRATCH/inix-124/ev/stage'),gid=80);print(len(b),len(m));sys.exit(0 if b==m else 1)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "473cfa4ee959853ce04647cb7e8f6a3745c97ae607951cb32537b362cdcb0e65",
+   "log_sanitised": true
+  },
+  {
+   "id": "bom-equal-to-pkg-bom",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import sys;sys.path.insert(0,'scripts/bundle');import archive as a;sys.exit(0 if open('$SCRATCH/inix-124/ev/xar-x/Bom','rb').read()==open('$SCRATCH/inix-124/ev/ref.bom','rb').read() else 1)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "7zz-test-dmg",
+   "argv": [
+    "$DOWNLOADS/7zip-26.04/7zz",
+    "t",
+    "$SCRATCH/inix-124/ev/Hello.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "279fb1fdf278f8599c748c38146c4d273c73695d3eaa8f5418733e6b1e2dc9fb",
+   "log_sanitised": true
+  },
+  {
+   "id": "hfs-volume",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import sys;sys.path.insert(0,'scripts/bundle');import archive as a;i,_=a.dmg_read('$SCRATCH/inix-124/ev/Hello.dmg');o=next(o for o in range(0,len(i),512) if i[o+1024:o+1028]==b'H+\\x00\\x04');open('$SCRATCH/inix-124/ev/hfs.img','wb').write(i[o:])"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "hfsdump-volume",
+   "argv": [
+    "$DOWNLOADS/hfsfuse/hfsdump",
+    "$SCRATCH/inix-124/ev/hfs.img"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "ccafdc424eac3c1e399bcd7d03b7e5fe8de814ccdab17dc9c0775ec22573acba",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-apple-cltools-pkg",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$DOWNLOADS/cltools27/CLTools_macOSNMOS_SDK.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:55:21Z",
+   "log_sha256": "6346903774b3f19eb3efce04265d89c1c381cdc37404fe20f280bf1b11ed02bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "mk-pkg-no-distribution",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import sys;sys.path.insert(0,'scripts/bundle');import archive as a;f=a.xar_read(open('$SCRATCH/inix-124/ev/Hello-product.pkg','rb').read());f={k:v for k,v in f.items() if v is not None};\nf.pop('Distribution')\nopen('$SCRATCH/inix-124/ev/neg-pkg-no-distribution.pkg','wb').write(a.xar_write(f))"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:57:17Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-pkg-no-distribution",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-pkg-no-distribution.pkg"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:57:17Z",
+   "log_sha256": "997dcc66c48968f478c4f9e1ecc69bc11037381a686f7bc7863ebc6e8a521b76",
+   "log_sanitised": true
+  },
+  {
+   "id": "mk-pkg-bom-without-payload-file",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import sys;sys.path.insert(0,'scripts/bundle');import archive as a;f=a.xar_read(open('$SCRATCH/inix-124/ev/Hello-product.pkg','rb').read());f={k:v for k,v in f.items() if v is not None};\nimport gzip;f['Hello.pkg/Payload']=gzip.compress(a.cpio_odc(a.tree('$SCRATCH/inix-124/ev/stage')[:-1]))\nopen('$SCRATCH/inix-124/ev/neg-pkg-bom-without-payload-file.pkg','wb').write(a.xar_write(f))"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:57:17Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-pkg-bom-without-payload-file",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-pkg-bom-without-payload-file.pkg"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:57:17Z",
+   "log_sha256": "14d7707526e5c503f698fb3bad54d81255c813f4cde49679504971023770b33a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-dmg-corrupt",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$SCRATCH/inix-124/ev/neg-dmg-corrupt.dmg"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T13:57:17Z",
+   "log_sha256": "5c16f1b9a74da6428f8d4942c374515ae25d990851c320341e9462777f3b0a7b",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "out-Hello-ios.xcarchive",
+   "path": "(scratch, not committed) Hello-ios.xcarchive",
+   "sha256": "cc03c6c5236f40fbba72b894b5dcf703a79f1ef5e5cbd754f3c81f89503f6198"
+  },
+  {
+   "id": "out-Hello-macos-universal.xcarchive",
+   "path": "(scratch, not committed) Hello-macos-universal.xcarchive",
+   "sha256": "a6921f1abe5286225abcd0e07c598aefb5f1773cf754536235630467c7402c8d"
+  },
+  {
+   "id": "out-Hello-ad-hoc.ipa",
+   "path": "(scratch, not committed) Hello-ad-hoc.ipa",
+   "sha256": "ed092a4bead17ac0a083a2f17bd21b6305b97108c1e34c0cbcdebc519a8e0457"
+  },
+  {
+   "id": "out-Hello-product.pkg",
+   "path": "(scratch, not committed) Hello-product.pkg",
+   "sha256": "c782aecc4961222c2bf08fd7a9a33d11444ca2e4a14924fb88fe320372c04353"
+  },
+  {
+   "id": "out-Hello-component.pkg",
+   "path": "(scratch, not committed) Hello-component.pkg",
+   "sha256": "8c4dd4f1a11c58eaa55241735e230b6d59a818eae7b466f50e9a73414634ddb5"
+  },
+  {
+   "id": "out-Hello.dmg",
+   "path": "(scratch, not committed) Hello.dmg",
+   "sha256": "3e73c080593c8bda640634c2ec07798ed6bf3e16c7418c81ddfe7f382924e88b"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "selftest-124"
+   ],
+   "output_ids": [
+    "out-Hello-ios.xcarchive"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code compiled; INIX-011 products are inputs"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code linked"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources compiled; dSYMs are INIX-011 dsymutil output"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "selftest-124",
+    "selftest-022",
+    "archive-ios",
+    "check-archive-ios",
+    "archive-macos-universal",
+    "check-archive-macos-universal",
+    "export-ipa-development",
+    "check-ipa-development",
+    "export-ipa-ad-hoc",
+    "check-ipa-ad-hoc",
+    "pkg-product",
+    "check-pkg-product",
+    "pkg-component",
+    "check-pkg-component",
+    "dmg",
+    "check-dmg",
+    "xar-list",
+    "xar-extract",
+    "payload-gzip-test",
+    "payload-cpio-list",
+    "mkbom",
+    "bom-identical",
+    "bom-equal-to-pkg-bom",
+    "7zz-test-dmg",
+    "hfs-volume",
+    "hfsdump-volume",
+    "check-apple-cltools-pkg"
+   ],
+   "output_ids": [
+    "out-Hello-ios.xcarchive",
+    "out-Hello-macos-universal.xcarchive",
+    "out-Hello-ad-hoc.ipa",
+    "out-Hello-product.pkg",
+    "out-Hello-component.pkg",
+    "out-Hello.dmg"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "everything is unsigned and unnotarised; signing is epic 8; the SigningIdentity in the archive is the placeholder -"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "nothing was run on a device, simulator or Mac"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no xcodebuild -exportArchive, installer, hdiutil attach or notarisation ran; layouts are checked against public sources and open tools only"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-dsym-from-other-binary",
+   "stage": "packaging",
+   "description": "checker rejects: dsym from other binary",
+   "command_id": "neg-dsym-from-other-binary",
+   "expected_failure": "UUIDs equal",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-dsym-single-slice",
+   "stage": "packaging",
+   "description": "checker rejects: macos dsym single slice",
+   "command_id": "neg-macos-dsym-single-slice",
+   "expected_failure": "UUIDs equal",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bcsymbolmaps",
+   "stage": "packaging",
+   "description": "checker rejects: bcsymbolmaps",
+   "command_id": "neg-bcsymbolmaps",
+   "expected_failure": "no BCSymbolMaps",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-dsyms",
+   "stage": "packaging",
+   "description": "checker rejects: no dsyms",
+   "command_id": "neg-no-dsyms",
+   "expected_failure": "dSYMs holds",
+   "result": "pass"
+  },
+  {
+   "id": "neg-pkg-no-distribution",
+   "stage": "packaging",
+   "description": "checker rejects: pkg no distribution",
+   "command_id": "neg-pkg-no-distribution",
+   "expected_failure": "has Distribution",
+   "result": "pass"
+  },
+  {
+   "id": "neg-pkg-bom-without-payload-file",
+   "stage": "packaging",
+   "description": "checker rejects: pkg bom without payload file",
+   "command_id": "neg-pkg-bom-without-payload-file",
+   "expected_failure": "same paths",
+   "result": "pass"
+  },
+  {
+   "id": "neg-dmg-corrupt",
+   "stage": "packaging",
+   "description": "checker rejects: dmg corrupt",
+   "command_id": "neg-dmg-corrupt",
+   "expected_failure": "valid UDIF",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The assembler writes an .xcarchive (Info.plist with ApplicationProperties, Products/Applications, dSYMs matched by per-architecture UUID, SwiftSupport only when back-deploying, no BCSymbolMaps), an unsigned development or ad-hoc style IPA export from it, a flat product or component .pkg and a UDIF .dmg; the checker passes them, passes a real Apple pbzx component .pkg, and rejects the mutants. xar 1.6.1 lists and extracts our .pkg, bomutils mkbom produces a byte-identical Bom, 7-Zip tests our .dmg and hfsdump reads its HFS+ volume. Not shown: Apple's own archive, export, installer or mount (no Mac), signing, notarisation, stapling, DistributionSummary.plist, a real Xcode-written .xcarchive to compare with (none public), and .xcarchive forms for command-line tools and frameworks."
+ }
+}

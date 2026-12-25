@@ -1,0 +1,307 @@
+{
+ "schema": "xcodeproj-corpus-build-574-v1",
+ "before": {
+  "head": "8a0a5730 (main with 3.INIX-551, 552, 556, 557 and 4.INIX-563, plus 4.INIX-554)",
+  "swbuild": "toolchains/swift-build-patched/swbuild sha256 3f3475b8 (patches 0001 0002 0004-0014)",
+  "built": 3,
+  "rows": 24
+ },
+ "after": {
+  "head": "inix-574 (main 59472498 with 4.INIX-554 merged, this row's changes)",
+  "swbuild": "the same patches plus 0017, built with scripts/swiftbuild/build_swbuild.sh (SWB_PATCHES=\"0001 0002 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0017\", BUILDS=1)",
+  "built": 3,
+  "rows": 26
+ },
+ "results": [
+  {
+   "project": "Alamofire",
+   "xcodeproj": "Example/iOS Example.xcodeproj",
+   "target": "iOS Example",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Alamofire",
+   "xcodeproj": "watchOS Example/watchOS Example.xcodeproj",
+   "target": "watchOS Example WatchKit App",
+   "status": "failed",
+   "stop": "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 6.0, but the range of supported deployment target versions is 9.0 to 27.0.x.",
+   "triple": "arm64-apple-watchos-simulator"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS-Swift",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj",
+   "target": "ChartsDemo-macOS",
+   "status": "failed",
+   "stop": "The macOS deployment target 'MACOSX_DEPLOYMENT_TARGET' is set to 10.13, but the range of supported deployment target versions is 12.0 to 27.0.x.",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "Eureka",
+   "xcodeproj": "Example.xcodeproj",
+   "target": "Example",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-Demo",
+   "status": "failed",
+   "stop": "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: a collection view controller has reference output on tvOS with a collection view only (CollectionGrid, 4.INIX-551)",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-tvOS-Demo",
+   "status": "failed",
+   "stop": "unable to resolve module dependency: 'Kingfisher'",
+   "triple": "arm64-apple-tvos-simulator"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-macOS-Demo",
+   "status": "failed",
+   "stop": "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS XIB documents are supported",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-watchOS-Demo",
+   "status": "failed",
+   "stop": "unable to resolve module dependency: 'Kingfisher'",
+   "triple": "arm64-apple-watchos-simulator"
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example (Multiplatform)",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/SizeTest/SizeTest.xcodeproj",
+   "target": "SizeTest",
+   "status": "failed",
+   "stop": "SwiftPM did not write a PIF: error: Invalid manifest (compiled with: [\"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc\", \"-vfsoverlay\", \"/tmp/TemporaryDirectory.1pfyOw/vfs.yaml\", \"-L\", \"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/pm/ManifestAPI\", \"-lPackageDescription\", \"-Xlinker\", \"-rpath\", \"-Xlinker\", \"$D/downloads/swift-6.4.1/swift-6.4.1-RELEAS",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/test-carthage/CarthageTest.xcodeproj",
+   "target": null,
+   "status": "refused",
+   "stop": "generated input not available: Carthage/Build/Lottie.xcframework is built by `carthage build --use-xcframeworks` (Rakefile task test:carthage), which runs xcodebuild on the Lottie scheme through Carthage; there is no Carthage on Linux",
+   "before": {
+    "target": "CarthageTest",
+    "status": "failed",
+    "stop": "There is no XCFramework found at '$W/src/lottie-ios/script/test-carthage/Carthage/Build/Lottie.xcframework'."
+   }
+  },
+  {
+   "project": "Maccy",
+   "xcodeproj": "Maccy.xcodeproj",
+   "target": "Maccy",
+   "status": "failed",
+   "stop": "unsupported app icon for platform macosx: only the legacy iOS .appiconset is supported",
+   "triple": "arm64-apple-macosx",
+   "before": {
+    "target": "Maccy",
+    "status": "failed",
+    "stop": "failed to encode .strings file as UTF-16"
+   }
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire",
+   "status": "failed",
+   "stop": "unsupported catalogue version '1.2'",
+   "triple": "arm64-apple-macosx",
+   "generated_inputs": [
+    {
+     "path": "Modules/Secrets/Sources/Secrets/SecretKey.swift",
+     "sha256": "eae1197f1918cf24b1820a9bb300452d400fc6da584a042b8672f3c48e911b9d",
+     "run": [
+      "./buildscripts/updateSecrets.sh"
+     ],
+     "documented": ".github/workflows/ci.yml step 'Generate Secrets Sources' (PROJECT_DIR=$GITHUB_WORKSPACE ./buildscripts/updateSecrets.sh, no secrets in the environment); CLAUDE.md: API keys are managed through buildscripts/updateSecrets.sh"
+    }
+   ]
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire-iOS",
+   "status": "failed",
+   "stop": "unsupported app icon AppIcon.appiconset: single-size, dark and tinted app icons are not supported, only the legacy per-size iOS set",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Modules/Secrets/Sources/Secrets/SecretKey.swift",
+     "sha256": "eae1197f1918cf24b1820a9bb300452d400fc6da584a042b8672f3c48e911b9d",
+     "run": [
+      "./buildscripts/updateSecrets.sh"
+     ],
+     "documented": ".github/workflows/ci.yml step 'Generate Secrets Sources' (PROJECT_DIR=$GITHUB_WORKSPACE ./buildscripts/updateSecrets.sh, no secrets in the environment); CLAUDE.md: API keys are managed through buildscripts/updateSecrets.sh"
+    }
+   ],
+   "before": {
+    "target": "NetNewsWire-iOS",
+    "status": "failed",
+    "stop": "cannot find 'SecretKey' in scope"
+   }
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeTestsHost",
+   "status": "failed",
+   "stop": "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeDemo",
+   "status": "failed",
+   "stop": "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "ReactiveSwift",
+   "xcodeproj": "ReactiveSwift.xcodeproj",
+   "target": null,
+   "status": "refused",
+   "stop": "ingest: a file the project needs is not there: $W/src/ReactiveSwift/Carthage/Checkouts/xcconfigs/Base/Configurations/Debug.xcconfig"
+  },
+  {
+   "project": "SnapKit",
+   "xcodeproj": "Example-iOS/Example-iOS.xcodeproj",
+   "target": "Example-iOS",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "Stats",
+   "status": "failed",
+   "stop": "unsupported input 'Stats.icon' (only .xcassets directories; .xcstickers and .icon are not supported)",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "LaunchAtLogin",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "SwiftyJSON",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 8.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Wikipedia",
+   "status": "failed",
+   "stop": "unable to create tasks to copy stub binary: can't determine architectures of binary: $W/dev/Platforms/iPhoneSimulator.platform/Library/Application Support/MessagesApplicationExtensionStub/MessagesApplicationExtensionStub: Cannot open file handle for file at path: $W/dev/Platforms/iPhoneSimulator.platform/Library/Application Support/MessagesApplicationExtensionStub/MessagesApplicationExtensionStub:",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "before": {
+    "target": null,
+    "status": "refused",
+    "stop": "ingest: a file the project needs is not there: $W/src/wikipedia-ios/Configurations/OpenSourceDebug.xcconfig"
+   }
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Alpha",
+   "status": "failed",
+   "stop": "Could not determine generated file paths for Core Data code generation: The command `(cd $W/src/wikipedia-ios/WMFData && env -i 'AI_AGENT=claude-code_2-1-303_agent' 'AI_PROFILE_SWITCHER_SESSION=agent-pool' 'AI_PROFILE_SWITCHER_TOOL=claude' 'ANDROID_HOME=<user-home>/Library/Android/sdk' 'BUN_INSTALL=<user-home>/.bun' 'CLAUDECODE=1' 'CLAUDE_CODE_CHILD_SESSION=1' 'CLAUDE_CODE_ENTRYPOINT=cli' 'CLAUD",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "before": {
+    "target": null,
+    "status": "refused",
+    "stop": "ingest: a file the project needs is not there: $W/src/wikipedia-ios/Configurations/OpenSourceDebug.xcconfig"
+   }
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Experimental",
+   "status": "failed",
+   "stop": "Could not determine generated file paths for Core Data code generation: The command `(cd $W/src/wikipedia-ios/WMFData && env -i 'AI_AGENT=claude-code_2-1-303_agent' 'AI_PROFILE_SWITCHER_SESSION=agent-pool' 'AI_PROFILE_SWITCHER_TOOL=claude' 'ANDROID_HOME=<user-home>/Library/Android/sdk' 'BUN_INSTALL=<user-home>/.bun' 'CLAUDECODE=1' 'CLAUDE_CODE_CHILD_SESSION=1' 'CLAUDE_CODE_ENTRYPOINT=cli' 'CLAUD",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "before": {
+    "target": null,
+    "status": "refused",
+    "stop": "ingest: a file the project needs is not there: $W/src/wikipedia-ios/Configurations/OpenSourceDebug.xcconfig"
+   }
+  }
+ ],
+ "note": "`before` is given only where the stop moved. ChartsDemo-iOS (first of several deployment-target errors, 12.0 or 13.0) and SizeTest (scratch paths in the manifest compile line) stop where they did."
+}

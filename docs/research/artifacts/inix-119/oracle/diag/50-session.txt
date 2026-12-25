@@ -1,0 +1,51 @@
++ bash -c id; launchctl managername; launchctl print "gui/$(id -u)" 2>&1 | head -20; launchctl print "user/$(id -u)" 2>&1 | head -20; who; echo "SSH=$SSH_CONNECTION TERM=$TERM"; ps -ax -o pid,comm | grep -i -E "SimulatorTrampoline|CoreSimulator|IBAgent|simdiskimaged|Xcode" | head -20
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+Background
+gui/501 = {
+	type = login
+	handle = 100002
+	active count = 425
+	service count = 424
+	active service count = 156
+	creator = loginwindow[159]
+	creator euid = 0
+	session = Aqua
+	endpoint destination = com.apple.xpc.launchd.domain.user.501
+	auxiliary bootstrapper = com.apple.xpc.otherbsd (complete)
+	security context = {
+		uid = 501
+		asid = 100002
+	}
+
+	bringup time = 47 ms
+	death port = 0x13203
+
+	environment = {
+user/501 = {
+	type = user
+	handle = 501
+	active count = 93
+	service count = 90
+	active service count = 41
+	creator = loginwindow[159]
+	creator euid = 501
+	session = Background
+	external activation count = 1
+	gui asid = 100002
+	security context = {
+		uid = 501
+		asid = 100017
+	}
+
+	bringup time = 32 ms
+	death port = 0x0
+	subdomains = {
+		gui/501
+admin            console      Oct 25 00:58 
+SSH=192.168.64.1 50433 192.168.64.6 22 TERM=dumb
+  957 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+  958 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.arm64.xpc/Contents/MacOS/SimLaunchHost.arm64
+  959 /Library/Developer/CoreSimulator/Volumes/iOS_23A343/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.0.simruntime/Contents/Resources/update_dyld_sim_shared_cache
+ 1423 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+ 1456 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/SimulatorTrampoline
+exit=0

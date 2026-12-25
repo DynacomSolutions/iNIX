@@ -1,0 +1,179 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-343",
+ "created_utc": "2026-10-21T18:18:21Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "647da7402d95d00f6568631e37da549ce55fd585",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "scripts/bundle/check.py",
+   "version": "INIX-022",
+   "sha256": "8d4a8e0fcc2d52a51e9a43fa55c525c9904f0f3d7a5916328241b47c2f3a121e"
+  },
+  {
+   "name": "scripts/bundle/oracle.py",
+   "version": "INIX-022",
+   "sha256": "99e6e590b23126317e546685fa497c1225e8743ed293a725680a5ff4fc154b5a"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "xcode-debug-dylib-bundles",
+   "kind": "fixture",
+   "sha256": "cf5dc01840a6dabfa668702147c425820fbe1cb2805a7ce8a649c8fdc0556327",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Debug .app bundles printed by run 39646458129 (mac-vm-apple oracle output, reference only), unpacked on Linux; sha256 is of examples/debug-dylib-oracle/trees.txt",
+    "retrieved_utc": "2026-10-21T18:18:21Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "check-stub-bundles",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/bundles/<variant>/<App>.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T18:18:00Z",
+   "log_sha256": "a5f715df8a04c855495b2acd5d20404c98e152e7e9aa57e967ecc4b8dec0651f",
+   "log_sanitised": true
+  },
+  {
+   "id": "roundtrip-stub-bundles",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/oracle.py",
+    "roundtrip",
+    "$WORK/bundles/<variant>/<App>.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T18:18:10Z",
+   "log_sha256": "5dd2a14f643c3a002ff1741e3f855cd7f9f52ef72403b6257271f0a25e76c50b",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "trees",
+   "path": "examples/debug-dylib-oracle/trees.txt",
+   "sha256": "cf5dc01840a6dabfa668702147c425820fbe1cb2805a7ce8a649c8fdc0556327"
+  },
+  {
+   "id": "check-log",
+   "path": "examples/debug-dylib-oracle/check.log",
+   "sha256": "a5f715df8a04c855495b2acd5d20404c98e152e7e9aa57e967ecc4b8dec0651f"
+  },
+  {
+   "id": "roundtrip-log",
+   "path": "examples/debug-dylib-oracle/roundtrip.log",
+   "sha256": "5dd2a14f643c3a002ff1741e3f855cd7f9f52ef72403b6257271f0a25e76c50b"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "xcode-debug-dylib",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39646458129",
+   "workflow": ".github/workflows/xcode-bundles-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "xcodebuild",
+     "version": "Xcode 26.0 (17A324)"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "examples/debug-dylib-oracle/trees.txt",
+     "sha256": "cf5dc01840a6dabfa668702147c425820fbe1cb2805a7ce8a649c8fdc0556327"
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "check-stub-bundles",
+    "roundtrip-stub-bundles"
+   ],
+   "output_ids": [
+    "trees",
+    "check-log",
+    "roundtrip-log"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code is compiled on Linux; Xcode built the samples on the reference runner"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code is linked on Linux"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources processed"
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the tool does not produce a debug dylib stub; it copies the two dylibs verbatim"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "simulator builds only; nothing was executed"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  }
+ },
+ "negative_tests": [],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Xcode 26.0 emits the Debug debug-dylib stub (executable, <Name>.debug.dylib, __preview.dylib) with SWIFT_OPTIMIZATION_LEVEL=-Onone on iOS with an extension, tvOS, visionOS and watchOS simulator builds, signed or not; check.py holds (37/37, 17/17) and oracle.py roundtrip has 0 mismatches on 12 stub products. Device-SDK stubs and stub production are not covered. Variant findings: docs/research/inix-022-bundle-layouts.md section 10."
+ }
+}

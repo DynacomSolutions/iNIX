@@ -1,0 +1,88 @@
+== sbx730 quarantined, user approved, plain ==
+path 1:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x00c3
+  sandbox approval policy: rv 0 errno 0 approval none
+path 3:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: none (-1)
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== tl726 quarantined ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== tl726 user approved ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== tl726 plain ==
+should run translocated: ok=1 value=0
+translocated: $W/u/MacLab.app
+translocated shape: $W/u/MacLab.app
+mount: type apfs, read-only 0, from /dev/disk3s1
+is translocated: ok=1 value=0
+original: $W/u/MacLab.app
+original is the argument: 1
+translocated Contents entries: 9
+write inside translocated copy: allowed
+delete secure directory: ok=0
+delete error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 0
+
+== ditto (setup) ==
+exit: 0
+
+== sbx730 on the volume and a ditto copy of it ==
+path 1:
+  fstatfs: type hfs, read-only 1, quarantine-mount 1
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== tl726 app on the volume ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== ditto IOSLab (setup) ==
+exit: 0
+
+== sbx730 IOSLab on its volume and its ditto copy ==
+path 1:
+  fstatfs: type hfs, read-only 1, quarantine-mount 1
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== launch IOSLab from its volume (setup) ==
+2026-11-11 01:51:14.827 IOSLab[2231055:2231055] +[NSXPCSharedListener endpointForReply:withListenerName:replyErrorCode:]: an error occurred while attempting to obtain endpoint for listener 'ClientCallsAuxiliary': Connection invalid
+2026-11-11 01:51:18.027 IOSLab[2231055:2231055] Apple Keyboard Layout (CFBundleCopyResourceURLInDirectory) failed.
+exit: 143
+
+== log show launch ==
+Timestamp               Ty Process[PID:TID]
+Df launchservicesd[2155937:221b0d] [com.apple.launchservices:cas] CHECKIN:0x0-0x1001 2231055 uk.co.dynacom.inix.ioslab
+Df runningboardd[2158107:221b42] [com.apple.runningboard:ttl] Acquiring assertion targeting [app<Unknown(2231055)(1000)>:2231055] from originator [app<Unknown(2231055)(1000)>:2231055] with description <RBSAssertionDescriptor| "Shared Backgr
+	<RBSLegacyAttribute| requestedReason:FinishTask reason:FinishTask flags:( PreventTaskSuspend )>,
+	<RBSAcquisitionCompletionAttribute| policy:AfterValidation>
+	]>
+exit: 0

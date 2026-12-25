@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/stage-result-v1.schema.json",
+  "title": "iNIX stage result, version 1",
+  "description": "The one JSON document an `inix` stage subcommand prints (and writes to --out). code is the process exit code: 0 ok, 1 stage failure, 2 usage or contract error (bad request, missing tool, macos-ssh backend). On failure message says what failed and input_sha256 names the request.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "stage",
+    "code",
+    "input_sha256"
+  ],
+  "properties": {
+    "stage": {
+      "enum": [
+        "sdk",
+        "ingest",
+        "build",
+        "package",
+        "sign",
+        "distribute"
+      ]
+    },
+    "code": {
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "outputs": {
+      "type": "object"
+    }
+  }
+}

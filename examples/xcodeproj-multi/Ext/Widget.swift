@@ -1,0 +1,14 @@
+import SwiftUI
+import WidgetKit
+
+struct Entry: TimelineEntry { let date: Date }
+struct Provider: TimelineProvider {
+    func placeholder(in context: Context) -> Entry { Entry(date: Date()) }
+    func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) { completion(Entry(date: Date())) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) { completion(Timeline(entries: [Entry(date: Date())], policy: .never)) }
+}
+@main struct MultiWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "MultiWidget", provider: Provider()) { _ in Text("iNIX") }.configurationDisplayName("iNIX")
+    }
+}

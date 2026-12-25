@@ -1,0 +1,73 @@
+# 12.INIX-697: why SecAssessmentTicketRegister failed -1, and the run after the fixes. gk_ticket (12.INIX-677 fixture) registers the stapled
+# ticket of the notarised Catalyst app; services trustd, securityd -i, syspolicyd; DXRUN_LOG gives each dxrun process its own trace file.
+
+## 1. before (693's dxrun), DXRUN_TRACE=3: syspolicyd sends 1102 to com.apple.SecurityServer; securityd's reply 1202 (its own trace file)
+dxrun: mach_msg body id 0x44e size 40 to 0x3103 reply 0x2e03 bits 0x80001513
+    0000 0100000003320000aaaaaaaaaaaa1400 .....2..........
+dxrun: mach_msg send id 1102 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1202 size 44 on 0x2e03
+dxrun: mach_msg body id 0x4b2 size 44 to 0x1903 reply 0x0 bits 0x12
+    0000 00000000010000000000000000000000 ................
+    0010 01000000                         ....
+dxrun: mach_msg send id 1202 size 44 to gid 22: 0x0
+# reply body: NDR record, RetCode 0, rcode 0, version 1. In Apple's public ucsp.defs (Security, OSX/libsecurityd/mig/ucsp.defs) the routine
+# with UCSP_PORTS (one make-send port: the 40-byte request above) and one uint32 out is queryServerVersion. The client checks the reply's
+# security token (sstransit.h IPC_CHECK_VALIDITY: securitydCreds.val[0] != 0 -> CSSM_ERRCODE_VERIFICATION_FAILURE). dxrun wrote the
+# receiver's Linux uid (1000) into every trailer, so the reply of a root daemon read as a non-root sender, and syspolicyd went straight to
+# its error strings:
+dxrun: mach_msg received id 1202 size 44 on 0x2e03
+[4034448] open_nocancel(398) 0x7f6eef21f52e 0x1100000 0x0 0x7f6eef21f565 lr 0x1804d0c64
+    path /System/Library/Frameworks/Security.framework/Resources
+
+## 2. with uid 0 in a root daemon's trailers only: the client goes on (1089 verifyPrivileged2, 1099 setupWithBootstrap); setupWithBootstrap fails
+dxrun: mach_msg send id 1102 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1202 size 44 on 0x1703
+dxrun: mach_msg send id 1089 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1189 size 52 on 0x1703
+dxrun: mach_msg send id 1099 size 88 to gid 7: 0x0
+dxrun: mach_msg received id 1199 size 40 on 0x1703
+# securityd: task_name_for_pid (Mach trap -44) of the client's audit pid, which dxrun answered only for its own pid, then rcode 1:
+dxrun: mach_msg received id 1099 size 88 on 0xd03
+[2097531] mach trap -44 0x103 0x1fc9fd 0x300f0ec84 0xfffffc088 0x8 0xffffffffffffffff
+dxrun: mach_msg body id 0x4af size 40 to 0x1803 reply 0x0 bits 0x12
+    0000 00000000010000000000000001000000 ................
+dxrun: mach_msg send id 1199 size 40 to gid 24: 0x0
+
+## 3. with task_name_for_pid of another live pid, but no /private/var/db/mds: securityd creates the session's MDS message file, cannot, and crashes
+[2118694] mkdir(136) 0x10007ef71 0x3ff 0x0 0x3009346c0 lr 0x10005707c
+    path /private/var/db/mds/
+[2118694]   -> errno 13
+[2118694] mkdir(136) 0x10007f1b4 0x1ed 0x0 0x3009346c0 lr 0x100057094
+    path /private/var/db/mds/messages/
+[2118694]   -> errno 2
+[2118694] unlink(10) 0x300934950 0xf38 0xf38 0x5 lr 0x1804bfc88
+    path /private/var/db/mds/messages/se_SecurityMessages
+[2118694]   -> errno 2
+[2118694] open(5) 0x300934950 0xa02 0x1a4 0x5 lr 0x1804c78f0
+    path /private/var/db/mds/messages/se_SecurityMessages
+[2118694]   -> errno 2
+[2118694] mkdir(136) 0x3009362a0 0x1ed 0xea1 0x2 lr 0x100057134
+    path /private/var/db/mds/messages//1000
+[2118694]   -> errno 2
+[2118694] unlink(10) 0x300937520 0x122a 0x122a 0x6 lr 0x1804bfc88
+    path /private/var/db/mds/messages/1000/se_SecurityMessages
+[2118694]   -> errno 2
+[2118694] open(5) 0x300937520 0xa02 0x180 0x6 lr 0x1804c78f0
+    path /private/var/db/mds/messages/1000/se_SecurityMessages
+[2118694]   -> errno 2
+dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x180509520, fault address 0x0, insn 0x0
+  x0=0x0 x1=0x7fc22909f901 x2=0x4 x3=0x0
+
+## 4. after (this row's dxrun, the root with var/db/mds/messages)
+dxrun: mach_msg send id 1102 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1202 size 44 on 0x3003
+dxrun: mach_msg send id 1089 size 40 to gid 7: 0x0
+dxrun: mach_msg received id 1189 size 52 on 0x3003
+dxrun: mach_msg send id 1099 size 88 to gid 7: 0x0
+dxrun: mach_msg received id 1199 size 40 on 0x3003
+register 1
+register: no error
+# SystemPolicyConfiguration/Tickets afterwards (sqlite3): tickets(id, hash, hash_type, timestamp, flags), hashes(id, hash, hash_type, ticket_id)
+tickets|1|1660886182CCFC7022391EAB4C7909F8F64107FE|2|0
+hashes|1|1660886182CCFC7022391EAB4C7909F8F64107FE|2|1
+hashes|2|EC8BD11BC369D0D26CFC78E91AD465995E65EA5A|2|1

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23605" systemVersion="24A335" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="v2">
+    <entity name="Opt" representedClassName="Opt" syncable="YES">
+        <attribute name="extra" optional="YES" attributeType="Integer 16" defaultValueString="3" usesScalarValueType="YES"/>
+        <attribute name="named" attributeType="String" defaultValueString="hello" minValueString="2" maxValueString="40" regularExpressionString="[a-z]+"/>
+        <attribute name="count" attributeType="Integer 32" defaultValueString="5" minValueString="1" maxValueString="9" usesScalarValueType="YES"/>
+        <attribute name="ratio" optional="YES" attributeType="Double" defaultValueString="0.5" minValueString="0" maxValueString="1" usesScalarValueType="YES"/>
+        <attribute name="scratch" optional="YES" transient="YES" attributeType="String"/>
+        <attribute name="indexed" optional="YES" attributeType="String" indexed="YES"/>
+        <attribute name="external" optional="YES" attributeType="Binary" allowsExternalBinaryDataStorage="YES"/>
+        <attribute name="kept" optional="YES" attributeType="String" preserveAfterDeletion="YES"/>
+        <attribute name="spot" optional="YES" attributeType="String" spotlightIndexingEnabled="YES"/>
+        <attribute name="enc" optional="YES" attributeType="String" allowsCloudEncryption="YES"/>
+        <attribute name="syncOff" optional="YES" attributeType="String" syncable="NO"/>
+    </entity>
+</model>

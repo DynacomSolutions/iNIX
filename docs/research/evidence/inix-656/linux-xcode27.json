@@ -1,0 +1,483 @@
+{
+ "cells": {
+  "iphoneos-Debug": {
+   "core": {
+    "embedded_info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneOS"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphoneos",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphoneos27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ],
+     "UIRequiredDeviceCapabilities": [
+      "arm64"
+     ]
+    },
+    "info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneOS"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphoneos",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphoneos27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ],
+     "UIRequiredDeviceCapabilities": [
+      "arm64"
+     ]
+    },
+    "paths": [
+     ".",
+     "./Core",
+     "./Headers",
+     "./Headers/Core-Swift.h",
+     "./Info.plist",
+     "./Modules",
+     "./Modules/Core.swiftmodule",
+     "./Modules/Core.swiftmodule/Project",
+     "./Modules/Core.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.abi.json",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.swiftdoc",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.swiftmodule"
+    ]
+   },
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphoneos27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {},
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Frameworks/Core.framework/Info.plist",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "27A266a",
+    "major": 27,
+    "sdk_version": "27.0",
+    "version": "27.0"
+   }
+  },
+  "iphoneos-Release": {
+   "core": {
+    "embedded_info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneOS"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphoneos",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphoneos27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ],
+     "UIRequiredDeviceCapabilities": [
+      "arm64"
+     ]
+    },
+    "info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneOS"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphoneos",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphoneos27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ],
+     "UIRequiredDeviceCapabilities": [
+      "arm64"
+     ]
+    },
+    "paths": [
+     ".",
+     "./Core",
+     "./Headers",
+     "./Headers/Core-Swift.h",
+     "./Info.plist",
+     "./Modules",
+     "./Modules/Core.swiftmodule",
+     "./Modules/Core.swiftmodule/Project",
+     "./Modules/Core.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.abi.json",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.swiftdoc",
+     "./Modules/Core.swiftmodule/arm64-apple-ios.swiftmodule"
+    ]
+   },
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphoneos27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {},
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Frameworks/Core.framework/Info.plist",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "27A266a",
+    "major": 27,
+    "sdk_version": "27.0",
+    "version": "27.0"
+   }
+  },
+  "iphonesimulator-Debug": {
+   "core": {
+    "embedded_info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneSimulator"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphonesimulator",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphonesimulator27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ]
+    },
+    "info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneSimulator"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphonesimulator",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphonesimulator27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ]
+    },
+    "paths": [
+     ".",
+     "./Core",
+     "./Headers",
+     "./Headers/Core-Swift.h",
+     "./Info.plist",
+     "./Modules",
+     "./Modules/Core.swiftmodule",
+     "./Modules/Core.swiftmodule/Project",
+     "./Modules/Core.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.abi.json",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.swiftdoc",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.swiftmodule"
+    ]
+   },
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {}
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Frameworks/Core.framework/Info.plist",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "27A266a",
+    "major": 27,
+    "sdk_version": "27.0",
+    "version": "27.0"
+   }
+  },
+  "iphonesimulator-Release": {
+   "core": {
+    "embedded_info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneSimulator"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphonesimulator",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphonesimulator27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ]
+    },
+    "info_plist": {
+     "CFBundleDevelopmentRegion": "en",
+     "CFBundleExecutable": "Core",
+     "CFBundleIdentifier": "com.example.core",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "Core",
+     "CFBundlePackageType": "FMWK",
+     "CFBundleShortVersionString": "2.0",
+     "CFBundleSupportedPlatforms": [
+      "iPhoneSimulator"
+     ],
+     "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+     "DTPlatformBuild": "24A430",
+     "DTPlatformName": "iphonesimulator",
+     "DTPlatformVersion": "27.0",
+     "DTSDKBuild": "24A430",
+     "DTSDKName": "iphonesimulator27.0",
+     "DTXcode": "2700",
+     "DTXcodeBuild": "27A266a",
+     "MinimumOSVersion": "17.0",
+     "UIDeviceFamily": [
+      1
+     ]
+    },
+    "paths": [
+     ".",
+     "./Core",
+     "./Headers",
+     "./Headers/Core-Swift.h",
+     "./Info.plist",
+     "./Modules",
+     "./Modules/Core.swiftmodule",
+     "./Modules/Core.swiftmodule/Project",
+     "./Modules/Core.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.abi.json",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.swiftdoc",
+     "./Modules/Core.swiftmodule/arm64-apple-ios-simulator.swiftmodule"
+    ]
+   },
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {}
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Frameworks/Core.framework/Info.plist",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "27A266a",
+    "major": 27,
+    "sdk_version": "27.0",
+    "version": "27.0"
+   }
+  }
+ },
+ "schema": "plist639-linux-v1",
+ "settings": [
+  "CODE_SIGNING_ALLOWED=NO",
+  "PBXCP_STRIP_UNSIGNED_BINARIES=NO"
+ ]
+}

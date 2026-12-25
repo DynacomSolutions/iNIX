@@ -1,0 +1,50 @@
+host x86_64 cpus 4 quota 400000 100000 date 2026-11-22T02:20:18Z
+stock 777d41f864c09ea9 diag b801f0ad4badd229
+stock mode=6 n=1 k=1 linux N=1 mode=6 maxwin_us 95087 maxmid_us 74885 total_us 96958 
+stock mode=6 n=1 k=2 linux N=1 mode=6 maxwin_us 92213 maxmid_us 71955 total_us 94556 
+stock mode=6 n=1 k=3 linux N=1 mode=6 maxwin_us 92992 maxmid_us 72742 total_us 95094 
+stock mode=6 n=2 k=1 linux N=2 mode=6 maxwin_us 95449 maxmid_us 75320 total_us 98446 
+stock mode=6 n=2 k=2 linux N=2 mode=6 maxwin_us 98285 maxmid_us 78151 total_us 101103 
+stock mode=6 n=2 k=3 linux N=2 mode=6 maxwin_us 97826 maxmid_us 77616 total_us 100084 
+stock mode=6 n=4 k=1 linux N=4 mode=6 maxwin_us 99930 maxmid_us 79791 total_us 105282 
+stock mode=6 n=4 k=2 linux N=4 mode=6 maxwin_us 97920 maxmid_us 77781 total_us 103406 
+stock mode=6 n=4 k=3 linux N=4 mode=6 maxwin_us 99740 maxmid_us 79565 total_us 101587 
+stock mode=6 n=8 k=1 linux N=8 mode=6 maxwin_us 94526 maxmid_us 74391 total_us 104913 
+stock mode=6 n=8 k=2 linux N=8 mode=6 maxwin_us 94150 maxmid_us 74015 total_us 101904 
+stock mode=6 n=8 k=3 linux N=8 mode=6 maxwin_us 92087 maxmid_us 71950 total_us 101459 
+stock mode=3 n=1 k=1 linux N=1 mode=3 maxwin_us 93056 maxmid_us 72795 total_us 95014 
+stock mode=3 n=1 k=2 linux N=1 mode=3 maxwin_us 92306 maxmid_us 72046 total_us 94156 
+stock mode=3 n=1 k=3 linux N=1 mode=3 maxwin_us 91059 maxmid_us 70856 total_us 92945 
+stock mode=3 n=2 k=1 linux N=2 mode=3 maxwin_us 98928 maxmid_us 78637 total_us 101168 
+stock mode=3 n=2 k=2 linux N=2 mode=3 maxwin_us 106896 maxmid_us 86618 total_us 109215 
+stock mode=3 n=2 k=3 linux N=2 mode=3 maxwin_us 101198 maxmid_us 80899 total_us 103578 
+stock mode=3 n=4 k=1 linux N=4 mode=3 maxwin_us 121706 maxmid_us 99982 total_us 129662 
+stock mode=3 n=4 k=2 linux N=4 mode=3 maxwin_us 98390 maxmid_us 78195 total_us 100814 
+stock mode=3 n=4 k=3 linux N=4 mode=3 maxwin_us 101084 maxmid_us 80912 total_us 103526 
+stock mode=3 n=8 k=1 linux N=8 mode=3 maxwin_us 103096 maxmid_us 82916 total_us 105913 
+stock mode=3 n=8 k=2 linux N=8 mode=3 maxwin_us 103700 maxmid_us 83525 total_us 105767 
+stock mode=3 n=8 k=3 linux N=8 mode=3 maxwin_us 105153 maxmid_us 84981 total_us 108113 
+diag mode=6 n=1 k=1 linux N=1 mode=6 maxwin_us 92891 maxmid_us 72644 total_us 94863 lockstat acq 4144 contended 3 wait_us 147 hold_us 75323 
+diag mode=6 n=1 k=2 linux N=1 mode=6 maxwin_us 89934 maxmid_us 69713 total_us 91778 lockstat acq 4144 contended 1 wait_us 16 hold_us 68971 
+diag mode=6 n=1 k=3 linux N=1 mode=6 maxwin_us 87599 maxmid_us 67395 total_us 89533 lockstat acq 4144 contended 1 wait_us 23 hold_us 66895 
+diag mode=6 n=2 k=1 linux N=2 mode=6 maxwin_us 90754 maxmid_us 70617 total_us 93639 lockstat acq 4146 contended 7 wait_us 38913 hold_us 67586 
+diag mode=6 n=2 k=2 linux N=2 mode=6 maxwin_us 94932 maxmid_us 73258 total_us 97037 lockstat acq 4148 contended 5 wait_us 73302 hold_us 69832 
+diag mode=6 n=2 k=3 linux N=2 mode=6 maxwin_us 91291 maxmid_us 71174 total_us 94083 lockstat acq 4146 contended 11 wait_us 63581 hold_us 65952 
+diag mode=6 n=4 k=1 linux N=4 mode=6 maxwin_us 94655 maxmid_us 74530 total_us 99733 lockstat acq 4146 contended 17 wait_us 154641 hold_us 71640 
+diag mode=6 n=4 k=2 linux N=4 mode=6 maxwin_us 98148 maxmid_us 78018 total_us 103082 lockstat acq 4147 contended 14 wait_us 186954 hold_us 74846 
+diag mode=6 n=4 k=3 linux N=4 mode=6 maxwin_us 94056 maxmid_us 73922 total_us 99176 lockstat acq 4149 contended 11 wait_us 167387 hold_us 70243 
+diag mode=6 n=8 k=1 linux N=8 mode=6 maxwin_us 97730 maxmid_us 69387 total_us 99559 lockstat acq 4148 contended 23 wait_us 373897 hold_us 69832 
+diag mode=6 n=8 k=2 linux N=8 mode=6 maxwin_us 89112 maxmid_us 68979 total_us 99137 lockstat acq 4147 contended 15 wait_us 301287 hold_us 70768 
+diag mode=6 n=8 k=3 linux N=8 mode=6 maxwin_us 91223 maxmid_us 71093 total_us 100618 lockstat acq 4148 contended 18 wait_us 357274 hold_us 72149 
+diag mode=3 n=1 k=1 linux N=1 mode=3 maxwin_us 91369 maxmid_us 71044 total_us 93289 lockstat acq 4144 contended 1 wait_us 20 hold_us 70254 
+diag mode=3 n=1 k=2 linux N=1 mode=3 maxwin_us 89674 maxmid_us 69438 total_us 91544 lockstat acq 4144 contended 1 wait_us 33 hold_us 68686 
+diag mode=3 n=1 k=3 linux N=1 mode=3 maxwin_us 90973 maxmid_us 70713 total_us 92928 lockstat acq 4144 contended 1 wait_us 26 hold_us 69824 
+diag mode=3 n=2 k=1 linux N=2 mode=3 maxwin_us 94810 maxmid_us 74394 total_us 96912 lockstat acq 4152 contended 11 wait_us 72363 hold_us 67555 
+diag mode=3 n=2 k=2 linux N=2 mode=3 maxwin_us 99477 maxmid_us 79267 total_us 101996 lockstat acq 4160 contended 24 wait_us 76408 hold_us 72086 
+diag mode=3 n=2 k=3 linux N=2 mode=3 maxwin_us 91856 maxmid_us 71688 total_us 93669 lockstat acq 4151 contended 9 wait_us 69778 hold_us 66608 
+diag mode=3 n=4 k=1 linux N=4 mode=3 maxwin_us 94672 maxmid_us 74372 total_us 97214 lockstat acq 4169 contended 32 wait_us 207833 hold_us 68232 
+diag mode=3 n=4 k=2 linux N=4 mode=3 maxwin_us 96658 maxmid_us 76492 total_us 98815 lockstat acq 4169 contended 33 wait_us 215576 hold_us 70027 
+diag mode=3 n=4 k=3 linux N=4 mode=3 maxwin_us 94498 maxmid_us 74225 total_us 96755 lockstat acq 4171 contended 34 wait_us 209417 hold_us 67803 
+diag mode=3 n=8 k=1 linux N=8 mode=3 maxwin_us 102813 maxmid_us 82635 total_us 106013 lockstat acq 4235 contended 98 wait_us 516608 hold_us 75330 
+diag mode=3 n=8 k=2 linux N=8 mode=3 maxwin_us 98218 maxmid_us 78025 total_us 100896 lockstat acq 4182 contended 39 wait_us 489422 hold_us 71656 
+diag mode=3 n=8 k=3 linux N=8 mode=3 maxwin_us 98711 maxmid_us 78228 total_us 101869 lockstat acq 4219 contended 77 wait_us 486902 hold_us 71453 

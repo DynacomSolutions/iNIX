@@ -1,0 +1,8 @@
+# 10.INIX-861 Mac record: xctest-oracle run 44184863586 (runner xcode27, script scripts/darwinuser/taskself861_mac.sh, ref 94ad548d96e5ae1f8882a313659b1359168d104c)
+# macOS 26.5, Xcode 27.0, iOS 27.0 simulator runtime
+===== TASKSELF861 BEGIN =====
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+spawn: taskself861 ok: receive kr 0x0, name valid, type kr 0x0 send 1, pid_for_task kr 0x0 pid is the sender's, sender exit 0 rc 0
+launch: taskself861 ok: receive kr 0x0, name valid, type kr 0x0 send 1, pid_for_task kr 0x0 pid is the sender's, sender exit 0
+macos: taskself861 ok: receive kr 0x0, name valid, type kr 0x0 send 1, pid_for_task kr 0x0 pid is the sender's, sender exit 0
+===== TASKSELF861 END =====

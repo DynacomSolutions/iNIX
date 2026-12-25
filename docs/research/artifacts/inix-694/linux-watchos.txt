@@ -1,0 +1,614 @@
+=== INIX-674 watchos HOST
+Linux x86_64
+=== INIX-674 watchos BUILD
+built: Control.xctest InixProbe.app simprobe 
+lab uk.co.dynacom.inix.watchlab.standalone
+ipa sha256 8ec0e3b09bdc1311e48b3dd58fd4e1067a6965a3587f64418a9fa0609a33fa1d
+=== INIX-674 watchos CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes
+== Runtimes ==
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+--- list-devicetypes
+== Device Types ==
+Apple Watch Series 11 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm)
+--- list-devicetypes stderr
+--- list-devicetypes exit 0
+=== INIX-674 watchos CREATE
+--- create
+BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+--- create stderr
+--- create exit 0
+udid BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+--- list-devices-shutdown
+    inix-674 (BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+=== INIX-674 watchos BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-674 (BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA).
+[2026-11-05 20:47:54 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- list-devices-booted
+    inix-674 (BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+=== INIX-674 watchos SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env CFFIXED_USER_HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/bin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/sbin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.8aPU5rjwWA/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793911674
+simprobe: env SIMULATOR_CAPABILITIES=/var/tmp/inix-674/root/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Logs/CoreSimulator/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=496
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=326.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=416
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=Watch7,18
+simprobe: env SIMULATOR_PRODUCT_CLASS=N227b
+simprobe: env SIMULATOR_ROOT=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24R362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env SIMULATOR_UDID=BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA) - Runtime: watchOS 27.0 (24R362) - DeviceType: Apple Watch Series 11 (46mm)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.mFMMkk7wVB/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.QsgAHce27t/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/tmp/
+simprobe: env XPC_FLAGS=0x2
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env __CFPREFERENCES_AVOID_DAEMON=1
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+=== INIX-674 watchos INSTALL
+--- install-lab
+--- install-lab stderr
+--- install-lab exit 0
+--- container-lab
+/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Containers/Bundle/Application/3F24E70A-932B-4A4A-9B9B-34D62D025C69/WatchLab.app
+--- container-lab stderr
+--- container-lab exit 0
+--- listapps-lab
+{"ApplicationType": "User", "CFBundleExecutable": "WatchLab", "CFBundleIdentifier": "uk.co.dynacom.inix.watchlab.standalone"}
+--- listapps-lab stderr
+--- listapps-lab exit 0
+--- install-probe
+--- install-probe stderr
+--- install-probe exit 0
+=== INIX-674 watchos LAUNCH
+--- launch-probe
+simprobe: argc 3
+simprobe: arg 1 3
+simprobe: arg 2 x
+simprobe: cwd /
+simprobe: env CFFIXED_USER_HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Containers/Data/Application/1DC84F49-5023-44D6-891C-2D161951E4C3
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Containers/Data/Application/1DC84F49-5023-44D6-891C-2D161951E4C3
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/bin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/sbin:/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.8aPU5rjwWA/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793911674
+simprobe: env SIMULATOR_CAPABILITIES=/var/tmp/inix-674/root/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Logs/CoreSimulator/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=496
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=326.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=416
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=Watch7,18
+simprobe: env SIMULATOR_PRODUCT_CLASS=N227b
+simprobe: env SIMULATOR_ROOT=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24R362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data
+simprobe: env SIMULATOR_UDID=BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA) - Runtime: watchOS 27.0 (24R362) - DeviceType: Apple Watch Series 11 (46mm)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.mFMMkk7wVB/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.QsgAHce27t/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Containers/Data/Application/1DC84F49-5023-44D6-891C-2D161951E4C3/tmp
+simprobe: env XPC_FLAGS=0x2
+simprobe: env XPC_SERVICE_NAME=UIKitApplication:dev.inix.probe674[35a3][rb-legacy]
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA
+simprobe: env _DYLD_CLOSURE_HOME=/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Containers/Data/Application/1DC84F49-5023-44D6-891C-2D161951E4C3
+simprobe: env __CFPREFERENCES_AVOID_DAEMON=1
+simprobe: stderr line
+--- launch-probe stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch dev.inix.probe674.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "dev.inix.probe674" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-probe exit 3
+--- launch-lab
+--- launch-lab stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch uk.co.dynacom.inix.watchlab.standalone.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "uk.co.dynacom.inix.watchlab.standalone" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-lab exit 3
+--- lab-alive
+0
+--- lab-alive stderr
+--- lab-alive exit 1
+--- terminate-lab
+--- terminate-lab stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate uk.co.dynacom.inix.watchlab.standalone.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "uk.co.dynacom.inix.watchlab.standalone" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-lab exit 3
+--- uninstall-lab
+--- uninstall-lab stderr
+--- uninstall-lab exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- uninstall-probe
+--- uninstall-probe stderr
+--- uninstall-probe exit 0
+--- launch log
+dxrun: abort_with_payload ns=22 code=0x1 reason=Condition failed:"NO". Unexpected app type 0. Can't launch. currentBundleRecord: (null) applicationDelegateClassName: SwiftUI.ExtensionDelegate
+qemu: uncaught target signal 6 (Aborted) - core dumped
+timeout: the monitored command dumped core
+=== INIX-674 watchos XCTEST
+--- xctest-control
+--- xctest-control stderr
+2026-11-06 03:48:13.970860+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:13.979828+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:13.982287+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:13.983634+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:13.984867+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:13.986595+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:13.987482+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:13.988407+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:13.989268+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.010673+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.012196+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.013274+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.014174+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.015029+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.016147+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.016978+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.017783+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.018587+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.035127+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.036504+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.038516+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.040258+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.041508+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.042890+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.043867+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.044853+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.045827+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.059073+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.060265+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.061202+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.062062+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.062929+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.064032+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.064865+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.065666+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.066477+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.547228+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.548313+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.549322+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.550215+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.551151+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.552402+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.553469+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.554323+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.555334+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.568395+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.569768+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.571075+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.572168+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.573143+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.574433+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.575328+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.576281+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.577300+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:14.589211+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.590864+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.592237+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.593618+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.594901+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:14.596410+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.597454+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:14.598446+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:14.599311+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:15.671008+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:15.672109+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:15.673056+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:15.673926+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:15.674791+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:15.675995+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:15.676791+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:15.677604+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:15.678517+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+Test Suite 'All tests' started at 2026-11-06 03:48:15.662.
+Test Suite 'Control.xctest' started at 2026-11-06 03:48:15.758.
+Test Suite 'Control' started at 2026-11-06 03:48:15.758.
+Test Case '-[Control testFailsOnPurpose]' started.
+/var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/scripts/darwinuser/fixtures/Control.m:14: error: -[Control testFailsOnPurpose] : ((2 + 2) equal to (5)) failed: ("4") is not equal to ("5") - negative control
+Test Case '-[Control testFailsOnPurpose]' failed (0.427 seconds).
+Test Case '-[Control testIsTheSimulatorRuntime]' started.
+probe: operatingSystemVersionString=Version 27.0 (Build 24R362)
+probe: NSObject image=/var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+2026-11-06 03:48:16.240651+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:16.742898+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:17.243293+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:17.743663+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:18.244026+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:18.744451+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:19.244885+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:19.745324+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:20.245732+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:20.746123+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:21.246513+0700 xctest[1898086:1898086] [Render] Invalid bootstrap port (0)
+2026-11-06 03:48:21.268430+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.269632+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.270850+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.271690+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.272598+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.273464+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.274303+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.275498+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.UIKit..plist due to No such file or directory
+2026-11-06 03:48:21.276578+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.372788+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.374078+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.375605+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.376942+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.378753+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.380056+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.381543+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.382576+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.UIKit..plist due to No such file or directory
+2026-11-06 03:48:21.383534+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.419997+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.421288+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.422752+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.423938+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.425081+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.UIKit.plist due to No such file or directory
+2026-11-06 03:48:21.425978+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.426848+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.427667+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.UIKit..plist due to No such file or directory
+2026-11-06 03:48:21.428531+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.443260+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.444541+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.445896+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.446836+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.447741+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.448740+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.449576+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.450356+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-11-06 03:48:21.451182+0700 xctest[1898086:1904856] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.461989+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.482349+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.483747+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.485137+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.486251+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.487355+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.488405+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.489279+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.490171+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-11-06 03:48:21.491892+0700 xctest[1898086:1904853] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.498618+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-11-06 03:48:21.551722+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.553947+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.555036+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.556036+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.558139+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.559669+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.560680+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.561844+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:21.562996+0700 xctest[1898086:1904849] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:21.609070+0700 xctest[1898086:1898086] [Default] Invalid screen metrics. Defaulting to 394h values.
+2026-11-06 03:48:21.627295+0700 xctest[1898086:1904856] [systemstate] <CSLSSystemStateXPCInterfaceProxy 0x3043bca80; Water Lock>: service com.apple.Carousel.contextuallock invalidated
+probe: WKInterfaceDevice watchOS 27.0 Apple Watch
+2026-11-06 03:48:21.640919+0700 xctest[1898086:1904857] [systemstate] <CSLSSystemStateXPCInterfaceProxy 0x3043bca80; Water Lock> asynchronous remote proxy failed with error Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided." UserInfo={NSDebugDescription=The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided.}
+2026-11-06 03:48:21.643268+0700 xctest[1898086:1904853] [systemstate] <CSLSSystemStateXPCInterfaceProxy 0x3043bca80; Water Lock> synchronous remote proxy failed with error Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided." UserInfo={NSDebugDescription=The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided.}
+Test Case '-[Control testIsTheSimulatorRuntime]' passed (5.438 seconds).
+2026-11-06 03:48:21.643946+0700 xctest[1898086:1904853] [systemstate] <CSLSSystemStateXPCInterfaceProxy 0x3043bca80; Water Lock> failed to get state with error Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided." UserInfo={NSDebugDescription=The connection to service named com.apple.Carousel.contextuallock was invalidated: Connection init failed at lookup with error 141 - Reentrancy avoided.}
+Test Case '-[Control testPasses]' started.
+Test Case '-[Control testPasses]' passed (0.003 seconds).
+Test Suite 'Control' failed at 2026-11-06 03:48:21.649.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.869 (5.891) seconds
+Test Suite 'Control.xctest' failed at 2026-11-06 03:48:21.652.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.869 (5.894) seconds
+Test Suite 'All tests' failed at 2026-11-06 03:48:21.653.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 5.869 (5.991) seconds
+2026-11-06 03:48:21.662000+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.663408+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.665321+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.666857+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.667874+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:21.669018+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.669875+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:21.671364+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:21.672541+0700 xctest[1898086:1904857] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+--- xctest-control exit 1
+--- xctest-unittests
+--- xctest-unittests stderr
+2026-11-06 03:48:27.077322+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.087590+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.089567+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.090638+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.091544+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.093017+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.093840+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.094788+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.095668+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.116389+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.117679+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.118803+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.119866+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.120985+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.122281+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.123325+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.124313+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.125278+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.141678+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.142918+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.144091+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.145108+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.146131+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.147445+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.148382+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.149318+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.150260+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.161663+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.162891+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.164111+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.165102+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.165991+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.167060+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.167878+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.168699+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.169523+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.361449+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.362792+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.364019+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.365073+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.366167+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.367564+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.368544+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.369616+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.370629+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.381116+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.382108+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.383010+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.383936+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.384869+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.385998+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.386818+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.387699+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.388544+0700 xctest[1915126:1922741] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.397939+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.399214+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.400355+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.401419+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.402551+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.404081+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.405145+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.406283+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.407260+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:27.885313+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.886355+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.887263+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.888123+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.889073+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:27.890171+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.891003+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:27.892162+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:27.893171+0700 xctest[1915126:1922733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:28.028697+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.029956+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.031078+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.032798+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.034057+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.035581+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.036596+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.037599+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:28.038681+0700 xctest[1915126:1923933] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+Test Suite 'All tests' started at 2026-11-06 03:48:28.021.
+Test Suite 'UnitTests.xctest' started at 2026-11-06 03:48:28.121.
+Test Suite 'UnitTests' started at 2026-11-06 03:48:28.121.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.024 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.009 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.017 seconds).
+Test Suite 'UnitTests' passed at 2026-11-06 03:48:28.198.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.050 (0.077) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-06 03:48:28.201.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.050 (0.080) seconds
+Test Suite 'All tests' passed at 2026-11-06 03:48:28.201.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.050 (0.181) seconds
+2026-11-06 03:48:28.286204+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.287521+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.288821+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.289994+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.291169+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:28.292419+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.293352+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:28.294202+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:28.295022+0700 xctest[1915126:1922742] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+--- xctest-unittests exit 0
+--- xctest-swifttests
+--- xctest-swifttests stderr
+2026-11-06 03:48:33.586097+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.593253+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.595011+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.595986+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.596844+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.598250+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.599038+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.599865+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.600656+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.618757+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.620273+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.621751+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.624177+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.625737+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.627217+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.628293+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.629650+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.632175+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.647806+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.649069+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.650186+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.651254+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.652225+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.653272+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.654048+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.654835+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.655605+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.671458+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.672624+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.674886+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.676337+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.677502+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.678838+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.680041+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.681064+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.681982+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.850238+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.851853+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.853183+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.854114+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.855019+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.856160+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.857312+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.858138+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.858975+0700 xctest[1924711:1931724] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.869949+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.870961+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.871811+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.872984+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.874691+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.876005+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.877263+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.878470+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.879347+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:33.887957+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.889041+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.889859+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.890670+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.891470+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:33.892424+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.893168+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:33.893920+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:33.894699+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:34.276964+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.278447+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.279480+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.280477+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.281424+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.282547+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.283409+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.284386+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:34.286742+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-11-06 03:48:34.386368+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.387550+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.388531+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.389491+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.390386+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.391491+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.392323+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.393147+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:34.393964+0700 xctest[1924711:1931739] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+Test Suite 'All tests' started at 2026-11-06 03:48:34.377.
+Test Suite 'All tests' passed at 2026-11-06 03:48:34.470.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.093) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-watchos10.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.011 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.018 seconds.
+✔ Suite "Swift Testing probe" passed after 0.049 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.062 seconds.
+2026-11-06 03:48:34.824456+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.825988+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.827127+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.828253+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.829363+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-06 03:48:34.831373+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.832551+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-06 03:48:34.833738+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-06 03:48:34.834815+0700 xctest[1924711:1931733] [cfprefsd] Couldn't open /var/tmp/inix-694/lane/inix-674-watchos.G430U1/home/Library/Developer/CoreSimulator/Devices/BD845D7D-E13C-4ACC-83F0-5D9D3C9FB7BA/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+--- xctest-swifttests exit 0
+=== INIX-674 watchos SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-674 watchos DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-674 watchos END

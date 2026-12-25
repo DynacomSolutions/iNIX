@@ -1,0 +1,12 @@
+{
+  "common": {
+    "keychain-access-groups": ["$(AppIdentifierPrefix)uk.co.dynacom.inix.persistnet"],
+    "com.apple.security.application-groups": ["group.uk.co.dynacom.inix.persistnet"]
+  },
+  "macos": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.network.client": true,
+    "com.apple.security.network.server": true,
+    "com.apple.security.files.user-selected.read-write": true
+  }
+}

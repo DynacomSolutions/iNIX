@@ -1,0 +1,1854 @@
+# 10.INIX-694 Mac oracle run 42121059577 (xcode27, watchOS 27.0 24R362): oracle694.sh third pass. DATA = device data dir, RR = runtime root, lsd thread ids shortened to T.
+# Trimmed: page-in and other processes' lines dropped from the fs windows; lsd-log-scan without the per-app 'Info.plist missing' lines; launchctl environments dropped.
+=== INIX-694b watchos lsd fs_usage
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+device EC3D6E2E-06E9-4397-85E4-26ED1E5113C6
+--- sudo
+--- sudo exit 0
+--- lsd-store-wait
+csstore after 34 s
+--- lsd-store-wait exit 0
+scripts/darwinuser/oracle694.sh: line 22: 1674 Killed: 9 sudo -n fs_usage -w -f filesys -f pathname lsd > "$W/fs.txt" 2>&1
+--- fs-count
+ 119762
+ 117549
+26775 open
+16739 getattrlist
+14193 close
+8713 WrData[S]
+7432 getdirentries64
+7328 read
+6671 lstat64
+6006 fstat64
+4660 fcntl
+4294 lseek
+2974 write
+2670 RdMeta[S]
+2380 RdData[A]
+2251 stat64
+1213 statfs64
+ 658 mmap
+ 383 PAGE_IN_FILE
+ 348 PgIn[A]
+ 342 pread
+ 291 getxattr
+ 248 readlink
+ 226 getattrlistbulk
+ 223 fstatfs64
+ 214 openat
+ 81 map_fd
+ 72 RdData[S]
+ 42 access
+ 22 fstatat64
+ 18 fsgetpath
+ 17 mkdirat
+ 10 getfsstat64
+ 6 fsync
+ 5 unlink
+ 5 pwrite
+ 5 RdData[AT1]
+ 4 rename
+ 4 fgetxattr
+ 3 guarded_open_np
+ 3 fsctl
+ 2 setattrlist
+--- fs-count exit 0
+--- fs-lsd-db
+1161:15:09:52.808475 mkdirat [-2]/DATA/var/db/lsd 0.000079 lsd.T
+1162:15:09:52.808519 getattrlist DATA/var/db/lsd 0.000009 lsd.T
+1179:15:09:52.808710 getattrlist DATA/var/db/lsd 0.000014 lsd.T
+1180:15:09:52.808715 getattrlist DATA/var/db/lsd 0.000005 lsd.T
+1181:15:09:52.808746 open F=4 (R__________X___) DATA/var/db/lsd 0.000031 lsd.T
+1185:15:09:52.808769 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000006 lsd.T
+1186:15:09:52.808775 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.T
+1187:15:09:52.808810 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.T
+1188:15:09:52.808815 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.T
+1192:15:09:52.811499 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000011 lsd.T
+1193:15:09:52.811530 fstatat64 [-2]/DATA/var/db/lsd 0.000032 lsd.T
+1194:15:09:52.811554 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000011 lsd.T
+1197:15:09:52.811802 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000011 lsd.T
+1198:15:09:52.811820 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.T
+1199:15:09:52.811826 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.T
+1200:15:09:52.811846 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000006 lsd.T
+1201:15:09:52.811857 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000005 lsd.T
+1208:15:09:52.812656 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000011 lsd.T
+1209:15:09:52.812662 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.T
+1210:15:09:52.812672 access [ 2] (___F) DATA/var/db/lsd/com.apple.launchservices.recreate 0.000007 lsd.T
+1211:15:09:52.812680 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.T
+1212:15:09:52.812684 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.T
+1213:15:09:52.812693 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000007 lsd.T
+1214:15:09:52.812700 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.T
+1215:15:09:52.812704 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.T
+1216:15:09:52.812845 open_dprotected F=4 (_WC__E_________) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000139 lsd.T
+1218:15:09:52.812872 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.T
+1219:15:09:52.812876 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.T
+1223:15:09:52.813131 open [ 2] (R_____N________) DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000015 lsd.T
+1675:15:09:52.818568 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000007 lsd.T
+1676:15:09:52.818685 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000010 lsd.T
+1683:15:09:52.818817 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000005 lsd.T
+3606:15:09:54.713416 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-lvvuLkAOCzHfiBru 0.000056 lsd.T
+4578:15:09:54.725781 WrData[S] D=0x0072f1b5 B=0x269000 /dev/disk5s5 DATA/tmp/ls-lvvuLkAOCzHfiBru 0.000787 W lsd.T
+4584:15:09:54.735529 unlink DATA/tmp/ls-lvvuLkAOCzHfiBru 0.000122 lsd.T
+5638:15:09:54.883066 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000012 lsd.T
+5639:15:09:54.883072 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.T
+5640:15:09:54.883083 lstat64 DATA/var/db/lsd/com.apple.LaunchServices.error 0.000006 lsd.T
+5641:15:09:54.883183 unlink DATA/var/db/lsd/com.apple.LaunchServices.error 0.000100 lsd.T
+99807:15:09:57.101283 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-KePKuuxjYVXmci1e 0.000060 lsd.T
+101498:15:09:57.120107 WrData[S] D=0x0072fc3f B=0x3f8000 /dev/disk5s5 DATA/tmp/ls-KePKuuxjYVXmci1e 0.000945 W lsd.T
+101499:15:09:57.120300 WrData[S] D=0x00730037 B=0x50000 /dev/disk5s5 DATA/tmp/ls-KePKuuxjYVXmci1e 0.000171 W lsd.T
+101505:15:09:57.141503 unlink DATA/tmp/ls-KePKuuxjYVXmci1e 0.000084 lsd.T
+101508:15:09:57.142009 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-EmE00Er0U1228Kcr 0.000060 lsd.T
+103180:15:09:57.161978 WrData[S] D=0x00730087 B=0x3f8000 /dev/disk5s5 DATA/tmp/ls-EmE00Er0U1228Kcr 0.001035 W lsd.T
+103181:15:09:57.162150 WrData[S] D=0x0073047f B=0x49000 /dev/disk5s5 DATA/tmp/ls-EmE00Er0U1228Kcr 0.000140 W lsd.T
+103187:15:09:57.173495 unlink DATA/tmp/ls-EmE00Er0U1228Kcr 0.000083 lsd.T
+103189:15:09:57.173606 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000008 lsd.T
+103190:15:09:57.173611 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.T
+104873:15:09:57.199741 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000007 lsd.T
+104874:15:09:57.199747 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.T
+104912:15:09:57.212317 getattrlist DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(8b95c33~).csstore 0.000015 lsd.T
+104913:15:09:57.212342 setattrlist DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(8b95c33~).csstore 0.000022 lsd.T
+104914:15:09:57.212457 rename DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(8b95c33~).csstore 0.000096 lsd.T
+104915:15:09:57.212519 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000006 lsd.T
+104916:15:09:57.212523 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.T
+104917:15:09:57.212534 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.dirty 0.000007 lsd.T
+104925:15:09:57.214325 open F=5 (R_____N________) DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000054 lsd.T
+104931:15:09:57.235895 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000014 lsd.T
+104932:15:09:57.235901 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.T
+104933:15:09:57.235916 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.InstallJournal 0.000008 lsd.T
+104934:15:09:57.235969 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.InstallJournal 0.000005 lsd.T
+104967:15:09:57.287852 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000009 lsd.T
+104968:15:09:57.287858 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.T
+104997:15:09:57.288054 lstat64 DATA/var/db/lsd 0.000004 lsd.T
+104998:15:09:57.288063 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000010 lsd.T
+104999:15:09:57.288072 statfs64 DATA/var/db/lsd 0.000006 lsd.T
+105003:15:09:57.288148 statfs64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000006 lsd.T
+105006:15:09:57.288157 stat64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000006 lsd.T
+105051:15:09:57.288507 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000007 lsd.T
+105059:15:09:57.288606 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000021 lsd.T
+105062:15:09:57.288616 statfs64 DATA/var/db/lsd 0.000005 lsd.T
+105063:15:09:57.288621 stat64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000006 lsd.T
+105075:15:09:57.288975 guarded_open_np F=7 (R__________X___) DATA/var/db/lsd 0.000044 lsd.T
+105097:15:09:57.289461 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000006 lsd.T
+--- fs-lsd-db exit 0
+--- fs-after-first-store
+window 4584 5641
+15:09:54.735529 unlink DATA/tmp/ls-lvvuLkAOCzHfiBru 0.000122 lsd.T
+15:09:54.735536 close F=5 0.000005 lsd.T
+15:09:54.757048 openat F=5 (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000045 lsd.T
+15:09:54.757049 lseek F=5 O=0x00000123 <SEEK_END> 0.000001 lsd.T
+15:09:54.757051 pread F=5 B=0x123 O=0x012300000000 0.000003 lsd.T
+15:09:54.757053 close F=5 0.000002 lsd.T
+15:09:54.757064 openat [ 2] (R_____N_F__X___) Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000003 lsd.T
+15:09:54.757075 openat [ 2] (R_____N_F__X___) n/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000011 lsd.T
+15:09:54.757251 stat64 [ 2] RR/System/Library/PrivateFrameworks/IconServices.framework/IconServices 0.000005 lsd.T
+15:09:54.757717 stat64 [ 2] RR/System/Library/PrivateFrameworks/MobileIcons.framework/MobileIcons 0.000005 lsd.T
+15:09:54.758154 stat64 [ 2] RR/System/Library/PrivateFrameworks/SiriAvailability.framework/SiriAvailability 0.000004 lsd.T
+15:09:54.759324 fsgetpath RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000007 lsd.T
+15:09:54.761550 openat F=5 (R_____N_F__X___) RR/System/Library/Preferences/Logging/Subsystems/com.apple.iconservices.plist 0.000032 lsd.T
+15:09:54.761550 lseek F=5 O=0x00000235 <SEEK_END> 0.000001 lsd.T
+15:09:54.761552 pread F=5 B=0x235 O=0x023500000000 0.000002 lsd.T
+15:09:54.761553 close F=5 0.000001 lsd.T
+15:09:54.761566 openat [ 2] (R_____N_F__X___) s/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.iconservices.plist 0.000003 lsd.T
+15:09:54.761577 openat [ 2] (R_____N_F__X___) min/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/Library/Preferences/Logging/Subsystems/com.apple.iconservices.plist 0.000011 lsd.T
+15:09:54.762323 open F=5 (R______________) RR/System/Library/CoreServices/SystemVersion.plist 0.000026 lsd.T
+15:09:54.762324 fstat64 F=5 0.000001 lsd.T
+15:09:54.762326 read F=5 B=0x23a 0.000002 lsd.T
+15:09:54.762350 close F=5 0.000001 lsd.T
+15:09:54.839411 openat F=5 (R_____N_F__X___) RR/System/Library/Preferences/Logging/Subsystems/com.apple.extensionkit.plist 0.000047 lsd.T
+15:09:54.839413 lseek F=5 O=0x000001f9 <SEEK_END> 0.000001 lsd.T
+15:09:54.839416 pread F=5 B=0x1f9 O=0x01f900000000 0.000004 lsd.T
+15:09:54.839417 close F=5 0.000001 lsd.T
+15:09:54.839428 openat [ 2] (R_____N_F__X___) s/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.extensionkit.plist 0.000005 lsd.T
+15:09:54.839438 openat [ 2] (R_____N_F__X___) min/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/Library/Preferences/Logging/Subsystems/com.apple.extensionkit.plist 0.000010 lsd.T
+15:09:54.839549 lstat64 RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000011 lsd.T
+15:09:54.839556 lstat64 [ 2] RR/System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation 0.000005 lsd.T
+15:09:54.839564 stat64 RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000003 lsd.T
+15:09:54.839588 access (R___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000024 lsd.T
+15:09:54.839605 stat64 RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000004 lsd.T
+15:09:54.839622 access (R___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000017 lsd.T
+15:09:54.839870 open F=5 (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000020 lsd.T
+15:09:54.840041 RdMeta[S] D=0x00326a90 B=0x2000 /dev/disk0s2 0.000154 W lsd.T
+15:09:54.840053 getdirentries64 F=5 B=0x130 0.000183 lsd.T
+15:09:54.840059 close F=5 0.000001 lsd.T
+15:09:54.840068 stat64 RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000008 lsd.T
+15:09:54.840088 open F=5 (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000018 lsd.T
+15:09:54.840091 getdirentries64 F=5 B=0x130 0.000003 lsd.T
+15:09:54.840095 close F=5 0.000001 lsd.T
+15:09:54.840124 open F=5 (R_____N________) RR/System/Library/Frameworks/ExtensionFoundation.framework/Info.plist 0.000026 lsd.T
+15:09:54.840125 fstat64 F=5 0.000001 lsd.T
+15:09:54.840130 read F=5 B=0x2ea 0.000005 lsd.T
+15:09:54.840131 close F=5 0.000001 lsd.T
+15:09:54.840185 open F=5 (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000022 lsd.T
+15:09:54.840188 getdirentries64 F=5 B=0x130 0.000003 lsd.T
+15:09:54.840191 close F=5 0.000001 lsd.T
+15:09:54.840214 open F=5 (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework 0.000015 lsd.T
+15:09:54.840217 getdirentries64 F=5 B=0x130 0.000002 lsd.T
+15:09:54.840227 close F=5 0.000001 lsd.T
+15:09:54.840237 open [ 2] (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework//en.lproj 0.000009 lsd.T
+15:09:54.840243 open [ 2] (R__________X___) RR/System/Library/Frameworks/ExtensionFoundation.framework//Base.lproj 0.000005 lsd.T
+15:09:54.840282 open F=5 (R_____N________) RR/System/Library/Frameworks/ExtensionFoundation.framework/config.plist 0.000028 lsd.T
+15:09:54.840283 fstat64 F=5 0.000001 lsd.T
+15:09:54.840412 RdData[A] D=0x061cf478 B=0x2000 /dev/disk0s2 lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ExtensionFoundation.framework/config.plist 0.000128 W lsd.T
+15:09:54.840422 read F=5 B=0x18af 0.000138 lsd.T
+15:09:54.840424 close F=5 0.000002 lsd.T
+15:09:54.840720 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ExtensionFoundation.framework/compatibility.plist 0.000057 lsd.T
+15:09:54.840721 fstat64 F=5 0.000001 lsd.T
+15:09:54.840878 RdData[A] D=0x061cf488 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ExtensionFoundation.framework/compatibility.plist 0.000154 W lsd.T
+15:09:54.840887 read F=5 B=0xabc 0.000165 lsd.T
+15:09:54.840889 close F=5 0.000002 lsd.T
+15:09:54.841107 RdMeta[S] D=0x00329860 B=0x2000 /dev/disk0s2 0.000157 W lsd.T
+15:09:54.841124 stat64 RR/System/Library/xpc/extensions.plist 0.000201 lsd.T
+15:09:54.841167 stat64 [ 2] /System/Library/ExtensionKit/ExtensionPointDefinitions.sysexpt 0.000008 lsd.T
+15:09:54.841174 open [ 2] (R__________X___) /System/Library/ExtensionKit/ExtensionPointDefinitions.sysexpt 0.000003 lsd.T
+15:09:54.841176 stat64 [ 2] /System/Library/ExtensionKit/ExtensionPointDefinitions.sysexpt 0.000002 lsd.T
+15:09:54.841201 getattrlist RR/System/Library/xpc/extensions.plist 0.000007 lsd.T
+15:09:54.841208 stat64 RR/System/Library/xpc/extensions.plist 0.000004 lsd.T
+15:09:54.841226 getattrlist RR/System/Library/xpc/extensions.plist 0.000006 lsd.T
+15:09:54.841257 open F=5 (R_____N________) RR/System/Library/xpc/extensions.plist 0.000024 lsd.T
+15:09:54.841257 fstat64 F=5 0.000001 lsd.T
+15:09:54.841443 RdData[A] D=0x062e9850 B=0xd000 /dev/disk0s2 RR/System/Library/xpc/extensions.plist 0.000183 W lsd.T
+15:09:54.841458 read F=5 B=0xc09d 0.000200 lsd.T
+15:09:54.841460 close F=5 0.000001 lsd.T
+15:09:54.842001 RdMeta[S] D=0x00307b10 B=0x2000 /dev/disk0s2 0.000147 W lsd.T
+15:09:54.842307 RdMeta[S] D=0x003079e0 B=0x2000 /dev/disk0s2 0.000293 W lsd.T
+15:09:54.842322 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints 0.000486 lsd.T
+15:09:54.842334 stat64 RR/System/Library/ExtensionKit/ExtensionPoints 0.000007 lsd.T
+15:09:54.842346 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints 0.000005 lsd.T
+15:09:54.842372 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints 0.000006 lsd.T
+15:09:54.842380 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints 0.000005 lsd.T
+15:09:54.842385 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints 0.000006 lsd.T
+15:09:54.842414 open F=5 (R__________X___) RR/System/Library/ExtensionKit/ExtensionPoints 0.000028 lsd.T
+15:09:54.842414 fstat64 F=5 0.000001 lsd.T
+15:09:54.842592 RdMeta[S] D=0x00307a40 B=0x2000 /dev/disk0s2 0.000163 W lsd.T
+15:09:54.842750 RdMeta[S] D=0x003281c0 B=0x2000 /dev/disk0s2 0.000132 W lsd.T
+15:09:54.842799 getattrlistbulk 0.000385 lsd.T
+15:09:54.842818 getattrlistbulk 0.000002 lsd.T
+15:09:54.842819 close F=5 0.000001 lsd.T
+15:09:54.842857 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000032 lsd.T
+15:09:54.842858 fstat64 F=5 0.000001 lsd.T
+15:09:54.843010 RdData[A] D=0x05d639d8 B=0x1000 /dev/disk0s2 RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000148 W lsd.T
+15:09:54.843019 read F=5 B=0x374 0.000161 lsd.T
+15:09:54.843020 close F=5 0.000001 lsd.T
+15:09:54.843090 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000035 lsd.T
+15:09:54.843091 fstat64 F=5 0.000001 lsd.T
+15:09:54.843247 RdData[A] D=0x05d63a68 B=0x2000 /dev/disk0s2 /Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000155 W lsd.T
+15:09:54.843260 read F=5 B=0x1ab0 0.000170 lsd.T
+15:09:54.843262 close F=5 0.000001 lsd.T
+15:09:54.843344 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000029 lsd.T
+15:09:54.843344 fstat64 F=5 0.000001 lsd.T
+15:09:54.843495 RdData[A] D=0x05d63a78 B=0x2000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000150 W lsd.T
+15:09:54.843513 read F=5 B=0x1d91 0.000168 lsd.T
+15:09:54.843515 close F=5 0.000002 lsd.T
+15:09:54.843594 open F=5 (R_____N________) e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.Development.appexpt 0.000035 lsd.T
+15:09:54.843595 fstat64 F=5 0.000001 lsd.T
+15:09:54.843750 RdData[A] D=0x05d63a48 B=0x2000 /dev/disk0s2 s/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.Development.appexpt 0.000153 W lsd.T
+15:09:54.843759 read F=5 B=0x1241 0.000164 lsd.T
+15:09:54.843762 close F=5 0.000002 lsd.T
+15:09:54.843849 open F=5 (R_____N________) s/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.calendar.EventKitUIRemoteUIService.appexpt 0.000037 lsd.T
+15:09:54.843850 fstat64 F=5 0.000001 lsd.T
+15:09:54.843928 RdData[A] D=0x05d63a40 B=0x1000 /dev/disk0s2 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.calendar.EventKitUIRemoteUIService.appexpt 0.000076 W lsd.T
+15:09:54.843937 read F=5 B=0x271 0.000087 lsd.T
+15:09:54.843939 close F=5 0.000002 lsd.T
+15:09:54.843988 open F=5 (R_____N________) imes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.diagnosticextensions-service-ek.appexpt 0.000032 lsd.T
+15:09:54.843989 fstat64 F=5 0.000001 lsd.T
+15:09:54.844051 RdData[A] D=0x05d63a08 B=0x1000 /dev/disk0s2 hOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.diagnosticextensions-service-ek.appexpt 0.000061 W lsd.T
+15:09:54.844061 read F=5 B=0x2ca 0.000072 lsd.T
+15:09:54.844063 close F=5 0.000001 lsd.T
+15:09:54.844119 open F=5 (R_____N________) atchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.extensionkit.app-extension-management.appexpt 0.000037 lsd.T
+15:09:54.844120 fstat64 F=5 0.000001 lsd.T
+15:09:54.844176 RdData[A] D=0x05d639c0 B=0x1000 /dev/disk0s2 .0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.extensionkit.app-extension-management.appexpt 0.000054 W lsd.T
+15:09:54.844186 read F=5 B=0x2b9 0.000065 lsd.T
+15:09:54.844188 close F=5 0.000002 lsd.T
+15:09:54.844240 open F=5 (R_____N________) imes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.financial-connection.appexpt 0.000033 lsd.T
+15:09:54.844241 fstat64 F=5 0.000001 lsd.T
+15:09:54.844293 RdData[A] D=0x05d63a98 B=0x1000 /dev/disk0s2 hOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.financial-connection.appexpt 0.000051 W lsd.T
+15:09:54.844302 read F=5 B=0x2a4 0.000061 lsd.T
+15:09:54.844304 close F=5 0.000002 lsd.T
+15:09:54.844350 open F=5 (R_____N________) ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.finhealth-insights.appexpt 0.000032 lsd.T
+15:09:54.844351 fstat64 F=5 0.000001 lsd.T
+15:09:54.844410 RdData[A] D=0x05d63a88 B=0x1000 /dev/disk0s2 tchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.finhealth-insights.appexpt 0.000058 W lsd.T
+15:09:54.844418 read F=5 B=0x242 0.000068 lsd.T
+15:09:54.844420 close F=5 0.000001 lsd.T
+15:09:54.844470 open F=5 (R_____N________) de/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.maps-insights.appexpt 0.000034 lsd.T
+15:09:54.844470 fstat64 F=5 0.000001 lsd.T
+15:09:54.844520 RdData[A] D=0x05d63a18 B=0x1000 /dev/disk0s2 es/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.maps-insights.appexpt 0.000049 W lsd.T
+15:09:54.844531 read F=5 B=0x238 0.000060 lsd.T
+15:09:54.844532 close F=5 0.000001 lsd.T
+15:09:54.844568 open F=5 (R_____N________) atchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.matter.support.extension.device-setup.appexpt 0.000026 lsd.T
+15:09:54.844568 fstat64 F=5 0.000001 lsd.T
+15:09:54.844610 RdData[A] D=0x05d63a20 B=0x1000 /dev/disk0s2 .0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.matter.support.extension.device-setup.appexpt 0.000042 W lsd.T
+15:09:54.844618 read F=5 B=0x358 0.000050 lsd.T
+15:09:54.844620 close F=5 0.000001 lsd.T
+15:09:54.844676 open F=5 (R_____N________) es/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000036 lsd.T
+15:09:54.844677 fstat64 F=5 0.000001 lsd.T
+15:09:54.844735 RdData[A] D=0x05d63a38 B=0x1000 /dev/disk0s2 Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000057 W lsd.T
+15:09:54.844743 read F=5 B=0x306 0.000066 lsd.T
+15:09:54.844745 close F=5 0.000001 lsd.T
+15:09:54.844789 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000032 lsd.T
+15:09:54.844789 fstat64 F=5 0.000001 lsd.T
+15:09:54.844849 RdData[A] D=0x05d63a60 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000059 W lsd.T
+15:09:54.844858 read F=5 B=0x2e0 0.000069 lsd.T
+15:09:54.844860 close F=5 0.000001 lsd.T
+15:09:54.844910 open F=5 (R_____N________) times/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000034 lsd.T
+15:09:54.844910 fstat64 F=5 0.000001 lsd.T
+15:09:54.844965 RdData[A] D=0x05d63a30 B=0x1000 /dev/disk0s2 chOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000053 W lsd.T
+15:09:54.844973 read F=5 B=0x397 0.000062 lsd.T
+15:09:54.844974 close F=5 0.000001 lsd.T
+15:09:54.845020 open F=5 (R_____N________) tchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000032 lsd.T
+15:09:54.845020 fstat64 F=5 0.000001 lsd.T
+15:09:54.845071 RdData[A] D=0x05d63a00 B=0x1000 /dev/disk0s2 0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000051 W lsd.T
+15:09:54.845080 read F=5 B=0x430 0.000060 lsd.T
+15:09:54.845081 close F=5 0.000001 lsd.T
+15:09:54.845135 open F=5 (R_____N________) atchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000030 lsd.T
+15:09:54.845135 fstat64 F=5 0.000001 lsd.T
+15:09:54.845179 RdData[A] D=0x05d63a10 B=0x1000 /dev/disk0s2 .0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000043 W lsd.T
+15:09:54.845189 read F=5 B=0x3fa 0.000053 lsd.T
+15:09:54.845190 close F=5 0.000002 lsd.T
+15:09:54.845243 open F=5 (R_____N________) chOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-authentication.appexpt 0.000037 lsd.T
+15:09:54.845244 fstat64 F=5 0.000001 lsd.T
+15:09:54.845295 RdData[A] D=0x05d639f0 B=0x1000 /dev/disk0s2 .simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-authentication.appexpt 0.000051 W lsd.T
+15:09:54.845303 read F=5 B=0x25a 0.000059 lsd.T
+15:09:54.845304 close F=5 0.000001 lsd.T
+15:09:54.845371 open F=5 (R_____N________) /watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-evaluation.appexpt 0.000051 lsd.T
+15:09:54.845372 fstat64 F=5 0.000001 lsd.T
+15:09:54.845423 RdData[A] D=0x05d63a58 B=0x1000 /dev/disk0s2 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-evaluation.appexpt 0.000050 W lsd.T
+15:09:54.845433 read F=5 B=0x2a3 0.000061 lsd.T
+15:09:54.845435 close F=5 0.000002 lsd.T
+15:09:54.845480 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.Playgrounds.appexpt 0.000031 lsd.T
+15:09:54.845480 fstat64 F=5 0.000001 lsd.T
+15:09:54.845531 RdData[A] D=0x05d63a28 B=0x1000 /dev/disk0s2 /Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.Playgrounds.appexpt 0.000050 W lsd.T
+15:09:54.845539 read F=5 B=0xc86 0.000059 lsd.T
+15:09:54.845540 close F=5 0.000001 lsd.T
+15:09:54.845604 open F=5 (R_____N________) s/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000031 lsd.T
+15:09:54.845604 fstat64 F=5 0.000001 lsd.T
+15:09:54.845665 RdData[A] D=0x05d639e0 B=0x1000 /dev/disk0s2 untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000060 W lsd.T
+15:09:54.845673 read F=5 B=0xaf7 0.000069 lsd.T
+15:09:54.845674 close F=5 0.000001 lsd.T
+15:09:54.845740 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/ConversationRecording.appexpt 0.000040 lsd.T
+15:09:54.845741 fstat64 F=5 0.000001 lsd.T
+15:09:54.845796 RdData[A] D=0x05d63a90 B=0x1000 /dev/disk0s2 /Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/ConversationRecording.appexpt 0.000053 W lsd.T
+15:09:54.845804 read F=5 B=0x1e1 0.000062 lsd.T
+15:09:54.845805 close F=5 0.000001 lsd.T
+15:09:54.845847 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/LiveLookup.appexpt 0.000031 lsd.T
+15:09:54.845847 fstat64 F=5 0.000001 lsd.T
+15:09:54.845900 RdData[A] D=0x05d639c8 B=0x1000 /dev/disk0s2 RR/System/Library/ExtensionKit/ExtensionPoints/LiveLookup.appexpt 0.000052 W lsd.T
+15:09:54.845907 read F=5 B=0x1ca 0.000059 lsd.T
+15:09:54.845908 close F=5 0.000001 lsd.T
+15:09:54.845944 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/NanoSharingRemoteUI.appexpt 0.000028 lsd.T
+15:09:54.845944 fstat64 F=5 0.000001 lsd.T
+15:09:54.845993 RdData[A] D=0x05d639d0 B=0x1000 /dev/disk0s2 es/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/NanoSharingRemoteUI.appexpt 0.000048 W lsd.T
+15:09:54.846001 read F=5 B=0x3ad 0.000057 lsd.T
+15:09:54.846003 close F=5 0.000002 lsd.T
+15:09:54.846062 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000041 lsd.T
+15:09:54.846063 fstat64 F=5 0.000001 lsd.T
+15:09:54.846113 RdData[A] D=0x05d639f8 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000049 W lsd.T
+15:09:54.846120 read F=5 B=0x277 0.000057 lsd.T
+15:09:54.846121 close F=5 0.000001 lsd.T
+15:09:54.846164 open F=5 (R_____N________) RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000032 lsd.T
+15:09:54.846164 fstat64 F=5 0.000001 lsd.T
+15:09:54.846214 RdData[A] D=0x05d639e8 B=0x1000 /dev/disk0s2 RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000048 W lsd.T
+15:09:54.846223 read F=5 B=0x32b 0.000058 lsd.T
+15:09:54.846224 close F=5 0.000001 lsd.T
+15:09:54.846528 getattrlist [ 2] /System/Library/PrivateFrameworks/PrintKitUI.framework 0.000010 lsd.T
+15:09:54.846536 getattrlist [ 2] /System/Library/PrivateFrameworks/PrintKitUI.framework 0.000002 lsd.T
+15:09:54.846597 getattrlist [ 2] /System/Library/PrivateFrameworks/PrintKitUI.framework 0.000002 lsd.T
+15:09:54.846684 open F=5 (R______________) RR/usr/libexec/lsd 0.000026 lsd.T
+15:09:54.846685 read F=5 B=0x4 0.000001 lsd.T
+15:09:54.846685 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:54.846686 read F=5 B=0x4 0.000001 lsd.T
+15:09:54.846686 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:54.846686 read F=5 B=0x20 0.000001 lsd.T
+15:09:54.846687 read F=5 B=0x6b0 0.000001 lsd.T
+15:09:54.846688 close F=5 0.000001 lsd.T
+15:09:54.846707 open F=5 (R______________) RR/usr/libexec/lsd 0.000014 lsd.T
+15:09:54.846707 read F=5 B=0x4 0.000001 lsd.T
+15:09:54.846708 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:54.846708 read F=5 B=0x4 0.000001 lsd.T
+15:09:54.846708 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:54.846709 read F=5 B=0x20 0.000001 lsd.T
+15:09:54.846709 read F=5 B=0x6b0 0.000001 lsd.T
+15:09:54.846709 lseek F=5 O=0x00000831 <SEEK_SET> 0.000001 lsd.T
+15:09:54.846710 read F=5 B=0xf9b 0.000001 lsd.T
+15:09:54.846710 close F=5 0.000001 lsd.T
+15:09:54.846913 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000009 lsd.T
+15:09:54.847042 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000010 lsd.T
+15:09:54.847139 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000008 lsd.T
+15:09:54.847387 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000012 lsd.T
+15:09:54.847501 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker.appexpt 0.000008 lsd.T
+15:09:54.847644 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000010 lsd.T
+15:09:54.847732 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.847826 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.847907 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.847996 getattrlist times/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-authentication.appexpt 0.000013 lsd.T
+15:09:54.848078 getattrlist times/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-authentication.appexpt 0.000010 lsd.T
+15:09:54.848163 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/ConversationRecording.appexpt 0.000010 lsd.T
+15:09:54.848476 RdMeta[S] D=0x0005f9ca B=0x1000 /dev/disk5 /dev/disk5 0.000212 W lsd.T
+15:09:54.848493 getattrlist /System/Library/Frameworks/DeviceActivity.framework 0.000241 lsd.T
+15:09:54.848640 getattrlist ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000009 lsd.T
+15:09:54.848743 getattrlist ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000006 lsd.T
+15:09:54.848841 getattrlist ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000006 lsd.T
+15:09:54.849061 getattrlist ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000011 lsd.T
+15:09:54.849217 getattrlist ntimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.exclave.appexpt 0.000009 lsd.T
+15:09:54.849305 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/LiveLookup.appexpt 0.000006 lsd.T
+15:09:54.849383 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000005 lsd.T
+15:09:54.849453 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000005 lsd.T
+15:09:54.849526 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000005 lsd.T
+15:09:54.849594 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000005 lsd.T
+15:09:54.849759 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/SCARemoteView.appexpt 0.000009 lsd.T
+15:09:54.849881 getattrlist [ 2] /System/Library/PrivateFrameworks/DataDetectorsUI.framework 0.000008 lsd.T
+15:09:54.849887 getattrlist [ 2] /System/Library/PrivateFrameworks/DataDetectorsUI.framework 0.000002 lsd.T
+15:09:54.849931 getattrlist [ 2] /System/Library/PrivateFrameworks/DataDetectorsUI.framework 0.000003 lsd.T
+15:09:54.850345 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000008 lsd.T
+15:09:54.850351 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.850399 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.850526 getattrlist /System/Library/PrivateFrameworks/MediaPlaybackCore.framework 0.000012 lsd.T
+15:09:54.850635 getattrlist /Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-evaluation.appexpt 0.000016 lsd.T
+15:09:54.850801 getattrlist /Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.networkextension.hotspot-evaluation.appexpt 0.000019 lsd.T
+15:09:54.850957 getattrlist /System/Library/Frameworks/FamilyControls.framework 0.000012 lsd.T
+15:09:54.851273 RdMeta[S] D=0x0005f9cb B=0x1000 /dev/disk5 /dev/disk5 0.000171 W lsd.T
+15:09:54.851289 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000197 lsd.T
+15:09:54.851393 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.extensionkit.app-extension-management.appexpt 0.000007 lsd.T
+15:09:54.851511 getattrlist /System/Library/Frameworks/UserNotifications.framework 0.000009 lsd.T
+15:09:54.851629 getattrlist /System/Library/Frameworks/PassKit.framework 0.000013 lsd.T
+15:09:54.851767 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000011 lsd.T
+15:09:54.852049 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000011 lsd.T
+15:09:54.852473 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000010 lsd.T
+15:09:54.852609 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000008 lsd.T
+15:09:54.852708 getattrlist /System/Library/Frameworks/PassKit.framework 0.000009 lsd.T
+15:09:54.853107 RdMeta[S] D=0x0005fadf B=0x1000 /dev/disk5 /dev/disk5 0.000175 W lsd.T
+15:09:54.853225 RdMeta[S] D=0x0005faf2 B=0x1000 /dev/disk5 /dev/disk5 0.000108 W lsd.T
+15:09:54.853376 RdMeta[S] D=0x0005fb00 B=0x1000 /dev/disk5 /dev/disk5 0.000134 W lsd.T
+15:09:54.853402 getattrlist /System/Library/Frameworks/AuthenticationServices.framework 0.000483 lsd.T
+15:09:54.853521 getattrlist /System/Library/Frameworks/PhotosUI.framework 0.000012 lsd.T
+15:09:54.853623 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000007 lsd.T
+15:09:54.853698 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.853703 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.853740 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.853830 getattrlist [ 2] /System/Library/PrivateFrameworks/MailKit.framework 0.000007 lsd.T
+15:09:54.853834 getattrlist [ 2] /System/Library/PrivateFrameworks/MailKit.framework 0.000002 lsd.T
+15:09:54.853870 getattrlist [ 2] /System/Library/PrivateFrameworks/MailKit.framework 0.000003 lsd.T
+15:09:54.853967 getattrlist /System/Library/Frameworks/Social.framework 0.000011 lsd.T
+15:09:54.854053 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000013 lsd.T
+15:09:54.854135 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000011 lsd.T
+15:09:54.854207 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000008 lsd.T
+15:09:54.854272 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000008 lsd.T
+15:09:54.854339 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NEURLFilterControlProvider.appexpt 0.000008 lsd.T
+15:09:54.854422 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000006 lsd.T
+15:09:54.854493 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000006 lsd.T
+15:09:54.854572 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000008 lsd.T
+15:09:54.854644 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000005 lsd.T
+15:09:54.854711 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000006 lsd.T
+15:09:54.854848 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/AppIntents.appexpt 0.000007 lsd.T
+15:09:54.854949 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000008 lsd.T
+15:09:54.855150 getattrlist /Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.finhealth-insights.appexpt 0.000008 lsd.T
+15:09:54.855245 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.extensionkit.app-extension-management.appexpt 0.000007 lsd.T
+15:09:54.855346 getattrlist /System/Library/Frameworks/CoreLocation.framework 0.000010 lsd.T
+15:09:54.855473 getattrlist umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.Development.appexpt 0.000009 lsd.T
+15:09:54.855578 getattrlist [ 2] /System/Library/Frameworks/WatchKit.framework 0.000005 lsd.T
+15:09:54.855583 getattrlist [ 2] /System/Library/Frameworks/WatchKit.framework 0.000002 lsd.T
+15:09:54.855624 getattrlist [ 2] /System/Library/Frameworks/WatchKit.framework 0.000002 lsd.T
+15:09:54.855733 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000008 lsd.T
+15:09:54.855933 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000011 lsd.T
+15:09:54.855937 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000002 lsd.T
+15:09:54.855973 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000002 lsd.T
+15:09:54.856159 getattrlist /System/Library/Frameworks/ExternalAccessory.framework 0.000010 lsd.T
+15:09:54.856254 getattrlist /System/Library/PrivateFrameworks/SiriKitRuntime.framework 0.000009 lsd.T
+15:09:54.856328 getattrlist /System/Library/Frameworks/ManagedSettings.framework 0.000008 lsd.T
+15:09:54.856406 getattrlist /System/Library/Frameworks/PassKit.framework 0.000006 lsd.T
+15:09:54.856479 getattrlist code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.diagnosticextensions-service-ek.appexpt 0.000006 lsd.T
+15:09:54.856562 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000007 lsd.T
+15:09:54.856653 getattrlist /System/Library/PrivateFrameworks/Settings.framework 0.000008 lsd.T
+15:09:54.856750 getattrlist /System/Library/Frameworks/WidgetKit.framework 0.000008 lsd.T
+15:09:54.856840 getattrlist /System/Library/Frameworks/WidgetKit.framework 0.000006 lsd.T
+15:09:54.856912 getattrlist /System/Library/Frameworks/WidgetKit.framework 0.000005 lsd.T
+15:09:54.856991 getattrlist /System/Library/Frameworks/WidgetKit.framework 0.000006 lsd.T
+15:09:54.857063 getattrlist /System/Library/Frameworks/WidgetKit.framework 0.000005 lsd.T
+15:09:54.857141 getattrlist /System/Library/Frameworks/CoreSpotlight.framework 0.000010 lsd.T
+15:09:54.857221 getattrlist /System/Library/Frameworks/CallKit.framework 0.000007 lsd.T
+15:09:54.857289 getattrlist /System/Library/PrivateFrameworks/SiriAnalytics.framework 0.000008 lsd.T
+15:09:54.857376 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000009 lsd.T
+15:09:54.857444 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000005 lsd.T
+15:09:54.857524 getattrlist /System/Library/Frameworks/UserNotificationsUI.framework 0.000007 lsd.T
+15:09:54.857663 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000003 lsd.T
+15:09:54.857667 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000002 lsd.T
+15:09:54.857700 getattrlist [ 2] /System/Library/Frameworks/Messages.framework 0.000002 lsd.T
+15:09:54.857825 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.Playgrounds.appexpt 0.000008 lsd.T
+15:09:54.857979 getattrlist /System/Library/PrivateFrameworks/MLRuntime.framework 0.000010 lsd.T
+15:09:54.858061 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000008 lsd.T
+15:09:54.858135 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000008 lsd.T
+15:09:54.858211 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000006 lsd.T
+15:09:54.858379 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000005 lsd.T
+15:09:54.858443 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.mlhost.worker-high.appexpt 0.000005 lsd.T
+15:09:54.858613 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.858617 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.858649 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.858752 getattrlist /System/Library/Frameworks/CoreSpotlight.framework 0.000007 lsd.T
+15:09:54.858822 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/NanoSharingRemoteUI.appexpt 0.000006 lsd.T
+15:09:54.858909 getattrlist /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework 0.000008 lsd.T
+15:09:54.858994 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000006 lsd.T
+15:09:54.859064 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000005 lsd.T
+15:09:54.859131 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000005 lsd.T
+15:09:54.859199 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000005 lsd.T
+15:09:54.859265 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.safety.appexpt 0.000005 lsd.T
+15:09:54.859342 getattrlist untimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.matter.support.extension.device-setup.appexpt 0.000005 lsd.T
+15:09:54.859412 getattrlist /System/Library/Frameworks/MapKit.framework 0.000006 lsd.T
+15:09:54.859475 getattrlist /System/Library/Frameworks/CoreBluetooth.framework 0.000007 lsd.T
+15:09:54.860060 RdMeta[S] D=0x0006088e B=0x1000 /dev/disk5 /dev/disk5 0.000149 W lsd.T
+15:09:54.860233 RdMeta[S] D=0x000608e9 B=0x1000 /dev/disk5 /dev/disk5 0.000163 W lsd.T
+15:09:54.860259 getattrlist /System/Library/Frameworks/SafariServices.framework 0.000362 lsd.T
+15:09:54.860374 getattrlist /System/Library/PrivateFrameworks/CoreFollowUpUI.framework 0.000010 lsd.T
+15:09:54.860558 getattrlist /System/Library/PrivateFrameworks/MLRuntime.framework 0.000009 lsd.T
+15:09:54.860864 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000009 lsd.T
+15:09:54.861127 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000014 lsd.T
+15:09:54.861420 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000008 lsd.T
+15:09:54.861662 getattrlist /System/Library/Frameworks/AuthenticationServices.framework 0.000009 lsd.T
+15:09:54.861964 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000011 lsd.T
+15:09:54.862226 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000006 lsd.T
+15:09:54.862722 getattrlist Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000012 lsd.T
+15:09:54.862901 getattrlist Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000007 lsd.T
+15:09:54.863067 getattrlist Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000010 lsd.T
+15:09:54.863173 getattrlist Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000006 lsd.T
+15:09:54.863248 getattrlist Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.modelmanager.inferenceprovider.appexpt 0.000005 lsd.T
+15:09:54.863344 getattrlist umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.Development.appexpt 0.000005 lsd.T
+15:09:54.863430 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.863502 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.863571 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.863638 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.quicklook.thumbnail.appexpt 0.000005 lsd.T
+15:09:54.863718 getattrlist /System/Library/PrivateFrameworks/AppleMediaServicesUI.framework 0.000011 lsd.T
+15:09:54.863792 getattrlist /System/Library/PrivateFrameworks/AskPermission.framework 0.000009 lsd.T
+15:09:54.863876 getattrlist /System/Library/PrivateFrameworks/DiagnosticExtensions.framework 0.000008 lsd.T
+15:09:54.864222 RdMeta[S] D=0x00061a7c B=0x1000 /dev/disk5 /dev/disk5 0.000263 W lsd.T
+15:09:54.864236 getattrlist /System/Library/PrivateFrameworks/CacheDelete.framework 0.000293 lsd.T
+15:09:54.864359 getattrlist umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.Development.appexpt 0.000008 lsd.T
+15:09:54.864476 getattrlist /System/Library/Frameworks/CryptoTokenKit.framework 0.000009 lsd.T
+15:09:54.864814 RdMeta[S] D=0x00061a96 B=0x1000 /dev/disk5 /dev/disk5 0.000215 W lsd.T
+15:09:54.864828 getattrlist /System/Library/PrivateFrameworks/AppleMediaServices.framework 0.000242 lsd.T
+15:09:54.864921 getattrlist /System/Library/PrivateFrameworks/HealthDaemon.framework 0.000009 lsd.T
+15:09:54.865002 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000007 lsd.T
+15:09:54.865073 getattrlist /System/Library/Frameworks/IntentsUI.framework 0.000007 lsd.T
+15:09:54.865159 getattrlist /System/Library/Frameworks/SensorKit.framework 0.000007 lsd.T
+15:09:54.865229 getattrlist /System/Library/Frameworks/PassKit.framework 0.000006 lsd.T
+15:09:54.865301 getattrlist /System/Library/PrivateFrameworks/MLRuntime.framework 0.000006 lsd.T
+15:09:54.865420 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000013 lsd.T
+15:09:54.865591 RdMeta[S] D=0x00061a87 B=0x1000 /dev/disk5 /dev/disk5 0.000072 W lsd.T
+15:09:54.865606 getattrlist /System/Library/PrivateFrameworks/AppStoreDaemon.framework 0.000098 lsd.T
+15:09:54.865717 getattrlist e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.calendar.EventKitUIRemoteUIService.appexpt 0.000008 lsd.T
+15:09:54.865884 getattrlist /System/Library/Frameworks/Intents.framework 0.000008 lsd.T
+15:09:54.865964 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000006 lsd.T
+15:09:54.866041 getattrlist lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.maps-insights.appexpt 0.000009 lsd.T
+15:09:54.866134 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.Playgrounds.appexpt 0.000008 lsd.T
+15:09:54.866242 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000006 lsd.T
+15:09:54.866335 getattrlist [ 2] /System/Library/PrivateFrameworks/IdentityLookup.framework 0.000008 lsd.T
+15:09:54.866340 getattrlist [ 2] /System/Library/PrivateFrameworks/IdentityLookup.framework 0.000002 lsd.T
+15:09:54.866382 getattrlist [ 2] /System/Library/PrivateFrameworks/IdentityLookup.framework 0.000002 lsd.T
+15:09:54.866565 getattrlist /System/Library/PrivateFrameworks/MLRuntime.framework 0.000010 lsd.T
+15:09:54.866764 getattrlist /System/Library/PrivateFrameworks/AppStoreDaemon.framework 0.000010 lsd.T
+15:09:54.866974 getattrlist code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/ExtensionPoints/com.apple.financekit.financial-connection.appexpt 0.000009 lsd.T
+15:09:54.867275 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.867280 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.867325 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.867622 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.Playgrounds.appexpt 0.000008 lsd.T
+15:09:54.867739 getattrlist /System/Library/Frameworks/IntentsUI.framework 0.000009 lsd.T
+15:09:54.867846 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.audio.units.appexpt 0.000006 lsd.T
+15:09:54.867928 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000003 lsd.T
+15:09:54.867932 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.867967 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework 0.000002 lsd.T
+15:09:54.868058 getattrlist /System/Library/Frameworks/MapKit.framework 0.000008 lsd.T
+15:09:54.868158 getattrlist /System/Library/Frameworks/EventKit.framework 0.000008 lsd.T
+15:09:54.868285 getattrlist RR/System/Library/ExtensionKit/ExtensionPoints/com.apple.BrowserEngine.appexpt 0.000010 lsd.T
+15:09:54.868383 getattrlist /System/Library/Frameworks/NetworkExtension.framework 0.000009 lsd.T
+15:09:54.868478 getattrlist /System/Library/Frameworks/Social.framework 0.000008 lsd.T
+15:09:54.868563 getattrlist /System/Library/Frameworks/ManagedSettings.framework 0.000006 lsd.T
+15:09:54.868693 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework 0.000039 lsd.T
+15:09:54.868710 getdirentries64 F=5 B=0x710 0.000014 lsd.T
+15:09:54.868722 close F=5 0.000002 lsd.T
+15:09:54.868731 stat64 RR/System/Library/Frameworks/CoreServices.framework 0.000008 lsd.T
+15:09:54.868754 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework 0.000020 lsd.T
+15:09:54.868759 getdirentries64 F=5 B=0x710 0.000004 lsd.T
+15:09:54.868764 close F=5 0.000001 lsd.T
+15:09:54.868797 open F=5 (R_____N________) RR/System/Library/Frameworks/CoreServices.framework/Info.plist 0.000030 lsd.T
+15:09:54.868798 fstat64 F=5 0.000001 lsd.T
+15:09:54.868804 read F=5 B=0x2db 0.000005 lsd.T
+15:09:54.868805 close F=5 0.000001 lsd.T
+15:09:54.868856 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework 0.000024 lsd.T
+15:09:54.868863 getdirentries64 F=5 B=0x710 0.000004 lsd.T
+15:09:54.868877 close F=5 0.000001 lsd.T
+15:09:54.869047 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework 0.000027 lsd.T
+15:09:54.869053 getdirentries64 F=5 B=0x710 0.000005 lsd.T
+15:09:54.869084 close F=5 0.000001 lsd.T
+15:09:54.869117 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj 0.000032 lsd.T
+15:09:54.869280 RdMeta[S] D=0x00327040 B=0x2000 /dev/disk0s2 0.000159 W lsd.T
+15:09:54.869292 getdirentries64 F=5 B=0x150 0.000174 lsd.T
+15:09:54.869313 close F=5 0.000002 lsd.T
+15:09:54.869324 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj 0.000008 lsd.T
+15:09:54.869490 RdMeta[S] D=0x003274b0 B=0x2000 /dev/disk0s2 0.000140 W lsd.T
+15:09:54.869535 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en.lproj/Localized.strings 0.000197 lsd.T
+15:09:54.869536 fstat64 F=5 0.000001 lsd.T
+15:09:54.869538 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.869701 RdData[A] D=0x061e3478 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en.lproj/Localized.strings 0.000161 W lsd.T
+15:09:54.869711 read F=5 B=0x26b 0.000172 lsd.T
+15:09:54.869714 close F=5 0.000002 lsd.T
+15:09:54.869809 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ar.lproj 0.000042 lsd.T
+15:09:54.869976 RdMeta[S] D=0x00327020 B=0x2000 /dev/disk0s2 0.000157 W lsd.T
+15:09:54.869986 getdirentries64 F=5 B=0x150 0.000175 lsd.T
+15:09:54.869999 close F=5 0.000001 lsd.T
+15:09:54.870009 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ar.lproj 0.000008 lsd.T
+15:09:54.870013 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ar.lproj 0.000003 lsd.T
+15:09:54.870050 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ar.lproj/Localized.strings 0.000031 lsd.T
+15:09:54.870051 fstat64 F=5 0.000001 lsd.T
+15:09:54.870052 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.870212 RdData[A] D=0x061e33f8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ar.lproj/Localized.strings 0.000158 W lsd.T
+15:09:54.870224 read F=5 B=0x455 0.000172 lsd.T
+15:09:54.870227 close F=5 0.000002 lsd.T
+15:09:54.870359 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ca.lproj 0.000039 lsd.T
+15:09:54.870537 RdMeta[S] D=0x003270f0 B=0x2000 /dev/disk0s2 0.000171 W lsd.T
+15:09:54.870548 getdirentries64 F=5 B=0x150 0.000187 lsd.T
+15:09:54.870562 close F=5 0.000002 lsd.T
+15:09:54.870573 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ca.lproj 0.000010 lsd.T
+15:09:54.870577 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ca.lproj 0.000003 lsd.T
+15:09:54.870611 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ca.lproj/Localized.strings 0.000028 lsd.T
+15:09:54.870612 fstat64 F=5 0.000001 lsd.T
+15:09:54.870613 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.870715 RdData[A] D=0x061e3978 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ca.lproj/Localized.strings 0.000101 W lsd.T
+15:09:54.870724 read F=5 B=0x43f 0.000111 lsd.T
+15:09:54.870725 close F=5 0.000001 lsd.T
+15:09:54.870832 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//cs.lproj 0.000029 lsd.T
+15:09:54.871004 RdMeta[S] D=0x00327070 B=0x2000 /dev/disk0s2 0.000165 W lsd.T
+15:09:54.871019 getdirentries64 F=5 B=0x150 0.000186 lsd.T
+15:09:54.871042 close F=5 0.000002 lsd.T
+15:09:54.871054 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/cs.lproj 0.000010 lsd.T
+15:09:54.871059 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/cs.lproj 0.000004 lsd.T
+15:09:54.871097 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/cs.lproj/Localized.strings 0.000030 lsd.T
+15:09:54.871098 fstat64 F=5 0.000001 lsd.T
+15:09:54.871098 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.871246 RdData[A] D=0x061e3648 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/cs.lproj/Localized.strings 0.000146 W lsd.T
+15:09:54.871255 read F=5 B=0x494 0.000156 lsd.T
+15:09:54.871256 close F=5 0.000002 lsd.T
+15:09:54.871360 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//da.lproj 0.000032 lsd.T
+15:09:54.871525 RdMeta[S] D=0x00327050 B=0x2000 /dev/disk0s2 0.000161 W lsd.T
+15:09:54.871715 RdMeta[S] D=0x00327060 B=0x2000 /dev/disk0s2 0.000179 W lsd.T
+15:09:54.871724 getdirentries64 F=5 B=0x150 0.000363 lsd.T
+15:09:54.871740 close F=5 0.000002 lsd.T
+15:09:54.871756 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/da.lproj 0.000012 lsd.T
+15:09:54.871764 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/da.lproj 0.000005 lsd.T
+15:09:54.871803 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/da.lproj/Localized.strings 0.000031 lsd.T
+15:09:54.871804 fstat64 F=5 0.000001 lsd.T
+15:09:54.871805 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.871946 RdData[A] D=0x061e3558 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/da.lproj/Localized.strings 0.000140 W lsd.T
+15:09:54.871957 read F=5 B=0x3f2 0.000152 lsd.T
+15:09:54.871959 close F=5 0.000002 lsd.T
+15:09:54.872075 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//de.lproj 0.000035 lsd.T
+15:09:54.872079 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.872086 close F=5 0.000001 lsd.T
+15:09:54.872094 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/de.lproj 0.000006 lsd.T
+15:09:54.872097 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/de.lproj 0.000003 lsd.T
+15:09:54.872144 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/de.lproj/Localized.strings 0.000039 lsd.T
+15:09:54.872145 fstat64 F=5 0.000001 lsd.T
+15:09:54.872147 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.872281 RdData[A] D=0x061e3380 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/de.lproj/Localized.strings 0.000132 W lsd.T
+15:09:54.872291 read F=5 B=0x44b 0.000144 lsd.T
+15:09:54.872293 close F=5 0.000002 lsd.T
+15:09:54.872405 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//el.lproj 0.000038 lsd.T
+15:09:54.872411 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.872419 close F=5 0.000001 lsd.T
+15:09:54.872429 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/el.lproj 0.000009 lsd.T
+15:09:54.872437 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/el.lproj 0.000006 lsd.T
+15:09:54.872483 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/el.lproj/Localized.strings 0.000039 lsd.T
+15:09:54.872484 fstat64 F=5 0.000001 lsd.T
+15:09:54.872485 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.872661 RdData[A] D=0x061e3420 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/el.lproj/Localized.strings 0.000174 W lsd.T
+15:09:54.872670 read F=5 B=0x4c9 0.000184 lsd.T
+15:09:54.872671 close F=5 0.000002 lsd.T
+15:09:54.872810 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en_AU.lproj 0.000044 lsd.T
+15:09:54.872821 getdirentries64 F=5 B=0x150 0.000006 lsd.T
+15:09:54.872834 close F=5 0.000002 lsd.T
+15:09:54.872845 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/en_AU.lproj 0.000009 lsd.T
+15:09:54.872853 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/en_AU.lproj 0.000006 lsd.T
+15:09:54.872898 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_AU.lproj/Localized.strings 0.000037 lsd.T
+15:09:54.872899 fstat64 F=5 0.000001 lsd.T
+15:09:54.872899 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.873063 RdData[A] D=0x061e33d0 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_AU.lproj/Localized.strings 0.000162 W lsd.T
+15:09:54.873073 read F=5 B=0x273 0.000173 lsd.T
+15:09:54.873074 close F=5 0.000001 lsd.T
+15:09:54.873202 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en_GB.lproj 0.000042 lsd.T
+15:09:54.873274 RdMeta[S] D=0x00327090 B=0x2000 /dev/disk0s2 0.000062 W lsd.T
+15:09:54.873343 RdMeta[S] D=0x003270a0 B=0x2000 /dev/disk0s2 0.000055 W lsd.T
+15:09:54.873356 getdirentries64 F=5 B=0x150 0.000149 lsd.T
+15:09:54.873370 close F=5 0.000002 lsd.T
+15:09:54.873383 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/en_GB.lproj 0.000011 lsd.T
+15:09:54.873392 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/en_GB.lproj 0.000007 lsd.T
+15:09:54.873438 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_GB.lproj/Localized.strings 0.000038 lsd.T
+15:09:54.873439 fstat64 F=5 0.000001 lsd.T
+15:09:54.873440 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.873582 RdData[A] D=0x061e3788 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_GB.lproj/Localized.strings 0.000141 W lsd.T
+15:09:54.873595 read F=5 B=0x274 0.000155 lsd.T
+15:09:54.873598 close F=5 0.000003 lsd.T
+15:09:54.873733 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en_IN.lproj 0.000041 lsd.T
+15:09:54.873739 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.873750 close F=5 0.000001 lsd.T
+15:09:54.873758 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/en_IN.lproj 0.000007 lsd.T
+15:09:54.873763 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/en_IN.lproj 0.000004 lsd.T
+15:09:54.873808 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_IN.lproj/Localized.strings 0.000035 lsd.T
+15:09:54.873809 fstat64 F=5 0.000001 lsd.T
+15:09:54.873809 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.873811 read F=5 B=0x26b 0.000001 lsd.T
+15:09:54.873812 close F=5 0.000001 lsd.T
+15:09:54.873901 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en_PH.lproj 0.000028 lsd.T
+15:09:54.873970 RdMeta[S] D=0x003270c0 B=0x2000 /dev/disk0s2 0.000065 W lsd.T
+15:09:54.873980 getdirentries64 F=5 B=0x150 0.000079 lsd.T
+15:09:54.873993 close F=5 0.000002 lsd.T
+15:09:54.874005 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/en_PH.lproj 0.000010 lsd.T
+15:09:54.874014 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/en_PH.lproj 0.000008 lsd.T
+15:09:54.874052 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/en_PH.lproj/Localized.strings 0.000032 lsd.T
+15:09:54.874053 fstat64 F=5 0.000001 lsd.T
+15:09:54.874053 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.874054 read F=5 B=0x26b 0.000001 lsd.T
+15:09:54.874055 close F=5 0.000001 lsd.T
+15:09:54.874147 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//es.lproj 0.000033 lsd.T
+15:09:54.874151 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.874157 close F=5 0.000001 lsd.T
+15:09:54.874164 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/es.lproj 0.000006 lsd.T
+15:09:54.874171 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/es.lproj 0.000006 lsd.T
+15:09:54.874202 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/es.lproj/Localized.strings 0.000027 lsd.T
+15:09:54.874202 fstat64 F=5 0.000001 lsd.T
+15:09:54.874203 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.874350 RdData[A] D=0x061e3508 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/es.lproj/Localized.strings 0.000146 W lsd.T
+15:09:54.874359 read F=5 B=0x4a5 0.000156 lsd.T
+15:09:54.874365 close F=5 0.000002 lsd.T
+15:09:54.874477 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//es_419.lproj 0.000037 lsd.T
+15:09:54.874484 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.874498 close F=5 0.000003 lsd.T
+15:09:54.874507 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/es_419.lproj 0.000007 lsd.T
+15:09:54.874512 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/es_419.lproj 0.000004 lsd.T
+15:09:54.874550 open F=5 (R_____N________) mes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/es_419.lproj/Localized.strings 0.000032 lsd.T
+15:09:54.874551 fstat64 F=5 0.000001 lsd.T
+15:09:54.874552 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.874711 RdData[A] D=0x061e34b8 B=0x1000 /dev/disk0s2 /Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/es_419.lproj/Localized.strings 0.000157 W lsd.T
+15:09:54.874718 read F=5 B=0x44e 0.000166 lsd.T
+15:09:54.874720 close F=5 0.000001 lsd.T
+15:09:54.874808 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//fi.lproj 0.000030 lsd.T
+15:09:54.874865 RdMeta[S] D=0x003270b0 B=0x2000 /dev/disk0s2 0.000054 W lsd.T
+15:09:54.874874 getdirentries64 F=5 B=0x150 0.000066 lsd.T
+15:09:54.874882 close F=5 0.000001 lsd.T
+15:09:54.874890 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/fi.lproj 0.000007 lsd.T
+15:09:54.874894 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/fi.lproj 0.000003 lsd.T
+15:09:54.874923 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fi.lproj/Localized.strings 0.000026 lsd.T
+15:09:54.874924 fstat64 F=5 0.000001 lsd.T
+15:09:54.874924 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.875056 RdData[A] D=0x061e3830 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fi.lproj/Localized.strings 0.000131 W lsd.T
+15:09:54.875064 read F=5 B=0x3ef 0.000140 lsd.T
+15:09:54.875066 close F=5 0.000001 lsd.T
+15:09:54.875148 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//fr.lproj 0.000027 lsd.T
+15:09:54.875152 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.875158 close F=5 0.000001 lsd.T
+15:09:54.875165 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/fr.lproj 0.000006 lsd.T
+15:09:54.875169 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/fr.lproj 0.000004 lsd.T
+15:09:54.875199 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fr.lproj/Localized.strings 0.000026 lsd.T
+15:09:54.875200 fstat64 F=5 0.000001 lsd.T
+15:09:54.875200 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.875346 RdData[A] D=0x061e3808 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fr.lproj/Localized.strings 0.000145 W lsd.T
+15:09:54.875354 read F=5 B=0x41c 0.000154 lsd.T
+15:09:54.875355 close F=5 0.000001 lsd.T
+15:09:54.875444 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//fr_CA.lproj 0.000027 lsd.T
+15:09:54.875450 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.875457 close F=5 0.000001 lsd.T
+15:09:54.875463 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/fr_CA.lproj 0.000006 lsd.T
+15:09:54.875467 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/fr_CA.lproj 0.000003 lsd.T
+15:09:54.875494 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fr_CA.lproj/Localized.strings 0.000024 lsd.T
+15:09:54.875495 fstat64 F=5 0.000001 lsd.T
+15:09:54.875495 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.875629 RdData[A] D=0x061e37e0 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/fr_CA.lproj/Localized.strings 0.000133 W lsd.T
+15:09:54.875640 read F=5 B=0x465 0.000145 lsd.T
+15:09:54.875641 close F=5 0.000001 lsd.T
+15:09:54.875777 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//he.lproj 0.000032 lsd.T
+15:09:54.875783 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.875793 close F=5 0.000001 lsd.T
+15:09:54.875800 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/he.lproj 0.000007 lsd.T
+15:09:54.875804 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/he.lproj 0.000003 lsd.T
+15:09:54.875836 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/he.lproj/Localized.strings 0.000026 lsd.T
+15:09:54.875837 fstat64 F=5 0.000001 lsd.T
+15:09:54.875838 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.875995 RdData[A] D=0x061e33a8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/he.lproj/Localized.strings 0.000156 W lsd.T
+15:09:54.876004 read F=5 B=0x421 0.000166 lsd.T
+15:09:54.876005 close F=5 0.000001 lsd.T
+15:09:54.876103 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//hi.lproj 0.000029 lsd.T
+15:09:54.876108 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.876116 close F=5 0.000001 lsd.T
+15:09:54.876125 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/hi.lproj 0.000007 lsd.T
+15:09:54.876130 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/hi.lproj 0.000004 lsd.T
+15:09:54.876163 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hi.lproj/Localized.strings 0.000028 lsd.T
+15:09:54.876163 fstat64 F=5 0.000001 lsd.T
+15:09:54.876164 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.876305 RdData[A] D=0x061e3950 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hi.lproj/Localized.strings 0.000140 W lsd.T
+15:09:54.876312 read F=5 B=0x436 0.000149 lsd.T
+15:09:54.876313 close F=5 0.000001 lsd.T
+15:09:54.876407 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//hr.lproj 0.000024 lsd.T
+15:09:54.876411 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.876418 close F=5 0.000001 lsd.T
+15:09:54.876426 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/hr.lproj 0.000007 lsd.T
+15:09:54.876429 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/hr.lproj 0.000003 lsd.T
+15:09:54.876458 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hr.lproj/Localized.strings 0.000025 lsd.T
+15:09:54.876458 fstat64 F=5 0.000001 lsd.T
+15:09:54.876458 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.876597 RdData[A] D=0x061e3928 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hr.lproj/Localized.strings 0.000138 W lsd.T
+15:09:54.876611 read F=5 B=0x422 0.000153 lsd.T
+15:09:54.876615 close F=5 0.000003 lsd.T
+15:09:54.876765 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//hu.lproj 0.000057 lsd.T
+15:09:54.876838 RdMeta[S] D=0x00327080 B=0x2000 /dev/disk0s2 0.000065 W lsd.T
+15:09:54.876850 getdirentries64 F=5 B=0x150 0.000083 lsd.T
+15:09:54.876865 close F=5 0.000002 lsd.T
+15:09:54.876880 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/hu.lproj 0.000013 lsd.T
+15:09:54.876886 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/hu.lproj 0.000004 lsd.T
+15:09:54.876925 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hu.lproj/Localized.strings 0.000028 lsd.T
+15:09:54.876926 fstat64 F=5 0.000001 lsd.T
+15:09:54.876927 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.876986 RdData[A] D=0x061e36c0 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/hu.lproj/Localized.strings 0.000057 W lsd.T
+15:09:54.876997 read F=5 B=0x49d 0.000069 lsd.T
+15:09:54.876999 close F=5 0.000002 lsd.T
+15:09:54.877130 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//id.lproj 0.000046 lsd.T
+15:09:54.877135 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.877143 close F=5 0.000001 lsd.T
+15:09:54.877151 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/id.lproj 0.000007 lsd.T
+15:09:54.877155 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/id.lproj 0.000003 lsd.T
+15:09:54.877188 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/id.lproj/Localized.strings 0.000028 lsd.T
+15:09:54.877189 fstat64 F=5 0.000001 lsd.T
+15:09:54.877190 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.877347 RdData[A] D=0x061e3858 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/id.lproj/Localized.strings 0.000155 W lsd.T
+15:09:54.877359 read F=5 B=0x30b 0.000168 lsd.T
+15:09:54.877361 close F=5 0.000002 lsd.T
+15:09:54.877476 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//it.lproj 0.000039 lsd.T
+15:09:54.877482 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.877491 close F=5 0.000001 lsd.T
+15:09:54.877498 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/it.lproj 0.000006 lsd.T
+15:09:54.877502 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/it.lproj 0.000003 lsd.T
+15:09:54.877532 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/it.lproj/Localized.strings 0.000025 lsd.T
+15:09:54.877533 fstat64 F=5 0.000001 lsd.T
+15:09:54.877533 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.877607 RdData[A] D=0x061e3580 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/it.lproj/Localized.strings 0.000072 W lsd.T
+15:09:54.877618 read F=5 B=0x407 0.000084 lsd.T
+15:09:54.877619 close F=5 0.000001 lsd.T
+15:09:54.877744 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ja.lproj 0.000046 lsd.T
+15:09:54.877752 getdirentries64 F=5 B=0x150 0.000005 lsd.T
+15:09:54.877762 close F=5 0.000001 lsd.T
+15:09:54.877772 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ja.lproj 0.000008 lsd.T
+15:09:54.877777 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ja.lproj 0.000004 lsd.T
+15:09:54.877814 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ja.lproj/Localized.strings 0.000032 lsd.T
+15:09:54.877814 fstat64 F=5 0.000001 lsd.T
+15:09:54.877815 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.877902 RdData[A] D=0x061e3450 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ja.lproj/Localized.strings 0.000086 W lsd.T
+15:09:54.877912 read F=5 B=0x390 0.000097 lsd.T
+15:09:54.877916 close F=5 0.000003 lsd.T
+15:09:54.878079 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ko.lproj 0.000057 lsd.T
+15:09:54.878087 getdirentries64 F=5 B=0x150 0.000006 lsd.T
+15:09:54.878102 close F=5 0.000002 lsd.T
+15:09:54.878113 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ko.lproj 0.000009 lsd.T
+15:09:54.878118 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ko.lproj 0.000004 lsd.T
+15:09:54.878158 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ko.lproj/Localized.strings 0.000032 lsd.T
+15:09:54.878159 fstat64 F=5 0.000001 lsd.T
+15:09:54.878160 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.878253 RdData[A] D=0x061e3670 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ko.lproj/Localized.strings 0.000090 W lsd.T
+15:09:54.878269 read F=5 B=0x368 0.000109 lsd.T
+15:09:54.878270 close F=5 0.000001 lsd.T
+15:09:54.878376 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ms.lproj 0.000032 lsd.T
+15:09:54.878381 getdirentries64 F=5 B=0x150 0.000004 lsd.T
+15:09:54.878391 close F=5 0.000001 lsd.T
+15:09:54.878399 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ms.lproj 0.000007 lsd.T
+15:09:54.878404 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ms.lproj 0.000004 lsd.T
+15:09:54.878443 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ms.lproj/Localized.strings 0.000034 lsd.T
+15:09:54.878444 fstat64 F=5 0.000001 lsd.T
+15:09:54.878445 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.878525 RdData[A] D=0x061e35f8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ms.lproj/Localized.strings 0.000078 W lsd.T
+15:09:54.878533 read F=5 B=0x3a9 0.000088 lsd.T
+15:09:54.878534 close F=5 0.000001 lsd.T
+15:09:54.878634 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//nl.lproj 0.000031 lsd.T
+15:09:54.878637 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.878644 close F=5 0.000001 lsd.T
+15:09:54.878650 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/nl.lproj 0.000005 lsd.T
+15:09:54.878655 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/nl.lproj 0.000004 lsd.T
+15:09:54.878682 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/nl.lproj/Localized.strings 0.000024 lsd.T
+15:09:54.878683 fstat64 F=5 0.000001 lsd.T
+15:09:54.878683 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.878742 RdData[A] D=0x061e3880 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/nl.lproj/Localized.strings 0.000058 W lsd.T
+15:09:54.878750 read F=5 B=0x3dd 0.000067 lsd.T
+15:09:54.878751 close F=5 0.000001 lsd.T
+15:09:54.878832 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//no.lproj 0.000024 lsd.T
+15:09:54.878835 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.878841 close F=5 0.000001 lsd.T
+15:09:54.878847 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/no.lproj 0.000005 lsd.T
+15:09:54.878850 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/no.lproj 0.000003 lsd.T
+15:09:54.878877 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/no.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.878878 fstat64 F=5 0.000001 lsd.T
+15:09:54.878878 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.878931 RdData[A] D=0x061e3698 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/no.lproj/Localized.strings 0.000052 W lsd.T
+15:09:54.878939 read F=5 B=0x3c0 0.000061 lsd.T
+15:09:54.878940 close F=5 0.000001 lsd.T
+15:09:54.879020 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//pl.lproj 0.000025 lsd.T
+15:09:54.879023 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.879029 close F=5 0.000001 lsd.T
+15:09:54.879035 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/pl.lproj 0.000005 lsd.T
+15:09:54.879039 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/pl.lproj 0.000004 lsd.T
+15:09:54.879064 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pl.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.879065 fstat64 F=5 0.000001 lsd.T
+15:09:54.879065 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.879121 RdData[A] D=0x061e3738 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pl.lproj/Localized.strings 0.000055 W lsd.T
+15:09:54.879128 read F=5 B=0x46a 0.000063 lsd.T
+15:09:54.879129 close F=5 0.000001 lsd.T
+15:09:54.879208 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//pt.lproj 0.000024 lsd.T
+15:09:54.879211 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.879217 close F=5 0.000001 lsd.T
+15:09:54.879222 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/pt.lproj 0.000005 lsd.T
+15:09:54.879226 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/pt.lproj 0.000003 lsd.T
+15:09:54.879251 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pt.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.879251 fstat64 F=5 0.000001 lsd.T
+15:09:54.879252 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.879308 RdData[A] D=0x061e38d0 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pt.lproj/Localized.strings 0.000055 W lsd.T
+15:09:54.879314 read F=5 B=0x43e 0.000063 lsd.T
+15:09:54.879315 close F=5 0.000001 lsd.T
+15:09:54.879396 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//pt_PT.lproj 0.000024 lsd.T
+15:09:54.879400 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.879406 close F=5 0.000001 lsd.T
+15:09:54.879411 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/pt_PT.lproj 0.000005 lsd.T
+15:09:54.879414 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/pt_PT.lproj 0.000003 lsd.T
+15:09:54.879441 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pt_PT.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.879441 fstat64 F=5 0.000001 lsd.T
+15:09:54.879442 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.879498 RdData[A] D=0x061e35d0 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/pt_PT.lproj/Localized.strings 0.000055 W lsd.T
+15:09:54.879505 read F=5 B=0x48d 0.000064 lsd.T
+15:09:54.879506 close F=5 0.000001 lsd.T
+15:09:54.879583 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ro.lproj 0.000023 lsd.T
+15:09:54.879586 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.879592 close F=5 0.000001 lsd.T
+15:09:54.879598 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ro.lproj 0.000005 lsd.T
+15:09:54.879601 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ro.lproj 0.000003 lsd.T
+15:09:54.879627 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ro.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.879627 fstat64 F=5 0.000001 lsd.T
+15:09:54.879627 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.879685 RdData[A] D=0x061e38f8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ro.lproj/Localized.strings 0.000057 W lsd.T
+15:09:54.879693 read F=5 B=0x438 0.000065 lsd.T
+15:09:54.879693 close F=5 0.000001 lsd.T
+15:09:54.879771 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//ru.lproj 0.000023 lsd.T
+15:09:54.879775 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.879781 close F=5 0.000001 lsd.T
+15:09:54.879786 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/ru.lproj 0.000005 lsd.T
+15:09:54.879790 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/ru.lproj 0.000003 lsd.T
+15:09:54.879815 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ru.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.879815 fstat64 F=5 0.000001 lsd.T
+15:09:54.879816 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.879881 RdData[A] D=0x061e37b8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/ru.lproj/Localized.strings 0.000065 W lsd.T
+15:09:54.879892 read F=5 B=0x4d1 0.000077 lsd.T
+15:09:54.879894 close F=5 0.000001 lsd.T
+15:09:54.880005 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//sk.lproj 0.000027 lsd.T
+15:09:54.880009 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.880015 close F=5 0.000001 lsd.T
+15:09:54.880021 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/sk.lproj 0.000005 lsd.T
+15:09:54.880025 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/sk.lproj 0.000003 lsd.T
+15:09:54.880054 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sk.lproj/Localized.strings 0.000024 lsd.T
+15:09:54.880054 fstat64 F=5 0.000001 lsd.T
+15:09:54.880055 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.880159 RdData[A] D=0x061e35a8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sk.lproj/Localized.strings 0.000103 W lsd.T
+15:09:54.880168 read F=5 B=0x469 0.000114 lsd.T
+15:09:54.880171 close F=5 0.000002 lsd.T
+15:09:54.880313 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//sl.lproj 0.000044 lsd.T
+15:09:54.880319 getdirentries64 F=5 B=0x150 0.000005 lsd.T
+15:09:54.880330 close F=5 0.000001 lsd.T
+15:09:54.880340 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/sl.lproj 0.000008 lsd.T
+15:09:54.880344 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/sl.lproj 0.000003 lsd.T
+15:09:54.880380 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sl.lproj/Localized.strings 0.000029 lsd.T
+15:09:54.880380 fstat64 F=5 0.000001 lsd.T
+15:09:54.880381 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.880439 RdData[A] D=0x061e3530 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sl.lproj/Localized.strings 0.000056 W lsd.T
+15:09:54.880447 read F=5 B=0x487 0.000066 lsd.T
+15:09:54.880448 close F=5 0.000001 lsd.T
+15:09:54.880541 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//sv.lproj 0.000025 lsd.T
+15:09:54.880544 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.880552 close F=5 0.000001 lsd.T
+15:09:54.880558 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/sv.lproj 0.000006 lsd.T
+15:09:54.880562 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/sv.lproj 0.000003 lsd.T
+15:09:54.880591 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sv.lproj/Localized.strings 0.000025 lsd.T
+15:09:54.880592 fstat64 F=5 0.000001 lsd.T
+15:09:54.880592 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.880647 RdData[A] D=0x061e3620 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/sv.lproj/Localized.strings 0.000053 W lsd.T
+15:09:54.880654 read F=5 B=0x3dc 0.000062 lsd.T
+15:09:54.880655 close F=5 0.000001 lsd.T
+15:09:54.880739 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//th.lproj 0.000024 lsd.T
+15:09:54.880743 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.880749 close F=5 0.000001 lsd.T
+15:09:54.880755 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/th.lproj 0.000005 lsd.T
+15:09:54.880758 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/th.lproj 0.000003 lsd.T
+15:09:54.880786 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/th.lproj/Localized.strings 0.000025 lsd.T
+15:09:54.880786 fstat64 F=5 0.000001 lsd.T
+15:09:54.880787 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.880837 RdData[A] D=0x061e38a8 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/th.lproj/Localized.strings 0.000049 W lsd.T
+15:09:54.880844 read F=5 B=0x47f 0.000057 lsd.T
+15:09:54.880845 close F=5 0.000001 lsd.T
+15:09:54.880930 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//tr.lproj 0.000025 lsd.T
+15:09:54.880933 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.880939 close F=5 0.000001 lsd.T
+15:09:54.880945 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/tr.lproj 0.000005 lsd.T
+15:09:54.880948 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/tr.lproj 0.000003 lsd.T
+15:09:54.880974 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/tr.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.880974 fstat64 F=5 0.000001 lsd.T
+15:09:54.880975 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881026 RdData[A] D=0x061e3710 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/tr.lproj/Localized.strings 0.000050 W lsd.T
+15:09:54.881033 read F=5 B=0x428 0.000058 lsd.T
+15:09:54.881034 close F=5 0.000001 lsd.T
+15:09:54.881115 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//uk.lproj 0.000024 lsd.T
+15:09:54.881118 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.881124 close F=5 0.000001 lsd.T
+15:09:54.881130 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/uk.lproj 0.000005 lsd.T
+15:09:54.881133 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/uk.lproj 0.000003 lsd.T
+15:09:54.881160 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/uk.lproj/Localized.strings 0.000024 lsd.T
+15:09:54.881160 fstat64 F=5 0.000001 lsd.T
+15:09:54.881161 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881209 RdData[A] D=0x061e3490 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/uk.lproj/Localized.strings 0.000047 W lsd.T
+15:09:54.881216 read F=5 B=0x4dc 0.000055 lsd.T
+15:09:54.881217 close F=5 0.000001 lsd.T
+15:09:54.881298 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//vi.lproj 0.000023 lsd.T
+15:09:54.881300 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.881306 close F=5 0.000001 lsd.T
+15:09:54.881313 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/vi.lproj 0.000006 lsd.T
+15:09:54.881316 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/vi.lproj 0.000003 lsd.T
+15:09:54.881342 open F=5 (R_____N________) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/vi.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.881342 fstat64 F=5 0.000001 lsd.T
+15:09:54.881343 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881395 RdData[A] D=0x061e3790 B=0x1000 /dev/disk0s2 code/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/vi.lproj/Localized.strings 0.000052 W lsd.T
+15:09:54.881402 read F=5 B=0x463 0.000060 lsd.T
+15:09:54.881403 close F=5 0.000001 lsd.T
+15:09:54.881492 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//zh_CN.lproj 0.000024 lsd.T
+15:09:54.881494 getdirentries64 F=5 B=0x150 0.000002 lsd.T
+15:09:54.881501 close F=5 0.000001 lsd.T
+15:09:54.881506 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/zh_CN.lproj 0.000005 lsd.T
+15:09:54.881510 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/zh_CN.lproj 0.000003 lsd.T
+15:09:54.881540 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_CN.lproj/Localized.strings 0.000027 lsd.T
+15:09:54.881540 fstat64 F=5 0.000001 lsd.T
+15:09:54.881541 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881597 RdData[A] D=0x061e34e0 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_CN.lproj/Localized.strings 0.000056 W lsd.T
+15:09:54.881605 read F=5 B=0x30d 0.000064 lsd.T
+15:09:54.881606 close F=5 0.000001 lsd.T
+15:09:54.881696 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//zh_HK.lproj 0.000027 lsd.T
+15:09:54.881699 getdirentries64 F=5 B=0x150 0.000003 lsd.T
+15:09:54.881705 close F=5 0.000001 lsd.T
+15:09:54.881711 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/zh_HK.lproj 0.000005 lsd.T
+15:09:54.881715 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/zh_HK.lproj 0.000003 lsd.T
+15:09:54.881741 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_HK.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.881742 fstat64 F=5 0.000001 lsd.T
+15:09:54.881742 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881795 RdData[A] D=0x061e36e8 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_HK.lproj/Localized.strings 0.000052 W lsd.T
+15:09:54.881802 read F=5 B=0x309 0.000060 lsd.T
+15:09:54.881803 close F=5 0.000001 lsd.T
+15:09:54.881881 open F=5 (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//zh_TW.lproj 0.000023 lsd.T
+15:09:54.881883 getdirentries64 F=5 B=0x150 0.000002 lsd.T
+15:09:54.881889 close F=5 0.000001 lsd.T
+15:09:54.881895 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//en.lproj/zh_TW.lproj 0.000005 lsd.T
+15:09:54.881898 open [ 2] (R__________X___) RR/System/Library/Frameworks/CoreServices.framework//Base.lproj/zh_TW.lproj 0.000003 lsd.T
+15:09:54.881923 open F=5 (R_____N________) umes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_TW.lproj/Localized.strings 0.000023 lsd.T
+15:09:54.881924 fstat64 F=5 0.000001 lsd.T
+15:09:54.881924 fcntl F=5 [ 45] <GETPROTECTIONCLASS> 0.000001 lsd.T
+15:09:54.881978 RdData[A] D=0x061e3760 B=0x1000 /dev/disk0s2 e/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CoreServices.framework/zh_TW.lproj/Localized.strings 0.000052 W lsd.T
+15:09:54.881985 read F=5 B=0x30f 0.000061 lsd.T
+15:09:54.881986 close F=5 0.000001 lsd.T
+15:09:54.883066 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000012 lsd.T
+15:09:54.883072 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.T
+15:09:54.883083 lstat64 DATA/var/db/lsd/com.apple.LaunchServices.error 0.000006 lsd.T
+15:09:54.883183 unlink DATA/var/db/lsd/com.apple.LaunchServices.error 0.000100 lsd.T
+--- fs-after-first-store exit 0
+15:09:57.182137 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182138 lseek F=5 O=0x002ac288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182155 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182156 lseek F=5 O=0x002ad288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182170 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182170 lseek F=5 O=0x002ae288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182184 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182185 lseek F=5 O=0x002af288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182200 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182200 lseek F=5 O=0x002b0288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182217 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182217 lseek F=5 O=0x002b1288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182231 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182231 lseek F=5 O=0x002b2288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182245 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182245 lseek F=5 O=0x002b3288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182260 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182260 lseek F=5 O=0x002b4288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182280 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182280 lseek F=5 O=0x002b5288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182293 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182294 lseek F=5 O=0x002b6288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182307 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182308 lseek F=5 O=0x002b7288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182329 write F=5 B=0x1000 0.000014 lsd.T
+15:09:57.182330 lseek F=5 O=0x002b8288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182350 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182351 lseek F=5 O=0x002b9288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182365 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182365 lseek F=5 O=0x002ba288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182378 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182379 lseek F=5 O=0x002bb288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182397 write F=5 B=0x1000 0.000011 lsd.T
+15:09:57.182398 lseek F=5 O=0x002bc288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182415 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.182415 lseek F=5 O=0x002bd288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182428 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182428 lseek F=5 O=0x002be288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182442 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182442 lseek F=5 O=0x002bf288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182456 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182456 lseek F=5 O=0x002c0288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182470 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182470 lseek F=5 O=0x002c1288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182482 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182483 lseek F=5 O=0x002c2288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182507 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.182507 lseek F=5 O=0x002c3288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182523 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182523 lseek F=5 O=0x002c4288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182538 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182538 lseek F=5 O=0x002c5288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182551 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182551 lseek F=5 O=0x002c6288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182565 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182566 lseek F=5 O=0x002c7288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182580 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182580 lseek F=5 O=0x002c8288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182598 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182599 lseek F=5 O=0x002c9288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182616 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.182616 lseek F=5 O=0x002ca288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182630 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182631 lseek F=5 O=0x002cb288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182645 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182646 lseek F=5 O=0x002cc288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182661 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182661 lseek F=5 O=0x002cd288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182675 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182675 lseek F=5 O=0x002ce288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182689 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182690 lseek F=5 O=0x002cf288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182705 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182705 lseek F=5 O=0x002d0288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182721 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182721 lseek F=5 O=0x002d1288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182735 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182735 lseek F=5 O=0x002d2288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182749 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182749 lseek F=5 O=0x002d3288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182763 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182763 lseek F=5 O=0x002d4288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182782 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182782 lseek F=5 O=0x002d5288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182796 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182796 lseek F=5 O=0x002d6288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182809 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182810 lseek F=5 O=0x002d7288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182821 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182822 lseek F=5 O=0x002d8288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182834 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182834 lseek F=5 O=0x002d9288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182847 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182847 lseek F=5 O=0x002da288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182859 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182860 lseek F=5 O=0x002db288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182873 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182874 lseek F=5 O=0x002dc288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182887 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182887 lseek F=5 O=0x002dd288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182900 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182900 lseek F=5 O=0x002de288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182913 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182913 lseek F=5 O=0x002df288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182927 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182927 lseek F=5 O=0x002e0288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182943 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182944 lseek F=5 O=0x002e1288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182956 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182956 lseek F=5 O=0x002e2288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182968 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.182968 lseek F=5 O=0x002e3288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182982 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.182982 lseek F=5 O=0x002e4288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.182997 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.182997 lseek F=5 O=0x002e5288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183014 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.183014 lseek F=5 O=0x002e6288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183027 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.183027 lseek F=5 O=0x002e7288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183049 write F=5 B=0x1000 0.000014 lsd.T
+15:09:57.183050 lseek F=5 O=0x002e8288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183068 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.183069 lseek F=5 O=0x002e9288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183082 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.183082 lseek F=5 O=0x002ea288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183096 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.183096 lseek F=5 O=0x002eb288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183111 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.183111 lseek F=5 O=0x002ec288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183125 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.183126 lseek F=5 O=0x002ed288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.183141 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.183141 lseek F=5 O=0x002ee288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.184109 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.184146 write F=5 B=0x57000 0.000037 lsd.T
+15:09:57.185620 lseek F=5 O=0x00346288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189285 write F=5 B=0x1000 0.000015 lsd.T
+15:09:57.189346 write F=5 B=0x6a000 0.000061 lsd.T
+15:09:57.189736 lseek F=5 O=0x003b1288 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189741 write F=5 B=0x268 0.000005 lsd.T
+15:09:57.189742 lseek F=5 O=0x0019d234 <SEEK_SET> 0.000001 lsd.T
+15:09:57.189745 write F=5 B=0x54 0.000003 lsd.T
+15:09:57.189745 lseek F=5 O=0x003b14f0 <SEEK_SET> 0.000001 lsd.T
+15:09:57.189746 lseek F=5 O=0x003b1540 <SEEK_SET> 0.000001 lsd.T
+15:09:57.189756 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189756 lseek F=5 O=0x003b2540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189764 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.189765 lseek F=5 O=0x003b3540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189774 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189775 lseek F=5 O=0x003b4540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189787 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.189787 lseek F=5 O=0x003b5540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189797 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.189797 lseek F=5 O=0x003b6540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189806 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189806 lseek F=5 O=0x003b7540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189816 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.189817 lseek F=5 O=0x003b8540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189830 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189830 lseek F=5 O=0x003b9540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189845 write F=5 B=0x1000 0.000010 lsd.T
+15:09:57.189845 lseek F=5 O=0x003ba540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189856 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189856 lseek F=5 O=0x003bb540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189872 write F=5 B=0x1000 0.000012 lsd.T
+15:09:57.189873 lseek F=5 O=0x003bc540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189886 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.189886 lseek F=5 O=0x003bd540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189903 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.189903 lseek F=5 O=0x003be540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189915 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.189915 lseek F=5 O=0x003bf540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189930 write F=5 B=0x1000 0.000010 lsd.T
+15:09:57.189930 lseek F=5 O=0x003c0540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189941 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189942 lseek F=5 O=0x003c1540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189952 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.189952 lseek F=5 O=0x003c2540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189963 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.189963 lseek F=5 O=0x003c3540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189980 write F=5 B=0x1000 0.000013 lsd.T
+15:09:57.189981 lseek F=5 O=0x003c4540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.189994 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.189994 lseek F=5 O=0x003c5540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190004 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190004 lseek F=5 O=0x003c6540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190013 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190014 lseek F=5 O=0x003c7540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190025 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.190026 lseek F=5 O=0x003c8540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190036 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190036 lseek F=5 O=0x003c9540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190062 write F=5 B=0x1000 0.000010 lsd.T
+15:09:57.190063 lseek F=5 O=0x003ca540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190075 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190075 lseek F=5 O=0x003cb540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190091 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190092 lseek F=5 O=0x003cc540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190111 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190112 lseek F=5 O=0x003cd540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190126 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190126 lseek F=5 O=0x003ce540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190137 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190137 lseek F=5 O=0x003cf540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190149 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.190149 lseek F=5 O=0x003d0540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190160 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190160 lseek F=5 O=0x003d1540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190169 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190170 lseek F=5 O=0x003d2540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190179 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190179 lseek F=5 O=0x003d3540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190187 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190188 lseek F=5 O=0x003d4540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190198 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190199 lseek F=5 O=0x003d5540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190208 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190208 lseek F=5 O=0x003d6540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190216 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190216 lseek F=5 O=0x003d7540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190225 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190226 lseek F=5 O=0x003d8540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190237 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190237 lseek F=5 O=0x003d9540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190252 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190252 lseek F=5 O=0x003da540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190269 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190270 lseek F=5 O=0x003db540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190309 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.190309 lseek F=5 O=0x003dc540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190334 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190334 lseek F=5 O=0x003dd540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190353 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190353 lseek F=5 O=0x003de540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190369 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190369 lseek F=5 O=0x003df540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190390 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190391 lseek F=5 O=0x003e0540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190411 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190412 lseek F=5 O=0x003e1540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190423 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190423 lseek F=5 O=0x003e2540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190432 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190433 lseek F=5 O=0x003e3540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190443 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190443 lseek F=5 O=0x003e4540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190452 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190453 lseek F=5 O=0x003e5540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190461 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190462 lseek F=5 O=0x003e6540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190471 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190472 lseek F=5 O=0x003e7540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190486 write F=5 B=0x1000 0.000011 lsd.T
+15:09:57.190486 lseek F=5 O=0x003e8540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190497 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190497 lseek F=5 O=0x003e9540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190505 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190506 lseek F=5 O=0x003ea540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190515 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190516 lseek F=5 O=0x003eb540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190526 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190526 lseek F=5 O=0x003ec540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190537 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190537 lseek F=5 O=0x003ed540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190544 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190544 lseek F=5 O=0x003ee540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190552 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190553 lseek F=5 O=0x003ef540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190570 write F=5 B=0x1000 0.000014 lsd.T
+15:09:57.190571 lseek F=5 O=0x003f0540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190584 write F=5 B=0x1000 0.000009 lsd.T
+15:09:57.190584 lseek F=5 O=0x003f1540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190594 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190594 lseek F=5 O=0x003f2540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190603 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190604 lseek F=5 O=0x003f3540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190613 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190613 lseek F=5 O=0x003f4540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190622 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190622 lseek F=5 O=0x003f5540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190632 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190632 lseek F=5 O=0x003f6540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190641 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190641 lseek F=5 O=0x003f7540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190650 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190650 lseek F=5 O=0x003f8540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190658 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190659 lseek F=5 O=0x003f9540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190666 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190666 lseek F=5 O=0x003fa540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190674 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190674 lseek F=5 O=0x003fb540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190683 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190683 lseek F=5 O=0x003fc540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190693 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190693 lseek F=5 O=0x003fd540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190702 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190702 lseek F=5 O=0x003fe540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190709 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190710 lseek F=5 O=0x003ff540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190720 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.190721 lseek F=5 O=0x00400540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190729 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190729 lseek F=5 O=0x00401540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190738 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190738 lseek F=5 O=0x00402540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190745 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190746 lseek F=5 O=0x00403540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190754 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190755 lseek F=5 O=0x00404540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190763 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190763 lseek F=5 O=0x00405540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190782 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190782 lseek F=5 O=0x00406540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190792 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190792 lseek F=5 O=0x00407540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190802 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190803 lseek F=5 O=0x00408540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190817 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190817 lseek F=5 O=0x00409540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190849 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190850 lseek F=5 O=0x0040a540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190860 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190860 lseek F=5 O=0x0040b540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190872 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190873 lseek F=5 O=0x0040c540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190886 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190886 lseek F=5 O=0x0040d540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190897 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190898 lseek F=5 O=0x0040e540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190907 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190908 lseek F=5 O=0x0040f540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190922 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.190923 lseek F=5 O=0x00410540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190939 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190939 lseek F=5 O=0x00411540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190953 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.190954 lseek F=5 O=0x00412540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190965 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.190966 lseek F=5 O=0x00413540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190977 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190977 lseek F=5 O=0x00414540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.190989 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.190990 lseek F=5 O=0x00415540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191000 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.191000 lseek F=5 O=0x00416540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191010 write F=5 B=0x1000 0.000005 lsd.T
+15:09:57.191010 lseek F=5 O=0x00417540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191021 write F=5 B=0x1000 0.000007 lsd.T
+15:09:57.191021 lseek F=5 O=0x00418540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191034 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.191034 lseek F=5 O=0x00419540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191045 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.191045 lseek F=5 O=0x0041a540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191057 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.191058 lseek F=5 O=0x0041b540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191073 write F=5 B=0x1000 0.000008 lsd.T
+15:09:57.191073 lseek F=5 O=0x0041c540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191084 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.191085 lseek F=5 O=0x0041d540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191324 write F=5 B=0x1000 0.000006 lsd.T
+15:09:57.191344 write F=5 B=0x1e000 0.000021 lsd.T
+15:09:57.191443 lseek F=5 O=0x0043c540 <SEEK_CUR> 0.000001 lsd.T
+15:09:57.191449 write F=5 B=0x914 0.000006 lsd.T
+15:09:57.191449 lseek F=5 O=0x003b14f0 <SEEK_SET> 0.000001 lsd.T
+15:09:57.191452 write F=5 B=0x50 0.000003 lsd.T
+15:09:57.191452 lseek F=5 O=0x0043ce54 <SEEK_SET> 0.000001 lsd.T
+15:09:57.191461 write F=5 B=0x204 0.000005 lsd.T
+15:09:57.191461 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:57.191465 write F=5 B=0x64 0.000004 lsd.T
+15:09:57.191465 lseek F=5 O=0x0043d058 <SEEK_SET> 0.000001 lsd.T
+15:09:57.192715 WrData[S] D=0x007304c8 B=0x3f8000 /dev/disk5s5 oreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(947dae61~).csstore 0.001183 W lsd.T
+15:09:57.192919 WrData[S] D=0x007308c0 B=0x46000 /dev/disk5s5 oreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(947dae61~).csstore 0.000179 W lsd.T
+15:09:57.199345 fcntl F=5 <FULLFSYNC> 0.007876 lsd.T
+15:09:57.199361 close F=5 0.000013 lsd.T
+15:09:57.199400 getattrlist ibrary/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(947dae61~).csstore 0.000020 lsd.T
+15:09:57.199433 setattrlist ibrary/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(947dae61~).csstore 0.000031 lsd.T
+15:09:57.199599 rename ibrary/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(947dae61~).csstore 0.000146 lsd.T
+15:09:57.199741 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000007 lsd.T
+15:09:57.199747 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.T
+15:09:57.199775 getattrlist ers/admin/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore 0.000017 lsd.T
+15:09:57.202741 open F=5 (RWC__E_________) admin/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/com.apple.LaunchServices-33554481-v2(8b95c33~).csstore 0.000073 lsd.T
+15:09:57.202742 fcntl F=5 <GETFL> 0.000001 lsd.T
+15:09:57.203251 lseek F=5 O=0x00000000 <SEEK_CUR> 0.000002 lsd.T
+15:09:57.203254 fstat64 F=5 0.000002 lsd.T
+15:09:57.203287 write F=5 B=0x64 0.000032 lsd.T
+15:09:57.203287 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:57.203288 lseek F=5 O=0x00000064 <SEEK_SET> 0.000001 lsd.T
+15:09:57.203857 write F=5 B=0x447000 0.000569 lsd.T
+15:09:57.203868 write F=5 B=0xf9c 0.000006 lsd.T
+15:09:57.203868 lseek F=5 O=0x00000000 <SEEK_SET> 0.000001 lsd.T
+15:09:57.203981 WrData[S] D=0x0071c065 B=0x1000 /dev/disk5s5 rary/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/com.apple.LaunchServices-33554481-v2(8b95c33~).csstore 0.000100 W lsd.T
+15:09:57.204009 openat [ 2] (R_____N_F__X___) Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.plist 0.000011 lsd.T
+15:09:57.204013 openat [ 2] (R_____N_F__X___) /Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.plist 0.000004 lsd.T
+15:09:57.204037 openat [ 2] (R_____N_F__X___) in/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.plist 0.000023 lsd.T
+15:09:57.204180 openat [ 2] (R_____N_F__X___) s/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.event.plist 0.000005 lsd.T
+15:09:57.204183 openat [ 2] (R_____N_F__X___) /Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.event.plist 0.000003 lsd.T
+15:09:57.204189 openat [ 2] (R_____N_F__X___) rary/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/Library/Preferences/Logging/Subsystems/com.apple.CoreAnalytics.event.plist 0.000006 lsd.T
+--- fs-before-rename exit 0
+--- rr-bundles
+/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+PlugIns
+--- rr-bundles exit 0
+--- lsd-log-scan
+getpwuid_r did not find a match for uid 501
+2026-11-05 15:09:52.811 Df lsd[1807:25af] [com.apple.launchservices:db] Successfully removed recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/com.apple.LaunchServices.syncInterrupted
+2026-11-05 15:09:52.812 Df lsd[1807:25af] [com.apple.launchservices:db] void _LSDatabaseCreateRecoveryFile(NSURL *__strong): Successfully created recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/com.apple.LaunchServices.error
+2026-11-05 15:09:54.883 Df lsd[1807:25af] [com.apple.launchservices:db] Successfully removed recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/db/lsd/com.apple.LaunchServices.error
+2026-11-05 15:09:54.883 Df lsd[1807:25af] [com.apple.launchservices:appinstallation] #LSDatabaseBuilder Seeding database with UID: 501, EUID 501
+2026-11-05 15:09:55.065 Df installd[1826:267a] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 1, identifier = [com.apple.MobileSMS](1), gidentifier = [(null)](0), flags = 300000002
+2026-11-05 15:09:55.088 Df installd[1826:267d] (MobileSystemServices) 0x16ef7f000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/BluetoothUIService.app/Info.plist
+2026-11-05 15:09:55.092 Df lsd[1807:25cd] (MobileSystemServices) 0x16d52b000 -[MILaunchServicesDatabaseGatherer initWithOptions:personaUniqueStringForBundles:enumerator:]: Updating app extension data containers with their parent bundle ID
+grep: stdout: Broken pipe
+--- lsd-log-scan exit 0
+--- lsd-log-gc exit 0
+ps: stdout: Broken pipe
+launchd_sim pid 1740
+--- launchd-sim-args
+ PID PPID UID COMMAND
+ 1740 1 501 launchd_sim ~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/run/launchd_bootstrap.plist
+--- launchd-sim-args exit 0
+--- launchd-sim-env
+OSLogRateLimit=64
+XPC_SERVICE_NAME=com.apple.CoreSimulator.SimDevice.EC3D6E2E-06E9-4397-85E4-26ED1E5113C6
+PATH=/Volumes/Xcode/Runtimes/watchOS
+XPC_FLAGS=0x0
+LOGNAME=admin
+USER=admin
+HOME=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data
+SHELL=/bin/zsh
+TMPDIR=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/tmp/
+__CF_USER_TEXT_ENCODING=0x1F5:0:0
+XPC_SIMULATOR_HOLDING_TANK_FD_HACK=5
+XPC_SIMULATOR_HOLDING_TANK_HACK=1744
+SIMULATOR_VERSION_INFO=CoreSimulator
+SIMULATOR_UDID=EC3D6E2E-06E9-4397-85E4-26ED1E5113C6
+SIMULATOR_MAINSCREEN_SCALE=2.000000
+SIMULATOR_DEVICE_NAME=inix-694b
+SIMULATOR_AUDIO_SETTINGS_PATH=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_ARCHS=arm64
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_PRODUCT_CLASS=N227b
+SIMULATOR_MODEL_IDENTIFIER=Watch7,18
+SIMULATOR_MAINSCREEN_WIDTH=416
+SIMULATOR_MAINSCREEN_PITCH=326.000000
+SIMULATOR_LEGACY_ASSET_SUFFIX=
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple
+SIMULATOR_BOOT_TIME=1793920191
+IPHONE_SHARED_RESOURCES_DIRECTORY=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/watchOS
+CFFIXED_USER_HOME=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS
+SIMULATOR_HOST_HOME=<mac-home>
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/watchOS
+SIMULATOR_RUNTIME_BUILD_VERSION=24R362
+SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/run/com.apple.coresimulator.audio.plist
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/watchOS
+SIMULATOR_MEMORY_WARNINGS=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data/var/run/memory_warning_simulation
+SIMULATOR_MAINSCREEN_HEIGHT=496
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/Frameworks/SimulatorHID.framework
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/watchOS
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.EC3D6E2E-06E9-4397-85E4-26ED1E5113C6
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=~/Devices/EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/data
+--- launchd-sim-env exit 0
+--- launchd-sim-parent
+ PID COMMAND
+ 1 /sbin/launchd
+--- launchd-sim-parent exit 0
+--- launchd-sim-files
+COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME
+launchd_s 1740 admin cwd DIR 1,23 704 2 /
+launchd_s 1740 admin txt REG 1,2 470464 1575427 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin/launchd_sim
+launchd_s 1740 admin txt REG 1,23 1349008 1152921500312573439 /usr/lib/system/libsystem_kernel.dylib
+launchd_s 1740 admin txt REG 1,2 701840 1574450 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/dyld_sim
+launchd_s 1740 admin txt REG 1,23 514992 1152921500312573441 /usr/lib/system/libsystem_platform.dylib
+launchd_s 1740 admin txt REG 1,23 494064 1152921500312573443 /usr/lib/system/libsystem_pthread.dylib
+launchd_s 1740 admin txt REG 1,23 2374000 1152921500312573277 /usr/lib/dyld
+launchd_s 1740 admin txt REG 1,2 2040791040 1948853 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+launchd_s 1740 admin txt REG 1,2 1099792384 1948852 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64.01
+launchd_s 1740 admin 0w CHR 3,2 0t0 343 /dev/null
+launchd_s 1740 admin 1u CHR 3,2 0t0 343 /dev/null
+launchd_s 1740 admin 2u systm 0x4495c9cb0580b74 0t0 [ctl com.apple.netsrc id 7 unit 41]
+launchd_s 1740 admin 3w CHR 0,0 0t5316 341 /dev/console
+launchd_s 1740 admin 4u unix 0xedd61e4cff65ebd8 0t0 /private/var/tmp/com.apple.CoreSimulator.SimDevice.EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/syslogsock
+launchd_s 1740 admin 5u unix 0x7381c5b73170744d 0t0 ->0xedd61e4cff65ebd8
+launchd_s 1740 admin 6r DIR 1,21 128 17 /System/Volumes/Preboot/Cryptexes/OS
+launchd_s 1740 admin 7w REG 1,23 468659 160498 /private/var/tmp/com.apple.CoreSimulator.SimDevice.EC3D6E2E-06E9-4397-85E4-26ED1E5113C6/launchd.log
+launchd_s 1740 admin 8u unix 0x7037ec868203c81d 0t0 /private/var/tmp/com.apple.launchd.JU79SAvVrJ/com.apple.webinspectord_sim.socket
+launchd_s 1740 admin 9u unix 0x5523c8faff5c3288 0t0 /private/var/tmp/com.apple.launchd.fsfoqdVvN7/com.apple.testmanagerd.unix-domain.socket
+launchd_s 1740 admin 10u unix 0x7037ec868203c81d 0t0 /private/var/tmp/com.apple.launchd.JU79SAvVrJ/com.apple.webinspectord_sim.socket
+launchd_s 1740 admin 11u unix 0x4146c95f6eaa82df 0t0 /private/var/tmp/com.apple.launchd.6wzNNLXFte/com.apple.testmanagerd.remote-automation.uds
+launchd_s 1740 admin 13u unix 0x5523c8faff5c3288 0t0 /private/var/tmp/com.apple.launchd.fsfoqdVvN7/com.apple.testmanagerd.unix-domain.socket
+launchd_s 1740 admin 14u unix 0x4146c95f6eaa82df 0t0 /private/var/tmp/com.apple.launchd.6wzNNLXFte/com.apple.testmanagerd.remote-automation.uds
+--- launchd-sim-files exit 0
+--- launchd-sim-children
+ 1748 1740 RR/System/Library/CoreServices/Carousel.app/Carousel
+ 1749 1740 RR/usr/libexec/logd
+ 1750 1740 RR/usr/libexec/UserEventAgent (System)
+ 1751 1740 RR/usr/libexec/runningboardd
+ 1753 1740 RR/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd
+ 1754 1740 RR/System/Library/PrivateFrameworks/AssistantServices.framework/assistantd
+ 1755 1740 RR/usr/libexec/routined LAUNCHED_BY_LAUNCHD
+ 1756 1740 RR/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord
+ 1757 1740 RR/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+ 1758 1740 RR/System/Library/Frameworks/Accounts.framework/accountsd
+ 1759 1740 RR/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axassetsd
+ 1760 1740 RR/System/Library/PrivateFrameworks/IDSSimulatorSupport.framework/Support/ids_simd
+ 1761 1740 RR/System/Library/Frameworks/HealthKit.framework/healthd
+ 1762 1740 RR/System/Library/PrivateFrameworks/CoreParsec.framework/parsecd
+ 1763 1740 RR/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biomed
+ 1765 1740 RR/System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mobiletimerd
+ 1766 1740 RR/System/Library/PrivateFrameworks/NanoPassKit.framework/nanopassd
+ 1767 1740 RR/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/identityservicesd
+ 1768 1740 RR/usr/sbin/syslogd
+ 1769 1740 RR/usr/libexec/wcd
+ 1770 1740 RR/System/Library/PrivateFrameworks/NanoMediaRemote.framework/nanomediaremoted
+ 1771 1740 RR/usr/libexec/backboardd
+ 1772 1740 RR/usr/libexec/sharingd
+ 1773 1740 RR/System/Library/Frameworks/ManagedSettings.framework/ManagedSettingsAgent
+ 1774 1740 RR/usr/libexec/locationd
+ 1775 1740 RR/usr/libexec/containermanagerd --runmode=normal --user-container-mode=current --bundle-container-mode=per-user --system-container-mode=per-user --kernel-upcall=no
+ 1776 1740 RR/System/Library/PrivateFrameworks/ServiceTower.framework/Support/servicetowerd
+ 1777 1740 RR/System/Library/PrivateFrameworks/NanoPreferencesSync.framework/nanoprefsyncd
+ 1778 1740 RR/System/Library/PrivateFrameworks/NanoTimeKit.framework/nanotimekitd
+ 1779 1740 RR/usr/libexec/dasd
+ 1780 1740 RR/System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+ 1781 1740 RR/System/Library/PrivateFrameworks/PassKitCore.framework/passd
+ 1782 1740 RR/usr/sbin/distnoted daemon
+ 1783 1740 /usr/libexec/CoreSimulatorBridge
+ 1784 1740 RR/usr/libexec/remindd
+ 1785 1740 RR/System/Library/PrivateFrameworks/MapsSupport.framework/navd
+ 1786 1740 RR/usr/libexec/rapportd
+ 1787 1740 RR/usr/sbin/notifyd
+ 1788 1740 RR/usr/libexec/eventkitsyncd
+ 1789 1740 RR/System/Library/PrivateFrameworks/AppleMediaServices.framework/amsaccountsd
+ 1790 1740 RR/System/Library/Frameworks/WatchKit.framework/Support/gizmoappd
+ 1791 1740 RR/usr/libexec/configd_sim -d
+ 1792 1740 aslmanager
+ 1795 1740 RR/usr/libexec/diagnosticd
+ 1796 1740 RR/usr/libexec/logd_helper
+ 1798 1740 RR/usr/sbin/cfprefsd daemon
+ 1800 1740 RR/usr/libexec/nsurlsessiond
+ 1805 1740 /usr/libexec/triald
+ 1806 1740 RR/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+ 1807 1740 RR/usr/libexec/lsd
+ 1808 1740 RR/usr/libexec/securityd
+ 1810 1740 RR/usr/libexec/nanoregistryd
+ 1812 1740 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+ 1813 1740 RR/System/Library/PrivateFrameworks/UserNotificationsCore.framework/Support/usernotificationsd
+ 1816 1740 RR/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd
+ 1817 1740 RR/System/Library/PrivateFrameworks/SyncedDefaults.framework/Support/syncdefaultsd
+ 1818 1740 RR/System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+ 1820 1740 RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd
+ 1821 1740 RR/System/Library/PrivateFrameworks/FamilyCircle.framework/familycircled
+ 1822 1740 RR/usr/libexec/eligibilityd
+ 1823 1740 RR/System/Library/PrivateFrameworks/CoreCDP.framework/cdpd
+ 1824 1740 RR/System/Library/CoreServices/iconservicesagent
+ 1826 1740 RR/usr/libexec/installd
+ 1827 1740 RR/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd
+ 1828 1740 RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+ 1829 1740 RR/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod
+ 1830 1740 RR/System/Library/Frameworks/Contacts.framework/Support/contactsd
+ 1831 1740 RR/System/Library/PrivateFrameworks/GeoServices.framework/geod
+ 1832 1740 RR/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/generativeexperiencesd
+ 1833 1740 RR/usr/libexec/mobileassetd
+ 1834 1740 RR/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd
+ 1835 1740 RR/usr/libexec/appleaccountd
+ 1836 1740 RR/System/Library/PrivateFrameworks/CoreFollowUp.framework/followupd
+ 1837 1740 RR/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd
+ 1838 1740 RR/System/Library/PrivateFrameworks/UserActivity.framework/Agents/useractivityd
+ 1839 1740 RR/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd
+ 1841 1740 RR/usr/libexec/biomesyncd
+ 1842 1740 RR/System/Library/PrivateFrameworks/IntlPreferences.framework/Support/localizationswitcherd
+ 1843 1740 /usr/libexec/pkd
+ 1844 1740 RR/System/Library/PrivateFrameworks/MobileAssetDaemon.framework/XPCServices/com.apple.MobileAsset.DownloadService.Builtin.xpc/com.apple.MobileAsset.DownloadService.Builtin
+ 1845 1740 RR/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+ 1846 1740 RR/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+ 1857 1740 /System/Library/Frameworks/StoreKit.framework/Support/storekitd
+ 1858 1740 RR/System/Library/PrivateFrameworks/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+ 1859 1740 RR/System/Library/PrivateFrameworks/TextToSpeechVoiceBankingSupport.framework/Support/voicebankingd
+ 1860 1740 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+ 1862 1740 RR/System/Library/PrivateFrameworks/StreamingZip.framework/XPCServices/com.apple.StreamingUnzipService.xpc/com.apple.StreamingUnzipService
+ 1896 1740 RR/System/Library/PrivateFrameworks/UsageTracking.framework/UsageTrackingAgent
+ 1897 1740 RR/System/Library/PrivateFrameworks/SiriInference.framework/Support/siriinferenced
+ 1898 1740 /usr/libexec/assetsubscriptiond
+ 1899 1740 RR/usr/libexec/diagnosticextensionsd
+ 1900 1740 RR/System/Library/Frameworks/FinanceKit.framework/financed
+ 1901 1740 RR/System/Library/PrivateFrameworks/FitnessCoachingServices.framework/fitnesscoachingd
+ 1902 1740 RR/System/Library/PrivateFrameworks/MusicLibrary.framework/Support/medialibraryd
+ 1903 1740 RR/usr/libexec/linkd
+ 1904 1740 /usr/libexec/siriknowledged
+ 1905 1740 RR/System/Library/PrivateFrameworks/AuthKit.framework/akd
+ 1906 1740 RR/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/intelligenceflowd
+ 1909 1740 RR/usr/libexec/countryd
+ 1910 1740 RR/System/Library/PrivateFrameworks/AssistantServices.framework/assistant_service
+ 1915 1740 RR/System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/fitnessintelligenced
+ 1920 1740 RR/System/Library/PrivateFrameworks/NanoBackup.framework/nanobackupd
+ 1946 1740 RR/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd
+ 1947 1740 RR/System/Library/PrivateFrameworks/IntelligenceFlowContextRuntime.framework/intelligencecontextd
+ 1980 1740 RR/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd
+ 1981 1740 RR/System/Library/PrivateFrameworks/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+ 1983 1740 RR/usr/libexec/swcd
+ 1984 1740 RR/System/Library/ExtensionKit/Extensions/MacinTalkAUSP.appex/MacinTalkAUSP -AppleLanguages ("en-001")
+ 1987 1740 RR/System/Library/PrivateFrameworks/ScreenTimeSettingsFoundation.framework/ScreenTimeSettingsAgent -com.apple.CoreData.ConcurrencyDebug 1
+ 1988 1740 RR/System/Library/PrivateFrameworks/ScreenTimeCore.framework/ScreenTimeAgent
+ 1989 1740 RR/System/Library/PrivateFrameworks/MapsSync.framework/mapssyncd
+ 1990 1740 RR/System/Library/PrivateFrameworks/MapsSuggestions.framework/destinationd
+ 1991 1740 RR/System/Library/PrivateFrameworks/JetCore.framework/Support/jetpackassetd
+ 1992 1740 RR/System/Library/PrivateFrameworks/CKSharingManagementDaemon.framework/Support/cksharingmanagementd
+ 1993 1740 RR/usr/libexec/modelmanagerd
+ 1995 1740 RR/System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/XPCServices/FitnessIntelligenceInferenceService.xpc/FitnessIntelligenceInferenceService
+ 1996 1740 RR/System/Library/ExtensionKit/Extensions/HostInferenceProviderService.appex/HostInferenceProviderService -BSServiceDomains {} -LaunchArguments eyJlbmhhbmNlZFNlY3VyaXR5IjpmYWxzZSwidHlwZSI6OCwic2VydmljZU5hbWUiOiJjb20uYXBwbGUuSG9zdEluZmVyZW5jZVByb3ZpZGVyU2VydmljZSJ9
+ 1997 1740 RR/System/Library/ExtensionKit/Extensions/SiriAUSP.appex/SiriAUSP -AppleLanguages ("en-001")
+ 1998 1740 RR/System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/XPCServices/FitnessIntelligenceSnapshotService.xpc/FitnessIntelligenceSnapshotService
+ 1999 1740 RR/System/Library/ExtensionKit/Extensions/MauiAUSP.appex/MauiAUSP -AppleLanguages ("en-001")
+--- launchd-sim-children exit 0
+--- launchd-sim-log
+total 8
+drwxr-xr-x 7 admin staff 224 Nov 5 15:10 .
+drwxr-xr-x 5 admin staff 160 Nov 5 15:09 ..
+drwxr-xr-x 3 admin staff 96 Nov 5 15:10 AppConduit
+drwxr-xr-x 4 admin staff 128 Nov 5 15:10 CrashReporter
+drwxr-xr-x 3 admin staff 96 Nov 5 15:09 MobileInstallation
+drwxr-xr-x 4 admin staff 128 Nov 5 15:09 asl
+-rw-r----- 1 admin staff 99 Nov 5 15:09 system.log
+Nov 5 15:08:01 mac-vm-apple-xcode27-runner-d5mxm-3c138392 bootlog[0]: BOOT_TIME 1793920081 778871
+--- launchd-sim-log exit 1
+--- helper-print
+system/com.apple.MobileInstallationHelperService = {
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc
+	type = XPCService
+	state = running
+	bundle id = com.apple.MobileInstallationHelperService
+
+	program = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+	global environment = {
+	}
+
+	inherited environment = {
+	}
+
+	default environment = {
+	}
+
+	environment = {
+	}
+
+	domain = system
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 1828
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	endpoints = {
+		"com.apple.MobileInstallationHelperService" = {
+			port = 0x3cf03
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+	}
+
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+
+	cpumon = default
+	exponential throttling grace limit = 10
+	sanitizer flags = 0x0
+
+--- helper-print exit 0
+--- helper-procinfo
+Could not get proc info PID 562: 1: Operation not permitted
+program path = /System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/Contents/MacOS/com.apple.MobileInstallationHelperService
+Could not print Mach info for pid 562: 0x5
+pressured exit info = {
+	dirty state tracked = 1
+	dirty = 0
+	pressured-exit capable = 1
+}
+
+entitlements = {
+	"com.apple.private.fpsd.client" = true;
+	"com.apple.private.security.storage.installcoordinationd" = true;
+	"com.apple.private.security.storage.appinstalld" = true;
+	"com.apple.private.MobileContainerManager.allowed" = true;
+	"com.apple.private.launchservices.cansetapplicationstrusted" = true;
+	"com.apple.private.tcc.allow" = (
+		"kTCCServiceSystemPolicyAppBundles";
+		"kTCCServiceSystemPolicyRemovableVolumes";
+	);
+};
+
+code signing info = valid
+	refuse invalid pages
+	kill on invalid pages
+	restrict
+	require enforcement
+	require library validation
+	allowed mach-o
+	platform dyld
+	entitlements validated
+	platform binary
+
+(pid 562 is not managed by launchd)
+
+--- helper-procinfo exit 0
+--- installd-print
+system/com.apple.mobile.installd = {
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.mobile.installd.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+	arguments = {
+		/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+	}
+
+	global environment = {
+	}
+
+	inherited environment = {
+	}
+
+	default environment = {
+	}
+
+	environment = {
+	}
+
+	domain = system
+	group = mobile
+
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 1826
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	event triggers = {
+			keepalive = 0
+			service = com.apple.mobile.installd
+			stream = com.apple.distnoted.matching
+			monitor = com.apple.UserEventAgent-System
+			descriptor = {
+			}
+		}
+	}
+
+	endpoints = {
+		"com.apple.mobile.installd" = {
+			port = 0x3d503
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+--- installd-print exit 0
+--- shutdown
+--- shutdown exit 0
+--- delete
+--- delete exit 0
+=== INIX-694b end

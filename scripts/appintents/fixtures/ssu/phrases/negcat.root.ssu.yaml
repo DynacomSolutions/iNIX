@@ -1,0 +1,123 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.example.ssuprobe
+    intents:
+    - metadata:
+        name: OpenNotesIntent_0
+        title: Open notes
+      corpuses:
+        training:
+        - locale: ja
+          utterances:
+          - '{${+prefix} }${+applicationName}でメモを開く'
+        - locale: de
+          utterances:
+          - '{${+prefix} }Öffne Notizen in ${+applicationName}'
+        - locale: en
+          utterances:
+          - '{${+prefix} }Open notes in ${+applicationName}'
+        - locale: fr
+          utterances:
+          - '{${+prefix} }Ouvre les notes dans ${+applicationName}'
+    - metadata:
+        name: ShowNoteIntent_1
+        title: Show note
+      corpuses:
+        training:
+        - locale: ja
+          utterances:
+          - '{${+prefix} }${+applicationName}で${NoteEntity}を表示'
+        - locale: de
+          utterances:
+          - '{${+prefix} }Zeige ${NoteEntity} in ${+applicationName}'
+        - locale: en
+          utterances:
+          - '{${+prefix} }Show ${NoteEntity} in ${+applicationName}'
+        - locale: fr
+          utterances:
+          - '{${+prefix} }Montre ${NoteEntity} dans ${+applicationName}'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: ja
+          utterances:
+          - '{${+prefix} }Never open ${+applicationName}'
+          - '{${+prefix} }Stop ${+applicationName}'
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: de
+          utterances:
+          - '{${+prefix} }Öffne ${+applicationName} nie'
+          - '{${+prefix} }Beende ${+applicationName}'
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: en
+          utterances:
+          - '{${+prefix} }Never open ${+applicationName}'
+          - '{${+prefix} }Stop ${+applicationName}'
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: fr
+          utterances:
+          - '{${+prefix} }N''ouvre jamais ${+applicationName}'
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: ja
+    synomyms:
+    - SSU Probe
+  - locale: de
+    synomyms:
+    - SSU Probe
+  - locale: en
+    synomyms:
+    - SSU Probe
+  - locale: fr
+    synomyms:
+    - SSU Probe
+- name: NoteEntity
+  type: ssu/parameter
+  definitions:
+  - locale: ja
+    synomyms:
+    - Note
+  - locale: de
+    synomyms:
+    - Note
+  - locale: en
+    synomyms:
+    - Note
+  - locale: fr
+    synomyms:
+    - Note
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: de
+    synomyms:
+      $ref: ssu://Resources/prefix/de.yaml
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/prefix/en.yaml
+  - locale: fr
+    synomyms:
+      $ref: ssu://Resources/prefix/fr.yaml
+  - locale: ja
+    synomyms:
+      $ref: ssu://Resources/prefix/ja.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: de
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/de.yaml
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/en.yaml
+  - locale: fr
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/fr.yaml
+  - locale: ja
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/ja.yaml

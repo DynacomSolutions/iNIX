@@ -1,0 +1,679 @@
+{
+ "actions": {
+  "LibIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib.LibIntent",
+   "identifier": "LibIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "6EntLib0B6IntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "6EntLib0B6IntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "entity",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Entity"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "LibEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Lib intent"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "OwnKindIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.OwnKindIntent",
+   "identifier": "OwnKindIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe13OwnKindIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe13OwnKindIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "zed",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Zed"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "ZedKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "app",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "App"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "AppKind"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Own kind"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "StaticIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.StaticIntent",
+   "identifier": "StaticIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe12StaticIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe12StaticIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "entity",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Entity"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "LibEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": true,
+     "name": "optionalEntity",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Optional entity"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "LibEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "entities",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Entities"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "array": {
+       "wrapper": {
+        "capabilities": 3,
+        "memberValueType": {
+         "entity": {
+          "wrapper": {
+           "typeName": "LibEntity"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "search",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Search"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "SearchEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "kind",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Kind"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "LibKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "kindOne",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Default one"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "One"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "LibKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "kindTwo",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Default two"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Second"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "LibKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "kindThree",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Default three"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "three"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "LibKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": true,
+     "name": "optionalKind",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Optional kind"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "LibKind"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Static"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "LibEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntLib.LibQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Lib Entity"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib.LibEntity",
+   "mangledTypeName": "6EntLib0B6EntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "title",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Title"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 0
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "LibEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "SearchEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntLib.SearchQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Search Entity"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib.SearchEntity",
+   "mangledTypeName": "6EntLib12SearchEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "SearchEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "C"
+      }
+     },
+     "identifier": "c"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "D"
+      }
+     },
+     "identifier": "d"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "App Kind"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.AppKind",
+   "identifier": "AppKind",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe7AppKindO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "A"
+      }
+     },
+     "identifier": "a"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "B"
+      }
+     },
+     "identifier": "b"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Zed Kind"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ZedKind",
+   "identifier": "ZedKind",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe7ZedKindO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "One"
+      }
+     },
+     "identifier": "one"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Second"
+      }
+     },
+     "identifier": "two"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Third"
+      }
+     },
+     "identifier": "raw-three"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Lib Kind"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntLib.LibKind",
+   "identifier": "LibKind",
+   "isSystem": false,
+   "mangledTypeName": "6EntLib0B4KindO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "LibQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "LibEntity",
+   "fullyQualifiedIdentifier": "EntLib.LibQuery",
+   "identifier": "LibQuery",
+   "mangledTypeName": "6EntLib0B5QueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "LibQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "LibEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "SearchQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 6,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "SearchEntity",
+   "fullyQualifiedIdentifier": "EntLib.SearchQuery",
+   "identifier": "SearchQuery",
+   "mangledTypeName": "6EntLib11SearchQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "SearchQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "SearchEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

@@ -1,0 +1,187 @@
+{
+ "cells": [
+  {
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os ios --version 27.0 --out {out}/default-iphoneos.metallib --work {out}/w-iphoneos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal\npython3 -I scripts/metal-wine/pipeline.py --os iossimulator --version 27.0 --out {out}/default-iphonesimulator.metallib --work {out}/w-iphonesimulator --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "id": "ios-lab-metal",
+   "runs": [
+    {
+     "artefacts": {
+      "default-iphoneos.metallib": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a",
+      "default-iphonesimulator.metallib": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+     },
+     "cache": {
+      "bytes": 670268701,
+      "files": 1955
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.46,
+     "cpu_user_s": 0.46,
+     "exit_code": 0,
+     "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+     "log_tail": "<data-dir>/inix-369/work/ios-lab-metal/out/default-iphoneos.metallib\n<data-dir>/inix-369/work/ios-lab-metal/out/default-iphonesimulator.metallib",
+     "max_rss_kb": 22304,
+     "run": "cold",
+     "started_utc": "2026-10-22T06:16:15Z",
+     "wall_s": 38.82
+    },
+    {
+     "artefacts": {
+      "default-iphoneos.metallib": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a",
+      "default-iphonesimulator.metallib": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+     },
+     "cache": {
+      "bytes": 670268701,
+      "files": 1955
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.39,
+     "cpu_user_s": 0.42,
+     "exit_code": 0,
+     "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+     "log_tail": "<data-dir>/inix-369/work/ios-lab-metal/out/default-iphoneos.metallib\n<data-dir>/inix-369/work/ios-lab-metal/out/default-iphonesimulator.metallib",
+     "max_rss_kb": 22304,
+     "run": "warm",
+     "started_utc": "2026-10-22T06:16:54Z",
+     "wall_s": 2.8
+    },
+    {
+     "artefacts": {},
+     "cache": {
+      "bytes": 670268841,
+      "files": 1957
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.04,
+     "cpu_user_s": 0.1,
+     "exit_code": 1,
+     "log_sha256": "86bebad77b4a23f92bea25ec32b37420ffcf46db76aeb8831a5ac46dc7e5a149",
+     "log_tail": "metal -c examples/ios-ipados-lab/Resources/Lab.metal: exit 1\nmetal: error: Apple Metal Developer Tools for Windows installer not found. Download Metal_Developer_Tools*Windows.exe with an Apple sign-in and set INIX_METAL_INSTALLER to it (pinned sha256: f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e)\n",
+     "max_rss_kb": 53860,
+     "run": "poison",
+     "started_utc": "2026-10-22T06:17:06Z",
+     "wall_s": 0.2
+    },
+    {
+     "artefacts": {
+      "default-iphoneos.metallib": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a",
+      "default-iphonesimulator.metallib": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+     },
+     "cache": {
+      "bytes": 670268686,
+      "files": 1957
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.39,
+     "cpu_user_s": 0.41,
+     "exit_code": 0,
+     "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+     "log_tail": "<data-dir>/inix-369/work/ios-lab-metal/out/default-iphoneos.metallib\n<data-dir>/inix-369/work/ios-lab-metal/out/default-iphonesimulator.metallib",
+     "max_rss_kb": 53860,
+     "run": "keypoison-second-installer-hash",
+     "started_utc": "2026-10-22T06:17:07Z",
+     "wall_s": 5.2
+    },
+    {
+     "artefacts": {
+      "default-iphoneos.metallib": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a",
+      "default-iphonesimulator.metallib": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+     },
+     "cache": {
+      "bytes": 1336339697,
+      "files": 3902
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.38,
+     "cpu_user_s": 0.4,
+     "exit_code": 0,
+     "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+     "log_tail": "<data-dir>/inix-369/work/ios-lab-metal/out/default-iphoneos.metallib\n<data-dir>/inix-369/work/ios-lab-metal/out/default-iphonesimulator.metallib",
+     "max_rss_kb": 53860,
+     "run": "keypoison-other-wine-version",
+     "started_utc": "2026-10-22T06:18:11Z",
+     "wall_s": 4.8
+    },
+    {
+     "artefacts": {
+      "default-iphoneos.metallib": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a",
+      "default-iphonesimulator.metallib": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+     },
+     "cache": {
+      "bytes": 670268701,
+      "files": 1955
+     },
+     "cgroup_peak_bytes": null,
+     "cpu_sys_s": 0.56,
+     "cpu_user_s": 0.47,
+     "exit_code": 0,
+     "log_sha256": "4674f2c0884655c5cbfcfc2539a2d93394935f0f4d577bb441619568edefc58f",
+     "log_tail": "<data-dir>/inix-369/work/ios-lab-metal/out/default-iphoneos.metallib\n<data-dir>/inix-369/work/ios-lab-metal/out/default-iphonesimulator.metallib",
+     "max_rss_kb": 53860,
+     "run": "keypoison-planted-prefix-identity",
+     "started_utc": "2026-10-22T06:18:17Z",
+     "wall_s": 48.03
+    }
+   ],
+   "verdict": {
+    "artefact_count": 2,
+    "cache_isolation": "failed-loudly",
+    "cache_used": true,
+    "cold_ok": true,
+    "determinism_cold_warm": "byte-equal",
+    "determinism_diff": null,
+    "good": true,
+    "key_poisons": [
+     {
+      "describe": "a second, valid-looking installer-hash directory (unpinned key, its own ok.json and a fake metal.exe) planted beside the pinned one",
+      "exit_code": 0,
+      "id": "second-installer-hash",
+      "planted_files": 2,
+      "verdict": "unchanged"
+     },
+     {
+      "describe": "a wrapper that reports another `wine --version` runs in the same cache (new prefix beside the first), then the real Wine runs again",
+      "exit_code": 0,
+      "id": "other-wine-version",
+      "planted_files": 0,
+      "verdict": "unchanged"
+     },
+     {
+      "describe": "the prefix of this Wine has its prefix.json rewritten to name another Wine (a prefix from another Wine build under this key)",
+      "exit_code": 0,
+      "id": "planted-prefix-identity",
+      "planted_files": 1,
+      "verdict": "unchanged"
+     }
+    ],
+    "warm_speedup": 13.86
+   }
+  }
+ ],
+ "created_utc": "2026-10-22T06:19:06Z",
+ "host": {
+  "arch": "x86_64",
+  "cpus": 128,
+  "kernel": "7.1.5-arch1-2",
+  "load_after": [
+   69.1,
+   62.4,
+   55.6
+  ],
+  "load_before": [
+   60.0,
+   53.3,
+   51.6
+  ],
+  "mem_available_gib_before": 171.1,
+  "os": "Linux",
+  "scope": false
+ },
+ "schema_version": "perf-report-v1",
+ "source": {
+  "revision": "af55b7b8dd4514028ee29f8642e0582352596f51"
+ }
+}

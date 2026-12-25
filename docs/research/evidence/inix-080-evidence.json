@@ -1,0 +1,208 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-080",
+ "created_utc": "2026-10-17T05:46:00Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "08792060bba35366e4342e9c6b216fc4f5f5c1f0",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "tss_request.py",
+   "version": "INIX-080 builder",
+   "sha256": "5ba5eb31966867cfdfd5b5dcb46ea7ca04cb6649049bcaa03834ec592bad5a77"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "buildmanifest",
+   "kind": "dependency",
+   "sha256": "2585e3bd35a2491773bdf8c40803e0b10aa6ed222a27c790b34d25b5fa6842af",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "BuildManifest.plist of UniversalMac_27.0.1_26A434_Restore.ipsw (see INIX-048 evidence)",
+    "retrieved_utc": "2026-10-17T02:45:54Z",
+    "authenticated": false,
+    "archive_sha256": "2f016638293c3e641b8b25391a76fbc16563b3711915a5551cf8aa0f5598a5c1"
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "dry-run",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/guest-bootstrap/tss_request.py",
+    "--dry-run",
+    "$WORK/BuildManifest.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T05:46:00Z",
+   "log_sha256": "fe6676e4e5365a9dcdb0102d5369cf90333bab2353547cc58597719b9fdd8b75",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bad-tag",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/guest-bootstrap/tss_request.py",
+    "--manifest",
+    "$WORK/BuildManifest.plist",
+    "--out",
+    "$WORK/neg",
+    "--tag",
+    "bad tag"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T05:46:01Z",
+   "log_sha256": "6e7d40382edab1d77f661a0b7e4534c193561d224e7286046e86906153545dcf",
+   "log_sanitised": true
+  },
+  {
+   "id": "tss-send-1-tls-failed",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/guest-bootstrap/tss_request.py",
+    "--manifest",
+    "$WORK/BuildManifest.plist",
+    "--out",
+    "$WORK",
+    "--tag",
+    "r1-production",
+    "--send"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T05:44:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tss-send-2",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/guest-bootstrap/tss_request.py",
+    "--manifest",
+    "$WORK/BuildManifest.plist",
+    "--out",
+    "$WORK",
+    "--tag",
+    "r1-production",
+    "--cafile",
+    "$WORK/apple-roots.pem",
+    "--send"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T05:45:02Z",
+   "log_sha256": "c08b0680149b53f536c502bbd76d647f118d10d8067d4a2f71f06ec917812be9",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "o-response",
+   "path": "r1-production.response.raw",
+   "sha256": "c08b0680149b53f536c502bbd76d647f118d10d8067d4a2f71f06ec917812be9"
+  },
+  {
+   "id": "o-ticket",
+   "path": "r1-production.ApImg4Ticket.im4m",
+   "sha256": "81d02e6962e206eea8afde7a8ab25d70d6f505a8f5b302ae7d0623f98c42f425"
+  },
+  {
+   "id": "o-dryrun-log",
+   "path": "logs/dry-run.log",
+   "sha256": "fe6676e4e5365a9dcdb0102d5369cf90333bab2353547cc58597719b9fdd8b75"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "dry-run"
+   ],
+   "output_ids": [
+    "o-dryrun-log"
+   ],
+   "reason": "offline request build and validation, 26 components"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "TSS investigation, nothing built"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "TSS investigation, nothing built"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "TSS investigation, nothing built"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "TSS investigation, nothing built"
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "tss-send-1-tls-failed",
+    "tss-send-2"
+   ],
+   "output_ids": [
+    "o-response",
+    "o-ticket"
+   ],
+   "reason": "Apple TSS returned HTTP 200, STATUS=0, SUCCESS and an ApImg4Ticket (IM4M with the request ECID) for a Linux-built VirtualMac2,1 request; request 1 of 2 counted failed in TLS verification with no data sent. Ticket checked for structure only, not chain-verified."
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no guest booted; the ticket was not used"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "TSS investigation, nothing built"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-bad-tag",
+   "stage": "source_inspection",
+   "description": "A tag with unsafe characters must be refused before anything is built or sent",
+   "command_id": "neg-bad-tag",
+   "expected_failure": "non-zero exit",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "Apple's TSS signs a Linux-built VirtualMac2,1 request (macOS 27.0.1, 26A434, random ECID and nonce, no Apple account): HTTP 200, STATUS=0, MESSAGE=SUCCESS, ApImg4Ticket present. 2 of 5 authorised requests counted. Personalisation is not a blocker; AVPBooter, the installer and aux storage layout remain. See docs/research/inix-048-linux-guest-bootstrap.md section 7."
+ }
+}

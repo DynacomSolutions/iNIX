@@ -1,0 +1,2075 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-015",
+  "created_utc": "2026-10-17T12:26:27Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "981a3af3fc07fefe6e280a2922bcf6ca97211b32",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (swift build, swiftc)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "LLVM 23.1.3 clang",
+      "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+    },
+    {
+      "name": "LLVM 23.1.3 ld64.lld",
+      "version": "ld64.lld from LLVM 23.1.3",
+      "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+    },
+    {
+      "name": "LLVM 23.1.3 llvm-lipo",
+      "version": "llvm-lipo",
+      "sha256": "0fd1466ada349353d68fc5845fbb356ffd45f9b0209621a82708a7ce5e9c0c4e"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "global darwin.artifactbundle (xtool, Xcode 27.0 SDKs), swift-sdk.json hash, read-only; tvOS used a derived copy under the work directory",
+        "retrieved_utc": "2026-10-17T12:26:37Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "binary-deps-fixtures",
+      "kind": "fixture",
+      "sha256": "fae1e626fecab0dbb44e00c39442e4cead0ad4832f73aa3f1ed47a6ea54f9948",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/binary-deps and scripts/binary-deps (git index listing hash)",
+        "retrieved_utc": "2026-10-17T12:26:37Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "mixed-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-mixed-ios",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:13:15Z",
+      "log_sha256": "b15285b029d07d706791158e011675d39ea0f7bc6f30533b296dc0abd36024c8",
+      "log_sanitised": true
+    },
+    {
+      "id": "mixed-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-mixed-sim",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:14:25Z",
+      "log_sha256": "dd1426fdc5dc331f8385bdedf0576e1f81dcdc07a740b33088ec339df53a64e2",
+      "log_sanitised": true
+    },
+    {
+      "id": "mixed-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-mixed-mac",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:15:51Z",
+      "log_sha256": "7c9d17746e0c2228b4e14c344dc4b355ce19e06e2ad04714176b5f5d0b7bbf9e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-cxx-no-interop",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-cxx-no-interop",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:16:46Z",
+      "log_sha256": "4b7a2701818b31b127b7f6ad02e6371b063b1801e55d1938ce327202204a926f",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-c-header-no-extern-c",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-c-header-no-extern-c",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:17:52Z",
+      "log_sha256": "35ecebacd4ce0696bb0033464b2363a000ad629b1e7b0ac49d735c49c099b3e8",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-ios-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-name",
+        "Bridged",
+        "-import-objc-header",
+        "$REPO/examples/binary-deps/BridgingApp/Bridge.h",
+        "-c",
+        "$REPO/examples/binary-deps/BridgingApp/main.swift",
+        "-o",
+        "$WORK/bridging-ios/main.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:52Z",
+      "log_sha256": "c29f9b5fb807accdfcc47865dd03629dc073e2a4fc55dc9686c7f7b10ce264b2",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-ios-objc",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-fobjc-arc",
+        "-c",
+        "$REPO/examples/binary-deps/BridgingApp/Legacy.m",
+        "-o",
+        "$WORK/bridging-ios/Legacy.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:56Z",
+      "log_sha256": "56d2f01936b5ac5d85eb16e1b92f52b80c344f528138bccc6751b3a8cbbb2fd9",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-ios-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/bridging-ios/Bridged",
+        "$WORK/bridging-ios/main.o",
+        "$WORK/bridging-ios/Legacy.o",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:56Z",
+      "log_sha256": "ffeacf7ca4f06891a07a875696c56311472e4432c21d480ac6e6a4eb31617d11",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-mac-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-name",
+        "Bridged",
+        "-import-objc-header",
+        "$REPO/examples/binary-deps/BridgingApp/Bridge.h",
+        "-c",
+        "$REPO/examples/binary-deps/BridgingApp/main.swift",
+        "-o",
+        "$WORK/bridging-mac/main.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:56Z",
+      "log_sha256": "b42e75a03a61cbd2b41e18b907655763f4d44e047a005a9ccfaea6dd90c9095d",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-mac-objc",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-fobjc-arc",
+        "-c",
+        "$REPO/examples/binary-deps/BridgingApp/Legacy.m",
+        "-o",
+        "$WORK/bridging-mac/Legacy.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:57Z",
+      "log_sha256": "7688bfce80d98bba4c38aa75f59aaee9cb866e8476f40c56ce973ed998b706c2",
+      "log_sanitised": true
+    },
+    {
+      "id": "bridging-mac-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/bridging-mac/Bridged",
+        "$WORK/bridging-mac/main.o",
+        "$WORK/bridging-mac/Legacy.o",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:17:57Z",
+      "log_sha256": "1c679d5f6d11071103b0b0eb1a7f2d93ca7f920643fa7ead68ce2b0d3463104d",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-bridging-unsafe-flag-root",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-probe-bridging-unsafe-flag-root",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:47Z",
+      "log_sha256": "d7c017f05b48523c278363ef54054d4721171c57e9e58e31ca07149219bb9691",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-bridging-as-dependency",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-bridging-as-dependency",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:54Z",
+      "log_sha256": "67e9cd67b18dc78b9298095d8757279ffd28ea9959e59b5488523a8be76f5ac0",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-bridging-no-include-path",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-bridging-no-include-path",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:55Z",
+      "log_sha256": "2e6bca348f0078191a5c65da22e5391d5922cb8bd4de93b01af52121996936f1",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-mixed-language-target",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-mixed-language-target",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:56Z",
+      "log_sha256": "b37a3daf4e9035510748ffab63b387208c69dd6ebc1ea8db09fcec610086702e",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-ios-static",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/statlib.c",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-o",
+        "$WORK/nativelibs-ios/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:56Z",
+      "log_sha256": "9f66ece1737b8458bd6cbdfa7d5b1685b2475c9374564eded0c01e5dfafe3ca0",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-ios-archive",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/nativelibs-ios/libStatLib.a",
+        "$WORK/nativelibs-ios/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:56Z",
+      "log_sha256": "520d98c76c8909a06f500cd73f57b9b249da3d7fec8434560e539ba8114f8ffb",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-ios-dylib",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-dynamiclib",
+        "-fobjc-arc",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit",
+        "-install_name",
+        "@rpath/DynKit.framework/DynKit",
+        "-framework",
+        "Foundation",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit/DynKit.m",
+        "-o",
+        "$WORK/nativelibs-ios/fw/DynKit.framework/DynKit"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "c7c79a234a7c0a2303d388890eae1443b1d4379c3267db0d26dab072df5071b6",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-ios-app-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-F",
+        "$WORK/nativelibs-ios/fw",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-module-name",
+        "App",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/App/main.swift",
+        "-o",
+        "$WORK/nativelibs-ios/main.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "d1947c7e9254869cbcf6f67c3d8dc91ef56050968a5a0ec0f04217559115c20a",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-ios-app-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/nativelibs-ios/App",
+        "$WORK/nativelibs-ios/main.o",
+        "-L$WORK/nativelibs-ios",
+        "-lStatLib",
+        "-F",
+        "$WORK/nativelibs-ios/fw",
+        "-framework",
+        "DynKit",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift",
+        "-rpath",
+        "@executable_path/Frameworks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "a15cdfe509e91a07e650c4810e83925012911528647d40d4f222d58ad15da2ab",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-sim-static",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/statlib.c",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-o",
+        "$WORK/nativelibs-sim/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "f4c31b62f0c7d39f79def673986e03e5b654b1eb82643a413dd041e74f370f9e",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-sim-archive",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/nativelibs-sim/libStatLib.a",
+        "$WORK/nativelibs-sim/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "2bcbbed947dc780f4fbc813f871eb58294bb5a8429f2deab207db2a51befd9f5",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-sim-dylib",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-dynamiclib",
+        "-fobjc-arc",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit",
+        "-install_name",
+        "@rpath/DynKit.framework/DynKit",
+        "-framework",
+        "Foundation",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit/DynKit.m",
+        "-o",
+        "$WORK/nativelibs-sim/fw/DynKit.framework/DynKit"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:57Z",
+      "log_sha256": "8cbe688a7a6fcf702c3f890b0c675e855072f0b51bc4a76953f343dfd3abaea4",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-sim-app-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0-simulator",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-F",
+        "$WORK/nativelibs-sim/fw",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-module-name",
+        "App",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/App/main.swift",
+        "-o",
+        "$WORK/nativelibs-sim/main.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:58Z",
+      "log_sha256": "f8acd5afa2b8127ca2c67f13e5029e2ee5ec6db693ef88697bf9b13054e3b754",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-sim-app-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/nativelibs-sim/App",
+        "$WORK/nativelibs-sim/main.o",
+        "-L$WORK/nativelibs-sim",
+        "-lStatLib",
+        "-F",
+        "$WORK/nativelibs-sim/fw",
+        "-framework",
+        "DynKit",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/swift",
+        "-rpath",
+        "@executable_path/Frameworks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:58Z",
+      "log_sha256": "4a44faeb5d6011ffdb26647c8150706c1cd8d2fe9458a15885366ae064b67b76",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-mac-static",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/statlib.c",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-o",
+        "$WORK/nativelibs-mac/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:58Z",
+      "log_sha256": "8114b537b5b5a97eba63a413750d9e092a79ff2dc5075f0d43b9ba6ecb7dae09",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-mac-archive",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/nativelibs-mac/libStatLib.a",
+        "$WORK/nativelibs-mac/statlib.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:58Z",
+      "log_sha256": "888a4517a5983396143c52fba2460f123adbd155443f9f1737de148c34f63bec",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-mac-dylib",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-dynamiclib",
+        "-fobjc-arc",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit",
+        "-install_name",
+        "@rpath/DynKit.framework/Versions/A/DynKit",
+        "-framework",
+        "Foundation",
+        "$REPO/examples/binary-deps/NativeLibs/DynKit/DynKit.m",
+        "-o",
+        "$WORK/nativelibs-mac/fw/DynKit.framework/Versions/A/DynKit"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "119269fb88d1516b96e8ce29109a9ba348653a7d5db49aaa9cf0e8286b7987ba",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-mac-app-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-F",
+        "$WORK/nativelibs-mac/fw",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-module-name",
+        "App",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/App/main.swift",
+        "-o",
+        "$WORK/nativelibs-mac/main.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "05aa1181f0e2f8e2561cd0d94b9d81ab68a4b61bc2cf0c4a5f7b21ee336b35ae",
+      "log_sanitised": true
+    },
+    {
+      "id": "nativelibs-mac-app-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/nativelibs-mac/App",
+        "$WORK/nativelibs-mac/main.o",
+        "-L$WORK/nativelibs-mac",
+        "-lStatLib",
+        "-F",
+        "$WORK/nativelibs-mac/fw",
+        "-framework",
+        "DynKit",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+        "-rpath",
+        "@executable_path/../Frameworks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "ee95592e43635e788f2d76bfd23ae90ea3bcc567580b89120a1f143e6fb28d73",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-wrong-platform-static",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/nativelibs-ios/AppBad",
+        "$WORK/nativelibs-ios/main.o",
+        "-L$WORK/nativelibs-mac",
+        "-lStatLib",
+        "-F",
+        "$WORK/nativelibs-ios/fw",
+        "-framework",
+        "DynKit",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "c740133d1d59fee15326a8a312315e38a221555ae0a4d1f32204fa758d23047f",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-wrong-platform-framework",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-o",
+        "$WORK/nativelibs-ios/AppBad2",
+        "$WORK/nativelibs-ios/main.o",
+        "-L$WORK/nativelibs-ios",
+        "-lStatLib",
+        "-F",
+        "$WORK/nativelibs-mac/fw",
+        "-framework",
+        "DynKit",
+        "-framework",
+        "Foundation",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "643c0117f5d26df6525e426125463e787888f6f7216621c6db24ea9fe65bef06",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-framework-no-modulemap",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-F",
+        "$WORK/nativelibs-ios/nomap-renamed",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-module-name",
+        "App",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/App/main.swift",
+        "-o",
+        "$WORK/nativelibs-ios/nomap-renamed/main.o"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:18:59Z",
+      "log_sha256": "6f5e372c9a41623959c8f4f2624dd3dab9b50750df114941e8b35f531b0f63b8",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-framework-synthesised-modulemap",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-F",
+        "$WORK/nativelibs-ios/nomap-umbrella-name",
+        "-I",
+        "$REPO/examples/binary-deps/NativeLibs/StatLib/include",
+        "-module-name",
+        "App",
+        "-c",
+        "$REPO/examples/binary-deps/NativeLibs/App/main.swift",
+        "-o",
+        "$WORK/nativelibs-ios/nomap-umbrella-name/main.o"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "c8bd108cd524ace5bff1242fc0596c3107f6e8b607fda5594ecd6e1fa52278b0",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-ios-arm64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"ios-arm64\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "60097cb822c2e0bbb0863915f666a02bb125778933c3dc54e7d888f356f79ade",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-ios-arm64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64-arm64/libBinKit.a",
+        "$WORK/xcf/thin/ios-arm64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "dacac8939dde1e39bcb9e7b8662225ba4144949a5053da6a4f2150addef5695d",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-ios-arm64_x86_64-simulator-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"ios-arm64_x86_64-simulator\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "33cd8c16f9b78ac211fbefa3fc191f438ddb6648d4e449560e9ee6f0225acf4e",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-ios-arm64_x86_64-simulator-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-arm64/libBinKit.a",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "34482f92e76b571da31f362aeff3bfede0e12e93b27a4ab2e4475fdc7c3667dd",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-ios-arm64_x86_64-simulator-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "x86_64-apple-ios17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"ios-arm64_x86_64-simulator\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "42977528a084d3a3ebc5380bd14388ea5cfd90eddfdc8f6706031eceee3956d2",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-ios-arm64_x86_64-simulator-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-x86_64/libBinKit.a",
+        "$WORK/xcf/thin/ios-arm64_x86_64-simulator-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "91255125fe9614494cc0ac7f41db49692b3d0aaed11fd7cfd1ea6041ae8a5077",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-macos-arm64_x86_64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"macos-arm64_x86_64\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/macos-arm64_x86_64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "7564cdaa9d4e7ac0b2ab88eb540c0f30e6d720c3e363548505abd12a0bea55d0",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-macos-arm64_x86_64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/macos-arm64_x86_64-arm64/libBinKit.a",
+        "$WORK/xcf/thin/macos-arm64_x86_64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "9a6f539eb77ea01a909820abe714be6a9bcfb54913a079d9c1f40923f2003692",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-macos-arm64_x86_64-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "x86_64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"macos-arm64_x86_64\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/macos-arm64_x86_64-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "c1df3dff11d9aeff823bd43136b8d94585e2f897aac31bdc7484b84f2c952abf",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-macos-arm64_x86_64-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/macos-arm64_x86_64-x86_64/libBinKit.a",
+        "$WORK/xcf/thin/macos-arm64_x86_64-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "e4bfa7c366b6a87be14f1f87360c89c4d367d3d05f4e1f6d0cef62957beefc19",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-tvos-arm64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-tvos17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"tvos-arm64\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "73ea85e1c6d49a8fe742225702c4f97d1d755cae3d33b7d780ec814ae47ddb4c",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-tvos-arm64-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64-arm64/libBinKit.a",
+        "$WORK/xcf/thin/tvos-arm64-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "4b1ef90954460de8ba3c8eee93446fa27938494cb55e1fe95950b02d5591bd6a",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-tvos-arm64_x86_64-simulator-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-tvos17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"tvos-arm64_x86_64-simulator\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "e680a4b7d454afc64988a91933c8a2f7e86345b4e1752a89a30692bf7d2e0249",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-tvos-arm64_x86_64-simulator-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-arm64/libBinKit.a",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-arm64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "53dddebb27cce3f640dfde62e532d07cdc6255211c6fa6c548636c927b113246",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-cc-tvos-arm64_x86_64-simulator-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "x86_64-apple-tvos17.0-simulator",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+        "-mlinker-version=1000",
+        "-DBINKIT_SLICE=\"tvos-arm64_x86_64-simulator\"",
+        "-I",
+        "$REPO/examples/binary-deps/Xcf/BinKit/include",
+        "-c",
+        "$REPO/examples/binary-deps/Xcf/BinKit/binkit.c",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "99bd216b5ef084ebb964732260918fa8bcd3bfee755227dbef7654f4891ce94f",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-ar-tvos-arm64_x86_64-simulator-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-libtool-darwin",
+        "-static",
+        "-o",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-x86_64/libBinKit.a",
+        "$WORK/xcf/thin/tvos-arm64_x86_64-simulator-x86_64/binkit.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "04e746e209abd754e5fd137af1a8118643958c1727d104c8679eff222f9dea9b",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/xcf/spec.json",
+        "$WORK/xcf/BinKit.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "8c3abe4f573b8b459073ae38ab9ea844a63d52cbdfc30dd1c0a2f350fcd87e54",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-info-ios-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/xcf/BinKit.xcframework/ios-arm64/libBinKit.a"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "410c8dc3c150e4921a9b955bc66676aedf2b17fa3df47305578c57796b1d2f23",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-info-ios-arm64_x86_64-simulator",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/xcf/BinKit.xcframework/ios-arm64_x86_64-simulator/libBinKit.a"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "22a23223028ce159e8bd31992e1b2449e29948047d0c0ece907a68334a57602c",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-verify-ios-arm64_x86_64-simulator",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "$WORK/xcf/BinKit.xcframework/ios-arm64_x86_64-simulator/libBinKit.a",
+        "-verify_arch",
+        "arm64",
+        "x86_64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "065b51a49cbffec4510acf76ad599156d3544f34dabcb0b55cf0fb30753e655f",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-info-macos-arm64_x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/xcf/BinKit.xcframework/macos-arm64_x86_64/libBinKit.a"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "082dc02b7fe7b2c5c06e08c8963148deee5c4d19f8bf6cb993ccc8191d658c1a",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-verify-macos-arm64_x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "$WORK/xcf/BinKit.xcframework/macos-arm64_x86_64/libBinKit.a",
+        "-verify_arch",
+        "arm64",
+        "x86_64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "acd1bb60e380014871f8cc6eb242c365256fc4c87c5b6cdeb09200d5a14f1151",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-info-tvos-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/xcf/BinKit.xcframework/tvos-arm64/libBinKit.a"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "499e2b45f2837e6489bd8430abfe5e1a8be2488f628c7c095abbb71b15abbeef",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-info-tvos-arm64_x86_64-simulator",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/xcf/BinKit.xcframework/tvos-arm64_x86_64-simulator/libBinKit.a"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "e682a6b61d4c52e99e14cfd7a615015a25a3121d3fbda545d58126c8e785ce1d",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-lipo-verify-tvos-arm64_x86_64-simulator",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "$WORK/xcf/BinKit.xcframework/tvos-arm64_x86_64-simulator/libBinKit.a",
+        "-verify_arch",
+        "arm64",
+        "x86_64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:00Z",
+      "log_sha256": "90d83d90a397ecb227183fd877b1c93c5062029e5cf07e9d0366c492ba911239",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-arm64-apple-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-arm64-apple-ios",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:19:37Z",
+      "log_sha256": "c46576d75fb7d1772455412b6b2313ee7709cb587b010fc78aaa0776a1eefe37",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-arm64-apple-ios-simulator",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-arm64-apple-ios-simulator",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:20:13Z",
+      "log_sha256": "da7f179cb7bc32a62c7acd5f2b1dc723b678e4db21a33b7ae403dbfe6cfe17c7",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-x86_64-apple-ios-simulator",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "x86_64-apple-ios-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-x86_64-apple-ios-simulator",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:20:47Z",
+      "log_sha256": "dd2d3c2cdaaed4603bc15b9ef64c505ef51061af17eec47284a9a54a1ef8011c",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-arm64-apple-macosx",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-arm64-apple-macosx",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:21:25Z",
+      "log_sha256": "3756f79e2c68bc80b29b4f9a4271341710b453f643126c2475cacbf98f0de118",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-x86_64-apple-macosx",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-x86_64-apple-macosx",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:22:06Z",
+      "log_sha256": "16674a25ee5fd76a0b497b1082be5a4d7ddffca3cd14371ff11d412e2e8b9f0d",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-arm64-apple-tvos",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-arm64-apple-tvos",
+        "-v",
+        "--swift-sdks-path",
+        "$WORK/sdks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:22:42Z",
+      "log_sha256": "ce82654bb846af623731a5d0fadcbc766518cc33115064ea0734e1d60e9ba664",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-arm64-apple-tvos-simulator",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-tvos-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-arm64-apple-tvos-simulator",
+        "-v",
+        "--swift-sdks-path",
+        "$WORK/sdks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:23:22Z",
+      "log_sha256": "d629bea4875f73d9a2e62a3c8bfc40669a0477af816edc9f841fcb4147899095",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-spm-x86_64-apple-tvos-simulator",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "x86_64-apple-tvos-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-xcf-spm-x86_64-apple-tvos-simulator",
+        "-v",
+        "--swift-sdks-path",
+        "$WORK/sdks"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:24:06Z",
+      "log_sha256": "70853a0b7d9c82a42a19b4125aa2b169cfd37c3d49e5e787d6c48c4722a160be",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-no-sim-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/xcf-no-sim.json",
+        "$WORK/xcf-no-sim.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:24:06Z",
+      "log_sha256": "5d38e8e113365c2eb2fc87b4da94331a95cd2e88c74bfa18ee78e32001b71b34",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-xcf-missing-slice-ios-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-xcf-missing-slice-ios-sim",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:24:44Z",
+      "log_sha256": "e7085d03f2bfe65af4aaa2821d9d3d417aef63f520b302e84e0a8f5056daf53b",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-no-tvos-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/xcf-no-tvos.json",
+        "$WORK/xcf-no-tvos.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:24:44Z",
+      "log_sha256": "394f4d85655b84ca1ff3742e48178a48cac0d178204e53acf017b6b1312b089f",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-xcf-missing-slice-tvos",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-xcf-missing-slice-tvos",
+        "-v",
+        "--swift-sdks-path",
+        "$WORK/sdks"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:25:19Z",
+      "log_sha256": "7719d0ac100b7405e0f50ca05e7761335a5216c1613599e1302bc59e69187d43",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-sim-arm64-only-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/xcf-sim-arm64-only.json",
+        "$WORK/xcf-sim-arm64-only.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:25:19Z",
+      "log_sha256": "bce68a4b01bf2db0e687eb6508fdeca12e80d261f829d30cbf7b1a64c575a39f",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-thin-sim-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/thin-sim.json",
+        "$WORK/xcf-sim-arm64-only/BinKit.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:25:19Z",
+      "log_sha256": "6abaaa4d20981c5d6b4456e2a72711cbd42209611c19afdd8539e2b8aa71d92e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-xcf-missing-arch-x86-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "x86_64-apple-ios-simulator",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-xcf-missing-arch-x86-sim",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:25:53Z",
+      "log_sha256": "03afaad6d7cb69b850da4a99e17dbb6b05ec9819a22808bed7704b390b2959ac",
+      "log_sanitised": true
+    },
+    {
+      "id": "xcf-no-modulemap-assemble",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/binary-deps/make_xcframework.py",
+        "create",
+        "$WORK/xcf-no-modulemap.json",
+        "$WORK/xcf-no-modulemap.xcframework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:25:53Z",
+      "log_sha256": "52f2ddc462dbc19d33358caaef56b6daa187e36fdca9576c1f9b3af59d6b6b1f",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-xcf-no-modulemap",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-xcf-no-modulemap",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:26:26Z",
+      "log_sha256": "ef2e4326a34eaa3b5fbcf889017635571f2453067dde30bc65449f90671cbf82",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-spm-systemlib-no-modulemap",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-neg-spm-systemlib-no-modulemap",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:26:27Z",
+      "log_sha256": "65361052e95ec3a89cf0518d5df3d914c1d0d68f9bb2b48da8ba2ed5e35a2a82",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-mixed-ios",
+      "path": "b-mixed-ios/arm64-apple-ios/release/mixed-cli",
+      "sha256": "8728f233d1e79b0eaa73702a0ff25ca9eeafad21b2fee961058f6bb5a3670a13"
+    },
+    {
+      "id": "bin-mixed-sim",
+      "path": "b-mixed-sim/arm64-apple-ios-simulator/release/mixed-cli",
+      "sha256": "5ffe91642c4fa1c2a32fb0afbb34c455c767848040582201523daf55e2997de8"
+    },
+    {
+      "id": "bin-mixed-mac",
+      "path": "b-mixed-mac/arm64-apple-macosx/release/mixed-cli",
+      "sha256": "c0bf07b10cb0d45098766e5bf45ab020441999f7df7213fa8e5e21e8435bde5a"
+    },
+    {
+      "id": "bin-bridging-ios",
+      "path": "bridging-ios/Bridged",
+      "sha256": "25f8d7c796432dc6c4896f368eb8e545c8a613dcd877f2195147c53c303ce07c"
+    },
+    {
+      "id": "bin-bridging-mac",
+      "path": "bridging-mac/Bridged",
+      "sha256": "052cdd1a562ef6b895b6dd91087eed91b2d9d117ef3771fbf9afe83887e3bf3b"
+    },
+    {
+      "id": "bin-nativelibs-ios-app",
+      "path": "nativelibs-ios/App",
+      "sha256": "e86041a59d9cbbbf18005840895b64d775d3d89d3bf4fef213758b9ab2b4b86d"
+    },
+    {
+      "id": "bin-nativelibs-ios-framework",
+      "path": "nativelibs-ios/fw/DynKit.framework/DynKit",
+      "sha256": "62d3c1cc9abbbddb2307295958f8ab2b9c0deae3c8d94f54193dd49cb387a2d4"
+    },
+    {
+      "id": "bin-nativelibs-ios-static",
+      "path": "nativelibs-ios/libStatLib.a",
+      "sha256": "c40750bf0333cea1920ef57ad11a9ddd3c9567f0b9ef609962c850499412c409"
+    },
+    {
+      "id": "bin-nativelibs-sim-app",
+      "path": "nativelibs-sim/App",
+      "sha256": "1488c54176e23b897e291ca769c2baf9ec0c3cf6aaf10276818531b4c4782b7b"
+    },
+    {
+      "id": "bin-nativelibs-sim-framework",
+      "path": "nativelibs-sim/fw/DynKit.framework/DynKit",
+      "sha256": "a4530d11e1f5457e0cfa108a6987e0e939de9e9e53105db7bb6168b9cfe95c4e"
+    },
+    {
+      "id": "bin-nativelibs-sim-static",
+      "path": "nativelibs-sim/libStatLib.a",
+      "sha256": "c6fa19377a6d53800b9ce411154d861a3e4744e315fc241d194727a51e172b12"
+    },
+    {
+      "id": "bin-nativelibs-mac-app",
+      "path": "nativelibs-mac/App",
+      "sha256": "1a8787aab66f52f593b079b690079c03d9c52751b8170c8f44c328d0563baaad"
+    },
+    {
+      "id": "bin-nativelibs-mac-framework",
+      "path": "nativelibs-mac/fw/DynKit.framework/Versions/A/DynKit",
+      "sha256": "fa3d22f71b4320e0d69fc47f486f9bc456c7fe6efd566761ec58f3ad9f608123"
+    },
+    {
+      "id": "bin-nativelibs-mac-static",
+      "path": "nativelibs-mac/libStatLib.a",
+      "sha256": "57ddc4719f80e3692ffc12e65b33824e6445cd804344e422e04b88a663c20a97"
+    },
+    {
+      "id": "xcf-lib-ios-arm64",
+      "path": "xcf/BinKit.xcframework/ios-arm64/libBinKit.a",
+      "sha256": "5884969a6bb03cff1ea1b02c8c85628ff0a9d6a5db50184b2d34ad6f85fdf7ed"
+    },
+    {
+      "id": "xcf-lib-ios-arm64_x86_64-simulator",
+      "path": "xcf/BinKit.xcframework/ios-arm64_x86_64-simulator/libBinKit.a",
+      "sha256": "86dd25302e062b08597302455d2c9b576065f2cba36e254ad7ff38874faaac70"
+    },
+    {
+      "id": "xcf-lib-macos-arm64_x86_64",
+      "path": "xcf/BinKit.xcframework/macos-arm64_x86_64/libBinKit.a",
+      "sha256": "e15b1446207f72b5af38851b6ea9d8778a473f91080f6f16250e59146568c0c2"
+    },
+    {
+      "id": "xcf-lib-tvos-arm64",
+      "path": "xcf/BinKit.xcframework/tvos-arm64/libBinKit.a",
+      "sha256": "1fec70fd5a393cc200909ddbaad87fa9121fd97161a0ab39c1e9ff85772a2480"
+    },
+    {
+      "id": "xcf-lib-tvos-arm64_x86_64-simulator",
+      "path": "xcf/BinKit.xcframework/tvos-arm64_x86_64-simulator/libBinKit.a",
+      "sha256": "4e139e0d9b491a5e11ccbf69edf75367656388aa07af1a7da2cfdc5dec8622a8"
+    },
+    {
+      "id": "xcf-info-plist",
+      "path": "xcf/BinKit.xcframework/Info.plist",
+      "sha256": "ebf9e8780c071793bdd20eaf59f5f3c060f57c10f181c5e38bab06144c102229"
+    },
+    {
+      "id": "bin-xcf-spm-arm64-apple-ios",
+      "path": "b-xcf-spm-arm64-apple-ios/arm64-apple-ios/release/probe-cli",
+      "sha256": "c0ae0170bfe265d190b8d78cef644009c23f30907e3b97303d9b52aa0d6dc7de"
+    },
+    {
+      "id": "bin-xcf-spm-arm64-apple-ios-simulator",
+      "path": "b-xcf-spm-arm64-apple-ios-simulator/arm64-apple-ios-simulator/release/probe-cli",
+      "sha256": "936fea7c21400cf6c193a67c90125571c2a2497f3ee22ed5f18bf739b8aee17c"
+    },
+    {
+      "id": "bin-xcf-spm-x86_64-apple-ios-simulator",
+      "path": "b-xcf-spm-x86_64-apple-ios-simulator/x86_64-apple-ios-simulator/release/probe-cli",
+      "sha256": "787a44d79dca6a0b0bf7cf2e213fd76ef82a03a37385312b78de307eae63ccc5"
+    },
+    {
+      "id": "bin-xcf-spm-arm64-apple-macosx",
+      "path": "b-xcf-spm-arm64-apple-macosx/arm64-apple-macosx/release/probe-cli",
+      "sha256": "db9d42cb9bab2ed5690b290e8cd16f91dee383c1d7bd406abbc4b7fb910375d7"
+    },
+    {
+      "id": "bin-xcf-spm-x86_64-apple-macosx",
+      "path": "b-xcf-spm-x86_64-apple-macosx/x86_64-apple-macosx/release/probe-cli",
+      "sha256": "99496ff26655dbfeb5daa61be04d719478e3f794a382a7f584253ad0d22e02c9"
+    },
+    {
+      "id": "bin-xcf-spm-arm64-apple-tvos",
+      "path": "b-xcf-spm-arm64-apple-tvos/arm64-apple-tvos/release/probe-cli",
+      "sha256": "733c9e46c5ebd95867ba53b0ce4d0b64b9f1865a7570f7cc2db9685e78f72996"
+    },
+    {
+      "id": "bin-xcf-spm-arm64-apple-tvos-simulator",
+      "path": "b-xcf-spm-arm64-apple-tvos-simulator/arm64-apple-tvos-simulator/release/probe-cli",
+      "sha256": "c92a74f38676be461616411eae9d40b9c905506f28c27fd0057c924d4acdf4fd"
+    },
+    {
+      "id": "bin-xcf-spm-x86_64-apple-tvos-simulator",
+      "path": "b-xcf-spm-x86_64-apple-tvos-simulator/x86_64-apple-tvos-simulator/release/probe-cli",
+      "sha256": "461227f47ad0106fb328fdd1e5c26d44a468dce4b48a65dadcf65ddb20a6f470"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "neg-mixed-language-target"
+      ],
+      "output_ids": [
+        "xcf-info-plist"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "mixed-ios",
+        "mixed-sim",
+        "mixed-mac",
+        "bridging-ios-swift",
+        "bridging-ios-objc",
+        "bridging-ios-link",
+        "bridging-mac-swift",
+        "bridging-mac-objc",
+        "bridging-mac-link",
+        "probe-bridging-unsafe-flag-root",
+        "nativelibs-ios-static",
+        "nativelibs-ios-archive",
+        "nativelibs-ios-dylib",
+        "nativelibs-ios-app-swift",
+        "nativelibs-ios-app-link",
+        "nativelibs-sim-static",
+        "nativelibs-sim-archive",
+        "nativelibs-sim-dylib",
+        "nativelibs-sim-app-swift",
+        "nativelibs-sim-app-link",
+        "nativelibs-mac-static",
+        "nativelibs-mac-archive",
+        "nativelibs-mac-dylib",
+        "nativelibs-mac-app-swift",
+        "nativelibs-mac-app-link",
+        "xcf-cc-ios-arm64-arm64",
+        "xcf-ar-ios-arm64-arm64",
+        "xcf-cc-ios-arm64_x86_64-simulator-arm64",
+        "xcf-ar-ios-arm64_x86_64-simulator-arm64",
+        "xcf-cc-ios-arm64_x86_64-simulator-x86_64",
+        "xcf-ar-ios-arm64_x86_64-simulator-x86_64",
+        "xcf-cc-macos-arm64_x86_64-arm64",
+        "xcf-ar-macos-arm64_x86_64-arm64",
+        "xcf-cc-macos-arm64_x86_64-x86_64",
+        "xcf-ar-macos-arm64_x86_64-x86_64",
+        "xcf-cc-tvos-arm64-arm64",
+        "xcf-ar-tvos-arm64-arm64",
+        "xcf-cc-tvos-arm64_x86_64-simulator-arm64",
+        "xcf-ar-tvos-arm64_x86_64-simulator-arm64",
+        "xcf-cc-tvos-arm64_x86_64-simulator-x86_64",
+        "xcf-ar-tvos-arm64_x86_64-simulator-x86_64",
+        "xcf-assemble",
+        "xcf-lipo-info-ios-arm64",
+        "xcf-lipo-info-ios-arm64_x86_64-simulator",
+        "xcf-lipo-verify-ios-arm64_x86_64-simulator",
+        "xcf-lipo-info-macos-arm64_x86_64",
+        "xcf-lipo-verify-macos-arm64_x86_64",
+        "xcf-lipo-info-tvos-arm64",
+        "xcf-lipo-info-tvos-arm64_x86_64-simulator",
+        "xcf-lipo-verify-tvos-arm64_x86_64-simulator",
+        "xcf-spm-arm64-apple-ios",
+        "xcf-spm-arm64-apple-ios-simulator",
+        "xcf-spm-x86_64-apple-ios-simulator",
+        "xcf-spm-arm64-apple-macosx",
+        "xcf-spm-x86_64-apple-macosx",
+        "xcf-spm-arm64-apple-tvos",
+        "xcf-spm-arm64-apple-tvos-simulator",
+        "xcf-spm-x86_64-apple-tvos-simulator",
+        "xcf-no-sim-assemble",
+        "xcf-no-tvos-assemble",
+        "xcf-sim-arm64-only-assemble",
+        "xcf-thin-sim-assemble",
+        "xcf-no-modulemap-assemble"
+      ],
+      "output_ids": [
+        "bin-mixed-ios",
+        "bin-mixed-sim",
+        "bin-mixed-mac",
+        "bin-bridging-ios",
+        "bin-bridging-mac",
+        "bin-nativelibs-ios-app",
+        "bin-nativelibs-ios-framework",
+        "bin-nativelibs-ios-static",
+        "bin-nativelibs-sim-app",
+        "bin-nativelibs-sim-framework",
+        "bin-nativelibs-sim-static",
+        "bin-nativelibs-mac-app",
+        "bin-nativelibs-mac-framework",
+        "bin-nativelibs-mac-static",
+        "bin-xcf-spm-arm64-apple-ios",
+        "bin-xcf-spm-arm64-apple-ios-simulator",
+        "bin-xcf-spm-x86_64-apple-ios-simulator",
+        "bin-xcf-spm-arm64-apple-macosx",
+        "bin-xcf-spm-x86_64-apple-macosx",
+        "bin-xcf-spm-arm64-apple-tvos",
+        "bin-xcf-spm-arm64-apple-tvos-simulator",
+        "bin-xcf-spm-x86_64-apple-tvos-simulator"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "mixed-ios",
+        "mixed-sim",
+        "mixed-mac",
+        "bridging-ios-swift",
+        "bridging-ios-objc",
+        "bridging-ios-link",
+        "bridging-mac-swift",
+        "bridging-mac-objc",
+        "bridging-mac-link",
+        "probe-bridging-unsafe-flag-root",
+        "nativelibs-ios-static",
+        "nativelibs-ios-archive",
+        "nativelibs-ios-dylib",
+        "nativelibs-ios-app-swift",
+        "nativelibs-ios-app-link",
+        "nativelibs-sim-static",
+        "nativelibs-sim-archive",
+        "nativelibs-sim-dylib",
+        "nativelibs-sim-app-swift",
+        "nativelibs-sim-app-link",
+        "nativelibs-mac-static",
+        "nativelibs-mac-archive",
+        "nativelibs-mac-dylib",
+        "nativelibs-mac-app-swift",
+        "nativelibs-mac-app-link",
+        "xcf-cc-ios-arm64-arm64",
+        "xcf-ar-ios-arm64-arm64",
+        "xcf-cc-ios-arm64_x86_64-simulator-arm64",
+        "xcf-ar-ios-arm64_x86_64-simulator-arm64",
+        "xcf-cc-ios-arm64_x86_64-simulator-x86_64",
+        "xcf-ar-ios-arm64_x86_64-simulator-x86_64",
+        "xcf-cc-macos-arm64_x86_64-arm64",
+        "xcf-ar-macos-arm64_x86_64-arm64",
+        "xcf-cc-macos-arm64_x86_64-x86_64",
+        "xcf-ar-macos-arm64_x86_64-x86_64",
+        "xcf-cc-tvos-arm64-arm64",
+        "xcf-ar-tvos-arm64-arm64",
+        "xcf-cc-tvos-arm64_x86_64-simulator-arm64",
+        "xcf-ar-tvos-arm64_x86_64-simulator-arm64",
+        "xcf-cc-tvos-arm64_x86_64-simulator-x86_64",
+        "xcf-ar-tvos-arm64_x86_64-simulator-x86_64",
+        "xcf-assemble",
+        "xcf-lipo-info-ios-arm64",
+        "xcf-lipo-info-ios-arm64_x86_64-simulator",
+        "xcf-lipo-verify-ios-arm64_x86_64-simulator",
+        "xcf-lipo-info-macos-arm64_x86_64",
+        "xcf-lipo-verify-macos-arm64_x86_64",
+        "xcf-lipo-info-tvos-arm64",
+        "xcf-lipo-info-tvos-arm64_x86_64-simulator",
+        "xcf-lipo-verify-tvos-arm64_x86_64-simulator",
+        "xcf-spm-arm64-apple-ios",
+        "xcf-spm-arm64-apple-ios-simulator",
+        "xcf-spm-x86_64-apple-ios-simulator",
+        "xcf-spm-arm64-apple-macosx",
+        "xcf-spm-x86_64-apple-macosx",
+        "xcf-spm-arm64-apple-tvos",
+        "xcf-spm-arm64-apple-tvos-simulator",
+        "xcf-spm-x86_64-apple-tvos-simulator",
+        "xcf-no-sim-assemble",
+        "xcf-no-tvos-assemble",
+        "xcf-sim-arm64-only-assemble",
+        "xcf-thin-sim-assemble",
+        "xcf-no-modulemap-assemble"
+      ],
+      "output_ids": [
+        "bin-mixed-ios",
+        "bin-mixed-sim",
+        "bin-mixed-mac",
+        "bin-bridging-ios",
+        "bin-bridging-mac",
+        "bin-nativelibs-ios-app",
+        "bin-nativelibs-ios-framework",
+        "bin-nativelibs-ios-static",
+        "bin-nativelibs-sim-app",
+        "bin-nativelibs-sim-framework",
+        "bin-nativelibs-sim-static",
+        "bin-nativelibs-mac-app",
+        "bin-nativelibs-mac-framework",
+        "bin-nativelibs-mac-static",
+        "bin-xcf-spm-arm64-apple-ios",
+        "bin-xcf-spm-arm64-apple-ios-simulator",
+        "bin-xcf-spm-x86_64-apple-ios-simulator",
+        "bin-xcf-spm-arm64-apple-macosx",
+        "bin-xcf-spm-x86_64-apple-macosx",
+        "bin-xcf-spm-arm64-apple-tvos",
+        "bin-xcf-spm-arm64-apple-tvos-simulator",
+        "bin-xcf-spm-x86_64-apple-tvos-simulator"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no resources in these fixtures"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "xcf-assemble"
+      ],
+      "output_ids": [
+        "xcf-lib-ios-arm64",
+        "xcf-lib-ios-arm64_x86_64-simulator",
+        "xcf-lib-macos-arm64_x86_64",
+        "xcf-lib-tvos-arm64",
+        "xcf-lib-tvos-arm64_x86_64-simulator",
+        "xcf-info-plist"
+      ]
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "binaries are unsigned apart from lld ad-hoc signatures; not part of this row"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; nothing was executed"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-cxx-no-interop",
+      "stage": "compile",
+      "description": "Swift target imports a C++ module without C++ interoperability",
+      "command_id": "neg-cxx-no-interop",
+      "expected_failure": "requires feature 'cplusplus'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-c-header-no-extern-c",
+      "stage": "link",
+      "description": "C header without extern \"C\" imported by a C++ interop Swift module",
+      "command_id": "neg-c-header-no-extern-c",
+      "expected_failure": "undefined symbol: ccore_add(int, int)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-bridging-as-dependency",
+      "stage": "source_inspection",
+      "description": "package with the bridging-header unsafe flag built as a local dependency: the header path is resolved against the build directory, not the package",
+      "command_id": "neg-bridging-as-dependency",
+      "expected_failure": "error opening input file 'Sources/BridgedSwift/Bridge.h'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-bridging-no-include-path",
+      "stage": "compile",
+      "description": "bridging header in a package whose Swift target does not depend on the Objective-C target",
+      "command_id": "neg-bridging-no-include-path",
+      "expected_failure": "'Legacy.h' file not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-mixed-language-target",
+      "stage": "source_inspection",
+      "description": "one SwiftPM target with Swift and Objective-C sources",
+      "command_id": "neg-mixed-language-target",
+      "expected_failure": "contains mixed language source files; feature not supported",
+      "result": "pass"
+    },
+    {
+      "id": "neg-wrong-platform-static",
+      "stage": "link",
+      "description": "macOS static library (libStatLib.a) linked into an iOS executable",
+      "command_id": "neg-wrong-platform-static",
+      "expected_failure": "has platform macOS, which is different from target platform iOS",
+      "result": "pass"
+    },
+    {
+      "id": "neg-wrong-platform-framework",
+      "stage": "link",
+      "description": "macOS dynamic framework linked into an iOS executable",
+      "command_id": "neg-wrong-platform-framework",
+      "expected_failure": "has platform macOS, which is different from target platform iOS",
+      "result": "pass"
+    },
+    {
+      "id": "neg-framework-no-modulemap",
+      "stage": "compile",
+      "description": "framework with Headers but no Modules/module.modulemap and no DynKit.h umbrella header",
+      "command_id": "neg-framework-no-modulemap",
+      "expected_failure": "no such module 'DynKit'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-xcf-missing-slice-ios-sim",
+      "stage": "compile",
+      "description": "XCFramework without an iOS simulator slice built for the simulator",
+      "command_id": "neg-xcf-missing-slice-ios-sim",
+      "expected_failure": "no such module 'BinKit'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-xcf-missing-slice-tvos",
+      "stage": "compile",
+      "description": "XCFramework without a tvOS slice built for tvOS",
+      "command_id": "neg-xcf-missing-slice-tvos",
+      "expected_failure": "no such module 'BinKit'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-xcf-missing-arch-x86-sim",
+      "stage": "link",
+      "description": "XCFramework simulator slice lacks x86_64, built for the x86_64 simulator",
+      "command_id": "neg-xcf-missing-arch-x86-sim",
+      "expected_failure": "no such module 'BinKit'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-xcf-no-modulemap",
+      "stage": "compile",
+      "description": "XCFramework headers without module.modulemap, imported from Swift",
+      "command_id": "neg-xcf-no-modulemap",
+      "expected_failure": "no such module 'BinKit'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-spm-systemlib-no-modulemap",
+      "stage": "source_inspection",
+      "description": "SwiftPM system library target without module.modulemap",
+      "command_id": "neg-spm-systemlib-no-modulemap",
+      "expected_failure": "module.modulemap",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "158 assertions over mixed-language SwiftPM, bridging header, static and dynamic framework load commands and XCFramework slice selection for iOS, iOS simulator, macOS and tvOS; 13 negative tests. Failed assertions: 0. Nothing was executed."
+  }
+}

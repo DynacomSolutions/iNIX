@@ -1,0 +1,143 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-249",
+  "created_utc": "2026-10-22T03:50:00Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "a15d62bb78d42379e0ccb5e963dd5f0ad1fa4bdc",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "Python 3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "realitytool-oracle-output",
+      "kind": "fixture",
+      "sha256": "c547858b55fc8eb0d4e54072c5991ecb1d61bd9e012e9fc69dbd245fcfc15352",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "realitytool compile output printed by runs 39648634892, 39657237172 and 39670291806 (mac-vm-apple, reference only); sha256 is of docs/research/evidence/inix-249-oracle.txt",
+        "retrieved_utc": "2026-10-22T03:45:00Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "usdz-check",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/reality/usdz.py",
+        "check",
+        "$WORK/Scene.usdz"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T03:48:00Z",
+      "log_sha256": "dc51b8c96c2d745df3bd5590d990230a482fd247123599548e0632fdbf97fc22",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "usdz",
+      "path": "out/Scene.usdz",
+      "sha256": "5e6a01717fd2061ce6ea9a4d7eb6f5edd4e109cc5714aef976e5bfc61dfae965"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "realitytool-compile-load",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39670291806",
+      "workflow": ".github/workflows/reality-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "realitytool",
+          "version": "Xcode 26.0 (17A324); RealityKit frameworkVersion 403.0.26.7.7"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/evidence/inix-249-oracle.txt",
+          "sha256": "c547858b55fc8eb0d4e54072c5991ecb1d61bd9e012e9fc69dbd245fcfc15352"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "usdz-check"
+      ],
+      "output_ids": [
+        "usdz"
+      ]
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no code compiled; realitytool ran on the reference runner only"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "nothing linked"
+    },
+    "resource_processing": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "realitytool compiled the .rkassets on the reference runner only; no Linux .reality writer exists"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the plain USDZ is not shipped in a bundle yet (7.INIX-250)"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "Entity(contentsOf:) loaded the .reality and the USDZ on a GPU-less macOS VM (simulator, not device); no rendering, no Linux-built output loaded"
+    },
+    "distribution": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "realitytool exists in Xcode 26.0 and compiled Assets.rkassets to a 98943 byte .reality (zip-shaped, private payload codecs, JSON header and asset map); RealityKit loaded it and the plain USDZ with the same Root/Ball hierarchy and 0.16 extents. Only one sphere scene; codecs not decoded; no Linux .reality writer."
+  }
+}

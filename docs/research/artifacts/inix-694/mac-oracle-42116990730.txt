@@ -1,0 +1,1243 @@
+# 10.INIX-694 Mac oracle run 42116990730 (xcode27, watchOS 27.0 24R362): oracle694.sh. fs_usage of the device's lsd (DATA = the device's data dir, RR = runtime root).
+# Trimmed: bootstatus polls dropped, fs-lsd-window cut to its first 700 lines, lsd-log-debug dropped (lsd-log-gc keeps the store-write stretch), launchctl environments dropped.
+=== INIX-694b watchos lsd fs_usage
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+device D5ACEBC4-070F-46B3-8DE5-6107F3AE641B
+--- sudo
+--- sudo exit 0
+--- lsd-store-wait
+csstore after 35 s
+--- lsd-store-wait exit 0
+scripts/darwinuser/oracle694.sh: line 22: 1843 Killed: 9 sudo -n fs_usage -w -f filesys -f pathname lsd > "$W/fs.txt" 2>&1
+--- fs-count
+ 120042
+ 117901
+26777 open
+16745 getattrlist
+14195 close
+8908 WrData[S]
+7432 getdirentries64
+7328 read
+6672 lstat64
+6008 fstat64
+4663 fcntl
+4298 lseek
+2977 write
+2651 RdMeta[S]
+2385 RdData[A]
+2252 stat64
+1213 statfs64
+ 659 mmap
+ 456 PAGE_IN_FILE
+ 393 PgIn[A]
+ 342 pread
+ 293 getxattr
+ 248 readlink
+ 226 getattrlistbulk
+ 224 fstatfs64
+ 214 openat
+ 81 map_fd
+ 79 RdData[S]
+ 42 access
+ 23 fstatat64
+ 19 fsgetpath
+ 17 mkdirat
+ 11 WrData[ST1]
+ 10 getfsstat64
+ 6 unlink
+ 6 fsync
+ 5 pwrite
+ 5 RdData[AT1]
+ 4 setattrlist
+ 4 rename
+ 4 fgetxattr
+ 3 guarded_open_np
+--- fs-count exit 0
+--- fs-lsd-db
+1043:14:18:11.362607 mkdirat [-2]/DATA/var/db/lsd 0.000054 lsd.10180
+1044:14:18:11.362658 getattrlist DATA/var/db/lsd 0.000007 lsd.10180
+1061:14:18:11.362817 getattrlist DATA/var/db/lsd 0.000010 lsd.10180
+1062:14:18:11.362822 getattrlist DATA/var/db/lsd 0.000005 lsd.10180
+1063:14:18:11.362844 open F=4 (R__________X___) DATA/var/db/lsd 0.000022 lsd.10180
+1067:14:18:11.362863 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1068:14:18:11.362868 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1069:14:18:11.362894 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1070:14:18:11.362898 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1075:14:18:11.365028 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1076:14:18:11.365032 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1077:14:18:11.365052 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000011 lsd.10180
+1079:14:18:11.365085 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000009 lsd.10180
+1080:14:18:11.365095 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1081:14:18:11.365101 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+1082:14:18:11.365110 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000004 lsd.10180
+1083:14:18:11.365117 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000004 lsd.10180
+1088:14:18:11.365449 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1089:14:18:11.365453 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1090:14:18:11.365462 access [ 2] (___F) DATA/var/db/lsd/com.apple.launchservices.recreate 0.000006 lsd.10180
+1091:14:18:11.365469 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1092:14:18:11.365473 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1093:14:18:11.365481 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000006 lsd.10180
+1094:14:18:11.365487 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1095:14:18:11.365491 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+1096:14:18:11.365560 open_dprotected F=4 (_WC__E_________) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000067 lsd.10180
+1098:14:18:11.365591 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+1099:14:18:11.365595 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+1103:14:18:11.365805 open [ 2] (R_____N________) DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000008 lsd.10180
+1557:14:18:11.370011 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000006 lsd.10180
+1560:14:18:11.370285 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000006 lsd.10180
+1567:14:18:11.370397 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000005 lsd.10180
+3673:14:18:13.253469 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-HOs34KlvjoW4AIVx 0.000078 lsd.10180
+4645:14:18:13.266078 WrData[S] D=0x007300a9 B=0x269000 /dev/disk5s5 DATA/tmp/ls-HOs34KlvjoW4AIVx 0.000694 W lsd.10180
+4651:14:18:13.279557 unlink DATA/tmp/ls-HOs34KlvjoW4AIVx 0.000063 lsd.10180
+5618:14:18:13.429353 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000010 lsd.10180
+5619:14:18:13.429358 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+5620:14:18:13.429368 lstat64 DATA/var/db/lsd/com.apple.LaunchServices.error 0.000006 lsd.10180
+5621:14:18:13.429430 unlink DATA/var/db/lsd/com.apple.LaunchServices.error 0.000062 lsd.10180
+99886:14:18:15.573752 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-OdtuXzYrwhcwNwn3 0.000097 lsd.10210
+101578:14:18:15.598159 WrData[S] D=0x00730a4e B=0x3f8000 /dev/disk5s5 DATA/tmp/ls-OdtuXzYrwhcwNwn3 0.001514 W lsd.10210
+101579:14:18:15.598367 WrData[S] D=0x00730e46 B=0x50000 /dev/disk5s5 DATA/tmp/ls-OdtuXzYrwhcwNwn3 0.000169 W lsd.10210
+101585:14:18:15.614700 unlink DATA/tmp/ls-OdtuXzYrwhcwNwn3 0.000055 lsd.10210
+101588:14:18:15.615209 openat F=5 (RWC__E_________) [-2]/DATA/tmp/ls-TuDLsCdvlMv4vUnn 0.000052 lsd.10210
+103260:14:18:15.635378 WrData[S] D=0x00730e96 B=0x3f8000 /dev/disk5s5 DATA/tmp/ls-TuDLsCdvlMv4vUnn 0.001487 W lsd.10210
+103261:14:18:15.635564 WrData[S] D=0x0073128e B=0x49000 /dev/disk5s5 DATA/tmp/ls-TuDLsCdvlMv4vUnn 0.000158 W lsd.10210
+103267:14:18:15.651745 unlink DATA/tmp/ls-TuDLsCdvlMv4vUnn 0.000062 lsd.10210
+103269:14:18:15.651820 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000008 lsd.10210
+103270:14:18:15.651827 fstatat64 [-2]/DATA/var/db/lsd 0.000007 lsd.10210
+104964:14:18:15.684943 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000006 lsd.10210
+104965:14:18:15.684954 fstatat64 [-2]/DATA/var/db/lsd 0.000010 lsd.10210
+104986:14:18:15.701478 getattrlist DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(e108c8a7~).csstore 0.000021 lsd.10210
+104987:14:18:15.701510 setattrlist DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(e108c8a7~).csstore 0.000030 lsd.10210
+104988:14:18:15.701644 rename DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2(e108c8a7~).csstore 0.000112 lsd.10210
+104989:14:18:15.701738 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000007 lsd.10210
+104990:14:18:15.701743 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.10210
+104991:14:18:15.701759 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.dirty 0.000012 lsd.10210
+105008:14:18:15.775541 open F=5 (R_____N________) DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000048 lsd.10384
+105031:14:18:15.828657 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000007 lsd.10180
+105032:14:18:15.828663 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+105033:14:18:15.828688 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.InstallJournal 0.000014 lsd.10180
+105034:14:18:15.829045 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.InstallJournal 0.000006 lsd.10180
+105132:14:18:16.284534 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000008 lsd.10180
+105133:14:18:16.284540 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+105162:14:18:16.284722 lstat64 DATA/var/db/lsd 0.000005 lsd.10180
+105163:14:18:16.284734 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000012 lsd.10180
+105164:14:18:16.284743 statfs64 DATA/var/db/lsd 0.000007 lsd.10180
+105168:14:18:16.285028 statfs64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000009 lsd.10180
+105171:14:18:16.285039 stat64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000006 lsd.10180
+105216:14:18:16.285382 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000006 lsd.10180
+105224:14:18:16.285588 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000006 lsd.10180
+105227:14:18:16.285598 statfs64 DATA/var/db/lsd 0.000005 lsd.10180
+105228:14:18:16.285605 stat64 DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db 0.000007 lsd.10180
+105241:14:18:16.286727 guarded_open_np F=7 (R__________X___) DATA/var/db/lsd 0.000059 lsd.10180
+105263:14:18:16.289996 stat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-wal 0.000006 lsd.10180
+--- fs-lsd-db exit 0
+--- fs-lsd-window
+window 1043 104953
+14:18:11.362607 mkdirat [-2]/DATA/var/db/lsd 0.000054 lsd.10180
+14:18:11.362658 getattrlist DATA/var/db/lsd 0.000007 lsd.10180
+14:18:11.362672 openat [ 2] (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000009 lsd.10180
+14:18:11.362674 openat [ 2] (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000003 lsd.10180
+14:18:11.362680 openat [ 2] (R_____N_F__X___) rs/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000006 lsd.10180
+14:18:11.362684 openat [ 2] (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000003 lsd.10180
+14:18:11.362686 openat [ 2] (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000002 lsd.10180
+14:18:11.362690 openat [ 2] (R_____N_F__X___) rs/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000005 lsd.10180
+14:18:11.362694 openat [ 2] (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000003 lsd.10180
+14:18:11.362696 openat [ 2] (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000002 lsd.10180
+14:18:11.362700 openat [ 2] (R_____N_F__X___) rs/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000005 lsd.10180
+14:18:11.362704 openat [ 2] (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000003 lsd.10180
+14:18:11.362706 openat [ 2] (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000002 lsd.10180
+14:18:11.362710 openat [ 2] (R_____N_F__X___) rs/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000005 lsd.10180
+14:18:11.362713 openat [ 2] (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000003 lsd.10180
+14:18:11.362715 openat [ 2] (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000002 lsd.10180
+14:18:11.362719 openat [ 2] (R_____N_F__X___) rs/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.FileURL.plist 0.000004 lsd.10180
+14:18:11.362725 getattrlist 0.000006 lsd.10180
+14:18:11.362817 getattrlist DATA/var/db/lsd 0.000010 lsd.10180
+14:18:11.362822 getattrlist DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.362844 open F=4 (R__________X___) DATA/var/db/lsd 0.000022 lsd.10180
+14:18:11.362845 fstat64 F=4 0.000001 lsd.10180
+14:18:11.362850 getattrlistbulk 0.000005 lsd.10180
+14:18:11.362851 close F=4 0.000001 lsd.10180
+14:18:11.362863 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.362868 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.362894 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.362898 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.362925 getattrlist [ 2] ers/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore 0.000011 lsd.10180
+14:18:11.364792 RdMeta[S] D=0x0030b940 B=0x2000 /dev/disk0s2 0.000190 W Carousel.10088
+14:18:11.365008 mkdirat [ 17] brary/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Containers/Data/InternalDaemon/54DA0D55-8321-4601-B86D-039A5AEDA2CF/Library/Caches 0.000011 lsd.10180
+14:18:11.365015 fstatat64 brary/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Containers/Data/InternalDaemon/54DA0D55-8321-4601-B86D-039A5AEDA2CF/Library/Caches 0.000007 lsd.10180
+14:18:11.365028 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.365032 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.365052 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000011 lsd.10180
+14:18:11.365073 PAGE_IN_FILE A=0x01815c0000 0.000018 lsd.10180
+14:18:11.365085 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000009 lsd.10180
+14:18:11.365095 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.365101 fstatat64 [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+14:18:11.365110 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000004 lsd.10180
+14:18:11.365117 lstat64 [ 2] DATA/var/db/lsd/com.apple.LaunchServices.syncInterrupted 0.000004 lsd.10180
+14:18:11.365128 PAGE_IN_FILE A=0x01816dc000 0.000011 lsd.10180
+14:18:11.365371 PgIn[A] D=0x06560a20 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000224 W lsd.10180
+14:18:11.365400 PAGE_IN_FILE A=0x0186f2c000 0.000255 lsd.10180
+14:18:11.365426 PAGE_IN_FILE A=0x0186f3c000 0.000019 lsd.10180
+14:18:11.365449 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.365453 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.365462 access [ 2] (___F) DATA/var/db/lsd/com.apple.launchservices.recreate 0.000006 lsd.10180
+14:18:11.365469 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.365473 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.365481 access [ 2] (___F) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000006 lsd.10180
+14:18:11.365487 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.365491 fstatat64 [-2]/DATA/var/db/lsd 0.000004 lsd.10180
+14:18:11.365560 open_dprotected F=4 (_WC__E_________) DATA/var/db/lsd/com.apple.LaunchServices.error 0.000067 lsd.10180
+14:18:11.365562 close F=4 0.000002 lsd.10180
+14:18:11.365591 mkdirat [ 17] [-2]/DATA/var/db/lsd 0.000006 lsd.10180
+14:18:11.365595 fstatat64 [-2]/DATA/var/db/lsd 0.000005 lsd.10180
+14:18:11.365742 PgIn[A] D=0x06533b00 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000136 W lsd.10180
+14:18:11.365761 PAGE_IN_FILE A=0x0181548000 0.000157 lsd.10180
+14:18:11.365771 PAGE_IN_FILE A=0x0181674000 0.000011 lsd.10180
+14:18:11.365805 open [ 2] (R_____N________) DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000008 lsd.10180
+14:18:11.365829 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/GlobalDisclosures.plist 0.000005 lsd.10180
+14:18:11.365832 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.365835 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.365838 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.365866 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/GlobalDisclosures.plist 0.000028 lsd.10180
+14:18:11.365867 lseek F=4 O=0x00001aa5 <SEEK_END> 0.000001 lsd.10180
+14:18:11.365869 pread F=4 B=0x1aa5 O=0x1aa500000000 0.000003 lsd.10180
+14:18:11.365904 close F=4 0.000001 lsd.10180
+14:18:11.365915 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.365918 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.365921 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.365929 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/GlobalDisclosures.plist 0.000005 lsd.10180
+14:18:11.365931 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.365935 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/ProfilesDisclosures.plist 0.000004 lsd.10180
+14:18:11.365939 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/SettingsDisclosures.plist 0.000004 lsd.10180
+14:18:11.365943 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Domain/Foundation.plist 0.000003 lsd.10180
+14:18:11.365945 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Global.plist 0.000003 lsd.10180
+14:18:11.365948 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Profiles.plist 0.000003 lsd.10180
+14:18:11.365951 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Settings.plist 0.000003 lsd.10180
+14:18:11.365973 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Domain/Foundation.plist 0.000023 lsd.10180
+14:18:11.365974 lseek F=4 O=0x00000572 <SEEK_END> 0.000001 lsd.10180
+14:18:11.365975 pread F=4 B=0x572 O=0x057200000000 0.000001 lsd.10180
+14:18:11.365983 close F=4 0.000001 lsd.10180
+14:18:11.366008 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Global.plist 0.000025 lsd.10180
+14:18:11.366009 lseek F=4 O=0x000005d1 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366009 pread F=4 B=0x5d1 O=0x05d100000000 0.000001 lsd.10180
+14:18:11.366019 close F=4 0.000001 lsd.10180
+14:18:11.366024 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Profiles.plist 0.000005 lsd.10180
+14:18:11.366027 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Settings.plist 0.000003 lsd.10180
+14:18:11.366034 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Domain/Foundation.plist 0.000005 lsd.10180
+14:18:11.366038 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Global.plist 0.000004 lsd.10180
+14:18:11.366042 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Profiles.plist 0.000004 lsd.10180
+14:18:11.366046 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Settings.plist 0.000004 lsd.10180
+14:18:11.366122 RdMeta[S] D=0x00308600 B=0x2000 /dev/disk0s2 0.000144 W Carousel.10088
+14:18:11.366164 lstat64 /Volumes 0.000006 lsd.10180
+14:18:11.366169 lstat64 /Volumes/Xcode 0.000003 lsd.10180
+14:18:11.366172 lstat64 /Volumes/Xcode/Runtimes 0.000003 lsd.10180
+14:18:11.366176 lstat64 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime 0.000003 lsd.10180
+14:18:11.366180 lstat64 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents 0.000003 lsd.10180
+14:18:11.366184 lstat64 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources 0.000003 lsd.10180
+14:18:11.366187 lstat64 RR 0.000003 lsd.10180
+14:18:11.366194 lstat64 RR/System 0.000005 lsd.10180
+14:18:11.366199 lstat64 RR/System/Library 0.000005 lsd.10180
+14:18:11.366205 lstat64 RR/System/Library/Frameworks 0.000004 lsd.10180
+14:18:11.366210 lstat64 RR/System/Library/Frameworks/Foundation.framework 0.000004 lsd.10180
+14:18:11.366215 lstat64 [ 2] RR/System/Library/Frameworks/Foundation.framework/Foundation 0.000004 lsd.10180
+14:18:11.366223 stat64 RR/System/Library/Frameworks/Foundation.framework 0.000003 lsd.10180
+14:18:11.366243 access (R___) RR/System/Library/Frameworks/Foundation.framework 0.000020 lsd.10180
+14:18:11.366264 stat64 RR/System/Library/Frameworks/Foundation.framework 0.000004 lsd.10180
+14:18:11.366277 access (R___) RR/System/Library/Frameworks/Foundation.framework 0.000013 lsd.10180
+14:18:11.366285 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/GlobalDisclosures.plist 0.000004 lsd.10180
+14:18:11.366288 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.366290 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.366293 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.366307 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/GlobalDisclosures.plist 0.000015 lsd.10180
+14:18:11.366308 lseek F=4 O=0x00001aa5 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366309 pread F=4 B=0x1aa5 O=0x1aa500000000 0.000002 lsd.10180
+14:18:11.366345 close F=4 0.000001 lsd.10180
+14:18:11.366357 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000004 lsd.10180
+14:18:11.366360 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.366362 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.366370 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/GlobalDisclosures.plist 0.000004 lsd.10180
+14:18:11.366373 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.366376 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/ProfilesDisclosures.plist 0.000004 lsd.10180
+14:18:11.366380 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/SettingsDisclosures.plist 0.000004 lsd.10180
+14:18:11.366383 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Domain/CoreFoundation.plist 0.000003 lsd.10180
+14:18:11.366386 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Global.plist 0.000003 lsd.10180
+14:18:11.366389 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Profiles.plist 0.000003 lsd.10180
+14:18:11.366391 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Settings.plist 0.000003 lsd.10180
+14:18:11.366414 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Domain/CoreFoundation.plist 0.000023 lsd.10180
+14:18:11.366414 lseek F=4 O=0x00000374 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366415 pread F=4 B=0x374 O=0x037400000000 0.000001 lsd.10180
+14:18:11.366420 close F=4 0.000001 lsd.10180
+14:18:11.366435 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Global.plist 0.000014 lsd.10180
+14:18:11.366435 lseek F=4 O=0x000005d1 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366436 pread F=4 B=0x5d1 O=0x05d100000000 0.000001 lsd.10180
+14:18:11.366446 close F=4 0.000001 lsd.10180
+14:18:11.366450 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Profiles.plist 0.000004 lsd.10180
+14:18:11.366455 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Settings.plist 0.000005 lsd.10180
+14:18:11.366463 open [ 2] (R_____N_F__X___) ers/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/Domain/CoreFoundation.plist 0.000006 lsd.10180
+14:18:11.366468 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Global.plist 0.000005 lsd.10180
+14:18:11.366473 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Profiles.plist 0.000005 lsd.10180
+14:18:11.366478 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Settings.plist 0.000005 lsd.10180
+14:18:11.366492 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/GlobalDisclosures.plist 0.000013 lsd.10180
+14:18:11.366496 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000004 lsd.10180
+14:18:11.366500 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/ProfilesDisclosures.plist 0.000004 lsd.10180
+14:18:11.366504 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/SettingsDisclosures.plist 0.000004 lsd.10180
+14:18:11.366526 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/GlobalDisclosures.plist 0.000023 lsd.10180
+14:18:11.366527 lseek F=4 O=0x00001aa5 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366528 pread F=4 B=0x1aa5 O=0x1aa500000000 0.000002 lsd.10180
+14:18:11.366561 close F=4 0.000001 lsd.10180
+14:18:11.366572 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.366574 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.366577 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.366584 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/GlobalDisclosures.plist 0.000004 lsd.10180
+14:18:11.366587 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.366591 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/ProfilesDisclosures.plist 0.000004 lsd.10180
+14:18:11.366594 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/SettingsDisclosures.plist 0.000004 lsd.10180
+14:18:11.366597 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Domain/CoreFoundation.plist 0.000003 lsd.10180
+14:18:11.366600 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Global.plist 0.000003 lsd.10180
+14:18:11.366603 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Profiles.plist 0.000003 lsd.10180
+14:18:11.366605 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Settings.plist 0.000003 lsd.10180
+14:18:11.366619 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Domain/CoreFoundation.plist 0.000014 lsd.10180
+14:18:11.366620 lseek F=4 O=0x00000374 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366621 pread F=4 B=0x374 O=0x037400000000 0.000001 lsd.10180
+14:18:11.366626 close F=4 0.000001 lsd.10180
+14:18:11.366642 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Global.plist 0.000016 lsd.10180
+14:18:11.366642 lseek F=4 O=0x000005d1 <SEEK_END> 0.000001 lsd.10180
+14:18:11.366643 pread F=4 B=0x5d1 O=0x05d100000000 0.000001 lsd.10180
+14:18:11.366651 close F=4 0.000001 lsd.10180
+14:18:11.366656 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Profiles.plist 0.000004 lsd.10180
+14:18:11.366658 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Settings.plist 0.000003 lsd.10180
+14:18:11.366665 open [ 2] (R_____N_F__X___) ers/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/Domain/CoreFoundation.plist 0.000005 lsd.10180
+14:18:11.366669 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Global.plist 0.000004 lsd.10180
+14:18:11.366673 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Profiles.plist 0.000004 lsd.10180
+14:18:11.366677 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Settings.plist 0.000004 lsd.10180
+14:18:11.366717 open F=4 (R__________X___) RR/usr/libexec 0.000021 lsd.10180
+14:18:11.366732 getdirentries64 F=4 B=0xe58 0.000012 lsd.10180
+14:18:11.366744 close F=4 0.000001 lsd.10180
+14:18:11.366748 stat64 RR/usr/libexec 0.000004 lsd.10180
+14:18:11.366768 open F=4 (R__________X___) RR/usr/libexec 0.000015 lsd.10180
+14:18:11.366775 getdirentries64 F=4 B=0xe58 0.000006 lsd.10180
+14:18:11.366788 close F=4 0.000001 lsd.10180
+14:18:11.366795 stat64 RR/usr/libexec/lsd 0.000005 lsd.10180
+14:18:11.366818 open F=4 (R______________) RR/usr/libexec/lsd 0.000023 lsd.10180
+14:18:11.366819 read F=4 B=0x200 0.000001 lsd.10180
+14:18:11.366820 close F=4 0.000001 lsd.10180
+14:18:11.366826 openat [ 2] (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000005 lsd.10180
+14:18:11.366829 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000003 lsd.10180
+14:18:11.366834 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000006 lsd.10180
+14:18:11.366869 lstat64 RR/usr 0.000003 lsd.10180
+14:18:11.366877 lstat64 RR/usr/libexec 0.000004 lsd.10180
+14:18:11.366884 stat64 RR/usr/libexec 0.000004 lsd.10180
+14:18:11.366897 access (R___) RR/usr/libexec 0.000013 lsd.10180
+14:18:11.366945 open F=4 (R__________X___) RR/System/Library/Frameworks/Foundation.framework 0.000015 lsd.10180
+14:18:11.366950 getdirentries64 F=4 B=0x738 0.000005 lsd.10180
+14:18:11.366956 close F=4 0.000001 lsd.10180
+14:18:11.366960 stat64 RR/System/Library/Frameworks/Foundation.framework 0.000004 lsd.10180
+14:18:11.366976 open F=4 (R__________X___) RR/System/Library/Frameworks/Foundation.framework 0.000014 lsd.10180
+14:18:11.366981 getdirentries64 F=4 B=0x738 0.000003 lsd.10180
+14:18:11.366985 close F=4 0.000001 lsd.10180
+14:18:11.367010 open F=4 (R_____N________) RR/System/Library/Frameworks/Foundation.framework/Info.plist 0.000022 lsd.10180
+14:18:11.367011 fstat64 F=4 0.000001 lsd.10180
+14:18:11.367012 read F=4 B=0x305 0.000002 lsd.10180
+14:18:11.367013 close F=4 0.000001 lsd.10180
+14:18:11.367063 open F=4 (R__________X___) RR/System/Library/Frameworks/Foundation.framework 0.000017 lsd.10180
+14:18:11.367067 getdirentries64 F=4 B=0x738 0.000003 lsd.10180
+14:18:11.367077 close F=4 0.000001 lsd.10180
+14:18:11.367178 stat64 RR/usr/share/icu/icudt78l.dat 0.000011 lsd.10180
+14:18:11.367204 open F=4 (R______________) RR/usr/share/icu/icudt78l.dat 0.000026 lsd.10180
+14:18:11.367210 mmap F=0 A=0x0226e59000000001O=0x00000000 B=0x4000100000000 <> 0.000006 lsd.10180
+14:18:11.367211 close F=4 0.000001 lsd.10180
+14:18:11.367274 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367275 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367275 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367276 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367276 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367277 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367277 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367279 close F=4 0.000001 lsd.10180
+14:18:11.367295 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367295 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367296 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367296 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367296 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367297 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367298 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367298 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367299 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.367299 close F=4 0.000001 lsd.10180
+14:18:11.367359 stat64 DATA 0.000006 lsd.10180
+14:18:11.367409 openat F=4 (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000026 lsd.10180
+14:18:11.367409 lseek F=4 O=0x000003b8 <SEEK_END> 0.000001 lsd.10180
+14:18:11.367411 pread F=4 B=0x3b8 O=0x03b800000000 0.000001 lsd.10180
+14:18:11.367411 close F=4 0.000001 lsd.10180
+14:18:11.367421 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000004 lsd.10180
+14:18:11.367427 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000006 lsd.10180
+14:18:11.367450 openat F=4 (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000020 lsd.10180
+14:18:11.367451 lseek F=4 O=0x000003b8 <SEEK_END> 0.000001 lsd.10180
+14:18:11.367451 pread F=4 B=0x3b8 O=0x03b800000000 0.000001 lsd.10180
+14:18:11.367452 close F=4 0.000001 lsd.10180
+14:18:11.367460 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000003 lsd.10180
+14:18:11.367465 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000005 lsd.10180
+14:18:11.367481 openat F=4 (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000015 lsd.10180
+14:18:11.367481 lseek F=4 O=0x000003b8 <SEEK_END> 0.000001 lsd.10180
+14:18:11.367482 pread F=4 B=0x3b8 O=0x03b800000000 0.000001 lsd.10180
+14:18:11.367482 close F=4 0.000001 lsd.10180
+14:18:11.367490 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000003 lsd.10180
+14:18:11.367494 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000005 lsd.10180
+14:18:11.367511 openat F=4 (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000014 lsd.10180
+14:18:11.367511 lseek F=4 O=0x000003b8 <SEEK_END> 0.000001 lsd.10180
+14:18:11.367512 pread F=4 B=0x3b8 O=0x03b800000000 0.000001 lsd.10180
+14:18:11.367512 close F=4 0.000001 lsd.10180
+14:18:11.367522 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000003 lsd.10180
+14:18:11.367528 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000006 lsd.10180
+14:18:11.367545 openat F=4 (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000015 lsd.10180
+14:18:11.367545 lseek F=4 O=0x000003b8 <SEEK_END> 0.000001 lsd.10180
+14:18:11.367546 pread F=4 B=0x3b8 O=0x03b800000000 0.000001 lsd.10180
+14:18:11.367546 close F=4 0.000001 lsd.10180
+14:18:11.367554 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000003 lsd.10180
+14:18:11.367559 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.defaults.plist 0.000005 lsd.10180
+14:18:11.367620 open F=4 (R______________) private/etc/passwd 0.000041 lsd.10180
+14:18:11.367622 fstat64 F=4 0.000002 lsd.10180
+14:18:11.367623 fstat64 F=4 0.000001 lsd.10180
+14:18:11.367626 read F=4 B=0x1000 0.000002 lsd.10180
+14:18:11.367656 read F=4 B=0x1000 0.000001 lsd.10180
+14:18:11.367677 read F=4 B=0x480 0.000001 lsd.10180
+14:18:11.367683 read F=4 B=0x0 0.000001 lsd.10180
+14:18:11.367684 close F=4 0.000001 lsd.10180
+14:18:11.367706 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367707 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367707 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367708 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367708 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367708 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367709 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367709 close F=4 0.000001 lsd.10180
+14:18:11.367736 open F=4 (R______________) RR/usr/libexec/lsd 0.000024 lsd.10180
+14:18:11.367737 read F=4 B=0x4 0.000002 lsd.10180
+14:18:11.367738 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367738 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367739 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367739 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367740 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367741 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367741 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.367742 close F=4 0.000001 lsd.10180
+14:18:11.367782 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367782 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367783 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367783 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367783 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367784 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367784 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367785 close F=4 0.000001 lsd.10180
+14:18:11.367801 open F=4 (R______________) RR/usr/libexec/lsd 0.000014 lsd.10180
+14:18:11.367802 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367802 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367803 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367803 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367803 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367804 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367804 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367805 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.367805 close F=4 0.000001 lsd.10180
+14:18:11.367852 open F=4 (R______________) RR/usr/libexec/lsd 0.000017 lsd.10180
+14:18:11.367853 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367853 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367854 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367854 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367854 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367855 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367855 close F=4 0.000001 lsd.10180
+14:18:11.367871 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367872 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367872 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367873 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367873 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367873 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367874 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367874 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367874 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.367875 close F=4 0.000001 lsd.10180
+14:18:11.367918 open F=4 (R______________) RR/usr/libexec/lsd 0.000016 lsd.10180
+14:18:11.367919 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367919 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367920 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367920 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367920 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367921 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367921 close F=4 0.000001 lsd.10180
+14:18:11.367937 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.367937 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367938 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367938 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367938 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367939 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367939 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367939 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367940 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.367940 close F=4 0.000001 lsd.10180
+14:18:11.367983 open F=4 (R______________) RR/usr/libexec/lsd 0.000014 lsd.10180
+14:18:11.367983 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367983 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367984 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.367984 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.367985 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.367985 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.367986 close F=4 0.000001 lsd.10180
+14:18:11.368015 open F=4 (R______________) RR/usr/libexec/lsd 0.000026 lsd.10180
+14:18:11.368016 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368017 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368017 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368017 RdMeta[S] D=0x0030c000 B=0x2000 /dev/disk0s2 0.000164 W Carousel.10088
+14:18:11.368017 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368018 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368019 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368019 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368020 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368020 close F=4 0.000001 lsd.10180
+14:18:11.368058 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368059 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368059 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368059 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368060 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368060 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368061 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368061 close F=4 0.000001 lsd.10180
+14:18:11.368076 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368077 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368077 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368078 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368078 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368078 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368079 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368079 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368080 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368080 close F=4 0.000001 lsd.10180
+14:18:11.368121 open F=4 (R______________) RR/usr/libexec/lsd 0.000015 lsd.10180
+14:18:11.368121 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368121 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368122 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368122 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368123 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368123 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368123 close F=4 0.000001 lsd.10180
+14:18:11.368142 open F=4 (R______________) RR/usr/libexec/lsd 0.000014 lsd.10180
+14:18:11.368143 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368143 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368143 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368144 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368144 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368145 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368145 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368145 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368146 close F=4 0.000001 lsd.10180
+14:18:11.368180 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368181 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368181 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368182 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368182 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368182 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368183 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368183 close F=4 0.000001 lsd.10180
+14:18:11.368199 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368199 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368200 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368200 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368200 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368201 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368201 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368201 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368202 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368202 close F=4 0.000001 lsd.10180
+14:18:11.368242 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368243 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368243 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368244 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368244 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368244 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368245 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368245 close F=4 0.000001 lsd.10180
+14:18:11.368261 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368261 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368261 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368262 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368262 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368262 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368263 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368263 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368264 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368264 close F=4 0.000001 lsd.10180
+14:18:11.368317 open F=4 (R______________) RR/usr/libexec/lsd 0.000024 lsd.10180
+14:18:11.368318 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368318 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368318 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368319 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368319 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368320 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368320 close F=4 0.000001 lsd.10180
+14:18:11.368336 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368336 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368337 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368337 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368337 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368338 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368338 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368338 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368339 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368339 close F=4 0.000001 lsd.10180
+14:18:11.368375 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368376 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368376 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368377 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368377 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368377 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368378 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368378 close F=4 0.000001 lsd.10180
+14:18:11.368394 open F=4 (R______________) RR/usr/libexec/lsd 0.000013 lsd.10180
+14:18:11.368394 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368402 lseek F=4 O=0x00000000 <SEEK_SET> 0.000008 lsd.10180
+14:18:11.368403 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368403 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368404 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368404 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368405 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368405 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368406 close F=4 0.000001 lsd.10180
+14:18:11.368449 open F=4 (R______________) RR/usr/libexec/lsd 0.000014 lsd.10180
+14:18:11.368449 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368450 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368450 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368450 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368451 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368451 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368452 close F=4 0.000001 lsd.10180
+14:18:11.368469 open F=4 (R______________) RR/usr/libexec/lsd 0.000014 lsd.10180
+14:18:11.368470 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368470 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368470 read F=4 B=0x4 0.000001 lsd.10180
+14:18:11.368471 lseek F=4 O=0x00000000 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368471 read F=4 B=0x20 0.000001 lsd.10180
+14:18:11.368472 read F=4 B=0x6b0 0.000001 lsd.10180
+14:18:11.368472 lseek F=4 O=0x00000831 <SEEK_SET> 0.000001 lsd.10180
+14:18:11.368472 read F=4 B=0xf9b 0.000001 lsd.10180
+14:18:11.368473 close F=4 0.000001 lsd.10180
+14:18:11.368520 openat F=4 (R_____N_F__X___) [-2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.xpc.plist 0.000024 lsd.10180
+14:18:11.368521 lseek F=4 O=0x00000167 <SEEK_END> 0.000001 lsd.10180
+14:18:11.368522 pread F=4 B=0x167 O=0x016700000000 0.000001 lsd.10180
+14:18:11.368522 close F=4 0.000001 lsd.10180
+14:18:11.368527 openat [ 2] (R_____N_F__X___) ]/RR/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.xpc.plist 0.000003 lsd.10180
+14:18:11.368533 openat [ 2] (R_____N_F__X___) DATA/Library/Preferences/Logging/Subsystems/com.apple.xpc.plist 0.000007 lsd.10180
+14:18:11.369588 mmap F=0 A=0x400000000001 O=0x00000000 B=0x4000100000000 <> 0.000005 lsd.10180
+14:18:11.369589 close F=4 0.000001 lsd.10180
+14:18:11.369682 openat [ 2] (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000005 lsd.10180
+14:18:11.369684 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000003 lsd.10180
+14:18:11.369691 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000007 lsd.10180
+14:18:11.369716 open F=4 (R__________X___) RR/System/Library/Frameworks/Foundation.framework 0.000020 lsd.10180
+14:18:11.369727 getdirentries64 F=4 B=0x738 0.000006 lsd.10180
+14:18:11.369758 close F=4 0.000001 lsd.10180
+14:18:11.369784 open F=4 (R__________X___) RR/System/Library/Frameworks/Foundation.framework//en.lproj 0.000023 lsd.10180
+14:18:11.369788 getdirentries64 F=4 B=0x2a8 0.000004 lsd.10180
+14:18:11.369804 close F=4 0.000001 lsd.10180
+14:18:11.369808 open [ 2] (R__________X___) RR/System/Library/Frameworks/Foundation.framework//Base.lproj 0.000004 lsd.10180
+14:18:11.369813 open [ 2] (R__________X___) RR/System/Library/Frameworks/Foundation.framework//en_US.lproj 0.000003 lsd.10180
+14:18:11.369829 statfs64 RR/System/Library/Frameworks/Foundation.framework/en.lproj/FoundationErrors.strings 0.000007 lsd.10180
+14:18:11.369857 open F=4 (R_____N________) es/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Foundation.framework/en.lproj/FoundationErrors.strings 0.000024 lsd.10180
+14:18:11.369858 fstat64 F=4 0.000001 lsd.10180
+14:18:11.369862 mmap F=0 A=0x694800000001 O=0x00000000 B=0x4000200000000 <> 0.000004 lsd.10180
+14:18:11.369863 close F=4 0.000001 lsd.10180
+14:18:11.369894 openat [ 2] (R_____N_F__X___) -2]/RR/System/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000004 lsd.10180
+14:18:11.369896 openat [ 2] (R_____N_F__X___) lumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000002 lsd.10180
+14:18:11.369901 openat [ 2] (R_____N_F__X___) s/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.CFBundle.plist 0.000005 lsd.10180
+14:18:11.370011 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000006 lsd.10180
+14:18:11.370192 PgIn[A] D=0x06535cc0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000154 W lsd.10180
+14:18:11.370210 PAGE_IN_FILE A=0x0181980000 0.000178 lsd.10180
+14:18:11.370285 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000006 lsd.10180
+14:18:11.370343 openat F=4 (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000027 lsd.10180
+14:18:11.370343 lseek F=4 O=0x00000123 <SEEK_END> 0.000001 lsd.10180
+14:18:11.370344 pread F=4 B=0x123 O=0x012300000000 0.000001 lsd.10180
+14:18:11.370345 close F=4 0.000001 lsd.10180
+14:18:11.370354 openat [ 2] (R_____N_F__X___) Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000003 lsd.10180
+14:18:11.370360 openat [ 2] (R_____N_F__X___) n/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000005 lsd.10180
+14:18:11.370397 getattrlist [ 2] DATA/var/db/lsd/com.apple.LaunchServices-33554481-v2.csstore 0.000005 lsd.10180
+14:18:11.370428 PAGE_IN_FILE A=0x0186f14000 0.000012 lsd.10180
+14:18:11.370590 PgIn[A] D=0x06560980 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000159 W lsd.10180
+14:18:11.370606 PAGE_IN_FILE A=0x0186f18000 0.000178 lsd.10180
+14:18:11.370643 openat F=4 (R_____N_F__X___) mes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.coreservicesstore.plist 0.000027 lsd.10180
+14:18:11.370644 lseek F=4 O=0x00000083 <SEEK_END> 0.000001 lsd.10180
+14:18:11.370645 pread F=4 B=0x83 O=0x8300000000 0.000001 lsd.10180
+14:18:11.370645 close F=4 0.000001 lsd.10180
+14:18:11.370650 openat [ 2] (R_____N_F__X___) de/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.coreservicesstore.plist 0.000003 lsd.10180
+14:18:11.370657 openat [ 2] (R_____N_F__X___) ibrary/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.coreservicesstore.plist 0.000008 lsd.10180
+14:18:11.370806 PgIn[A] D=0x065609a0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000142 W lsd.10180
+14:18:11.370822 PAGE_IN_FILE A=0x0186f1c000 0.000163 lsd.10180
+14:18:11.371061 PgIn[A] D=0x06533b20 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000155 W lsd.10180
+14:18:11.371078 PAGE_IN_FILE A=0x018154c000 0.000173 lsd.10180
+14:18:11.371133 PAGE_IN_FILE A=0x0186f24000 0.000019 lsd.10180
+14:18:11.371361 PAGE_IN_FILE A=0x01e3ef8000 0.000009 lsd.10180
+14:18:11.371783 PgIn[A] D=0x06560a40 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000049 W lsd.10180
+14:18:11.371799 PAGE_IN_FILE A=0x0186f30000 0.000067 lsd.10180
+14:18:11.372663 PAGE_IN_FILE A=0x0186f28000 0.000015 lsd.10180
+14:18:11.373153 PAGE_IN_FILE A=0x01e3ef4000 0.000009 lsd.10180
+14:18:11.373344 RdMeta[S] D=0x05a87a78 B=0x200 /dev/disk0s2 /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/tapi/21/include/xsavesintrin.h/..namedfork/rsrc 0.000174 W lsd.10180
+14:18:11.373379 open F=4 (R______________) SystemVersion.plist 0.000223 lsd.10180
+14:18:11.373380 fstat64 F=4 0.000001 lsd.10180
+14:18:11.373381 read F=4 B=0x23a 0.000002 lsd.10180
+14:18:11.373382 close F=4 0.000001 lsd.10180
+14:18:11.373402 open [ 2] (R__________X___) RR/System/Library/CoreServices/SystemVersion.bundle 0.000004 lsd.10180
+14:18:11.373406 stat64 [ 2] RR/System/Library/CoreServices/SystemVersion.bundle 0.000004 lsd.10180
+14:18:11.373413 open [ 2] (R__________X___) RR/System/Library/CoreServices/SystemVersion.bundle 0.000003 lsd.10180
+14:18:11.373415 stat64 [ 2] RR/System/Library/CoreServices/SystemVersion.bundle 0.000003 lsd.10180
+14:18:11.373421 open [ 2] (R__________X___) RR/System/Library/CoreServices/SystemVersion.bundle 0.000003 lsd.10180
+14:18:11.373423 stat64 [ 2] RR/System/Library/CoreServices/SystemVersion.bundle 0.000003 lsd.10180
+14:18:11.373615 PgIn[A] D=0x06534300 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000177 W lsd.10180
+14:18:11.373631 PAGE_IN_FILE A=0x0181648000 0.000198 lsd.10180
+14:18:11.373647 getattrlist RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000012 lsd.10180
+14:18:11.373653 getfsstat64 0.000002 lsd.10180
+14:18:11.373660 getfsstat64 0.000007 lsd.10180
+14:18:11.373665 getattrlist /Volumes/Xcode 0.000004 lsd.10180
+14:18:11.373667 pathconf /Volumes/Xcode 0.000002 lsd.10180
+14:18:11.373827 PgIn[A] D=0x06533d40 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000147 W lsd.10180
+14:18:11.373843 PAGE_IN_FILE A=0x0181590000 0.000164 lsd.10180
+14:18:11.374014 PgIn[A] D=0x06533ce0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000164 W lsd.10180
+14:18:11.374030 PAGE_IN_FILE A=0x0181584000 0.000181 lsd.10180
+14:18:11.374055 openat F=4 (R_____N_F__X___) olumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000022 lsd.10180
+14:18:11.374056 lseek F=4 O=0x00000123 <SEEK_END> 0.000001 lsd.10180
+14:18:11.374057 pread F=4 B=0x123 O=0x012300000000 0.000001 lsd.10180
+14:18:11.374057 close F=4 0.000001 lsd.10180
+14:18:11.374068 openat [ 2] (R_____N_F__X___) Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/AppleInternal/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000004 lsd.10180
+14:18:11.374074 openat [ 2] (R_____N_F__X___) n/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Library/Preferences/Logging/Subsystems/com.apple.launchservices.plist 0.000006 lsd.10180
+14:18:11.374171 PgIn[A] D=0x06533d00 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000091 W lsd.10180
+14:18:11.374187 PAGE_IN_FILE A=0x0181588000 0.000108 lsd.10180
+14:18:11.374237 PgIn[A] D=0x06533d20 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000050 W lsd.10180
+14:18:11.374257 PAGE_IN_FILE A=0x018158c000 0.000070 lsd.10180
+14:18:11.374276 PAGE_IN_FILE A=0x0181558000 0.000019 lsd.10180
+14:18:11.374450 RdMeta[S] D=0x00324a80 B=0x2000 /dev/disk0s2 0.000154 W Carousel.10088
+14:18:11.374453 PgIn[A] D=0x065344a0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000172 W lsd.10180
+14:18:11.374470 PAGE_IN_FILE A=0x018167c000 0.000190 lsd.10180
+14:18:11.374484 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/GlobalDisclosures.plist 0.000006 lsd.10180
+14:18:11.374487 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.374490 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.374492 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.374509 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/GlobalDisclosures.plist 0.000017 lsd.10180
+14:18:11.374509 lseek F=4 O=0x00001aa5 <SEEK_END> 0.000001 lsd.10180
+14:18:11.374511 pread F=4 B=0x1aa5 O=0x1aa500000000 0.000002 lsd.10180
+14:18:11.374547 close F=4 0.000001 lsd.10180
+14:18:11.374558 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.374561 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/ProfilesDisclosures.plist 0.000003 lsd.10180
+14:18:11.374564 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/SettingsDisclosures.plist 0.000003 lsd.10180
+14:18:11.374576 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/GlobalDisclosures.plist 0.000007 lsd.10180
+14:18:11.374579 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000003 lsd.10180
+14:18:11.374583 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/ProfilesDisclosures.plist 0.000005 lsd.10180
+14:18:11.374588 open [ 2] (R_____N_F__X___) Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/SettingsDisclosures.plist 0.000005 lsd.10180
+14:18:11.374592 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Domain/LaunchServices.plist 0.000004 lsd.10180
+14:18:11.374596 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Global.plist 0.000004 lsd.10180
+14:18:11.374599 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Profiles.plist 0.000003 lsd.10180
+14:18:11.374603 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/Settings.plist 0.000004 lsd.10180
+14:18:11.374628 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Domain/LaunchServices.plist 0.000025 lsd.10180
+14:18:11.374628 lseek F=4 O=0x000002c4 <SEEK_END> 0.000001 lsd.10180
+14:18:11.374629 pread F=4 B=0x2c4 O=0x02c400000000 0.000001 lsd.10180
+14:18:11.374634 close F=4 0.000001 lsd.10180
+14:18:11.374649 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/Global.plist 0.000015 lsd.10180
+14:18:11.374649 lseek F=4 O=0x000005d1 <SEEK_END> 0.000001 lsd.10180
+14:18:11.374650 pread F=4 B=0x5d1 O=0x05d100000000 0.000001 lsd.10180
+14:18:11.374660 close F=4 0.000001 lsd.10180
+14:18:11.374664 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Profiles.plist 0.000005 lsd.10180
+14:18:11.374668 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Settings.plist 0.000004 lsd.10180
+14:18:11.374674 open [ 2] (R_____N_F__X___) ers/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data//Library/Preferences/FeatureFlags/Domain/LaunchServices.plist 0.000004 lsd.10180
+14:18:11.374678 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Global.plist 0.000004 lsd.10180
+14:18:11.374682 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Profiles.plist 0.000004 lsd.10180
+14:18:11.374686 open [ 2] (R_____N_F__X___) DATA//Library/Preferences/FeatureFlags/Settings.plist 0.000004 lsd.10180
+14:18:11.374856 PgIn[A] D=0x06533e80 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000161 W lsd.10180
+14:18:11.374876 PAGE_IN_FILE A=0x01815b8000 0.000183 lsd.10180
+14:18:11.374895 getattrlist /Volumes/Xcode 0.000008 lsd.10180
+14:18:11.374905 getattrlist 0.000009 lsd.10180
+14:18:11.374907 getfsstat64 0.000001 lsd.10180
+14:18:11.374914 getfsstat64 0.000007 lsd.10180
+14:18:11.374922 getattrlist /System/Volumes/Data 0.000007 lsd.10180
+14:18:11.374925 pathconf /System/Volumes/Data 0.000003 lsd.10180
+14:18:11.374934 getattrlist [ 2] /private/preboot 0.000003 lsd.10180
+14:18:11.374952 getattrlist [ 2] /private/preboot 0.000001 lsd.10180
+14:18:11.374958 getattrlist /Volumes/Xcode 0.000004 lsd.10180
+14:18:11.375116 getattrlist RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000009 lsd.10180
+14:18:11.375286 RdMeta[S] D=0x002f29d0 B=0x2000 /dev/disk0s2 0.000144 W lsd.10180
+14:18:11.375296 open [ 2] (R_____N________) RR/System/Library/CoreServices/MobileCoreTypes.bundle/Contents/PkgInfo 0.000161 lsd.10180
+14:18:11.375328 getattrlist RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000007 lsd.10180
+14:18:11.375349 getattrlist RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000005 lsd.10180
+14:18:11.375519 PgIn[A] D=0x06534340 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000165 W lsd.10180
+14:18:11.375536 PAGE_IN_FILE A=0x0181650000 0.000184 lsd.10180
+14:18:11.375552 stat64 0.000003 lsd.10180
+14:18:11.375555 getattrlist /Volumes 0.000003 lsd.10180
+14:18:11.375558 getattrlist /Volumes/Xcode 0.000003 lsd.10180
+14:18:11.375560 statfs64 /Volumes/Xcode 0.000002 lsd.10180
+14:18:11.375562 lstat64 /Volumes/Xcode 0.000002 lsd.10180
+14:18:11.375563 lstat64 /Volumes 0.000002 lsd.10180
+14:18:11.375565 getattrlist /Volumes/Xcode/Runtimes 0.000002 lsd.10180
+14:18:11.375567 getattrlist /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime 0.000002 lsd.10180
+14:18:11.375570 getattrlist /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents 0.000002 lsd.10180
+14:18:11.375572 getattrlist /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources 0.000003 lsd.10180
+14:18:11.375574 getattrlist RR 0.000003 lsd.10180
+14:18:11.375577 getattrlist RR/System 0.000003 lsd.10180
+14:18:11.375580 getattrlist RR/System/Library 0.000003 lsd.10180
+14:18:11.375583 getattrlist RR/System/Library/CoreServices 0.000003 lsd.10180
+14:18:11.375586 getattrlist RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000003 lsd.10180
+14:18:11.375628 open F=4 (R__________X___) RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000015 lsd.10180
+14:18:11.375796 RdMeta[S] D=0x002f2a30 B=0x2000 /dev/disk0s2 0.000162 W lsd.10180
+14:18:11.375940 RdMeta[S] D=0x002f2a20 B=0x2000 /dev/disk0s2 0.000131 W lsd.10180
+14:18:11.376133 RdMeta[S] D=0x002f29e0 B=0x2000 /dev/disk0s2 0.000182 W lsd.10180
+14:18:11.376313 RdMeta[S] D=0x002f2a00 B=0x2000 /dev/disk0s2 0.000162 W lsd.10180
+14:18:11.376417 RdMeta[S] D=0x002f29c0 B=0x2000 /dev/disk0s2 0.000083 W lsd.10180
+14:18:11.376428 getdirentries64 F=4 B=0x1530 0.000799 lsd.10180
+14:18:11.376451 close F=4 0.000002 lsd.10180
+14:18:11.376461 stat64 RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000008 lsd.10180
+14:18:11.376484 open F=4 (R__________X___) RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000019 lsd.10180
+14:18:11.376494 getdirentries64 F=4 B=0x1530 0.000009 lsd.10180
+14:18:11.376506 close F=4 0.000001 lsd.10180
+14:18:11.376537 open F=4 (R_____N________) RR/System/Library/CoreServices/MobileCoreTypes.bundle/Info.plist 0.000027 lsd.10180
+14:18:11.376538 fstat64 F=4 0.000001 lsd.10180
+14:18:11.376771 RdData[A] D=0x05a7b758 B=0x2d000 /dev/disk0s2 RR/System/Library/CoreServices/MobileCoreTypes.bundle/Info.plist 0.000226 W lsd.10180
+14:18:11.376797 read F=4 B=0x2c570 0.000259 lsd.10180
+14:18:11.376798 close F=4 0.000001 lsd.10180
+14:18:11.378508 PAGE_IN_FILE A=0x0181660000 0.000011 lsd.10180
+14:18:11.378535 open F=4 (R__________X___) RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000023 lsd.10180
+14:18:11.378546 getdirentries64 F=4 B=0x1530 0.000009 lsd.10180
+14:18:11.378559 close F=4 0.000001 lsd.10180
+14:18:11.378563 stat64 RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000004 lsd.10180
+14:18:11.378580 open F=4 (R__________X___) RR/System/Library/CoreServices/MobileCoreTypes.bundle 0.000015 lsd.10180
+14:18:11.378589 getdirentries64 F=4 B=0x1530 0.000008 lsd.10180
+14:18:11.378605 close F=4 0.000001 lsd.10180
+14:18:11.378626 open F=4 (R_____N________) RR/System/Library/CoreServices/MobileCoreTypes.bundle/Info.plist 0.000019 lsd.10180
+14:18:11.378627 fstat64 F=4 0.000001 lsd.10180
+14:18:11.378640 read F=4 B=0x2c570 0.000013 lsd.10180
+14:18:11.378640 close F=4 0.000001 lsd.10180
+14:18:11.380259 PAGE_IN_FILE A=0x0181654000 0.000014 lsd.10180
+14:18:11.383473 PAGE_IN_FILE A=0x01816d8000 0.000011 lsd.10180
+14:18:11.383487 getattrlist [ 2] /private/preboot 0.000003 lsd.10180
+14:18:11.383528 getattrlist [ 2] /private/preboot 0.000002 lsd.10180
+14:18:11.383745 PgIn[A] D=0x06533fe0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000179 W lsd.10180
+14:18:11.383764 PAGE_IN_FILE A=0x01815e4000 0.000203 lsd.10180
+14:18:11.383896 PgIn[A] D=0x068468e0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000128 W lsd.10180
+14:18:11.383914 PAGE_IN_FILE A=0x01e3b04000 0.000148 lsd.10180
+14:18:11.383931 PAGE_IN_FILE A=0x01889bc000 0.000011 lsd.10180
+14:18:11.384188 PgIn[A] D=0x068ca460 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000168 W lsd.10180
+14:18:11.384205 PAGE_IN_FILE A=0x01f8274000 0.000186 lsd.10180
+14:18:11.384404 PgIn[A] D=0x06535ac0 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000169 W lsd.10180
+14:18:11.384424 PAGE_IN_FILE A=0x0181940000 0.000193 lsd.10180
+14:18:11.384467 getattrlist /System/Library/CoreServices 0.000016 lsd.10180
+14:18:11.384616 PgIn[A] D=0x0652ec60 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000139 W lsd.10180
+14:18:11.384634 PAGE_IN_FILE A=0x0180b74000 0.000158 lsd.10180
+14:18:11.384776 PgIn[A] D=0x0652ff20 B=0x4000 /dev/disk0s2 RR/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 0.000122 W lsd.10180
+14:18:11.384792 PAGE_IN_FILE A=0x0180dcc000 0.000139 lsd.10180
+14:18:11.384858 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/GlobalDisclosures.plist 0.000013 lsd.10180
+14:18:11.384863 open [ 2] (R_____N_F__X___) RR//System/AppleInternal/Library/FeatureFlags/GlobalDisclosureOverrides.plist 0.000006 lsd.10180
+14:18:11.384868 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/ProfilesDisclosures.plist 0.000005 lsd.10180
+14:18:11.384871 open [ 2] (R_____N_F__X___) RR//System/Library/FeatureFlags/Unified/SettingsDisclosures.plist 0.000004 lsd.10180
+14:18:11.384894 open F=4 (R_____N_F__X___) RR//System/Library/FeatureFlags/GlobalDisclosures.plist 0.000023 lsd.10180
+14:18:11.384895 lseek F=4 O=0x00001aa5 <SEEK_END> 0.000001 lsd.10180
+(fs-lsd-window cut)
+--- fs-lsd-window exit 0
+--- fs-lsd-errors
+12102 open [ 2] (R__________X___)
+3351 fcntl F=6 [ 45]
+ 686 fcntl F=7 [ 45]
+ 303 getattrlist [ 2] DATA/Applications
+ 231 open [ 2] (R_____N_F__X___)
+ 195 fcntl F=8 [ 45]
+ 183 open [ 2] (R_____N________)
+ 180 getattrlist [ 2] /private/preboot
+ 179 getattrlist [ 2] /Volumes/Xcode/.DocumentRevisions-V100
+ 159 openat [ 2] (R_____N_F__X___)
+ 143 fcntl F=5 [ 45]
+ 84 open [ 2] (R_______F______)
+ 44 open [ 2] (R______________)
+ 36 stat64 [ 2] es/Xcode/Runtimes/watchOS
+ 29 lstat64 [ 2] Volumes/Xcode/Runtimes/watchOS
+ 29 access [ 2] (___F)
+ 26 fcntl F=10 [ 45]
+ 24 stat64 [ 2] Volumes/Xcode/Runtimes/watchOS
+ 19 stat64 [ 2] s/Xcode/Runtimes/watchOS
+ 19 lstat64 [ 2] olumes/Xcode/Runtimes/watchOS
+ 17 stat64 [ 2] e/Runtimes/watchOS
+ 17 getxattr [ 93] /Volumes/Xcode
+ 15 stat64 [ 2] mes/Xcode/Runtimes/watchOS
+ 15 stat64 [ 2] OS
+ 15 lstat64 [ 2] mes/Xcode/Runtimes/watchOS
+ 15 getattrlist [ 2] /System/Library/PrivateFrameworks/UIKitCore.framework
+ 14 mkdirat [ 17] [-2]/DATA/var/db/lsd
+ 14 lstat64 [ 2] lumes/Xcode/Runtimes/watchOS
+ 13 getxattr [ 93] /Volumes
+ 12 stat64 [ 2] ode/Runtimes/watchOS
+ 12 stat64 [ 2] RR/System/Library/CoreServices/Carousel.app/MacOS/Carousel
+ 11 stat64 [ 2] /watchOS
+ 11 getattrlist [ 2] Volumes/Xcode/Runtimes/watchOS
+ 10 stat64 [ 2] ntimes/watchOS
+ 10 stat64 [ 2] hOS
+ 10 lstat64 [ 2] s/Xcode/Runtimes/watchOS
+ 9 stat64 [ 2] imes/watchOS
+ 9 stat64 [ 2] atchOS
+ 9 stat64 [ 2] RR/System/Library/ExtensionKit/Extensions/KonaSynthesizer.appex/KonaSynthesizer
+ 9 getattrlist [ 2] mes/Xcode/Runtimes/watchOS
+ 9 fcntl F=11 [ 45]
+ 8 readlink [ 22] /watchOS
+ 8 lstat64 [ 2] umes/Xcode/Runtimes/watchOS
+ 8 getattrlist [ 2] s/Xcode/Runtimes/watchOS
+ 7 stat64 [ 2] s/watchOS
+ 7 stat64 [ 2] Runtimes/watchOS
+ 6 stat64 [ 2] lumes/Xcode/Runtimes/watchOS
+ 6 stat64 [ 2] RR/System/Library/CoreServices/SystemVersion.bundle
+ 6 readlink [ 22] s/Xcode/Runtimes/watchOS
+ 6 readlink [ 22] atchOS
+ 6 lstat64 [ 2] /Xcode/Runtimes/watchOS
+ 6 getattrlist [ 2] /System/Library/Frameworks/Messages.framework
+ 5 stat64 [ 2] /Runtimes/watchOS
+ 5 readlink [ 22] s/watchOS
+ 5 readlink [ 22] ntimes/watchOS
+ 5 lstat64 [ 2] es/Xcode/Runtimes/watchOS
+ 5 getxattr [ 93] mes/watchOS
+ 4 stat64 [ 2] code/Runtimes/watchOS
+ 4 stat64 [ 2] chOS
+ 4 stat64 [ 2] RR/System/Library/ExtensionKit/Extensions/KonaSynthesizer.appex/MacOS/KonaSynthesizer
+ 4 stat64 [ 2] 7.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/Carousel.app/PlugIns/CarouselDiagnosticExtension.appex/MacOS/CarouselDiagnosticExtension
+ 4 stat64 [ 2] /System/Library/ExtensionKit/ExtensionPointDefinitions.sysexpt
+ 4 readlink [ 2] Volumes/Xcode/Runtimes/watchOS
+ 4 readlink [ 22] ode/Runtimes/watchOS
+ 4 readlink [ 22] imes/watchOS
+ 4 getxattr [ 93] umes/Xcode/Runtimes/watchOS
+ 4 getxattr [ 93] Xcode/Runtimes/watchOS
+ 4 getxattr [ 93] /Runtimes/watchOS
+ 4 getattrlist [ 2] ntimes/watchOS
+ 4 getattrlist [ 2] mes/watchOS
+ 4 getattrlist [ 2] atchOS
+ 4 getattrlist [ 2] Runtimes/watchOS
+ 4 getattrlist [ 2] /watchOS
+ 4 fgetxattr F=4 [ 93]
+ 4 close F=-1 [ 9]
+ 3 stat64 [ 2] Xcode/Runtimes/watchOS
+ 3 stat64 [ 2] Users/admin/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/com.apple.LaunchServices.unregisteredtypes-501.db-journal
+ 3 stat64 [ 2] RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/TelephonyUtilities
+ 3 stat64 [ 2] RR/System/Library/PrivateFrameworks/DoNotDisturb.framework/DoNotDisturb
+ 3 stat64 [ 2] RR/System/Library/PrivateFrameworks/DataDetectorsCore.framework/DataDetectorsCore
+sort: Broken pipe
+--- fs-lsd-errors exit 0
+--- lsd-log-gc
+getpwuid_r did not find a match for uid 501
+73-2026-11-05 14:18:13.102 Df lsd[1925:27c4] [com.apple.appinstallation:TransactionLog] com.apple.mobilecoretypes/Unknown Persona:5:5:1:1:Building bundle record for app
+74-2026-11-05 14:18:13.103 Df lsd[1925:27c4] [com.apple.launchservices:appinstallation] No bundles to remove for com.apple.mobilecoretypes
+75-2026-11-05 14:18:13.107 Df lsd[1925:27c4] [com.apple.appinstallation:TransactionLog] com.apple.mobilecoretypes/Unknown Persona:5:5:2:0:Built bundle record for app
+76-2026-11-05 14:18:13.253 I lsd[1925:27c4] [com.apple.coreservicesstore:GC] Store wastes 531520 bytes. Will collect.
+77-2026-11-05 14:18:13.253 I lsd[1925:27c4] [com.apple.coreservicesstore:GC] Store wastes 531520 bytes. Will collect.
+78:2026-11-05 14:18:13.253 Df lsd[1925:27c4] [com.apple.coreservicesstore:GC] GCing and writing store 0x105450908 with writer 0x16b56e250
+79-2026-11-05 14:18:13.308 I lsd[1925:27c4] [com.apple.iconservices:default] Cache eviction request - `com.apple.mobilecoretypes`
+80-2026-11-05 14:18:13.308 Df lsd[1925:27c4] (libMobileGestalt.dylib) Could not get unique chip ID
+81-2026-11-05 14:18:13.309 Df lsd[1925:27c4] [com.apple.xpc:connection] [0x105435a40] activating connection: mach=true listener=false peer=false name=com.apple.iconservices
+82-2026-11-05 14:18:13.379 I lsd[1925:27c4] [com.apple.iconservices:default] Cache clear started.
+83-2026-11-05 14:18:13.383 E lsd[1925:27c4] [com.apple.launchservices:db] Error -50 registering path /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/MobileCoreTypes.bundle
+84-2026-11-05 14:18:13.383 Df lsd[1925:27c4] [com.apple.launchservices:db] Registering extension points
+86-2026-11-05 14:18:13.391 I lsd[1925:27c4] [com.apple.launchservices:registration] Registering extension point: com.apple.printing.discovery platform: 9 declaring framework: file:///System/Library/PrivateFrameworks/PrintKitUI.framework SDK: {
+87- CFBundlePackageType = "XPC!";
+88- EXRequiresLegacyInfrastructure = 1;
+89- NSExtension = {
+90- NSExtensionAttributes = {
+91- NSExtensionPointName = "com.apple.printing.discovery";
+92- NSExtensionPointVersion = "1.0";
+93- };
+94- NSExtensionContextClass = UIPrintServiceExtensionContext;
+95- NSExtensionContextHostClass = UIPrintServiceExtensionContextHost;
+96- NSExtensionPointIdentifier = "com.apple.printing.discovery";
+97- };
+98- XPCService = {
+99- JoinExistingSession = NO;
+100- RunLoopType = NSRunLoop;
+101- ServiceType = Application;
+102- "_AdditionalSubServices" = {
+103- "apple-extension-service" = 1;
+104- };
+105- "_LaunchWatchdogTimeOut" = 5;
+106- };
+107-}
+--
+8644-2026-11-05 14:18:15.560 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.tgondeviceinferenceproviderservice/Unknown Persona:5:13:2:1:end inspect ICLAppExtensionRecord
+8645-2026-11-05 14:18:15.560 Df lsd[1925:290c] [com.apple.appinstallation:TransactionLog] com.apple.aiml.UnilogTelemetryWorker/Unknown Persona:5:13:1:1:begin inspect ICLAppExtensionRecord
+8646-2026-11-05 14:18:15.560 Df lsd[1925:290c] [com.apple.appinstallation:TransactionLog] com.apple.aiml.UnilogTelemetryWorker/Unknown Persona:5:4:1:1:registering app extension
+8647-2026-11-05 14:18:15.561 I lsd[1925:290c] [com.apple.launchservices:default] Will localize strings in bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/UnilogTelemetryWorker.appex/ because LS_ENABLE_BUNDLE_LOCALI
+8648-2026-11-05 14:18:15.561 I lsd[1925:290c] [com.apple.launchservices:registration] Synthesizing NSExtension->NSExtensionPointIdentifier to com.apple.mlhost.worker for bundleID com.apple.aiml.UnilogTelemetryWorker
+8649-2026-11-05 14:18:15.561 Df lsd[1925:290c] [com.apple.appinstallation:TransactionLog] com.apple.aiml.UnilogTelemetryWorker/Unknown Persona:5:4:2:1:registered app extension
+8650-2026-11-05 14:18:15.562 Df lsd[1925:290c] [com.apple.appinstallation:TransactionLog] com.apple.aiml.UnilogTelemetryWorker/Unknown Persona:5:13:2:1:end inspect ICLAppExtensionRecord
+8651-2026-11-05 14:18:15.562 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.WatchSiriSettingsIntentsExtension/Unknown Persona:5:13:1:1:begin inspect ICLAppExtensionRecord
+8652-2026-11-05 14:18:15.562 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.WatchSiriSettingsIntentsExtension/Unknown Persona:5:4:1:1:registering app extension
+8653-2026-11-05 14:18:15.563 I lsd[1925:290b] [com.apple.launchservices:default] Will localize strings in bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WatchSiriSettingsIntentsExtension.appex/ because LS_ENABLE_B
+8654-2026-11-05 14:18:15.568 I lsd[1925:290d] [com.apple.iconservices:default] Cache eviction request - `com.apple.siri.SiriVideoAppIntents`
+8655-2026-11-05 14:18:15.568 I lsd[1925:290e] [com.apple.iconservices:default] Cache eviction request - `com.apple.quicklook.thumbnail.TextExtension`
+8656-2026-11-05 14:18:15.568 I lsd[1925:290c] [com.apple.iconservices:default] Cache eviction request - `com.apple.siri.SiriPrivateLearningAnalytics.SiriUserSegmentation`
+8657-2026-11-05 14:18:15.569 I lsd[1925:288f] [com.apple.iconservices:default] Cache eviction request - `com.apple.tgondeviceinferenceproviderservice`
+8658-2026-11-05 14:18:15.570 I lsd[1925:2903] [com.apple.iconservices:default] Cache eviction request - `com.apple.aiml.UnilogTelemetryWorker`
+8659-2026-11-05 14:18:15.571 I lsd[1925:290b] [com.apple.launchservices:registration] Synthesizing NSExtension->NSExtensionPointIdentifier to com.apple.appintents-extension for bundleID com.apple.WatchSiriSettingsIntentsExtension
+8660-2026-11-05 14:18:15.571 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.WatchSiriSettingsIntentsExtension/Unknown Persona:5:4:2:1:registered app extension
+8661-2026-11-05 14:18:15.571 I lsd[1925:27e1] [com.apple.iconservices:default] Cache eviction request - `com.apple.WatchSiriSettingsIntentsExtension`
+8662-2026-11-05 14:18:15.571 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.WatchSiriSettingsIntentsExtension/Unknown Persona:5:13:2:1:end inspect ICLAppExtensionRecord
+8663-2026-11-05 14:18:15.571 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.quicklook.thumbnail.WebExtension/Unknown Persona:5:13:1:1:begin inspect ICLAppExtensionRecord
+8664-2026-11-05 14:18:15.571 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.quicklook.thumbnail.WebExtension/Unknown Persona:5:4:1:1:registering app extension
+8665-2026-11-05 14:18:15.572 I lsd[1925:290b] [com.apple.launchservices:default] Will localize strings in bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebThumbnailExtension.appex/ because LS_ENABLE_BUNDLE_LOCALI
+8667-2026-11-05 14:18:15.573 I lsd[1925:290b] [com.apple.launchservices:registration] Registering extension com.apple.quicklook.thumbnail.WebExtension but haven't yet registered extension point com.apple.quicklook.thumbnail.secure
+8668-2026-11-05 14:18:15.573 I lsd[1925:290a] [com.apple.iconservices:default] Cache eviction request - `com.apple.quicklook.thumbnail.WebExtension`
+8669-2026-11-05 14:18:15.573 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.quicklook.thumbnail.WebExtension/Unknown Persona:5:4:2:1:registered app extension
+8670-2026-11-05 14:18:15.573 Df lsd[1925:290b] [com.apple.appinstallation:TransactionLog] com.apple.quicklook.thumbnail.WebExtension/Unknown Persona:5:13:2:1:end inspect ICLAppExtensionRecord
+8671-2026-11-05 14:18:15.573 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] Garbage collecting database after system content scan.
+8672-2026-11-05 14:18:15.573 I lsd[1925:27e2] [com.apple.coreservicesstore:GC] Forced. Will collect.
+8673-2026-11-05 14:18:15.573 I lsd[1925:27e2] [com.apple.coreservicesstore:GC] Forced. Will collect.
+8674:2026-11-05 14:18:15.573 Df lsd[1925:27e2] [com.apple.coreservicesstore:GC] GCing and writing store 0x105450908 with writer 0x16b711e00
+8675-2026-11-05 14:18:15.601 I lsd[1925:2896] [com.apple.iconservices:default] Cache clear started.
+8676-2026-11-05 14:18:15.602 I lsd[1925:290d] [com.apple.iconservices:default] Cache clear started.
+8677-2026-11-05 14:18:15.602 I lsd[1925:290e] [com.apple.iconservices:default] Cache clear started.
+8678-2026-11-05 14:18:15.603 I lsd[1925:290c] [com.apple.iconservices:default] Cache clear started.
+8679-2026-11-05 14:18:15.603 I lsd[1925:288f] [com.apple.iconservices:default] Cache clear started.
+8680-2026-11-05 14:18:15.604 I lsd[1925:2903] [com.apple.iconservices:default] Cache clear started.
+8681-2026-11-05 14:18:15.604 I lsd[1925:27e1] [com.apple.iconservices:default] Cache clear started.
+8682-2026-11-05 14:18:15.605 I lsd[1925:290a] [com.apple.iconservices:default] Cache clear started.
+8683-2026-11-05 14:18:15.614 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] finished enumerating system content.
+8684-2026-11-05 14:18:15.614 Df lsd[1925:27e2] [com.apple.launchservices:db] begin sanitize system content database
+8685-2026-11-05 14:18:15.615 I lsd[1925:27e2] [com.apple.coreservicesstore:GC] Forced. Will collect.
+8686-2026-11-05 14:18:15.615 I lsd[1925:27e2] [com.apple.coreservicesstore:GC] Forced. Will collect.
+8687:2026-11-05 14:18:15.615 Df lsd[1925:27e2] [com.apple.coreservicesstore:GC] GCing and writing store 0x105453788 with writer 0x16b711ac0
+8688-2026-11-05 14:18:15.651 Df lsd[1925:27e2] [com.apple.launchservices:db] end sanitize system content database
+8689-2026-11-05 14:18:15.652 I lsd[1925:27e2] [com.apple.coreservicesstore:default] Writing to temporary CSStore file file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(d654bef9~).csstor
+8690-2026-11-05 14:18:15.652 I lsd[1925:27e2] [com.apple.coreservicesstore:GC] Forced. Will collect.
+8691:2026-11-05 14:18:15.652 Df lsd[1925:27e2] [com.apple.coreservicesstore:GC] GCing and writing store 0x105453788 with writer 0x16b711ed0
+8692-2026-11-05 14:18:15.684 I lsd[1925:27e2] [com.apple.coreservicesstore:default] Moved temporary CSStore file file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2(d654bef9~).csstore to 
+8693-2026-11-05 14:18:15.684 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] Saved system content database to file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore
+8694-2026-11-05 14:18:15.684 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] Performing upcall to register containerized content.
+8695-2026-11-05 14:18:15.685 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] finished enumerating system content. Performing upcall to register containerized content
+8696-2026-11-05 14:18:15.685 Df lsd[1925:27e2] [com.apple.xpc:connection] [0x105718a00] activating connection: mach=true listener=false peer=false name=com.apple.mobile.installd
+8697-2026-11-05 14:18:15.687 Df lsd[1925:27e2] [com.apple.xpc:connection] [0x105718a00] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+8698-2026-11-05 14:18:15.687 Df lsd[1925:27e2] [com.apple.launchservices:appinstallation] draining outstanding containerized content
+8699-2026-11-05 14:18:15.688 I lsd[1925:27e2] [com.apple.coreservicesstore:default] Writing to temporary CSStore file file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/com.apple.LaunchServices-33554481-v2(e108c8a7~).csstore
+8700-2026-11-05 14:18:15.688 Df lsd[1925:27e2] [com.apple.coreservicesstore:GC] Writing store (no GC) 0x105450908 with writer 0x16b712460
+8701-2026-11-05 14:18:15.701 I lsd[1925:27e2] [com.apple.coreservicesstore:default] Moved temporary CSStore file file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/com.apple.LaunchServices-33554481-v2(e108c8a7~).csstore to file:///Users/a
+8702-2026-11-05 14:18:15.701 Df lsd[1925:27e2] [com.apple.launchservices:db] Successfully removed recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/var/db/lsd/com.apple.LaunchServices.dirty
+8703-2026-11-05 14:18:15.701 Df lsd[1925:27e2] [com.apple.launchservices:db] _LSSessionSave: saved database for session LSSessionKey(system: 0 uid: 501)
+8704-2026-11-05 14:18:15.701 Df lsd[1925:27e2] [com.apple.launchservices:default] [1925]: LSDatabaseBuilder: posting LSNotificationDatabaseSeedingComplete for UID 501
+8705-2026-11-05 14:18:15.774 Df lsd[1925:290a] [com.apple.launchservices:default] Noting rebuild statistics: {
+8706- containerizedContentScanTime = "0.002940875";
+8707- migration = 1;
+8708- numApplications = 50;
+8709- numPlugins = 126;
+8710- onlyCryptexContent = 0;
+8711- otherTime = "0.00013725";
+8712- rebuildReasonFlags = 9;
+8713- systemContentSaveTime = "0.07027416666666665";
+8714- systemContentScanTime = "2.184787833333333";
+8715- totalRebuildTime = "2.258140125";
+8716- userRequested = 0;
+8717-}
+8718-2026-11-05 14:18:15.776 Df lsd[1925:2890] [com.apple.xpc:connection] [0x105436bc0] invalidated because the client process (pid 1889) either cancelled the connection or exited
+8719-2026-11-05 14:18:15.776 Df lsd[1925:27e2] [com.apple.launchservices:default] Configured open staging directory for key 16777238 at file://<mac-home>/Library/Developer/CoreSimulator/Devices/D5ACEBC4-070F-46B3-8DE5-6107F3AE641B/data/Containers/Data/InternalDaemon/54DA0D55-8321-4601-B86D-039A5AE
+8720-2026-11-05 14:18:15.829 E lsd[1925:27c4] [com.apple.launchservices:appinstallation] error enumerating saved journals: Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices.InstallJournal” couldn’t be opened because there is no such file." UserInfo={NSURL=file:///Users/adm
+8721-2026-11-05 14:18:15.881 Df lsd[1925:27d1] [com.apple.xpc:connection] [0x10571a440] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[1879].0x10571a440
+--- lsd-log-gc exit 0
+launchd_sim pid 
+--- launchd-sim-args
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+ [-g grp[,grp...]] [-u [uid,uid...]]
+ [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+ ps [-L]
+--- launchd-sim-args exit 0
+--- launchd-sim-env
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+ [-u]
+ [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+ ps [-L]
+--- launchd-sim-env exit 0
+--- launchd-sim-parent
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+ [-g grp[,grp...]] [-u [uid,uid...]]
+ [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+ ps [-L]
+ps: option requires an argument -- p
+usage: ps [-AaCcEefhjlMmrSTvwXx] [-O fmt | -o fmt] [-G gid[,gid...]]
+ [-g grp[,grp...]] [-u [uid,uid...]]
+ [-p pid[,pid...]] [-t tty[,tty...]] [-U user[,user...]]
+ ps [-L]
+--- launchd-sim-parent exit 0
+--- launchd-sim-files
+--- launchd-sim-files exit 0
+--- launchd-sim-children
+--- launchd-sim-children exit 0
+--- launchd-sim-log
+total 8
+drwxr-xr-x 7 admin staff 224 Nov 5 14:18 .
+drwxr-xr-x 5 admin staff 160 Nov 5 14:18 ..
+drwxr-xr-x 3 admin staff 96 Nov 5 14:18 AppConduit
+drwxr-xr-x 4 admin staff 128 Nov 5 14:18 CrashReporter
+drwxr-xr-x 3 admin staff 96 Nov 5 14:18 MobileInstallation
+drwxr-xr-x 4 admin staff 128 Nov 5 14:18 asl
+-rw-r----- 1 admin staff 99 Nov 5 14:18 system.log
+Nov 5 14:16:14 mac-vm-apple-xcode27-runner-7v5b4-776e9dc0 bootlog[0]: BOOT_TIME 1793916974 313049
+--- launchd-sim-log exit 1
+--- helper-print
+system/com.apple.MobileInstallationHelperService = {
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc
+	type = XPCService
+	state = running
+	bundle id = com.apple.MobileInstallationHelperService
+
+	program = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+	global environment = {
+	}
+
+	inherited environment = {
+	}
+
+	default environment = {
+	}
+
+	environment = {
+	}
+
+	domain = system
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 1945
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	endpoints = {
+		"com.apple.MobileInstallationHelperService" = {
+			port = 0x3dd03
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+	}
+
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+
+	cpumon = default
+	exponential throttling grace limit = 10
+	sanitizer flags = 0x0
+
+--- helper-print exit 0
+--- helper-procinfo
+Could not get proc info PID 587: 1: Operation not permitted
+program path = /System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/Contents/MacOS/com.apple.MobileInstallationHelperService
+Could not print Mach info for pid 587: 0x5
+pressured exit info = {
+	dirty state tracked = 1
+	dirty = 0
+	pressured-exit capable = 1
+}
+
+entitlements = {
+	"com.apple.private.fpsd.client" = true;
+	"com.apple.private.security.storage.installcoordinationd" = true;
+	"com.apple.private.security.storage.appinstalld" = true;
+	"com.apple.private.MobileContainerManager.allowed" = true;
+	"com.apple.private.launchservices.cansetapplicationstrusted" = true;
+	"com.apple.private.tcc.allow" = (
+		"kTCCServiceSystemPolicyAppBundles";
+		"kTCCServiceSystemPolicyRemovableVolumes";
+	);
+};
+
+code signing info = valid
+	refuse invalid pages
+	kill on invalid pages
+	restrict
+	require enforcement
+	require library validation
+	allowed mach-o
+	platform dyld
+	entitlements validated
+	platform binary
+
+(pid 587 is not managed by launchd)
+
+--- helper-procinfo exit 0
+--- installd-print
+system/com.apple.mobile.installd = {
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.mobile.installd.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+	arguments = {
+		/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+	}
+
+	global environment = {
+	}
+
+	inherited environment = {
+	}
+
+	default environment = {
+	}
+
+	environment = {
+	}
+
+	domain = system
+	group = mobile
+
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 3
+	runs = 1
+	pid = 1943
+	immediate reason = ipc (mach)
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	event triggers = {
+			keepalive = 0
+			service = com.apple.mobile.installd
+			stream = com.apple.distnoted.matching
+			monitor = com.apple.UserEventAgent-System
+			descriptor = {
+			}
+		}
+	}
+
+	endpoints = {
+		"com.apple.mobile.installd" = {
+			port = 0x2c703
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+--- installd-print exit 0
+--- shutdown
+--- shutdown exit 0
+--- delete
+--- delete exit 0
+=== INIX-694b end

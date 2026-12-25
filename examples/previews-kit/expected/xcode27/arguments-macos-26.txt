@@ -1,0 +1,224 @@
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX3_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX3_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        4
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Arguments", arguments: [1, 2, 3]) { n in
+            Text("\(n)")
+        }
+    }
+}
+------------------------------
+examples/previews-kit/SwiftUIArguments.swift:4:2: error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+ 2 | import SwiftUI
+ 3 | 
+ 4 | #Preview("Arguments", arguments: [1, 2, 3]) { n in
+   |  |- error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |  `- note: add 'if #available' version check
+ 5 |     Text("\(n)")
+ 6 | }
+
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX7_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX7_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        8
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+            let t = s.uppercased()
+            // a comment in the body
+            Text(t)
+            Text(s)
+        }
+    }
+}
+------------------------------
+examples/previews-kit/SwiftUIArguments.swift:8:2: error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+ 6 | }
+ 7 | 
+ 8 | #Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+   |  |- error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |  `- note: add 'if #available' version check
+ 9 |     let t = s.uppercased()
+10 |     // a comment in the body
+
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX15_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX15_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        16
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *) {
+            DeveloperToolsSupport.Preview(arguments: [true, false]) { b in
+                Text(b ? "yes" : "no")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+examples/previews-kit/SwiftUIArguments.swift:16:2: error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+14 | 
+15 | @available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *)
+16 | #Preview(arguments: [true, false]) { b in Text(b ? "yes" : "no") }
+   |  `- error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+17 | 
+18 | #Preview("Labelled arguments", arguments: [1], body: { n in
+
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX17_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX17_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        18
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled arguments", arguments: [1], body: { n in
+            Text("\(n)")
+        })
+    }
+}
+------------------------------
+examples/previews-kit/SwiftUIArguments.swift:18:2: error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+16 | #Preview(arguments: [true, false]) { b in Text(b ? "yes" : "no") }
+17 | 
+18 | #Preview("Labelled arguments", arguments: [1], body: { n in
+   |  |- error: 'Preview(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |  `- note: add 'if #available' version check
+19 |     Text("\(n)")
+20 | })
+
+macro expansion #Preview:14:31: error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+`- examples/previews-kit/SwiftUIArguments.swift:6:2: note: expanded code originates here
+ 2 | import SwiftUI
+ 3 | 
+ 4 | #Preview("Arguments", arguments: [1, 2, 3]) { n in
+   | |- note: in expansion of macro 'Preview' here
+   | |- note: in expansion of macro 'Preview' here
+   | `- note: in expansion of macro 'Preview' here
+ 5 |     Text("\(n)")
+ 6 | }
+   +--- macro expansion #Preview ---------------------------------------
+   |11 |     }
+   |12 | 
+   |13 |     @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+   |   |                            `- note: add '@available' attribute to enclosing static method
+   |14 |         DeveloperToolsSupport.Preview("Arguments", arguments: [1, 2, 3]) { n in
+   |   |                               |- error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |   |                               `- note: add 'if #available' version check
+   |15 |             Text("\(n)")
+   |16 |         }
+   +--------------------------------------------------------------------
+ 7 | 
+ 8 | #Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+
+macro expansion #Preview:14:31: error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+`- examples/previews-kit/SwiftUIArguments.swift:13:2: note: expanded code originates here
+ 6 | }
+ 7 | 
+ 8 | #Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+   | |- note: in expansion of macro 'Preview' here
+   | |- note: in expansion of macro 'Preview' here
+   | `- note: in expansion of macro 'Preview' here
+ 9 |     let t = s.uppercased()
+10 |     // a comment in the body
+11 |     Text(t)
+12 |     Text(s)
+13 | }
+   +--- macro expansion #Preview ---------------------------------------
+   |11 |     }
+   |12 | 
+   |13 |     @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+   |   |                            `- note: add '@available' attribute to enclosing static method
+   |14 |         DeveloperToolsSupport.Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+   |   |                               |- error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |   |                               `- note: add 'if #available' version check
+   |15 |             let t = s.uppercased()
+   |16 |             // a comment in the body
+   +--------------------------------------------------------------------
+14 | 
+15 | @available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *)
+
+macro expansion #Preview:15:35: error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+`- examples/previews-kit/SwiftUIArguments.swift:16:67: note: expanded code originates here
+14 | 
+15 | @available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *)
+16 | #Preview(arguments: [true, false]) { b in Text(b ? "yes" : "no") }
+   | |- note: in expansion of macro 'Preview' here
+   | |- note: in expansion of macro 'Preview' here
+   | `- note: in expansion of macro 'Preview' here
+   +--- macro expansion #Preview ---------------------------------------
+   |11 |     }
+   |12 | 
+   |13 |     @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+   |   |                            `- note: add '@available' attribute to enclosing static method
+   |14 |         if #available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *) {
+   |15 |             DeveloperToolsSupport.Preview(arguments: [true, false]) { b in
+   |   |                                   |- error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |   |                                   `- note: add 'if #available' version check
+   |16 |                 Text(b ? "yes" : "no")
+   |17 |             }
+   +--------------------------------------------------------------------
+17 | 
+18 | #Preview("Labelled arguments", arguments: [1], body: { n in
+
+macro expansion #Preview:14:31: error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+`- examples/previews-kit/SwiftUIArguments.swift:20:3: note: expanded code originates here
+16 | #Preview(arguments: [true, false]) { b in Text(b ? "yes" : "no") }
+17 | 
+18 | #Preview("Labelled arguments", arguments: [1], body: { n in
+   | |- note: in expansion of macro 'Preview' here
+   | |- note: in expansion of macro 'Preview' here
+   | `- note: in expansion of macro 'Preview' here
+19 |     Text("\(n)")
+20 | })
+   +--- macro expansion #Preview ---------------------------------------
+   |11 |     }
+   |12 | 
+   |13 |     @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+   |   |                            `- note: add '@available' attribute to enclosing static method
+   |14 |         DeveloperToolsSupport.Preview("Labelled arguments", arguments: [1], body: { n in
+   |   |                               |- error: 'init(_:traits:arguments:body:)' is only available in macOS 27.0 or newer
+   |   |                               `- note: add 'if #available' version check
+   |15 |             Text("\(n)")
+   |16 |         })
+   +--------------------------------------------------------------------
+21 | 
+rc=1
+

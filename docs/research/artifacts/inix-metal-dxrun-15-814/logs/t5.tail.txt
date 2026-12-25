@@ -1,0 +1,25 @@
+2 errors generated.
+STEP c-mx_directional_light rc=1 ms=1011
+.data/scratch/20261206-metal-814/engine/UE_5.9-mac/Engine/Binaries/ThirdParty/MaterialX/libraries/lights/genmsl/mx_spot_light.metal:1:20: error: unknown type name 'LightData'
+void mx_spot_light(LightData light, float3 position, thread lightshader& result)
+                   ^
+.data/scratch/20261206-metal-814/engine/UE_5.9-mac/Engine/Binaries/ThirdParty/MaterialX/libraries/lights/genmsl/mx_spot_light.metal:1:61: error: unknown type name 'lightshader'
+void mx_spot_light(LightData light, float3 position, thread lightshader& result)
+                                                            ^
+.data/scratch/20261206-metal-814/engine/UE_5.9-mac/Engine/Binaries/ThirdParty/MaterialX/libraries/lights/genmsl/mx_spot_light.metal:4:49: error: use of undeclared identifier 'M_FLOAT_EPS'
+    float distance = length(result.direction) + M_FLOAT_EPS;
+                                                ^
+.data/scratch/20261206-metal-814/engine/UE_5.9-mac/Engine/Binaries/ThirdParty/MaterialX/libraries/lights/genmsl/mx_spot_light.metal:5:64: error: use of undeclared identifier 'M_FLOAT_EPS'
+    float attenuation = pow(distance + 1.0, light.decay_rate + M_FLOAT_EPS);
+                                                               ^
+.data/scratch/20261206-metal-814/engine/UE_5.9-mac/Engine/Binaries/ThirdParty/MaterialX/libraries/lights/genmsl/mx_spot_light.metal:11:29: error: use of undeclared identifier 'smoothstep'
+    float spotAttenuation = smoothstep(low, high, cosDir);
+                            ^
+5 errors generated.
+STEP c-mx_spot_light rc=1 ms=1089
+ls: cannot access '*.air': No such file or directory
+LLVM ERROR: Error opening '*.air': No such file or directory!
+STEP metallib-link rc=1 ms=722
+ls: cannot access 'mx.metallib': No such file or directory
+.data/scratch/20261206-metal-814/mt/Metal.xctoolchain/usr/metal/current/bin/metal-nm: error: mx.metallib: No such file or directory.
+STEP metal-nm rc=1 ms=624

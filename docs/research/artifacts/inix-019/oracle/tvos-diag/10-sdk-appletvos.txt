@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-sdk-appletvos/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --sdk /Applications/Xcode_26.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk
+exit=255

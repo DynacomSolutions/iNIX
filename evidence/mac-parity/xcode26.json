@@ -1,0 +1,95 @@
+{
+  "cases": {
+    "bundle-consumerapp": {
+      "bundle_id": "uk.co.dynacom.inix.consumerapp",
+      "executable": "ConsumerApp",
+      "files": [
+        "ConsumerApp",
+        "Info.plist"
+      ],
+      "macho": {
+        "adhoc": true,
+        "cputype": "arm64",
+        "entitlements": {
+          "com.apple.security.get-task-allow": true,
+          "com.dynacom.inix.parity": true
+        },
+        "filetype": "execute",
+        "has_code_signature": true,
+        "minos": "16.0",
+        "platform": "iossimulator"
+      },
+      "package_type": "APPL"
+    },
+    "clang-macos-hello": {
+      "exit_code": 0,
+      "macho": {
+        "cputype": "arm64",
+        "filetype": "execute",
+        "minos": "11.0",
+        "platform": "macos"
+      },
+      "stdout": "11"
+    },
+    "clang-macos-selftest": {
+      "deliberate_failure_seen": true,
+      "fail_exit_code": 1,
+      "launchd_guard": "ok",
+      "ok_cases": 7,
+      "pass_exit_code": 0
+    },
+    "codesign-entitlements": {
+      "adhoc": true,
+      "entitlements": {
+        "com.apple.security.get-task-allow": true,
+        "com.dynacom.inix.parity": true
+      },
+      "has_code_signature": true
+    },
+    "swift-iossim-consumerhost": {
+      "macho": {
+        "cputype": "arm64",
+        "filetype": "execute",
+        "minos": "16.0",
+        "platform": "iossimulator"
+      }
+    },
+    "swift-macos-consumerhost": {
+      "exit_code": 0,
+      "macho": {
+        "cputype": "arm64",
+        "filetype": "execute",
+        "minos": "13.0",
+        "platform": "macos"
+      },
+      "stdout": "{\"name\":\"parity\",\"ui\":\"NSView\"}"
+    }
+  },
+  "fixture_tree": "e329e1451beb3cee53d38b988cb5f36019075475",
+  "host": {
+    "machine": "arm64",
+    "system": "Darwin"
+  },
+  "mac_runner": "xcode26",
+  "run": {
+    "job": "mac-regression",
+    "run_attempt": "1",
+    "run_id": "48951777305",
+    "runner_name": "rw-mac-vm-1afe7cd9",
+    "workflow": "DynacomSolutions/iNIX/.github/workflows/mac-parity-regression.yml",
+    "workflow_sha": "4ac7488f5e95d9a29adbbd7c6b623f7c86a87705"
+  },
+  "schema_version": "mac-parity-v3",
+  "side": "mac",
+  "source_sha": "60d4b25bc52d5ab0746a180b2e3737765baa3da6",
+  "toolchain": {
+    "build": "17A324",
+    "clang": "Apple clang version 17.0.0 (clang-1700.3.19.1)",
+    "iossim_sdk": "26.0",
+    "macos": "26.5",
+    "macos_build": "25F71",
+    "macos_sdk": "26.0",
+    "swift": "Apple Swift version 6.2 (swiftlang-6.2.0.19.9 clang-1700.3.19.1)",
+    "xcode": "26.0"
+  }
+}

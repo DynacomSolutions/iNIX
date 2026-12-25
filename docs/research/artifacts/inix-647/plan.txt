@@ -1,0 +1,40 @@
+# 4.INIX-647: texture filtering fixtures (examples/vm-runtime-fixtures/src/fx647.metal). Same plan format as 4.INIX-611. Outputs stay at 64 KiB or less: the Actions log drops a longer line.
+case fx@macosx:fx_filt_x kernel fx647.metallib fx_filt_x grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  smp k 0
+  buf k 0 65536 1 16 0:16:f32
+  buf k 2 32768 1 8 0:8:f32
+end
+case fx@macosx:fx_filt_y kernel fx647.metallib fx_filt_y grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  smp k 0
+  buf k 0 65536 1 16 0:16:f32
+  buf k 2 32768 1 8 0:8:f32
+end
+case fx@macosx:fx_filt_r kernel fx647.metallib fx_filt_r grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  smp k 0
+  buf k 0 65536 1 16 0:16:f32
+  buf k 1 32768 0 8 0:8:f32
+  buf k 2 32768 1 8 0:8:f32
+end
+case fx@macosx:fx_filt_rh kernel fx647.metallib fx_filt_rh grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  smp k 0
+  buf k 0 32768 1 8 0:8:f16
+  buf k 1 32768 0 8 0:8:f32
+  buf k 2 32768 1 8 0:8:f32
+end
+case fx@macosx:fx_filt_n kernel fx647.metallib fx_filt_n grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  buf k 0 65536 1 16 0:16:f32
+  buf k 1 32768 0 8 0:8:f32
+  buf k 2 32768 1 8 0:8:f32
+  buf k 3 65536 1 16 0:16:f32
+  buf k 4 65536 1 16 0:16:f32
+end
+case fx@macosx:fx_vary render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex fx647.metallib fx_vary target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf f 0 16384 1 16 0:16:f32
+end

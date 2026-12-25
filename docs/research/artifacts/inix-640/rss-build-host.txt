@@ -1,0 +1,5 @@
+# lipo -info /usr/lib/dyld under dxrun on <ci-node> (qemu-aarch64), getrusage of the child: wall time, peak RSS, page faults
+/var/tmp/inix-616/root (original)   10.05s maxrss 358 MB minflt 100162 majflt 1710
+/var/tmp/inix-640/root (pre-bound)   0.74s maxrss 73 MB minflt 3817 majflt 31
+/var/tmp/inix-616/root (original)   22.67s maxrss 364 MB minflt 98908 majflt 1322
+/var/tmp/inix-640/root (pre-bound)   0.71s maxrss 78 MB minflt 3765 majflt 13

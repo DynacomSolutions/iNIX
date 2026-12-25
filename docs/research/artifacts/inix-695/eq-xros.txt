@@ -1,0 +1,26 @@
+list-runtimes                EQ
+list-devicetypes             EQ
+create                       EQ
+list-devices-shutdown        EQ
+boot                         EQ
+bootstatus                   EQ
+list-devices-booted          EQ
+spawn                        EQ
+install-lab                  EQ
+container-lab                EQ
+listapps-lab                 EQ
+install-probe                EQ
+launch-probe                 REFUSED  no oracle: on the Mac VM every visionOS launch fails, SurfBoard crashes (exit 5, 10.INIX-485)
+launch-lab                   REFUSED  no oracle: as launch-probe; on Linux VisionLab starts and is still running at terminate
+lab-alive                    EQ
+terminate-lab                REFUSED  no oracle: follows the launch the Mac VM cannot do
+uninstall-lab                EQ
+container-after-uninstall    EQ
+uninstall-probe              EQ
+xctest-control               EQ
+xctest-unittests             EQ
+xctest-swifttests            EQ
+shutdown                     EQ
+delete                       EQ
+device-dir-after-delete      EQ
+xros: ok

@@ -1,0 +1,19 @@
+screenprobe: launch cadisplay bounds {{0, 0}, {1206, 2622}}
+screenprobe: launch bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: launch rbs taskState 4 visibility 1 endowments com.apple.frontboard.visibility
+screenprobe: connect bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: connect scene UIWindowScene state -1 windows 1 frame {{0, 0}, {402, 874}} key 1 safeArea {62, 0, 34, 0}
+screenprobe: connect rbs taskState 4 visibility 1 endowments com.apple.boardservices.endpoint-injection,com.apple.frontboard.visibility
+screenprobe: active bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: active scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1 safeArea {62, 0, 34, 0}
+screenprobe: active rbs taskState 4 visibility 1 endowments com.apple.boardservices.endpoint-injection,com.apple.frontboard.visibility
+screenprobe: active cadisplay bounds {{0, 0}, {1206, 2622}}
+screenprobe: t10 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t10 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1 safeArea {62, 0, 34, 0}
+screenprobe: t10 rbs taskState 4 visibility 1 endowments com.apple.boardservices.endpoint-injection,com.apple.frontboard.visibility
+screenprobe: t20 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t20 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1 safeArea {62, 0, 34, 0}
+screenprobe: t20 rbs taskState 4 visibility 1 endowments com.apple.boardservices.endpoint-injection,com.apple.frontboard.visibility
+screenprobe: t30 bounds {{0, 0}, {402, 874}} scale 3 nativeBounds {{0, 0}, {1206, 2622}} nativeScale 3 fps 60
+screenprobe: t30 scene UIWindowScene state 0 windows 1 frame {{0, 0}, {402, 874}} key 1 safeArea {62, 0, 34, 0}
+screenprobe: t30 rbs taskState 4 visibility 1 endowments com.apple.boardservices.endpoint-injection,com.apple.frontboard.visibility

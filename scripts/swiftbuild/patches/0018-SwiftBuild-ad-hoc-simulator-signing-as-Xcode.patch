@@ -1,0 +1,45 @@
+From 083949b46251c4361e53d1fc6a0bc12403e2d265 Mon Sep 17 00:00:00 2001
+From: iNIX <inix@dynacom.solutions>
+Date: Sat, 31 Oct 2026 09:00:00 +0700
+Subject: [PATCH 18/19] SwiftBuild: ad hoc simulator signing as Xcode
+
+---
+ .../SWBServiceConsoleBuildCommand.swift          | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+index 3f66eb6..59763fd 100644
+--- a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
++++ b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+@@ -493,5 +493,9 @@ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sen
+         if identity == "-" && !provisioningSourceData.supportsEntitlements {
+             // Only an executable (MACH_O_TYPE mh_execute) takes entitlements, as in Xcode: a framework, bundle or library is signed and linked without them.
+-            return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: [:], simulatedEntitlements: [:], appIdentifierPrefix: nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
++            // 3.INIX-609: except on a simulator with CODE_SIGN_ENTITLEMENTS set, where Xcode puts the project entitlements (no application-identifier)
++            // into the framework's __entitlements and signs it with an empty entitlements file.
++            let simulator = provisioningSourceData.entitlementsDestination == "__entitlements"
++            let teamPrefix = (provisioningSourceData.teamID ?? "").isEmpty ? "FAKETEAMID" : provisioningSourceData.teamID!
++            return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: [:], simulatedEntitlements: simulator ? provisioningSourceData.projectEntitlements ?? [:] : [:], appIdentifierPrefix: simulator ? teamPrefix + "." : nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
+         } else if identity == "-" {
+             let signedEntitlements = provisioningSourceData.entitlementsDestination == "Signature"
+@@ -499,9 +503,15 @@ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sen
+             : [:]
+ 
++            // Xcode's simulated entitlements name the application identifier with the team prefix, FAKETEAMID without a team, and
++            // $(AppIdentifierPrefix) in the project entitlements is that prefix and a dot. (3.INIX-609)
++            let simulator = provisioningSourceData.entitlementsDestination == "__entitlements"
++            let teamPrefix = (provisioningSourceData.teamID ?? "").isEmpty ? "FAKETEAMID" : provisioningSourceData.teamID!
+             let simulatedEntitlements = provisioningSourceData.entitlementsDestination == "__entitlements"
+-            ? provisioningSourceData.productTypeEntitlements.merging(["application-identifier": .plString(provisioningSourceData.bundleIdentifier)], uniquingKeysWith: { _, new in new }).merging(provisioningSourceData.projectEntitlements ?? [:], uniquingKeysWith: { _, new in new })
++            ? provisioningSourceData.productTypeEntitlements.merging(["application-identifier": .plString(teamPrefix + "." + provisioningSourceData.bundleIdentifier)], uniquingKeysWith: { _, new in new }).merging(provisioningSourceData.projectEntitlements ?? [:], uniquingKeysWith: { _, new in new })
+             : [:]
+ 
+-            return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: signedEntitlements.merging(provisioningSourceData.sdkRoot.contains("simulator") ? ["get-task-allow": .plBool(true)] : [:], uniquingKeysWith: { _, new  in new }), simulatedEntitlements: simulatedEntitlements, appIdentifierPrefix: nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
++            // Xcode signs an ad hoc simulator executable with no entitlements: the simulated ones go into __entitlements and __ents_der, and
++            // the signature carries none (no get-task-allow), so CodeSign gets no --entitlements file. (3.INIX-609)
++            return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: signedEntitlements, simulatedEntitlements: simulatedEntitlements, appIdentifierPrefix: simulator ? teamPrefix + "." : nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
+         } else if identity.isEmpty {
+             return SWBProvisioningTaskInputs()
+-- 
+2.56.0
+

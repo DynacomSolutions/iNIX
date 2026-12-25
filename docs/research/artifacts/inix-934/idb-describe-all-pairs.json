@@ -1,0 +1,2616 @@
+[
+ {
+  "AXFrame": "{{0, 0}, {402, 874}}",
+  "AXLabel": "ScreenProbe",
+  "AXUniqueId": null,
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 874,
+   "width": 402,
+   "x": 0,
+   "y": 0
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXApplication",
+  "role_description": "application",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "None"
+  ],
+  "type": "Application"
+ },
+ {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{20, 160}, {100, 40}}",
+  "AXLabel": "Tap",
+  "AXUniqueId": "probe.button",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 40,
+   "width": 100,
+   "x": 20,
+   "y": 160
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{20, 210}, {63, 28}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.switch",
+  "AXValue": "1",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 28,
+   "width": 63,
+   "x": 20,
+   "y": 210
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "Button"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{20, 250}, {200, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider",
+  "AXValue": 0.5,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 250
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{20, 290}, {200, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.field",
+  "AXValue": "Name",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 200,
+   "x": 20,
+   "y": 290
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextOperationsAvailable",
+   "TextEntry"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{10, 335}, {60, 10}}",
+  "AXLabel": "T20000000000001",
+  "AXUniqueId": "probe.trait.20000000000001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "Button"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{74, 335}, {60, 10}}",
+  "AXLabel": "T20000000000020",
+  "AXUniqueId": "probe.trait.20000000000020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{138, 335}, {60, 10}}",
+  "AXLabel": "T20000000400000",
+  "AXUniqueId": "probe.trait.20000000400000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{202, 335}, {60, 10}}",
+  "AXLabel": "T20000000000002",
+  "AXUniqueId": "probe.trait.20000000000002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Toggle",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{266, 335}, {60, 10}}",
+  "AXLabel": "T20000000000004",
+  "AXUniqueId": "probe.trait.20000000000004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Toggle",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{330, 335}, {60, 10}}",
+  "AXLabel": "T20001000000000",
+  "AXUniqueId": "probe.trait.20001000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Map",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{10, 347}, {60, 10}}",
+  "AXLabel": "T20000000000040",
+  "AXUniqueId": "probe.trait.20000000000040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "StaticText"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{74, 347}, {60, 10}}",
+  "AXLabel": "T20002000000000",
+  "AXUniqueId": "probe.trait.20002000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "TextOperationsAvailable",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{138, 347}, {60, 10}}",
+  "AXLabel": "T20000000001000",
+  "AXUniqueId": "probe.trait.20000000001000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{202, 347}, {60, 10}}",
+  "AXLabel": "T20000000010000",
+  "AXUniqueId": "probe.trait.20000000010000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Header",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{266, 347}, {60, 10}}",
+  "AXLabel": "T20000000040000",
+  "AXUniqueId": "probe.trait.20000000040000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "TextEntry"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{330, 347}, {60, 10}}",
+  "AXLabel": "T20000000100000",
+  "AXUniqueId": "probe.trait.20000000100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Toggle",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 359}, {60, 10}}",
+  "AXLabel": "T20000010000000",
+  "AXUniqueId": "probe.trait.20000010000000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "TabButton",
+   "Toggle",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 359}, {60, 10}}",
+  "AXLabel": "T21",
+  "AXUniqueId": "probe.trait.21",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 359}, {60, 10}}",
+  "AXLabel": "T400001",
+  "AXUniqueId": "probe.trait.400001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 359}, {60, 10}}",
+  "AXLabel": "T3",
+  "AXUniqueId": "probe.trait.3",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 359}, {60, 10}}",
+  "AXLabel": "T5",
+  "AXUniqueId": "probe.trait.5",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 359}, {60, 10}}",
+  "AXLabel": "T1000000001",
+  "AXUniqueId": "probe.trait.1000000001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 371}, {60, 10}}",
+  "AXLabel": "T41",
+  "AXUniqueId": "probe.trait.41",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "StaticText",
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 371}, {60, 10}}",
+  "AXLabel": "T2000000001",
+  "AXUniqueId": "probe.trait.2000000001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextOperationsAvailable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 371}, {60, 10}}",
+  "AXLabel": "T1001",
+  "AXUniqueId": "probe.trait.1001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Adjustable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 371}, {60, 10}}",
+  "AXLabel": "T10001",
+  "AXUniqueId": "probe.trait.10001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 371}, {60, 10}}",
+  "AXLabel": "T40001",
+  "AXUniqueId": "probe.trait.40001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 371}, {60, 10}}",
+  "AXLabel": "T100001",
+  "AXUniqueId": "probe.trait.100001",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "RadioButton",
+   "Button"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 383}, {60, 10}}",
+  "AXLabel": "T10000001",
+  "AXUniqueId": "probe.trait.10000001",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "Button"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 383}, {60, 10}}",
+  "AXLabel": "T400020",
+  "AXUniqueId": "probe.trait.400020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "LaunchIcon",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 383}, {60, 10}}",
+  "AXLabel": "T22",
+  "AXUniqueId": "probe.trait.22",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 383}, {60, 10}}",
+  "AXLabel": "T24",
+  "AXUniqueId": "probe.trait.24",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 383}, {60, 10}}",
+  "AXLabel": "T1000000020",
+  "AXUniqueId": "probe.trait.1000000020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Map",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 383}, {60, 10}}",
+  "AXLabel": "T60",
+  "AXUniqueId": "probe.trait.60",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 395}, {60, 10}}",
+  "AXLabel": "T2000000020",
+  "AXUniqueId": "probe.trait.2000000020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 395}, {60, 10}}",
+  "AXLabel": "T1020",
+  "AXUniqueId": "probe.trait.1020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 395}, {60, 10}}",
+  "AXLabel": "T10020",
+  "AXUniqueId": "probe.trait.10020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Header",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 395}, {60, 10}}",
+  "AXLabel": "T40020",
+  "AXUniqueId": "probe.trait.40020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "Scrollable",
+   "TextEntry"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 395}, {60, 10}}",
+  "AXLabel": "T100020",
+  "AXUniqueId": "probe.trait.100020",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{330, 395}, {60, 10}}",
+  "AXLabel": "T10000020",
+  "AXUniqueId": "probe.trait.10000020",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "KeyboardKey",
+   "TabButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 407}, {60, 10}}",
+  "AXLabel": "T400002",
+  "AXUniqueId": "probe.trait.400002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 407}, {60, 10}}",
+  "AXLabel": "T400004",
+  "AXUniqueId": "probe.trait.400004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 407}, {60, 10}}",
+  "AXLabel": "T1000400000",
+  "AXUniqueId": "probe.trait.1000400000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Map",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 407}, {60, 10}}",
+  "AXLabel": "T400040",
+  "AXUniqueId": "probe.trait.400040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 407}, {60, 10}}",
+  "AXLabel": "T2000400000",
+  "AXUniqueId": "probe.trait.2000400000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 407}, {60, 10}}",
+  "AXLabel": "T401000",
+  "AXUniqueId": "probe.trait.401000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 419}, {60, 10}}",
+  "AXLabel": "T410000",
+  "AXUniqueId": "probe.trait.410000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "LaunchIcon",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 419}, {60, 10}}",
+  "AXLabel": "T440000",
+  "AXUniqueId": "probe.trait.440000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "Scrollable",
+   "TextEntry"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 419}, {60, 10}}",
+  "AXLabel": "T500000",
+  "AXUniqueId": "probe.trait.500000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 419}, {60, 10}}",
+  "AXLabel": "T10400000",
+  "AXUniqueId": "probe.trait.10400000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "LaunchIcon",
+   "TabButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 419}, {60, 10}}",
+  "AXLabel": "T6",
+  "AXUniqueId": "probe.trait.6",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link",
+   "Image"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{330, 419}, {60, 10}}",
+  "AXLabel": "T1000000002",
+  "AXUniqueId": "probe.trait.1000000002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Map",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{10, 431}, {60, 10}}",
+  "AXLabel": "T42",
+  "AXUniqueId": "probe.trait.42",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link",
+   "StaticText"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{74, 431}, {60, 10}}",
+  "AXLabel": "T2000000002",
+  "AXUniqueId": "probe.trait.2000000002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextOperationsAvailable",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{138, 431}, {60, 10}}",
+  "AXLabel": "T1002",
+  "AXUniqueId": "probe.trait.1002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{202, 431}, {60, 10}}",
+  "AXLabel": "T10002",
+  "AXUniqueId": "probe.trait.10002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{266, 431}, {60, 10}}",
+  "AXLabel": "T40002",
+  "AXUniqueId": "probe.trait.40002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link",
+   "TextEntry"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{330, 431}, {60, 10}}",
+  "AXLabel": "T100002",
+  "AXUniqueId": "probe.trait.100002",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 443}, {60, 10}}",
+  "AXLabel": "T10000002",
+  "AXUniqueId": "probe.trait.10000002",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "TabButton",
+   "Link",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 443}, {60, 10}}",
+  "AXLabel": "T1000000004",
+  "AXUniqueId": "probe.trait.1000000004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Map",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{138, 443}, {60, 10}}",
+  "AXLabel": "T44",
+  "AXUniqueId": "probe.trait.44",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "StaticText"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{202, 443}, {60, 10}}",
+  "AXLabel": "T2000000004",
+  "AXUniqueId": "probe.trait.2000000004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextOperationsAvailable",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{266, 443}, {60, 10}}",
+  "AXLabel": "T1004",
+  "AXUniqueId": "probe.trait.1004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{330, 443}, {60, 10}}",
+  "AXLabel": "T10004",
+  "AXUniqueId": "probe.trait.10004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{10, 455}, {60, 10}}",
+  "AXLabel": "T40004",
+  "AXUniqueId": "probe.trait.40004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "TextEntry"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{74, 455}, {60, 10}}",
+  "AXLabel": "T100004",
+  "AXUniqueId": "probe.trait.100004",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{138, 455}, {60, 10}}",
+  "AXLabel": "T10000004",
+  "AXUniqueId": "probe.trait.10000004",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "TabButton",
+   "Image",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 455}, {60, 10}}",
+  "AXLabel": "T1000000040",
+  "AXUniqueId": "probe.trait.1000000040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "StaticText"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{266, 455}, {60, 10}}",
+  "AXLabel": "T3000000000",
+  "AXUniqueId": "probe.trait.3000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Map",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{330, 455}, {60, 10}}",
+  "AXLabel": "T1000001000",
+  "AXUniqueId": "probe.trait.1000001000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Map",
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{10, 467}, {60, 10}}",
+  "AXLabel": "T1000010000",
+  "AXUniqueId": "probe.trait.1000010000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Header",
+   "Map",
+   "Scrollable"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{74, 467}, {60, 10}}",
+  "AXLabel": "T1000040000",
+  "AXUniqueId": "probe.trait.1000040000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "TextEntry"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{138, 467}, {60, 10}}",
+  "AXLabel": "T1000100000",
+  "AXUniqueId": "probe.trait.1000100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Map",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 467}, {60, 10}}",
+  "AXLabel": "T1010000000",
+  "AXUniqueId": "probe.trait.1010000000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Map",
+   "TabButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 467}, {60, 10}}",
+  "AXLabel": "T2000000040",
+  "AXUniqueId": "probe.trait.2000000040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextOperationsAvailable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{330, 467}, {60, 10}}",
+  "AXLabel": "T1040",
+  "AXUniqueId": "probe.trait.1040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Adjustable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{10, 479}, {60, 10}}",
+  "AXLabel": "T10040",
+  "AXUniqueId": "probe.trait.10040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{74, 479}, {60, 10}}",
+  "AXLabel": "T40040",
+  "AXUniqueId": "probe.trait.40040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{138, 479}, {60, 10}}",
+  "AXLabel": "T100040",
+  "AXUniqueId": "probe.trait.100040",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "RadioButton",
+   "StaticText"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 479}, {60, 10}}",
+  "AXLabel": "T10000040",
+  "AXUniqueId": "probe.trait.10000040",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "StaticText"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 479}, {60, 10}}",
+  "AXLabel": "T2000001000",
+  "AXUniqueId": "probe.trait.2000001000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{330, 479}, {60, 10}}",
+  "AXLabel": "T2000010000",
+  "AXUniqueId": "probe.trait.2000010000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{10, 491}, {60, 10}}",
+  "AXLabel": "T2000040000",
+  "AXUniqueId": "probe.trait.2000040000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextOperationsAvailable",
+   "TextEntry"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{74, 491}, {60, 10}}",
+  "AXLabel": "T2000100000",
+  "AXUniqueId": "probe.trait.2000100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextOperationsAvailable",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{138, 491}, {60, 10}}",
+  "AXLabel": "T2010000000",
+  "AXUniqueId": "probe.trait.2010000000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "TabButton",
+   "TextOperationsAvailable",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 491}, {60, 10}}",
+  "AXLabel": "T11000",
+  "AXUniqueId": "probe.trait.11000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{266, 491}, {60, 10}}",
+  "AXLabel": "T41000",
+  "AXUniqueId": "probe.trait.41000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Adjustable",
+   "TextEntry"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{330, 491}, {60, 10}}",
+  "AXLabel": "T101000",
+  "AXUniqueId": "probe.trait.101000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 503}, {60, 10}}",
+  "AXLabel": "T10001000",
+  "AXUniqueId": "probe.trait.10001000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "TabButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 503}, {60, 10}}",
+  "AXLabel": "T50000",
+  "AXUniqueId": "probe.trait.50000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "Scrollable",
+   "TextEntry"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{138, 503}, {60, 10}}",
+  "AXLabel": "T110000",
+  "AXUniqueId": "probe.trait.110000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Header",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 503}, {60, 10}}",
+  "AXLabel": "T10010000",
+  "AXUniqueId": "probe.trait.10010000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Header",
+   "TabButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 503}, {60, 10}}",
+  "AXLabel": "T140000",
+  "AXUniqueId": "probe.trait.140000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "RadioButton",
+   "TextEntry"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{330, 503}, {60, 10}}",
+  "AXLabel": "T10040000",
+  "AXUniqueId": "probe.trait.10040000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "TextEntry"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 515}, {60, 10}}",
+  "AXLabel": "T10100000",
+  "AXUniqueId": "probe.trait.10100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 515
+  },
+  "help": null,
+  "pid": 3466,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TabButton",
+   "RadioButton",
+   "Scrollable"
+  ],
+  "type": "RadioButton"
+ }
+]

@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-no-device/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --module IBFixtures --minimum-deployment-target 17.0
+exit=255

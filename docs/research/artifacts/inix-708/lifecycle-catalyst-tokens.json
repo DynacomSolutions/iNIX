@@ -1,0 +1,83 @@
+{
+ "kind": "catalyst",
+ "artefact": "CatalystLab-maccatalyst-adhoc-min26.zip",
+ "bundle_id": "uk.co.dynacom.inix.ioslab",
+ "window_s": 40,
+ "entitlements": "as signed",
+ "stand_in": "lshost + machbroker: Apple's daemons from the Darwin root as launchd jobs, from their plists",
+ "exited_by_itself_after_s": 3.0,
+ "jobs": [
+  {
+   "program": "/usr/libexec/secinitd",
+   "plist": "/System/Library/LaunchAgents/com.apple.secinitd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd",
+   "plist": "/System/Library/LaunchAgents/com.apple.containermanagerd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd_system",
+   "plist": "/System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist",
+   "as_root": true,
+   "mach_services": 2
+  },
+  {
+   "program": "/System/Library/CoreServices/coreservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/dirhelper",
+   "plist": "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist",
+   "as_root": true,
+   "mach_services": 1
+  }
+ ],
+ "checked_in": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.containermanagerd",
+  "com.apple.containermanagerd.system",
+  "com.apple.secinitd"
+ ],
+ "looked_up_and_served": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.containermanagerd",
+  "com.apple.secinitd"
+ ],
+ "unknown_names": [
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.containermanagerd",
+  "com.apple.containermanagerd.system",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.logd",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.system.opendirectoryd.membership"
+ ],
+ "service_exits": [],
+ "app_pid": 1449428,
+ "app_exit_status": "0x100",
+ "abort_reasons": [],
+ "abort_backtraces": [],
+ "abort_frames": [],
+ "lifecycle": "refused",
+ "blocked_on": "the app exited by itself (wait status 0x100); secinitd's reply to the app (traced run, secinitd-reply.txt): container_query: MCMErrorDomain Code=149 INVALID_CONFIG_FILE (containermanagerd, container class 2)",
+ "output_tail": [
+  "lshost: unknown \"com.apple.DiskArbitration.diskarbitrationd\" (0x400000cf)",
+  "lshost: msg id 0x400000cf size 252 name \"com.apple.DiskArbitration.diskarbitrationd\" from pid 1442588 ver 2148926236",
+  "lshost: unknown \"com.apple.DiskArbitration.diskarbitrationd\" (0x400000cf)",
+  "lshost: msg id 0x40000324 size 188 name \"com.apple.system.opendirectoryd.libinfo\" from pid 1441404 ver 1441404",
+  "lshost: unknown \"com.apple.system.opendirectoryd.libinfo\" (0x40000324)",
+  "lshost: msg id 0x40000324 size 176 name \"com.apple.containermanagerd\" from pid 1441404 ver 1441404",
+  "lshost: look-up \"com.apple.containermanagerd\"",
+  "lshost: pid 1449428 exited status 0x100"
+ ],
+ "dxrun_settings": "DXRUN_TASKTOKENS=1",
+ "mac": "run 41030117653 (Catalyst, MacLab: alive after 5 s, SIGTERM, exit 143)"
+}

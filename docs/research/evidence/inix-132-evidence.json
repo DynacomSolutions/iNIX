@@ -1,0 +1,231 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-132",
+ "created_utc": "2026-10-17T13:54:45Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "420e13d6a3852ed07f7301f3c60b0cbfa7a92744",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "openssl",
+   "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+   "sha256": "473b24d9ddf610bdfaa90215a3cdc5925713f0c75dae93f38ffb381169c6d45a"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "apple-ca-applerootca-g3",
+   "kind": "dependency",
+   "sha256": "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://www.apple.com/certificateauthority/AppleRootCA-G3.cer",
+    "retrieved_utc": "2026-10-17T13:54:45Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "apple-ca-appleincrootcertificate",
+   "kind": "dependency",
+   "sha256": "b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://www.apple.com/appleca/AppleIncRootCertificate.cer",
+    "retrieved_utc": "2026-10-17T13:54:45Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "apple-ca-applewwdrcag3",
+   "kind": "dependency",
+   "sha256": "dcf21878c77f4198e4b4614f03d696d89c66c66008d4244e1b99161aac91601f",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer",
+    "retrieved_utc": "2026-10-17T13:54:45Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "apple-ca-applewwdrcag4",
+   "kind": "dependency",
+   "sha256": "ea4757885538dd8cb59ff4556f676087d83c85e70902c122e42c0808b5bce14c",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://www.apple.com/certificateauthority/AppleWWDRCAG4.cer",
+    "retrieved_utc": "2026-10-17T13:54:45Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "apple-ca-applewwdrcag6",
+   "kind": "dependency",
+   "sha256": "bdd4ed6e74691f0c2bfd01be0296197af1379e0418e2d300efa9c3bef642ca30",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://www.apple.com/certificateauthority/AppleWWDRCAG6.cer",
+    "retrieved_utc": "2026-10-17T13:54:45Z",
+    "authenticated": true
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "probe-ca",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/probe_real.py",
+    "ca"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:54:45Z",
+   "log_sha256": "ff5f5de4c5c98f824564d7e6f58732fad9635ab1c022c8d2602c29f77ee09f28",
+   "log_sanitised": true
+  },
+  {
+   "id": "probe-reads",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/probe_real.py",
+    "reads"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:54:45Z",
+   "log_sha256": "c323280c1006ab3484028d53379ee459e250246626e1266ad4f0ee280a4341b6",
+   "log_sanitised": true
+  },
+  {
+   "id": "probe-throwaway",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/probe_real.py",
+    "throwaway"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:54:45Z",
+   "log_sha256": "4caa1de20bb667d309e3944ced3e308afccdfd56fbb6c5ba1debc7e977a4d2ff",
+   "log_sanitised": true
+  },
+  {
+   "id": "probe-checks",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/probe_real.py",
+    "checks"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T13:54:45Z",
+   "log_sha256": "008fab1963b8375855e78a5cc36f7576e3f09ce8b2f0755e6cd8cbc0d058b687",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "redacted-results",
+   "path": "docs/research/inix-132-results.json",
+   "sha256": "c238e12ccc8ec6af7d679c0da1faf3db2d2c51a96bf226d2fb99f2cb310872bb"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "identity and profile validation only; code signing is INIX-040"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no device"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [
+    "probe-throwaway"
+   ],
+   "output_ids": [
+    "redacted-results"
+   ],
+   "reason": "profile creation and download proven through the API; no device install"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-0",
+   "stage": "signing",
+   "description": "checker rejects: real profile with a different expected team",
+   "command_id": "probe-checks",
+   "expected_failure": "REJECT",
+   "result": "pass"
+  },
+  {
+   "id": "neg-1",
+   "stage": "signing",
+   "description": "checker rejects: real profile checked after its certificate expired (clock in 2045)",
+   "command_id": "probe-checks",
+   "expected_failure": "REJECT",
+   "result": "pass"
+  },
+  {
+   "id": "neg-2",
+   "stage": "signing",
+   "description": "checker rejects: real profile against a root file without the Apple root",
+   "command_id": "probe-checks",
+   "expected_failure": "REJECT",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Real Apple team, owner-approved. Read-only: 4 certificates, 0 devices (0 enabled iOS), 6 bundle IDs, 6 profiles; p12 certificate listed by the API: True; usable development certificates: 0. Existing distribution p12 plus iOS and tvOS profiles: check.py pass against pinned Apple roots (p12 certificate expires 2027-10). Throwaway flow skipped: no usable development certificate (certificate creation and device registration were not approved). 3/3 negative cases rejected. API calls used: 4 of 20. Not shown: certificate issuance, device registration, device install, code signing (INIX-040)."
+ }
+}

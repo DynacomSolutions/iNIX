@@ -1,0 +1,120 @@
+{
+ "kind": "catalyst",
+ "artefact": "CatalystLab-maccatalyst-adhoc-min26.zip",
+ "bundle_id": "uk.co.dynacom.inix.ioslab",
+ "window_s": 40,
+ "entitlements": "as signed",
+ "stand_in": "lshost + machbroker: Apple's daemons from the Darwin root as launchd jobs, from their plists",
+ "alive_after_s": 40,
+ "term_exit": "0xf",
+ "jobs": [
+  {
+   "program": "/usr/libexec/secinitd",
+   "plist": "/System/Library/LaunchAgents/com.apple.secinitd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd",
+   "plist": "/System/Library/LaunchAgents/com.apple.containermanagerd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd_system",
+   "plist": "/System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist",
+   "as_root": true,
+   "mach_services": 2
+  },
+  {
+   "program": "/System/Library/CoreServices/coreservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/dirhelper",
+   "plist": "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/System/Library/CoreServices/launchservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/lsd",
+   "plist": "/System/Library/LaunchAgents/com.apple.lsd.plist",
+   "as_root": false,
+   "mach_services": 11
+  }
+ ],
+ "checked_in": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.containermanagerd",
+  "com.apple.containermanagerd.system",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.lsd.advertisingidentifiers",
+  "com.apple.lsd.mapdb",
+  "com.apple.lsd.modifydb",
+  "com.apple.lsd.open",
+  "com.apple.lsd.trustedsignatures",
+  "com.apple.secinitd"
+ ],
+ "looked_up_and_served": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.containermanagerd",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.lsd.mapdb",
+  "com.apple.lsd.modifydb",
+  "com.apple.secinitd"
+ ],
+ "unknown_names": [
+  "com.apple.CARenderServer",
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.ViewBridgeAuxiliary",
+  "com.apple.analyticsd",
+  "com.apple.axserver",
+  "com.apple.containermanagerd",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.dock.server",
+  "com.apple.frontboard.systemappservices",
+  "com.apple.linkd.autoShortcut",
+  "com.apple.logd",
+  "com.apple.lsd.dissemination",
+  "com.apple.mobile.keybagd.UserManager.xpc",
+  "com.apple.mobile.usermanagerd.xpc",
+  "com.apple.pasteboard.1",
+  "com.apple.pbs.fetch_services",
+  "com.apple.runningboard",
+  "com.apple.securityd.xpc",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.system.opendirectoryd.membership",
+  "com.apple.tccd.system",
+  "com.apple.tsm.portname",
+  "com.apple.windowserver.active",
+  "com.apple.xpc.activity.unmanaged"
+ ],
+ "service_exits": [],
+ "app_pid": 917064,
+ "app_exit_status": "0xf",
+ "abort_reasons": [],
+ "abort_backtraces": [],
+ "abort_frames": [],
+ "lifecycle": "pass",
+ "blocked_on": "",
+ "output_tail": [
+  "lshost: unknown \"com.apple.CARenderServer\" (0x400000cf)",
+  "lshost: msg id 0x400000cf size 236 name \"com.apple.CARenderServer\" from pid 917064 ver 917064",
+  "lshost: unknown \"com.apple.CARenderServer\" (0x400000cf)",
+  "lshost: msg id 0x400000cf size 236 name \"com.apple.CARenderServer\" from pid 917064 ver 917064",
+  "lshost: unknown \"com.apple.CARenderServer\" (0x400000cf)",
+  "lshost: msg id 0x400000cf size 236 name \"com.apple.CARenderServer\" from pid 917064 ver 917064",
+  "lshost: unknown \"com.apple.CARenderServer\" (0x400000cf)",
+  "lshost: pid 917064 exited status 0xf"
+ ]
+}

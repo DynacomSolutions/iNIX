@@ -1,0 +1,117 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 013/13] SWBUtil: write property lists with sorted keys on Linux
+
+Foundation on Linux numbers the objects of a binary property list in the order
+a dictionary lists its keys. An NSDictionary lists them in Swift Dictionary
+order, which changes from run to run unless SWIFT_DETERMINISTIC_HASHING is set,
+and swb_stableData is disabled on Linux because its dictionary subclass hands
+CoreFoundation fresh objects on each call, so the writer loses the object
+numbers. Build the Foundation tree from the PropertyListItem with sorted keys
+and one instance per node instead.
+
+---
+
+diff --git a/Sources/SWBUtil/PropertyList.swift b/Sources/SWBUtil/PropertyList.swift
+index 2fe2b49..2eac1de 100644
+--- a/Sources/SWBUtil/PropertyList.swift
++++ b/Sources/SWBUtil/PropertyList.swift
+@@ -44,6 +44,9 @@ public import class Foundation.NSMutableDictionary
+ public import class Foundation.NSNumber
+ public import class Foundation.NSObject
+ public import class Foundation.NSString
++#if !canImport(Darwin)
++import class Foundation.NSDate
++#endif
+ 
+ public enum PropertyListConversionError: Swift.Error, Equatable {
+     case encoderError(String)
+@@ -541,11 +544,45 @@ public extension PropertyListItem {
+     /// Convert the receiver to an array of bytes.
+     /// - parameter format: The format to which to convert the property list.  Note that Foundation no longer supports writing the OpenStep format.
+     func asBytes(_ format: PropertyListSerialization.PropertyListFormat) throws -> [UInt8] {
++        #if !canImport(Darwin)
++        // swb_stableData does not work on Linux, where Foundation writes dictionary keys in hash order: use a sorted view of the tree instead.
++        return [UInt8](try PropertyListSerialization.data(fromPropertyList: self.stableCocoaObject, format: format, options: 0 /* no options */))
++        #else
+         // Convert the property list to an NSData.
+         let plist = self.unsafePropertyList
+         let data = try PropertyListSerialization.swb_stableData(fromPropertyList: plist, format: format, options: 0 /* no options */)
+         return [UInt8](data)
++        #endif
++    }
++
++    #if !canImport(Darwin)
++    /// Convert the PropertyListItem hierarchy into Foundation objects in which every dictionary lists its keys in sorted order.
++    /// Foundation on Linux numbers the objects of a binary property list in the order a dictionary lists its keys; for an `NSDictionary` that is Swift `Dictionary` order, which changes from run to run (INIX-420).
++    /// Every node is created once and returned as the same instance on each call, because the binary writer finds object numbers by identity.
++    fileprivate var stableCocoaObject: NSObject {
++        switch self {
++        case .plBool(let value):
++            return NSNumber(value: value)
++        case .plInt(let value):
++            return NSNumber(value: value)
++        case .plString(let value):
++            return NSString(string: value)
++        case .plData(let value):
++            return NSData(data: Data(value))
++        case .plDate(let value):
++            return NSDate(timeIntervalSinceReferenceDate: value.timeIntervalSinceReferenceDate)
++        case .plDouble(let value):
++            return NSNumber(value: value)
++        case .plArray(let value):
++            return NSArray(array: value.map { $0.stableCocoaObject })
++        case .plDict(let value):
++            let keys = value.keys.sorted()
++            return SWBSortedPropertyListDictionary(keys: keys.map { NSString(string: $0) }, values: keys.map { value[$0]!.stableCocoaObject })
++        case .plOpaque(let value):
++            return value.wrappedValue
++        }
+     }
++    #endif
+ 
+     /// Returns `true` if the receiver is empty for its type.  For each possible type, it is empty if the following is true:
+     ///     - Bool: Is false.
+@@ -1019,3 +1056,42 @@ extension PropertyListSerialization {
+         #endif
+     }
+ }
++
++#if !canImport(Darwin)
++/// A read-only dictionary that lists its keys in the order it was given, and returns the same key and value instances every time (see `PropertyListItem.stableCocoaObject`).
++private final class SWBSortedPropertyListDictionary: NSDictionary {
++    private let orderedKeys: [NSObject]
++    private let orderedValues: [NSObject]
++
++    init(keys: [NSObject], values: [NSObject]) {
++        orderedKeys = keys
++        orderedValues = values
++        super.init(objects: nil, forKeys: nil, count: 0)
++    }
++
++    required init?(coder: NSCoder) {
++        fatalError("init(coder:) has not been implemented")
++    }
++
++    required init(objects: UnsafePointer<AnyObject>!, forKeys keys: UnsafePointer<NSObject>!, count: Int) {
++        fatalError("init(objects:forKeys:count:) has not been implemented")
++    }
++
++    override var count: Int {
++        orderedKeys.count
++    }
++
++    override func object(forKey aKey: Any) -> Any? {
++        orderedKeys.firstIndex(where: { $0.isEqual(aKey) }).map { orderedValues[$0] }
++    }
++
++    override func keyEnumerator() -> NSEnumerator {
++        NSArray(array: orderedKeys).objectEnumerator()
++    }
++
++    override func getObjects(_ objects: inout [Any], andKeys keys: inout [Any], count: Int) {
++        keys.append(contentsOf: orderedKeys)
++        objects.append(contentsOf: orderedValues)
++    }
++}
++#endif

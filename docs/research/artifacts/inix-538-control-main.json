@@ -1,0 +1,37 @@
+{
+ "runs": {
+  "xcode26": 40879092557,
+  "xcode27": 40879111237
+ },
+ "what": "ingest.py of main 9cedecc3 (before 4.INIX-538) against the same oracle captures",
+ "xcode26": {
+  "by_setting": {
+   "ARCHS": 1,
+   "DEBUG_INFORMATION_FORMAT": 18,
+   "ENABLE_PREVIEWS": 57,
+   "FRAMEWORK_SEARCH_PATHS": 40,
+   "LD_RUNPATH_SEARCH_PATHS": 10,
+   "LIBRARY_SEARCH_PATHS": 24,
+   "ONLY_ACTIVE_ARCH": 102,
+   "OTHER_SWIFT_FLAGS": 16
+  },
+  "cells": 856,
+  "comparisons": 59871,
+  "differences": 268
+ },
+ "xcode27": {
+  "by_setting": {
+   "ARCHS": 1,
+   "DEBUG_INFORMATION_FORMAT": 18,
+   "ENABLE_PREVIEWS": 57,
+   "FRAMEWORK_SEARCH_PATHS": 40,
+   "LD_RUNPATH_SEARCH_PATHS": 10,
+   "LIBRARY_SEARCH_PATHS": 24,
+   "ONLY_ACTIVE_ARCH": 102,
+   "OTHER_SWIFT_FLAGS": 16
+  },
+  "cells": 856,
+  "comparisons": 59871,
+  "differences": 268
+ }
+}

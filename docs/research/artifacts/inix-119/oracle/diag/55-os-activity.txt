@@ -1,0 +1,2 @@
++ env OS_ACTIVITY_DT_MODE=YES CFNETWORK_DIAGNOSTICS=3 ibtool --errors --warnings --notices --compile c-env/Empty.storyboardc Empty.storyboard --target-device tv --minimum-deployment-target 17.0
+exit=255

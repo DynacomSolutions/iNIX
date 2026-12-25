@@ -1,0 +1,65 @@
+{
+ "mismatches": []
+}
+{
+ "ios-adhoc": {
+  "verify_exit": 0,
+  "verify_last": "ios-adhoc/IOSLab.app: satisfies its Designated Requirement",
+  "items": 2,
+  "entitlements_match": 2
+ },
+ "macos-adhoc": {
+  "verify_exit": 0,
+  "verify_last": "macos-adhoc/MacLab.app: satisfies its Designated Requirement",
+  "items": 6,
+  "entitlements_match": 6
+ },
+ "tvos-adhoc": {
+  "verify_exit": 0,
+  "verify_last": "tvos-adhoc/TVLab.app: satisfies its Designated Requirement",
+  "items": 2,
+  "entitlements_match": 2
+ },
+ "visionos-adhoc": {
+  "verify_exit": 0,
+  "verify_last": "visionos-adhoc/VisionLab.app: satisfies its Designated Requirement",
+  "items": 2,
+  "entitlements_match": 2
+ },
+ "watchos-adhoc": {
+  "verify_exit": 0,
+  "verify_last": "watchos-adhoc/WatchLabCompanion.app: satisfies its Designated Requirement",
+  "items": 3,
+  "entitlements_match": 3
+ },
+ "ios-identity": {
+  "verify_exit": 1,
+  "verify_last": "In architecture: arm64",
+  "items": 2,
+  "entitlements_match": 1
+ },
+ "macos-identity": {
+  "verify_exit": 1,
+  "verify_last": "In architecture: arm64",
+  "items": 6,
+  "entitlements_match": 2
+ },
+ "tvos-identity": {
+  "verify_exit": 1,
+  "verify_last": "In architecture: arm64",
+  "items": 2,
+  "entitlements_match": 0
+ },
+ "visionos-identity": {
+  "verify_exit": 1,
+  "verify_last": "In architecture: arm64",
+  "items": 2,
+  "entitlements_match": 1
+ },
+ "watchos-identity": {
+  "verify_exit": 1,
+  "verify_last": "In architecture: arm64",
+  "items": 3,
+  "entitlements_match": 0
+ }
+}

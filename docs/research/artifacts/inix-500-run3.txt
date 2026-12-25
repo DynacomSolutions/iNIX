@@ -1,0 +1,154 @@
+=== INIX-500B HOSTLESS
+=== INIX-490B HOST
+Xcode 27.0
+Build version 27A266a
+=== INIX-490B MACOS
+xcodebuild exit 0
+Test Suite 'All tests' started at 2026-10-28 08:55:03.373.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 08:55:03.373.
+Test Suite 'UnitTests' started at 2026-10-28 08:55:03.374.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-10-28 08:55:03.377.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' started at 2026-10-28 08:55:04.498.
+Test Suite 'All tests' passed at 2026-10-28 08:55:04.498.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+​​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-cefbopyhyyvfmsbndjavoivqkslv/Logs/Test/Test-Transient Testing-2026.10.28_08-55-00--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-490B IOSSIM
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix490b/st/s.xctestrun -destination id=229D3E35-4F1C-42E0-AEC1-93FBB5805D3B
+Test Suite 'All tests' started at 2026-10-28 08:56:05.977.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 08:56:05.978.
+Test Suite 'UnitTests' started at 2026-10-28 08:56:05.978.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.058 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.058 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.004 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 08:56:06.109.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.120 (0.131) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 08:56:06.109.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.120 (0.131) seconds
+Test Suite 'All tests' passed at 2026-10-28 08:56:06.110.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.120 (0.133) seconds
+Test Suite 'All tests' started at 2026-10-28 08:56:11.468.
+Test Suite 'All tests' passed at 2026-10-28 08:56:11.469.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-ejnthmgvjkskxocgatqafiaxwvof/Logs/Test/Test-Transient Testing-2026.10.28_08-55-45--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-490B END
+=== INIX-500B HOSTED
+xcodebuild exit 142
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix500b/h/hosted.xctestrun -destination id=958DA9AD-B98A-4184-A7C1-E8CD9FCB1B85
+2026-10-28 08:57:12.246976-0700 UIProbe[2962:16933] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+scripts/xctest/oracle500b.sh: line 7:  2821 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+=== INIX-500B GROUPS
+--- domains before
+{
+    AXSDidResetD22Preferences = 1;
+    AXSScrollActionDomainMigrationCompleted = 1;
+    AXSSystemUIProcessAppSmartInvertEnabledPreference = 0;
+    GrayscaleDisplay = 0;
+    HearingAidCompliance = 0;
+    InvertColorsEnabled = 0;
+    PointerAllowAppCustomizationEnabled = 1;
+    PointerEffectScalingEnabled = 1;
+    ReduceMotionEnabled = 0;
+}
+--- VoiceOverTouch before
+Error: Domain 'com.apple.VoiceOverTouch' not found.
+--- after
+{
+    NavigationStyle = 1;
+    VoiceOverNavigationStyle = 1;
+    VoiceOverTouchNavigationStyle = 1;
+}
+$RUNNER_TEMP/inix500b/p/UITests.xctestrun
+xcodebuild exit 0
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+INIX490 enable ok
+INIX490 moveForward: <XCUIVoiceOverOutput: Back button>
+INIX490 currentSpeech: <XCUIVoiceOverOutput: Back button>
+INIX490 moveBackward: <XCUIVoiceOverOutput: Back button>
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+Test Case '-[UITests.UITests testVoiceOverNavigation]' passed (23.940 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.940 (23.943) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.940 (23.945) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 23.940 (23.947) seconds
+** TEST EXECUTE SUCCEEDED **
+--- VoiceOverTouch after test
+{
+    AXSVoiceOverQuickNavEnabled = 0;
+    AXSVoiceOverTouchBrailleDisplayInputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    AXSVoiceOverTouchBrailleDisplayOutputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    AXSVoiceOverTouchBrailleDisplaySyncInputOutputTables = 0;
+    AXSVoiceOverTouchBrailleGesturesInputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    NavigationStyle = 1;
+    VoiceOverHasActiveUserBrailleDisplay = 0;
+    VoiceOverNavigationStyle = 1;
+    VoiceOverTouchNavigationStyle = 1;
+    VoiceOverTouchRotorItemsPreference =     (
+                {
+            Enabled = 1;
+            RotorItem = Character;
+        },
+                {
+            Enabled = 1;
+            RotorItem = Word;
+        },
+                {
+            Enabled = 1;
+            RotorItem = Line;
+        },
+                {
+            Enabled = 0;
+            RotorItem = TextSelection;
+        },
+                {
+            Enabled = 1;
+            RotorItem = SpeechRate;
+=== INIX-500B END

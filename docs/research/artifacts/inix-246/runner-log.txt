@@ -1,0 +1,53 @@
+=== BEGIN bisect-variants
+DEVICE name=Apple Paravirtual device registryID=4294967673 lowPower=false headless=false argumentBuffers=1
+FILE bisect/linux.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE bisect/linux-ident.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE bisect/linux-kinds.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE bisect/linux-ident-kinds.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE bisect/apple-opaque.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=2 Compilation failed
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE bisect/apple.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: OK maxThreads=1024 width=32
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+exit 0
+=== END bisect-variants
+=== BEGIN fixed-linux-libraries
+DEVICE name=Apple Paravirtual device registryID=4294967673 lowPower=false headless=false argumentBuffers=1
+FILE files/shader-macosx.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: OK maxThreads=1024 width=32
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+FILE ../appletools-wide-fixtures/linux/metal/sub_arrays.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["sub_arrays"]
+  function sub_arrays type=3
+  PSO compute sub_arrays: OK maxThreads=1024 width=32
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["sub_arrays"]
+FILE ../appletools-wide-fixtures/linux/metal/scale_floats.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["scale_floats"]
+  function scale_floats type=3
+  PSO compute scale_floats: OK maxThreads=1024 width=32
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["scale_floats"]
+exit 0
+=== END fixed-linux-libraries

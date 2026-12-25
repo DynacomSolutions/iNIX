@@ -1,0 +1,9 @@
+# 10.INIX-710: render710 under dxrun with softmtl's GPU bridge, by the GPU families softmtl claims (INIX_SOFTMTL_FAMILIES, MTLGPUFamily raw values).
+# Each line: families, exit status, the last thing the run printed. The Mac's paravirtual device: see mac-render710-*.txt R710 FAMILIES.
+default | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination 0x700c1fc00 texture format 81  must be writable.
+1002,2002,3001,3002,3003 | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination 0x70100fc00 texture format 81  must be writable.
+1001,2002,3001,3002,3003 | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination 0x700c1bd20 texture format 81  must be writable.
+1001,1002,2002,3001,3002,3003 | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination 0x7014c4480 texture format 500  must be writable.
+1001-1007,2002,3001-3003,5001 | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination 0x700ffc480 texture format 500  must be writable.
+1001-1010,2002,3001-3003,5001,5002 | signal 6 | MetalPerformanceShaders/MPSCore/Filters/MPSKernel.mm:60: failed assertion `[MPSImageBilinearScale initWithDevice:] Failed to get MPSDevice.'
+1001,1002,1003,1004,1005,2001,2002,3001,3002,3003 (the Mac's own list, R710 FAMILIES of mac-render710-xcode26.txt) | signal 6 | MetalPerformanceShaders/MPSImage/Filters/MPSImageUnaryKernel.mm:354: failed assertion `Destination ... texture format 500  must be writable. (also with supportsTextureWriteRoundingMode: and supportsComputeCompressedTextureWrite answered YES)

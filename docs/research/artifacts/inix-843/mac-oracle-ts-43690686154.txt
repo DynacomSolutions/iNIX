@@ -1,0 +1,82 @@
+===== TS843 BEGIN =====
+== macos 26.5
+== Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE
+== macOS host:
+ts843: counts THREAD_STATE64 68 UNIFIED 70 EXCEPTION_STATE64 4 NEON_STATE64 132 DEBUG_STATE64 130
+ts843: suspend kr 0x0; counter still while suspended yes
+ts843: suspended THREAD_STATE64 count 68: kr 0x0 count 68
+ts843: suspended x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: suspended lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: suspended THREAD_STATE64 count 200: kr 0x0 count 68; word 68 untouched yes
+ts843: THREAD_STATE64 count 67: kr 0x4 count 67
+ts843: THREAD_STATE64 count 0: kr 0x4 count 0
+ts843: flavour 99: kr 0x4 count 68
+ts843: flavour THREAD_STATE_NONE: kr 0x4 count 68
+ts843: UNIFIED: kr 0x0 count 70 header flavor 6 count 68
+ts843: unified x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: unified lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: EXCEPTION_STATE64: kr 0x0 count 4 far 0x0 esr 0x9200004f exception 0x0
+ts843: NEON_STATE64: kr 0x0 count 132 q0-q15 low match 16/16 high zero 16/16 fpsr 0x0 fpcr 0x0
+ts843: DEBUG_STATE64: kr 0x0 count 130 all zero yes
+ts843: second suspend kr 0x0
+ts843: resume 1 of 2 kr 0x0; still stopped yes
+ts843: resume 2 of 2 kr 0x0; runs again yes
+ts843: resume when not suspended: kr 0x5
+ts843: running THREAD_STATE64: kr 0x0 count 68
+ts843: running x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: running lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: running after the read yes
+ts843: blocked THREAD_STATE64: kr 0x0 count 68 x16 -47 insn before pc svc #0x80; x0 is the message yes
+ts843: blocked suspend kr 0x0
+ts843: blocked suspended THREAD_STATE64: kr 0x0 x16 -47
+ts843: blocked and suspended: received while suspended no
+ts843: blocked resume kr 0x0; receive kr 0x0 id 843
+ts843: workqueue running: suspend kr 0x0 stopped yes; THREAD_STATE64 kr 0x0 count 68
+ts843: workqueue resume kr 0x0 runs again yes
+ts843: workqueue idle: THREAD_STATE64 kr 0x0 count 68 x16 368
+ts843: walk task_threads kr 0x0: other threads yes, all suspend/get/resume 0 yes
+ts843: self THREAD_STATE64: kr 0x0 count 68 x16 -47 insn before pc svc #0x80
+ts843: exited THREAD_STATE64: kr 0x10000003
+ts843: exited suspend: kr 0x10000003
+ts843: done
+== rc 0
+== iOS simulator (com.apple.CoreSimulator.SimRuntime.iOS-27-0):
+ts843: counts THREAD_STATE64 68 UNIFIED 70 EXCEPTION_STATE64 4 NEON_STATE64 132 DEBUG_STATE64 130
+ts843: suspend kr 0x0; counter still while suspended yes
+ts843: suspended THREAD_STATE64 count 68: kr 0x0 count 68
+ts843: suspended x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: suspended lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: suspended THREAD_STATE64 count 200: kr 0x0 count 68; word 68 untouched yes
+ts843: THREAD_STATE64 count 67: kr 0x4 count 67
+ts843: THREAD_STATE64 count 0: kr 0x4 count 0
+ts843: flavour 99: kr 0x4 count 68
+ts843: flavour THREAD_STATE_NONE: kr 0x4 count 68
+ts843: UNIFIED: kr 0x0 count 70 header flavor 6 count 68
+ts843: unified x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: unified lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: EXCEPTION_STATE64: kr 0x0 count 4 far 0x0 esr 0x56000080 exception 0x0
+ts843: NEON_STATE64: kr 0x0 count 132 q0-q15 low match 16/16 high zero 16/16 fpsr 0x0 fpcr 0x0
+ts843: DEBUG_STATE64: kr 0x0 count 130 all zero yes
+ts843: second suspend kr 0x0
+ts843: resume 1 of 2 kr 0x0; still stopped yes
+ts843: resume 2 of 2 kr 0x0; runs again yes
+ts843: resume when not suspended: kr 0x5
+ts843: running THREAD_STATE64: kr 0x0 count 68
+ts843: running x2-x8,x11-x17,x19-x28 match 24/24; x0 is &stop yes; x1 is &counter yes
+ts843: running lr 0x84303030; fp == sp yes; sp in stack yes; pc in loop yes; cpsr 0x60001000; flags 0x1
+ts843: running after the read no
+ts843: blocked THREAD_STATE64: kr 0x0 count 68 x16 -47 insn before pc svc #0x80; x0 is the message yes
+ts843: blocked suspend kr 0x0
+ts843: blocked suspended THREAD_STATE64: kr 0x0 x16 -47
+ts843: blocked and suspended: received while suspended no
+ts843: blocked resume kr 0x0; receive kr 0x0 id 843
+ts843: workqueue running: suspend kr 0x0 stopped yes; THREAD_STATE64 kr 0x0 count 68
+ts843: workqueue resume kr 0x0 runs again yes
+ts843: workqueue idle: THREAD_STATE64 kr 0x0 count 68 x16 368
+ts843: walk task_threads kr 0x0: other threads yes, all suspend/get/resume 0 yes
+ts843: self THREAD_STATE64: kr 0x0 count 68 x16 -47 insn before pc svc #0x80
+ts843: exited THREAD_STATE64: kr 0x10000003
+ts843: exited suspend: kr 0x10000003
+ts843: done
+== rc 0
+===== TS843 END =====

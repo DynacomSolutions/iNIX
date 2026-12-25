@@ -1,0 +1,1635 @@
+{
+ "gaps": [
+  {
+   "id": "device-install",
+   "owner": "8.INIX-041",
+   "status": "gap",
+   "what": "installd/amfid acceptance of a signed bundle on a device or simulator"
+  },
+  {
+   "id": "notarisation",
+   "owner": "8.INIX-042",
+   "status": "gap",
+   "what": "notarisation, stapling and Gatekeeper assessment of the macOS app; the identity here is a throwaway, not a Developer ID"
+  },
+  {
+   "id": "watch-vision-distribution",
+   "owner": "8.INIX-044",
+   "status": "gap",
+   "what": "watchOS and visionOS profiles, companion installation and submission signing requirements"
+  },
+  {
+   "id": "real-apple-chain",
+   "owner": "8.INIX-143",
+   "status": "gap",
+   "what": "a certificate chained to Apple's real roots, a trusted timestamp and a real profile; the CMS check uses a throwaway root and no timestamp (--timestamp-url none)"
+  },
+  {
+   "id": "restrict-linker-signed-constraints",
+   "owner": "3.INIX-221",
+   "status": "gap",
+   "what": "restrict and linker-signed flags; launch and library constraints are 3.INIX-222"
+  }
+ ],
+ "openssl": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+ "rcodesign": "apple-codesign 0.29.0",
+ "targets": {
+  "ios": {
+   "adhoc": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "IOSExt: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "IOSExt: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "IOSExt: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Assets.car",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "IOSExt: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "IOSExt: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "IOSExt: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+      "result": "rejected"
+     },
+     {
+      "class": "identity-upgrade",
+      "name": "root-resigned-with-identity",
+      "reason": "IOSExt: signature is not ad hoc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 8,
+     "kinds": {
+      ".app": 1,
+      ".appex": 6,
+      ".framework": 1
+     },
+     "nested_sealed": [],
+     "sealed_files": 23,
+     "slices": 8
+    }
+   },
+   "identity": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "IOSExt: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "IOSExt: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "IOSExt: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Assets.car",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "IOSExt: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "IOSExt: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "IOSExt: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:c",
+      "result": "rejected"
+     },
+     {
+      "class": "cms-signature",
+      "name": "cms-signature-flipped",
+      "rcodesign_verify_rejects": true,
+      "reason": "IOSExt: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure",
+      "result": "rejected"
+     },
+     {
+      "class": "ad-hoc-downgrade",
+      "name": "root-resigned-ad-hoc",
+      "reason": "IOSExt: signature is ad hoc, an identity signature was expected",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-tamper",
+      "name": "profile-byte-flipped",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-removed",
+      "name": "profile-removed",
+      "reason": "sealed file missing: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-swapped",
+      "name": "profile-swapped-for-another-valid-profile",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-lacks-entitlement",
+      "name": "profile-without-app-group",
+      "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-other-certificate",
+      "name": "profile-for-another-certificate",
+      "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-expired",
+      "name": "profile-expired",
+      "reason": ".: profile check rejected: profile expired 2026-10-17",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-other-identity",
+      "name": "nested-resigned-other-identity",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "untrusted-root",
+      "name": "verified-against-another-root",
+      "reason": "IOSExt: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to ge",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 8,
+     "kinds": {
+      ".app": 1,
+      ".appex": 6,
+      ".framework": 1
+     },
+     "nested_sealed": [],
+     "profile_capabilities": [
+      "App Groups",
+      "App ID",
+      "Debugging (development profiles only)",
+      "Team"
+     ],
+     "sealed_files": 30,
+     "slices": 8
+    }
+   }
+  },
+  "macos": {
+   "adhoc": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "MacLab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "MacLab slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "MacLab slice 0: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Resources/MainMenu.nib",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "MacLab slice 0: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "MacLab slice 0: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "MacLab slice 0: CodeDirectory flags ['ADHOC'] != expected ['ADHOC', 'RUNTIME'] (hardened-runtime flag policy)",
+      "result": "rejected"
+     },
+     {
+      "class": "identity-upgrade",
+      "name": "root-resigned-with-identity",
+      "reason": "MacLab slice 0: signature is not ad hoc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "Lab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "Lab slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed nested code missing: Frameworks/Lab.framework",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-executable",
+      "name": "nested-helper-exe-byte",
+      "reason": "lab-helper slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-removed",
+      "name": "nested-helper-removed",
+      "reason": "sealed nested code missing: Helpers/lab-helper",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-resigned",
+      "name": "nested-helper-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Helpers/lab-helper (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-executable",
+      "name": "nested-app-exe-byte",
+      "reason": "LabLoginItem slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-info",
+      "name": "nested-app-info-edited",
+      "reason": "LabLoginItem slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-removed",
+      "name": "nested-app-removed",
+      "reason": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-resigned",
+      "name": "nested-app-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-executable",
+      "name": "nested-bundle-exe-byte",
+      "reason": "LabPlugIn slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-info",
+      "name": "nested-bundle-info-edited",
+      "reason": "LabPlugIn slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-removed",
+      "name": "nested-bundle-removed",
+      "reason": "sealed nested code missing: PlugIns/LabPlugIn.bundle",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-resigned",
+      "name": "nested-bundle-resigned-other-flags",
+      "reason": "nested code changed or re-signed: PlugIns/LabPlugIn.bundle (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-executable",
+      "name": "nested-xpc-exe-byte",
+      "reason": "LabXPCService slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-info",
+      "name": "nested-xpc-info-edited",
+      "reason": "LabXPCService slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-removed",
+      "name": "nested-xpc-removed",
+      "reason": "sealed nested code missing: XPCServices/LabXPCService.xpc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-resigned",
+      "name": "nested-xpc-resigned-other-flags",
+      "reason": "nested code changed or re-signed: XPCServices/LabXPCService.xpc (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-root-file-added",
+      "name": "framework-root-file-added",
+      "reason": "Lab.framework: unsealed contents in the framework root: extra.bin",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-executable-symlink-replaced-by-file",
+      "name": "framework-executable-symlink-replaced-by-file",
+      "reason": "Lab.framework: unsealed contents in the framework root: Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resources-symlink-retargeted",
+      "name": "framework-resources-symlink-retargeted",
+      "reason": "Lab.framework: root symlink Resources -> ../../Info.plist does not point into Versions/Current",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resources-symlink-removed",
+      "name": "framework-resources-symlink-removed",
+      "reason": "Lab.framework: root symlink Resources missing",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-current-retargeted-to-copy",
+      "name": "framework-current-retargeted-to-copy",
+      "reason": "Lab.framework: Versions/A is a version that Current does not select (unsealed)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-second-version-added",
+      "name": "framework-second-version-added",
+      "reason": "Lab.framework: Versions/B is a version that Current does not select (unsealed)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resource-changed",
+      "name": "framework-resource-changed",
+      "reason": "sealed file changed: Resources/data.txt",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resource-added",
+      "name": "framework-resource-added",
+      "reason": "files not sealed by CodeResources: ['Resources/extra.txt']",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-codesignature-removed",
+      "name": "framework-codesignature-removed",
+      "reason": "no Versions/A/_CodeSignature/CodeResources",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 6,
+     "kinds": {
+      ".app": 2,
+      ".bundle": 1,
+      ".framework": 1,
+      ".xpc": 1,
+      "bare": 1
+     },
+     "nested_sealed": [
+      "Frameworks/Lab.framework",
+      "Helpers/lab-helper",
+      "Library/LoginItems/LabLoginItem.app",
+      "PlugIns/LabPlugIn.bundle",
+      "XPCServices/LabXPCService.xpc"
+     ],
+     "sealed_files": 7,
+     "slices": 12
+    }
+   },
+   "identity": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "MacLab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "MacLab slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "MacLab slice 0: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Resources/MainMenu.nib",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "MacLab slice 0: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "MacLab slice 0: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "MacLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:c",
+      "result": "rejected"
+     },
+     {
+      "class": "cms-signature",
+      "name": "cms-signature-flipped",
+      "rcodesign_verify_rejects": true,
+      "reason": "MacLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure",
+      "result": "rejected"
+     },
+     {
+      "class": "ad-hoc-downgrade",
+      "name": "root-resigned-ad-hoc",
+      "reason": "MacLab slice 0: signature is ad hoc, an identity signature was expected",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "Lab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "Lab slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed nested code missing: Frameworks/Lab.framework",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-executable",
+      "name": "nested-helper-exe-byte",
+      "reason": "lab-helper slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-removed",
+      "name": "nested-helper-removed",
+      "reason": "sealed nested code missing: Helpers/lab-helper",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-helper-resigned",
+      "name": "nested-helper-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Helpers/lab-helper (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-executable",
+      "name": "nested-app-exe-byte",
+      "reason": "LabLoginItem slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-info",
+      "name": "nested-app-info-edited",
+      "reason": "LabLoginItem slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-removed",
+      "name": "nested-app-removed",
+      "reason": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-resigned",
+      "name": "nested-app-resigned-other-flags",
+      "reason": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-executable",
+      "name": "nested-bundle-exe-byte",
+      "reason": "LabPlugIn slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-info",
+      "name": "nested-bundle-info-edited",
+      "reason": "LabPlugIn slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-removed",
+      "name": "nested-bundle-removed",
+      "reason": "sealed nested code missing: PlugIns/LabPlugIn.bundle",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-bundle-resigned",
+      "name": "nested-bundle-resigned-other-flags",
+      "reason": "nested code changed or re-signed: PlugIns/LabPlugIn.bundle (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-executable",
+      "name": "nested-xpc-exe-byte",
+      "reason": "LabXPCService slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-info",
+      "name": "nested-xpc-info-edited",
+      "reason": "LabXPCService slice 0: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-removed",
+      "name": "nested-xpc-removed",
+      "reason": "sealed nested code missing: XPCServices/LabXPCService.xpc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-xpc-resigned",
+      "name": "nested-xpc-resigned-other-flags",
+      "reason": "nested code changed or re-signed: XPCServices/LabXPCService.xpc (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-root-file-added",
+      "name": "framework-root-file-added",
+      "reason": "Lab.framework: unsealed contents in the framework root: extra.bin",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-executable-symlink-replaced-by-file",
+      "name": "framework-executable-symlink-replaced-by-file",
+      "reason": "Lab.framework: unsealed contents in the framework root: Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resources-symlink-retargeted",
+      "name": "framework-resources-symlink-retargeted",
+      "reason": "Lab.framework: root symlink Resources -> ../../Info.plist does not point into Versions/Current",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resources-symlink-removed",
+      "name": "framework-resources-symlink-removed",
+      "reason": "Lab.framework: root symlink Resources missing",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-current-retargeted-to-copy",
+      "name": "framework-current-retargeted-to-copy",
+      "reason": "Lab.framework: Versions/A is a version that Current does not select (unsealed)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-second-version-added",
+      "name": "framework-second-version-added",
+      "reason": "Lab.framework: Versions/B is a version that Current does not select (unsealed)",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resource-changed",
+      "name": "framework-resource-changed",
+      "reason": "sealed file changed: Resources/data.txt",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-resource-added",
+      "name": "framework-resource-added",
+      "reason": "files not sealed by CodeResources: ['Resources/extra.txt']",
+      "result": "rejected"
+     },
+     {
+      "class": "versioned-framework-codesignature-removed",
+      "name": "framework-codesignature-removed",
+      "reason": "no Versions/A/_CodeSignature/CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-other-identity",
+      "name": "nested-resigned-other-identity",
+      "reason": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+      "result": "rejected"
+     },
+     {
+      "class": "untrusted-root",
+      "name": "verified-against-another-root",
+      "reason": "MacLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to ge",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 6,
+     "kinds": {
+      ".app": 2,
+      ".bundle": 1,
+      ".framework": 1,
+      ".xpc": 1,
+      "bare": 1
+     },
+     "nested_sealed": [
+      "Frameworks/Lab.framework",
+      "Helpers/lab-helper",
+      "Library/LoginItems/LabLoginItem.app",
+      "PlugIns/LabPlugIn.bundle",
+      "XPCServices/LabXPCService.xpc"
+     ],
+     "sealed_files": 7,
+     "slices": 12
+    }
+   }
+  },
+  "tvos": {
+   "adhoc": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "TVLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "TVLab: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "TVLab: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "TVLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "TVLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "TVLab: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+      "result": "rejected"
+     },
+     {
+      "class": "identity-upgrade",
+      "name": "root-resigned-with-identity",
+      "reason": "TVLab: signature is not ad hoc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 2,
+     "kinds": {
+      ".app": 1,
+      ".appex": 1
+     },
+     "nested_sealed": [],
+     "sealed_files": 4,
+     "slices": 2
+    }
+   },
+   "identity": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "TVLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "TVLab: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "TVLab: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "TVLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "TVLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "TVLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:cr",
+      "result": "rejected"
+     },
+     {
+      "class": "cms-signature",
+      "name": "cms-signature-flipped",
+      "rcodesign_verify_rejects": true,
+      "reason": "TVLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:",
+      "result": "rejected"
+     },
+     {
+      "class": "ad-hoc-downgrade",
+      "name": "root-resigned-ad-hoc",
+      "reason": "TVLab: signature is ad hoc, an identity signature was expected",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-tamper",
+      "name": "profile-byte-flipped",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-removed",
+      "name": "profile-removed",
+      "reason": "sealed file missing: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-swapped",
+      "name": "profile-swapped-for-another-valid-profile",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-lacks-entitlement",
+      "name": "profile-without-app-group",
+      "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-other-certificate",
+      "name": "profile-for-another-certificate",
+      "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-expired",
+      "name": "profile-expired",
+      "reason": ".: profile check rejected: profile expired 2026-10-17",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: PlugIns/TopShelf.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-other-identity",
+      "name": "nested-resigned-other-identity",
+      "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+      "result": "rejected"
+     },
+     {
+      "class": "untrusted-root",
+      "name": "verified-against-another-root",
+      "reason": "TVLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to get",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 2,
+     "kinds": {
+      ".app": 1,
+      ".appex": 1
+     },
+     "nested_sealed": [],
+     "profile_capabilities": [
+      "App Groups",
+      "App ID",
+      "Debugging (development profiles only)",
+      "Team"
+     ],
+     "sealed_files": 6,
+     "slices": 2
+    }
+   }
+  },
+  "visionos": {
+   "adhoc": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "VisionLab: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "VisionLab: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "VisionLab: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+      "result": "rejected"
+     },
+     {
+      "class": "identity-upgrade",
+      "name": "root-resigned-with-identity",
+      "reason": "VisionLab: signature is not ad hoc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 2,
+     "kinds": {
+      ".app": 1,
+      ".framework": 1
+     },
+     "nested_sealed": [],
+     "sealed_files": 4,
+     "slices": 2
+    }
+   },
+   "identity": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "VisionLab: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "VisionLab: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "VisionLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify erro",
+      "result": "rejected"
+     },
+     {
+      "class": "cms-signature",
+      "name": "cms-signature-flipped",
+      "rcodesign_verify_rejects": true,
+      "reason": "VisionLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification fail",
+      "result": "rejected"
+     },
+     {
+      "class": "ad-hoc-downgrade",
+      "name": "root-resigned-ad-hoc",
+      "reason": "VisionLab: signature is ad hoc, an identity signature was expected",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-tamper",
+      "name": "profile-byte-flipped",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-removed",
+      "name": "profile-removed",
+      "reason": "sealed file missing: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-swapped",
+      "name": "profile-swapped-for-another-valid-profile",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-lacks-entitlement",
+      "name": "profile-without-app-group",
+      "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-other-certificate",
+      "name": "profile-for-another-certificate",
+      "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-expired",
+      "name": "profile-expired",
+      "reason": ".: profile check rejected: profile expired 2026-10-17",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-executable",
+      "name": "nested-framework-exe-byte",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-info",
+      "name": "nested-framework-info-edited",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-removed",
+      "name": "nested-framework-removed",
+      "reason": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-framework-resigned",
+      "name": "nested-framework-resigned-other-flags",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-other-identity",
+      "name": "nested-resigned-other-identity",
+      "reason": "sealed file changed: Frameworks/Lab.framework/Lab",
+      "result": "rejected"
+     },
+     {
+      "class": "untrusted-root",
+      "name": "verified-against-another-root",
+      "reason": "VisionLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 2,
+     "kinds": {
+      ".app": 1,
+      ".framework": 1
+     },
+     "nested_sealed": [],
+     "profile_capabilities": [
+      "App Groups",
+      "App ID",
+      "Debugging (development profiles only)",
+      "Team"
+     ],
+     "sealed_files": 5,
+     "slices": 2
+    }
+   }
+  },
+  "watchos": {
+   "adhoc": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "WatchLabCompanion: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "WatchLabCompanion: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "WatchLabCompanion: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "WatchLabCompanion: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "WatchLabCompanion: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "WatchLabCompanion: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+      "result": "rejected"
+     },
+     {
+      "class": "identity-upgrade",
+      "name": "root-resigned-with-identity",
+      "reason": "WatchLabCompanion: signature is not ad hoc",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-executable",
+      "name": "nested-app-exe-byte",
+      "reason": "sealed file changed: Watch/WatchLab.app/WatchLab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-info",
+      "name": "nested-app-info-edited",
+      "reason": "sealed file changed: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-removed",
+      "name": "nested-app-removed",
+      "reason": "sealed file missing: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-resigned",
+      "name": "nested-app-resigned-other-flags",
+      "reason": "sealed file changed: Watch/WatchLab.app/WatchLab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 3,
+     "kinds": {
+      ".app": 2,
+      ".appex": 1
+     },
+     "nested_sealed": [],
+     "sealed_files": 7,
+     "slices": 3
+    }
+   },
+   "identity": {
+    "cases": [
+     {
+      "class": "main-executable",
+      "name": "main-exe-byte",
+      "reason": "WatchLabCompanion: executable pages differ from the CodeDirectory (executable changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "info-plist",
+      "name": "info-plist-appended",
+      "reason": "WatchLabCompanion: Info slot differs from Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "code-resources",
+      "name": "coderesources-appended",
+      "reason": "WatchLabCompanion: Resources slot differs from CodeResources",
+      "result": "rejected"
+     },
+     {
+      "class": "sealed-resource",
+      "name": "sealed-resource-changed",
+      "reason": "sealed file changed: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "unsealed-file",
+      "name": "file-added",
+      "reason": "files not sealed by CodeResources: ['extra.bin']",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-xml",
+      "name": "entitlements-xml-blob-flipped",
+      "reason": "WatchLabCompanion: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "entitlements-der",
+      "name": "entitlements-der-blob-flipped",
+      "reason": "WatchLabCompanion: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+      "result": "rejected"
+     },
+     {
+      "class": "hardened-runtime-flag",
+      "name": "codedirectory-runtime-flag-toggled",
+      "reason": "WatchLabCompanion: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content ver",
+      "result": "rejected"
+     },
+     {
+      "class": "cms-signature",
+      "name": "cms-signature-flipped",
+      "rcodesign_verify_rejects": true,
+      "reason": "WatchLabCompanion: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verificat",
+      "result": "rejected"
+     },
+     {
+      "class": "ad-hoc-downgrade",
+      "name": "root-resigned-ad-hoc",
+      "reason": "WatchLabCompanion: signature is ad hoc, an identity signature was expected",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-tamper",
+      "name": "profile-byte-flipped",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-removed",
+      "name": "profile-removed",
+      "reason": "sealed file missing: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-swapped",
+      "name": "profile-swapped-for-another-valid-profile",
+      "reason": "sealed file changed: embedded.mobileprovision",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-lacks-entitlement",
+      "name": "profile-without-app-group",
+      "reason": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-other-certificate",
+      "name": "profile-for-another-certificate",
+      "reason": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+      "result": "rejected"
+     },
+     {
+      "class": "profile-expired",
+      "name": "profile-expired",
+      "reason": ".: profile check rejected: profile expired 2026-10-17",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-executable",
+      "name": "nested-app-exe-byte",
+      "reason": "sealed file changed: Watch/WatchLab.app/WatchLab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-info",
+      "name": "nested-app-info-edited",
+      "reason": "sealed file changed: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-removed",
+      "name": "nested-app-removed",
+      "reason": "sealed file missing: Watch/WatchLab.app/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-app-resigned",
+      "name": "nested-app-resigned-other-flags",
+      "reason": "sealed file changed: Watch/WatchLab.app/WatchLab",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-executable",
+      "name": "nested-appex-exe-byte",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-info",
+      "name": "nested-appex-info-edited",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-removed",
+      "name": "nested-appex-removed",
+      "reason": "sealed file missing: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-appex-resigned",
+      "name": "nested-appex-resigned-other-flags",
+      "reason": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+      "result": "rejected"
+     },
+     {
+      "class": "nested-other-identity",
+      "name": "nested-resigned-other-identity",
+      "reason": "sealed file changed: Watch/WatchLab.app/WatchLab",
+      "result": "rejected"
+     },
+     {
+      "class": "untrusted-root",
+      "name": "verified-against-another-root",
+      "reason": "WatchLabCompanion: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: u",
+      "result": "rejected"
+     }
+    ],
+    "control": {
+     "items": 3,
+     "kinds": {
+      ".app": 2,
+      ".appex": 1
+     },
+     "nested_sealed": [],
+     "profile_capabilities": [
+      "App Groups",
+      "App ID",
+      "Debugging (development profiles only)",
+      "Team"
+     ],
+     "sealed_files": 10,
+     "slices": 3
+    }
+   }
+  }
+ }
+}

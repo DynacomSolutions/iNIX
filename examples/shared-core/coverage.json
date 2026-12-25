@@ -1,0 +1,3080 @@
+{
+  "schema_version": "coverage-v1",
+  "package": "examples/shared-core",
+  "inventory": "docs/research/inix-003-api-inventory.csv",
+  "builds": [
+    {
+      "id": "spm-macos-arm64",
+      "platform": "macOS",
+      "method": "swiftpm-native",
+      "triple": "arm64-apple-macosx",
+      "result": "pass"
+    },
+    {
+      "id": "spm-ios-arm64",
+      "platform": "iOS",
+      "method": "swiftpm-native",
+      "triple": "arm64-apple-ios",
+      "result": "pass"
+    },
+    {
+      "id": "spm-ios-sim-arm64",
+      "platform": "iOSSimulator",
+      "method": "swiftpm-native",
+      "triple": "arm64-apple-ios-simulator",
+      "result": "pass"
+    },
+    {
+      "id": "swiftc-tvos-arm64",
+      "platform": "tvOS",
+      "method": "swiftc-direct",
+      "triple": "arm64-apple-tvos17.0",
+      "result": "pass"
+    },
+    {
+      "id": "swiftc-watchos-arm64",
+      "platform": "watchOS",
+      "method": "swiftc-direct",
+      "triple": "arm64_32-apple-watchos10.0",
+      "result": "pass"
+    },
+    {
+      "id": "swiftc-visionos-arm64",
+      "platform": "visionOS",
+      "method": "swiftc-direct",
+      "triple": "arm64-apple-xros1.0",
+      "result": "pass"
+    }
+  ],
+  "consumers": [
+    {
+      "row": "6.INIX-029",
+      "app": "examples/ios-ipados-lab",
+      "status": "linked"
+    },
+    {
+      "row": "6.INIX-031",
+      "app": "examples/tvos-lab",
+      "status": "linked"
+    },
+    {
+      "row": "6.INIX-032",
+      "app": "examples/macos-lab",
+      "status": "linked"
+    },
+    {
+      "row": "6.INIX-033",
+      "app": "examples/macos-cli",
+      "status": "linked"
+    },
+    {
+      "row": "7.INIX-035",
+      "app": "examples/watchos-lab",
+      "status": "linked"
+    },
+    {
+      "row": "7.INIX-036",
+      "app": "examples/watch-companion",
+      "status": "linked"
+    },
+    {
+      "row": "7.INIX-037",
+      "app": "examples/visionos-lab",
+      "status": "linked"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "foundation-url",
+      "csv_id": "foundation",
+      "summary": "URL construction and percent-encoding",
+      "symbols": [
+        {
+          "name": "makeURL",
+          "file": "Sources/ShareCore/FoundationKit.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "FoundationTests.testURLBuildingEncodesQuery"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "foundation-data",
+      "csv_id": "foundation",
+      "summary": "Data, hex round trip",
+      "symbols": [
+        {
+          "name": "hex",
+          "file": "Sources/ShareCore/FoundationKit.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "FoundationTests.testDataHexRoundTrip"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "foundation-file",
+      "csv_id": "foundation",
+      "summary": "FileManager and Data file I/O",
+      "symbols": [
+        {
+          "name": "fileRoundTrip",
+          "file": "Sources/ShareCore/FoundationKit.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "FoundationTests.testFileRoundTrip"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "foundation-json",
+      "csv_id": "foundation",
+      "summary": "JSONSerialization object graph",
+      "symbols": [
+        {
+          "name": "topLevelKeys",
+          "file": "Sources/ShareCore/FoundationKit.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "FoundationTests.testJSONSerializationKeys"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "codable-round-trip",
+      "csv_id": "swift-codable",
+      "summary": "Codable struct with optionals, nested values and enum round trips",
+      "symbols": [
+        {
+          "name": "roundTrip",
+          "file": "Sources/ShareCore/Models.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "CodableTests.testRoundTripPreservesValue"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "codable-wire-format",
+      "csv_id": "swift-codable",
+      "summary": "Custom CodingKeys, sorted keys and ISO 8601 dates in the encoded JSON",
+      "symbols": [
+        {
+          "name": "CodingKeys",
+          "file": "Sources/ShareCore/Models.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "CodableTests.testEncodedShapeUsesCustomKeysAndISODate"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "codable-decode-errors",
+      "csv_id": "swift-codable",
+      "summary": "Unknown enum value and missing key raise DecodingError",
+      "symbols": [
+        {
+          "name": "decoder",
+          "file": "Sources/ShareCore/Models.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "CodableTests.testDecodeRejectsUnknownEnumAndMissingKey"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "date-format-zones",
+      "csv_id": "foundation-locale",
+      "summary": "DateFormatter with fixed pattern, locale and time zone",
+      "symbols": [
+        {
+          "name": "format",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testFixedPatternAcrossZones"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "locale-names",
+      "csv_id": "foundation-locale",
+      "summary": "Locale-specific weekday and month names",
+      "symbols": [
+        {
+          "name": "format",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testLocaleSpecificNames"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "locale-numbers",
+      "csv_id": "foundation-locale",
+      "summary": "NumberFormatter separators follow the locale",
+      "symbols": [
+        {
+          "name": "decimal",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testDecimalSeparatorsFollowLocale"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "calendar-dst",
+      "csv_id": "foundation-locale",
+      "summary": "Calendar day arithmetic across a DST change",
+      "symbols": [
+        {
+          "name": "adding",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testCalendarArithmeticKeepsWallClockAcrossDST"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "calendar-components",
+      "csv_id": "foundation-locale",
+      "summary": "Calendar date components and weekday",
+      "symbols": [
+        {
+          "name": "components",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testComponentsAndWeekday"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "date-iso8601",
+      "csv_id": "foundation-locale",
+      "summary": "ISO8601DateFormatter format and parse",
+      "symbols": [
+        {
+          "name": "parseISO8601",
+          "file": "Sources/ShareCore/Dates.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "DateLocaleTests.testISO8601RoundTrip"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "async-task-group",
+      "csv_id": "swift-concurrency",
+      "summary": "async/await with a task group; ordered results",
+      "symbols": [
+        {
+          "name": "squares",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testAsyncAwaitTaskGroupKeepsOrder"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "task-cancellation",
+      "csv_id": "swift-concurrency",
+      "summary": "Task.cancel stops a checkCancellation loop with CancellationError",
+      "symbols": [
+        {
+          "name": "steps",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testCancellationStopsLoop"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "cancellation-handler",
+      "csv_id": "swift-concurrency",
+      "summary": "withTaskCancellationHandler runs its handler",
+      "symbols": [
+        {
+          "name": "observingCancellation",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testCancellationHandlerRuns"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "task-timeout",
+      "csv_id": "swift-concurrency",
+      "summary": "Throwing task group races work against a deadline and cancels the loser",
+      "symbols": [
+        {
+          "name": "withTimeout",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testTimeoutCancelsSlowWork"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "actor-isolation",
+      "csv_id": "swift-actor",
+      "summary": "Actor serialises 200 concurrent mutations",
+      "symbols": [
+        {
+          "name": "Ledger",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testActorSerialisesConcurrentDeposits"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "actor-typed-throws",
+      "csv_id": "swift-actor",
+      "summary": "Actor method throws a typed error and leaves state unchanged",
+      "symbols": [
+        {
+          "name": "withdraw",
+          "file": "Sources/ShareCore/Concurrency.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ConcurrencyTests.testActorThrowsTypedErrorAndKeepsState"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "typed-throws",
+      "csv_id": "swift-error",
+      "summary": "throws(ShareError) is caught without a cast",
+      "symbols": [
+        {
+          "name": "port",
+          "file": "Sources/ShareCore/Errors.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ErrorTests.testTypedThrowsIsCatchableWithoutCast"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "error-description",
+      "csv_id": "swift-error",
+      "summary": "LocalizedError description and Equatable error cases",
+      "symbols": [
+        {
+          "name": "ShareError",
+          "file": "Sources/ShareCore/Errors.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ErrorTests.testNotFoundCarriesKeyAndDescription"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "result-capture",
+      "csv_id": "swift-error",
+      "summary": "Result wraps a thrown error without losing identity",
+      "symbols": [
+        {
+          "name": "capture",
+          "file": "Sources/ShareCore/Errors.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ErrorTests.testResultCaptureKeepsError"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "observable-macro",
+      "csv_id": "observation",
+      "summary": "@Observable macro expansion and withObservationTracking",
+      "symbols": [
+        {
+          "name": "Counter",
+          "file": "Sources/ShareCore/Observing.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "test",
+          "id": "ObservationTests.testObservableTracksMutation"
+        }
+      ],
+      "platforms": {
+        "linux": "host-tested",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    },
+    {
+      "id": "clang-module-scan",
+      "csv_id": "swift-dep-scan",
+      "summary": "Dependency scan of the package imports Foundation, Observation and the Darwin Clang modules in one build without a duplicate-module-name failure",
+      "symbols": [
+        {
+          "name": "FoundationKit",
+          "file": "Sources/ShareCore/FoundationKit.swift"
+        }
+      ],
+      "assertions": [
+        {
+          "kind": "build",
+          "id": "spm-macos-arm64"
+        },
+        {
+          "kind": "build",
+          "id": "spm-ios-arm64"
+        },
+        {
+          "kind": "build",
+          "id": "spm-ios-sim-arm64"
+        },
+        {
+          "kind": "build",
+          "id": "swiftc-tvos-arm64"
+        },
+        {
+          "kind": "build",
+          "id": "swiftc-watchos-arm64"
+        },
+        {
+          "kind": "build",
+          "id": "swiftc-visionos-arm64"
+        }
+      ],
+      "platforms": {
+        "linux": "not-run",
+        "macOS": "cross-compiled",
+        "iOS": "cross-compiled",
+        "iOSSimulator": "cross-compiled",
+        "tvOS": "cross-compiled",
+        "watchOS": "cross-compiled",
+        "visionOS": "cross-compiled"
+      }
+    }
+  ],
+  "canaries": [
+    {
+      "id": "system-stat",
+      "csv_id": "system-stat",
+      "kind": "api",
+      "file": "examples/api-canaries/src/canaries.swift",
+      "symbol": "inix_canary_system_stat",
+      "platforms": [
+        "macOS",
+        "iOS",
+        "tvOS",
+        "watchOS",
+        "visionOS"
+      ],
+      "availability": "@available(anyAppleOS 27.0, *) public struct Stat (System.swiftmodule/*.swiftinterface)",
+      "assertion": "docs/research/evidence/inix-028-evidence.json: 27.0 SDK compile+link+gate pass, 26.0 SDK compile fail, unguarded use fails"
+    },
+    {
+      "id": "nstextblock-edge-width",
+      "csv_id": "uikit-nstexttable",
+      "kind": "api",
+      "file": "examples/api-canaries/src/canaries.m",
+      "symbol": "inix_canary_objc_nstextblock",
+      "platforms": [
+        "macOS",
+        "iOS",
+        "tvOS",
+        "watchOS",
+        "visionOS"
+      ],
+      "availability": "API_AVAILABLE(macos(27.0), ios(27.0), tvos(27.0), visionos(27.0), watchos(27.0)) (NSTextTable.h)",
+      "assertion": "docs/research/evidence/inix-028-evidence.json: 27.0 SDK compile+link+gate pass, 26.0 SDK compile fail, unguarded use fails"
+    },
+    {
+      "id": "swift64-module-selector",
+      "kind": "compiler",
+      "file": "examples/api-canaries/src/canaries.swift",
+      "symbol": "inix_canary_swift64_module_selector",
+      "platforms": [
+        "macOS",
+        "iOS",
+        "tvOS",
+        "watchOS",
+        "visionOS"
+      ],
+      "availability": "// swift-compiler-version: Apple Swift version 6.4 (swiftlang-6.4.0.31.4 clang-2100.3.31.1); interfaces use Module::name",
+      "assertion": "docs/research/evidence/inix-028-evidence.json: 27.0 SDK compile+link+gate pass, 26.0 SDK compile fail, unguarded use fails"
+    },
+    {
+      "id": "swift64-any-apple-os",
+      "kind": "compiler",
+      "file": "examples/api-canaries/src/canaries.swift",
+      "symbol": "inix_canary_swift64_any_apple_os",
+      "platforms": [
+        "macOS",
+        "iOS",
+        "tvOS",
+        "watchOS",
+        "visionOS"
+      ],
+      "availability": "@available(anyAppleOS 27.0, *) (System.swiftmodule/*.swiftinterface)",
+      "assertion": "docs/research/evidence/inix-028-evidence.json: 27.0 SDK compile+link+gate pass, 26.0 SDK compile fail, unguarded use fails"
+    }
+  ],
+  "ui_probes": {
+    "package": "examples/ui-probes",
+    "evidence": "docs/research/evidence/inix-025-evidence.json",
+    "builds": [
+      {
+        "id": "swiftui-prog-ios",
+        "platform": "iOS",
+        "kind": "swiftui",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-prog-iossimulator",
+        "platform": "iOSSimulator",
+        "kind": "swiftui",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-prog-tvos",
+        "platform": "tvOS",
+        "kind": "swiftui",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-prog-macos",
+        "platform": "macOS",
+        "kind": "swiftui",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-res-ios",
+        "platform": "iOS",
+        "kind": "swiftui",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-res-iossimulator",
+        "platform": "iOSSimulator",
+        "kind": "swiftui",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-res-tvos",
+        "platform": "tvOS",
+        "kind": "swiftui",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "swiftui-res-macos",
+        "platform": "macOS",
+        "kind": "swiftui",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "native-prog-ios",
+        "platform": "iOS",
+        "kind": "native",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "native-prog-iossimulator",
+        "platform": "iOSSimulator",
+        "kind": "native",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "native-prog-tvos",
+        "platform": "tvOS",
+        "kind": "native",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "native-prog-macos",
+        "platform": "macOS",
+        "kind": "native",
+        "variant": "programmatic",
+        "result": "pass"
+      },
+      {
+        "id": "native-res-ios",
+        "platform": "iOS",
+        "kind": "native",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "native-res-iossimulator",
+        "platform": "iOSSimulator",
+        "kind": "native",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "native-res-tvos",
+        "platform": "tvOS",
+        "kind": "native",
+        "variant": "resource-backed",
+        "result": "pass"
+      },
+      {
+        "id": "native-res-macos",
+        "platform": "macOS",
+        "kind": "native",
+        "variant": "resource-backed",
+        "result": "pass"
+      }
+    ],
+    "probes": [
+      {
+        "id": "swiftui-lifecycle",
+        "csv_id": "swiftui",
+        "summary": "SwiftUI App, WindowGroup, TabView and View composition",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "ProbeRoot",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftui-navigation",
+        "csv_id": "swiftui-navstack",
+        "summary": "NavigationStack with a value-based path and navigationDestination",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "NavigationProbeView",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftui-observable-state",
+        "csv_id": "swiftui",
+        "summary": "@Observable model with @Bindable and @State (SwiftUIMacros expanded by the open macro server)",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "ProbeState",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftui-a11y",
+        "csv_id": "accessibility",
+        "summary": "SwiftUI accessibility label, hint, value, traits, custom action, rotor and element grouping",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "accessibilityRotor",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftui-dynamic-type-motion",
+        "csv_id": "accessibility",
+        "summary": "@ScaledMetric, dynamicTypeSize and accessibilityReduceMotion",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "accessibilityReduceMotion",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftui-l10n-rtl",
+        "csv_id": "l10n-xcstrings",
+        "summary": "LocalizedStringKey with plural interpolation, LocalizedStringResource, layoutDirection and locale environment",
+        "file": "examples/ui-probes/probes/swiftui/ProbeViews.swift",
+        "symbol": "LocalisationProbeView",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "uikit-a11y",
+        "csv_id": "uikit",
+        "summary": "UIKit accessibility labels, traits, custom actions, custom rotor, reduce-motion query",
+        "file": "examples/ui-probes/probes/uikit/UIKitProbes.swift",
+        "symbol": "UIAccessibilityCustomRotor",
+        "builds": [
+          "native-prog-ios",
+          "native-prog-iossimulator",
+          "native-prog-tvos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "unavailable",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "uikit-dynamic-type-rtl",
+        "csv_id": "uikit",
+        "summary": "preferredFont, adjustsFontForContentSizeCategory, semanticContentAttribute and effectiveUserInterfaceLayoutDirection",
+        "file": "examples/ui-probes/probes/uikit/UIKitProbes.swift",
+        "symbol": "adjustsFontForContentSizeCategory",
+        "builds": [
+          "native-prog-ios",
+          "native-prog-iossimulator",
+          "native-prog-tvos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "unavailable",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "uikit-navigation",
+        "csv_id": "uikit",
+        "summary": "UINavigationController with pushed view controllers",
+        "file": "examples/ui-probes/probes/uikit/UIKitProbes.swift",
+        "symbol": "makeNavigation",
+        "builds": [
+          "native-prog-ios",
+          "native-prog-iossimulator",
+          "native-prog-tvos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "unavailable",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "appkit-a11y",
+        "csv_id": "appkit",
+        "summary": "AppKit accessibility label, role, custom actions and custom rotor with an item search delegate",
+        "file": "examples/ui-probes/probes/appkit/AppKitProbes.swift",
+        "symbol": "NSAccessibilityCustomRotor",
+        "builds": [
+          "native-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "unavailable",
+          "iOSSimulator": "unavailable",
+          "tvOS": "not-run",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "appkit-reduce-motion-rtl",
+        "csv_id": "appkit",
+        "summary": "accessibilityDisplayShouldReduceMotion, userInterfaceLayoutDirection and preferredFont",
+        "file": "examples/ui-probes/probes/appkit/AppKitProbes.swift",
+        "symbol": "accessibilityDisplayShouldReduceMotion",
+        "builds": [
+          "native-prog-macos"
+        ],
+        "platforms": {
+          "iOS": "unavailable",
+          "iOSSimulator": "unavailable",
+          "tvOS": "not-run",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "uikit-xib-resource",
+        "csv_id": "storyboard",
+        "summary": "UINib loading BadgeView.nib compiled by scripts/ib/xib2nib.py (prototype subset, iOS only)",
+        "file": "examples/ui-probes/probes/uikit/ResourceApp.swift",
+        "symbol": "UINib",
+        "builds": [
+          "native-res-ios",
+          "native-res-iossimulator"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "not-run",
+          "macOS": "not-run",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "asset-catalogue-resource",
+        "csv_id": "asset-catalog",
+        "summary": "UIImage, NSImage, UIColor and Color lookups against an Assets.car from viraptor/actool",
+        "file": "examples/ui-probes/probes/swiftui/ResourceApp.swift",
+        "symbol": "Image-Scales",
+        "builds": [
+          "swiftui-res-ios",
+          "swiftui-res-iossimulator",
+          "swiftui-res-macos",
+          "native-res-ios",
+          "native-res-iossimulator",
+          "native-res-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "not-run",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "xcstrings-resource",
+        "csv_id": "l10n-xcstrings",
+        "summary": "String catalogue compiled to ar, en, fr and ja lprojs; every probe.* key present in every locale",
+        "file": "examples/ui-probes/resources/Localizable.xcstrings",
+        "symbol": "probe.items %lld",
+        "builds": [
+          "swiftui-res-ios",
+          "swiftui-res-iossimulator",
+          "swiftui-res-tvos",
+          "swiftui-res-macos",
+          "native-res-ios",
+          "native-res-iossimulator",
+          "native-res-tvos",
+          "native-res-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "stringsdict-plurals",
+        "csv_id": "l10n-stringsdict",
+        "summary": "Plural stringsdict output per CLDR category (en 2, fr 3, ar 6, ja 1) and the host plural rules",
+        "file": "examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+        "symbol": "Plurals",
+        "builds": [
+          "swiftui-res-ios",
+          "swiftui-res-iossimulator",
+          "swiftui-res-tvos",
+          "swiftui-res-macos",
+          "native-res-ios",
+          "native-res-iossimulator",
+          "native-res-tvos",
+          "native-res-macos"
+        ],
+        "tests": [
+          "PluralTests.testEnglishOneOther",
+          "PluralTests.testFrenchZeroIsOne",
+          "PluralTests.testArabicSixForms",
+          "PluralTests.testJapaneseAlwaysOther",
+          "PluralTests.testPickFallsBackToOther"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "host-layout-format",
+        "csv_id": "l10n-xcstrings",
+        "summary": "Layout direction from a language tag, leading edge and locale-aware number formatting",
+        "file": "examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+        "symbol": "Layout",
+        "builds": [
+          "swiftui-prog-ios",
+          "swiftui-prog-iossimulator",
+          "swiftui-prog-tvos",
+          "swiftui-prog-macos"
+        ],
+        "tests": [
+          "LayoutTests.testDirectionFromLanguageTag",
+          "LayoutTests.testLeadingEdge",
+          "LayoutTests.testDecimalSeparatorFollowsLocale",
+          "LayoutTests.testPercentFollowsLocale"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "privacy-resource",
+        "csv_id": "privacy-manifest",
+        "summary": "PrivacyInfo.xcprivacy validated and placed at the bundle root",
+        "file": "examples/ui-probes/resources/PrivacyInfo.xcprivacy",
+        "symbol": "NSPrivacyTracking",
+        "builds": [
+          "swiftui-res-ios",
+          "swiftui-res-iossimulator",
+          "swiftui-res-tvos",
+          "swiftui-res-macos",
+          "native-res-ios",
+          "native-res-iossimulator",
+          "native-res-tvos",
+          "native-res-macos"
+        ],
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      }
+    ],
+    "gaps": [
+      {
+        "csv_id": "icon-composer",
+        "reason": "Not attempted: the .icon fixture exists (4.INIX-018) but no Xcode 27 reference output does, so a probe could assert only file presence. Platform applicability stays unverified."
+      },
+      {
+        "csv_id": "ib-toolchain-mode",
+        "reason": "No ibtool on Linux. The only compiler is the xib2nib prototype (one XIB shape; 4.INIX-019); tvOS ibtool fails even for an empty document (4.INIX-114 blocked).",
+        "row": "4.INIX-115"
+      },
+      {
+        "csv_id": "xctest-voiceover",
+        "reason": "No probe in this block. 5.INIX-128 extracted XCTest, XCUIAutomation and Testing from Xcode 27.0 and cross-compiled and linked a UI-test bundle that uses XCUIVoiceOverService for iOS, iOS simulator, tvOS and macOS (docs/research/inix-128-xctest.md); it is a UI-test API that needs a device to run, so nothing ran.",
+        "row": "5.INIX-128"
+      }
+    ]
+  },
+  "visionos_lab": {
+    "package": "examples/visionos-lab",
+    "evidence": "docs/research/evidence/inix-037-evidence.json",
+    "builds": [
+      {
+        "id": "device",
+        "triple": "arm64-apple-xros27.0",
+        "result": "pass"
+      },
+      {
+        "id": "simulator",
+        "triple": "arm64-apple-xros27.0-simulator",
+        "result": "pass"
+      }
+    ],
+    "canary_gate": "device-gate",
+    "capabilities": [
+      {
+        "id": "realitykit-entities",
+        "csv_id": "realitykit",
+        "summary": "RealityView, ModelEntity, mesh and SimpleMaterial, collision and input-target components, anchors, attachments, spatial gestures",
+        "file": "Sources/VisionLab/Scenes3D.swift",
+        "symbol": "makeLabEntity",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "arkit-hand-world",
+        "csv_id": "arkit",
+        "summary": "ARKitSession with HandTrackingProvider and WorldTrackingProvider, authorisation request, and the two usage strings",
+        "file": "Sources/VisionLab/Tracking.swift",
+        "symbol": "HandTrackingProvider",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "immersive-space",
+        "csv_id": "immersive-space",
+        "summary": "ImmersiveSpace scene with a selectable immersion style, opened and dismissed from a window, and the scene manifest role",
+        "file": "Sources/VisionLab/App.swift",
+        "symbol": "ImmersiveSpace",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "usdkit-path",
+        "csv_id": "usdkit",
+        "summary": "USDKit USDLayer.Path symbol probe (no layer read or written)",
+        "file": "Sources/VisionLab/USDInfo.swift",
+        "symbol": "usdRootDepth",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "reality-assets",
+        "csv_id": "reality-assets",
+        "summary": "Reality Composer Pro .rkassets to .reality, and RealityKit shader compilation",
+        "file": "Assets.rkassets/Scene.usda",
+        "symbol": "Ball",
+        "status": "packaged",
+        "reason": "Scene.usda is packed on Linux as a plain Scene.usdz (scripts/reality/usdz.py) and placed in the bundle; it is not a .reality file (docs/research/inix-249-realitytool-oracle.md) and was not loaded on this host.",
+        "row": "7.INIX-250"
+      }
+    ],
+    "features": [
+      {
+        "id": "window",
+        "file": "Sources/VisionLab/App.swift",
+        "symbol": "WindowGroup",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "volume",
+        "file": "Sources/VisionLab/App.swift",
+        "symbol": "volumetric",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "ornament",
+        "file": "Sources/VisionLab/MainWindow.swift",
+        "symbol": "ornament",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "open-immersive-space",
+        "file": "Sources/VisionLab/MainWindow.swift",
+        "symbol": "openImmersiveSpace",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "spatial-gestures",
+        "file": "Sources/VisionLab/Scenes3D.swift",
+        "symbol": "SpatialTapGesture",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "attachments",
+        "file": "Sources/VisionLab/Scenes3D.swift",
+        "symbol": "Attachment",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "hand-tracking",
+        "file": "Sources/VisionLab/Tracking.swift",
+        "symbol": "HandTrackingProvider",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "world-tracking",
+        "file": "Sources/VisionLab/Tracking.swift",
+        "symbol": "WorldTrackingProvider",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "sharecore-linked",
+        "file": "Sources/VisionLab/MainWindow.swift",
+        "symbol": "DateTools",
+        "status": "cross-compiled"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "reality-composer-assets",
+        "reason": "Reality Composer Pro .rkassets and .reality compilation: no tool in the SDK trees, none on Linux.",
+        "rows": [
+          "7.INIX-148"
+        ]
+      },
+      {
+        "id": "visionos-icons",
+        "reason": "The visionOS solid image stack app icon is unsupported by every Linux catalogue writer; no Assets.car is shipped.",
+        "rows": [
+          "7.INIX-149",
+          "4.INIX-106"
+        ]
+      },
+      {
+        "id": "realitykit-shaders",
+        "reason": "RealityKit custom shaders and shader graph materials need the Metal compiler, which has no open front end.",
+        "rows": [
+          "4.INIX-107",
+          "4.INIX-127"
+        ]
+      },
+      {
+        "id": "xcode-built-vision-bundle",
+        "reason": "Plist keys and layout are checked against swift-build and SDK data only, not an Xcode-built visionOS bundle.",
+        "rows": [
+          "4.INIX-123"
+        ]
+      }
+    ]
+  },
+  "macos_lab": {
+    "package": "examples/macos-lab",
+    "evidence": "docs/research/evidence/inix-032-evidence.json",
+    "builds": [
+      {
+        "id": "arm64",
+        "triple": "arm64-apple-macos26.0",
+        "result": "pass"
+      },
+      {
+        "id": "x86_64",
+        "triple": "x86_64-apple-macos26.0",
+        "result": "pass"
+      },
+      {
+        "id": "bundle",
+        "triple": "universal arm64 and x86_64, built by Swift Build and signed ad hoc",
+        "result": "pass"
+      }
+    ],
+    "canary_gates": [
+      "gate-arm64",
+      "gate-x86_64"
+    ],
+    "capabilities": [
+      {
+        "id": "nsrefreshcontroller",
+        "csv_id": "appkit-refresh",
+        "summary": "NSScrollView.refreshController with an NSRefreshController target and action (new in 27.0)",
+        "file": "Sources/MacLab/MacOS27.swift",
+        "symbol": "NSRefreshController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "nstextselectionmanager",
+        "csv_id": "appkit-textselection",
+        "summary": "NSTextSelectionManager with a selectable mode for custom text views (new in 27.0)",
+        "file": "Sources/MacLab/MacOS27.swift",
+        "symbol": "NSTextSelectionManager",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "toolbar-group-role",
+        "csv_id": "appkit-toolbar-role",
+        "summary": "NSToolbarItemGroup.role = .tabs (new in 27.0)",
+        "file": "Sources/MacLab/MacOS27.swift",
+        "symbol": "NSToolbarItemGroup",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "screen-corner-interactions",
+        "csv_id": "appkit-hotcorners",
+        "summary": "NSApplication.PresentationOptions.disableScreenCornerInteractions inserted at launch (new in 27.0)",
+        "file": "Sources/MacLab/AppDelegate.swift",
+        "symbol": "disableScreenCornerInteractions",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "diskimagekit-asif",
+        "csv_id": "diskimagekit",
+        "summary": "DiskImageKit ASIF creation configuration (new in 27.0); configuration only, no image is created",
+        "file": "Sources/MacLab/MacOS27.swift",
+        "symbol": "asif",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "appkit-menus-windows-documents",
+        "csv_id": "nsmenu",
+        "summary": "Programmatic NSMenu and Dock menu, NSPanel, NSWindow and an NSDocument subclass opened through NSDocumentController",
+        "file": "Sources/MacLab/AppDelegate.swift",
+        "symbol": "NSMenu",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "security-scoped-bookmarks",
+        "csv_id": "sandbox-bookmarks",
+        "summary": "App-scoped security-scoped bookmark created from an open panel, resolved and accessed inside start and stop calls; the entitlements are asserted against the binary",
+        "file": "Sources/MacLab/Bookmarks.swift",
+        "symbol": "startAccessingSecurityScopedResource",
+        "status": "packaged"
+      },
+      {
+        "id": "hardened-runtime",
+        "csv_id": "hardened-runtime",
+        "summary": "Ad hoc signature with the runtime flag on the app and every nested code, and a com.apple.security.cs exception, asserted from the CodeDirectory",
+        "file": "Resources/App.entitlements",
+        "symbol": "com.apple.security.cs.disable-library-validation",
+        "status": "packaged"
+      },
+      {
+        "id": "xpc-service",
+        "csv_id": "xpc",
+        "summary": "NSXPCConnection client and an embedded XPC service in Contents/XPCServices",
+        "file": "Sources/MacLab/Helpers.swift",
+        "symbol": "NSXPCConnection",
+        "status": "packaged"
+      },
+      {
+        "id": "servicemanagement-login-item",
+        "csv_id": "servicemanagement",
+        "summary": "SMAppService.loginItem(identifier:) and a login item helper app in Contents/Library/LoginItems",
+        "file": "Sources/MacLab/Helpers.swift",
+        "symbol": "SMAppService",
+        "status": "packaged"
+      },
+      {
+        "id": "x86-64-slice",
+        "csv_id": "arm64e-rosetta-intel",
+        "summary": "Optional x86_64 slice next to arm64 in every executable, lipo-merged; arm64e is not built",
+        "file": "../../scripts/macos-lab/verify.py",
+        "symbol": "x86_64",
+        "status": "packaged"
+      }
+    ],
+    "features": [
+      {
+        "id": "window-group",
+        "file": "Sources/MacLab/App.swift",
+        "symbol": "WindowGroup",
+        "status": "packaged"
+      },
+      {
+        "id": "single-window",
+        "file": "Sources/MacLab/App.swift",
+        "symbol": "Window",
+        "status": "packaged"
+      },
+      {
+        "id": "settings-scene",
+        "file": "Sources/MacLab/App.swift",
+        "symbol": "Settings",
+        "status": "packaged"
+      },
+      {
+        "id": "menu-bar-extra",
+        "file": "Sources/MacLab/App.swift",
+        "symbol": "MenuBarExtra",
+        "status": "packaged"
+      },
+      {
+        "id": "document-group",
+        "file": "Sources/MacLab/App.swift",
+        "symbol": "DocumentGroup",
+        "status": "packaged"
+      },
+      {
+        "id": "file-document",
+        "file": "Sources/MacLab/Documents.swift",
+        "symbol": "FileDocument",
+        "status": "packaged"
+      },
+      {
+        "id": "nsdocument",
+        "file": "Sources/MacLab/Documents.swift",
+        "symbol": "NSDocument",
+        "status": "packaged"
+      },
+      {
+        "id": "uti-declarations",
+        "file": "Resources/Info.plist",
+        "symbol": "UTExportedTypeDeclarations",
+        "status": "packaged"
+      },
+      {
+        "id": "command-menu",
+        "file": "Sources/MacLab/Commands.swift",
+        "symbol": "CommandMenu",
+        "status": "packaged"
+      },
+      {
+        "id": "dock-menu",
+        "file": "Sources/MacLab/AppDelegate.swift",
+        "symbol": "applicationDockMenu",
+        "status": "packaged"
+      },
+      {
+        "id": "panel",
+        "file": "Sources/MacLab/AppDelegate.swift",
+        "symbol": "NSPanel",
+        "status": "packaged"
+      },
+      {
+        "id": "keychain",
+        "file": "Sources/MacLab/Keychain.swift",
+        "symbol": "SecItemAdd",
+        "status": "packaged"
+      },
+      {
+        "id": "network-client",
+        "file": "Sources/MacLab/Network.swift",
+        "symbol": "URLSession",
+        "status": "packaged"
+      },
+      {
+        "id": "xpc-service-listener",
+        "file": "Helpers/XPCService/main.swift",
+        "symbol": "NSXPCListener",
+        "status": "packaged"
+      },
+      {
+        "id": "login-item-helper",
+        "file": "Helpers/LoginItem/main.swift",
+        "symbol": "NSWorkspace",
+        "status": "packaged"
+      },
+      {
+        "id": "tool-helper",
+        "file": "Helpers/Tool/main.swift",
+        "symbol": "CommandLine",
+        "status": "packaged"
+      },
+      {
+        "id": "plug-in-bundle",
+        "file": "Helpers/PlugIn/Plugin.m",
+        "symbol": "LabPlugIn",
+        "status": "packaged"
+      },
+      {
+        "id": "plug-in-loader",
+        "file": "Sources/MacLab/Helpers.swift",
+        "symbol": "builtInPlugInsURL",
+        "status": "packaged"
+      },
+      {
+        "id": "menu-nib",
+        "file": "Resources/MainMenu.xib",
+        "symbol": "menu",
+        "status": "packaged"
+      },
+      {
+        "id": "sharecore-linked",
+        "file": "Sources/MacLab/Model.swift",
+        "symbol": "DateTools",
+        "status": "packaged"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "codesign-standin-nested",
+        "reason": "The 3.INIX-078 codesign stand-in ignores --options runtime and gives nested code no entitlements of its own; the lab signs with rcodesign directly, nested code first.",
+        "rows": [
+          "3.INIX-166"
+        ]
+      },
+      {
+        "id": "macos-runtime",
+        "reason": "Nothing ran: windows, menus, documents, bookmarks, Keychain, XPC, login item registration and plug-in loading are unverified.",
+        "rows": [
+          "7.INIX-038"
+        ]
+      },
+      {
+        "id": "macos-distribution",
+        "reason": "Ad hoc signature only; no Developer ID, notarisation, provisioning profile (data-protection keychain, keychain groups) or Gatekeeper result.",
+        "rows": [
+          "8.INIX-040",
+          "8.INIX-042"
+        ]
+      }
+    ]
+  },
+  "persist_net": {
+    "package": "examples/persist-net",
+    "evidence": "docs/research/evidence/inix-024-evidence.json",
+    "builds": [
+      {
+        "id": "urlsession-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "urlsession-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "urlsession-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "urlsession-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "network-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "network-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "network-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "network-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "filemanager-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "filemanager-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "filemanager-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "filemanager-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "sqlite-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "sqlite-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "sqlite-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "sqlite-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "coredata-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "coredata-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "coredata-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "coredata-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "swiftdata-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "swiftdata-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "swiftdata-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "swiftdata-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "keychain-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "keychain-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "keychain-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "keychain-macos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "cryptokit-ios",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "cryptokit-iossimulator",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "cryptokit-tvos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "cryptokit-macos",
+        "platform": "macOS",
+        "result": "pass"
+      }
+    ],
+    "probes": [
+      {
+        "id": "urlsession-ats-tls",
+        "csv_id": "urlsession",
+        "summary": "URLSession with ATS, TLS 1.2 floor, background configuration, server-trust delegate and WebSocket task",
+        "file": "examples/persist-net/probes/urlsession.swift",
+        "symbol": "TrustDelegate",
+        "builds": [
+          "urlsession-ios",
+          "urlsession-iossimulator",
+          "urlsession-tvos",
+          "urlsession-macos"
+        ],
+        "tests": [
+          "FailureTests.testOfflineAndTimeoutAreDistinct",
+          "AtsTests.testPlainHttpBlockedUnlessExcepted",
+          "AtsTests.testLocalNetworkingOnlyWhenEnabled"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "network-framework",
+        "csv_id": "network",
+        "summary": "NWConnection with TLS and WebSocket options, NWPathMonitor, NWBrowser (local network and Bonjour keys) and NWListener",
+        "file": "examples/persist-net/probes/network.swift",
+        "symbol": "NWPathMonitor",
+        "builds": [
+          "network-ios",
+          "network-iossimulator",
+          "network-tvos",
+          "network-macos"
+        ],
+        "tests": [
+          "FailureTests.testOfflineAndTimeoutAreDistinct"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "file-storage",
+        "csv_id": "filemanager",
+        "summary": "FileManager: app-group container, UserDefaults suite, data protection, coordination, disk space and timestamps (privacy-manifest categories)",
+        "file": "examples/persist-net/probes/filemanager.swift",
+        "symbol": "containerURL",
+        "builds": [
+          "filemanager-ios",
+          "filemanager-iossimulator",
+          "filemanager-tvos",
+          "filemanager-macos"
+        ],
+        "tests": [
+          "FailureTests.testDeniedFileWriteMapsToDenied",
+          "FailureTests.testMissingFileMapsToMissing"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "sqlite-user-version",
+        "csv_id": "sqlite3",
+        "summary": "SQLite C API: open, user_version migration, bound statement, readonly and full result codes",
+        "file": "examples/persist-net/probes/sqlite.swift",
+        "symbol": "sqlite3_open_v2",
+        "builds": [
+          "sqlite-ios",
+          "sqlite-iossimulator",
+          "sqlite-tvos",
+          "sqlite-macos"
+        ],
+        "tests": [
+          "MigrationTests.testPathWalksEveryStep",
+          "MigrationTests.testGapRejected"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "coredata-momd-migration",
+        "csv_id": "coredata",
+        "summary": "Core Data stack over the compiled two-version Fixture.momd with automatic lightweight migration",
+        "file": "examples/persist-net/probes/coredata.swift",
+        "symbol": "NSPersistentContainer",
+        "builds": [
+          "coredata-ios",
+          "coredata-iossimulator",
+          "coredata-tvos",
+          "coredata-macos"
+        ],
+        "tests": [
+          "MigrationTests.testPathWalksEveryStep",
+          "MigrationTests.testDowngradeRejected"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "swiftdata-model",
+        "csv_id": "swiftdata",
+        "summary": "SwiftData @Model, ModelContainer with a schema migration plan, #Predicate fetch (SwiftDataMacros plug-in)",
+        "file": "examples/persist-net/probes/swiftdata.swift",
+        "symbol": "ProbeMigrationPlan",
+        "builds": [
+          "swiftdata-ios",
+          "swiftdata-iossimulator",
+          "swiftdata-tvos",
+          "swiftdata-macos"
+        ],
+        "tests": [
+          "MigrationTests.testPathWalksEveryStep"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "keychain-services",
+        "csv_id": "keychain",
+        "summary": "Keychain Services: add/update/copy/delete, access group, data-protection keychain, biometric access control, errSec handling",
+        "file": "examples/persist-net/probes/keychain.swift",
+        "symbol": "SecItemAdd",
+        "builds": [
+          "keychain-ios",
+          "keychain-iossimulator",
+          "keychain-tvos",
+          "keychain-macos"
+        ],
+        "tests": [
+          "FailureTests.testKeychainStatuses"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      },
+      {
+        "id": "cryptokit",
+        "csv_id": "cryptokit",
+        "summary": "CryptoKit: SHA-256, HMAC, AES-GCM tamper rejection, ChaChaPoly, HKDF, Curve25519 signing, P-256 key agreement, Secure Enclave check",
+        "file": "examples/persist-net/probes/cryptokit.swift",
+        "symbol": "AES",
+        "builds": [
+          "cryptokit-ios",
+          "cryptokit-iossimulator",
+          "cryptokit-tvos",
+          "cryptokit-macos"
+        ],
+        "tests": [
+          "DigestTests.testConstantTimeEqual"
+        ],
+        "platforms": {
+          "linux": "host-tested",
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        }
+      }
+    ],
+    "gaps": []
+  },
+  "media_hw_probes": {
+    "package": "examples/media-hw-probes",
+    "evidence": "docs/research/evidence/inix-026-evidence.json",
+    "builds": [
+      {
+        "id": "avfoundation-ios",
+        "api": "avfoundation",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "avfoundation-iossimulator",
+        "api": "avfoundation",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "avfoundation-tvos",
+        "api": "avfoundation",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "avfoundation-macos",
+        "api": "avfoundation",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "photos-ios",
+        "api": "photos",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "photos-iossimulator",
+        "api": "photos",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "photos-tvos",
+        "api": "photos",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "photos-macos",
+        "api": "photos",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "coregraphics-ios",
+        "api": "coregraphics",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "coregraphics-iossimulator",
+        "api": "coregraphics",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "coregraphics-tvos",
+        "api": "coregraphics",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "coregraphics-macos",
+        "api": "coregraphics",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreimage-ios",
+        "api": "coreimage",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreimage-iossimulator",
+        "api": "coreimage",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "coreimage-tvos",
+        "api": "coreimage",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreimage-macos",
+        "api": "coreimage",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "metal-ios",
+        "api": "metal",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "metal-iossimulator",
+        "api": "metal",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "metal-tvos",
+        "api": "metal",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "metal-macos",
+        "api": "metal",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreml-ios",
+        "api": "coreml",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreml-iossimulator",
+        "api": "coreml",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "coreml-tvos",
+        "api": "coreml",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "coreml-macos",
+        "api": "coreml",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "corelocation-ios",
+        "api": "corelocation",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "corelocation-iossimulator",
+        "api": "corelocation",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "corelocation-tvos",
+        "api": "corelocation",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "corelocation-macos",
+        "api": "corelocation",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "corebluetooth-ios",
+        "api": "corebluetooth",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "corebluetooth-iossimulator",
+        "api": "corebluetooth",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "corebluetooth-tvos",
+        "api": "corebluetooth",
+        "platform": "tvOS",
+        "result": "pass"
+      },
+      {
+        "id": "corebluetooth-macos",
+        "api": "corebluetooth",
+        "platform": "macOS",
+        "result": "pass"
+      },
+      {
+        "id": "coremotion-ios",
+        "api": "coremotion",
+        "platform": "iOS",
+        "result": "pass"
+      },
+      {
+        "id": "coremotion-iossimulator",
+        "api": "coremotion",
+        "platform": "iOSSimulator",
+        "result": "pass"
+      },
+      {
+        "id": "coremotion-macos",
+        "api": "coremotion",
+        "platform": "macOS",
+        "result": "pass"
+      }
+    ],
+    "probes": [
+      {
+        "id": "avfoundation",
+        "csv_id": "avfoundation",
+        "symbol": "AVCaptureSession",
+        "file": "examples/media-hw-probes/probes/avfoundation/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "photos",
+        "csv_id": "photos",
+        "symbol": "PHPhotoLibrary",
+        "file": "examples/media-hw-probes/probes/photos/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "coregraphics",
+        "csv_id": "coregraphics",
+        "symbol": "CGContext",
+        "file": "examples/media-hw-probes/probes/coregraphics/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "coreimage",
+        "csv_id": "coreimage",
+        "symbol": "CIFilter",
+        "file": "examples/media-hw-probes/probes/coreimage/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "metal",
+        "csv_id": "metal",
+        "symbol": "MTLCreateSystemDefaultDevice",
+        "file": "examples/media-hw-probes/probes/metal/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "coreml",
+        "csv_id": "coreml",
+        "symbol": "MLModel",
+        "file": "examples/media-hw-probes/probes/coreml/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "corelocation",
+        "csv_id": "corelocation",
+        "symbol": "CLLocationManager",
+        "file": "examples/media-hw-probes/probes/corelocation/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "corebluetooth",
+        "csv_id": "corebluetooth",
+        "symbol": "CBCentralManager",
+        "file": "examples/media-hw-probes/probes/corebluetooth/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "cross-compiled",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple"
+      },
+      {
+        "id": "coremotion",
+        "csv_id": "coremotion",
+        "symbol": "CMMotionManager",
+        "file": "examples/media-hw-probes/probes/coremotion/main.swift",
+        "platforms": {
+          "iOS": "cross-compiled",
+          "iOSSimulator": "cross-compiled",
+          "tvOS": "unavailable",
+          "macOS": "cross-compiled",
+          "watchOS": "not-run",
+          "visionOS": "not-run"
+        },
+        "hardware_runtime": "needs-apple",
+        "unavailable_by": {
+          "tvOS": [
+            "neg-unavailable-tvos-coremotion"
+          ]
+        }
+      }
+    ]
+  },
+  "tvos_lab": {
+    "package": "examples/tvos-lab",
+    "evidence": "docs/research/evidence/inix-031-evidence.json",
+    "builds": [
+      {
+        "id": "device",
+        "triple": "arm64-apple-tvos27.0",
+        "result": "pass"
+      },
+      {
+        "id": "simulator",
+        "triple": "arm64-apple-tvos27.0-simulator",
+        "result": "pass"
+      },
+      {
+        "id": "simulator-x86_64",
+        "triple": "x86_64-apple-tvos27.0-simulator",
+        "result": "pass"
+      }
+    ],
+    "canary_gate": "device-gate",
+    "capabilities": [
+      {
+        "id": "avplayer-playback",
+        "csv_id": "avplayer",
+        "summary": "AVPlayer with an AVPlayerItem, external metadata and external playback",
+        "file": "Sources/TVLab/PlayerScreen.swift",
+        "symbol": "AVPlayerItem",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "avkit-player-controller",
+        "csv_id": "avkit",
+        "summary": "AVPlayerViewController with a transport bar custom menu item",
+        "file": "Sources/TVLab/PlayerScreen.swift",
+        "symbol": "transportBarCustomMenuItems",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "gamecontroller-remote",
+        "csv_id": "gamecontroller",
+        "summary": "GCController connect and disconnect, extended gamepad button, Siri Remote micro gamepad, wireless discovery",
+        "file": "Sources/TVLab/ControllersView.swift",
+        "symbol": "microGamepad",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "tvuikit-poster",
+        "csv_id": "tvuikit",
+        "summary": "TVUIKit TVPosterView hosted in SwiftUI",
+        "file": "Sources/TVLab/Poster.swift",
+        "symbol": "TVPosterView",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "topshelf-extension",
+        "csv_id": "tvservices",
+        "summary": "Top Shelf extension: TVTopShelfContentProvider returning sectioned content with actions, embedded under PlugIns with extension point com.apple.tv-top-shelf",
+        "file": "Sources/TopShelf/ContentProvider.swift",
+        "symbol": "TVTopShelfSectionedContent",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "tv-brand-assets",
+        "csv_id": "tv-brand-assets",
+        "summary": "App Icon & Top Shelf Image brand assets and layered image stacks in Assets.car",
+        "file": "Sources/TopShelf/ContentProvider.swift",
+        "symbol": "TVTopShelfSectionedItem",
+        "status": "not-run",
+        "reason": "The tvOS lab bundle ships an Assets.car with the brand assets from the Linux writer scripts/assets/tvcar.py (docs/research/inix-162-tvos-brand.md); CoreUI loading is unverified, the radiosity renditions are missing, and the Top Shelf items still use remote image URLs.",
+        "row": "7.INIX-240"
+      }
+    ],
+    "features": [
+      {
+        "id": "focus-swiftui",
+        "file": "Sources/TVLab/RootView.swift",
+        "symbol": "focusSection",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "focus-default",
+        "file": "Sources/TVLab/RootView.swift",
+        "symbol": "prefersDefaultFocus",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "focus-uikit",
+        "file": "Sources/TVLab/FocusCollection.swift",
+        "symbol": "UIFocusGuide",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "focus-update",
+        "file": "Sources/TVLab/FocusCollection.swift",
+        "symbol": "UICollectionViewFocusUpdateContext",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "remote-commands",
+        "file": "Sources/TVLab/RootView.swift",
+        "symbol": "onPlayPauseCommand",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "remote-presses",
+        "file": "Sources/TVLab/FocusCollection.swift",
+        "symbol": "pressesBegan",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "remote-touch-surface",
+        "file": "Sources/TVLab/FocusCollection.swift",
+        "symbol": "indirect",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "avplayer",
+        "file": "Sources/TVLab/PlayerScreen.swift",
+        "symbol": "AVPlayerViewController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "game-controller",
+        "file": "Sources/TVLab/ControllersView.swift",
+        "symbol": "GCController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "top-shelf-extension",
+        "file": "Sources/TopShelf/ContentProvider.swift",
+        "symbol": "TVTopShelfContentProvider",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "sharecore-linked",
+        "file": "Sources/TVLab/RemoteLog.swift",
+        "symbol": "DateTools",
+        "status": "cross-compiled"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "tv-brand-assets",
+        "reason": "The tvOS brand assets and layered image stacks are written by scripts/assets/tvcar.py and shipped in the lab bundle; the blurred radiosity renditions are not written, no valid-catalogue or Xcode 27 oracle exists and CoreUI loading is unverified.",
+        "rows": [
+          "7.INIX-239",
+          "7.INIX-240",
+          "4.INIX-106"
+        ]
+      },
+      {
+        "id": "tv-nib",
+        "reason": "No tvOS nib or storyboard: the tvOS ibtool oracle is blocked, so the lab builds its UIKit programmatically.",
+        "rows": [
+          "4.INIX-114"
+        ]
+      },
+      {
+        "id": "tv-metallib",
+        "reason": "No tvOS metallib container and no Metal compiler on Linux; the lab uses no shaders.",
+        "rows": [
+          "4.INIX-107"
+        ]
+      },
+      {
+        "id": "xcode-built-tv-bundle",
+        "reason": "Plist keys (the Top Shelf extension point) and layout are checked against swift-build and SDK data only, not an Xcode-built tvOS bundle.",
+        "rows": [
+          "4.INIX-123"
+        ]
+      }
+    ]
+  },
+  "ios_lab": {
+    "package": "examples/ios-ipados-lab",
+    "evidence": "docs/research/evidence/inix-235-evidence.json",
+    "builds": [
+      {
+        "id": "device",
+        "triple": "arm64-apple-ios27.0",
+        "result": "pass"
+      },
+      {
+        "id": "simulator",
+        "triple": "arm64-apple-ios27.0-simulator",
+        "result": "pass"
+      },
+      {
+        "id": "simulator-x86_64",
+        "triple": "x86_64-apple-ios27.0-simulator",
+        "result": "pass"
+      },
+      {
+        "id": "device-arm64e",
+        "triple": "arm64e-apple-ios27.0",
+        "result": "pass"
+      },
+      {
+        "id": "device-arm64e-x1",
+        "triple": "arm64e-apple-ios27.0",
+        "result": "pass"
+      }
+    ],
+    "canary_gate": "device-gate",
+    "capabilities": [
+      {
+        "id": "scene-lifecycle",
+        "csv_id": "uikit-scene-lifecycle",
+        "summary": "UIWindowSceneDelegate configured through the app delegate, with UIApplicationSceneManifest in Info.plist",
+        "file": "Sources/IOSLab/App.swift",
+        "symbol": "UIWindowSceneDelegate",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "launch-screen",
+        "csv_id": "uikit-launch-screen",
+        "summary": "UILaunchScreen dictionary key in Info.plist (no storyboard)",
+        "file": "Resources/Info.plist",
+        "symbol": "UILaunchScreen",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "phpicker",
+        "csv_id": "photosui-picker",
+        "summary": "PHPickerViewController wrapped for SwiftUI, plus the SwiftUI PhotosPicker",
+        "file": "Sources/IOSLab/Permissions.swift",
+        "symbol": "PHPickerViewController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "document-picker",
+        "csv_id": "uidocumentpicker",
+        "summary": "UIDocumentPickerViewController wrapped for SwiftUI, plus fileImporter",
+        "file": "Sources/IOSLab/Documents.swift",
+        "symbol": "UIDocumentPickerViewController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "capture-session",
+        "csv_id": "avcapture",
+        "summary": "Camera permission request and an AVCaptureSession built after authorisation (not started)",
+        "file": "Sources/IOSLab/Permissions.swift",
+        "symbol": "AVCaptureSession",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "multiwindow",
+        "csv_id": "ipad-multiwindow",
+        "summary": "UIApplicationSupportsMultipleScenes, openWindow for a second WindowGroup, adaptive NavigationSplitView and ViewThatFits",
+        "file": "Resources/Info.plist",
+        "symbol": "UIApplicationSupportsMultipleScenes",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "arm64e-x1",
+        "csv_id": "arm64e-x1",
+        "summary": "arm64e.x1 slice (Hardware-Checked Pointer Arithmetic)",
+        "file": "Resources/Info.plist",
+        "symbol": "UIRequiredDeviceCapabilities",
+        "status": "cross-compiled"
+      }
+    ],
+    "features": [
+      {
+        "id": "swiftui-app",
+        "file": "Sources/IOSLab/App.swift",
+        "symbol": "WindowGroup",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "uikit-screen",
+        "file": "Sources/IOSLab/UIKitScreen.swift",
+        "symbol": "UIViewController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "camera-permission",
+        "file": "Sources/IOSLab/Permissions.swift",
+        "symbol": "requestAccess",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "photo-permission",
+        "file": "Sources/IOSLab/Permissions.swift",
+        "symbol": "PHPhotoLibrary",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "location-permission",
+        "file": "Sources/IOSLab/Permissions.swift",
+        "symbol": "requestWhenInUseAuthorization",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "document-picker",
+        "file": "Sources/IOSLab/Documents.swift",
+        "symbol": "UIDocumentPickerViewController",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "multiple-windows",
+        "file": "Sources/IOSLab/RootView.swift",
+        "symbol": "openWindow",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "adaptive-layout",
+        "file": "Sources/IOSLab/RootView.swift",
+        "symbol": "horizontalSizeClass",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "nib-loading",
+        "file": "Sources/IOSLab/UIKitScreen.swift",
+        "symbol": "loadNibNamed",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "localised-strings",
+        "file": "Sources/IOSLab/UIKitScreen.swift",
+        "symbol": "NSLocalizedString",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "sharecore-linked",
+        "file": "Sources/IOSLab/RootView.swift",
+        "symbol": "DateTools",
+        "status": "cross-compiled"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "arm64e-x1",
+        "reason": "The arm64e.x1 slice is arm64e code linked as x1: clang 23.1.3 drops the .x1 and swiftc 6.4.1 rejects it, so there is no Hardware-Checked Pointer Arithmetic code generation, and no Xcode 27 build was compared.",
+        "rows": [
+          "7.INIX-419"
+        ]
+      }
+    ]
+  },
+  "watch_companion": {
+    "package": "examples/watch-companion",
+    "evidence": "docs/research/evidence/inix-036-evidence.json",
+    "builds": [
+      {
+        "id": "watch-device-arm64_32",
+        "triple": "arm64_32-apple-watchos10.0",
+        "command": "watch-dev-arm64_32-app-link",
+        "result": "pass"
+      },
+      {
+        "id": "watch-device-arm64",
+        "triple": "arm64-apple-watchos10.0 (the compiler records 26.0)",
+        "command": "watch-dev-arm64-app-link",
+        "result": "pass"
+      },
+      {
+        "id": "watch-simulator-arm64",
+        "triple": "arm64-apple-watchos10.0-simulator",
+        "command": "watch-sim-arm64-app-link",
+        "result": "pass"
+      },
+      {
+        "id": "watch-simulator-x86_64",
+        "triple": "x86_64-apple-watchos10.0-simulator",
+        "command": "watch-sim-x86_64-app-link",
+        "result": "pass"
+      },
+      {
+        "id": "ios-device",
+        "triple": "arm64-apple-ios17.0",
+        "command": "ios-dev-arm64-app-link",
+        "result": "pass"
+      },
+      {
+        "id": "ios-simulator",
+        "triple": "arm64-apple-ios17.0-simulator",
+        "command": "ios-sim-arm64-app-link",
+        "result": "pass"
+      }
+    ],
+    "codec": {
+      "command": "linux-swift-test",
+      "tests": "examples/shared-core/Tests/ShareCoreTests/CompanionMessageTests.swift",
+      "cases": [
+        "testDictionaryRoundTripForEveryKind",
+        "testDataRoundTripIsStable",
+        "testDictionaryHoldsPropertyListTypesOnly",
+        "testChannelsCoverTheFourPaths",
+        "testRejectsMalformedDictionaries",
+        "testRejectsMalformedBytes"
+      ]
+    },
+    "negatives": [
+      "neg-companion-id-mismatch",
+      "neg-companion-id-mismatch-independent",
+      "neg-watch-key-missing-wkapplication",
+      "neg-independent-flag-missing",
+      "neg-watch-app-in-plugins",
+      "neg-watch-app-in-frameworks",
+      "neg-watch-app-at-root",
+      "neg-watch-app-outside-watch-verify",
+      "neg-embed-pairing",
+      "neg-ios-only-watch-dev-arm64",
+      "neg-ios-only-watch-sim-arm64",
+      "neg-codec-accepts-malformed",
+      "neg-arm64_32-objc-selector-stubs"
+    ],
+    "capabilities": [
+      {
+        "id": "wcsession",
+        "csv_id": "watchconnectivity",
+        "summary": "WCSession activation and the four paths: sendMessage with reply, transferUserInfo, updateApplicationContext, transferFile with metadata; delegate callbacks on both sides",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "WCSessionDelegate",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "watch-packaging",
+        "csv_id": "watch-packaging",
+        "summary": "Watch app in Watch/ of the iPhone app with WKApplication and WKCompanionAppBundleIdentifier, and the independent variant with WKRunsIndependentlyOfCompanionApp",
+        "file": "../../scripts/watch-companion/verify.py",
+        "symbol": "WKRunsIndependentlyOfCompanionApp",
+        "status": "cross-compiled"
+      }
+    ],
+    "features": [
+      {
+        "id": "send-message",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "sendMessage",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "transfer-user-info",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "transferUserInfo",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "application-context",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "updateApplicationContext",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "file-transfer",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "transferFile",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "message-codec",
+        "file": "../shared-core/Sources/ShareCore/CompanionMessage.swift",
+        "symbol": "CompanionMessage",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "phone-pairing-state",
+        "file": "Sources/CompanionLink/SessionLink.swift",
+        "symbol": "isWatchAppInstalled",
+        "status": "cross-compiled"
+      },
+      {
+        "id": "selector-stub-probe",
+        "file": "Sources/Probe/wcsession_probe.m",
+        "symbol": "inix_wcsession_probe",
+        "status": "cross-compiled"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "paired-delivery",
+        "reason": "No message, user info, context or file was delivered: nothing ran on a paired iPhone and Watch or a simulator pair.",
+        "rows": [
+          "7.INIX-178"
+        ]
+      },
+      {
+        "id": "nested-signing",
+        "reason": "The embedded watch app and its bundle ids are not signed or provisioned; installation of the companion pair is unverified.",
+        "rows": [
+          "7.INIX-179"
+        ]
+      },
+      {
+        "id": "session-lifecycle",
+        "reason": "Activation states, reachability changes, pairing switches and background wake delivery are not exercised.",
+        "rows": [
+          "7.INIX-180"
+        ]
+      }
+    ]
+  },
+  "ios_extensions": {
+    "package": "examples/ios-extensions",
+    "evidence": "docs/research/evidence/inix-030-evidence.json",
+    "builds": [
+      {
+        "id": "device",
+        "triple": "arm64-apple-ios27.0",
+        "result": "pass"
+      },
+      {
+        "id": "simulator",
+        "triple": "arm64-apple-ios27.0-simulator",
+        "result": "pass"
+      },
+      {
+        "id": "simulator-x86_64",
+        "triple": "x86_64-apple-ios27.0-simulator",
+        "result": "pass"
+      }
+    ],
+    "extensions": [
+      {
+        "id": "Share",
+        "point": "com.apple.share-services",
+        "file": "Sources/Share/ShareViewController.swift",
+        "symbol": "extensionContext",
+        "status": "packaged"
+      },
+      {
+        "id": "Widget",
+        "point": "com.apple.widgetkit-extension",
+        "file": "Sources/Widget/Widget.swift",
+        "symbol": "WidgetBundle",
+        "status": "packaged"
+      },
+      {
+        "id": "NotificationService",
+        "point": "com.apple.usernotifications.service",
+        "file": "Sources/NotificationService/NotificationService.swift",
+        "symbol": "UNNotificationServiceExtension",
+        "status": "packaged"
+      },
+      {
+        "id": "NotificationContent",
+        "point": "com.apple.usernotifications.content-extension",
+        "file": "Sources/NotificationContent/NotificationViewController.swift",
+        "symbol": "UNNotificationContentExtension",
+        "status": "packaged"
+      },
+      {
+        "id": "IntentsExt",
+        "point": "com.apple.intents-service",
+        "file": "Sources/IntentsExt/IntentHandler.swift",
+        "symbol": "INExtension",
+        "status": "packaged"
+      },
+      {
+        "id": "AppIntentsExt",
+        "point": "com.apple.appintents-extension",
+        "file": "Sources/AppIntentsExt/Extension.swift",
+        "symbol": "AppIntentsExtension",
+        "status": "packaged"
+      }
+    ],
+    "capabilities": [
+      {
+        "id": "widgetkit",
+        "csv_id": "widgetkit",
+        "summary": "WidgetKit timeline widget in a widgetkit-extension appex",
+        "file": "Sources/Widget/Widget.swift",
+        "symbol": "TimelineProvider",
+        "status": "packaged"
+      },
+      {
+        "id": "activitykit",
+        "csv_id": "activitykit",
+        "summary": "Live Activity attributes, ActivityConfiguration with Dynamic Island, host NSSupportsLiveActivities",
+        "file": "Sources/Shared/Shared.swift",
+        "symbol": "ActivityAttributes",
+        "status": "packaged"
+      },
+      {
+        "id": "share-extension",
+        "csv_id": "uiactivity-share",
+        "summary": "Share extension view controller completing through NSExtensionContext",
+        "file": "Sources/Share/ShareViewController.swift",
+        "symbol": "completeRequest",
+        "status": "packaged"
+      },
+      {
+        "id": "notification-service",
+        "csv_id": "notif-service-ext",
+        "summary": "UNNotificationServiceExtension in a usernotifications.service appex",
+        "file": "Sources/NotificationService/NotificationService.swift",
+        "symbol": "didReceive",
+        "status": "packaged"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "runtime",
+        "reason": "Nothing was executed: no extension was loaded by a host, no widget rendered, no Live Activity started, no app-group container opened.",
+        "rows": [
+          "10.INIX-053"
+        ]
+      },
+      {
+        "id": "nested-signing-real-identity",
+        "reason": "Only ad hoc signatures were produced and checked; distribution identities, provisioning profiles for app groups and Live Activity entitlements are not exercised.",
+        "rows": [
+          "8.INIX-040"
+        ]
+      },
+      {
+        "id": "swift-stdlib-copy",
+        "reason": "Static linking only: Swift Build's swift-stdlib-tool does not run on Linux, so extension builds through Swift Build are not covered.",
+        "rows": [
+          "3.INIX-150"
+        ]
+      },
+      {
+        "id": "app-intents-metadata",
+        "reason": "The App Intents in the host and the extension compile but ship no Metadata.appintents.",
+        "rows": [
+          "5.INIX-139"
+        ]
+      },
+      {
+        "id": "per-path-entitlements",
+        "reason": "Each bundle is signed by a separate codesign call; one call for a whole app with per-extension entitlements is not supported by the stand-in.",
+        "rows": [
+          "3.INIX-166"
+        ]
+      }
+    ]
+  }
+}

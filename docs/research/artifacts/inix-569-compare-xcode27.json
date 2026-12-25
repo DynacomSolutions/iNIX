@@ -1,0 +1,433 @@
+{
+ "counts": {
+  "078": 0,
+  "WRONG": 0,
+  "equal": 95,
+  "refused": 34,
+  "skipped": 0
+ },
+ "runs": {
+  "l_all7--C": {
+   "result": "equal"
+  },
+  "l_all7--S": {
+   "result": "equal"
+  },
+  "l_all7_dev--C": {
+   "result": "equal"
+  },
+  "l_all7_pad--C": {
+   "result": "equal"
+  },
+  "l_all7_phone--C": {
+   "result": "equal"
+  },
+  "l_ios6--C": {
+   "result": "equal"
+  },
+  "l_ios6--S": {
+   "result": "equal"
+  },
+  "l_ios6_mdt12--C": {
+   "result": "equal"
+  },
+  "l_ios6_pad--C": {
+   "result": "equal"
+  },
+  "l_ios6_part--C": {
+   "result": "equal"
+  },
+  "l_ios6_phone--C": {
+   "result": "equal"
+  },
+  "l_logo--C": {
+   "result": "equal"
+  },
+  "l_logo--S": {
+   "result": "equal"
+  },
+  "l_logo_ios6--C": {
+   "result": "equal"
+  },
+  "l_logo_phone--C": {
+   "result": "equal"
+  },
+  "l_mdt11--C": {
+   "result": "equal"
+  },
+  "l_mdt12--C": {
+   "result": "equal"
+  },
+  "l_mdt8--C": {
+   "result": "equal"
+  },
+  "l_mix--C": {
+   "result": "equal"
+  },
+  "l_mix_all--C": {
+   "result": "equal"
+  },
+  "l_name--C": {
+   "result": "equal"
+  },
+  "l_no4--C": {
+   "result": "equal"
+  },
+  "l_no4_pad--C": {
+   "result": "equal"
+  },
+  "l_no4_phone--C": {
+   "result": "equal"
+  },
+  "l_unused--C": {
+   "result": "equal"
+  },
+  "l_wrong--C": {
+   "result": "equal"
+  },
+  "l_wrong_pad--C": {
+   "result": "equal"
+  },
+  "l_wrong_two--C": {
+   "result": "refused",
+   "why": "l_wrong_two/in/Images.xcassets: error: unsupported launch image beside another launch image set with images: Xcode 26.0 and 27.0 print their warnings in different orders (c569 l_wrong_two, INIX-569)"
+  },
+  "m_deep--C": {
+   "result": "equal"
+  },
+  "m_deep14--C": {
+   "result": "equal"
+  },
+  "m_gama--C": {
+   "result": "equal"
+  },
+  "m_gama14--C": {
+   "result": "equal"
+  },
+  "m_grey--C": {
+   "result": "equal"
+  },
+  "m_grey14--C": {
+   "result": "equal"
+  },
+  "m_greya--C": {
+   "result": "equal"
+  },
+  "m_greya14--C": {
+   "result": "equal"
+  },
+  "m_logo--C": {
+   "result": "equal"
+  },
+  "m_named--C": {
+   "result": "equal"
+  },
+  "m_no128--C": {
+   "result": "refused",
+   "why": "m_no128/in/Assets.xcassets/AppIcon.appiconset: error: cannot reproduce Core Image's rounding for 'icon_256x256.png' scaled to 128x128 with certainty (INIX-669)"
+  },
+  "m_no16--C": {
+   "result": "equal"
+  },
+  "m_noise--C": {
+   "result": "equal"
+  },
+  "m_noise14--C": {
+   "result": "equal"
+  },
+  "m_only1024--C": {
+   "result": "equal"
+  },
+  "m_opaque--C": {
+   "result": "equal"
+  },
+  "m_pal--C": {
+   "result": "equal"
+  },
+  "m_pal14--C": {
+   "result": "equal"
+  },
+  "m_rgb--C": {
+   "result": "equal"
+  },
+  "m_srgb--C": {
+   "result": "equal"
+  },
+  "m_srgb14--C": {
+   "result": "equal"
+  },
+  "m_wrong--C": {
+   "result": "equal"
+  },
+  "n_device--C": {
+   "result": "equal"
+  },
+  "n_device--S": {
+   "result": "equal"
+  },
+  "n_ios16--C": {
+   "result": "equal"
+  },
+  "n_ios16--S": {
+   "result": "equal"
+  },
+  "n_nuke--C": {
+   "result": "equal"
+  },
+  "n_nuke--S": {
+   "result": "equal"
+  },
+  "n_rgba--C": {
+   "result": "equal"
+  },
+  "n_rgba--S": {
+   "result": "equal"
+  },
+  "n_scales--C": {
+   "result": "equal"
+  },
+  "n_scales--S": {
+   "result": "equal"
+  },
+  "y_c552--ios17": {
+   "result": "equal"
+  },
+  "y_c552--mac12": {
+   "result": "equal"
+  },
+  "y_c552--mac14": {
+   "result": "equal"
+  },
+  "y_c552--tv15": {
+   "result": "refused",
+   "why": "y_c552/in/Images.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_c552--watch9": {
+   "result": "refused",
+   "why": "y_c552/in/Images.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_colour_only--ios15": {
+   "result": "equal"
+  },
+  "y_colour_only--mac12": {
+   "result": "equal"
+  },
+  "y_colours--ios15": {
+   "result": "equal"
+  },
+  "y_colours--ios17": {
+   "result": "equal"
+  },
+  "y_colours--mac14": {
+   "result": "equal"
+  },
+  "y_image_only--ios15": {
+   "result": "equal"
+  },
+  "y_image_only--mac12": {
+   "result": "equal"
+  },
+  "y_images--ios15": {
+   "result": "equal"
+  },
+  "y_images--ios17": {
+   "result": "equal"
+  },
+  "y_images--mac14": {
+   "result": "equal"
+  },
+  "y_no_nomkt--ios15": {
+   "result": "equal"
+  },
+  "y_no_nomkt--ios15phone": {
+   "result": "equal"
+  },
+  "y_no_nomkt--ios17": {
+   "result": "equal"
+  },
+  "y_no_nomkt--ios17phone": {
+   "result": "equal"
+  },
+  "y_no_nomkt--mac12": {
+   "result": "equal"
+  },
+  "y_no_nomkt--mac14": {
+   "result": "equal"
+  },
+  "y_no_nomkt--tv15": {
+   "result": "refused",
+   "why": "y_no_nomkt/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_nomkt--tv17": {
+   "result": "refused",
+   "why": "y_no_nomkt/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_nomkt--watch10": {
+   "result": "refused",
+   "why": "y_no_nomkt/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_nomkt--watch9": {
+   "result": "refused",
+   "why": "y_no_nomkt/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_pics--ios15": {
+   "result": "equal"
+  },
+  "y_no_pics--ios15phone": {
+   "result": "equal"
+  },
+  "y_no_pics--ios17": {
+   "result": "equal"
+  },
+  "y_no_pics--ios17phone": {
+   "result": "equal"
+  },
+  "y_no_pics--mac12": {
+   "result": "equal"
+  },
+  "y_no_pics--mac14": {
+   "result": "equal"
+  },
+  "y_no_pics--tv15": {
+   "result": "refused",
+   "why": "y_no_pics/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_pics--tv17": {
+   "result": "refused",
+   "why": "y_no_pics/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_pics--watch10": {
+   "result": "refused",
+   "why": "y_no_pics/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_pics--watch9": {
+   "result": "refused",
+   "why": "y_no_pics/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_thin--ios15": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--ios15phone": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--ios17": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--ios17phone": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--mac12": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--mac14": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_no_thin--tv15": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_thin--tv17": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_thin--watch10": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_thin--watch9": {
+   "result": "refused",
+   "why": "y_no_thin/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_tones--ios15": {
+   "result": "equal"
+  },
+  "y_no_tones--ios15phone": {
+   "result": "equal"
+  },
+  "y_no_tones--ios17": {
+   "result": "equal"
+  },
+  "y_no_tones--ios17phone": {
+   "result": "equal"
+  },
+  "y_no_tones--mac12": {
+   "result": "equal"
+  },
+  "y_no_tones--mac14": {
+   "result": "equal"
+  },
+  "y_no_tones--tv15": {
+   "result": "refused",
+   "why": "y_no_tones/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_tones--tv17": {
+   "result": "refused",
+   "why": "y_no_tones/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_no_tones--watch10": {
+   "result": "refused",
+   "why": "y_no_tones/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_no_tones--watch9": {
+   "result": "refused",
+   "why": "y_no_tones/in/Assets.xcassets: error: unsupported asset symbol generation for watchOS (INIX-141 stand-in)"
+  },
+  "y_thin--ios15": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--ios15phone": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--ios17": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--ios17phone": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--mac12": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--mac14": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets/MarketingPic.imageset: error: unsupported image set variant in MarketingPic.imageset: idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
+  },
+  "y_thin--tv15": {
+   "result": "refused",
+   "why": "y_thin/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  },
+  "y_thin_nomkt--ios15": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--ios15phone": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--ios17": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--ios17phone": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--mac12": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--mac14": {
+   "result": "equal"
+  },
+  "y_thin_nomkt--tv15": {
+   "result": "refused",
+   "why": "y_thin_nomkt/in/Assets.xcassets: error: unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else"
+  }
+ },
+ "xcode": "27"
+}

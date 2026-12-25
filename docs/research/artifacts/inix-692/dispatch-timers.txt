@@ -1,0 +1,20 @@
+# 10.INIX-692: dispatch-timers.m (host clang, arm64-apple-macos14.0, Xcode 27 SDK) under dxrun, run.sh 15 s per mode, main thread in -[NSRunLoop run].
+# mode: 0 dispatch_after on the main queue, 1 dispatch timer source on the main queue, 2 NSTimer, 3 dispatch_after on the main queue from a
+# global queue, 4 dispatch_after on a global queue, 5 dispatch_after on a serial queue.
+#
+# dxrun before this row's kevent fix: only mode 2 (a CFRunLoop timer, armed through the run loop's own Mach port timer) prints; every
+# libdispatch timer stays silent until the time limit. The DXRUN_TRACE log shows the manager wakeup (EVFILT_USER ident 1, qos
+# 0x2000000 = _PTHREAD_PRIORITY_EVENT_MANAGER_FLAG) delivered to a plain kevent thread (upcall flags 0x2c4004), which returns with no
+# changes; no EVFILT_TIMER knote is ever registered:
+#     kevent change ident 0x1 filter -10 flags 0x21 fflags 0x0 qos 0x2000000 udata 0xfffffffffffffff8
+#     kevent change ident 0x1 filter -10 flags 0x0 fflags 0x1000000 qos 0x0 udata 0xfffffffffffffff8
+#     kevent deliver ident 0x1 filter -10 flags 0x20 fflags 0x0 data 0x0 wl 0x0
+#     [1717082] workq_kernreturn(368) 0x40 0x7f5dc413ab80 0x0 0x0
+#
+# dxrun after the fix (this row's build):
+mode 0: after fired
+mode 1: timer 10 ticks
+mode 2: nstimer 10 ticks
+mode 3: bg after fired
+mode 4: global after fired
+mode 5: serial after fired

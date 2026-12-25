@@ -1,0 +1,521 @@
+{
+ "cases": 54,
+ "totals_false_true": {
+  "air_bytes_equal": [
+   54,
+   0
+  ],
+  "air_canonical_equal": [
+   27,
+   27
+  ],
+  "lib_bytes_equal": [
+   54,
+   0
+  ],
+  "lib_header_equal": [
+   27,
+   27
+  ],
+  "lib_bitcode_canonical_equal": [
+   27,
+   27
+  ],
+  "xcode26_vs_27_air_bytes_equal": [
+   54,
+   0
+  ],
+  "xcode26_vs_27_air_canonical_equal": [
+   27,
+   27
+  ]
+ },
+ "per_case": {
+  "add_chars-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_chars-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_const-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_const-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_float4s-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_float4s-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_halves-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_halves-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_ints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_ints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_shorts-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_shorts-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_uchars-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_uchars-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_uints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_uints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "add_ushorts-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "add_ushorts-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "copy_texture-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "copy_texture-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "div_arrays-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "div_arrays-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "div_halves-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "div_halves-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "div_ints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "div_ints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "div_uints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "div_uints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_arrays-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_arrays-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_halves-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_halves-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_ints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_ints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_shorts-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_shorts-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_swapped-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_swapped-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "mul_uints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "mul_uints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "scale_floats-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "scale_floats-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "scale_ints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "scale_ints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "sub_arrays-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "sub_arrays-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "sub_ints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "sub_ints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "sub_shorts-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "sub_shorts-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "sub_swapped-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "sub_swapped-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  },
+  "sub_uints-iphoneos": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": false,
+   "lib_bytes_equal": false,
+   "lib_header_equal": false,
+   "lib_bitcode_canonical_equal": false,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": false
+  },
+  "sub_uints-macosx": {
+   "air_bytes_equal": false,
+   "air_canonical_equal": true,
+   "lib_bytes_equal": false,
+   "lib_header_equal": true,
+   "lib_bitcode_canonical_equal": true,
+   "xcode26_vs_27_air_bytes_equal": false,
+   "xcode26_vs_27_air_canonical_equal": true
+  }
+ }
+}

@@ -1,0 +1,24 @@
+# 10.INIX-694: Mac oracle 43611733142 (scripts/darwinuser/oracle694g.sh at b83f14d2, xcode27 runner, iOS simulator): ATTR_DIR_ENTRYCOUNT and LINKCOUNT by path and descriptor.
+=== INIX-694g begin
+26.5
+--- sim
+empty: nlink 2; getattrlist 0 linkcount 1 entrycount 0 mountstatus 0
+empty: fgetattrlist 0 linkcount 1 entrycount 0 mountstatus 0
+files.app: nlink 4; getattrlist 0 linkcount 1 entrycount 2 mountstatus 0
+files.app: fgetattrlist 0 linkcount 1 entrycount 2 mountstatus 0
+mixed.app: nlink 5; getattrlist 0 linkcount 1 entrycount 3 mountstatus 0
+mixed.app: fgetattrlist 0 linkcount 1 entrycount 3 mountstatus 0
+hidden: nlink 3; getattrlist 0 linkcount 1 entrycount 1 mountstatus 0
+hidden: fgetattrlist 0 linkcount 1 entrycount 1 mountstatus 0
+--- sim exit 0
+--- host
+empty: nlink 2; getattrlist 0 linkcount 1 entrycount 0 mountstatus 0
+empty: fgetattrlist 0 linkcount 1 entrycount 0 mountstatus 0
+files.app: nlink 4; getattrlist 0 linkcount 1 entrycount 2 mountstatus 0
+files.app: fgetattrlist 0 linkcount 1 entrycount 2 mountstatus 0
+mixed.app: nlink 5; getattrlist 0 linkcount 1 entrycount 3 mountstatus 0
+mixed.app: fgetattrlist 0 linkcount 1 entrycount 3 mountstatus 0
+hidden: nlink 3; getattrlist 0 linkcount 1 entrycount 1 mountstatus 0
+hidden: fgetattrlist 0 linkcount 1 entrycount 1 mountstatus 0
+--- host exit 0
+=== INIX-694g end

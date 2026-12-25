@@ -1,0 +1,2449 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-127",
+  "created_utc": "2026-10-21T23:58:38Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "2936937aafa6323360f9d812803f0fab4e5769b2",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "llvm-as",
+      "version": "22.1.8",
+      "sha256": "3c7108d352abb4297a15d51692c0af6f09b1608053565343395e5df24c4cd9eb"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "appletools-wide-fixtures",
+      "kind": "fixture",
+      "sha256": "7ff1e9bbcd72c3f5e72534d6e58e2367925a2c03a13c86d00b7f1cd05683ab3a",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/appletools-wide-fixtures (hash of path:sha256 lines, sorted); the .mlmodel and .mlpackage files were written with coremltools 9.0 on Linux",
+        "retrieved_utc": "2026-10-21T23:58:38Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/selftest.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:30Z",
+      "log_sha256": "dfa2b8972560af9c2357110f90ccd5cd10e05539f7c03f03da96b89616497613",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_chars",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_chars.metal",
+        "$TMP$TMP1tr8i_3z/add_chars.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_const",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_const.metal",
+        "$TMP$TMP1tr8i_3z/add_const.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_float4s",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_float4s.metal",
+        "$TMP$TMP1tr8i_3z/add_float4s.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_halves",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_halves.metal",
+        "$TMP$TMP1tr8i_3z/add_halves.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_ints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_ints.metal",
+        "$TMP$TMP1tr8i_3z/add_ints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_shorts",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_shorts.metal",
+        "$TMP$TMP1tr8i_3z/add_shorts.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_uchars",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_uchars.metal",
+        "$TMP$TMP1tr8i_3z/add_uchars.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_uints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_uints.metal",
+        "$TMP$TMP1tr8i_3z/add_uints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-add_ushorts",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/add_ushorts.metal",
+        "$TMP$TMP1tr8i_3z/add_ushorts.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-copy_texture",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/copy_texture.metal",
+        "$TMP$TMP1tr8i_3z/copy_texture.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-div_arrays",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/div_arrays.metal",
+        "$TMP$TMP1tr8i_3z/div_arrays.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-div_halves",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/div_halves.metal",
+        "$TMP$TMP1tr8i_3z/div_halves.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-div_ints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/div_ints.metal",
+        "$TMP$TMP1tr8i_3z/div_ints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-div_uints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/div_uints.metal",
+        "$TMP$TMP1tr8i_3z/div_uints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_arrays",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_arrays.metal",
+        "$TMP$TMP1tr8i_3z/mul_arrays.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_halves",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_halves.metal",
+        "$TMP$TMP1tr8i_3z/mul_halves.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_ints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_ints.metal",
+        "$TMP$TMP1tr8i_3z/mul_ints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_shorts",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_shorts.metal",
+        "$TMP$TMP1tr8i_3z/mul_shorts.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_swapped",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_swapped.metal",
+        "$TMP$TMP1tr8i_3z/mul_swapped.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:36Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-mul_uints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/mul_uints.metal",
+        "$TMP$TMP1tr8i_3z/mul_uints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-scale_floats",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/scale_floats.metal",
+        "$TMP$TMP1tr8i_3z/scale_floats.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-scale_ints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/scale_ints.metal",
+        "$TMP$TMP1tr8i_3z/scale_ints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-sub_arrays",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/sub_arrays.metal",
+        "$TMP$TMP1tr8i_3z/sub_arrays.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-sub_ints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/sub_ints.metal",
+        "$TMP$TMP1tr8i_3z/sub_ints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-sub_shorts",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/sub_shorts.metal",
+        "$TMP$TMP1tr8i_3z/sub_shorts.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-sub_swapped",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/sub_swapped.metal",
+        "$TMP$TMP1tr8i_3z/sub_swapped.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-sub_uints",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-wide-fixtures/metal/sub_uints.metal",
+        "$TMP$TMP1tr8i_3z/sub_uints.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Options",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Options.xcdatamodeld",
+        "$TMP$TMP1tr8i_3z/Options.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "3fbb55aa9090ffb5a36abf3ce6feddb78097d16a0b4ff266d235df22fcae24cc",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Structure",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Structure.xcdatamodeld",
+        "$TMP$TMP1tr8i_3z/Structure.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "4b312a7a383ea344888fcf13186954d2a906aa970262f6a57e58ebacc914d331",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Types",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Types.xcdatamodeld",
+        "$TMP$TMP1tr8i_3z/Types.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "a5252ae38ff4918cccc0b30f7c3fba38f3483dfb5aca05a48d4e15d6d31c1ff1",
+      "log_sanitised": true
+    },
+    {
+      "id": "mapc-MapBare",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "mapc",
+        "docs/research/artifacts/inix-127/oracle/wide/mapping/MapBare.xcmappingmodel",
+        "$TMP$TMP1tr8i_3z/MapBare.cdm"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-Bias",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/Bias.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-Deep",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/Deep.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-DeepMixed",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/DeepMixed.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-DeepNoBias",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/DeepNoBias.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-MLProg",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/MLProg.mlpackage",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-MLProgBig",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/MLProgBig.mlpackage",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:37Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-NoBias",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/NoBias.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:38Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-Odd",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/Odd.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:38Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-Tall",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/Tall.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:38Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "coreml-Wide",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-wide-fixtures/coreml/Wide.mlmodel",
+        "$TMP$TMP1tr8i_3z"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-21T23:58:38Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "generated-Bias.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) Bias.mlmodelc/analytics/coremldata.bin",
+      "sha256": "ac81fcfa0f2b918ebfc36117cc569c8dd7322d313d3732cde0d60acdd9e9a015"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-coremldata.bin",
+      "path": "(generated) Bias.mlmodelc/coremldata.bin",
+      "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-metadata.json",
+      "path": "(generated) Bias.mlmodelc/metadata.json",
+      "sha256": "fab1205c0fec2d6b6984f03fe6b6c2c7cc4da373f8654ca274036e537f61b794"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-model-coremldata.bin",
+      "path": "(generated) Bias.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-model.espresso.net",
+      "path": "(generated) Bias.mlmodelc/model.espresso.net",
+      "sha256": "667e0cd98c81ebe0eced0e024f1afba9ddb6f8074a3db83b38bce3f8f84e4c7d"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-model.espresso.shape",
+      "path": "(generated) Bias.mlmodelc/model.espresso.shape",
+      "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-model.espresso.weights",
+      "path": "(generated) Bias.mlmodelc/model.espresso.weights",
+      "sha256": "668e610aaaf55db102adca7dd3a4073b36c9547c2810fdbe7d3e071f99cb0450"
+    },
+    {
+      "id": "generated-Bias.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Bias.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) Deep.mlmodelc/analytics/coremldata.bin",
+      "sha256": "27d812f462ab461d197549a2d5bc99a3906ac9e978640858c25741683f2133e2"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-coremldata.bin",
+      "path": "(generated) Deep.mlmodelc/coremldata.bin",
+      "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-metadata.json",
+      "path": "(generated) Deep.mlmodelc/metadata.json",
+      "sha256": "4cd2dbee8874093d52e4e1f2995083a215211a3a8c0971a630c1665b1d2aaa2b"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-model-coremldata.bin",
+      "path": "(generated) Deep.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-model.espresso.net",
+      "path": "(generated) Deep.mlmodelc/model.espresso.net",
+      "sha256": "01998f26d5282899a98fa4dcd5990c87623b706f6ee83abd90a02aa34a721136"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-model.espresso.shape",
+      "path": "(generated) Deep.mlmodelc/model.espresso.shape",
+      "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-model.espresso.weights",
+      "path": "(generated) Deep.mlmodelc/model.espresso.weights",
+      "sha256": "6649640134cd2e9d59616843c8c4b450041c480015ceaf37c49df5e57b4bce3a"
+    },
+    {
+      "id": "generated-Deep.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Deep.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) DeepMixed.mlmodelc/analytics/coremldata.bin",
+      "sha256": "8040a068260969d2023bf3eb29cc269bfba5269ea7e3a38379b8a8ef98b47b33"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-coremldata.bin",
+      "path": "(generated) DeepMixed.mlmodelc/coremldata.bin",
+      "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-metadata.json",
+      "path": "(generated) DeepMixed.mlmodelc/metadata.json",
+      "sha256": "24dbb0800440cd6035112864f096a6a83120db1231356ff3e358d0be915bddce"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-model-coremldata.bin",
+      "path": "(generated) DeepMixed.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-model.espresso.net",
+      "path": "(generated) DeepMixed.mlmodelc/model.espresso.net",
+      "sha256": "ad6a69a1e8fc474d0955a7757686550ff1cf17d2f291e576cccd8097924affa4"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-model.espresso.shape",
+      "path": "(generated) DeepMixed.mlmodelc/model.espresso.shape",
+      "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-model.espresso.weights",
+      "path": "(generated) DeepMixed.mlmodelc/model.espresso.weights",
+      "sha256": "f7eca96c5533d5918999d76288febcad6861c9fd173f144fb8a24baa1953ba81"
+    },
+    {
+      "id": "generated-DeepMixed.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) DeepMixed.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) DeepNoBias.mlmodelc/analytics/coremldata.bin",
+      "sha256": "54cd3711675af7bc9c855c87100f76e1c58a6e89d91c9048b821494be251753e"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-coremldata.bin",
+      "path": "(generated) DeepNoBias.mlmodelc/coremldata.bin",
+      "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-metadata.json",
+      "path": "(generated) DeepNoBias.mlmodelc/metadata.json",
+      "sha256": "ad9c7a051a4a4d963d7e9a0ccf7993df299d333e14190d19c0235de35620372e"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-model-coremldata.bin",
+      "path": "(generated) DeepNoBias.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-model.espresso.net",
+      "path": "(generated) DeepNoBias.mlmodelc/model.espresso.net",
+      "sha256": "b9a8b5cdce0e11a5d3dfe4a885486fee09cd8471464e23b91b6cd1675280d40f"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-model.espresso.shape",
+      "path": "(generated) DeepNoBias.mlmodelc/model.espresso.shape",
+      "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-model.espresso.weights",
+      "path": "(generated) DeepNoBias.mlmodelc/model.espresso.weights",
+      "sha256": "ce96f7c010f54d5918fe7c49dc7098f5d72503fac20bcb19ae6ee276074fbdad"
+    },
+    {
+      "id": "generated-DeepNoBias.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) DeepNoBias.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-MLProg.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) MLProg.mlmodelc/analytics/coremldata.bin",
+      "sha256": "1622612b704bcbd1e2f2383f5b575f9dd9c5c1d3321a7d12223724f97bda55c6"
+    },
+    {
+      "id": "generated-MLProg.mlmodelc-coremldata.bin",
+      "path": "(generated) MLProg.mlmodelc/coremldata.bin",
+      "sha256": "8f81e46dff42c2d481aa952f48056c2225faeb33dc6f52e3f3a409c6807b9a4c"
+    },
+    {
+      "id": "generated-MLProg.mlmodelc-metadata.json",
+      "path": "(generated) MLProg.mlmodelc/metadata.json",
+      "sha256": "1f488acb65f086aa9cb2cd8b11a30d8f0e8e4175fcbf62eefb5fcafdf1b2f3fa"
+    },
+    {
+      "id": "generated-MLProg.mlmodelc-model.mil",
+      "path": "(generated) MLProg.mlmodelc/model.mil",
+      "sha256": "c11ea5c4ad8b84595e4e11586b697459108b92dbfe3f3c4336980caea667c8e5"
+    },
+    {
+      "id": "generated-MLProg.mlmodelc-weights-weight.bin",
+      "path": "(generated) MLProg.mlmodelc/weights/weight.bin",
+      "sha256": "f7896ea90260fe888fb55bddc6467a8023b1275cd2f537aa04360558b150bba8"
+    },
+    {
+      "id": "generated-MLProgBig.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) MLProgBig.mlmodelc/analytics/coremldata.bin",
+      "sha256": "b347b2c4fc02618bbaae738f9ad20e36fc8c141db1dda064e8ebdf3278e9f5c5"
+    },
+    {
+      "id": "generated-MLProgBig.mlmodelc-coremldata.bin",
+      "path": "(generated) MLProgBig.mlmodelc/coremldata.bin",
+      "sha256": "39f526a268dbaacca528cff4ac7cdc2c00665cea8bf316cc45e6df7e79e098fa"
+    },
+    {
+      "id": "generated-MLProgBig.mlmodelc-metadata.json",
+      "path": "(generated) MLProgBig.mlmodelc/metadata.json",
+      "sha256": "4dbab0e9dc70cafc7defc3127d2199a6253703d8c59fcd73c74f50b0f90cf0f1"
+    },
+    {
+      "id": "generated-MLProgBig.mlmodelc-model.mil",
+      "path": "(generated) MLProgBig.mlmodelc/model.mil",
+      "sha256": "2c1eb0627ed465447b410d6b8eb2b46b9644903d21ff2f4428cb837739398b7a"
+    },
+    {
+      "id": "generated-MLProgBig.mlmodelc-weights-weight.bin",
+      "path": "(generated) MLProgBig.mlmodelc/weights/weight.bin",
+      "sha256": "636ec6fd470b9d88abb69a29077ae961ef3f26860a1d5d357295af132be0b22b"
+    },
+    {
+      "id": "generated-MapBare.cdm",
+      "path": "(generated) MapBare.cdm",
+      "sha256": "44824bddfccc90f61f8d781894705fd99b89f4e3a9fcc3714a168c945dba791c"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) NoBias.mlmodelc/analytics/coremldata.bin",
+      "sha256": "8becf2c1361c9dc12338636fba87c21b254ed4d14ab3b3d5adaff65228ce6db7"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-coremldata.bin",
+      "path": "(generated) NoBias.mlmodelc/coremldata.bin",
+      "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-metadata.json",
+      "path": "(generated) NoBias.mlmodelc/metadata.json",
+      "sha256": "745800cbb422caa1cfc8ed87b40166d841e3fee239d1314d4f1d2677269c366b"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-model-coremldata.bin",
+      "path": "(generated) NoBias.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-model.espresso.net",
+      "path": "(generated) NoBias.mlmodelc/model.espresso.net",
+      "sha256": "23d22884f705bebb6fb1b1aa966a1bb571c4affd6ac47154b63e6efc3f3479a2"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-model.espresso.shape",
+      "path": "(generated) NoBias.mlmodelc/model.espresso.shape",
+      "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-model.espresso.weights",
+      "path": "(generated) NoBias.mlmodelc/model.espresso.weights",
+      "sha256": "e37d5c6b9df6b6b06c238087a2f0b25803aa3b4a057a3f9991b2267fae7c13d7"
+    },
+    {
+      "id": "generated-NoBias.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) NoBias.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) Odd.mlmodelc/analytics/coremldata.bin",
+      "sha256": "e9df2e248f972bfb27d8639110ded3d192b70ea34e2e14f9bac768845b46e84c"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-coremldata.bin",
+      "path": "(generated) Odd.mlmodelc/coremldata.bin",
+      "sha256": "c15e2bb1408fa2d80f35545ce33a6679793e43fe2deaf3597b54e3138d29a445"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-metadata.json",
+      "path": "(generated) Odd.mlmodelc/metadata.json",
+      "sha256": "cbc22ed892df6a089093fb7501f6c8f38c359ce186002954fe2e00cf955d5156"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-model-coremldata.bin",
+      "path": "(generated) Odd.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-model.espresso.net",
+      "path": "(generated) Odd.mlmodelc/model.espresso.net",
+      "sha256": "aa4c5fe025e06f1f2b630ed1141373555011a3f83a98ad4472c0bfb662968100"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-model.espresso.shape",
+      "path": "(generated) Odd.mlmodelc/model.espresso.shape",
+      "sha256": "174670a445fa38538f9c30c0dbb56382148235ea9f36badbb0876d7c014d7f35"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-model.espresso.weights",
+      "path": "(generated) Odd.mlmodelc/model.espresso.weights",
+      "sha256": "116ea45b14c2cbd4abde920f4bdac59ce3b8574c5c57fbff57389a3d6bd3dd9f"
+    },
+    {
+      "id": "generated-Odd.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Odd.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-Options.momd-Options_2.mom",
+      "path": "(generated) Options.momd/Options 2.mom",
+      "sha256": "0b292539f3e55ad6f038698091cdc1cc9bf4c429263485919f18eedcaa784d01"
+    },
+    {
+      "id": "generated-Options.momd-Options.mom",
+      "path": "(generated) Options.momd/Options.mom",
+      "sha256": "18031d105ae38f12ad0c5b7769aa2df1434061be4920bbd2c013daf1cac64dbf"
+    },
+    {
+      "id": "generated-Structure.momd-Structure_2.mom",
+      "path": "(generated) Structure.momd/Structure 2.mom",
+      "sha256": "82c349720fbb41bd17b023d773873e6b80d25dd3f07cb2874b41522f80f1d3e9"
+    },
+    {
+      "id": "generated-Structure.momd-Structure.mom",
+      "path": "(generated) Structure.momd/Structure.mom",
+      "sha256": "a27058428ac958c59ee8b4a7eabd88cf0e04c6fe95d065bdcf0f2d9fdd196b76"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) Tall.mlmodelc/analytics/coremldata.bin",
+      "sha256": "61f5fd6a68e23472cb90c26d435a8c3bed917e76fa9aa1e730ab4604c7a03b49"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-coremldata.bin",
+      "path": "(generated) Tall.mlmodelc/coremldata.bin",
+      "sha256": "74b154256f3c04996d045803cbf711c961ff4c7be6026565d1b6e927343eb1a8"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-metadata.json",
+      "path": "(generated) Tall.mlmodelc/metadata.json",
+      "sha256": "4d3e5e30cfae7fbe9706d73914e61574018c26b90dbf7c6d492d8a8b1cd14837"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-model-coremldata.bin",
+      "path": "(generated) Tall.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-model.espresso.net",
+      "path": "(generated) Tall.mlmodelc/model.espresso.net",
+      "sha256": "a4157ecf2c687893aa31993a73cb51162dba71cb81d154275f060a489e1214e5"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-model.espresso.shape",
+      "path": "(generated) Tall.mlmodelc/model.espresso.shape",
+      "sha256": "463d798aa0331c284562301c2846352f79d4defa05eaf1ceb203645ca91e31c6"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-model.espresso.weights",
+      "path": "(generated) Tall.mlmodelc/model.espresso.weights",
+      "sha256": "7df5be6d8c5b3ba62b9a8d53abd73a39eebd7c07daa905cdb8b9d1e0b2d450cc"
+    },
+    {
+      "id": "generated-Tall.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Tall.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-Types.momd-Types_2.mom",
+      "path": "(generated) Types.momd/Types 2.mom",
+      "sha256": "9018d34f4cc29dd9c0244b8fde87b2dd685324b1276c430d5958445ae9101068"
+    },
+    {
+      "id": "generated-Types.momd-Types.mom",
+      "path": "(generated) Types.momd/Types.mom",
+      "sha256": "ba2bfff44140442ad913de6fcb27e420de421955972105d0c03db0cb904cdc11"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-analytics-coremldata.bin",
+      "path": "(generated) Wide.mlmodelc/analytics/coremldata.bin",
+      "sha256": "4f29bfd086376ab865b196fd225c4cbaa230c801f07153f7ad67fe3aad4f7b24"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-coremldata.bin",
+      "path": "(generated) Wide.mlmodelc/coremldata.bin",
+      "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-metadata.json",
+      "path": "(generated) Wide.mlmodelc/metadata.json",
+      "sha256": "02ce11174dd5fb0366fef323ee1ccd6b0275622fd6887d17994e3c95fccee03d"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-model-coremldata.bin",
+      "path": "(generated) Wide.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-model.espresso.net",
+      "path": "(generated) Wide.mlmodelc/model.espresso.net",
+      "sha256": "f8df61560b86ef5b72a9fe88af2a634ee7a07ab0008ee3e7448455c1ba0c4e5d"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-model.espresso.shape",
+      "path": "(generated) Wide.mlmodelc/model.espresso.shape",
+      "sha256": "6b9d33fe8e6f79dfb99645f63ed48eb1819cfb36cc2d4ca0627be2491f3d2424"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-model.espresso.weights",
+      "path": "(generated) Wide.mlmodelc/model.espresso.weights",
+      "sha256": "ec9e6e56035840b65979c30d4db8f7996f3be34aa3d10f238a5a9f8d9cc18aad"
+    },
+    {
+      "id": "generated-Wide.mlmodelc-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Wide.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    },
+    {
+      "id": "generated-add_chars.metallib",
+      "path": "(generated) add_chars.metallib",
+      "sha256": "2ab78ad7fae92d5d3a2f0b2086d6cba6e2b83f343037340b25e90e118a7d2cea"
+    },
+    {
+      "id": "generated-add_chars.metallib.air",
+      "path": "(generated) add_chars.metallib.air",
+      "sha256": "4e79a32b6e490e6865210d26236a725d89fc318e29e5f4ac3472e162e973dff1"
+    },
+    {
+      "id": "generated-add_const.metallib",
+      "path": "(generated) add_const.metallib",
+      "sha256": "49c8729abb8dd061004ace1d8e0157337f579fea90727d05363894a6f4350c62"
+    },
+    {
+      "id": "generated-add_const.metallib.air",
+      "path": "(generated) add_const.metallib.air",
+      "sha256": "949d532cc4608bd8f9efb323a86e74a87f420601a586e1d5a15e18cf68e0af2b"
+    },
+    {
+      "id": "generated-add_float4s.metallib",
+      "path": "(generated) add_float4s.metallib",
+      "sha256": "94c31673f8e9e5f48dd9dddb28200951df0c42077b92d85bf83ca1fc7f477192"
+    },
+    {
+      "id": "generated-add_float4s.metallib.air",
+      "path": "(generated) add_float4s.metallib.air",
+      "sha256": "52d89d9c6c4c696b374151e7bc74cbe567533db95b3bd529d57bc861f39c90a8"
+    },
+    {
+      "id": "generated-add_halves.metallib",
+      "path": "(generated) add_halves.metallib",
+      "sha256": "909c126ed48478360a18cee569294b75fe6d6464cc1eb3a21e1e7722597a1034"
+    },
+    {
+      "id": "generated-add_halves.metallib.air",
+      "path": "(generated) add_halves.metallib.air",
+      "sha256": "75a3a39f9210c84c4b39196546cce68f6688c05decaeec26938fa3fcea302c75"
+    },
+    {
+      "id": "generated-add_ints.metallib",
+      "path": "(generated) add_ints.metallib",
+      "sha256": "126d8d8a464d1d99c5fba9a2699a58ad792da66766ce108d25c7e7d869bdb083"
+    },
+    {
+      "id": "generated-add_ints.metallib.air",
+      "path": "(generated) add_ints.metallib.air",
+      "sha256": "62a1504d1284091569661841c1eae5f6d6d20b9e6915b3baa4e08649402d44e2"
+    },
+    {
+      "id": "generated-add_shorts.metallib",
+      "path": "(generated) add_shorts.metallib",
+      "sha256": "a5d16b25af04ef2c361656f6f989beec8413e93168121a51d8775b681021946e"
+    },
+    {
+      "id": "generated-add_shorts.metallib.air",
+      "path": "(generated) add_shorts.metallib.air",
+      "sha256": "e18b4ba6fc612c2a30493dfbf0e28776f6bef66f777fe1c7adf90fb18a04c493"
+    },
+    {
+      "id": "generated-add_uchars.metallib",
+      "path": "(generated) add_uchars.metallib",
+      "sha256": "d1225d99ec820ad1bf40fe1ef0ff43895f97dac4170e4c89948291cee5738c52"
+    },
+    {
+      "id": "generated-add_uchars.metallib.air",
+      "path": "(generated) add_uchars.metallib.air",
+      "sha256": "2c7d57a90dde5bca89cbec5db719a3b01b06f10cc6ba64a915bd109d5d70f711"
+    },
+    {
+      "id": "generated-add_uints.metallib",
+      "path": "(generated) add_uints.metallib",
+      "sha256": "1adb6125dfa32e0fd4d00e36fa4ac99c2800d44de8d7ca5b296e107739e808d2"
+    },
+    {
+      "id": "generated-add_uints.metallib.air",
+      "path": "(generated) add_uints.metallib.air",
+      "sha256": "1ccfd4b3b8b969b24c024174cfee33da974b388ac8d51a7a5bc957324d93f4bd"
+    },
+    {
+      "id": "generated-add_ushorts.metallib",
+      "path": "(generated) add_ushorts.metallib",
+      "sha256": "e234095c51510bf8d0932d8b07320615032cf40b39e32bc1aa1c49fc3b40a766"
+    },
+    {
+      "id": "generated-add_ushorts.metallib.air",
+      "path": "(generated) add_ushorts.metallib.air",
+      "sha256": "66269b0a3bd0871ab40394a9f28811df40547e39875887a68beef351c82d97e3"
+    },
+    {
+      "id": "generated-copy_texture.metallib",
+      "path": "(generated) copy_texture.metallib",
+      "sha256": "1a738978d11524b3447235fcbf835bf1a903441df55121d6f05145759716b27f"
+    },
+    {
+      "id": "generated-copy_texture.metallib.air",
+      "path": "(generated) copy_texture.metallib.air",
+      "sha256": "a1f209760d61f5981937c2f610f02e3d3565124c654aace18a5ef74f0058fab8"
+    },
+    {
+      "id": "generated-div_arrays.metallib",
+      "path": "(generated) div_arrays.metallib",
+      "sha256": "591ac0ef1a9c2dc7cc673192dd33792d28bcf5752adec3ce9da740abba3cb62d"
+    },
+    {
+      "id": "generated-div_arrays.metallib.air",
+      "path": "(generated) div_arrays.metallib.air",
+      "sha256": "3daca01fae9fe76d7a1d9522c15f2ba96a37eb74316b42b288c66763099a6d3b"
+    },
+    {
+      "id": "generated-div_halves.metallib",
+      "path": "(generated) div_halves.metallib",
+      "sha256": "e2a8b9febf54ed9cd45e9e0ee970400c866b1b0e666829179d2e723c1465640d"
+    },
+    {
+      "id": "generated-div_halves.metallib.air",
+      "path": "(generated) div_halves.metallib.air",
+      "sha256": "4df30f1addb45d5b34a510223d8ed4dd5e8b78b7f593dc7cb4d75026ba337569"
+    },
+    {
+      "id": "generated-div_ints.metallib",
+      "path": "(generated) div_ints.metallib",
+      "sha256": "486e1fa9a63f5a4f6d040ee1b8997a9e935269b5b96855e8fa699f2871436147"
+    },
+    {
+      "id": "generated-div_ints.metallib.air",
+      "path": "(generated) div_ints.metallib.air",
+      "sha256": "cc156d748a4d3c4246da1008b6f3147fa54394869f49fa6b95292ba36cc87d1a"
+    },
+    {
+      "id": "generated-div_uints.metallib",
+      "path": "(generated) div_uints.metallib",
+      "sha256": "fd2061dedebf4d3588a4b2fe29670eec60c408baabeb90e8cb6c6d261e28d2d3"
+    },
+    {
+      "id": "generated-div_uints.metallib.air",
+      "path": "(generated) div_uints.metallib.air",
+      "sha256": "c990393eb896d6d3fd0f17084d002212112a1c13db04217af9a0c399a65404bd"
+    },
+    {
+      "id": "generated-mul_arrays.metallib",
+      "path": "(generated) mul_arrays.metallib",
+      "sha256": "859ce094878a69451cfa6b75e562886f628f576c4b749ef94c6bc8309bb9c17a"
+    },
+    {
+      "id": "generated-mul_arrays.metallib.air",
+      "path": "(generated) mul_arrays.metallib.air",
+      "sha256": "1a5af96ae663d0f5f5fa37c44b900468634424a1008ce9b7fe737045aa6c779d"
+    },
+    {
+      "id": "generated-mul_halves.metallib",
+      "path": "(generated) mul_halves.metallib",
+      "sha256": "7c4cd45f873d8c8e2811dc6e5d64e8b0d22d2527ee47fded41da88c8b03f23fd"
+    },
+    {
+      "id": "generated-mul_halves.metallib.air",
+      "path": "(generated) mul_halves.metallib.air",
+      "sha256": "59b1fef5f3db7849e030c7a10add7a9fe95e0d552306275b7d7121ba579feee9"
+    },
+    {
+      "id": "generated-mul_ints.metallib",
+      "path": "(generated) mul_ints.metallib",
+      "sha256": "ec2de53f89bab02792e8a2c24388d9b0d7260b4a2b2cdcb4180fa62fa21fe6f2"
+    },
+    {
+      "id": "generated-mul_ints.metallib.air",
+      "path": "(generated) mul_ints.metallib.air",
+      "sha256": "4691d3ebeb96e604d69ab1aa8adb4915ff35b37ffe7b0415488a2bc3e4911b8b"
+    },
+    {
+      "id": "generated-mul_shorts.metallib",
+      "path": "(generated) mul_shorts.metallib",
+      "sha256": "3d339f826623ec785d0bfb13e91aa6e0e6b064f352376f9064a9bce6901dee20"
+    },
+    {
+      "id": "generated-mul_shorts.metallib.air",
+      "path": "(generated) mul_shorts.metallib.air",
+      "sha256": "e4fb76d85297425853cbbd6534e8f7a66027b0f882a3e7991a4f709212ec6921"
+    },
+    {
+      "id": "generated-mul_swapped.metallib",
+      "path": "(generated) mul_swapped.metallib",
+      "sha256": "6948ee39937879a06ea13a4d6cdb3d607d3f65461ffe3bf021d462fa259f785f"
+    },
+    {
+      "id": "generated-mul_swapped.metallib.air",
+      "path": "(generated) mul_swapped.metallib.air",
+      "sha256": "9e74e6ce42c44f75ec11457e46c659559fd7605d1b936cee32d604474fff39dc"
+    },
+    {
+      "id": "generated-mul_uints.metallib",
+      "path": "(generated) mul_uints.metallib",
+      "sha256": "b062180db456efc29223c9d26b457f145448661625ead87205bdc0ebef54fc28"
+    },
+    {
+      "id": "generated-mul_uints.metallib.air",
+      "path": "(generated) mul_uints.metallib.air",
+      "sha256": "4af8eba4db0dd9744b2968a001da921dd98ff9e210591b059802d5b98636d512"
+    },
+    {
+      "id": "generated-scale_floats.metallib",
+      "path": "(generated) scale_floats.metallib",
+      "sha256": "1cafb96aad4884cd1053e37770de702a19e8f989fea16b9a4b3ba3a34ff154ba"
+    },
+    {
+      "id": "generated-scale_floats.metallib.air",
+      "path": "(generated) scale_floats.metallib.air",
+      "sha256": "9bf2445147c0157f515e604dd846bae8002af316bf506d98cc5ab6008182cf27"
+    },
+    {
+      "id": "generated-scale_ints.metallib",
+      "path": "(generated) scale_ints.metallib",
+      "sha256": "db95cbe68b0b02fc1f7c67c5eae9beaa4a0e2d58343d71066ad862c6b1ca3d2d"
+    },
+    {
+      "id": "generated-scale_ints.metallib.air",
+      "path": "(generated) scale_ints.metallib.air",
+      "sha256": "5859ffc7023faba399d4e5274ece433e9d388c932f9e2fac6ee3f960a368c49d"
+    },
+    {
+      "id": "generated-sub_arrays.metallib",
+      "path": "(generated) sub_arrays.metallib",
+      "sha256": "a413d5371aa4ee406e4642d1e063612995c810a3d4c50d0ea1a5b12af07834e1"
+    },
+    {
+      "id": "generated-sub_arrays.metallib.air",
+      "path": "(generated) sub_arrays.metallib.air",
+      "sha256": "7bcab67d0b08e2d4606a4f6448075a75fc9934cfb675dcb0aad87199015a7485"
+    },
+    {
+      "id": "generated-sub_ints.metallib",
+      "path": "(generated) sub_ints.metallib",
+      "sha256": "7f964dbb269c8e47e4a7e991eefdbdf7aac8e445720d4e35fe82daba5b54f7dd"
+    },
+    {
+      "id": "generated-sub_ints.metallib.air",
+      "path": "(generated) sub_ints.metallib.air",
+      "sha256": "86b17197cf0f41d810f9eb8fa6d9ead67c8e6e1a4614594fdb3c919012dce02e"
+    },
+    {
+      "id": "generated-sub_shorts.metallib",
+      "path": "(generated) sub_shorts.metallib",
+      "sha256": "216f77f5eb6902f445e9b9a6922438ddc30c2f92566906e354760fc54559ce27"
+    },
+    {
+      "id": "generated-sub_shorts.metallib.air",
+      "path": "(generated) sub_shorts.metallib.air",
+      "sha256": "1fbee44102c200d9dc41fc289b0372de6ac6a9a0bb24fd2d6d5c97b23619fbc6"
+    },
+    {
+      "id": "generated-sub_swapped.metallib",
+      "path": "(generated) sub_swapped.metallib",
+      "sha256": "59864dea284ebe775b5f7249d46e933e226246536a1282ffd57ac0689da25e3e"
+    },
+    {
+      "id": "generated-sub_swapped.metallib.air",
+      "path": "(generated) sub_swapped.metallib.air",
+      "sha256": "1689f0d936fe3324e560b563ef259ae10044563f67a9afde0290d1fe0be4da14"
+    },
+    {
+      "id": "generated-sub_uints.metallib",
+      "path": "(generated) sub_uints.metallib",
+      "sha256": "09e60655c250789446decfbf411e1b32d31e3fd09489579496c6787bdbbc95b9"
+    },
+    {
+      "id": "generated-sub_uints.metallib.air",
+      "path": "(generated) sub_uints.metallib.air",
+      "sha256": "d1c3e1960787d931280ce14e2cc6d3f353682b43b328d9ae3a46a37f1943ce35"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "apple-tools-oracle-wide",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39693175501",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "metal",
+          "version": "32023.830"
+        },
+        {
+          "name": "metallib",
+          "version": "AIR-LLD 32023.830"
+        },
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        },
+        {
+          "name": "mapc",
+          "version": "Xcode 26.0"
+        },
+        {
+          "name": "coremlc",
+          "version": "3500.32.1"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/logs/hashlab.txt",
+          "sha256": "f719ad946040207f08ba0cea4f7f979eb1b34e0b589af5de40a37445d21aaab2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/logs/load-apple-built.txt",
+          "sha256": "10255c187efe0b4d0f6f176b5a24bc8c5176b8173d42050bf5ae9d9042c3fc1a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/logs/load-linux-built.txt",
+          "sha256": "86ef8be509511173dbe8b6ee8dd1a746b7506c0c9178e8861d39bfcda811527c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/analytics/coremldata.bin",
+          "sha256": "ac81fcfa0f2b918ebfc36117cc569c8dd7322d313d3732cde0d60acdd9e9a015"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/coremldata.bin",
+          "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/metadata.json",
+          "sha256": "fab1205c0fec2d6b6984f03fe6b6c2c7cc4da373f8654ca274036e537f61b794"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/model.espresso.net",
+          "sha256": "667e0cd98c81ebe0eced0e024f1afba9ddb6f8074a3db83b38bce3f8f84e4c7d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/model.espresso.shape",
+          "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/model.espresso.weights",
+          "sha256": "668e610aaaf55db102adca7dd3a4073b36c9547c2810fdbe7d3e071f99cb0450"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Bias.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/analytics/coremldata.bin",
+          "sha256": "27d812f462ab461d197549a2d5bc99a3906ac9e978640858c25741683f2133e2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/coremldata.bin",
+          "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/metadata.json",
+          "sha256": "4cd2dbee8874093d52e4e1f2995083a215211a3a8c0971a630c1665b1d2aaa2b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/model.espresso.net",
+          "sha256": "01998f26d5282899a98fa4dcd5990c87623b706f6ee83abd90a02aa34a721136"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/model.espresso.shape",
+          "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/model.espresso.weights",
+          "sha256": "6649640134cd2e9d59616843c8c4b450041c480015ceaf37c49df5e57b4bce3a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Deep.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/analytics/coremldata.bin",
+          "sha256": "8040a068260969d2023bf3eb29cc269bfba5269ea7e3a38379b8a8ef98b47b33"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/coremldata.bin",
+          "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/metadata.json",
+          "sha256": "24dbb0800440cd6035112864f096a6a83120db1231356ff3e358d0be915bddce"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/model.espresso.net",
+          "sha256": "ad6a69a1e8fc474d0955a7757686550ff1cf17d2f291e576cccd8097924affa4"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/model.espresso.shape",
+          "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/model.espresso.weights",
+          "sha256": "f7eca96c5533d5918999d76288febcad6861c9fd173f144fb8a24baa1953ba81"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepMixed.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/analytics/coremldata.bin",
+          "sha256": "54cd3711675af7bc9c855c87100f76e1c58a6e89d91c9048b821494be251753e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/coremldata.bin",
+          "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/metadata.json",
+          "sha256": "ad9c7a051a4a4d963d7e9a0ccf7993df299d333e14190d19c0235de35620372e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/model.espresso.net",
+          "sha256": "b9a8b5cdce0e11a5d3dfe4a885486fee09cd8471464e23b91b6cd1675280d40f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/model.espresso.shape",
+          "sha256": "0f8965f81a6c32b87626834d7791fc6737d2731a60f89ef55166d6a815d39c2e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/model.espresso.weights",
+          "sha256": "ce96f7c010f54d5918fe7c49dc7098f5d72503fac20bcb19ae6ee276074fbdad"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/DeepNoBias.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProg.mlmodelc/analytics/coremldata.bin",
+          "sha256": "1622612b704bcbd1e2f2383f5b575f9dd9c5c1d3321a7d12223724f97bda55c6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProg.mlmodelc/coremldata.bin",
+          "sha256": "8f81e46dff42c2d481aa952f48056c2225faeb33dc6f52e3f3a409c6807b9a4c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProg.mlmodelc/metadata.json",
+          "sha256": "1f488acb65f086aa9cb2cd8b11a30d8f0e8e4175fcbf62eefb5fcafdf1b2f3fa"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProg.mlmodelc/model.mil",
+          "sha256": "c11ea5c4ad8b84595e4e11586b697459108b92dbfe3f3c4336980caea667c8e5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProg.mlmodelc/weights/weight.bin",
+          "sha256": "f7896ea90260fe888fb55bddc6467a8023b1275cd2f537aa04360558b150bba8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProgBig.mlmodelc/analytics/coremldata.bin",
+          "sha256": "b347b2c4fc02618bbaae738f9ad20e36fc8c141db1dda064e8ebdf3278e9f5c5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProgBig.mlmodelc/coremldata.bin",
+          "sha256": "39f526a268dbaacca528cff4ac7cdc2c00665cea8bf316cc45e6df7e79e098fa"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProgBig.mlmodelc/metadata.json",
+          "sha256": "4dbab0e9dc70cafc7defc3127d2199a6253703d8c59fcd73c74f50b0f90cf0f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProgBig.mlmodelc/model.mil",
+          "sha256": "2c1eb0627ed465447b410d6b8eb2b46b9644903d21ff2f4428cb837739398b7a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/MLProgBig.mlmodelc/weights/weight.bin",
+          "sha256": "636ec6fd470b9d88abb69a29077ae961ef3f26860a1d5d357295af132be0b22b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/analytics/coremldata.bin",
+          "sha256": "8becf2c1361c9dc12338636fba87c21b254ed4d14ab3b3d5adaff65228ce6db7"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/coremldata.bin",
+          "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/metadata.json",
+          "sha256": "745800cbb422caa1cfc8ed87b40166d841e3fee239d1314d4f1d2677269c366b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/model.espresso.net",
+          "sha256": "23d22884f705bebb6fb1b1aa966a1bb571c4affd6ac47154b63e6efc3f3479a2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/model.espresso.shape",
+          "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/model.espresso.weights",
+          "sha256": "e37d5c6b9df6b6b06c238087a2f0b25803aa3b4a057a3f9991b2267fae7c13d7"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/NoBias.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/analytics/coremldata.bin",
+          "sha256": "e9df2e248f972bfb27d8639110ded3d192b70ea34e2e14f9bac768845b46e84c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/coremldata.bin",
+          "sha256": "c15e2bb1408fa2d80f35545ce33a6679793e43fe2deaf3597b54e3138d29a445"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/metadata.json",
+          "sha256": "cbc22ed892df6a089093fb7501f6c8f38c359ce186002954fe2e00cf955d5156"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/model.espresso.net",
+          "sha256": "aa4c5fe025e06f1f2b630ed1141373555011a3f83a98ad4472c0bfb662968100"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/model.espresso.shape",
+          "sha256": "174670a445fa38538f9c30c0dbb56382148235ea9f36badbb0876d7c014d7f35"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/model.espresso.weights",
+          "sha256": "116ea45b14c2cbd4abde920f4bdac59ce3b8574c5c57fbff57389a3d6bd3dd9f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Odd.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/analytics/coremldata.bin",
+          "sha256": "61f5fd6a68e23472cb90c26d435a8c3bed917e76fa9aa1e730ab4604c7a03b49"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/coremldata.bin",
+          "sha256": "74b154256f3c04996d045803cbf711c961ff4c7be6026565d1b6e927343eb1a8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/metadata.json",
+          "sha256": "4d3e5e30cfae7fbe9706d73914e61574018c26b90dbf7c6d492d8a8b1cd14837"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/model.espresso.net",
+          "sha256": "a4157ecf2c687893aa31993a73cb51162dba71cb81d154275f060a489e1214e5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/model.espresso.shape",
+          "sha256": "463d798aa0331c284562301c2846352f79d4defa05eaf1ceb203645ca91e31c6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/model.espresso.weights",
+          "sha256": "7df5be6d8c5b3ba62b9a8d53abd73a39eebd7c07daa905cdb8b9d1e0b2d450cc"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Tall.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/analytics/coremldata.bin",
+          "sha256": "4f29bfd086376ab865b196fd225c4cbaa230c801f07153f7ad67fe3aad4f7b24"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/coremldata.bin",
+          "sha256": "3212dacce86015a81e0fbf31b1561cd0a9c83f88dcefd5a1c12e04fc089adc39"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/metadata.json",
+          "sha256": "02ce11174dd5fb0366fef323ee1ccd6b0275622fd6887d17994e3c95fccee03d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/model.espresso.net",
+          "sha256": "f8df61560b86ef5b72a9fe88af2a634ee7a07ab0008ee3e7448455c1ba0c4e5d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/model.espresso.shape",
+          "sha256": "6b9d33fe8e6f79dfb99645f63ed48eb1819cfb36cc2d4ca0627be2491f3d2424"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/model.espresso.weights",
+          "sha256": "ec9e6e56035840b65979c30d4db8f7996f3be34aa3d10f238a5a9f8d9cc18aad"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/coreml/Wide.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapc/MapBare.cdm",
+          "sha256": "710a2a3b07a16c9d47fd607585df4687215c237153f6aa143bb458794d121dc3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapc/MapEmpty.cdm",
+          "sha256": "13aa61a68b8194320a0e3197544eeb3a0560f0bee6bbe884c4a7d2c8f6093cfc"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapc/MapType0.cdm",
+          "sha256": "710a2a3b07a16c9d47fd607585df4687215c237153f6aa143bb458794d121dc3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapc/MapType1.cdm",
+          "sha256": "710a2a3b07a16c9d47fd607585df4687215c237153f6aa143bb458794d121dc3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapc/MapType2.cdm",
+          "sha256": "710a2a3b07a16c9d47fd607585df4687215c237153f6aa143bb458794d121dc3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapBare.xcmappingmodel/xcmapping.xml",
+          "sha256": "ff83843db25149e903cb6f5071c38e1e8318fda7e4bbf5757879cdb266bde2e2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapCopy.xcmappingmodel/xcmapping.xml",
+          "sha256": "a64e84b2f020f633cc597d9b4b363fb4338120213e84a81b6027b9342da95422"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapEmpty.xcmappingmodel/xcmapping.xml",
+          "sha256": "2690e60732074888179ce70db081041a340604336f0c24c6b82614049eb5d4c5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapOneAttr.xcmappingmodel/xcmapping.xml",
+          "sha256": "f0bfc616517cf81a9a5007eb234a09c221ef950a7c8696e0ea8ad8d715b0e276"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapTransform.xcmappingmodel/xcmapping.xml",
+          "sha256": "3947e66fc6c6a203e788a69aee92d4f609b7247c2645edcc1271d4b013cf8c2c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapType0.xcmappingmodel/xcmapping.xml",
+          "sha256": "1190381828de41d8055018aeb5ca2940f7f2145817cb36960c94371d5df5154a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapType1.xcmappingmodel/xcmapping.xml",
+          "sha256": "92d701e9ebf66ac5a3398cc6413b1661036a3edf564fef761137761b9049a7f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/mapping/MapType2.xcmappingmodel/xcmapping.xml",
+          "sha256": "305aa1ea73cfef1b37fa2a0d96a28df981e57d451ab380ad0ae8d8ea6268e1cb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_chars-iphoneos.air",
+          "sha256": "30979c8fa15d91ff7774081edb5d010a8b2ded8d1f66f75fa9dbe4fb73fade3c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_chars-iphoneos.metallib",
+          "sha256": "8bdc3b1c4249f1b4070b4316b71c537fdd51c1ba8b587851b54d4abfc759fcc2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_chars-macosx.air",
+          "sha256": "aada3c6a1fc62a2541df7602cd37bf457c30ef661fba0029a9f41b83a6376d94"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_chars-macosx.metallib",
+          "sha256": "c21ea984d9df20984e1ce152c0fda6b4965b6f90c65d0765fd40c67c6dc0542c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_const-iphoneos.air",
+          "sha256": "0777ad64067dd09f29944ec37c4b5cb62ddd283549ea791adfc75978c99424f0"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_const-iphoneos.metallib",
+          "sha256": "dd348522d36a352c15f5619207ad934af0cb8fcf989871a9177c1ab362252400"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_const-macosx.air",
+          "sha256": "ff5d8b546b39f51829bae03e2fa0408f1bc0e40a62c1fc02d1ec7467a9b34691"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_const-macosx.metallib",
+          "sha256": "83373e8fa53ba8aa0d560d0aeaa1c6e4d31523785302c80dc486a38b938ab7d5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_float4s-iphoneos.air",
+          "sha256": "a2c54e61e1473b63f8c538999815098ed780da862f81b88ef4c94559e504607c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_float4s-iphoneos.metallib",
+          "sha256": "3c7d473b638556f5a899fa262735fa025abe8054e21d17ba5198eb6f77a0d89a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_float4s-macosx.air",
+          "sha256": "3dfa0c62fb86c00f433ba1701634e7d1ffd247d7a53dddff067727d1b4e1dbdd"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_float4s-macosx.metallib",
+          "sha256": "a804eab49ff377227b1ff16de9ade37209fa23a45bda0e76bce26260fd50a32a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_halves-iphoneos.air",
+          "sha256": "5dfd1d06fa1108dc6a30adc383fac1415b6fd1d2bbed9b26c8bbfed766622d46"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_halves-iphoneos.metallib",
+          "sha256": "af2ea09536edcbcacbf8141ac2c15948f0017d44e09ff38ccf329d393b09fb47"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_halves-macosx.air",
+          "sha256": "785e2697108ee51263a6c09718a27a1030c7aca1cc4786db46140b2366662520"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_halves-macosx.metallib",
+          "sha256": "20503726e4df35185abeab5a7de02428c57aeab9177052bd1a1e67f72a78dd49"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ints-iphoneos.air",
+          "sha256": "0225e7ec34054def99eed40c630d00438459c50d5994078bfa4a9e0a3643f8e4"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ints-iphoneos.metallib",
+          "sha256": "de9d893231090a5e2b568911fba22901a8b6b9bccba99b603070bddc38cfed5f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ints-macosx.air",
+          "sha256": "8839de7a09a56175896242c89b01d2dd1b9ffd8a97cd7f48432e927f23d7455d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ints-macosx.metallib",
+          "sha256": "782bb985020ab443eb71457dee1f8a8ca670d702d2fe5a42686f484c3dbdd1b6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_shorts-iphoneos.air",
+          "sha256": "f21a38d302479d875bfbe5ff60aa32c3bcee815978eee3eb30f32b07ef2f66a2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_shorts-iphoneos.metallib",
+          "sha256": "70dff5a96b4208f2ab48523ed3756e2ae3357d1183c319ed20b73125799ef0bd"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_shorts-macosx.air",
+          "sha256": "a4d79e94932d30426f9d6ef4fed0151bbead3d892ba736889450990303e94c63"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_shorts-macosx.metallib",
+          "sha256": "bfce8feb1cc2ffe8416048d98c135d02fba7d48a1949c57bebe2c2b3994ecde4"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uchars-iphoneos.air",
+          "sha256": "f1434066cce8c3e99af2f19a51a10e3103c78014500e33960d2348312be6f323"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uchars-iphoneos.metallib",
+          "sha256": "95fc73cebe64fe316f5ea769071329a60be2f794753918ab71a1fedd3499e059"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uchars-macosx.air",
+          "sha256": "e3cd2d8fbbe908cc5fe47f72b19b3311848fbaa8145d63baacae863f3e1e0f24"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uchars-macosx.metallib",
+          "sha256": "61d9e28b862859297bd317f5fe6fd5b7ffffb208e657a9a440de7f5a7e8f8b19"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uints-iphoneos.air",
+          "sha256": "e60452ed630fd42fea0819a13535778f201727cd4c1dc3543aa939b85555a580"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uints-iphoneos.metallib",
+          "sha256": "c5c6c42edaf0ea04dda065da924d722d6a517081cf29bdcb2804b3a0dbe63833"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uints-macosx.air",
+          "sha256": "69befb627036da013a475f86909f3bccfdb8d59f3219c1491f703d0362e0bb56"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_uints-macosx.metallib",
+          "sha256": "999e29c0294bd0f64b23c15b7f753c6d56be12c7645a53ed2332539b8d8e109e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ushorts-iphoneos.air",
+          "sha256": "577ccc303f6284ab8fada02808d64f32bf039ac0a98103e4e41173b35cbfb5ef"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ushorts-iphoneos.metallib",
+          "sha256": "e80adb53c90f390a9762fc713b98099953633f2ebdf2c118f67a6aef972e351b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ushorts-macosx.air",
+          "sha256": "4c97cb0678e611704460fd7b3ab2931e970069acb4385f2480d4108f6e5a8b97"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/add_ushorts-macosx.metallib",
+          "sha256": "cd6884eed5b6df82e832768320d1be98eca0ed1f6ce5b05000fad9659d206b3e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/copy_texture-iphoneos.air",
+          "sha256": "e290e7db05edfe2d9baddee498f77d2a38a5da01d42a190c299ddaf46c794799"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/copy_texture-iphoneos.metallib",
+          "sha256": "735da4fad1efab38b091453c14dc7a4898d48d2df39f1e3396631a2db434f93a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/copy_texture-macosx.air",
+          "sha256": "0d4e96265324c63534a358af6613f1958e5be967f9c2bcef5555fa1851c23cbd"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/copy_texture-macosx.metallib",
+          "sha256": "02f0a585e8dfd74cc4497c7ac95be4eab3e923ae25602c9571078f8b8e8bbcf4"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_arrays-iphoneos.air",
+          "sha256": "7ae5bbe8b726e9705ba5ba6ea7cdc5dc067554828262e5aa3a9265aedf2ae66e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_arrays-iphoneos.metallib",
+          "sha256": "18321eea53f6bd35f2d86d53ef7a4981224b46b192abca36387d3cc1b68b0c10"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_arrays-macosx.air",
+          "sha256": "8e81e92be23fb74b2722fd3afc2176001fba82a36d5d32231c9db0c86989c682"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_arrays-macosx.metallib",
+          "sha256": "114e5d8425108b946b62ab7883e04492cd286e6b3ad983ed15e3d9123b156fbc"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_halves-iphoneos.air",
+          "sha256": "658ef95e4e3ea87cb37a22c5c7fbd88e1b305e5340cc1dfcb94fc24500bfa74e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_halves-iphoneos.metallib",
+          "sha256": "147777390173046ffd524280fcaf9bdb3b0adb332c9d956bb46c2ba38ef5b2c3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_halves-macosx.air",
+          "sha256": "60cb9cc96d97fd5ff2f73b24411969f118eaf0befe7bd41f07956c7ec0a74b5e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_halves-macosx.metallib",
+          "sha256": "82c9ce02cce2a9ab7f085a937a5f5b608c8e51bfcaa2f2c480c8ce490072a851"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_ints-iphoneos.air",
+          "sha256": "625e0f5c0d862abf151f7ed6b95441cca53abda5373e75ff3e1fc98c096e8cff"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_ints-iphoneos.metallib",
+          "sha256": "b89498fba5221ca715464122a8975a0db72699e1e3fd3236139536f2ac60326e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_ints-macosx.air",
+          "sha256": "6e1664bc801f724e2e09faf6b61f76735ef2f3ccee9b88f8282e1ced8acf0a7a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_ints-macosx.metallib",
+          "sha256": "f212e785d1fa846b246b0a63c0225dbae0651c25f7bb2d23a098899891715e3a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_uints-iphoneos.air",
+          "sha256": "a004404de5baff30ca219f4ba2bf0a11c0e9e01b1b00e41d72b7981d99fb0742"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_uints-iphoneos.metallib",
+          "sha256": "3b7889e256c77c0458a6aa57ea1f7a7478082df35a1d6841fdc46fa78970ec6b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_uints-macosx.air",
+          "sha256": "86784af5489aa7e5b8c2af17d558d7db89cbe3be49e6a4b0824cd40f6c1f9b5a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/div_uints-macosx.metallib",
+          "sha256": "a2203c8eb78956e4af6b9ef7bd6e6df0d2b220b710c58b37c51a424266acea0b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_arrays-iphoneos.air",
+          "sha256": "148c66b2bf6e33955a89712f369098cd0f0d2ede4313b4a1a7c2dcf202cd793a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_arrays-iphoneos.metallib",
+          "sha256": "5d9b7f7c74b04e40c55891a4aa651618a3f5bee62a1fe19cfcfacfcd9cca9da3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_arrays-macosx.air",
+          "sha256": "e0f76a198cc322a45d6eea23126f24ccd0fa3b3339fbd266e8e9f1ffcb7e1192"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_arrays-macosx.metallib",
+          "sha256": "77dfb296f373d1c3da0634ef64e9db37c56d8e7a867cf914b31207fb3d477b9b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_halves-iphoneos.air",
+          "sha256": "825062d69bf63adc201d480297dbe79ed2d872f3977c7dbaf9a392ede50a7845"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_halves-iphoneos.metallib",
+          "sha256": "f00ec3935b0ec2ae06940f2ee6a51491f602f4bb64084f82c974054c39ea7bd9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_halves-macosx.air",
+          "sha256": "aa609f20f90438c0e0a6bc5b1a89ba0206783971008a4d2ac4df040da55e6b09"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_halves-macosx.metallib",
+          "sha256": "b7a7c3e372261d4e36eccc6c068b734c4d3d5da94e4382318ba3ef7829d43742"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_ints-iphoneos.air",
+          "sha256": "5bba034cf90faaa5e6cc732ee7524bd314a61a083f531a3bb5fb6980629fe14c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_ints-iphoneos.metallib",
+          "sha256": "aac83a36eef8815532ac40d2f8ded99ee554848ebb0d26efd048ae1aa142bd12"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_ints-macosx.air",
+          "sha256": "c99a30937ae8c936c2423da24872817fd097fb1ff04e25516871eb7570d72e17"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_ints-macosx.metallib",
+          "sha256": "7936b7b8577a059cd8dc950f4f712b7e0956d1fcd215b2044ec9d622cdb83861"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_shorts-iphoneos.air",
+          "sha256": "3adf7fb592c1a90c25e7bf737ecbd19c3b7054f50254a3de2f76311daee200b8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_shorts-iphoneos.metallib",
+          "sha256": "912e05927e6db2f10363a2b2e285ca0d8b9cc1fbfd603e12ad16933d99596624"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_shorts-macosx.air",
+          "sha256": "aca013849cc486dcffa451480ef0dd8a8f28ae81526f65dd41584f1774b2bed9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_shorts-macosx.metallib",
+          "sha256": "f9d0a6bd8e9a89cf8e13ffab585bf1fd63b08ef20158622764c66025dd036024"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_swapped-iphoneos.air",
+          "sha256": "8d741a0995a475fd036fd44b00bfad7c312c9d86033abfc506b9042eb7a64a90"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_swapped-iphoneos.metallib",
+          "sha256": "b75a0c99d0cf73d3eefbb56625ee260126171c77d1de945f71a00c6534f448ec"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_swapped-macosx.air",
+          "sha256": "7289221077191b9914db4f14bd06ac1b3aa81ec643888145143de3c8fc2abed5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_swapped-macosx.metallib",
+          "sha256": "f3b6810685b1710847ef9c1b3a9aa0568046bb0276509f9b0bd8968112ca48cb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_uints-iphoneos.air",
+          "sha256": "f9d6f267711b0feaa2a23d0768d4a525fb8148e62ee17f73a983819d842b34a9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_uints-iphoneos.metallib",
+          "sha256": "33f44f67eda017bb0f0c3cdcf7dc4d869447b5e7bc4f0b3d97567476068e7708"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_uints-macosx.air",
+          "sha256": "e86e43d46462941e6dc9ddd3a05f58dea0eb437648c3b0f961de95ba5c79ce18"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/mul_uints-macosx.metallib",
+          "sha256": "c842b656263a3ac35f9bb5a161a86020cbda506fa1cc7df148bce7be05b3b0e3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_floats-iphoneos.air",
+          "sha256": "0097a7f4e81171001c6b2a471e8827be486cc2115dca313e334b2993854a9d3b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_floats-iphoneos.metallib",
+          "sha256": "0433ac30bf950f22cec67b4439f9b9b171788ef6c4a31d6ef81867f1a411b4fc"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_floats-macosx.air",
+          "sha256": "6a11d5fd4f8f698e33b7f28345f84f3816a81f196bfe6e84c96ee8fb1516288f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_floats-macosx.metallib",
+          "sha256": "76aa1679d8039ac885864f6f3a1013fd3e5f5fac27c18d45354a424f4528cd51"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_ints-iphoneos.air",
+          "sha256": "3565c1b2bb6221cc1545b719d3ffc0d56e0bbcde716743d57ce867c9b90ea714"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_ints-iphoneos.metallib",
+          "sha256": "87890db4681cdef7d4c32b26a802d2e46611ca3735aeb34081fcfc68766f66ce"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_ints-macosx.air",
+          "sha256": "d0d9e8c04fa28b6fcbe297dc9235c747623c0e67ac26655b5558d66006d898b1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/scale_ints-macosx.metallib",
+          "sha256": "35d393d38dbadb7201bcedf6f557f83c489777f4a24f4fd845ea92cf8d0c0500"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_arrays-iphoneos.air",
+          "sha256": "b4a96d5c0af22a8fd3d37aa8ff048b175c6babd3130601b3f303acb12502b13e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_arrays-iphoneos.metallib",
+          "sha256": "4a523728a1fbf3637d525cc270551bd2e8d397a0382f22eecc013d450e8048be"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_arrays-macosx.air",
+          "sha256": "0b37324325190677b259ece247846717dc3e01b93fc6ff5ee1b8af1f81e143ea"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_arrays-macosx.metallib",
+          "sha256": "558c50e488e11a4bddcb113fd934a001a2af3967dfec11b7a3517cdeeaa63e37"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_ints-iphoneos.air",
+          "sha256": "9be67e6bf6781b9e76ce158c801d26ea8ea48dbb0b63cc4bda8d56c0b0d9952a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_ints-iphoneos.metallib",
+          "sha256": "dc0b3c3f9a4d71316814d6fcc190d5095e2004411b92aab7bc2aa7be5f39216e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_ints-macosx.air",
+          "sha256": "0656d9156518601738a6a964d2485688a0665db8e1cc5a77bdbcff537a0a44f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_ints-macosx.metallib",
+          "sha256": "768bd2df4be1f6c97d76e617e8f6713cc7188b12b593e3ed2f5b4b4fb338f1d9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_shorts-iphoneos.air",
+          "sha256": "2b3e4056ca40a12db96e830ed0101eae0deecd0587aca4e47f150ba8865e0c4f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_shorts-iphoneos.metallib",
+          "sha256": "72b005f2c4d3f871594f7e19470705002e10c5ce079550420259922e04fd94d9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_shorts-macosx.air",
+          "sha256": "d1430e62815f6614875f3ac737142df2d24fe783db2dead4cf01100258afa107"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_shorts-macosx.metallib",
+          "sha256": "70bb3ac7139d72bac7cf0a3530eb4d5745c791230b7b575b1a096fa0f53bef6b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_swapped-iphoneos.air",
+          "sha256": "e2981dfb74e9fadfce4c4c16e1d801866b49cb8d5bd163255a90cf2e5448f31c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_swapped-iphoneos.metallib",
+          "sha256": "693a45fbee56016aa0259bbf0e1cd7613911e2e1b55cdbfbf78052d7b9483a29"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_swapped-macosx.air",
+          "sha256": "7b51f5b0b5808e2ea02bda1d7475110dcfcc98304af9cb68291dffd4a25a3c64"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_swapped-macosx.metallib",
+          "sha256": "67bf8493f67de4991712fa32ae63b44f2c7fb5bb854c3e06965e6a81ce75b716"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_uints-iphoneos.air",
+          "sha256": "b3131bd68fe41c8594c3363f59f6cd96e2834aa87749b7063ee41c27b8971ea6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_uints-iphoneos.metallib",
+          "sha256": "5c1bdd15803ec51fcf65031231208cadda8276d3c5d3c54253bdd472c3e4cd6d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_uints-macosx.air",
+          "sha256": "59ea4c7da9ab9127f165244f47ceb78a70e964e992fc4d52ee59c4023626a623"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/metal/sub_uints-macosx.metallib",
+          "sha256": "2f7854005c225897392693d56fd981b1cb21bad022b4adcd4a8e650d4293a7f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Options.momd/Options 2.mom",
+          "sha256": "8af3c2c83454ddcf99a72c0e07c7612e739a02d222e2f68fc38a91b0d1107627"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Options.momd/Options 2.omo",
+          "sha256": "32adeda475c783c8e4ac9c7a5b4beaa584452618c0a4bd5d4d94e4b8f6ef68a9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Options.momd/Options.mom",
+          "sha256": "2abf248f7eeb66c01dd34755661ef4a759e1e687c605e4d2d71b78788c85ea56"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Options.momd/VersionInfo.plist",
+          "sha256": "2c075cdaaa68defebce04aa07a37096bc5f45d1d5b073ef5a770b2d09b26e0b8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Structure.momd/Structure 2.mom",
+          "sha256": "5a2c4f2e4204aad32f19407170fa91412add8f2593f18a88f1b981401edd90b3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Structure.momd/Structure 2.omo",
+          "sha256": "c7da9f2eb84b2c8e3161828b08475dfb1b08eab692e571885dd35a72857721db"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Structure.momd/Structure.mom",
+          "sha256": "1cc80463c3c495d8cc24048d63be70a7b2a71d81290985bd85101c251a506c37"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Structure.momd/VersionInfo.plist",
+          "sha256": "6aca735ca8f5a5b73aa2531cb388ed3cd7f1c00d9b6e3c8179b9802d7cb455c7"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Types.momd/Types 2.mom",
+          "sha256": "e300d83917cc2fd74fd18a9ed79b5b9612b6e9181a21ca3336939080b59232e2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Types.momd/Types 2.omo",
+          "sha256": "ccd19d61f5f633ac72fbeb205c8229b1e1145729bcc42fac73a361e83dfc6462"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Types.momd/Types.mom",
+          "sha256": "018e3e5c2a9b552369253b445c4e18e3a2e918964772b20520aa29fa05e5f9dd"
+        },
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/wide/momc/Types.momd/VersionInfo.plist",
+          "sha256": "4a603c1b4ff293f18d80353b39776f9ec7c8190c2b63697646c5cd29b8ee034a"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest"
+      ],
+      "output_ids": [
+        "generated-Types.momd-Types.mom"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "metal-add_chars",
+        "metal-add_const",
+        "metal-add_float4s",
+        "metal-add_halves",
+        "metal-add_ints",
+        "metal-add_shorts",
+        "metal-add_uchars",
+        "metal-add_uints",
+        "metal-add_ushorts",
+        "metal-copy_texture",
+        "metal-div_arrays",
+        "metal-div_halves",
+        "metal-div_ints",
+        "metal-div_uints",
+        "metal-mul_arrays",
+        "metal-mul_halves",
+        "metal-mul_ints",
+        "metal-mul_shorts",
+        "metal-mul_swapped",
+        "metal-mul_uints",
+        "metal-scale_floats",
+        "metal-scale_ints",
+        "metal-sub_arrays",
+        "metal-sub_ints",
+        "metal-sub_shorts",
+        "metal-sub_swapped",
+        "metal-sub_uints",
+        "coreml-Bias",
+        "coreml-Deep",
+        "coreml-DeepMixed",
+        "coreml-DeepNoBias",
+        "coreml-MLProg",
+        "coreml-MLProgBig",
+        "coreml-NoBias",
+        "coreml-Odd",
+        "coreml-Tall",
+        "coreml-Wide"
+      ],
+      "output_ids": [
+        "generated-Bias.mlmodelc-model.espresso.net",
+        "generated-Deep.mlmodelc-model.espresso.net",
+        "generated-DeepMixed.mlmodelc-model.espresso.net",
+        "generated-DeepNoBias.mlmodelc-model.espresso.net",
+        "generated-NoBias.mlmodelc-model.espresso.net",
+        "generated-Odd.mlmodelc-model.espresso.net"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "metal-add_chars",
+        "metal-add_const",
+        "metal-add_float4s",
+        "metal-add_halves",
+        "metal-add_ints",
+        "metal-add_shorts",
+        "metal-add_uchars",
+        "metal-add_uints",
+        "metal-add_ushorts",
+        "metal-copy_texture",
+        "metal-div_arrays",
+        "metal-div_halves",
+        "metal-div_ints",
+        "metal-div_uints",
+        "metal-mul_arrays",
+        "metal-mul_halves",
+        "metal-mul_ints",
+        "metal-mul_shorts",
+        "metal-mul_swapped",
+        "metal-mul_uints",
+        "metal-scale_floats",
+        "metal-scale_ints",
+        "metal-sub_arrays",
+        "metal-sub_ints",
+        "metal-sub_shorts",
+        "metal-sub_swapped",
+        "metal-sub_uints"
+      ],
+      "output_ids": [
+        "generated-add_chars.metallib",
+        "generated-add_chars.metallib.air",
+        "generated-add_const.metallib",
+        "generated-add_const.metallib.air",
+        "generated-add_float4s.metallib",
+        "generated-add_float4s.metallib.air"
+      ]
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "momd-Options",
+        "momd-Structure",
+        "momd-Types",
+        "mapc-MapBare",
+        "coreml-Bias",
+        "coreml-Deep",
+        "coreml-DeepMixed",
+        "coreml-DeepNoBias",
+        "coreml-MLProg",
+        "coreml-MLProgBig",
+        "coreml-NoBias",
+        "coreml-Odd",
+        "coreml-Tall",
+        "coreml-Wide"
+      ],
+      "output_ids": [
+        "generated-MLProg.mlmodelc-model.mil",
+        "generated-MLProgBig.mlmodelc-model.mil",
+        "generated-MapBare.cdm",
+        "generated-Options.momd-Options_2.mom",
+        "generated-Options.momd-Options.mom",
+        "generated-Structure.momd-Structure_2.mom"
+      ]
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled; this task covers shader, data-model and Core ML resources only"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "resources are not signed on their own"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "Not a pass for the whole row because Metal rejects Linux-built libraries (4.INIX-246). What did load, on the macOS VM, Core Data accepted the Linux-built .mom files (entities and indexes read back), Core ML loaded the Linux-built .mlmodelc and .mlpackage files and ran predictions that equal the Apple-built ones, and NSMappingModel read the Linux-built mapping models. Metal still rejects Linux-built libraries (4.INIX-246). macOS VM, not a physical device."
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-unseen-kernels",
+      "stage": "compile",
+      "description": "Kernels outside the verified shapes (modulo, double, mixed element types, extra statements, uint2 index, 16-bit division) are rejected",
+      "command_id": "selftest",
+      "expected_failure": "test_unseen_kernels_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-small-integer-division",
+      "stage": "compile",
+      "description": "Division on short is rejected: the oracle holds int and uint only",
+      "command_id": "selftest",
+      "expected_failure": "test_small_integer_division_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unverified-model-features",
+      "stage": "resource_processing",
+      "description": "RTree index, Integer 8, element IDs, an unknown parent entity and a non-equality fetch predicate are rejected by the Core Data compiler",
+      "command_id": "selftest",
+      "expected_failure": "test_unverified_features_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unseen-networks",
+      "stage": "resource_processing",
+      "description": "A specification version or a truncated network that the oracle does not cover is rejected by the Core ML compiler",
+      "command_id": "selftest",
+      "expected_failure": "test_unseen_shapes_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-mapc-property-mappings",
+      "stage": "resource_processing",
+      "description": "A mapping model with attribute mappings is rejected: the runner's mapc refused them too",
+      "command_id": "selftest",
+      "expected_failure": "test_mapc_equivalent_matches_mapc",
+      "result": "pass"
+    },
+    {
+      "id": "neg-hash-unique-multi",
+      "stage": "resource_processing",
+      "description": "An entity hash with a multi-property uniqueness constraint is rejected: its layout is not known",
+      "command_id": "selftest",
+      "expected_failure": "test_entity_hash_formula_matches_xcode",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "The oracle grew from one fixture per tool to 27 Metal kernels (nine element types, four operators, a constant argument and a texture kernel; macOS and iOS), three Core Data models with two versions each (every attribute type, validation, defaults, indexes, uniqueness, inheritance, configurations, a fetch request), ten Core ML networks and packages (bias, depth, ML Program), and mapc runs. On Linux, the Core ML compiler is byte-identical to coremlc for all ten; the Core Data compiler's object graph equals momc's for all six model versions, including which values are archive objects; the Metal front end's AIR and metallib equal Apple's after canonicalisation for all 27 kernels; the mapc equivalent equals mapc for mappings without property mappings. The entity version hash formula is recovered (SHA-256 over name, abstract byte, parent hash, property hashes, modifier, unique names) but the property hash is not, so VersionInfo.plist cannot be written; the .omo layout is described, not reproduced. mapc refused every mapping with attribute mappings that the runner built; cause not found. Apple's frameworks accepted the Linux-built Core Data and Core ML files and mapping models on the macOS VM; Metal rejected the Linux-built libraries (4.INIX-246)."
+  }
+}

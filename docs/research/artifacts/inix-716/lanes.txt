@@ -1,0 +1,23 @@
+# 10.INIX-716: lanes rerun on <ci-node> with one dxrun built from branch inix-716 (main 89c68c63 plus the one-event-manager fix in thread.c and
+# kevent.c). Same roots, scripts and order as 10.INIX-712's lanes.sh (/var/tmp/inix-712/reg), each lane in a systemd-run IOWeight=10
+# scope with a timeout, at most two at a time. "main" and "nomgr" are 712's columns (docs/research/artifacts/inix-712/lanes.txt on
+# branch inix-712).
+#
+# lane                      root                committed                          main (712)                    nomgr (712)                    716
+darwinuser-mac678-xctest    inix-678/root       pass                               pass                          pass                           pass
+pair675                     inix-674/root       61 EQ, 4 refused                   61 EQ, 4 refused              61 EQ, 4 refused               61 EQ, 4 refused, ok
+wv674 watchos               inix-674/root       22 EQ, 3 refused                   xctest-unittests exit 251     22 EQ, 3 refused               22 EQ, 3 refused, ok
+wv674 xros                  inix-674/root       22 EQ, 3 refused                   xctest-unittests exit 251     22 EQ, 3 refused               22 EQ, 3 refused, ok
+tvos673                     inix-699/root       19 EQ                              (not run)                     19 EQ                          19 EQ, ok
+live693                     inix-693/root       13 EQ, 1 gap, 3 refused, 0 DIFF    17 missing (lsd SIGTRAP)      13 EQ, 1 gap, 3 refused        13 EQ, 1 gap, 3 refused, 0 DIFF
+live697                     inix-697/root       15 EQ, 4 refused, 0 DIFF           19 missing (lsd SIGTRAP)      15 EQ, 4 refused               15 EQ, 4 refused, 0 DIFF
+live698 (DXRUN_NET)         inix-698/root       18 EQ, 1 refused, 0 DIFF           19 missing (lsd SIGTRAP)      18 EQ, 1 refused               18 EQ, 1 refused, 0 DIFF
+mac688 jobs maclab          inix-711/root       EQ (alive 40 s)                    lsd died 0x85 (4 of 4)        EQ (4 of 4)                    EQ, 4 of 4: alive 40 s, app 0xf, no service died, 5 com.apple.lsd.* checked in
+mac688 jobs catalyst        inix-711/root       refused (SIGTRAP)                  refused                       refused (0x85, 3.5 s)          refused at the same stop (app 0x85, 5.0 s)
+lldb705                     inix-709/troot      24/24                              0/24 (lldb core dump)         24/24                          24/24
+pac703 tools                inix-703/troot      220/220                            220/220                       220/220                        220/220
+pac703 probe                inix-703/troot      1 exact, 2 known                   1 exact, 2 known              1 exact, 2 known (2 of 3)      1 exact, 2 known
+pac703 lanes                inix-703/troot      127 / 0 / 0 / 1                    (not run)                     127 / 0 / 0 / 1                127 / 0 / 0 / 1, same output
+reality692                  inix-692/root       2 EQ, 0 DIFF                       2 EQ, 0 DIFF                  load timed out                 2 EQ, 0 DIFF (3 of 3)
+metal-dxrun710 gate         inix-692/root       53/53; render 2 refused            53/53; render 2 refused       (not run)                      53 same, 0 different; render 2 refused
+                            (run710.sh, Mac capture /var/tmp/inix-710/mac27; render710 aborts (exit 134) under main's dxrun and this one alike)

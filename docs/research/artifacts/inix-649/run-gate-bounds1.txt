@@ -1,0 +1,22 @@
+metalrun598 exit 0
+DEVICE name=iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)) argumentBuffers=1
+SUMMARY 55 cases 0 errors
+gate598: 54 same, 1 within the documented ULP bound, 0 different or missing, 53 Mac cases
+RESULT add_arrays add n=1024 mismatches=0 fnv=fad0ab5b00723841 first=2.0,3.5,5.0,6.5
+RESULT sub_arrays sub n=1024 mismatches=0 fnv=dd37f135c56a41e9 first=0.0,-0.5,-1.0,-1.5
+RESULT scale_floats scale n=1024 mismatches=0 fnv=82280a676adcca24 first=3.0,4.5,6.0,7.5
+RUN use_args OK n=8 first=4.0,8.0,12.0,16.0
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+RUN reduce_sum OK n=4 first=510.0,511.0,512.0,513.0
+RUN scaled(useBias=true, gain=2.5) OK n=1024 first=1.0,3.5,6.0,8.5
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+RUN lab_fill OK n=1024 first=7.25,7.25,7.25,7.25
+RUN tri_mesh+mesh_frag OK inside(4,2)=[255, 255, 255, 255] outside(4,6)=[0, 0, 0, 0]
+RUN scale_add OK n=1024 first=4.0,6.5,9.0,11.5
+RUN tri_vertex+tri_fragment OK pixel(4,4)=[10, 20, 200, 255]
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+RUN vtx+frag OK pixel(3,3)=[30, 60, 90, 255]
+RUN add_arrays OK n=1024 first=2.0,3.5,5.0,6.5
+SUMMARY ok
+run_gate: PASS
+rc 0 wall 21 s

@@ -1,0 +1,111 @@
+# 10.INIX-733 Mac oracle, MODE=offline: xctest-oracle.yml run 42853717584 (mac-vm-apple), scripts/gatekeeper/oracle733.sh at inix-733-oracle
+=====INIX-733-RESULTS-BEGIN=====
+
+== host ==
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+assessments enabled
+mode=offline
+exit: 0
+
+== tickets at start ==
+3
+exit: 0
+
+== block cloudkit ==
+ip_address: 0.0.0.0
+See /etc/pf.conf for further details.
+
+curl 17.248.224.13: 000
+exit: 0
+
+== copy out of the dmg (dmg_read.py, no attach) ==
+IOSLab.app
+exit: 0
+
+== spctl execute copy, before attach ==
+$W/copy/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== hdiutil attach ==
+/dev/disk16s3       	Apple_HFS                      	$W/mnt
+exit: 0
+
+== tickets after attach ==
+3
+exit: 0
+
+== spctl execute app on dmg ==
+$W/mnt/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== spctl execute copy, after attach ==
+$W/copy/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== hdiutil detach ==
+"disk16" ejected.
+exit: 0
+
+== spctl execute copy, after detach ==
+$W/copy/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== spctl open dmg ==
+$W/n.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== spctl execute copy, after open dmg ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== tickets at end ==
+6
+0243a616c34d522ba4917664f5612a46967ec62f
+2c045cf8fda9ebdeb96addf2d1d21a5147907615
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+exit: 0
+
+== log show syspolicyd ticket ==
+Df syspolicyd[229:503] [com.apple.syspolicy:default] Using new CloudKit distributed XProtect bundle: <private>
+Df syspolicyd[229:51c] [com.apple.cloudkit:CK] Account change notification received for all containers
+Df syspolicyd[229:51c] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0x7cb19c7d0>
+Df syspolicyd[229:51c] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0x7cb19c320>
+Df syspolicyd[229:50c] [com.apple.cloudkit:CK] Account change notification received for all containers
+Df syspolicyd[229:50c] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0x7cb19c7d0>
+Df syspolicyd[229:50c] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0x7cb19c320>
+Df syspolicyd[229:f0a] [com.apple.cloudkit:CK] Authorization change notification received for all containers
+A  syspolicyd[229:f0a] (CloudKit) client/refresh-account-access-authorization
+A  syspolicyd[229:f0a] (CloudKit) client/refresh-account-access-authorization
+Df syspolicyd[229:f0a] [com.apple.cloudkit:CK] Authorization changed for <CKContainerID: 0x7cb032700; containerIdentifier=com.apple.sear.bastion-insight, environment=Production>
+Df syspolicyd[229:f0a] [com.apple.cloudkit:CK] Authorization changed for <CKContainerID: 0x7cb0308a0; containerIdentifier=com.apple.sear.bastion-insight-tasks, environment=Production>
+Df syspolicyd[229:f0a] [com.apple.cloudkit:CK] Notifying of account change, due to the authorization of 2 containers changing.
+Df syspolicyd[229:f0a] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C2:1][0x7caefa5e0] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fals
+Df syspolicyd[229:530] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C2:1][0x7caefa5e0] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) r
+Df syspolicyd[229:530] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C2:1][0x7caefa5e0] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) r
+Df syspolicyd[229:530] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C2:1][0x7caefa5e0] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) r
+Df syspolicyd[229:269b] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C6:1][0x7c8224a60] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fal
+Df syspolicyd[229:269b] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C7:1][0x7c8225960] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fal
+Df syspolicyd[229:269a] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C8:1][0x7c8226ae0] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fal
+Df syspolicyd[229:269b] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C9:1][0x7c8226fe0] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fal
+Df syspolicyd[229:269b] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C10:1][0x7caefa360] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fa
+E  syspolicyd[229:26d8] [com.apple.syspolicy:default] cloudkit request failed: Error Domain=NSURLErrorDomain Code=-1001 UserInfo={_kCFStreamErrorCodeKey=-2102, NSUnderlyingError=0x7cb70cd20 {Error Domain=kCFErrorDomainCFNetwork Code=-1001 U
+Df syspolicyd[229:269a] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C12:1][0x7caefa360] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fa
+Df syspolicyd[229:2367] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C13:1][0x7c8226d60] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fa
+Df syspolicyd[229:2367] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C14:1][0x7c82274e0] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fa
+exit: 0
+=====INIX-733-RESULTS-END=====

@@ -1,0 +1,2486 @@
+{
+ "host": "26.5",
+ "note": "Captured by scripts/signing-corpus/capture.py on the macOS VM (run 41100818061, codesign-verify.yml scope corpus-inix-590). The Mac host is macOS 26.5 for both Xcodes, so codesign and spctl are the same binaries; the Xcode version is recorded because the runner image differs.",
+ "verdicts": {
+  "appletvos-throwaway-chain": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+coderesources-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+coderesources-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+coderesources-removed/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+coderesources-removed/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+exe-code-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+exe-code-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+extra-file/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+extra-file/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+info-plist-value/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+info-plist-value/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+sealed-file-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+sealed-file-byte/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "appletvos-throwaway-chain+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+sealed-file-removed/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/appletvos-throwaway-chain+sealed-file-removed/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "catalyst-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/catalyst-adhoc/IOSLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-adhoc/IOSLab.app: valid on disk",
+     "<tmp>/catalyst-adhoc/IOSLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "catalyst-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   }
+  },
+  "catalyst-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/catalyst-adhoc+extra-file/IOSLab.app/Contents/unsealed.txt",
+     "<tmp>/catalyst-adhoc+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "catalyst-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/catalyst-adhoc+sealed-file-byte/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-adhoc+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/catalyst-adhoc+sealed-file-removed/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-adhoc+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc+slice-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: x86_64"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26/IOSLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26/IOSLab.app: valid on disk",
+     "<tmp>/catalyst-adhoc-min26/IOSLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/catalyst-adhoc-min26+extra-file/IOSLab.app/Contents/unsealed.txt",
+     "<tmp>/catalyst-adhoc-min26+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/catalyst-adhoc-min26+sealed-file-byte/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-adhoc-min26+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/catalyst-adhoc-min26+sealed-file-removed/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-adhoc-min26+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-adhoc-min26+slice-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=33",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-adhoc-min26+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: x86_64"
+    ]
+   }
+  },
+  "catalyst-devid-notarised": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised/IOSLab.app: accepted",
+     "source=Notarized Developer ID",
+     "origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised/IOSLab.app: valid on disk",
+     "<tmp>/catalyst-devid-notarised/IOSLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   }
+  },
+  "catalyst-devid-notarised+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/catalyst-devid-notarised+extra-file/IOSLab.app/Contents/unsealed.txt",
+     "<tmp>/catalyst-devid-notarised+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/catalyst-devid-notarised+sealed-file-byte/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-devid-notarised+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/catalyst-devid-notarised+sealed-file-removed/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-devid-notarised+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised+slice-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: x86_64"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26/IOSLab.app: accepted",
+     "source=Notarized Developer ID",
+     "origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26/IOSLab.app: valid on disk",
+     "<tmp>/catalyst-devid-notarised-min26/IOSLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+coderesources-byte/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+coderesources-removed/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+exe-code-byte/IOSLab.app: An internal error has occurred."
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/catalyst-devid-notarised-min26+extra-file/IOSLab.app/Contents/unsealed.txt",
+     "<tmp>/catalyst-devid-notarised-min26+extra-file/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+info-plist-value/IOSLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/catalyst-devid-notarised-min26+sealed-file-byte/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-devid-notarised-min26+sealed-file-byte/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/catalyst-devid-notarised-min26+sealed-file-removed/IOSLab.app/Contents/Resources/AppIcon.icns",
+     "<tmp>/catalyst-devid-notarised-min26+sealed-file-removed/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "catalyst-devid-notarised-min26+slice-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded",
+     "Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)",
+     "Authority=Developer ID Certification Authority",
+     "Authority=Apple Root CA",
+     "Info.plist entries=33",
+     "TeamIdentifier=EXAMPLE001"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/catalyst-devid-notarised-min26+slice-code-byte/IOSLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: x86_64"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc/Payload/IOSLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc/Payload/IOSLab.app: valid on disk",
+     "<tmp>/ioslab-sim-adhoc/Payload/IOSLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+coderesources-byte/Payload/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+coderesources-byte/Payload/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+coderesources-removed/Payload/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+coderesources-removed/Payload/IOSLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+exe-code-byte/Payload/IOSLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+exe-code-byte/Payload/IOSLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+extra-file/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/ioslab-sim-adhoc+extra-file/Payload/IOSLab.app/unsealed.txt",
+     "<tmp>/ioslab-sim-adhoc+extra-file/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+info-plist-value/Payload/IOSLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+info-plist-value/Payload/IOSLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+sealed-file-byte/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/ioslab-sim-adhoc+sealed-file-byte/Payload/IOSLab.app/Assets.car",
+     "<tmp>/ioslab-sim-adhoc+sealed-file-byte/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "ioslab-sim-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.ioslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4850 flags=0x2(adhoc) hashes=145+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-adhoc+sealed-file-removed/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/ioslab-sim-adhoc+sealed-file-removed/Payload/IOSLab.app/Assets.car",
+     "<tmp>/ioslab-sim-adhoc+sealed-file-removed/Payload/IOSLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "ioslab-sim-unsealed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=IOSLab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=5000 flags=0x20002(adhoc,linker-signed) hashes=153+0 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-unsealed/IOSLab.app: code has no resources but signature indicates they must be present"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/ioslab-sim-unsealed/IOSLab.app: code has no resources but signature indicates they must be present"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+coderesources-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+coderesources-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+coderesources-removed/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+coderesources-removed/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+exe-code-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+exe-code-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+extra-file/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+extra-file/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+info-plist-value/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+info-plist-value/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+sealed-file-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+sealed-file-byte/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "iphoneos-throwaway-chain+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.iosext",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded",
+     "Authority=(unavailable)",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+sealed-file-removed/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/iphoneos-throwaway-chain+sealed-file-removed/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "maclab-universal-unsealed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.macoslab",
+     "Format=app bundle with Mach-O universal (x86_64 arm64)",
+     "CodeDirectory v=20500 size=1148 flags=0x10002(adhoc,runtime) hashes=25+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=26",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/maclab-universal-unsealed/MacLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/maclab-universal-unsealed/MacLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc/MultiApp.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc/MultiApp.app: valid on disk",
+     "<tmp>/multiapp-sim-adhoc/MultiApp.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+coderesources-byte/MultiApp.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+coderesources-byte/MultiApp.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+coderesources-removed/MultiApp.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+coderesources-removed/MultiApp.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+exe-code-byte/MultiApp.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+exe-code-byte/MultiApp.app: invalid signature (code or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+extra-file/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/multiapp-sim-adhoc+extra-file/MultiApp.app/unsealed.txt",
+     "<tmp>/multiapp-sim-adhoc+extra-file/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+info-plist-value/MultiApp.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+info-plist-value/MultiApp.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+sealed-file-byte/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/multiapp-sim-adhoc+sealed-file-byte/MultiApp.app/Frameworks/MultiKit.framework/Info.plist",
+     "<tmp>/multiapp-sim-adhoc+sealed-file-byte/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "multiapp-sim-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=org.inix.multi.app",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=491 flags=0x2(adhoc) hashes=5+7 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=23",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/multiapp-sim-adhoc+sealed-file-removed/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/multiapp-sim-adhoc+sealed-file-removed/MultiApp.app/Frameworks/MultiKit.framework/Info.plist",
+     "<tmp>/multiapp-sim-adhoc+sealed-file-removed/MultiApp.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc/Payload/TVLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc/Payload/TVLab.app: valid on disk",
+     "<tmp>/tvlab-sim-adhoc/Payload/TVLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+coderesources-byte/Payload/TVLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+coderesources-byte/Payload/TVLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+coderesources-removed/Payload/TVLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+coderesources-removed/Payload/TVLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+exe-code-byte/Payload/TVLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+exe-code-byte/Payload/TVLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+extra-file/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/tvlab-sim-adhoc+extra-file/Payload/TVLab.app/unsealed.txt",
+     "<tmp>/tvlab-sim-adhoc+extra-file/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+info-plist-value/Payload/TVLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+info-plist-value/Payload/TVLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+sealed-file-byte/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/tvlab-sim-adhoc+sealed-file-byte/Payload/TVLab.app/PlugIns/TopShelf.appex/Info.plist",
+     "<tmp>/tvlab-sim-adhoc+sealed-file-byte/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "tvlab-sim-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.tvoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4531 flags=0x2(adhoc) hashes=135+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=17",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-adhoc+sealed-file-removed/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/tvlab-sim-adhoc+sealed-file-removed/Payload/TVLab.app/PlugIns/TopShelf.appex/Info.plist",
+     "<tmp>/tvlab-sim-adhoc+sealed-file-removed/Payload/TVLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "tvlab-sim-unsealed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=TVLab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=4520 flags=0x20002(adhoc,linker-signed) hashes=138+0 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-unsealed/TVLab.app: code has no resources but signature indicates they must be present"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/tvlab-sim-unsealed/TVLab.app: code has no resources but signature indicates they must be present"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc/Payload/VisionLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc/Payload/VisionLab.app: valid on disk",
+     "<tmp>/visionlab-sim-adhoc/Payload/VisionLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+coderesources-byte/Payload/VisionLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+coderesources-byte/Payload/VisionLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+coderesources-removed/Payload/VisionLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+coderesources-removed/Payload/VisionLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+exe-code-byte/Payload/VisionLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+exe-code-byte/Payload/VisionLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+extra-file/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/visionlab-sim-adhoc+extra-file/Payload/VisionLab.app/unsealed.txt",
+     "<tmp>/visionlab-sim-adhoc+extra-file/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+info-plist-value/Payload/VisionLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+info-plist-value/Payload/VisionLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+sealed-file-byte/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/visionlab-sim-adhoc+sealed-file-byte/Payload/VisionLab.app/Assets.car",
+     "<tmp>/visionlab-sim-adhoc+sealed-file-byte/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "visionlab-sim-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.visionoslab",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=20",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/visionlab-sim-adhoc+sealed-file-removed/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/visionlab-sim-adhoc+sealed-file-removed/Payload/VisionLab.app/Assets.car",
+     "<tmp>/visionlab-sim-adhoc+sealed-file-removed/Payload/VisionLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 3,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc/Payload/WatchLab.app: rejected"
+    ]
+   },
+   "verify": {
+    "exit": 0,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc/Payload/WatchLab.app: valid on disk",
+     "<tmp>/watchlab-sim-adhoc/Payload/WatchLab.app: satisfies its Designated Requirement"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+coderesources-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+coderesources-byte/Payload/WatchLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+coderesources-byte/Payload/WatchLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+coderesources-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set",
+     "Sealed Resources=none"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+coderesources-removed/Payload/WatchLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+coderesources-removed/Payload/WatchLab.app: invalid resource directory (directory or signature have been modified)"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+exe-code-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+exe-code-byte/Payload/WatchLab.app: invalid signature (code or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+exe-code-byte/Payload/WatchLab.app: invalid signature (code or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+extra-file": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+extra-file/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file added: /private<tmp>/watchlab-sim-adhoc+extra-file/Payload/WatchLab.app/unsealed.txt",
+     "<tmp>/watchlab-sim-adhoc+extra-file/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+info-plist-value": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+info-plist-value/Payload/WatchLab.app: invalid Info.plist (plist or signature have been modified)"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+info-plist-value/Payload/WatchLab.app: invalid Info.plist (plist or signature have been modified)",
+     "In architecture: arm64"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+sealed-file-byte": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+sealed-file-byte/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file modified: /private<tmp>/watchlab-sim-adhoc+sealed-file-byte/Payload/WatchLab.app/Assets.car",
+     "<tmp>/watchlab-sim-adhoc+sealed-file-byte/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  },
+  "watchlab-sim-adhoc+sealed-file-removed": {
+   "display": {
+    "exit": 0,
+    "lines": [
+     "Identifier=uk.co.dynacom.inix.watchlab.standalone",
+     "Format=app bundle with Mach-O thin (arm64)",
+     "CodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded",
+     "Signature=adhoc",
+     "Info.plist entries=21",
+     "TeamIdentifier=not set"
+    ]
+   },
+   "spctl": {
+    "exit": 1,
+    "lines": [
+     "<tmp>/watchlab-sim-adhoc+sealed-file-removed/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   },
+   "verify": {
+    "exit": 1,
+    "lines": [
+     "file missing: /private<tmp>/watchlab-sim-adhoc+sealed-file-removed/Payload/WatchLab.app/Assets.car",
+     "<tmp>/watchlab-sim-adhoc+sealed-file-removed/Payload/WatchLab.app: a sealed resource is missing or invalid"
+    ]
+   }
+  }
+ },
+ "xcode": "Xcode 26.0 Build version 17A324"
+}

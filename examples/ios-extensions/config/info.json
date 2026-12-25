@@ -1,0 +1,63 @@
+{
+ "host": {
+  "NSSupportsLiveActivities": true,
+  "UILaunchScreen": {}
+ },
+ "extensions": {
+  "Share": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.share-services",
+    "NSExtensionPrincipalClass": "Share.ShareViewController",
+    "NSExtensionAttributes": {
+     "NSExtensionActivationRule": {
+      "NSExtensionActivationSupportsWebURLWithMaxCount": 1
+     }
+    }
+   },
+   "CFBundleDisplayName": "Share"
+  },
+  "Widget": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.widgetkit-extension"
+   },
+   "CFBundleDisplayName": "Widget"
+  },
+  "NotificationService": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.usernotifications.service",
+    "NSExtensionPrincipalClass": "NotificationService.NotificationService"
+   },
+   "CFBundleDisplayName": "NotificationService"
+  },
+  "NotificationContent": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.usernotifications.content-extension",
+    "NSExtensionPrincipalClass": "NotificationContent.NotificationViewController",
+    "NSExtensionAttributes": {
+     "UNNotificationExtensionCategory": "inix.probe",
+     "UNNotificationExtensionInitialContentSizeRatio": 0.5
+    }
+   },
+   "CFBundleDisplayName": "NotificationContent"
+  },
+  "IntentsExt": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.intents-service",
+    "NSExtensionPrincipalClass": "IntentsExt.IntentHandler",
+    "NSExtensionAttributes": {
+     "IntentsSupported": [
+      "INSendMessageIntent"
+     ],
+     "IntentsRestrictedWhileLocked": []
+    }
+   },
+   "CFBundleDisplayName": "IntentsExt"
+  },
+  "AppIntentsExt": {
+   "NSExtension": {
+    "NSExtensionPointIdentifier": "com.apple.appintents-extension"
+   },
+   "CFBundleDisplayName": "AppIntentsExt"
+  }
+ }
+}

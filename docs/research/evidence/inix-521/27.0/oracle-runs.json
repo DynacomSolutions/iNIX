@@ -1,0 +1,198 @@
+[
+ {
+  "id": "actool-all",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "all",
+   "runner": "xcode27"
+  },
+  "run_id": 40805753537,
+  "dispatched_unix": 1793240423.5546267
+ },
+ {
+  "id": "actool-icon497",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "icon497",
+   "runner": "xcode27"
+  },
+  "run_id": 40805766816,
+  "dispatched_unix": 1793240431.014792
+ },
+ {
+  "id": "actool-symbols122",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "symbols122",
+   "runner": "xcode27"
+  },
+  "run_id": 40805779269,
+  "dispatched_unix": 1793240438.874643
+ },
+ {
+  "id": "actool-payload234",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "payload234",
+   "runner": "xcode27"
+  },
+  "run_id": 40805790950,
+  "dispatched_unix": 1793240446.3073478
+ },
+ {
+  "id": "actool-texture460",
+  "component": "actool",
+  "workflow": "actool-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "texture460",
+   "runner": "xcode27"
+  },
+  "run_id": 40805802985,
+  "dispatched_unix": 1793240453.5854332
+ },
+ {
+  "id": "ibtool",
+  "component": "ibtool",
+  "workflow": "ib-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "ref": "inix-521"
+  },
+  "run_id": 40805814574,
+  "dispatched_unix": 1793240460.8912244
+ },
+ {
+  "id": "appletools",
+  "component": "momc, mapc, coremlc, metal",
+  "workflow": "apple-tools-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "mode": "tools"
+  },
+  "run_id": 40805826549,
+  "dispatched_unix": 1793240468.1414144
+ },
+ {
+  "id": "app-intents",
+  "component": "App Intents",
+  "workflow": "appshortcuts-ssu-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "runner": "xcode27"
+  },
+  "run_id": 40805838355,
+  "dispatched_unix": 1793240475.2123272
+ },
+ {
+  "id": "signing-suite",
+  "component": "signing",
+  "workflow": "codesign-verify.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": ""
+  },
+  "run_id": 40805850136,
+  "dispatched_unix": 1793240482.448124
+ },
+ {
+  "id": "signing-x1",
+  "component": "signing, LLVM (arm64e.x1)",
+  "workflow": "codesign-verify.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "scope": "arm64e-x1-inix-419"
+  },
+  "run_id": 40805862327,
+  "dispatched_unix": 1793240489.495439
+ },
+ {
+  "id": "gatekeeper",
+  "component": "signing",
+  "workflow": "gatekeeper.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27"
+  },
+  "run_id": 40805874394,
+  "dispatched_unix": 1793240496.7154987
+ },
+ {
+  "id": "xcodebuild-settings",
+  "component": "Swift Build",
+  "workflow": "xcodebuild-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "suite": "settings"
+  },
+  "run_id": 40805886594,
+  "dispatched_unix": 1793240503.8113482
+ },
+ {
+  "id": "xcode-bundles",
+  "component": "Swift Build",
+  "workflow": "xcode-bundles-oracle.yml",
+  "xcode27": false,
+  "on_candidate_pool": false,
+  "inputs": {
+   "scope": "bundles"
+  },
+  "run_id": 40805898025,
+  "dispatched_unix": 1793240510.7699974
+ },
+ {
+  "id": "xctest",
+  "component": "Swift Build, XCTest",
+  "workflow": "xctest-oracle.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27"
+  },
+  "run_id": 40805910262,
+  "dispatched_unix": 1793240517.7473366
+ },
+ {
+  "id": "runtime-sim",
+  "component": "SDK, runtime",
+  "workflow": "runtime-sim.yml",
+  "xcode27": true,
+  "on_candidate_pool": true,
+  "inputs": {
+   "ref": "inix-521",
+   "runner": "xcode27",
+   "only": "ios27-sim-lifecycle-api,tvos27-sim-lifecycle-api,watchos27-sim-lifecycle-api,watchos-sim-probes"
+  },
+  "run_id": 40805922764,
+  "dispatched_unix": 1793240525.2664185
+ }
+]

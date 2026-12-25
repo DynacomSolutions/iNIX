@@ -1,0 +1,52 @@
+{
+  "schema_version": "api-canaries-v1",
+  "row": "5.INIX-028",
+  "matrix": "docs/research/inix-002-platform-matrix.md",
+  "platforms": {
+    "macos": {"label": "macOS", "sdk_floor": "27.0", "matrix_row": "macOS"},
+    "ios": {"label": "iOS", "sdk_floor": "27.1", "matrix_row": "iOS"},
+    "tvos": {"label": "tvOS", "sdk_floor": "27.0", "matrix_row": "tvOS"},
+    "watchos": {"label": "watchOS", "sdk_floor": "27.0", "matrix_row": "watchOS"},
+    "xros": {"label": "visionOS", "sdk_floor": "27.0", "matrix_row": "visionOS"}
+  },
+  "canaries": [
+    {
+      "id": "system-stat",
+      "csv_id": "system-stat",
+      "kind": "api",
+      "surface": "swift",
+      "symbol": "inix_canary_system_stat",
+      "source": "src/canaries.swift",
+      "declaration": "System.Stat",
+      "availability_expect": "anyAppleOS 27.0"
+    },
+    {
+      "id": "nstextblock-edge-width",
+      "csv_id": "uikit-nstexttable",
+      "kind": "api",
+      "surface": "objc",
+      "symbol": "inix_canary_objc_nstextblock",
+      "source": "src/canaries.m",
+      "declaration": "-[NSTextBlock setWidth:type:forLayer:rectEdge:]",
+      "availability_expect": "27.0"
+    },
+    {
+      "id": "swift64-module-selector",
+      "kind": "compiler",
+      "surface": "swift",
+      "symbol": "inix_canary_swift64_module_selector",
+      "source": "src/canaries.swift",
+      "declaration": "Module::name selector syntax (Swift 6.4), used by the 27 swiftinterface files",
+      "availability_expect": "swift-compiler-version: Apple Swift version 6.4"
+    },
+    {
+      "id": "swift64-any-apple-os",
+      "kind": "compiler",
+      "surface": "swift",
+      "symbol": "inix_canary_swift64_any_apple_os",
+      "source": "src/canaries.swift",
+      "declaration": "anyAppleOS availability domain (Swift 6.4)",
+      "availability_expect": "anyAppleOS 27.0"
+    }
+  ]
+}

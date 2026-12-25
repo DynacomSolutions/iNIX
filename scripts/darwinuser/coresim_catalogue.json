@@ -1,0 +1,829 @@
+{
+ "_comment": "10.INIX-663: what `xcrun simctl list -j` shows on the Mac oracle (docs/research/artifacts/inix-663/oracle-41581646533.txt) that the .simruntime bundle on Linux does not hold: the runtime's platform fields and the device types (their .simdevicetype bundles are not in the pinned roots). 'inix' holds what the oracle's spawned process saw in its environment for that device type (SIMULATOR_PRODUCT_CLASS, SIMULATOR_MAINSCREEN_*, SIMULATOR_LEGACY_ASSET_SUFFIX); only iPhone 17 Pro was captured.",
+ "_launchDaemons": "10.INIX-770: as coresim_catalogue_tvos.json (10.INIX-699): simctl.py launch starts the runtime's backboardd beside the app, under fixtures/lshost.c built for simTarget with the sdk, and starts the app once launchAfter has checked in. UIKit's _UIApplicationMain traps without com.apple.backboard.display.services ('backboardd isn't running'). backboardd needs the iphoneos platform frameworks of CoreSimulator (SimulatorHID, SimFramebuffer: root/data.txt) and crashes in libdispatch when com.apple.GameController.gamecontrollerd.driver is not found, so gamecontrollerd's services are served as an on-demand job's (not started). backboardd ends by itself about 60 s after it starts (a libdispatch crash with no app at all, docs/research/inix-770-ios-launch-verdict.md); the app is not affected.",
+ "launchDaemons": [
+  "com.apple.backboardd"
+ ],
+ "launchOnDemand": [
+  "com.apple.GameController.gamecontrollerd"
+ ],
+ "launchAfter": "com.apple.backboard.display.services",
+ "simTarget": "arm64-apple-ios18.0-simulator",
+ "jobSets": {
+  "springboard": {
+   "_comment": "14.INIX-809, 14.INIX-865 (sim-launch --springboard, or INIX_SIM_JOBSET=springboard): the launchservices set (10.INIX-694) plus backboardd, runningboardd and SpringBoard, so that SpringBoard finds its own record (_systemAppInfo) and gives the app a scene. The app starts when SpringBoard serves FrontBoard's system app services.",
+   "launchDaemons": ["com.apple.containermanagerd.system", "com.apple.containermanagerd", "com.apple.runningboardd", "com.apple.lsd", "com.apple.backboardd", "com.apple.systemstatusd", "com.apple.SpringBoard", "com.apple.mobile.installd", "com.apple.installcoordinationd"],
+   "launchOnDemand": ["com.apple.GameController.gamecontrollerd"],
+   "launchAfter": "com.apple.frontboard.systemappservices",
+   "xpcServices": ["/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"],
+   "lshostEnv": {"LSHOST_SINK": "com.apple.diagnosticd", "LSHOST_ROUTINE_ERR": "0x388=0"}
+  },
+  "launchservices": {
+   "_comment": "10.INIX-694 (INIX_SIM_JOBSET=launchservices): the LaunchServices daemons, so that lsd builds its first database and answers com.apple.lsd.mapdb (14.INIX-809: SpringBoard's _systemAppInfo). containermanagerd.system is its own daemon on iOS; lsd stops without it. The helper is an XPC service, started on demand. installcoordinationd takes an install (+[IXAppInstallCoordinator _beginInstallForURL:...], as CoreSimulatorBridge does for simctl install, Mac oracle 43600963675) to installd; it first takes a termination assertion from runningboardd (process monitor), so runningboardd runs too. lshostEnv: the diagnosticd sink and the empty answer to lsd's user-sessions routine 0x388 (watchOS work of this row).",
+   "launchDaemons": ["com.apple.containermanagerd.system", "com.apple.containermanagerd", "com.apple.mobile.installd", "com.apple.runningboardd", "com.apple.installcoordinationd", "com.apple.lsd"],
+   "launchOnDemand": [],
+   "launchAfter": "com.apple.lsd.mapdb",
+   "xpcServices": ["/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"],
+   "lshostEnv": {"LSHOST_SINK": "com.apple.diagnosticd", "LSHOST_ROUTINE_ERR": "0x388=0"}
+  },
+  "wkhost": {
+   "_comment": "10.INIX-830 (INIX_SIM_JOBSET=wkhost): the launchservices set plus backboardd, its on-demand gamecontrollerd and WebKit XPCServices paths, with no SpringBoard, for an app that makes a WKWebView. UIKit traps without backboardd and WebKit looks up com.apple.lsd.mapdb and com.apple.WebKit.* XPC services (lshost skips scanning /System/Library/Frameworks when SIMULATOR_ROOT is set, so xpcPaths names WebKit's XPCServices folders). Never sink com.apple.commcenter.coretelephony.xpc: lsd sends a sync XPC call to it and hangs before checking in com.apple.lsd.mapdb (CI runs 47773271843 and 47780205463). The app starts once backboardd serves display services.",
+   "launchDaemons": ["com.apple.containermanagerd.system", "com.apple.containermanagerd", "com.apple.mobile.installd", "com.apple.runningboardd", "com.apple.installcoordinationd", "com.apple.lsd", "com.apple.backboardd"],
+   "launchOnDemand": ["com.apple.GameController.gamecontrollerd"],
+   "launchAfter": "com.apple.backboard.display.services",
+   "xpcServices": ["/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"],
+   "xpcPaths": [
+    "/System/Library/Frameworks/WebKit.framework/XPCServices",
+    "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices",
+    "/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/XPCServices",
+    "/System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices"
+   ],
+   "lshostEnv": {"LSHOST_SINK": "com.apple.diagnosticd", "LSHOST_ROUTINE_ERR": "0x388=0", "LSHOST_EXTENSIONS": "com.apple.WebKit."}
+  }
+ },
+ "sdk": "iPhoneSimulator",
+ "runtime": {
+  "isInternal": false,
+  "lastUsage": {
+   "arm64": "0001-01-01T00:00:00Z"
+  },
+  "platform": "iOS",
+  "supportedArchitectures": [
+   "arm64"
+  ],
+  "supportedDeviceTypes": [
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+    "name": "iPhone 18 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max",
+    "name": "iPhone 18 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "name": "iPhone 17 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+    "name": "iPhone 17 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17e.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+    "name": "iPhone 17e",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Air.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+    "name": "iPhone Air",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "name": "iPhone 17",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+    "name": "iPhone 16 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max",
+    "name": "iPhone 16 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16e.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+    "name": "iPhone 16e",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+    "name": "iPhone 16",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Plus.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus",
+    "name": "iPhone 16 Plus",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro",
+    "name": "iPhone 15 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max",
+    "name": "iPhone 15 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15",
+    "name": "iPhone 15",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Plus.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Plus",
+    "name": "iPhone 15 Plus",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro",
+    "name": "iPhone 14 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max",
+    "name": "iPhone 14 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14",
+    "name": "iPhone 14",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Plus.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus",
+    "name": "iPhone 14 Plus",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (3rd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+    "name": "iPhone SE (3rd generation)",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro",
+    "name": "iPhone 13 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro-Max",
+    "name": "iPhone 13 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13",
+    "name": "iPhone 13",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 mini.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini",
+    "name": "iPhone 13 mini",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro",
+    "name": "iPhone 12 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro-Max",
+    "name": "iPhone 12 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12",
+    "name": "iPhone 12",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 mini.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-mini",
+    "name": "iPhone 12 mini",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (2nd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE--2nd-generation-",
+    "name": "iPhone SE (2nd generation)",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro",
+    "name": "iPhone 11 Pro",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro Max.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro-Max",
+    "name": "iPhone 11 Pro Max",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11",
+    "name": "iPhone 11",
+    "productFamily": "iPhone"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB",
+    "name": "iPad Pro 13-inch (M5) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+    "name": "iPad Pro 13-inch (M5)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-16GB",
+    "name": "iPad Pro 11-inch (M5) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB",
+    "name": "iPad Pro 11-inch (M5)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB",
+    "name": "iPad Pro 11-inch (M4) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB",
+    "name": "iPad Pro 11-inch (M4)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-16GB",
+    "name": "iPad Pro 13-inch (M4) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB",
+    "name": "iPad Pro 13-inch (M4)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M4).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M4",
+    "name": "iPad Air 13-inch (M4)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M4).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4",
+    "name": "iPad Air 11-inch (M4)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (A16).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+    "name": "iPad (A16)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M3).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M3",
+    "name": "iPad Air 13-inch (M3)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M3).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+    "name": "iPad Air 11-inch (M3)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M2).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M2",
+    "name": "iPad Air 11-inch (M2)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M2).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M2",
+    "name": "iPad Air 13-inch (M2)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (A17 Pro).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+    "name": "iPad mini (A17 Pro)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-16GB",
+    "name": "iPad Pro (11-inch) (4th generation) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-8GB",
+    "name": "iPad Pro (11-inch) (4th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation) (16GB).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-16GB",
+    "name": "iPad Pro (12.9-inch) (6th generation) (16GB)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+    "name": "iPad Pro (12.9-inch) (6th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (10th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-10th-generation",
+    "name": "iPad (10th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (5th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-5th-generation",
+    "name": "iPad Air (5th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (6th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-6th-generation",
+    "name": "iPad mini (6th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (3rd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-3rd-generation",
+    "name": "iPad Pro (11-inch) (3rd generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (5th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-5th-generation",
+    "name": "iPad Pro (12.9-inch) (5th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (9th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-9th-generation",
+    "name": "iPad (9th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (4th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air--4th-generation-",
+    "name": "iPad Air (4th generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (2nd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--11-inch---2nd-generation-",
+    "name": "iPad Pro (11-inch) (2nd generation)",
+    "productFamily": "iPad"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-",
+    "name": "iPad Pro (12.9-inch) (4th generation)",
+    "productFamily": "iPad"
+   }
+  ]
+ },
+ "devicetypes": [
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+   "name": "iPhone 18 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max",
+   "name": "iPhone 18 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+   "name": "iPhone 17 Pro",
+   "productFamily": "iPhone",
+   "maxRuntimeVersion": 4294967295,
+   "maxRuntimeVersionString": "65535.255.255",
+   "minRuntimeVersion": 1703936,
+   "minRuntimeVersionString": "26.0.0",
+   "modelIdentifier": "iPhone18,1",
+   "inix": {
+    "productClass": "V53",
+    "mainScreenHeight": "2622",
+    "mainScreenWidth": "1206",
+    "mainScreenScale": "3.000000",
+    "mainScreenPitch": "460.000000",
+    "legacyAssetSuffix": "iphone"
+   }
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+   "name": "iPhone 17 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17e.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+   "name": "iPhone 17e",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Air.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+   "name": "iPhone Air",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+   "name": "iPhone 17",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+   "name": "iPhone 16 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max",
+   "name": "iPhone 16 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16e.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+   "name": "iPhone 16e",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+   "name": "iPhone 16",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Plus.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus",
+   "name": "iPhone 16 Plus",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro",
+   "name": "iPhone 15 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max",
+   "name": "iPhone 15 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15",
+   "name": "iPhone 15",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Plus.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Plus",
+   "name": "iPhone 15 Plus",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro",
+   "name": "iPhone 14 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max",
+   "name": "iPhone 14 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14",
+   "name": "iPhone 14",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Plus.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus",
+   "name": "iPhone 14 Plus",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (3rd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+   "name": "iPhone SE (3rd generation)",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro",
+   "name": "iPhone 13 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro-Max",
+   "name": "iPhone 13 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13",
+   "name": "iPhone 13",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 mini.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini",
+   "name": "iPhone 13 mini",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro",
+   "name": "iPhone 12 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro-Max",
+   "name": "iPhone 12 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12",
+   "name": "iPhone 12",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 mini.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-mini",
+   "name": "iPhone 12 mini",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (2nd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE--2nd-generation-",
+   "name": "iPhone SE (2nd generation)",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro",
+   "name": "iPhone 11 Pro",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro Max.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro-Max",
+   "name": "iPhone 11 Pro Max",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11",
+   "name": "iPhone 11",
+   "productFamily": "iPhone"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB",
+   "name": "iPad Pro 13-inch (M5) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+   "name": "iPad Pro 13-inch (M5)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-16GB",
+   "name": "iPad Pro 11-inch (M5) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB",
+   "name": "iPad Pro 11-inch (M5)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB",
+   "name": "iPad Pro 11-inch (M4) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB",
+   "name": "iPad Pro 11-inch (M4)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-16GB",
+   "name": "iPad Pro 13-inch (M4) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB",
+   "name": "iPad Pro 13-inch (M4)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M4).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M4",
+   "name": "iPad Air 13-inch (M4)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M4).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4",
+   "name": "iPad Air 11-inch (M4)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (A16).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+   "name": "iPad (A16)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M3).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M3",
+   "name": "iPad Air 13-inch (M3)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M3).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+   "name": "iPad Air 11-inch (M3)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M2).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M2",
+   "name": "iPad Air 11-inch (M2)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M2).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M2",
+   "name": "iPad Air 13-inch (M2)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (A17 Pro).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+   "name": "iPad mini (A17 Pro)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-16GB",
+   "name": "iPad Pro (11-inch) (4th generation) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-8GB",
+   "name": "iPad Pro (11-inch) (4th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation) (16GB).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-16GB",
+   "name": "iPad Pro (12.9-inch) (6th generation) (16GB)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+   "name": "iPad Pro (12.9-inch) (6th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (10th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-10th-generation",
+   "name": "iPad (10th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (5th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-5th-generation",
+   "name": "iPad Air (5th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (6th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-6th-generation",
+   "name": "iPad mini (6th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (3rd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-3rd-generation",
+   "name": "iPad Pro (11-inch) (3rd generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (5th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-5th-generation",
+   "name": "iPad Pro (12.9-inch) (5th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (9th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-9th-generation",
+   "name": "iPad (9th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (4th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air--4th-generation-",
+   "name": "iPad Air (4th generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (2nd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--11-inch---2nd-generation-",
+   "name": "iPad Pro (11-inch) (2nd generation)",
+   "productFamily": "iPad"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-",
+   "name": "iPad Pro (12.9-inch) (4th generation)",
+   "productFamily": "iPad",
+   "maxRuntimeVersion": 4294967295,
+   "maxRuntimeVersionString": "65535.255.255",
+   "minRuntimeVersion": 852992,
+   "minRuntimeVersionString": "13.4.0",
+   "modelIdentifier": "iPad8,12",
+   "inix": {
+    "productClass": "J420",
+    "mainScreenHeight": "2732",
+    "mainScreenWidth": "2048",
+    "mainScreenScale": "2.000000",
+    "mainScreenPitch": "264.000000",
+    "legacyAssetSuffix": "ipad"
+   }
+  }
+ ]
+}

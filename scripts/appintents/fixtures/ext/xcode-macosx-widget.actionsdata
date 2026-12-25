@@ -1,0 +1,139 @@
+{
+ "actions": {
+  "ProbeConfigIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "Widget.ProbeConfigIntent",
+   "identifier": "ProbeConfigIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": false,
+   "mangledTypeName": "6Widget17ProbeConfigIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "6Widget17ProbeConfigIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 8,
+   "parameters": [
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tint",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Tint"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "red"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "ProbeTint"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [
+    "com.apple.link.systemProtocol.WidgetConfiguration",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocolMetadataV2": [
+    "com.apple.link.systemProtocol.WidgetConfiguration",
+    {
+     "empty": {}
+    }
+   ],
+   "systemProtocols": [
+    "com.apple.link.systemProtocol.WidgetConfiguration"
+   ],
+   "title": {
+    "alternatives": [],
+    "key": "Configure probe"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Red"
+      }
+     },
+     "identifier": "red"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Blue"
+      }
+     },
+     "identifier": "blue"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Tint"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "Widget.ProbeTint",
+   "identifier": "ProbeTint",
+   "isSystem": false,
+   "mangledTypeName": "6Widget9ProbeTintO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

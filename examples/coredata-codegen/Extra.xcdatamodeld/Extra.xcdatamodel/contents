@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24901" systemVersion="25F80" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Dotted" representedClassName=".DottedObject" syncable="YES" codeGenerationType="class">
+        <attribute name="value" optional="YES" attributeType="String"/>
+    </entity>
+    <entity name="Strings" representedClassName="Strings" syncable="YES" codeGenerationType="class">
+        <attribute name="list" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="[String]"/>
+    </entity>
+    <entity name="Undef" representedClassName="Undef" syncable="YES" codeGenerationType="class">
+        <attribute name="scratch" optional="YES" attributeType="Undefined" transient="YES"/>
+    </entity>
+    <entity name="Cat" representedClassName="CatObject" syncable="YES" codeGenerationType="category">
+        <attribute name="value" optional="YES" attributeType="String"/>
+    </entity>
+</model>

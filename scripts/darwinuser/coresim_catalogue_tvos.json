@@ -1,0 +1,185 @@
+{
+ "_comment": "10.INIX-673, 14.INIX-813: the tvOS 27.0 counterpart of coresim_catalogue.json, chosen with INIX_CORESIM_CATALOGUE or INIX_SIM_CATALOGUE. Device-type names and identifiers are the Apple TV lines of `xcrun simctl list` on a Mac (docs/research/artifacts/inix-119/oracle/diag/51-simctl.txt); the runtime identifier and build are from docs/research/artifacts/inix-524-run.txt. The bundle paths follow the iOS records' pattern. platformDir and simPlatform name CoreSimulator's platform directory and the LC_BUILD_VERSION platform installd accepts. jobSets.pineboard and the Apple TV 4K (3rd generation) inix blocks support sim-launch and xcuitest_run.py --target tvos.",
+ "platformDir": "appletvos",
+ "simPlatform": "tvOS-simulator",
+ "defaultDevice": "Apple TV 4K (3rd generation)",
+ "shellBundleId": "com.apple.PineBoard",
+ "_launchDaemons": "10.INIX-699: simctl.py launch starts these runtime launchd jobs (System/Library/LaunchDaemons/<label>.plist: program and MachServices) beside the app, under a bootstrap stand-in (fixtures/lshost.c built with simTarget and the sdk), and starts the app once launchAfter has checked in. backboardd serves com.apple.backboard.display.services, which UIKit's _UIApplicationMain needs (BKSDisplayServicesStart traps without it). launchOnDemand jobs are not started: their MachServices are served as launchd holds an on-demand job's ports, so a look-up succeeds and messages wait (launchd would start the job on the first one; that is not done here). backboardd looks up com.apple.GameController.gamecontrollerd.driver and crashes in libdispatch when the look-up fails.",
+ "launchDaemons": [
+  "com.apple.backboardd"
+ ],
+ "launchOnDemand": [
+  "com.apple.GameController.gamecontrollerd"
+ ],
+ "launchAfter": "com.apple.backboard.display.services",
+ "simTarget": "arm64-apple-tvos18.0-simulator",
+ "jobSets": {
+  "pineboard": {
+   "_comment": "14.INIX-813: tvOS counterpart of jobSets.springboard: LaunchServices daemons plus backboardd and PineBoard so PineBoard owns FrontBoard system app services and AX for tvOS XCUITest.",
+   "launchDaemons": [
+    "com.apple.containermanagerd.system",
+    "com.apple.containermanagerd",
+    "com.apple.mobile.installd",
+    "com.apple.runningboardd",
+    "com.apple.installcoordinationd",
+    "com.apple.lsd",
+    "com.apple.backboardd",
+    "com.apple.PineBoard"
+   ],
+   "optionalDaemons": [
+    "com.apple.containermanagerd.system"
+   ],
+   "launchOnDemand": [
+    "com.apple.GameController.gamecontrollerd"
+   ],
+   "launchAfter": "com.apple.frontboard.systemappservices",
+   "xpcServices": [
+    "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
+   ],
+   "lshostEnv": {
+    "LSHOST_SINK": "com.apple.diagnosticd",
+    "LSHOST_ROUTINE_ERR": "0x388=0"
+   }
+  },
+  "launchservices": {
+   "_comment": "14.INIX-813: tvOS LaunchServices daemons so lsd builds its database and answers com.apple.lsd.mapdb.",
+   "launchDaemons": [
+    "com.apple.containermanagerd.system",
+    "com.apple.containermanagerd",
+    "com.apple.mobile.installd",
+    "com.apple.runningboardd",
+    "com.apple.installcoordinationd",
+    "com.apple.lsd"
+   ],
+   "optionalDaemons": [
+    "com.apple.containermanagerd.system"
+   ],
+   "launchOnDemand": [],
+   "launchAfter": "com.apple.lsd.mapdb",
+   "xpcServices": [
+    "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
+   ],
+   "lshostEnv": {
+    "LSHOST_SINK": "com.apple.diagnosticd",
+    "LSHOST_ROUTINE_ERR": "0x388=0"
+   }
+  }
+ },
+ "sdk": "AppleTVSimulator",
+ "runtime": {
+  "isInternal": false,
+  "lastUsage": {
+   "arm64": "0001-01-01T00:00:00Z"
+  },
+  "platform": "tvOS",
+  "supportedArchitectures": [
+   "arm64"
+  ],
+  "supportedDeviceTypes": [
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K",
+    "name": "Apple TV 4K (3rd generation)",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation) (at 1080p).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p",
+    "name": "Apple TV 4K (3rd generation) (at 1080p)",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-4K",
+    "name": "Apple TV 4K (2nd generation)",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation) (at 1080p).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-1080p",
+    "name": "Apple TV 4K (2nd generation) (at 1080p)",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-4K",
+    "name": "Apple TV 4K",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (at 1080p).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-1080p",
+    "name": "Apple TV 4K (at 1080p)",
+    "productFamily": "Apple TV"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-1080p",
+    "name": "Apple TV",
+    "productFamily": "Apple TV"
+   }
+  ]
+ },
+ "devicetypes": [
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K",
+   "name": "Apple TV 4K (3rd generation)",
+   "productFamily": "Apple TV",
+   "inix": {
+    "legacyAssetSuffix": "appletv",
+    "mainScreenHeight": "2160",
+    "mainScreenPitch": "72",
+    "mainScreenScale": "2",
+    "mainScreenWidth": "3840",
+    "modelIdentifier": "AppleTV14,1",
+    "productClass": "J255"
+   }
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (3rd generation) (at 1080p).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-1080p",
+   "name": "Apple TV 4K (3rd generation) (at 1080p)",
+   "productFamily": "Apple TV",
+   "inix": {
+    "legacyAssetSuffix": "appletv",
+    "mainScreenHeight": "1080",
+    "mainScreenPitch": "72",
+    "mainScreenScale": "1",
+    "mainScreenWidth": "1920",
+    "modelIdentifier": "AppleTV14,1",
+    "productClass": "J255"
+   }
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-4K",
+   "name": "Apple TV 4K (2nd generation)",
+   "productFamily": "Apple TV"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (2nd generation) (at 1080p).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-2nd-generation-1080p",
+   "name": "Apple TV 4K (2nd generation) (at 1080p)",
+   "productFamily": "Apple TV"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-4K",
+   "name": "Apple TV 4K",
+   "productFamily": "Apple TV"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV 4K (at 1080p).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-1080p",
+   "name": "Apple TV 4K (at 1080p)",
+   "productFamily": "Apple TV"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple TV.simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-TV-1080p",
+   "name": "Apple TV",
+   "productFamily": "Apple TV"
+  }
+ ]
+}

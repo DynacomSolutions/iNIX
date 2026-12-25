@@ -1,0 +1,60 @@
+Using Clang archiver (<W>/root4/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: <W>/root4/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 6 action(s)
+  CPU 64 physical cores, 64 logical cores
+  Memory 251.49 GB physical, 0 B/251.49 GB committed
+  UBA Storage capacity 40 GB
+[1/6] Compile [Apple] SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.h [NoUba]
+[2/6] Compile [Apple] HelloGame.cpp [NoUba]
+[3/6] Link [Apple] HelloGame [NoUba]
+ld64.lld: warning: directory not found for option -L<W>/root4/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx
+[4/6] Updating version file: <W>/proj/Hello/Intermediate/Build/Versions.xcconfig [NoUba]
+[5/6] ApplePostBuildSync Executing PostBuildSync [<W>/proj/Hello/Binaries/Mac/HelloGame] [NoUba]
+Discovering modules, targets and source code for project...
+Adding projects for all targets...
+Compiling with non-standard Xcode: <W>/root4/Applications/Xcode_27.1.app/Contents/Developer
+Compiling with Mac SDK 27.0, minimum Target OS version 14.00
+Compiling with IOS SDK , minimum Target OS version 17.0
+Writing project files...
+Writing xcode workspace <W>/proj/Hello/Intermediate/ProjectFiles/Hello_Mac_HelloGame.xcworkspace
+Writing project files... 100%
+No certs of truth reported, skipping certificate verification...
+Known Apple certificate for this team is installed!
+params: UBT_NO_POST_DEPLOY=true <W>/root4/Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild build -workspace "<W>/proj/Hello/Intermediate/ProjectFiles/Hello_Mac_HelloGame.xcworkspace" -scheme "HelloGame" -configura
+Copying executable and any standalone dylibs into <W>/proj/Hello/Binaries/Mac/HelloGame.app/Contents/MacOS but do not overwrite unless src is newer
+=========================================================================================
+WARNING: To run, you must have a valid staged build directory. The Staged location is:
+  <W>/proj/Hello/Saved/StagedBuilds/Mac
+Use the editor's Platforms menu, or run a command like::
+./RunUAT.sh BuildCookRun -platform=Mac -project=<project> -build -cook -stage -pak
+=========================================================================================
+setting entitlements XML for main signing target from path <W>/proj/Hello/Intermediate/ProjectFilesMac/../../Build/Mac/Resources/Sandbox.Server.entitlements
+signing <W>/proj/Hello/Binaries/Mac/HelloGame.app in place
+signing bundle at <W>/proj/Hello/Binaries/Mac/HelloGame.app
+signing bundle at <W>/proj/Hello/Binaries/Mac/HelloGame.app into <W>/proj/Hello/Binaries/Mac/HelloGame.app
+signing main executable Contents/MacOS/HelloGame
+Build settings from command line:
+    CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION = YES
+    UE_XCODE_BUILD_MODE = PostBuildSync
+
+=== BUILD TARGET HelloGame OF PROJECT HelloGame (Mac) WITH CONFIGURATION Development ===
+
+CopyResources <W>/proj/Hello/Binaries/Mac/HelloGame.app/Contents/Resources
+PhaseScriptExecution Copy Executable and Staged Data into .app
+PhaseScriptExecution Generate dsym for archive, and strip (skipped: runOnlyForDeploymentPostprocessing)
+ProcessInfoPlistFile <W>/proj/Hello/Binaries/Mac/HelloGame.app/Contents/Info.plist
+CodeSign <W>/proj/Hello/Binaries/Mac/HelloGame.app (ad hoc)
+
+** BUILD SUCCEEDED **
+[6/6] WriteMetadata HelloGame.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 144.29 seconds
+Output binary: <W>/proj/Hello/Binaries/Mac/HelloGame
+Deploying HelloGame Mac Development...
+Deploying now!
+
+Result: Succeeded
+ERROR writing file <WT>/Epic/UnrealBuildTool/Trace.uba writing 24061 bytes (0 bytes written out of 24061) (Bad address)
+ubt rc=0 elapsed=223s
+agent-run exit 0

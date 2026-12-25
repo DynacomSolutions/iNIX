@@ -1,0 +1,23 @@
+=====INIX-573-TABLE-BEGIN=====
+ios_lab	ios	launched	installed, launched, alive after 3 s
+ios_lab	ios	refused as expected	” Needs to Be Updated
+	This app needs to be updated by the developer to work on this version of iOS.
+ios_extensions	ios	launched	installed, launched, alive after 3 s
+ios_extensions	ios	refused as expected	” Needs to Be Updated
+	This app needs to be updated by the developer to work on this version of iOS.
+watch_companion	ios	launched	installed, launched, alive after 3 s
+ui_probes	ios	launched	installed, launched, alive after 3 s
+persist_net	ios	ran to completion	launch accepted, spawn exit 0, no crash report
+persist_net (keychain probe)	ios	ran to completion	launch accepted, spawn exit 0, no crash report
+media_hw_probes	ios	ran to completion	launch accepted, spawn exit 0, no crash report
+tvos_lab	tvos	launched	installed, launched, alive after 3 s
+tvos_lab	tvos	refused as expected	 Needs to Be Updated
+	This app needs to be updated by the developer to work on this version of tvOS.
+watch_companion	watch	launched	installed, launched, alive after 3 s
+macos_lab	mac	launched	running after 5 s, terminated
+ui_probes	mac	launched	running after 5 s, terminated
+persist_net	mac	ran to completion	exit 0 after 0.6 s, no crash report
+persist_net (keychain probe)	mac	failed	exit -9 (SIGKILL)
+media_hw_probes	mac	ran to completion	exit 0 after 0.4 s, no crash report
+visionos_lab	vision	refused	visionOS has no simulator that launches an app (the visionOS simulator answers SurfBoard crashed, 10.INIX-396); the devi
+=====INIX-573-TABLE-END=====

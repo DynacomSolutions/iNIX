@@ -1,0 +1,5 @@
+# macos-lab
+
+AppKit and SwiftUI macOS app linking `../shared-core` (INIX-032): `DocumentGroup` and an `NSDocument` subclass with exported UTIs, several windows (`WindowGroup`, `Window`, `Settings`, `MenuBarExtra`, an `NSPanel`), SwiftUI `CommandMenu` and programmatic `NSMenu` items, app-scoped security-scoped bookmarks, Keychain items, `URLSession`, a nib compiled from `Resources/MainMenu.xib`, and the macOS 27.0 AppKit and DiskImageKit APIs. Four small separate fixtures are embedded: an XPC service (`Helpers/XPCService`), a login item (`Helpers/LoginItem`), a sandbox-inheriting tool (`Helpers/Tool`) and a plug-in bundle (`Helpers/PlugIn`).
+
+Built on Linux by `scripts/macos-lab/run.py`, which builds and signs the arm64 app through `swbuild` (patched Swift Build 6.4.1, `scripts/macos-lab/swbuild_sign.py`, INIX-224) with the DEVELOPER_DIR stand-ins and ad hoc `rcodesign`. Report: `docs/research/inix-032-macos-lab.md`. Nothing here has run on a Mac. `../shared-core/coverage.json` (block `macos_lab`) lists what each feature reached. Offline self-test: `python3 -I scripts/macos-lab/selftest.py`.

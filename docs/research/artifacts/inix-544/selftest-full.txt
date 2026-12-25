@@ -1,0 +1,21 @@
+ok   Assets.car, Xcode 26 mode: 25 of 25 probe cars byte-equal to actool
+ok   Assets.car, Xcode 27 mode: 32 of 32 probe cars byte-equal to actool
+ok   AppIcon.icns of 189 probes with one-colour icons byte-equal to actool (189 of 189)
+   c05-icon-ipad-full: 0.887 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 6
+   c06-icon-noise: 0.891 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 5
+   i-checker: 0.927 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 3
+   i-disc: 0.959 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 60
+   i-gradient: 0.930 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 1
+   i-noise: 0.885 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 6
+   c06-icon-noise: 0.891 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 5
+   i-noise: 0.885 of the ic13 and ic07 pixels equal, largest difference on opaque pixels 6
+ok   AppIcon.icns with scaled content: at least 85 percent of the pixels equal (measured 88 to 96), differences within the measured bounds
+ok   PNG and ARGB encoders: 788 of 788 oracle icns entries re-encode byte-equal
+ok   Metal, native writer for maccatalyst: 7150 bytes equal to Xcode's metal -c and metallib (metal-xcode26/lab-26.0-tool.metallib)
+ok   Metal, native writer for maccatalyst27: 7150 bytes equal to Xcode's metal -c and metallib (metal-xcode27/lab-26.0-tool.metallib)
+ok   Metal, native writer for maccatalyst27d27: 7198 bytes equal to Xcode's metal -c and metallib (metal-xcode27/lab-27.0-tool.metallib)
+ok   refused: unsupported colour space
+ok   refused: unsupported asset type
+ok   refused: unsupported icon idiom
+ok   refused: a deployment target that was not measured
+12 assertions, 0 failed

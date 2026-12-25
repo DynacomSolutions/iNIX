@@ -1,0 +1,2 @@
++ xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios17.0-simulator -module-name IBFixtures -o <runner-temp>/ioload <runner-workspace>/scripts/ib/nibload/ios.swift
+exit=0

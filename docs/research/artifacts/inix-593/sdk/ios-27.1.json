@@ -1,0 +1,225 @@
+{
+"libs": {
+"ios|arm64|/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport": {
+"exports": [
+"_$s21DeveloperToolsSupport13ColorResourceV4name6bundleACSS_So8NSBundleCtcfC",
+"_$s21DeveloperToolsSupport13ColorResourceVMa",
+"_$s21DeveloperToolsSupport13ImageResourceV4name6bundleACSS_So8NSBundleCtcfC",
+"_$s21DeveloperToolsSupport13ImageResourceVMa"
+],
+"reexports": []
+},
+"ios|arm64|/System/Library/Frameworks/Foundation.framework/Foundation": {
+"exports": [
+"_$s10Foundation23LocalizedStringResourceV17BundleDescriptionO8forClassyAEyXlXpcAEmFWC",
+"_$s10Foundation23LocalizedStringResourceV17BundleDescriptionOMa",
+"_$s10Foundation23LocalizedStringResourceV3keySSvg",
+"_$s10Foundation23LocalizedStringResourceVMa",
+"_$s10Foundation23LocalizedStringResourceV_5table6locale6bundle7commentACSSAAE17LocalizationValueV_SSSgAA6LocaleVAC17BundleDescriptionOs06StaticC0VSgtcfC",
+"_$s10Foundation3URLV17lastPathComponentSSvg",
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+"_$s10Foundation3URLVMa",
+"_$s10Foundation6LocaleV7currentACvgZ",
+"_$s10Foundation6LocaleVMa",
+"_$sSS10FoundationE17LocalizationValueV13stringLiteralACSS_tcfC",
+"_$sSS10FoundationE17LocalizationValueVMa",
+"_OBJC_CLASS_$_NSBundle",
+"__swift_FORCE_LOAD_$_swiftFoundation"
+],
+"reexports": [
+"/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
+"/usr/lib/libobjc.A.dylib"
+]
+},
+"ios|arm64|/usr/lib/libSystem.B.dylib": {
+"exports": [],
+"reexports": [
+"/usr/lib/system/libcache.dylib",
+"/usr/lib/system/libcommonCrypto.dylib",
+"/usr/lib/system/libcompiler_rt.dylib",
+"/usr/lib/system/libcopyfile.dylib",
+"/usr/lib/system/libcorecrypto.dylib",
+"/usr/lib/system/libdispatch.dylib",
+"/usr/lib/system/libdyld.dylib",
+"/usr/lib/system/libmacho.dylib",
+"/usr/lib/system/libremovefile.dylib",
+"/usr/lib/system/libsystem_asl.dylib",
+"/usr/lib/system/libsystem_blocks.dylib",
+"/usr/lib/system/libsystem_c.dylib",
+"/usr/lib/system/libsystem_collections.dylib",
+"/usr/lib/system/libsystem_configuration.dylib",
+"/usr/lib/system/libsystem_containermanager.dylib",
+"/usr/lib/system/libsystem_coreservices.dylib",
+"/usr/lib/system/libsystem_darwin.dylib",
+"/usr/lib/system/libsystem_darwindirectory.dylib",
+"/usr/lib/system/libsystem_dnssd.dylib",
+"/usr/lib/system/libsystem_eligibility.dylib",
+"/usr/lib/system/libsystem_featureflags.dylib",
+"/usr/lib/system/libsystem_info.dylib",
+"/usr/lib/system/libsystem_kernel.dylib",
+"/usr/lib/system/libsystem_m.dylib",
+"/usr/lib/system/libsystem_malloc.dylib",
+"/usr/lib/system/libsystem_networkextension.dylib",
+"/usr/lib/system/libsystem_notify.dylib",
+"/usr/lib/system/libsystem_platform.dylib",
+"/usr/lib/system/libsystem_pthread.dylib",
+"/usr/lib/system/libsystem_sandbox.dylib",
+"/usr/lib/system/libsystem_sanitizers.dylib",
+"/usr/lib/system/libsystem_symptoms.dylib",
+"/usr/lib/system/libsystem_trace.dylib",
+"/usr/lib/system/libsystem_trial.dylib",
+"/usr/lib/system/libunwind.dylib",
+"/usr/lib/system/libxpc.dylib"
+]
+},
+"ios|arm64|/usr/lib/libobjc.A.dylib": {
+"exports": [
+"__objc_empty_cache",
+"_objc_msgSend",
+"_objc_opt_self",
+"_objc_release",
+"_objc_retain",
+"_objc_retainAutoreleasedReturnValue"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftCore.dylib": {
+"exports": [
+"_$sBoWV",
+"_$sSS10describingSSx_tclufC",
+"_$sSSN",
+"_$sSiN",
+"_$ss23_ContiguousArrayStorageCMn",
+"_$ss5print_9separator10terminatoryypd_S2StF",
+"_$sytN",
+"_OBJC_CLASS_$__TtCs12_SwiftObject",
+"_OBJC_METACLASS_$__TtCs12_SwiftObject",
+"_swift_allocObject",
+"_swift_deallocClassInstance",
+"_swift_deallocObject",
+"_swift_deletedMethodError",
+"_swift_getObjCClassFromMetadata",
+"_swift_getObjectType",
+"_swift_getTypeByMangledNameInContext2",
+"_swift_getWitnessTable",
+"_swift_once",
+"_swift_release",
+"_swift_slowAlloc",
+"_swift_unknownObjectRelease",
+"_swift_unknownObjectRetain"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftCoreFoundation.dylib": {
+"exports": [
+"__swift_FORCE_LOAD_$_swiftCoreFoundation"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftDarwin.dylib": {
+"exports": [],
+"reexports": [
+"/usr/lib/swift/libswift_Builtin_float.dylib",
+"/usr/lib/swift/libswift_DarwinFoundation1.dylib",
+"/usr/lib/swift/libswift_DarwinFoundation2.dylib",
+"/usr/lib/swift/libswift_DarwinFoundation3.dylib"
+]
+},
+"ios|arm64|/usr/lib/swift/libswiftDispatch.dylib": {
+"exports": [
+"__swift_FORCE_LOAD_$_swiftDispatch"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftObjectiveC.dylib": {
+"exports": [
+"__swift_FORCE_LOAD_$_swiftObjectiveC"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftXPC.dylib": {
+"exports": [
+"__swift_FORCE_LOAD_$_swiftXPC"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswift_Concurrency.dylib": {
+"exports": [
+"_$sScA15unownedExecutorScevgTj",
+"_$sScM6sharedScMvgZ",
+"_$sScMMa",
+"_$sScMScAsMc",
+"_$sScP8rawValues5UInt8Vvg",
+"_$sScPMa",
+"_$sScTss5NeverORs_rlE5valuexvg",
+"_$sScTss5NeverORs_rlE5valuexvgTu",
+"_swift_job_run",
+"_swift_task_alloc",
+"_swift_task_asyncMainDrainQueue",
+"_swift_task_create",
+"_swift_task_dealloc",
+"_swift_task_getMainExecutor",
+"_swift_task_switch"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/swift/libswiftos.dylib": {
+"exports": [
+"__swift_FORCE_LOAD_$_swiftos"
+],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libcache.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libcommonCrypto.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libcompiler_rt.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libcopyfile.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libcorecrypto.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libdispatch.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libdyld.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libmacho.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libremovefile.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libsystem_asl.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libsystem_blocks.dylib": {
+"exports": [],
+"reexports": []
+},
+"ios|arm64|/usr/lib/system/libsystem_c.dylib": {
+"exports": [
+"_exit"
+],
+"reexports": []
+}
+},
+"schema": "inix-593-sdk-slice-v1",
+"sdk": "xcode-27-cirrus iPhoneOS"
+}

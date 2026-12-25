@@ -1,0 +1,13 @@
+[package]
+name = "m2v816"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "m2v816"
+path = "src/main.rs"
+
+[dependencies]
+metal2vulkan = { path = "../m2v/crates/metal2vulkan" }
+
+[workspace]

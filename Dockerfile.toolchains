@@ -1,0 +1,85 @@
+# INIX-517 (gap G2): every toolchain group (ios, tvos, macos, watchos, visionos, shared) builds from public, sha256-pinned inputs in a plain `docker build`.
+# No KVM, no --privileged, no docker socket, no registry cache. Network is used by the input stages only; each group's cells run under `RUN --network=none`.
+#   docker buildx build --platform linux/amd64 -f Dockerfile.toolchains --target tvos --output type=local,dest=out/tvos .
+# Targets: ios tvos macos watchos visionos shared (each exports /out/results.json). Details: docs/research/inix-517-clean-container-inputs.md
+ARG BASE_IMAGE=ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
+FROM --platform=linux/amd64 ${BASE_IMAGE} AS base
+ENV DEBIAN_FRONTEND=noninteractive HOME=/root
+# the packages Swift's Ubuntu 24.04 image lists, plus what the recipes build with (gcc, make, git, python3-jsonschema for the evidence check)
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils git build-essential python3 python3-pip python3-jsonschema unzip zip openssl \
+      binutils libc6-dev libcurl4-openssl-dev libedit2 libgcc-13-dev libsqlite3-0 libstdc++-13-dev libxml2-dev libz3-dev pkg-config tzdata zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# 1. Xcode 27 SDKs from the public Cirrus tart image (pinned digest in scripts/sdk/xcode_images.py), LLVM, Swift, rcodesign, xorriso, macro server: scripts/ci/xcode-inputs.sh build
+FROM base AS xcode
+COPY scripts/ci /src/scripts/ci
+COPY scripts/sdk /src/scripts/sdk
+# the shared builder pod has a 6 GiB limit: keep 2 decoded 512 MiB layers in memory instead of 6 (slower, same bytes)
+ENV INIX_XCODE_ROOT=/opt/inix/xcode-inputs INIX_LAZY_LAYERS=2
+RUN sh /src/scripts/ci/xcode-inputs.sh build
+
+# 2. patched ld64.lld (watchos, shared): scripts/ci/lld-inputs.sh build
+FROM base AS lld
+COPY scripts/ci /src/scripts/ci
+COPY scripts/sdk /src/scripts/sdk
+COPY scripts/lld-arm64e /src/scripts/lld-arm64e
+ENV INIX_CI_ROOT=/opt/inix/lld INIX_LAZY_LAYERS=2
+RUN sh /src/scripts/ci/lld-inputs.sh build
+
+# 3. clang for arm64e.x1 (scripts/ci/x1-inputs.sh: LLVM 23.1.3 source at a pinned commit plus x1.patch). taskset keeps the ninja job count at 3 on the 6 GiB shared builder.
+FROM base AS x1
+COPY scripts/ci /src/scripts/ci
+COPY scripts/llvm-x1 /src/scripts/llvm-x1
+ENV INIX_X1_ROOT=/opt/inix/x1-inputs
+RUN taskset -c 0-2 sh /src/scripts/ci/x1-inputs.sh build
+
+# 4. Go (pinned, checksum-verified as in ci.yml) and the module cache for `inix build` (go.sum verifies the modules); the cells then run offline.
+FROM base AS go
+ARG GO_VERSION=go1.26.5
+ARG GO_SHA256=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
+COPY go.mod go.sum /src/
+RUN set -eu; curl -fsSL -o /tmp/go.tgz "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz"; echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
+ && mkdir -p /opt/inix && tar -C /opt/inix -xzf /tmp/go.tgz && rm /tmp/go.tgz \
+ && mkdir -p /opt/inix/gocache /opt/inix/gomod && cd /src && GOMODCACHE=/opt/inix/gomod GOCACHE=/opt/inix/gocache GOTOOLCHAIN=local /opt/inix/go/bin/go mod download
+
+FROM base AS run
+COPY --from=xcode /opt/inix/xcode-inputs /opt/inix/xcode-inputs
+COPY scripts/docker /src/scripts/docker
+COPY scripts/ci /src/scripts/ci
+RUN sh /src/scripts/docker/toolchain-inputs.sh install-xcode
+COPY . /src
+WORKDIR /src
+# the runner stamps its results with the git state (HEAD, dirty); the build context has no .git, so make a clean one-commit repo of the context
+RUN git init -q && git add -A && git -c user.name=docker -c user.email=docker@localhost commit -qm context
+
+FROM run AS run-ios
+COPY --from=x1 /opt/inix/x1-inputs /opt/inix/x1-inputs
+COPY --from=go /opt/inix/go /opt/inix/go
+COPY --from=go /opt/inix/gomod /opt/inix/gomod
+COPY --from=go /opt/inix/gocache /opt/inix/gocache
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run ios
+FROM run AS run-tvos
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run tvos
+FROM run AS run-macos
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run macos
+FROM run AS run-visionos
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run visionos
+FROM run AS run-watchos
+COPY --from=lld /opt/inix/lld /opt/inix/lld
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run watchos
+FROM run AS run-shared
+COPY --from=lld /opt/inix/lld /opt/inix/lld
+RUN --network=none sh scripts/docker/toolchain-inputs.sh run shared
+
+FROM scratch AS ios
+COPY --from=run-ios /out /
+FROM scratch AS tvos
+COPY --from=run-tvos /out /
+FROM scratch AS macos
+COPY --from=run-macos /out /
+FROM scratch AS visionos
+COPY --from=run-visionos /out /
+FROM scratch AS watchos
+COPY --from=run-watchos /out /
+FROM scratch AS shared
+COPY --from=run-shared /out /

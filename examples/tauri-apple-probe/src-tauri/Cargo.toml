@@ -1,0 +1,20 @@
+# 10.INIX-745: a small Tauri 2 app that `tauri build --bundles app` packs on Linux (scripts/tauri-apple) and on a Mac (mac_oracle.sh),
+# to compare the two .app bundles. Uses the bundle settings the consumer apps use: PNG icons turned into an .icns, a resources map,
+# macOS.files, Entitlements.plist with the hardened runtime, an Info.plist merge, category, copyright and minimumSystemVersion.
+[package]
+name = "tauri-apple-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "=2.7.4", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.5", features = ["macos-private-api"] }
+serde_json = "1"
+
+[workspace]
+
+[profile.release]
+strip = false

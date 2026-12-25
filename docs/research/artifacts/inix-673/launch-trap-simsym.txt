@@ -1,0 +1,7 @@
+# python3 -I scripts/darwinuser/simsym.py <tvOS 27.0 RuntimeRoot>/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 <frames #0-#6 of the launch log in linux-tvos673.txt>
+0x197a85bdc BackBoardServices`_BKSDisplayServicesStart+0x1b0
+0x18ec2caa4 UIKitCore`__UIApplicationMainPreparations+0x150
+0x18f68574c UIKitCore`_UIApplicationMain+0x68
+0x1b14080f0 SwiftUI`_$s7SwiftUI17KitRendererCommon33_ACC2C5639A7D76F611E170E831FCA491LLys5NeverOyXlXpFAESpySpys4Int8VGSgGXEfU_+0xa4
+0x1b1407f4c SwiftUI`_$s7SwiftUI6runAppys5NeverOxAA0D0RzlF+0xcc
+0x1b1223dac SwiftUI`_$s7SwiftUI3AppPAAE4mainyyFZ+0x94

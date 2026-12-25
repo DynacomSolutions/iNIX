@@ -1,0 +1,9 @@
+dyld[1025085]: Library not loaded: /System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices
+  Referenced from: <168ACC89-9E2B-3BE7-8144-0B0B7553C02E> $SIMROOT/usr/libexec/testmanagerd
+  Reason: tried: '$SIMROOT/System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file), '/System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file, not in dyld cache), '$SIMROOT/Developer/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file), '$SIMROOT/Developer/Library/Frameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file)
+dxrun: abort_with_payload ns=6 code=0x1 reason=Library not loaded: /System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices
+  Referenced from: <168ACC89-9E2B-3BE7-8144-0B0B7553C02E> $SIMROOT/usr/libexec/testmanagerd
+  Reason: tried: '$SIMROOT/System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file), '/System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file, not in dyld cache), '$SIMROOT/Developer/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file), '$SIMROOT/Developer/Library/Frameworks/DTXConnectionServices.framework/DTXConnectionServices' (no such file)
+qemu: uncaught target signal 6 (Aborted) - core dumped
+timeout: the monitored command dumped core
+scripts/darwinuser/broker.sh: line 17: 1024996 Aborted                    DXRUN_BROKER=$sock "$@"

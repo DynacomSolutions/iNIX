@@ -1,0 +1,75 @@
+{
+ "tree_only_linux": [
+  "Contents/Resources/default.metallib"
+ ],
+ "tree_only_xcode": [],
+ "plist_keys_only_linux": [],
+ "plist_keys_only_xcode": [
+  "BuildMachineOSBuild"
+ ],
+ "plist_values_differ": {},
+ "slices": [
+  [
+   "x86_64",
+   "arm64"
+  ],
+  [
+   "x86_64",
+   "arm64"
+  ]
+ ],
+ "load_command_kinds_only_linux": {
+  "x86_64": [],
+  "arm64": []
+ },
+ "load_command_kinds_only_xcode": {
+  "x86_64": [
+   "SOURCE_VERSION"
+  ],
+  "arm64": [
+   "SOURCE_VERSION"
+  ]
+ },
+ "arm64": {
+  "platform": [
+   6,
+   6
+  ],
+  "linux_deps_only": [
+   "/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers",
+   "/System/iOSSupport/System/Library/Frameworks/UIKit.framework/UIKit",
+   "/usr/lib/swift/libswiftDarwin.dylib"
+  ],
+  "xcode_deps_only": [
+   "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+   "/usr/lib/swift/libswiftCoreMedia.dylib",
+   "/usr/lib/swift/libswift_Builtin_float.dylib"
+  ],
+  "rpaths": [
+   [
+    "@executable_path/../Frameworks"
+   ],
+   [
+    "@executable_path/../Frameworks"
+   ]
+  ]
+ },
+ "car_facets": [
+  [
+   "AppIcon",
+   "Brand",
+   "Logo",
+   "None"
+  ],
+  [
+   "AppIcon",
+   "Brand",
+   "Logo",
+   "None"
+  ]
+ ],
+ "code_resources_only_linux": [
+  "Resources/default.metallib"
+ ],
+ "code_resources_only_xcode": []
+}

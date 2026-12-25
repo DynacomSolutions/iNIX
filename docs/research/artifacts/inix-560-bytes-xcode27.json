@@ -1,0 +1,170 @@
+{
+ "runs": {
+  "ios--AppIcon-DarkTinted.appiconset": {
+   "result": "refused",
+   "why": "unsupported single-size iOS app icon 'AppIcon-DarkTinted': actool writes AppIcon-DarkTinted60x60@2x.png and AppIcon-DarkTinted76x76@2x~ipad.png scaled"
+  },
+  "ios--AppIcon-Legacy.appiconset": {
+   "bytes": 35512,
+   "result": "equal"
+  },
+  "ios--AppIcon-Single.appiconset": {
+   "result": "refused",
+   "why": "unsupported single-size iOS app icon 'AppIcon-Single': actool writes AppIcon-Single60x60@2x.png and AppIcon-Single76x76@2x~ipad.png scaled from the 10"
+  },
+  "ios--Colour-Dark.colorset": {
+   "bytes": 18472,
+   "result": "equal"
+  },
+  "ios--Colour-Extended.colorset": {
+   "bytes": 18152,
+   "result": "equal"
+  },
+  "ios--Colour-Gray.colorset": {
+   "bytes": 18136,
+   "result": "equal"
+  },
+  "ios--Colour-Hex.colorset": {
+   "bytes": 18152,
+   "result": "equal"
+  },
+  "ios--Colour-HighContrast.colorset": {
+   "bytes": 19208,
+   "result": "equal"
+  },
+  "ios--Colour-Idiom.colorset": {
+   "bytes": 18760,
+   "result": "equal"
+  },
+  "ios--Colour-P3.colorset": {
+   "bytes": 18152,
+   "result": "equal"
+  },
+  "ios--Colour-SRGB.colorset": {
+   "bytes": 18152,
+   "result": "equal"
+  },
+  "ios--Colour-System.colorset": {
+   "result": "refused",
+   "why": "/tmp/tmpjocp_xeb/one.xcassets/Colour-System.colorset: error: unsupported colour set entry {'color': {'platform': 'ios', 'reference': 'systemBlueColor'"
+  },
+  "ios--Data-JSON.dataset": {
+   "result": "refused",
+   "why": "/tmp/tmpwx7colrm/one.xcassets/Data-JSON.dataset: error: unsupported asset type '.dataset' (Data-JSON.dataset); this watchOS writer compiles .imageset,"
+  },
+  "ios--Image-Appearances.imageset": {
+   "bytes": 19592,
+   "result": "equal"
+  },
+  "ios--Image-Idioms.imageset": {
+   "bytes": 19048,
+   "result": "equal"
+  },
+  "ios--Image-JPEG.imageset": {
+   "bytes": 18504,
+   "result": "equal"
+  },
+  "ios--Image-Scales.imageset": {
+   "bytes": 19064,
+   "result": "equal"
+  },
+  "ios--Image-Slicing.imageset": {
+   "bytes": 18280,
+   "result": "equal"
+  },
+  "ios--Image-Template.imageset": {
+   "bytes": 18248,
+   "result": "equal"
+  },
+  "ios--Symbol-Custom.symbolset": {
+   "result": "refused",
+   "why": "/tmp/tmppjljk0zs/one.xcassets/Symbol-Custom.symbolset: error: unsupported asset type '.symbolset' (Symbol-Custom.symbolset); this watchOS writer compi"
+  },
+  "ios--Variant-Direction.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpukw5_3_b/one.xcassets/Variant-Direction.imageset: error: unsupported image set entry {'filename': 'left-to-right.png', 'idiom': 'universal', '"
+  },
+  "ios--Variant-Gamut.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpli1295nj/one.xcassets/Variant-Gamut.imageset: error: unsupported image set entry {'display-gamut': 'sRGB', 'filename': 'srgb.png', 'idiom': 'u"
+  },
+  "ios--Variant-MemoryGraphics.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpq1v2__l1/one.xcassets/Variant-MemoryGraphics.imageset: error: unsupported image set entry {'filename': 'm.png', 'graphics-feature-set': 'metal"
+  },
+  "ios--Variant-Platforms.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpimr2fhj8/one.xcassets/Variant-Platforms.imageset: error: unsupported image set entry {'filename': 'mac.png', 'idiom': 'mac', 'scale': '1x'}: o"
+  },
+  "ios--Variant-SizeClass.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpg0qexdix/one.xcassets/Variant-SizeClass.imageset: error: unsupported image set entry {'filename': 'compactcompact.png', 'height-class': 'compa"
+  },
+  "ios--Vector-PDF-Preserve.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpx7pvou2_/one.xcassets/Vector-PDF-Preserve.imageset: error: unsupported image set properties {'preserves-vector-representation': True}: only te"
+  },
+  "ios--Vector-PDF.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmp9nraj8gx/one.xcassets/Vector-PDF.imageset/v.pdf: error: not a PNG file (INIX_ACTOOL_STRICT=1: the viraptor path is not byte-equal to actool)"
+  },
+  "ios--Vector-SVG-Dark.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpk93iht45/one.xcassets/Vector-SVG-Dark.imageset/v.svg: error: unsupported PNG with the chunk http: not compared with actool (INIX-608) (INIX_AC"
+  },
+  "ios--Vector-SVG.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpwki9x5uz/one.xcassets/Vector-SVG.imageset: error: unsupported image set properties {'preserves-vector-representation': True}: only template-re"
+  },
+  "ios-mix560": {
+   "bytes": 45000,
+   "result": "equal"
+  },
+  "ios-mix560b": {
+   "result": "refused",
+   "why": "unsupported single-size iOS app icon 'AppIcon-DarkTinted': actool writes AppIcon-DarkTinted60x60@2x.png and AppIcon-DarkTinted76x76@2x~ipad.png scaled"
+  },
+  "ios-whole-darktinted": {
+   "result": "refused",
+   "why": "unsupported colour set variant in Colour-HighContrast.colorset: appearance other than dark (high contrast is not verified against actool)"
+  },
+  "ios-whole-legacy": {
+   "result": "refused",
+   "why": "unsupported colour set variant in Colour-HighContrast.colorset: appearance other than dark (high contrast is not verified against actool)"
+  },
+  "ios-whole-single": {
+   "result": "refused",
+   "why": "unsupported colour set variant in Colour-HighContrast.colorset: appearance other than dark (high contrast is not verified against actool)"
+  },
+  "macos--AccentColor.colorset": {
+   "bytes": 13960,
+   "result": "equal"
+  },
+  "macos--AppIcon.appiconset": {
+   "bytes": 27704,
+   "result": "equal"
+  },
+  "macos--Colour-Mac.colorset": {
+   "bytes": 18504,
+   "result": "equal"
+  },
+  "macos--Image-Mac-Template.imageset": {
+   "result": "refused",
+   "why": "/tmp/tmpc6h7l6vn/one.xcassets/Image-Mac-Template.imageset: error: unsupported macOS image set: only a list of images was compared with actool (INIX_AC"
+  },
+  "macos--Image-Mac.imageset": {
+   "bytes": 14456,
+   "result": "equal"
+  },
+  "macos-mix560": {
+   "bytes": 32760,
+   "result": "equal",
+   "writers": "agree"
+  },
+  "macos-whole": {
+   "result": "refused",
+   "why": "unsupported image set variant in Image-Mac-Template.imageset: image format 'v.pdf' (PDF and SVG vectors are not supported: actool rasterises them with"
+  }
+ },
+ "xcode": "27"
+}

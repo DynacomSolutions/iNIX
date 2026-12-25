@@ -1,0 +1,607 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-420",
+  "created_utc": "2026-10-22T21:24:57Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "97f5c1868ce4cbceaf3a9ac4e6b3b339c8bd2f90",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swbuild",
+      "version": "Swift Build 6.4.1 + patches (INIX-420)",
+      "sha256": "084bdf317fa324c7958bcf4d0a2b898f6c131c80f353c7f6528a04dfd669ea2d"
+    },
+    {
+      "name": "swift-build",
+      "version": "SwiftPM 6.4.1 + Swift Build patches (INIX-420)",
+      "sha256": "29f70fb99a8c52d54ac321b78635ce2051f3f713ff85ef8d444149cdab987df0"
+    },
+    {
+      "name": "swift-frontend",
+      "version": "Swift 6.4.1",
+      "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47"
+    },
+    {
+      "name": "rcodesign",
+      "version": "apple-codesign 0.29.0",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "fixture-swiftpm-resources",
+      "kind": "fixture",
+      "sha256": "a725a24de32c7fe29f6c9cfd1ae6fb8965acd9093459b690bc48f75dee2696b5",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/swiftpm-resources in this repository (asset catalogue, string catalogues, a nib; sha256 is of Package.swift)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swbuild-patched",
+      "kind": "toolchain",
+      "sha256": "084bdf317fa324c7958bcf4d0a2b898f6c131c80f353c7f6528a04dfd669ea2d",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "toolchains/swift-build-patched/swbuild: Swift Build 6.4.1 command line tool, patches 0001, 0002, 0004 to 0010 and 0013, build_swbuild.sh (two builds identical)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-build-patched",
+      "kind": "toolchain",
+      "sha256": "29f70fb99a8c52d54ac321b78635ce2051f3f713ff85ef8d444149cdab987df0",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "toolchains/swift-build-patched/swift-build: SwiftPM 6.4.1 driver with Swift Build linked in, patches 0001 to 0013, build_driver.sh (two builds identical)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-6.4.1",
+      "kind": "toolchain",
+      "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "swift.org 6.4.1 Ubuntu 24.04 release (swift-frontend)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "darwin-swift-sdk-bundle",
+      "kind": "sdk",
+      "sha256": "e5d192281b093db7ef70a4c08b1a62e3cbcc9dd78fbde666a848ad41cd711c7f",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool sdk build from the Xcode 27.0 SDKs, installed in ~/.swiftpm (sha256 is of swift-sdk.json)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "rcodesign-0.29.0",
+      "kind": "dependency",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "apple-codesign 0.29.0 x86_64-unknown-linux-musl release binary",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "throwaway-development-identity",
+      "kind": "credential-reference",
+      "sha256": "15b49ea432dc53becb4ee5f40e9b49f79d9009242a7621127a74ba956cf440db",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/ident.py via scripts/signing/fake_apple.py: a throwaway CA and certificate, no Apple account (sha256 is of the certificate; the key stays in scratch)",
+        "retrieved_utc": "2026-10-22T21:24:57Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "build-driver",
+      "argv": [
+        "systemd-run",
+        "...",
+        "env",
+        "PATCH_MAX=0013",
+        "scripts/swiftbuild/build_driver.sh",
+        "WORK",
+        "OUT"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "92459bd7d213fc51212915494887be889cf4c003d0dd8be4e550ec892a760d59",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-swbuild",
+      "argv": [
+        "systemd-run",
+        "...",
+        "scripts/swiftbuild/build_swbuild.sh",
+        "WORK",
+        "OUT"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "82ba4896ac95ed951eb8f7b347407f93224e95a171332ff7dbd66894d47cc5f6",
+      "log_sanitised": true
+    },
+    {
+      "id": "swbplist-run",
+      "argv": [
+        "bash",
+        "scripts/repro-signed/swbplist/run.sh",
+        "WORK",
+        "DOWNLOADS",
+        "3"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "9d545d7fbbd9d6b262dcd96283ef4ce533688000c5dc1fd904af23529e3a8dd5",
+      "log_sanitised": true
+    },
+    {
+      "id": "swbapp-run",
+      "argv": [
+        "bash",
+        "scripts/repro-signed/swbapp/run.sh",
+        "WORK",
+        "DOWNLOADS",
+        "3"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "732ddf3db1281db0efc29877c4cacf295d1e12a40973dbe6cd1014782249d4f1",
+      "log_sanitised": true
+    },
+    {
+      "id": "swbapp-control",
+      "argv": [
+        "bash",
+        "scripts/repro-signed/swbapp/run.sh",
+        "WORK",
+        "DOWNLOADS",
+        "3"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "4a259501ca664ad523e604912a52b953dbaf8557233dc6394e05903da3a4d6af",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-default",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-default-a",
+        "swb-default-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "5c554ed0f5a45dfaf73e2e1cfbe72937cf008707ee52d811e36d152575722aba",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-fixed",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-fixed-a",
+        "swb-fixed-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nomap",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nomap-a",
+        "swb-nomap-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "4a4931c0b8802203e4471acad75618fe301f4a28fad82071f630f9519f8e0b87",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nocache",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nocache-a",
+        "swb-nocache-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "06204f88801962cf46a3e29684064bda51df368e8787dd442160c162916797ae",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nohash",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nohash-a",
+        "swb-nohash-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "verdict-swb",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--verdict",
+        "res"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "67b709f761a62ceb5b5b1f6f83d3d2620722e53bbaf5f76e0b6f37c7cb78678d",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-swbplist",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/swbplist/verdict.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-compare",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "931210b0c1cdbe4b6eca31ca908d0d63cabc3732970d6c6024c4644f45b793c5",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-inputs",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/offline-rebuild/inputs.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "875cf924062b067d0c78a02906a40933db9aacc74c7455c7c6058513189d8050",
+      "log_sanitised": true
+    },
+    {
+      "id": "inputs-verify",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/offline-rebuild/inputs.py",
+        "verify"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T21:24:57Z",
+      "log_sha256": "f9dbd6cd26c2dadaa394d6b1d08656079c2991ae6d15e7999e54bba31148f460",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "app-run1-ResApp.dmg",
+      "path": "app/pk/run-1/out/ResApp.dmg",
+      "sha256": "0d83821fc5ddd826e85c5d17dcc54872d05e042f477a4ea9e45b98c22da8b6c1"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Info.plist",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Info.plist",
+      "sha256": "91414b8b4e597d60fe87f5a06649dc164257e50365876d7db917134389ecba43"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon60x60@2x.png",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/AppIcon60x60@2x.png",
+      "sha256": "d33eb5cfab3d751f17aec847739865d5d99c95e646b7d2e38f1704bea7ec4d8a"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon76x76@2x~ipad.png",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/AppIcon76x76@2x~ipad.png",
+      "sha256": "838e6b13ec58c3e985a43c0508b60a704ffef9416b01ff52b280d7b821532ea9"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Assets.car",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/Assets.car",
+      "sha256": "4438348eafb673d77df83db14fde2627c646201ee4068d12b0c53e458566f722"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-BadgeView.nib",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/BadgeView.nib",
+      "sha256": "bf8379f4dc20a7efce774d25b3bbbdf4eda3f634187fdd4869d3bc2ecbe21430"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Info.plist",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/Info.plist",
+      "sha256": "07d841a20ae8456f9cd008e48f077421d724d52d17b0891786bb9da8fca9c57d"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-PkgInfo",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ResApp",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/ResApp",
+      "sha256": "e41ebb0d08a0917861dbdaf352da405526920017208f928cd6b4445e7680ea33"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-_CodeSignature-CodeResources",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/_CodeSignature/CodeResources",
+      "sha256": "972e7ed57b44d8b0ff08ff44431a65f14f4e442459814f0e9d6ffc5809b097d4"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.strings",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/ar.lproj/Localizable.strings",
+      "sha256": "091b0937f6d58ce671e5246d88014885ee3bf23992d3191bcb706679ca9c9b18"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.stringsdict",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/ar.lproj/Localizable.stringsdict",
+      "sha256": "1d9e0f23b7bb53af1ddae7b58cafd005368aab31141f1360d9356838da46aa63"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-embedded.mobileprovision",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/embedded.mobileprovision",
+      "sha256": "664210b13f8ca27e8e6a4a42142b903ee8351bed98ac217d89249a084d7c0370"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.strings",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/en.lproj/Localizable.strings",
+      "sha256": "41c3d4f747fa35673954f2ceb2131b7f832c6b147a1f50ba388541f1525fa2f2"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.stringsdict",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/en.lproj/Localizable.stringsdict",
+      "sha256": "9aa1d7de24f3d41196ad8d8aa4bbe5cac3b27db81d02f0e23407834c818236e0"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.strings",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/fr.lproj/Localizable.strings",
+      "sha256": "5b60afab134f59043ccaf0d5a8272dcc5b43531e02ab51450f2e7313d71d02e6"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.stringsdict",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/fr.lproj/Localizable.stringsdict",
+      "sha256": "d03b8d6da069f207ad288fede09c7c2d4883c96eb974e7afb259976ee2c5b7ca"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.strings",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/ja.lproj/Localizable.strings",
+      "sha256": "8c31d89f08a85d0a15339fb33e8ea0df5e87ae3b9f274f5f7c5cb3ce3f7cd962"
+    },
+    {
+      "id": "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.stringsdict",
+      "path": "app/pk/run-1/out/ResApp.xcarchive/Products/Applications/ResApp.app/ja.lproj/Localizable.stringsdict",
+      "sha256": "08bb2eda7d2e9cf66c82eb31c509a17bd7b9d6565fa069a957f573aab8f7faa4"
+    },
+    {
+      "id": "app-run1-export-ExportOptions.plist",
+      "path": "app/pk/run-1/out/export/ExportOptions.plist",
+      "sha256": "d10a6c4a5f1fbe816cd44f17156e12dd2fed7d1f243791e679020daae61c8884"
+    },
+    {
+      "id": "app-run1-export-ResApp.ipa",
+      "path": "app/pk/run-1/out/export/ResApp.ipa",
+      "sha256": "fe35d4f3b66d058067f1302aad89814c53193cc3a047548a4fceff414be66caa"
+    },
+    {
+      "id": "sums-unset-1",
+      "path": "app/sums/unset-1",
+      "sha256": "0880a57c2fbc98d5de37bb321ef2b5c0b38f57d3f68dd50243c658812a9c8aba"
+    },
+    {
+      "id": "sums-unset-2",
+      "path": "app/sums/unset-2",
+      "sha256": "0880a57c2fbc98d5de37bb321ef2b5c0b38f57d3f68dd50243c658812a9c8aba"
+    },
+    {
+      "id": "sums-unset-3",
+      "path": "app/sums/unset-3",
+      "sha256": "0880a57c2fbc98d5de37bb321ef2b5c0b38f57d3f68dd50243c658812a9c8aba"
+    },
+    {
+      "id": "src-scripts-repro-signed-swbapp-pack.py",
+      "path": "scripts/repro-signed/swbapp/pack.py",
+      "sha256": "32878a08abdff948d59c155f87c631d39bbf2682e5bfeac8a21ef70c063a38a4"
+    },
+    {
+      "id": "src-scripts-repro-signed-swbapp-run.sh",
+      "path": "scripts/repro-signed/swbapp/run.sh",
+      "sha256": "d7c2c7ce3fb78dc39c70a2a11a4aaafecb09e6ef8b01dc24ba900aa3a64549a0"
+    },
+    {
+      "id": "src-scripts-swiftbuild-build_swbuild.sh",
+      "path": "scripts/swiftbuild/build_swbuild.sh",
+      "sha256": "79d60ee61e3da75ab38f1320e2cf1e3e088d85a1e1024f4cdc15e588ee5a3296"
+    },
+    {
+      "id": "src-scripts-swiftbuild-patches-0013-SWBUtil-write-property-lists-with-sorted-keys-on-Linux.patch",
+      "path": "scripts/swiftbuild/patches/0013-SWBUtil-write-property-lists-with-sorted-keys-on-Linux.patch",
+      "sha256": "9b1ae15af76322ccc1eebd5d2d0345ad54a9f343d6f3694265546d53795c3652"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "fixed Swift package; no project ingestion"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "swbapp-run",
+        "swbplist-run"
+      ],
+      "output_ids": [
+        "sums-unset-1",
+        "sums-unset-2",
+        "sums-unset-3"
+      ],
+      "reason": "Swift Build (patched swbuild) of examples/swiftpm-resources for iOS and the iOS simulator, SWIFT_DETERMINISTIC_HASHING unset: the .app trees are identical in 3 runs"
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "swbapp-run"
+      ],
+      "output_ids": [
+        "sums-unset-1",
+        "sums-unset-2",
+        "sums-unset-3"
+      ],
+      "reason": "ld64.lld through Swift Build; the executable is part of the compared app trees"
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "swbplist-run",
+        "swbapp-run"
+      ],
+      "output_ids": [
+        "sums-unset-1",
+        "sums-unset-2",
+        "sums-unset-3"
+      ],
+      "reason": "Info.plist, Localizable.strings and .stringsdict written with sorted keys (patch 0013); asset catalogue and nib through the 3.INIX-078 stand-ins"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "swbapp-run"
+      ],
+      "output_ids": [
+        "app-run1-ResApp.xcarchive-Info.plist",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon60x60@2x.png",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon76x76@2x~ipad.png",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Assets.car",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-BadgeView.nib",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Info.plist",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-PkgInfo",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ResApp",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-_CodeSignature-CodeResources",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-embedded.mobileprovision",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon76x76@2x~ipad.png",
+        "app-run1-export-ResApp.ipa",
+        "app-run1-ResApp.dmg"
+      ],
+      "reason": ".xcarchive, .ipa and a UDIF .dmg of the iOS .app; compare.py finds 21 of 21 files identical in runs 1 and 2, and 1 and 3"
+    },
+    "signing": {
+      "status": "pass",
+      "command_ids": [
+        "swbapp-run"
+      ],
+      "output_ids": [
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon60x60@2x.png",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-AppIcon76x76@2x~ipad.png",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Assets.car",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-BadgeView.nib",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-Info.plist",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-PkgInfo",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ResApp",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-_CodeSignature-CodeResources",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ar.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-embedded.mobileprovision",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-en.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-fr.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.strings",
+        "app-run1-ResApp.xcarchive-Products-Applications-ResApp.app-ja.lproj-Localizable.stringsdict",
+        "app-run1-ResApp.dmg"
+      ],
+      "reason": "rcodesign with a throwaway development identity and the entitlements of a throwaway profile, signing time pinned"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple notarisation or installer-package signing"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-swbuild-before-0013",
+      "stage": "resource_processing",
+      "description": "The swbuild before patch 0013, SWIFT_DETERMINISTIC_HASHING unset, must give differing app trees",
+      "command_id": "swbapp-control",
+      "expected_failure": "Info.plist, Localizable.strings and .stringsdict key order, CodeResources and the executable signature",
+      "result": "pass"
+    },
+    {
+      "id": "neg-swb-nocache",
+      "stage": "compile",
+      "description": "Two swb-pass builds inside their different run directories must differ although prefix maps are set",
+      "command_id": "compare-swb-nocache",
+      "expected_failure": "__swift_modhash and the Clang module cache hash directory follow from the search-path text",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Patch 0013 makes Swift Build write every property list with sorted keys on Linux (Foundation there orders a binary plist by dictionary iteration, and Swift's stable-order shim is disabled on Linux). The .app of examples/swiftpm-resources built by the patched swbuild is identical in 3 runs with SWIFT_DETERMINISTIC_HASHING unset (and set), and the signed .xcarchive, .ipa and .dmg made from it with rcodesign are identical (21 of 21 files). The swbuild before the patch differs in the same setup. The patched swbuild and swift-build driver were each built twice with identical results and installed. Not shown: a Swift Build macOS .app (package_pif.py writes iOS apps only), Apple tools, notarisation, runtime."
+  }
+}

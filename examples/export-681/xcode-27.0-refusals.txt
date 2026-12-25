@@ -1,0 +1,33 @@
+=====BEGIN export-1=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string></string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 18:59:41.716 xcodebuild[1894:9893] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_18-59-41.716.xcdistributionlogs".
+error: exportArchive No Team Found in Archive
+  Use the Signing & Capabilities editor to assign a team to the targets and build a new archive.
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-1=====
+=====BEGIN export-2=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>EXAMPLE001</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string></string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 18:59:42.355 xcodebuild[1901:9939] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_18-59-42.355.xcdistributionlogs".
+error: exportArchive No signing certificate "iOS Distribution" found
+  No "iOS Distribution" signing certificate matching team ID "EXAMPLE001" with a private key was found.
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-2=====
+=====BEGIN export-3=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>EXAMPLE001</string><key>signingStyle</key><string>automatic</string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 18:59:42.879 xcodebuild[1906:9970] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_18-59-42.878.xcdistributionlogs".
+error: exportArchive No profiles for 'dev.inix.throwaway' were found
+  Xcode couldn't find any iOS App Store provisioning profiles matching 'dev.inix.throwaway'. Automatic signing is disabled and unable to generate a profile. To enable automatic signing, pass -allowProvisioningUpdates to xcodebuild.
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-3=====

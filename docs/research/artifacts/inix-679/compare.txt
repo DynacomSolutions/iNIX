@@ -1,0 +1,15 @@
+EQ              signatures-as-committed
+EQ              asan
+EQ              ubsan
+EQ              coverage-c
+EQ              coverage-swift
+EQ              backdeploy
+EQ              asan-from-other-directory
+EQ              load-linux-built
+METAL-ELSEWHERE load-linux-built/metallib  ours: REJECT Failed(what: "no Metal device"); Mac: ACCEPT device=Apple Paravirtual device functions=["add_arrays"] pipeline threads 1024
+EQ              load-apple-built-control
+METAL-ELSEWHERE load-apple-built-control/metallib  ours: REJECT Failed(what: "no Metal device"); Mac: ACCEPT device=Apple Paravirtual device functions=["add_arrays"] pipeline threads 1024
+REFUSED         load-negative-control/mom  REJECT Failed(what: "NSManagedObjectModel(contentsOf:) returned nil")
+REFUSED         load-negative-control/mlmodelc  REJECT Error Domain=com.apple.CoreML Code=0 "Unable to load model: file://$REPO/examples/vm-runtime-fixtures/src/. Compile the model with Xcode or `MLModel.comp
+11 of 11 sections EQ or METAL-ELSEWHERE; 0 failing
+rc=0

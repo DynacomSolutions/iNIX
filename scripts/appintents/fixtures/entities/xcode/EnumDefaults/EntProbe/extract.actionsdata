@@ -1,0 +1,252 @@
+{
+ "actions": {
+  "DefaultsIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.DefaultsIntent",
+   "identifier": "DefaultsIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe14DefaultsIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe14DefaultsIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "alpha",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Alpha"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "First"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "beta",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Beta"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Fifth"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "gamma",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Gamma"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "gamma"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "delta",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Delta"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "delta"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "epsilon",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Epsilon"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "epsilon"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "sameA",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Same A"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "sameA"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "sameB",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Same B"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "sameB"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "RawKind"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Defaults"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

@@ -1,0 +1,25 @@
+{
+ "artefact": "CatalystLab-maccatalyst-adhoc-min26.zip",
+ "bundle_id": "uk.co.dynacom.inix.ioslab",
+ "window_s": 40,
+ "entitlements": "as signed",
+ "stand_in": "dxrun DXRUN_BOOTSTRAP_SELF=1 (host-side launchd bootstrap, answers 'no such service')",
+ "exited_by_itself_after_s": 3.0,
+ "exit": -6,
+ "bootstrap_lookups_answered": 3,
+ "services_looked_up": [
+  "com.apple.logd",
+  "com.apple.secinitd",
+  "com.apple.system.notification_center"
+ ],
+ "blocked_on": "libsystem_secinit: Failed to look up com.apple.secinitd. Session shutting down?",
+ "lifecycle": "refused",
+ "output_tail": [
+  "dxrun: bootstrap look-up \"com.apple.logd\" routine 0x400000cf -> no such service (reply 0xc03)",
+  "dxrun: bootstrap look-up \"com.apple.system.notification_center\" routine 0x400000cf -> no such service (reply 0xc03)",
+  "dxrun: bootstrap look-up \"com.apple.secinitd\" routine 0x40000324 -> no such service (reply 0xc03)",
+  "dxrun: abort_with_payload ns=18 code=0x3 reason=Failed to look up com.apple.secinitd. Session shutting down?",
+  "qemu: uncaught target signal 6 (Aborted) - core dumped",
+  "timeout: the monitored command dumped core"
+ ]
+}

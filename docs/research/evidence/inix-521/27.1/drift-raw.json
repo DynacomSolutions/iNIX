@@ -1,0 +1,931 @@
+{
+ "sdk": {
+  "swiftinterface": {
+   "status": "drift",
+   "units": [
+    "iPhoneOS.sdk: Frameworks/AVFAudio.framework",
+    "iPhoneOS.sdk: Frameworks/AVKit.framework",
+    "iPhoneOS.sdk: Frameworks/AVSystemRouting.framework",
+    "iPhoneOS.sdk: Frameworks/Accessibility.framework",
+    "iPhoneOS.sdk: Frameworks/AccessoryLiveActivities.framework",
+    "iPhoneOS.sdk: Frameworks/AccessoryNotifications.framework",
+    "iPhoneOS.sdk: Frameworks/AccessorySetupKit.framework",
+    "iPhoneOS.sdk: Frameworks/AccessoryTransportExtension.framework",
+    "iPhoneOS.sdk: Frameworks/ActivityKit.framework",
+    "iPhoneOS.sdk: Frameworks/AdAttributionKit.framework",
+    "iPhoneOS.sdk: Frameworks/AlarmKit.framework",
+    "iPhoneOS.sdk: Frameworks/AppIntents.framework",
+    "iPhoneOS.sdk: Frameworks/AppIntentsTypeSupport.framework",
+    "iPhoneOS.sdk: Frameworks/AppManagedFeatures.framework",
+    "iPhoneOS.sdk: Frameworks/AppMigrationKit.framework",
+    "iPhoneOS.sdk: Frameworks/AssetsLibrary.framework",
+    "iPhoneOS.sdk: Frameworks/Assignables.framework",
+    "iPhoneOS.sdk: Frameworks/AudioAccessoryKit.framework",
+    "iPhoneOS.sdk: Frameworks/AudioToolbox.framework",
+    "iPhoneOS.sdk: Frameworks/AuthenticationServices.framework",
+    "iPhoneOS.sdk: Frameworks/AutomatedDeviceEnrollment.framework",
+    "iPhoneOS.sdk: Frameworks/AutomaticAssessmentConfiguration.framework",
+    "iPhoneOS.sdk: Frameworks/BackgroundAssets.framework",
+    "iPhoneOS.sdk: Frameworks/BrowserEngineCore.framework",
+    "iPhoneOS.sdk: Frameworks/BrowserEngineKit.framework",
+    "iPhoneOS.sdk: Frameworks/BrowserKit.framework",
+    "iPhoneOS.sdk: Frameworks/CarKey.framework",
+    "iPhoneOS.sdk: Frameworks/Charts.framework",
+    "iPhoneOS.sdk: Frameworks/Cinematic.framework",
+    "iPhoneOS.sdk: Frameworks/ClassKitUI.framework",
+    "iPhoneOS.sdk: Frameworks/ClockKit.framework",
+    "iPhoneOS.sdk: Frameworks/CloudKit.framework",
+    "iPhoneOS.sdk: Frameworks/ColorSync.framework",
+    "iPhoneOS.sdk: Frameworks/Combine.framework",
+    "iPhoneOS.sdk: Frameworks/ComputeGraph.framework",
+    "iPhoneOS.sdk: Frameworks/ContactProvider.framework",
+    "iPhoneOS.sdk: Frameworks/Contacts.framework",
+    "iPhoneOS.sdk: Frameworks/ContactsUI.framework",
+    "iPhoneOS.sdk: Frameworks/CoreAI.framework",
+    "iPhoneOS.sdk: Frameworks/CoreAudioKit.framework",
+    "iPhoneOS.sdk: Frameworks/CoreData.framework",
+    "iPhoneOS.sdk: Frameworks/CoreGraphics.framework",
+    "iPhoneOS.sdk: Frameworks/CoreML.framework",
+    "iPhoneOS.sdk: Frameworks/CoreMedia.framework",
+    "iPhoneOS.sdk: Frameworks/CoreMotion.framework",
+    "iPhoneOS.sdk: Frameworks/CoreNFC.framework",
+    "iPhoneOS.sdk: Frameworks/CoreSpotlight.framework",
+    "iPhoneOS.sdk: Frameworks/CoreTelephony.framework",
+    "iPhoneOS.sdk: Frameworks/CoreText.framework",
+    "iPhoneOS.sdk: Frameworks/CoreTransferable.framework",
+    "iPhoneOS.sdk: Frameworks/CoreVideo.framework",
+    "iPhoneOS.sdk: Frameworks/CrashReportExtension.framework",
+    "iPhoneOS.sdk: Frameworks/CreateML.framework",
+    "iPhoneOS.sdk: Frameworks/CreateMLComponents.framework",
+    "iPhoneOS.sdk: Frameworks/CryptoKit.framework",
+    "iPhoneOS.sdk: Frameworks/CryptoTokenKit.framework",
+    "iPhoneOS.sdk: Frameworks/DataDetection.framework",
+    "iPhoneOS.sdk: Frameworks/DeclaredAgeRange.framework",
+    "iPhoneOS.sdk: Frameworks/DeveloperToolsSupport.framework",
+    "iPhoneOS.sdk: Frameworks/DeviceActivity.framework",
+    "iPhoneOS.sdk: Frameworks/DeviceDiscoveryExtension.framework",
+    "iPhoneOS.sdk: Frameworks/DeviceDiscoveryUI.framework",
+    "iPhoneOS.sdk: Frameworks/DockKit.framework",
+    "iPhoneOS.sdk: Frameworks/EnergyKit.framework",
+    "iPhoneOS.sdk: Frameworks/EventKit.framework",
+    "iPhoneOS.sdk: Frameworks/EventKitUI.framework",
+    "iPhoneOS.sdk: Frameworks/ExtensionFoundation.framework",
+    "iPhoneOS.sdk: Frameworks/ExtensionKit.framework",
+    "iPhoneOS.sdk: Frameworks/ExternalAccessory.framework",
+    "iPhoneOS.sdk: Frameworks/FamilyControls.framework",
+    "iPhoneOS.sdk: Frameworks/FileProvider.framework",
+    "iPhoneOS.sdk: Frameworks/FinanceKit.framework",
+    "iPhoneOS.sdk: Frameworks/FinanceKitUI.framework",
+    "iPhoneOS.sdk: Frameworks/Foundation.framework",
+    "iPhoneOS.sdk: Frameworks/FoundationModels.framework",
+    "iPhoneOS.sdk: Frameworks/GameController.framework",
+    "iPhoneOS.sdk: Frameworks/GameKit.framework",
+    "iPhoneOS.sdk: Frameworks/GameSave.framework",
+    "iPhoneOS.sdk: Frameworks/GeoToolbox.framework",
+    "iPhoneOS.sdk: Frameworks/GroupActivities.framework",
+    "iPhoneOS.sdk: Frameworks/HealthKit.framework",
+    "iPhoneOS.sdk: Frameworks/HealthKitUI.framework",
+    "iPhoneOS.sdk: Frameworks/HomeKit.framework",
+    "iPhoneOS.sdk: Frameworks/IdentityDocumentServices.framework",
+    "iPhoneOS.sdk: Frameworks/IdentityDocumentServicesUI.framework",
+    "iPhoneOS.sdk: Frameworks/IdentityLookup.framework",
+    "iPhoneOS.sdk: Frameworks/ImageIO.framework",
+    "iPhoneOS.sdk: Frameworks/ImagePlayground.framework",
+    "iPhoneOS.sdk: Frameworks/ImmersiveMediaSupport.framework",
+    "iPhoneOS.sdk: Frameworks/JournalingSuggestions.framework",
+    "iPhoneOS.sdk: Frameworks/LightweightCodeRequirements.framework",
+    "iPhoneOS.sdk: Frameworks/LinkPresentation.framework",
+    "iPhoneOS.sdk: Frameworks/LinkSecurity.framework",
+    "iPhoneOS.sdk: Frameworks/LiveCommunicationKit.framework",
+    "iPhoneOS.sdk: Frameworks/LocalAuthentication.framework",
+    "iPhoneOS.sdk: Frameworks/LocalAuthenticationEmbeddedUI.framework",
+    "iPhoneOS.sdk: Frameworks/LockedCameraCapture.framework",
+    "iPhoneOS.sdk: Frameworks/ManagedApp.framework",
+    "iPhoneOS.sdk: Frameworks/ManagedAppDistribution.framework",
+    "iPhoneOS.sdk: Frameworks/ManagedSettings.framework",
+    "iPhoneOS.sdk: Frameworks/ManagedSettingsUI.framework",
+    "iPhoneOS.sdk: Frameworks/MapKit.framework",
+    "iPhoneOS.sdk: Frameworks/MarketplaceKit.framework",
+    "iPhoneOS.sdk: Frameworks/MatterSupport.framework",
+    "iPhoneOS.sdk: Frameworks/MediaAccessibility.framework",
+    "iPhoneOS.sdk: Frameworks/MediaDevice.framework",
+    "iPhoneOS.sdk: Frameworks/MediaIntelligence.framework",
+    "iPhoneOS.sdk: Frameworks/MediaIntents.framework",
+    "iPhoneOS.sdk: Frameworks/MediaPlayer.framework",
+    "iPhoneOS.sdk: Frameworks/MediaToolbox.framework",
+    "iPhoneOS.sdk: Frameworks/MessageUI.framework",
+    "iPhoneOS.sdk: Frameworks/Messages.framework",
+    "iPhoneOS.sdk: Frameworks/MetalPerformanceShadersGraph.framework",
+    "iPhoneOS.sdk: Frameworks/MetricKit.framework",
+    "iPhoneOS.sdk: Frameworks/MusicKit.framework",
+    "iPhoneOS.sdk: Frameworks/MusicUnderstanding.framework",
+    "iPhoneOS.sdk: Frameworks/NearbyInteraction.framework",
+    "iPhoneOS.sdk: Frameworks/Network.framework",
+    "iPhoneOS.sdk: Frameworks/NetworkExtension.framework",
+    "iPhoneOS.sdk: Frameworks/NowPlaying.framework",
+    "iPhoneOS.sdk: Frameworks/PDFKit.framework",
+    "iPhoneOS.sdk: Frameworks/PaperKit.framework",
+    "iPhoneOS.sdk: Frameworks/PencilKit.framework",
+    "iPhoneOS.sdk: Frameworks/PermissionKit.framework",
+    "iPhoneOS.sdk: Frameworks/Photos.framework",
+    "iPhoneOS.sdk: Frameworks/PhotosUI.framework",
+    "iPhoneOS.sdk: Frameworks/ProximityReader.framework",
+    "iPhoneOS.sdk: Frameworks/QuickLook.framework",
+    "iPhoneOS.sdk: Frameworks/QuickLookThumbnailing.framework",
+    "iPhoneOS.sdk: Frameworks/RealityFoundation.framework",
+    "iPhoneOS.sdk: Frameworks/RealityKit.framework",
+    "iPhoneOS.sdk: Frameworks/RelevanceKit.framework",
+    "iPhoneOS.sdk: Frameworks/RoomPlan.framework",
+    "iPhoneOS.sdk: Frameworks/SafariServices.framework",
+    "iPhoneOS.sdk: Frameworks/ScreenCaptureKit.framework",
+    "iPhoneOS.sdk: Frameworks/SecureElementCredential.framework",
+    "iPhoneOS.sdk: Frameworks/SecurityUI.framework",
+    "iPhoneOS.sdk: Frameworks/SensitiveContentAnalysis.framework",
+    "iPhoneOS.sdk: Frameworks/SensorKit.framework",
+    "iPhoneOS.sdk: Frameworks/ServicesAccountLinking.framework",
+    "iPhoneOS.sdk: Frameworks/SharedWithYou.framework",
+    "iPhoneOS.sdk: Frameworks/SharedWithYouCore.framework",
+    "iPhoneOS.sdk: Frameworks/ShazamKit.framework",
+    "iPhoneOS.sdk: Frameworks/SoundAnalysis.framework",
+    "iPhoneOS.sdk: Frameworks/Speech.framework",
+    "iPhoneOS.sdk: Frameworks/StateReporting.framework",
+    "iPhoneOS.sdk: Frameworks/StickerKit.framework",
+    "iPhoneOS.sdk: Frameworks/StoreKit.framework",
+    "iPhoneOS.sdk: Frameworks/StoreKitTest.framework",
+    "iPhoneOS.sdk: Frameworks/SuggestedActions.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftData.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftUICore.framework",
+    "iPhoneOS.sdk: Frameworks/Symbols.framework",
+    "iPhoneOS.sdk: Frameworks/TabularData.framework",
+    "iPhoneOS.sdk: Frameworks/TelephonyMessagingKit.framework",
+    "iPhoneOS.sdk: Frameworks/TipKit.framework",
+    "iPhoneOS.sdk: Frameworks/TouchController.framework",
+    "iPhoneOS.sdk: Frameworks/Translation.framework",
+    "iPhoneOS.sdk: Frameworks/TranslationUIProvider.framework",
+    "iPhoneOS.sdk: Frameworks/TrustInsights.framework",
+    "iPhoneOS.sdk: Frameworks/UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/USDKit.framework",
+    "iPhoneOS.sdk: Frameworks/VideoSubscriberAccount.framework",
+    "iPhoneOS.sdk: Frameworks/VideoToolbox.framework",
+    "iPhoneOS.sdk: Frameworks/Vision.framework",
+    "iPhoneOS.sdk: Frameworks/VisionKit.framework",
+    "iPhoneOS.sdk: Frameworks/VisualIntelligence.framework",
+    "iPhoneOS.sdk: Frameworks/WeatherKit.framework",
+    "iPhoneOS.sdk: Frameworks/WebKit.framework",
+    "iPhoneOS.sdk: Frameworks/WiFiAware.framework",
+    "iPhoneOS.sdk: Frameworks/WiFiInfrastructure.framework",
+    "iPhoneOS.sdk: Frameworks/WidgetKit.framework",
+    "iPhoneOS.sdk: Frameworks/WirelessInsights.framework",
+    "iPhoneOS.sdk: Frameworks/WorkoutKit.framework",
+    "iPhoneOS.sdk: Frameworks/_AVKit_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_AdAttributionKit_StoreKit.framework",
+    "iPhoneOS.sdk: Frameworks/_AppIntents_HealthKit.framework",
+    "iPhoneOS.sdk: Frameworks/_AppIntents_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_AppIntents_UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/_AuthenticationServices_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_Contacts_AppIntents.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreData_CloudKit.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreLocationUI_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreLocation_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreMotion_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreNFC_UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreSpotlight_FoundationModels.framework",
+    "iPhoneOS.sdk: Frameworks/_DataDetection_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_DeviceActivity_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_DeviceDiscoveryUI_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_FinanceKit_AppIntents.framework",
+    "iPhoneOS.sdk: Frameworks/_FoundationModels_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_FoundationModels_UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/_GameController_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_GeoToolbox_AppIntents.framework",
+    "iPhoneOS.sdk: Frameworks/_GroupActivities_UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/_HomeKit_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_Intents_TipKit.framework",
+    "iPhoneOS.sdk: Frameworks/_LinkPresentation_AppIntents.framework"
+   ],
+   "count": 464
+  },
+  "headers": {
+   "status": "drift",
+   "units": [
+    "iPhoneOS.sdk: Frameworks/AVFoundation.framework",
+    "iPhoneOS.sdk: Frameworks/AVKit.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftUICore.framework",
+    "iPhoneOS.sdk: Frameworks/UIKit.framework",
+    "iPhoneOS.sdk: usr/include/AvailabilityInternal.h",
+    "iPhoneOS.sdk: usr/include/AvailabilityVersions.h",
+    "iPhoneOS.sdk: usr/include/sys",
+    "iPhoneSimulator.sdk: Frameworks/AVFoundation.framework",
+    "iPhoneSimulator.sdk: Frameworks/AVKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/SwiftUICore.framework",
+    "iPhoneSimulator.sdk: Frameworks/UIKit.framework",
+    "iPhoneSimulator.sdk: usr/include/AvailabilityInternal.h",
+    "iPhoneSimulator.sdk: usr/include/AvailabilityVersions.h",
+    "iPhoneSimulator.sdk: usr/include/sys"
+   ],
+   "count": 14
+  },
+  "tbd": {
+   "status": "drift",
+   "units": [
+    "iPhoneOS.sdk: Frameworks/AVFoundation.framework",
+    "iPhoneOS.sdk: Frameworks/AVKit.framework",
+    "iPhoneOS.sdk: Frameworks/CoreMotion.framework",
+    "iPhoneOS.sdk: Frameworks/CoreSpotlight.framework",
+    "iPhoneOS.sdk: Frameworks/IdentityDocumentServices.framework",
+    "iPhoneOS.sdk: Frameworks/IdentityDocumentServicesUI.framework",
+    "iPhoneOS.sdk: Frameworks/ImagePlayground.framework",
+    "iPhoneOS.sdk: Frameworks/LocalAuthentication.framework",
+    "iPhoneOS.sdk: Frameworks/LocalAuthenticationEmbeddedUI.framework",
+    "iPhoneOS.sdk: Frameworks/PassKit.framework",
+    "iPhoneOS.sdk: Frameworks/Photos.framework",
+    "iPhoneOS.sdk: Frameworks/PhotosUI.framework",
+    "iPhoneOS.sdk: Frameworks/QuartzCore.framework",
+    "iPhoneOS.sdk: Frameworks/QuickLook.framework",
+    "iPhoneOS.sdk: Frameworks/ScreenTime.framework",
+    "iPhoneOS.sdk: Frameworks/Security.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/SwiftUICore.framework",
+    "iPhoneOS.sdk: Frameworks/Symbols.framework",
+    "iPhoneOS.sdk: Frameworks/Translation.framework",
+    "iPhoneOS.sdk: Frameworks/TranslationUIProvider.framework",
+    "iPhoneOS.sdk: Frameworks/UIKit.framework",
+    "iPhoneOS.sdk: Frameworks/VisualIntelligence.framework",
+    "iPhoneOS.sdk: Frameworks/WeatherKit.framework",
+    "iPhoneOS.sdk: Frameworks/_CoreSpotlight_FoundationModels.framework",
+    "iPhoneOS.sdk: Frameworks/_PhotosUI_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_PhotosUI_WidgetKit.framework",
+    "iPhoneOS.sdk: Frameworks/_Photos_AppIntents.framework",
+    "iPhoneOS.sdk: Frameworks/_QuickLook_SwiftUI.framework",
+    "iPhoneOS.sdk: Frameworks/_Translation_SwiftUI.framework",
+    "iPhoneOS.sdk: SubFrameworks/FocusEngine.framework",
+    "iPhoneOS.sdk: usr/lib",
+    "iPhoneSimulator.sdk: Frameworks/AVFoundation.framework",
+    "iPhoneSimulator.sdk: Frameworks/AVKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/CoreMotion.framework",
+    "iPhoneSimulator.sdk: Frameworks/CoreSpotlight.framework",
+    "iPhoneSimulator.sdk: Frameworks/IdentityDocumentServices.framework",
+    "iPhoneSimulator.sdk: Frameworks/IdentityDocumentServicesUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/ImagePlayground.framework",
+    "iPhoneSimulator.sdk: Frameworks/LocalAuthentication.framework",
+    "iPhoneSimulator.sdk: Frameworks/LocalAuthenticationEmbeddedUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/PassKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/Photos.framework",
+    "iPhoneSimulator.sdk: Frameworks/PhotosUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/QuartzCore.framework",
+    "iPhoneSimulator.sdk: Frameworks/QuickLook.framework",
+    "iPhoneSimulator.sdk: Frameworks/ScreenTime.framework",
+    "iPhoneSimulator.sdk: Frameworks/Security.framework",
+    "iPhoneSimulator.sdk: Frameworks/SwiftUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/SwiftUICore.framework",
+    "iPhoneSimulator.sdk: Frameworks/Symbols.framework",
+    "iPhoneSimulator.sdk: Frameworks/Translation.framework",
+    "iPhoneSimulator.sdk: Frameworks/TranslationUIProvider.framework",
+    "iPhoneSimulator.sdk: Frameworks/UIKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/WeatherKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/_CoreSpotlight_FoundationModels.framework",
+    "iPhoneSimulator.sdk: Frameworks/_PhotosUI_SwiftUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/_PhotosUI_WidgetKit.framework",
+    "iPhoneSimulator.sdk: Frameworks/_Photos_AppIntents.framework",
+    "iPhoneSimulator.sdk: Frameworks/_QuickLook_SwiftUI.framework",
+    "iPhoneSimulator.sdk: Frameworks/_Translation_SwiftUI.framework",
+    "iPhoneSimulator.sdk: SubFrameworks/FocusEngine.framework",
+    "iPhoneSimulator.sdk: usr/lib"
+   ],
+   "count": 63
+  },
+  "settings": {
+   "status": "drift",
+   "units": [
+    "iPhoneOS.sdk: SDKSettings.json",
+    "iPhoneOS.sdk: SDKSettings.plist",
+    "iPhoneSimulator.sdk: SDKSettings.json",
+    "iPhoneSimulator.sdk: SDKSettings.plist"
+   ],
+   "count": 4
+  }
+ },
+ "tools": {
+  "actool": {
+   "status": "drift",
+   "files": 17,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/actool",
+     "change": "bytes",
+     "size": [
+      92464,
+      92464
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation",
+     "change": "bytes",
+     "size": [
+      141696,
+      141696
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/AssetCatalogAppleWatchFoundation",
+     "change": "bytes",
+     "size": [
+      181248,
+      181248
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation",
+     "change": "bytes",
+     "size": [
+      253088,
+      253088
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/AssetCatalogCocoaTouchKit",
+     "change": "bytes",
+     "size": [
+      138736,
+      138736
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation",
+     "change": "bytes",
+     "size": [
+      3256160,
+      3256160
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit",
+     "change": "bytes",
+     "size": [
+      2345488,
+      2345488
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogKit.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/AssetCatalogVisionExtensions",
+     "change": "bytes",
+     "size": [
+      102176,
+      102176
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation",
+     "change": "bytes",
+     "size": [
+      104064,
+      104064
+     ]
+    },
+    {
+     "file": "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "app-intents": {
+   "status": "drift",
+   "files": 6,
+   "changed": [
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor",
+     "change": "bytes",
+     "size": [
+      103920,
+      103920
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor",
+     "change": "bytes",
+     "size": [
+      204064,
+      204064
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/intentbuilderc",
+     "change": "bytes",
+     "size": [
+      70784,
+      70784
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/ssu-cli",
+     "change": "bytes",
+     "size": [
+      641312,
+      641312
+     ]
+    },
+    {
+     "file": "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/MacOS/IDEIntentBuilderCore",
+     "change": "bytes",
+     "size": [
+      881728,
+      881728
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "coremlc": {
+   "status": "drift",
+   "files": 3,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/coremlc",
+     "change": "bytes",
+     "size": [
+      68960,
+      68960
+     ]
+    },
+    {
+     "file": "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/IDEMLCompilerCore",
+     "change": "bytes",
+     "size": [
+      144496,
+      144496
+     ]
+    },
+    {
+     "file": "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "ibtool": {
+   "status": "drift",
+   "files": 12,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/ibtool",
+     "change": "bytes",
+     "size": [
+      92464,
+      92464
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/ibtoold",
+     "change": "bytes",
+     "size": [
+      366224,
+      366224
+     ]
+    },
+    {
+     "file": "Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation",
+     "change": "bytes",
+     "size": [
+      1138048,
+      1138048
+     ]
+    },
+    {
+     "file": "Frameworks/IBAutolayoutFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation",
+     "change": "bytes",
+     "size": [
+      492928,
+      492928
+     ]
+    },
+    {
+     "file": "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "PlugIns/IBBuildSupport.ideplugin/Contents/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "PlugIns/IBBuildSupport.ideplugin/Contents/MacOS/IBBuildSupport",
+     "change": "bytes",
+     "size": [
+      103840,
+      103840
+     ]
+    },
+    {
+     "file": "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/MacOS/IBCocoaBuildSupport",
+     "change": "bytes",
+     "size": [
+      35152,
+      35152
+     ]
+    },
+    {
+     "file": "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit",
+     "change": "bytes",
+     "size": [
+      10444320,
+      10444320
+     ]
+    },
+    {
+     "file": "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "llvm-lld": {
+   "status": "drift",
+   "files": 9,
+   "changed": [
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+     "change": "bytes",
+     "size": [
+      124676976,
+      124676976
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil",
+     "change": "bytes",
+     "size": [
+      41931680,
+      41931680
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+     "change": "bytes",
+     "size": [
+      422960,
+      422960
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+     "change": "bytes",
+     "size": [
+      2749664,
+      2749664
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool",
+     "change": "bytes",
+     "size": [
+      360272,
+      360272
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo",
+     "change": "bytes",
+     "size": [
+      222848,
+      222848
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver",
+     "change": "bytes",
+     "size": [
+      3047312,
+      3047312
+     ]
+    },
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend",
+     "change": "bytes",
+     "size": [
+      173118384,
+      173118384
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "mapc": {
+   "status": "drift",
+   "files": 1,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/mapc",
+     "change": "bytes",
+     "size": [
+      72944,
+      72944
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "momc": {
+   "status": "drift",
+   "files": 3,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/momc",
+     "change": "bytes",
+     "size": [
+      71328,
+      71328
+     ]
+    },
+    {
+     "file": "PlugIns/IDEModelFoundation.framework/Versions/A/IDEModelFoundation",
+     "change": "bytes",
+     "size": [
+      1081216,
+      1081216
+     ]
+    },
+    {
+     "file": "PlugIns/IDEModelFoundation.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "signing": {
+   "status": "drift",
+   "files": 5,
+   "changed": [
+    {
+     "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate",
+     "change": "bytes",
+     "size": [
+      194368,
+      194368
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/notarytool",
+     "change": "bytes",
+     "size": [
+      8884208,
+      8884208
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/stapler",
+     "change": "bytes",
+     "size": [
+      131024,
+      131024
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/xarsigner",
+     "change": "bytes",
+     "size": [
+      89488,
+      89488
+     ]
+    },
+    {
+     "file": "Developer/usr/bin/xcsigningtool",
+     "change": "bytes",
+     "size": [
+      198688,
+      198688
+     ]
+    }
+   ],
+   "versions": []
+  },
+  "swift-build": {
+   "status": "drift",
+   "files": 9,
+   "changed": [
+    {
+     "file": "Developer/usr/bin/xcodebuild",
+     "change": "bytes",
+     "size": [
+      100736,
+      100736
+     ]
+    },
+    {
+     "file": "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/IDEXCBuildSupportCore",
+     "change": "bytes",
+     "size": [
+      2029632,
+      2029632
+     ]
+    },
+    {
+     "file": "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "SharedFrameworks/SwiftBuild.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "SharedFrameworks/SwiftBuild.framework/Versions/A/SwiftBuild",
+     "change": "bytes",
+     "size": [
+      3395472,
+      3395472
+     ]
+    },
+    {
+     "file": "SharedFrameworks/SwiftPM.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "SharedFrameworks/SwiftPM.framework/Versions/A/SwiftPM",
+     "change": "bytes",
+     "size": [
+      29400288,
+      29400288
+     ]
+    },
+    {
+     "file": "SharedFrameworks/XCBuild.framework/Versions/A/Resources/Info.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    },
+    {
+     "file": "SharedFrameworks/XCBuild.framework/Versions/A/XCBuild",
+     "change": "bytes",
+     "size": [
+      52544,
+      52544
+     ]
+    }
+   ],
+   "versions": [
+    {
+     "file": "SharedFrameworks/SwiftPM.framework/Versions/A/Resources/Info.plist",
+     "from": {
+      "CFBundleIdentifier": "com.apple.dt.IDE.SwiftPM",
+      "CFBundleShortVersionString": "16.0",
+      "CFBundleVersion": "25123"
+     },
+     "to": {
+      "CFBundleIdentifier": "com.apple.dt.IDE.SwiftPM",
+      "CFBundleShortVersionString": "16.0",
+      "CFBundleVersion": "25124"
+     }
+    }
+   ]
+  },
+  "xcode": {
+   "status": "drift",
+   "files": 1,
+   "changed": [
+    {
+     "file": "version.plist",
+     "change": "bytes",
+     "size": [
+      null,
+      null
+     ]
+    }
+   ],
+   "versions": [
+    {
+     "file": "version.plist",
+     "from": {
+      "CFBundleShortVersionString": "27.0",
+      "CFBundleVersion": "25183.107.5",
+      "ProductBuildVersion": "27A266a",
+      "SourceVersion": "25183107005000000"
+     },
+     "to": {
+      "CFBundleShortVersionString": "27.1",
+      "CFBundleVersion": "25183.120.5",
+      "ProductBuildVersion": "27A9275",
+      "SourceVersion": "25183120005000000"
+     }
+    }
+   ]
+  }
+ }
+}

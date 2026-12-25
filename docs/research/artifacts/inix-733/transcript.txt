@@ -1,0 +1,63 @@
+== offline: spctl execute copy, before attach ==
+$W/copy/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== offline: spctl execute app on dmg ==
+$W/mnt/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== offline: spctl open dmg ==
+$W/dmg/n.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== offline: spctl execute copy, after open dmg ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== offline: tickets at end ==
+3
+0243a616c34d522ba4917664f5612a46967ec62f
+2c045cf8fda9ebdeb96addf2d1d21a5147907615
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+exit: 0
+
+== online: spctl execute copy, before attach ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== online: spctl execute app on dmg ==
+$W/mnt/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== online: spctl open dmg ==
+$W/dmg/n.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== online: spctl execute copy, after open dmg ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== online: tickets at end ==
+5
+0243a616c34d522ba4917664f5612a46967ec62f
+0243a616c34d522ba4917664f5612a46967ec62f
+2c045cf8fda9ebdeb96addf2d1d21a5147907615
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+exit: 0

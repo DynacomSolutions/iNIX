@@ -1,0 +1,97 @@
+{
+ "binaries": {
+  "Developer/usr/bin/coremlc": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 1,
+    "named_old": 1,
+    "new": 1,
+    "old": 1,
+    "removed": 0,
+    "unchanged": 1
+   },
+   "new_sha256": "c86dcba501716cbc3d945f7de8e99ea30f9ab58f953107f1b4e0b6e221cda67a",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "556519eeb2a45a8fdc4b22119a0558cb800618229c329b7c16d3b2e7287cf8ac",
+   "path": "Developer/usr/bin/coremlc",
+   "removed": [],
+   "status": "changed"
+  },
+  "SharedFrameworks/IDEMLCompilerCore.framework": {
+   "added": [],
+   "changed": [],
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 115,
+    "named_old": 115,
+    "new": 117,
+    "old": 117,
+    "removed": 0,
+    "unchanged": 117
+   },
+   "new_sha256": "8804bad1727ae46b08e169fe41ca84401d3def72670d384e20a76d834dcc9daf",
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "old_sha256": "294d88b95e2ca736b9c4924df23f01b382975bff5987896a8fed7563c1849434",
+   "path": "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/IDEMLCompilerCore",
+   "removed": [],
+   "status": "changed"
+  }
+ },
+ "demangled": {},
+ "method": "scripts/sdk/refit.py (4.INIX-587)",
+ "new": {
+  "app": "Xcode_27.1.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7",
+  "release": "27.1",
+  "xcode": {
+   "CFBundleShortVersionString": "27.1",
+   "ProductBuildVersion": "27A9275"
+  }
+ },
+ "objdump": "23.1.3",
+ "old": {
+  "app": "Xcode_27.app",
+  "image": "ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601",
+  "release": "27.0",
+  "xcode": {
+   "CFBundleShortVersionString": "27.0",
+   "ProductBuildVersion": "27A266a"
+  }
+ },
+ "status": "changed",
+ "summary": {
+  "Developer/usr/bin/coremlc": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 1,
+    "named_old": 1,
+    "new": 1,
+    "old": 1,
+    "removed": 0,
+    "unchanged": 1
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  },
+  "SharedFrameworks/IDEMLCompilerCore.framework": {
+   "functions": {
+    "added": 0,
+    "changed": 0,
+    "named_new": 115,
+    "named_old": 115,
+    "new": 117,
+    "old": 117,
+    "removed": 0,
+    "unchanged": 117
+   },
+   "note": "bytes differ but every function's normalised listing is equal (layout, data or signature only)",
+   "status": "changed"
+  }
+ },
+ "tool": "coremlc"
+}

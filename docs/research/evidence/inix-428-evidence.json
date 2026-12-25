@@ -1,0 +1,498 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-428",
+  "created_utc": "2026-10-23T07:52:52Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "5b9ede0ff3b70ef5f01b73b0faabd70fbcdcb116",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "wine",
+      "version": "wine-11.19",
+      "sha256": "1aa6d8522e162c49edff6077eafd25b888a7c011288f30d3ba93f30ad8ebc9b8"
+    },
+    {
+      "name": "TextureConverter.exe",
+      "version": "Metal Developer Tools 6.2 for Windows, TextureConverter 4.0.200200",
+      "sha256": "e697a80a9386d2b36f3bf18f072eae10d63dec63123da3e815006a94f3a745fe"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "metal-developer-tools-windows-6.2",
+      "kind": "toolchain",
+      "sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Apple Metal Developer Tools 6.2 for Windows, downloaded by the owner with an Apple sign-in; Authenticode-signed by Apple Inc., checked by scripts/metal-wine/authenticode.py in this run and again by the pipeline before it unpacks",
+        "retrieved_utc": "2026-10-17T16:25:00Z",
+        "authenticated": true,
+        "archive_sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e"
+      }
+    },
+    {
+      "id": "wine-kron4ek-11.19-amd64",
+      "kind": "toolchain",
+      "sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://github.com/Kron4ek/Wine-Builds/releases/download/11.19/wine-11.19-amd64.tar.xz (4.INIX-168; sha256 equals the digest GitHub reports for the release asset; the build is not signed)",
+        "retrieved_utc": "2026-10-17T16:20:00Z",
+        "authenticated": false,
+        "archive_sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e"
+      }
+    },
+    {
+      "id": "inix-409-texture-fixtures",
+      "kind": "fixture",
+      "sha256": "fbb6c5b7f5749c4e2d8a490e90e1dde15fa268b34c7d3138b419630edb78ea84",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/texture-fixtures, written by scripts/metal-wine/texture_fixtures.py (hash of all fixture file hashes)",
+        "retrieved_utc": "2026-10-23T07:52:52Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest-232",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/tools232_selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:14Z",
+      "log_sha256": "6c3262e40c4ea8fa5dc304bee184a4bc1235850904ab124b76c1b19bc74cf98a",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-standin",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/standin_selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:18Z",
+      "log_sha256": "bab7b6ecd6e57d8e0509960d5110de23118d35f9887ca6b4b306c1914d662b0c",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-texture_measure",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_measure.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:19Z",
+      "log_sha256": "078de92cbca08c9e7406f537c557fb05498e84aece9da5cdb39b2ad0ded272ae",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-oracle_extract",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_oracle_extract.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:19Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-metal_pif",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/standins/metal_pif.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:19Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "make-developer-dir",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--bundle",
+        "$SDK_BUNDLE",
+        "--out",
+        "$WORK/dev",
+        "--standins",
+        "--viraptor",
+        "<data-dir>/scratch/inix-221-222/bin/viraptor-actool",
+        "--rcodesign",
+        "<data-dir>/scratch/inix-221-222/bin/rcodesign",
+        "--xcode-sdks",
+        "<data-dir>/downloads/xcode-27-cirrus/sdks",
+        "--wine",
+        "$WINE_ROOT/bin/wine",
+        "--metal-cache",
+        "$CACHE",
+        "--p7zip",
+        "$P7ZIP"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:19Z",
+      "log_sha256": "4aa440524e02cd0239dc188169bbcb2c82864ae07cffe368ea649ac643633435",
+      "log_sanitised": true
+    },
+    {
+      "id": "texture-cases",
+      "argv": [
+        "bash",
+        "scripts/metal-wine/texture_cases.sh",
+        "$WORK/dev/usr/bin/TextureConverter",
+        "examples/texture-fixtures",
+        "$WORK/wine-out"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:19Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "texture-compare",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_measure.py",
+        "compare",
+        "$WORK/wine-out",
+        "<data-dir>/inix-428/oracle/tex",
+        "--json",
+        "$REPO/docs/research/artifacts/inix-428/compare.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:56Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "flag-wine",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_flag_probe.py",
+        "$REPO/docs/research/artifacts/inix-428/flag-wine.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:38:57Z",
+      "log_sha256": "b967617c9cd05b47a79e9b14ac741211030b931199c17532286f778b5fdd0970",
+      "log_sanitised": true
+    },
+    {
+      "id": "actool-summary",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_actool_summary.py",
+        "$REPO/docs/research/artifacts/inix-428/actool-summary.json",
+        "<data-dir>/inix-428/probe2",
+        "<data-dir>/inix-428/probe3",
+        "<data-dir>/inix-428/probe4",
+        "<data-dir>/inix-428/probe5",
+        "<data-dir>/inix-428/probe6"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:39:04Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "astc-match",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_astc_match.py",
+        "$REPO/docs/research/artifacts/inix-428/astc-match.json",
+        "<data-dir>/inix-428/probe6",
+        "$WORK/astc"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:39:04Z",
+      "log_sha256": "03c97548075b8bdb5bd8d9abb5b25f357addb7e10cb29d8baeafe79df17e6819",
+      "log_sanitised": true
+    },
+    {
+      "id": "e2e-texture",
+      "argv": [
+        "bash",
+        "scripts/swiftbuild/standins/e2e_texture.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-23T07:39:24Z",
+      "log_sha256": "fe98f84992618b6f1c4e56f0d4c06a313ef494589e22efa31c3cc3bbacd4fef6",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "actool-summary.json",
+      "path": "docs/research/artifacts/inix-428/actool-summary.json",
+      "sha256": "a4ffa7d56234d3c891400611137cabdceaab9419df3f37bc720ad7709feea0f8"
+    },
+    {
+      "id": "astc-match.json",
+      "path": "docs/research/artifacts/inix-428/astc-match.json",
+      "sha256": "4eb3f465058f718a41258481d4faf0204baaffaea2b7d174354f32374f630627"
+    },
+    {
+      "id": "compare.json",
+      "path": "docs/research/artifacts/inix-428/compare.json",
+      "sha256": "1f56db57627e0bb8195a22fff64204ef98e1a6ed767f6d0830c8c58335c5dd22"
+    },
+    {
+      "id": "e2e-texture.log",
+      "path": "docs/research/artifacts/inix-428/e2e-texture.log",
+      "sha256": "fe98f84992618b6f1c4e56f0d4c06a313ef494589e22efa31c3cc3bbacd4fef6"
+    },
+    {
+      "id": "flag-wine.json",
+      "path": "docs/research/artifacts/inix-428/flag-wine.json",
+      "sha256": "2461cd0085df7a3147654daea6b81f9940a12a87829c97618528dccabebaac86"
+    },
+    {
+      "id": "mac-job.log",
+      "path": "docs/research/artifacts/inix-428/mac-job.log",
+      "sha256": "7b00b61bcbd6c2244bdacf11b0d8d75345cf1df3d54cce6a47bb707c29fd06d9"
+    },
+    {
+      "id": "mac-ktx2-sha256.json",
+      "path": "docs/research/artifacts/inix-428/mac-ktx2-sha256.json",
+      "sha256": "063b6b438a8b4a08388e67c937519c89b4f1bdd17bc69ff5456232790dfa48b4"
+    },
+    {
+      "id": "mac-probe/control-image-iphoneos-actool.log",
+      "path": "docs/research/artifacts/inix-428/mac-probe/control-image-iphoneos-actool.log",
+      "sha256": "3098c1056d36d5c17c147e646f5bf29947c1acc0dfbaf8f23cdd86db0ceac06d"
+    },
+    {
+      "id": "mac-probe/control-image-iphoneos-info.json",
+      "path": "docs/research/artifacts/inix-428/mac-probe/control-image-iphoneos-info.json",
+      "sha256": "262552e599903fd49d74d1a7112026cb8c5354399dea6e36b6edc85472d644ed"
+    },
+    {
+      "id": "mac-probe/flag.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/flag.txt",
+      "sha256": "888b6b428e53928b18cee7a8a960f999a94bdf87d36a79ae8a4867e2abf58364"
+    },
+    {
+      "id": "mac-probe/m-levels-iphoneos-actool.log",
+      "path": "docs/research/artifacts/inix-428/mac-probe/m-levels-iphoneos-actool.log",
+      "sha256": "0bdd516cc9cdac60b182cf412311a14cb47edfa31d00ec60f64fe139e39d9dd4"
+    },
+    {
+      "id": "mac-probe/m-levels-iphoneos-info.json",
+      "path": "docs/research/artifacts/inix-428/mac-probe/m-levels-iphoneos-info.json",
+      "sha256": "9e089484ae7d9f4660fc675c43b149678cf8bc024b8c35272d4288164d27a669"
+    },
+    {
+      "id": "mac-probe/probe2-matrix.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/probe2-matrix.txt",
+      "sha256": "8215ebe391cdb95a0eb5347fc66f12701e030981899b989ce1254dc1c3f8260a"
+    },
+    {
+      "id": "mac-probe/probe3-matrix.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/probe3-matrix.txt",
+      "sha256": "728583dc510243ceebda614b3159bb6232fe3c6a915ed0d8b61a5cee2c846a3e"
+    },
+    {
+      "id": "mac-probe/probe4-matrix.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/probe4-matrix.txt",
+      "sha256": "787de59f2e8772cf8d837af417ed43ddaaa256cac0821133e5927b28fe8f8620"
+    },
+    {
+      "id": "mac-probe/probe5-matrix.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/probe5-matrix.txt",
+      "sha256": "30205a3b7df367a97003c060bf099d570b3619774012059edf8d3f1b86d62937"
+    },
+    {
+      "id": "mac-probe/strings-context.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/strings-context.txt",
+      "sha256": "72169a1a2a964d0c09014cc3e0a46ddca4cdf4eee36d03495d3b41b60c2a7e17"
+    },
+    {
+      "id": "mac-probe/strings-interpretations.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/strings-interpretations.txt",
+      "sha256": "11de888823cd8358de5476eea17859b7ea2a0b665cd91fb2254eb3a07ad71fbe"
+    },
+    {
+      "id": "mac-probe/strings-strings.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/strings-strings.txt",
+      "sha256": "1c70595865c9e06459f5feec825097f66d8097c00d84170c3fe5d1474bab3349"
+    },
+    {
+      "id": "mac-probe/strings-texture-strings.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/strings-texture-strings.txt",
+      "sha256": "6aa58ffa18228f1f2cc36a392416d201f61b5782c966ca8a818e08d1eb6c3c3c"
+    },
+    {
+      "id": "mac-probe/strings-tokens.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/strings-tokens.txt",
+      "sha256": "722cdc75d8478b9eb2811feffd3b6cc5b89b01d137112583f5153891d28e10ee"
+    },
+    {
+      "id": "mac-probe/trace-ps-unique.txt",
+      "path": "docs/research/artifacts/inix-428/mac-probe/trace-ps-unique.txt",
+      "sha256": "ae7c9223828788e372f9e40217cfac8d24c4975a82be0382a51906e00558decf"
+    },
+    {
+      "id": "mac-probe/w-interpretation-data-iphoneos-actool.log",
+      "path": "docs/research/artifacts/inix-428/mac-probe/w-interpretation-data-iphoneos-actool.log",
+      "sha256": "271b83369997f5afe9adf0eedca39106ef69d45db4d446b0cc5dcac9ffa3d665"
+    },
+    {
+      "id": "mac-probe/w-interpretation-data-iphoneos-info.json",
+      "path": "docs/research/artifacts/inix-428/mac-probe/w-interpretation-data-iphoneos-info.json",
+      "sha256": "0c0064fc5484caea7381dadfecf637bc6bb4c10e6a2babb7d46a7c7524fc597e"
+    },
+    {
+      "id": "mac-results.txt",
+      "path": "docs/research/artifacts/inix-428/mac-results.txt",
+      "sha256": "2e1f93b51d779bc87c41932eb2b4044365d1bfc1102d6a292410496a48891f56"
+    },
+    {
+      "id": "measure.tsv",
+      "path": "docs/research/artifacts/inix-428/measure.tsv",
+      "sha256": "53a1130a19557903999a16f4f4fe9363eab7975e251238974f394c859d8d269a"
+    },
+    {
+      "id": "wine-ktx2-sha256.json",
+      "path": "docs/research/artifacts/inix-428/wine-ktx2-sha256.json",
+      "sha256": "3ba9f364b60ff20c123a9b00d8d6fa8b133f91406962b98599187d7f7d248166"
+    },
+    {
+      "id": "wine-results.txt",
+      "path": "docs/research/artifacts/inix-428/wine-results.txt",
+      "sha256": "b7b7e90df723d2ec614197554ee622d37f2d113d69f71998b6cc110afeead222"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest-232",
+        "selftest-standin",
+        "selftest-texture_measure",
+        "selftest-oracle_extract",
+        "selftest-metal_pif"
+      ],
+      "output_ids": [
+        "compare.json"
+      ]
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no shader is compiled here"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no link step is touched"
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "texture-cases",
+        "texture-compare",
+        "flag-wine",
+        "actool-summary",
+        "astc-match",
+        "e2e-texture"
+      ],
+      "output_ids": [
+        "compare.json",
+        "flag-wine.json",
+        "mac-probe/flag.txt",
+        "actool-summary.json",
+        "astc-match.json",
+        "measure.tsv"
+      ]
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-texture"
+      ],
+      "output_ids": [
+        "e2e-texture.log"
+      ]
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the app builds run unsigned (CODE_SIGNING_ALLOWED=NO)"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Metal device or simulator loaded a converted texture (4.INIX-126); Apple's TextureConverter ran on the macOS VM runner only to produce the reference files"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-bc7-nvtt",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-bc7-nvtt",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails (see e2e-texture.log)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-guard",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-guard",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails (see e2e-texture.log)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nostandin",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-nostandin",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails (see e2e-texture.log)",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "Apple's own TextureConverter 4.0.200200 (Xcode 26.0, macOS 26.0, runs 39847370350, 39915508369, 39900992041, 39908228060, 39910986529, 39913104635) and the Wine stand-in produced 67 comparable textures; compare.json lists them case by case (33 of 42 convert cases byte equal, the others differ in one pixel by one level or in float rounding; 4 of 25 compressed cases byte equal, the others in some mip levels; the descriptor equals Apple's in every case). actool does not run TextureConverter for a texture set (astc-match.json, actool-summary.json). (132 logged Wine runs, all offline). Nothing was loaded by a Metal device (4.INIX-126)."
+  }
+}

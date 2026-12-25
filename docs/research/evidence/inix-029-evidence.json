@@ -1,0 +1,2740 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-029",
+ "created_utc": "2026-10-17T15:40:23Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "6a70a36f515e2a34781e44a4c55908ea6b006fe1",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "ios-lab-sources",
+   "kind": "source",
+   "sha256": "30d271e9cb6d95e097199eaae5b067063ae93427b3e31864c556aef7872d10ec",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/ios-ipados-lab, examples/shared-core/Sources, examples/api-canaries (file contents in path order)",
+    "retrieved_utc": "2026-10-17T15:40:22Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "viraptor-actool",
+   "kind": "toolchain",
+   "sha256": "31a23dbeefdfcbe5a714f14a0e0b29bfd673dbcfb4de71439f45eb100c8c2d49",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "viraptor/actool at the commit pinned in docs/research/inix-078-tool-standins.md, built from source by 3.INIX-078",
+    "retrieved_utc": "2026-10-17T15:40:23Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "nib-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ib/xib2nib.py",
+    "$REPO/examples/ios-ipados-lab/Resources/BadgeView.xib",
+    "$WORK/out/BadgeView.nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:02Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "xcstrings",
+    "$REPO/examples/ios-ipados-lab/Resources/Localizable.xcstrings",
+    "$WORK/out/lproj"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:02Z",
+   "log_sha256": "c39fe210079aa96996dfdb5cf1f37d6a71a5224b54cb35c13dfeff3f2167f612",
+   "log_sanitised": true
+  },
+  {
+   "id": "actool-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$WORK/out/Assets.xcassets",
+    "--compile",
+    "$WORK/out/car-iphoneos",
+    "--platform",
+    "iphoneos",
+    "--minimum-deployment-target",
+    "27.0",
+    "--app-icon",
+    "AppIcon",
+    "--target-device",
+    "iphone",
+    "--target-device",
+    "ipad",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/out/car-iphoneos/partial.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:02Z",
+   "log_sha256": "af12621edf5732c63cc131ce837be54d17a57945877d4719f0f0931e3298520e",
+   "log_sanitised": true
+  },
+  {
+   "id": "actool-iphonesimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$WORK/out/Assets.xcassets",
+    "--compile",
+    "$WORK/out/car-iphonesimulator",
+    "--platform",
+    "iphonesimulator",
+    "--minimum-deployment-target",
+    "27.0",
+    "--app-icon",
+    "AppIcon",
+    "--target-device",
+    "iphone",
+    "--target-device",
+    "ipad",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/out/car-iphonesimulator/partial.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:02Z",
+   "log_sha256": "56dfb94d3242a1651e88a4732c963d2f8c797cfafe541f32ee10a4845b1e7a8c",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/device/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/device-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/device",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift",
+    "-o",
+    "$WORK/out/device-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:35:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/device-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-swift-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Canaries",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/device-canary-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-objc-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-fobjc-arc",
+    "-Dmain=inix_canary_main",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/device-canary-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-o",
+    "$WORK/out/device/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/device/spec.json",
+    "$WORK/out/device"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "ae389b8ac2999d6b0a954dab7784b66b1da6bfb690a9cde1b839dc83cb3e08cd",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "f634521f174a93b69958b4737933fd83ac7e2539b8129b580fd6c1e1938da645",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link-gate",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "$WORK/out/device-canary-swift.o",
+    "$WORK/out/device-canary-objc.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-o",
+    "$WORK/out/device/IOSLab-gate"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/device/IOSLab-gate",
+    "--platform",
+    "ios",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "fa8753cadb12b3ae973b02f400fa01e29c90f76792911cccf8ca56cbfd6d6817",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-gate-floor-27.1",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/device/IOSLab-gate",
+    "--platform",
+    "ios",
+    "--floor",
+    "27.1"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "098b2e42439ae60011b8b557183fe9dc7491d7b60a548f01901b669493978abf",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-camera-usage-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-camera-usage/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "8645d5a3331e15370366d501901f32511d62f0e8b60217ef7827d84ba92365c7",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-photo-usage-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-photo-usage/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "d19f7c97e44b8344adaffb8a906563e5d4f839226900a3049072208b6db415b1",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-empty-location-usage-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-empty-location-usage/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:42Z",
+   "log_sha256": "208326a2e70344f6101e6fff08fcee85b77a52427c877207417081bcf311c3a3",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-ipad-orientations-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-ipad-orientations/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "76acc818aaf7820d3a1651aa9b7fb216be65cad95b2ce922d4d86b53a6b3cc40",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-iphone-only-family-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-iphone-only-family/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "dc7739a29feb631ec0377bae1ecc910df1965aaec63f42e029ee8698af8ecfa9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-scene-manifest/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "5d239980c5c4b8ccacb65ef80baba9de817909968e895ea84d8ef0712836e639",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-single-scene-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-single-scene/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "2bf8b36d06202a55cf5309319eeeb2c7cd527b856acec0a8bbe4ed0d2e147a13",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-assets-car-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-assets-car/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "61fd39821ff5a8ef30c2fa252c915909322386c3f4b385de0b9609297e3d82a0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-nib-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-nib/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "ade53be795ff5742c263b7662aa0878c4f89dc82fe9d187552db424c19c7d01b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-arabic-strings-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/mut-no-arabic-strings/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "69f2f05931997e86f31130994bfeb1fdf17ab302df42d7c01d11960a38e1a69b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "a7b8b9a3123b4a13cec65bc1cf6f8246008067eab231f3211494f8968728cf03",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-arch-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "af441ba36372f8d306528f8527044c7fd1e37c50f4d8af64af0f2c827877dee7",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "e5f704d3caee7631312bbfbf8025d5f8325d799fae61cc7d306520a527eaa8fc",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/device/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "3ad827c16f0c110c636971b71f92842ece74364c59ed1ee43548a15333e93fb0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-api-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/unavailable_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:43Z",
+   "log_sha256": "5eeb566aa6aeb91bd24f92fa9fc530a77f7ff085a03119e1bc31bc0c03f68088",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appkit-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/macos_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:44Z",
+   "log_sha256": "c2d99ebf74183e5deb0e6e14dda1ae6e01971705c256eac8689f343a5c7b261c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-cross-import-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/device",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:36:44Z",
+   "log_sha256": "e8449505719a6eb09d3f0196c3d0bd9633689cdd619e2bef471ab2e25eb139bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/simulator/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/simulator-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:36:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/simulator",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift",
+    "-o",
+    "$WORK/out/simulator-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:37:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/simulator-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:38:33Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-lab.o",
+    "$WORK/out/simulator-sharecore.o",
+    "$WORK/out/simulator-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-o",
+    "$WORK/out/simulator/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:38:34Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/simulator/spec.json",
+    "$WORK/out/simulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:38:39Z",
+   "log_sha256": "239c77a08b4dcf9370de22d5786432b99b41d88ed012fb06b6451bc6c02bcce0",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:38:39Z",
+   "log_sha256": "2819578047a558e34d9c43b191a8aa8b5af5aebd169376ee5fedeccfca3a9a4a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-camera-usage-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-camera-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:39Z",
+   "log_sha256": "7812f448e65be33e77b554a68fb78351a0ecee406a40f705ed267ba2e012c4f9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-photo-usage-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-photo-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:39Z",
+   "log_sha256": "f261b5b76268982e24c683c9240e33081332f0eb965ecc16c102581c25b4f47a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-empty-location-usage-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-empty-location-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:39Z",
+   "log_sha256": "cf9c0ab7c0d2715d242881c3c530f8470155fd99ce8c752e4e3a48975522994e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-ipad-orientations-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-ipad-orientations/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "614d28f55c668df20ce562606527a079fdf12d04d565215e1382b5282855c216",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-iphone-only-family-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-iphone-only-family/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "88b44dcc8ad2b16cabf1600cdb3fc9a5851a6c1b8f5af3e6f4710ab1343885c9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-scene-manifest/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "cd2523b17a3608ac89f6a756aec0623bcb36c5a927a2bc847738db60ffc48a55",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-single-scene-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-single-scene/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "fc671452e201ddfa300db960df8ce7c0aae06a9c7623286b63b47198c240d8b0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-assets-car-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-assets-car/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "7b1a80bbdb37540e08f871bef0715690b0f7dc26f54efce23fe2e2043e9e934e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-nib-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-nib/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:40Z",
+   "log_sha256": "75a9b022ccd0ee156934e56ebb6f6d950cab26d57fd8a7e98c4da856eaff0aec",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-arabic-strings-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/mut-no-arabic-strings/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "fbd5b83749845cf8108b57dc3f0718745b6e9d64f82d6ad78d255b5e45ebd07f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "4cb630f9fef62bb04f8550e0fb035b11cbf4a1a30eb61ddc68024172c6f6d376",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-arch-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "b1eda4bc0b1696e4a3ba981fa01435d3b4da904397ca1a72bbb06b398fab1fa5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "3dacf1e81af8ea696d726e18186a4a5de2db979374b71010d05d75f4591fc088",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "2481cb276f948cde4e3eca72750ed14e7385875984e3d2d1025bea6d4cef7f48",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-api-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/unavailable_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "5eeb566aa6aeb91bd24f92fa9fc530a77f7ff085a03119e1bc31bc0c03f68088",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appkit-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/macos_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "c2d99ebf74183e5deb0e6e14dda1ae6e01971705c256eac8689f343a5c7b261c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-cross-import-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/simulator",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:38:41Z",
+   "log_sha256": "e8449505719a6eb09d3f0196c3d0bd9633689cdd619e2bef471ab2e25eb139bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/simulator-x86_64/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/simulator-x86_64-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:38:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/simulator-x86_64",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift",
+    "-o",
+    "$WORK/out/simulator-x86_64-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:39:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/simulator-x86_64-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-x86_64-lab.o",
+    "$WORK/out/simulator-x86_64-sharecore.o",
+    "$WORK/out/simulator-x86_64-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-o",
+    "$WORK/out/simulator-x86_64/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/simulator-x86_64/spec.json",
+    "$WORK/out/simulator-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "d6db9ff449bee9f47a549d201184fb088ef497ada2e02717b00b9b7edc7dac04",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "daf98ecb0cd7da7f59ec149788dad29e3421ac0552a6ced5eddead7a5d49797b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-camera-usage-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-camera-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "a13d6125dea03b6400b4f1651e1ca459391995e6ff08c3e71617ed0c497f9b82",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-photo-usage-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-photo-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:19Z",
+   "log_sha256": "d3070c8062f37f527bbe454f3aca7ed1ec992e4cc84eee5698d678a5adc48e50",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-empty-location-usage-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-empty-location-usage/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "d6584c8bb02fe51485b0cfae036675a32912854bfc9fb1a8db718f4fdd320900",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-ipad-orientations-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-ipad-orientations/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "cba7b57d6b112f2fafcfc67ac12a854f064d788e42a76dbb54edcd624f021dc6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-iphone-only-family-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-iphone-only-family/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "4057e7f12332e0b0baf1b5bca8e414bc30e455ec4b7b3910573512c3fa5cfeef",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-scene-manifest/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "2a601cc9272d605d3ad9e0ec0f2e98cfe561892fe549e90b1e555a08960f7ea3",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-single-scene-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-single-scene/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "d3c59c01b335b89ea8f3ad8bbbf7de03acbeaf85ddeb873377a067281816e792",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-assets-car-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-assets-car/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "71bc7c5c69b5bc301ef49d0f7308789786157c4f86f8e9169733d899931a6f91",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-nib-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-nib/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "f07d400517756cc51954ad89815a9f49c4beb8523850915bd04591862a5e31c6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-arabic-strings-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-arabic-strings/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "abd7126313edc5d9c30d9f598b3988dbcb32ae9698463758034fcb3b9f5dce10",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/IOSLab.app",
+    "--platform",
+    "iphoneos",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "413530f1a39ba48991298c7a611900627bba60a811a51b7fb6fdfe00f9358436",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-arch-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "84e9cd3db7c7c317fcc3cc8961d835eec23b27b20c9e4ce0cbb729188b8e9303",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "d45c64d71670411ab81b991ffe5aac82ed86970053c1a309f7d37dee417de119",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-lab/verify.py",
+    "$WORK/out/simulator-x86_64/IOSLab.app",
+    "--platform",
+    "iphonesimulator",
+    "--arch",
+    "x86_64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:20Z",
+   "log_sha256": "e063cc0207c5c92bc05c724adee90d2b962a44448fb6122a8a8ebce1c8a96d70",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-api-simulator-x86_64",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/unavailable_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:21Z",
+   "log_sha256": "5eeb566aa6aeb91bd24f92fa9fc530a77f7ff085a03119e1bc31bc0c03f68088",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appkit-simulator-x86_64",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-DINIX_CROSS_IMPORT",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Negative/macos_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:21Z",
+   "log_sha256": "c2d99ebf74183e5deb0e6e14dda1ae6e01971705c256eac8689f343a5c7b261c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-cross-import-simulator-x86_64",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/simulator-x86_64",
+    "-typecheck",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:21Z",
+   "log_sha256": "e8449505719a6eb09d3f0196c3d0bd9633689cdd619e2bef471ab2e25eb139bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-o",
+    "$WORK/out/neg-link"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:40:22Z",
+   "log_sha256": "e72083a56dfb8cbed73b61a8c2de5ecf2e196bd5b6cfebaa4f2e3b015a6b5851",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "nib",
+   "path": "out/BadgeView.nib",
+   "sha256": "f0b34bf0e975a6c70be3a992535fae33317d54fc3e11f5eba1835370923e5998"
+  },
+  {
+   "id": "assets-car-iphoneos",
+   "path": "out/car-iphoneos/Assets.car",
+   "sha256": "eb8c94c612123856f710269a15aa87a7ee4d206895b09f8369fe665552f2c349"
+  },
+  {
+   "id": "assets-car-iphonesimulator",
+   "path": "out/car-iphonesimulator/Assets.car",
+   "sha256": "eb8c94c612123856f710269a15aa87a7ee4d206895b09f8369fe665552f2c349"
+  },
+  {
+   "id": "device-sharecore-obj",
+   "path": "out/device-sharecore.o",
+   "sha256": "216a86ece6f1ca6103a25471427ec8f742d4ed8f9d82f6cec3a576605ec17512"
+  },
+  {
+   "id": "device-lab-obj",
+   "path": "out/device-lab.o",
+   "sha256": "ee8f0592243353f9fa8f50a84aba9955872f458b31fd3360fb187f89f9b6311e"
+  },
+  {
+   "id": "device-shim-obj",
+   "path": "out/device-shim.o",
+   "sha256": "42b6f6dd1ff5d36555c456632115b743acc0f40be6d88c83ecd775f710201cd9"
+  },
+  {
+   "id": "device-canary-swift-obj",
+   "path": "out/device-canary-swift.o",
+   "sha256": "a27cf1edf1e0a3a7917d566afbbfe73fd21b84cf5f5f2a8a9e1472f809d0c7b1"
+  },
+  {
+   "id": "device-canary-objc-obj",
+   "path": "out/device-canary-objc.o",
+   "sha256": "6c186aa7be13eea33c42f704dfacf2be1e5f3f34ed83c3fb2c23be7624ad7d39"
+  },
+  {
+   "id": "device-exe",
+   "path": "out/device/IOSLab",
+   "sha256": "92ff898bfa0e00685f63f189c9b21cd6d77de257e678c3271262ff41a35fc3c6"
+  },
+  {
+   "id": "device-plist",
+   "path": "out/device/IOSLab.app/Info.plist",
+   "sha256": "8f4fc7fe240c63991ce5236adbbe59bbee607a3b5b8c10f546de99e95d459633"
+  },
+  {
+   "id": "device-gate-exe",
+   "path": "out/device/IOSLab-gate",
+   "sha256": "f6471dcae9cbc859497237e2d9173be15fa874b12511aa1d75090d9391a370ac"
+  },
+  {
+   "id": "simulator-sharecore-obj",
+   "path": "out/simulator-sharecore.o",
+   "sha256": "1d855cbb2b56d8924cde5dacf2aa88c01d925b1c0f8800e7015a293d7ea20500"
+  },
+  {
+   "id": "simulator-lab-obj",
+   "path": "out/simulator-lab.o",
+   "sha256": "1ad872cdb6d9079a7004aef090da60974a0b8c7119cc58b1dda2fbad81100bfa"
+  },
+  {
+   "id": "simulator-shim-obj",
+   "path": "out/simulator-shim.o",
+   "sha256": "cfb560ee5244646dd50a88e755a0c4e3b5ae365337dc109de28e687760822f75"
+  },
+  {
+   "id": "simulator-exe",
+   "path": "out/simulator/IOSLab",
+   "sha256": "8cec04ac07d528f7730ec8285872edd33d5c4a50f8b5a70c82526e4e5f6f3705"
+  },
+  {
+   "id": "simulator-plist",
+   "path": "out/simulator/IOSLab.app/Info.plist",
+   "sha256": "16aba5568264df5334e6b5ea98fe1bd05b727229021c18257b5f8fb833a48dbf"
+  },
+  {
+   "id": "simulator-x86_64-sharecore-obj",
+   "path": "out/simulator-x86_64-sharecore.o",
+   "sha256": "2032ba8757bf65204493fafb25fba9877aabc62bd976fff122165762d292a969"
+  },
+  {
+   "id": "simulator-x86_64-lab-obj",
+   "path": "out/simulator-x86_64-lab.o",
+   "sha256": "b8421e0ae5a49a007d19bdf68aac5c641c20fb317316c13390c5f959024408ab"
+  },
+  {
+   "id": "simulator-x86_64-shim-obj",
+   "path": "out/simulator-x86_64-shim.o",
+   "sha256": "1b2ca1a25695cfb4f697c4b6e48cb091ebd57c58ccc1131930cfa02c2353d562"
+  },
+  {
+   "id": "simulator-x86_64-exe",
+   "path": "out/simulator-x86_64/IOSLab",
+   "sha256": "113074066ae72528a8fbabf8262f746bc5eb79efb0ed2bebf4d1da64e3f7398f"
+  },
+  {
+   "id": "simulator-x86_64-plist",
+   "path": "out/simulator-x86_64/IOSLab.app/Info.plist",
+   "sha256": "16aba5568264df5334e6b5ea98fe1bd05b727229021c18257b5f8fb833a48dbf"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source inspection beyond the build; Info.plist key names come from documentation and were not compared with an Xcode-built bundle"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "nib-compile",
+    "strings-compile",
+    "device-sharecore-compile",
+    "device-lab-compile",
+    "device-shim-compile",
+    "device-canary-swift-compile",
+    "device-canary-objc-compile",
+    "simulator-sharecore-compile",
+    "simulator-lab-compile",
+    "simulator-shim-compile",
+    "simulator-x86_64-sharecore-compile",
+    "simulator-x86_64-lab-compile",
+    "simulator-x86_64-shim-compile"
+   ],
+   "output_ids": [
+    "device-sharecore-obj",
+    "device-lab-obj",
+    "device-shim-obj",
+    "device-canary-swift-obj",
+    "device-canary-objc-obj",
+    "simulator-sharecore-obj",
+    "simulator-lab-obj",
+    "simulator-shim-obj",
+    "simulator-x86_64-sharecore-obj",
+    "simulator-x86_64-lab-obj",
+    "simulator-x86_64-shim-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "device-link",
+    "device-link-gate",
+    "simulator-link",
+    "simulator-x86_64-link"
+   ],
+   "output_ids": [
+    "device-exe",
+    "device-gate-exe",
+    "simulator-exe",
+    "simulator-x86_64-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "nib-compile",
+    "strings-compile",
+    "actool-iphoneos",
+    "actool-iphonesimulator"
+   ],
+   "output_ids": [
+    "nib",
+    "assets-car-iphoneos",
+    "assets-car-iphonesimulator"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "device-assemble",
+    "device-assert",
+    "device-gate",
+    "simulator-assemble",
+    "simulator-assert",
+    "simulator-x86_64-assemble",
+    "simulator-x86_64-assert"
+   ],
+   "output_ids": [
+    "device-plist",
+    "simulator-plist",
+    "simulator-x86_64-plist"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or simulator host; nothing was executed, so no permission prompt, document picker, window, scene or layout behaviour is verified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-gate-floor-27.1",
+   "stage": "packaging",
+   "description": "device build must fail the 028 gate at floor 27.1 (SDK 27.0)",
+   "command_id": "neg-gate-floor-27.1",
+   "expected_failure": "is below the iOS floor 27.1",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-camera-usage-device",
+   "stage": "packaging",
+   "description": "device: Info.plist without NSCameraUsageDescription while AVCaptureDevice is used must be rejected",
+   "command_id": "neg-no-camera-usage-device",
+   "expected_failure": "FAIL usage string NSCameraUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-photo-usage-device",
+   "stage": "packaging",
+   "description": "device: Info.plist without NSPhotoLibraryUsageDescription while PHPhotoLibrary is used must be rejected",
+   "command_id": "neg-no-photo-usage-device",
+   "expected_failure": "FAIL every protected API used in the sources has its usage string",
+   "result": "pass"
+  },
+  {
+   "id": "neg-empty-location-usage-device",
+   "stage": "packaging",
+   "description": "device: empty NSLocationWhenInUseUsageDescription must be rejected",
+   "command_id": "neg-empty-location-usage-device",
+   "expected_failure": "FAIL usage string NSLocationWhenInUseUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-ipad-orientations-device",
+   "stage": "packaging",
+   "description": "device: iPad-only key UISupportedInterfaceOrientations~ipad removed must be rejected",
+   "command_id": "neg-no-ipad-orientations-device",
+   "expected_failure": "FAIL iPad key UISupportedInterfaceOrientations~ipad",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphone-only-family-device",
+   "stage": "packaging",
+   "description": "device: UIDeviceFamily [1] instead of [1, 2] must be rejected",
+   "command_id": "neg-iphone-only-family-device",
+   "expected_failure": "FAIL UIDeviceFamily is [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-scene-manifest-device",
+   "stage": "packaging",
+   "description": "device: Info.plist without UIApplicationSceneManifest must be rejected",
+   "command_id": "neg-no-scene-manifest-device",
+   "expected_failure": "FAIL scene manifest: UIApplicationSceneManifest is a dictionary",
+   "result": "pass"
+  },
+  {
+   "id": "neg-single-scene-device",
+   "stage": "packaging",
+   "description": "device: UIApplicationSupportsMultipleScenes false must be rejected",
+   "command_id": "neg-single-scene-device",
+   "expected_failure": "FAIL scene manifest: UIApplicationSupportsMultipleScenes",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-assets-car-device",
+   "stage": "packaging",
+   "description": "device: Assets.car removed must be rejected",
+   "command_id": "neg-no-assets-car-device",
+   "expected_failure": "FAIL Assets.car holds",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-nib-device",
+   "stage": "packaging",
+   "description": "device: BadgeView.nib removed must be rejected",
+   "command_id": "neg-no-nib-device",
+   "expected_failure": "FAIL BadgeView.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-arabic-strings-device",
+   "stage": "packaging",
+   "description": "device: ar.lproj removed must be rejected",
+   "command_id": "neg-no-arabic-strings-device",
+   "expected_failure": "FAIL ar.lproj/Localizable.strings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "stage": "link",
+   "description": "device: bundle asserted as iphonesimulator must be rejected",
+   "command_id": "neg-wrong-platform-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform iphonesimulator",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-arch-device",
+   "stage": "link",
+   "description": "device: bundle asserted as the other architecture must be rejected",
+   "command_id": "neg-wrong-arch-device",
+   "expected_failure": "FAIL Mach-O architecture",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "stage": "link",
+   "description": "device: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "stage": "link",
+   "description": "device: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-api-device",
+   "stage": "compile",
+   "description": "device: a symbol marked @available(iOS 99) must not compile at deployment 27.0",
+   "command_id": "neg-unavailable-api-device",
+   "expected_failure": "is only available in iOS 99",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appkit-device",
+   "stage": "compile",
+   "description": "device: import AppKit must not compile for iOS",
+   "command_id": "neg-appkit-device",
+   "expected_failure": "no such module 'AppKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-cross-import-device",
+   "stage": "compile",
+   "description": "device: Permissions.swift without -DINIX_CROSS_IMPORT must fail ('cannot find PhotosPicker')",
+   "command_id": "neg-no-cross-import-device",
+   "expected_failure": "cannot find 'PhotosPicker' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-camera-usage-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist without NSCameraUsageDescription while AVCaptureDevice is used must be rejected",
+   "command_id": "neg-no-camera-usage-simulator",
+   "expected_failure": "FAIL usage string NSCameraUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-photo-usage-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist without NSPhotoLibraryUsageDescription while PHPhotoLibrary is used must be rejected",
+   "command_id": "neg-no-photo-usage-simulator",
+   "expected_failure": "FAIL every protected API used in the sources has its usage string",
+   "result": "pass"
+  },
+  {
+   "id": "neg-empty-location-usage-simulator",
+   "stage": "packaging",
+   "description": "simulator: empty NSLocationWhenInUseUsageDescription must be rejected",
+   "command_id": "neg-empty-location-usage-simulator",
+   "expected_failure": "FAIL usage string NSLocationWhenInUseUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-ipad-orientations-simulator",
+   "stage": "packaging",
+   "description": "simulator: iPad-only key UISupportedInterfaceOrientations~ipad removed must be rejected",
+   "command_id": "neg-no-ipad-orientations-simulator",
+   "expected_failure": "FAIL iPad key UISupportedInterfaceOrientations~ipad",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphone-only-family-simulator",
+   "stage": "packaging",
+   "description": "simulator: UIDeviceFamily [1] instead of [1, 2] must be rejected",
+   "command_id": "neg-iphone-only-family-simulator",
+   "expected_failure": "FAIL UIDeviceFamily is [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist without UIApplicationSceneManifest must be rejected",
+   "command_id": "neg-no-scene-manifest-simulator",
+   "expected_failure": "FAIL scene manifest: UIApplicationSceneManifest is a dictionary",
+   "result": "pass"
+  },
+  {
+   "id": "neg-single-scene-simulator",
+   "stage": "packaging",
+   "description": "simulator: UIApplicationSupportsMultipleScenes false must be rejected",
+   "command_id": "neg-single-scene-simulator",
+   "expected_failure": "FAIL scene manifest: UIApplicationSupportsMultipleScenes",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-assets-car-simulator",
+   "stage": "packaging",
+   "description": "simulator: Assets.car removed must be rejected",
+   "command_id": "neg-no-assets-car-simulator",
+   "expected_failure": "FAIL Assets.car holds",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-nib-simulator",
+   "stage": "packaging",
+   "description": "simulator: BadgeView.nib removed must be rejected",
+   "command_id": "neg-no-nib-simulator",
+   "expected_failure": "FAIL BadgeView.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-arabic-strings-simulator",
+   "stage": "packaging",
+   "description": "simulator: ar.lproj removed must be rejected",
+   "command_id": "neg-no-arabic-strings-simulator",
+   "expected_failure": "FAIL ar.lproj/Localizable.strings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted as iphoneos must be rejected",
+   "command_id": "neg-wrong-platform-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform iphoneos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-arch-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted as the other architecture must be rejected",
+   "command_id": "neg-wrong-arch-simulator",
+   "expected_failure": "FAIL Mach-O architecture",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-api-simulator",
+   "stage": "compile",
+   "description": "simulator: a symbol marked @available(iOS 99) must not compile at deployment 27.0",
+   "command_id": "neg-unavailable-api-simulator",
+   "expected_failure": "is only available in iOS 99",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appkit-simulator",
+   "stage": "compile",
+   "description": "simulator: import AppKit must not compile for iOS",
+   "command_id": "neg-appkit-simulator",
+   "expected_failure": "no such module 'AppKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-cross-import-simulator",
+   "stage": "compile",
+   "description": "simulator: Permissions.swift without -DINIX_CROSS_IMPORT must fail ('cannot find PhotosPicker')",
+   "command_id": "neg-no-cross-import-simulator",
+   "expected_failure": "cannot find 'PhotosPicker' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-camera-usage-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Info.plist without NSCameraUsageDescription while AVCaptureDevice is used must be rejected",
+   "command_id": "neg-no-camera-usage-simulator-x86_64",
+   "expected_failure": "FAIL usage string NSCameraUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-photo-usage-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Info.plist without NSPhotoLibraryUsageDescription while PHPhotoLibrary is used must be rejected",
+   "command_id": "neg-no-photo-usage-simulator-x86_64",
+   "expected_failure": "FAIL every protected API used in the sources has its usage string",
+   "result": "pass"
+  },
+  {
+   "id": "neg-empty-location-usage-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: empty NSLocationWhenInUseUsageDescription must be rejected",
+   "command_id": "neg-empty-location-usage-simulator-x86_64",
+   "expected_failure": "FAIL usage string NSLocationWhenInUseUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-ipad-orientations-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: iPad-only key UISupportedInterfaceOrientations~ipad removed must be rejected",
+   "command_id": "neg-no-ipad-orientations-simulator-x86_64",
+   "expected_failure": "FAIL iPad key UISupportedInterfaceOrientations~ipad",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphone-only-family-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: UIDeviceFamily [1] instead of [1, 2] must be rejected",
+   "command_id": "neg-iphone-only-family-simulator-x86_64",
+   "expected_failure": "FAIL UIDeviceFamily is [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Info.plist without UIApplicationSceneManifest must be rejected",
+   "command_id": "neg-no-scene-manifest-simulator-x86_64",
+   "expected_failure": "FAIL scene manifest: UIApplicationSceneManifest is a dictionary",
+   "result": "pass"
+  },
+  {
+   "id": "neg-single-scene-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: UIApplicationSupportsMultipleScenes false must be rejected",
+   "command_id": "neg-single-scene-simulator-x86_64",
+   "expected_failure": "FAIL scene manifest: UIApplicationSupportsMultipleScenes",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-assets-car-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Assets.car removed must be rejected",
+   "command_id": "neg-no-assets-car-simulator-x86_64",
+   "expected_failure": "FAIL Assets.car holds",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-nib-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: BadgeView.nib removed must be rejected",
+   "command_id": "neg-no-nib-simulator-x86_64",
+   "expected_failure": "FAIL BadgeView.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-arabic-strings-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: ar.lproj removed must be rejected",
+   "command_id": "neg-no-arabic-strings-simulator-x86_64",
+   "expected_failure": "FAIL ar.lproj/Localizable.strings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted as iphoneos must be rejected",
+   "command_id": "neg-wrong-platform-simulator-x86_64",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform iphoneos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-arch-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted as the other architecture must be rejected",
+   "command_id": "neg-wrong-arch-simulator-x86_64",
+   "expected_failure": "FAIL Mach-O architecture",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-simulator-x86_64",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-simulator-x86_64",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-api-simulator-x86_64",
+   "stage": "compile",
+   "description": "simulator-x86_64: a symbol marked @available(iOS 99) must not compile at deployment 27.0",
+   "command_id": "neg-unavailable-api-simulator-x86_64",
+   "expected_failure": "is only available in iOS 99",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appkit-simulator-x86_64",
+   "stage": "compile",
+   "description": "simulator-x86_64: import AppKit must not compile for iOS",
+   "command_id": "neg-appkit-simulator-x86_64",
+   "expected_failure": "no such module 'AppKit'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-cross-import-simulator-x86_64",
+   "stage": "compile",
+   "description": "simulator-x86_64: Permissions.swift without -DINIX_CROSS_IMPORT must fail ('cannot find PhotosPicker')",
+   "command_id": "neg-no-cross-import-simulator-x86_64",
+   "expected_failure": "cannot find 'PhotosPicker' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "stage": "link",
+   "description": "arm64-apple-ios object linked against the iPhoneSimulator SDK must fail",
+   "command_id": "neg-device-triple-simulator-sdk",
+   "expected_failure": "incompatible with",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "uikit-scene-lifecycle",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-scene-lifecycle",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "uikit-launch-screen",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-launch-screen",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "ipad-multiwindow",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "ipad-multiwindow",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "photosui-picker",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "photosui-picker",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "photosui-picker",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "uidocumentpicker",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uidocumentpicker",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uidocumentpicker",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "avcapture",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avcapture",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avcapture",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "arm64e-x1",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "arm64e-x1",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "arm64e-x1",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "not_run"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "iOS device (arm64) and simulator (arm64, x86_64), deployment 27.0, builds of examples/ios-ipados-lab linking ShareCore were compiled, linked and bundled unsigned with Assets.car, a nib, localised strings and a privacy manifest, and passed the Mach-O, Info.plist, scene-manifest and usage-string assertions: {'device': True, 'simulator': True, 'simulator-x86_64': True}. The device build also passed the 028 canary gate at floor 27.0. 53 negative tests. Nothing was executed; arm64e.x1 was not built."
+ }
+}

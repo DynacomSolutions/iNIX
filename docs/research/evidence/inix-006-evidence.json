@@ -1,0 +1,400 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-006",
+ "created_utc": "2026-10-16T21:48:06Z",
+ "host": {
+  "apple_build_execution": false,
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "os": "Linux"
+ },
+ "source": {
+  "dirty": false,
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "48568936e964ce837b9c7d66d715d88674311a56"
+ },
+ "tools": [
+  {
+   "name": "bsdtar",
+   "sha256": "4062fba414a66d56e7f21876b09d92247ec1eb00f326c1db4809ef5cf996a0f8",
+   "version": "bsdtar 3.8.9 - libarchive 3.8.9 zlib/1.3.2 liblzma/5.8.3 bz2lib/1.0.8 liblz4/1.10.0 libzstd/1.5.7 openssl/3.6.3 libb2/bundled libacl/2.4.0"
+  },
+  {
+   "name": "python3",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd",
+   "version": "Python 3.14.6"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "macos-sdk-27.0",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "archive_sha256": "d55351824fd17742fd6e1e7a252fa1028698f32147ee48be9a6b75442bf30575",
+    "authenticated": false,
+    "origin": "https://swcdn.apple.com/content/downloads/58/48/082-83364-A_KCEBOO2NJS/0d2rj4y5ucjlkgcvqt6f6a4pergug5tu2b/CLTools_macOSNMOS_SDK.pkg (Apple software update catalogue product 082-83364, published 2026-09-09 18:59:09 UTC); sha256 field is the extracted SDK tree hash",
+    "retrieved_utc": "2026-10-16T21:47:05Z"
+   },
+   "sha256": "3008c618d0deef60f91fa5426304418bacaedebef7a694c3d93536699d1cdd3f"
+  },
+  {
+   "id": "sucatalog",
+   "kind": "dependency",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "authenticated": false,
+    "origin": "https://swscan.apple.com/content/catalogs/others/index-26-15-14-13-12-10.16-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz",
+    "retrieved_utc": "2026-10-16T21:47:05Z"
+   },
+   "sha256": "00c5f79413ffad8fce3ae2df275ebd7b63cb8312817d1a14689d2039c3bf1ce2"
+  },
+  {
+   "id": "synthetic-xip",
+   "kind": "fixture",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "built by sdkextract.py selftest from Xcode 26.0 SDKSettings files; not an Apple archive",
+    "retrieved_utc": "2026-10-16T21:47:47Z"
+   },
+   "sha256": "4f5cbbe0a7a7a55e79f5ef10e18afe87d6112bb68106fa46c2c3795c4048697a"
+  },
+  {
+   "id": "xcode27cirrus-appletvos",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; AppleTVOS.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1"
+  },
+  {
+   "id": "xcode27cirrus-appletvsimulator",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; AppleTVSimulator.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "9e368705116336255b32e6d15734745d1f8ad00e1372e5c45f1896401dd555a5"
+  },
+  {
+   "id": "xcode27cirrus-driverkit",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; DriverKit.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "7957ff8de46d3ae3ba9c993e8cb5cd2b2acb3dd0a53f7b9c9437eaa7c13297af"
+  },
+  {
+   "id": "xcode27cirrus-macosx",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; MacOSX.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55"
+  },
+  {
+   "id": "xcode27cirrus-watchos",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; WatchOS.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff"
+  },
+  {
+   "id": "xcode27cirrus-watchsimulator",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; WatchSimulator.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91"
+  },
+  {
+   "id": "xcode27cirrus-xros",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; XROS.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1"
+  },
+  {
+   "id": "xcode27cirrus-xrsimulator",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; XRSimulator.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "ceeecc348401b684882b5f42ae1d1b0760fa85e471865d28023f145544d30344"
+  },
+  {
+   "id": "xcode27cirrus-iphoneos",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; iPhoneOS.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74"
+  },
+  {
+   "id": "xcode27cirrus-iphonesimulator",
+   "kind": "sdk",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "authenticated": false,
+    "origin": "Xcode_27.app (27.0, build 27A266a) in third-party tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27@sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601; iPhoneSimulator.sdk SDKSettings Version 27.0; sha256 field is the extracted SDK tree hash; not Apple-primary",
+    "retrieved_utc": "2026-10-17T00:20:00Z"
+   },
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b"
+  },
+  {
+   "id": "cirrus-tart-manifest",
+   "kind": "dependency",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "authenticated": false,
+    "origin": "ghcr.io/cirruslabs/macos-tahoe-xcode:27 OCI manifest (263 layers, 62,088,299,593 bytes, uploaded 2026-09-22T07:10:35Z); anonymous pull",
+    "retrieved_utc": "2026-10-16T22:18:10Z"
+   },
+   "sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+  }
+ ],
+ "commands": [
+  {
+   "argv": [
+    "bsdtar",
+    "-xOf",
+    "$WORK/cltools/CLTools_macOSNMOS_SDK.pkg",
+    "Payload"
+   ],
+   "exit_code": 0,
+   "id": "cltools-x1-pbzx",
+   "log_sanitised": true,
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "started_utc": "2026-10-16T21:47:09Z"
+  },
+  {
+   "argv": [
+    "sha256-compare",
+    "CLTools_macOSNMOS_SDK.pkg"
+   ],
+   "exit_code": 1,
+   "id": "neg-n1-hash-mismatch",
+   "log_sanitised": true,
+   "log_sha256": "b3a46493d93da73fcb4c39201af2eb461866498b42e83d01052d76886467d230",
+   "started_utc": "2026-10-16T21:47:47Z"
+  },
+  {
+   "argv": [
+    "bsdtar",
+    "-xOf",
+    "$WORK/selftest/synthetic.xip",
+    "Content"
+   ],
+   "exit_code": 0,
+   "id": "selftest-x1-pbzx",
+   "log_sanitised": true,
+   "log_sha256": "760d9d66482ac9c14dde7b646c35437597370dbb6d4389a208d43263d37dc9bf",
+   "started_utc": "2026-10-16T21:47:47Z"
+  },
+  {
+   "argv": [
+    "sdkextract.py",
+    "xip",
+    "--xip",
+    "corrupt.xip"
+   ],
+   "exit_code": 1,
+   "id": "selftest-n2-corrupt-content",
+   "log_sanitised": true,
+   "log_sha256": "11d510e067d2cdcd7559bd86d27a2f4c20babd43670346b97af99b522c1f0075",
+   "started_utc": "2026-10-16T21:47:47Z"
+  },
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/sdk/tart_reassemble.py",
+    "manifest.json",
+    "layers",
+    "disk.img"
+   ],
+   "exit_code": 0,
+   "id": "cirrus-c1-reassemble",
+   "log_sanitised": true,
+   "log_sha256": "cab30027f4fb1008ba9b60e7a9bee3db1fff9b79c33f4e7c2a449cf3435c6a77",
+   "started_utc": "2026-10-16T22:20:00Z"
+  },
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/sdk/tart_reassemble.py",
+    "manifest.json",
+    "layers",
+    "disk.img",
+    "26"
+   ],
+   "exit_code": 0,
+   "id": "cirrus-c2-reassemble-resume",
+   "log_sanitised": true,
+   "log_sha256": "6c234855cc7a0e182555955141af2acf1a2b94d772cb89aca3eb75caa1e7afd4",
+   "started_utc": "2026-10-17T00:00:00Z"
+  },
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/sdk/apfs_extract.py",
+    "container.apfs",
+    "Data",
+    "/Applications/Xcode_27.app/Contents/Developer/Platforms",
+    "sdks",
+    "*.platform/Info.plist",
+    "*.platform/Developer/SDKs"
+   ],
+   "exit_code": 0,
+   "id": "cirrus-c3-apfs-extract",
+   "log_sanitised": true,
+   "log_sha256": "78d8a9612ad7de77bff7c2f4c789df5e1962a5709cb4a84a3428a7e3a8c3bba7",
+   "started_utc": "2026-10-17T01:27:00Z"
+  },
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/sdk/sdkextract.py",
+    "inspect",
+    "--root",
+    "sdks"
+   ],
+   "exit_code": 0,
+   "id": "cirrus-c4-inspect",
+   "log_sanitised": true,
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "started_utc": "2026-10-17T01:35:00Z"
+  }
+ ],
+ "outputs": [
+  {
+   "id": "o-cltools-provenance",
+   "path": "cltools/provenance.json",
+   "sha256": "6fa3799f5d20f2707e7b43968cb7ea3622dcdcf687c15232f056e7e03d85746f"
+  },
+  {
+   "id": "o-selftest-provenance",
+   "path": "selftest/provenance.json",
+   "sha256": "467ff2f36e4d2b3c428cfc58af8992318be779a6d5d8721bc215d71a31b735a6"
+  },
+  {
+   "id": "o-cirrus-inspect",
+   "path": "xcode-27-cirrus/inspect.json",
+   "sha256": "32edae47dc08805c7dbd07feba7e82f1b12c72f6e3ad4cec6f6916c4f8ecd0c8"
+  }
+ ],
+ "stages": {
+  "compile": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "extraction only (INIX-006); no build performed",
+   "status": "not_run"
+  },
+  "distribution": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity",
+   "status": "unverified"
+  },
+  "link": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "extraction only (INIX-006); no build performed",
+   "status": "not_run"
+  },
+  "packaging": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "extraction only (INIX-006); no build performed",
+   "status": "not_run"
+  },
+  "resource_processing": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "extraction only (INIX-006); no build performed",
+   "status": "not_run"
+  },
+  "runtime": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device used",
+   "status": "unverified"
+  },
+  "signing": {
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "extraction only (INIX-006); no build performed",
+   "status": "not_run"
+  },
+  "source_inspection": {
+   "command_ids": [
+    "cltools-x1-pbzx",
+    "cirrus-c1-reassemble",
+    "cirrus-c2-reassemble-resume",
+    "cirrus-c3-apfs-extract",
+    "cirrus-c4-inspect"
+   ],
+   "output_ids": [
+    "o-cltools-provenance",
+    "o-cirrus-inspect"
+   ],
+   "reason": "SDKSettings.json of the extracted SDKs read; not a build",
+   "status": "pass"
+  }
+ },
+ "negative_tests": [
+  {
+   "command_id": "neg-n1-hash-mismatch",
+   "description": "Wrong expected archive sha256 must abort before extraction",
+   "expected_failure": "sha256 mismatch",
+   "id": "neg-hash",
+   "result": "pass",
+   "stage": "source_inspection"
+  },
+  {
+   "command_id": "selftest-n2-corrupt-content",
+   "description": "Corrupted Content member of an Xcode-format xip must not extract",
+   "expected_failure": "non-zero exit, no SDKs",
+   "id": "neg-corrupt-xip",
+   "result": "pass",
+   "stage": "source_inspection"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "iOS, iOS Simulator, tvOS, watchOS, visionOS (XROS) and macOS 27.0 SDKs (plus simulators and DriverKit) extracted on Linux from Xcode 27.0 (build 27A266a) inside the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (manifest sha256 71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601), no Apple login; every layer digest and uncompressed digest verified. Caveats: third-party repackaging of Apple's Xcode, not Apple-primary; Xcode 27.0, not the current 27.1 stable, so SDK versions are 27.0; the Xcode MacOSX.sdk tree hash differs from the Command Line Tools one. The earlier Command Line Tools macOS 27.0 SDK route is kept. No compile, link, package, sign or run is demonstrated."
+ }
+}

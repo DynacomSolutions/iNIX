@@ -1,0 +1,67 @@
+#!/usr/bin/env -S python3 -I
+"""10.INIX-781: the `xcrun` calls of `tauri ios build` on Linux; all other calls go to scripts/cargo-apple/bin/xcrun (10.INIX-744: SDK paths, --find).
+
+  xcrun simctl list runtimes --json     one iOS runtime per iPhoneSimulator SDK (CARGO_APPLE_SDK_IPHONESIMULATOR): tauri-cli only checks that one exists
+  xcrun agvtool new-version -all V      in the current folder's one .xcodeproj: CURRENT_PROJECT_VERSION = V in every build configuration, and
+                                        CFBundleVersion = V in each INFOPLIST_FILE that the project names, as agvtool does
+  xcrun TOOL ARGS                       TOOL from PATH (swift-rs runs `xcrun xcodebuild -version`: scripts/tauri-apple/bin/xcodebuild)
+"""
+import glob, json, os, plistlib, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+
+def die(msg, rc=1):
+    sys.stderr.write(f"xcrun (iNIX, Tauri): {msg}\n"); sys.exit(rc)
+
+
+def simctl(a):
+    if a[:2] != ["list", "runtimes"]: die(f"simctl {' '.join(a)}: only `simctl list runtimes [--json]` is served (simulators: dxrun, docs/consumer-ci.md)")
+    rts = []
+    sdk = os.environ.get("CARGO_APPLE_SDK_IPHONESIMULATOR")
+    if sdk and os.path.isfile(os.path.join(sdk, "SDKSettings.json")):
+        s = json.load(open(os.path.join(sdk, "SDKSettings.json"))); v = s["Version"]; b = s.get("ProductBuildVersion", "")
+        rts.append({"bundlePath": sdk, "buildversion": b, "platform": "iOS", "runtimeRoot": sdk, "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-" + v.replace(".", "-"),
+                    "version": v, "isInternal": False, "isAvailable": True, "name": "iOS " + v, "supportedDeviceTypes": []})
+    if "--json" in a or "-j" in a: print(json.dumps({"runtimes": rts}, indent=2))
+    else:
+        print("== Runtimes ==")
+        for r in rts: print(f"{r['name']} ({r['version']} - {r['buildversion']}) - {r['identifier']}")
+
+
+def agvtool(a):
+    if len(a) != 3 or a[:2] != ["new-version", "-all"]: die(f"agvtool {' '.join(a)}: only `agvtool new-version -all VERSION` is served")
+    v = a[2]
+    projs = glob.glob("*.xcodeproj")
+    if len(projs) != 1: die(f"agvtool: {len(projs)} .xcodeproj in {os.getcwd()}; one is served")
+    pbx = os.path.join(projs[0], "project.pbxproj"); s = open(pbx).read()
+    print(f"Setting version of project {projs[0][:-10]} to: \n    {v}.\n\nAlso setting CFBundleVersion key (assuming it exists)\n")
+    s2 = re.sub(r"(\bCURRENT_PROJECT_VERSION = )[^;]*;", lambda m: m.group(1) + (v if re.match(r"^[A-Za-z0-9._]+$", v) else json.dumps(v)) + ";", s)
+    if s2 != s: open(pbx, "w").write(s2)
+    print("Updating CFBundleVersion in Info.plist(s)...\n")
+    for f in sorted(set(m.strip('"') for m in re.findall(r"\bINFOPLIST_FILE = ([^;]*);", s))):
+        path = f.replace("$(SRCROOT)/", "").replace("${SRCROOT}/", "")
+        if not os.path.isfile(path): continue
+        p = plistlib.load(open(path, "rb"))
+        if "CFBundleVersion" in p:
+            p["CFBundleVersion"] = v; plistlib.dump(p, open(path, "wb"))
+            print(f'Updated CFBundleVersion in "{os.path.join(os.path.basename(os.getcwd()), path)}" to {v}')
+
+
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["simctl"]: return simctl(a[1:])
+    if a[:1] == ["agvtool"]: return agvtool(a[1:])
+    if a and not a[0].startswith("-") and a[0] not in ("simctl", "agvtool"):
+        # `xcrun TOOL ARGS`: TOOL from PATH, as xcrun runs it from the developer folder (swift-rs: `xcrun xcodebuild -version`)
+        import shutil
+        me = os.path.realpath(__file__)
+        for d in os.environ.get("PATH", "").split(os.pathsep):
+            t = os.path.join(d, a[0])
+            if os.path.isfile(t) and os.access(t, os.X_OK) and os.path.realpath(t) != me: os.execv(t, [t] + a[1:])
+        die(f"unable to find utility \"{a[0]}\", not a developer tool or in PATH", 72)
+    os.execv(os.path.join(REPO, "scripts", "cargo-apple", "bin", "xcrun"), [os.path.join(REPO, "scripts", "cargo-apple", "bin", "xcrun")] + a)
+
+
+if __name__ == "__main__":
+    main()

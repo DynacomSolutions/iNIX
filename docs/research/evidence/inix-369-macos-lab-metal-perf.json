@@ -1,0 +1,226 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-055",
+ "created_utc": "2026-10-22T06:16:10Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0bbb80fe0ce6a70ddfe976a815e0b29fa6659aa1",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [],
+ "commands": [
+  {
+   "id": "macos-lab-metal-cold",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:12:37Z",
+   "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-metal-warm",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:13:27Z",
+   "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-metal-poison",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-22T06:13:36Z",
+   "log_sha256": "d6a55cf10c56367e8649ec36a21db8d7cd1b2ef3a85fa0f536da07326a810f38",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-metal-keypoison-second-installer-hash",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:13:38Z",
+   "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-metal-keypoison-other-wine-version",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:14:19Z",
+   "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-metal-keypoison-planted-prefix-identity",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/metal-wine/pipeline.py --os macos --version 27.0 --out {out}/default.metallib --work {out}/w-macos --wine \"$INIX_WINE\" --metal-cache \"$INIX_METAL_CACHE\" --p7zip \"$INIX_7Z\" examples/macos-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T06:14:51Z",
+   "log_sha256": "b645ea670643ba339fac61a98a7b044367f1b56c50058993f4f58afd7f3db97a",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "report",
+   "path": "docs/research/artifacts/inix-369/macos-lab-metal-perf-report.json",
+   "sha256": "6a5fe7faa9a5f5bffcbf750123b01d61e1f275107c406ba58f70f587e459b37f"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "macos-lab-metal-cold",
+    "macos-lab-metal-warm",
+    "macos-lab-metal-poison",
+    "macos-lab-metal-keypoison-second-installer-hash",
+    "macos-lab-metal-keypoison-other-wine-version",
+    "macos-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "macos-lab-metal-cold",
+    "macos-lab-metal-warm",
+    "macos-lab-metal-poison",
+    "macos-lab-metal-keypoison-second-installer-hash",
+    "macos-lab-metal-keypoison-other-wine-version",
+    "macos-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "macos-lab-metal-cold",
+    "macos-lab-metal-warm",
+    "macos-lab-metal-poison",
+    "macos-lab-metal-keypoison-second-installer-hash",
+    "macos-lab-metal-keypoison-other-wine-version",
+    "macos-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "macos-lab-metal-cold",
+    "macos-lab-metal-warm",
+    "macos-lab-metal-poison",
+    "macos-lab-metal-keypoison-second-installer-hash",
+    "macos-lab-metal-keypoison-other-wine-version",
+    "macos-lab-metal-keypoison-planted-prefix-identity"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is executed on an Apple platform."
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-poisoned-cache-false-pass",
+   "stage": "compile",
+   "description": "a cell whose output follows a poisoned cache is reported FALSE-PASS",
+   "command_id": "macos-lab-metal-cold",
+   "expected_failure": "FALSE-PASS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-nondeterministic-cell",
+   "stage": "compile",
+   "description": "a cell whose output differs between cold and warm is reported DIFFERENT",
+   "command_id": "macos-lab-metal-cold",
+   "expected_failure": "DIFFERENT",
+   "result": "pass"
+  },
+  {
+   "id": "neg-failing-cold-run",
+   "stage": "compile",
+   "description": "a cell that fails its cold run is bad and gets no warm or poison run",
+   "command_id": "macos-lab-metal-cold",
+   "expected_failure": "cold_ok",
+   "result": "pass"
+  },
+  {
+   "id": "neg-cache-unused",
+   "stage": "compile",
+   "description": "a cell with an empty cache is flagged cache-unused instead of passing isolation silently",
+   "command_id": "macos-lab-metal-cold",
+   "expected_failure": "cache-unused",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "macos-lab-metal: byte-equal, isolation failed-loudly. Host load before 48.9 on 128 CPUs. The negatives are proven offline by perf.py --self-test."
+ }
+}

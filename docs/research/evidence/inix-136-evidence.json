@@ -1,0 +1,397 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-136",
+ "created_utc": "2026-10-17T21:14:02Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "aaf2c1290e449a944e7ca440edad7b2cb4642503",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "newfs_hfs",
+   "version": "hfsprogs 540.1.linux3 (APSL-2.0, built from source)",
+   "sha256": "f6af94fce1a74bc6b1cfa283cf43c96296d419ad00e4cb8c8011ffb346859c65"
+  },
+  {
+   "name": "hfsplus",
+   "version": "libdmg-hfsplus 7ac55ec (GPL-3.0, built from source)",
+   "sha256": "cc7b9b86ded4c96efb8c5660ce97cd92fd2d219a674320f536ed931d4400d23e"
+  },
+  {
+   "name": "dmg",
+   "version": "libdmg-hfsplus 7ac55ec (GPL-3.0, built from source)",
+   "sha256": "e33ed289483549fb974f461dc9c00d09f5e06f49147e5af37c4b8e60f0aa1563"
+  },
+  {
+   "name": "7zz",
+   "version": "7-Zip 26.04",
+   "sha256": "d1bc79f00e9815b24048ab167690bdd1dbc387de7dbc47e8d75d68689e49cf4f"
+  },
+  {
+   "name": "hfsdump",
+   "version": "hfsfuse 0.1-3f49d96",
+   "sha256": "84198cb546f2e00f9cccd553765ef2c5eec427fdd886d48d74f9fa3e2968ef5c"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "hfsprogs.tar.gz",
+   "kind": "source",
+   "sha256": "b01b203a97f9a3bf36a027c13ddfc59292730552e62722d690d33bd5c24f5497",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://deb.debian.org/debian/pool/main/h/hfsprogs/hfsprogs_540.1.linux3.orig.tar.gz",
+    "retrieved_utc": "2026-10-17T21:14:02Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "libdmg-hfsplus.tar.gz",
+   "kind": "source",
+   "sha256": "56fbdc48ec110966342f0ecddd6f8f89202f4143ed2a3336e42bbf88f940850c",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://github.com/planetbeing/libdmg-hfsplus/archive/7ac55ec64c96f7800d9818ce64c79670e7f02b67.tar.gz",
+    "retrieved_utc": "2026-10-17T21:14:02Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "fixture-DeveloperDiskImage.dmg",
+   "kind": "fixture",
+   "sha256": "a93748e4581b2fb3d86fd450391708bcaf3d53f011a36889425d8d3bb195cc6d",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 26 DeviceSupport/15.4/DeveloperDiskImage.dmg (Apple-made); structure compared in docs/research/inix-136-pure-hfsplus-dmg.md",
+    "retrieved_utc": "2026-10-17T21:14:02Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "c00-sed",
+   "argv": [
+    "sed",
+    "-i",
+    "s/HMAC_CTX\\thmacCTX;/HMAC_CTX\\t*hmacCTX;/",
+    "$WORK/src/libdmg-hfsplus-7ac55ec64c96f7800d9818ce64c79670e7f02b67/includes/dmg/filevault.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c01-sed",
+   "argv": [
+    "sed",
+    "-i",
+    "s/&(info->hmacCTX)/info->hmacCTX/g; s/HMAC_CTX_cleanup(/HMAC_CTX_free(/; s/HMAC_CTX_init(info->hmacCTX)/info->hmacCTX = HMAC_CTX_new()/",
+    "$WORK/src/libdmg-hfsplus-7ac55ec64c96f7800d9818ce64c79670e7f02b67/dmg/filevault.c"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c02-make",
+   "argv": [
+    "make",
+    "-f",
+    "Makefile.lnx",
+    "CC=gcc",
+    "CFLAGS=-O1 -fcommon -w -D_FILE_OFFSET_BITS=64 -DLINUX=1 -I../include -I$WORK/shim"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:52Z",
+   "log_sha256": "f8a1762e2e5ed87d58f72b0e05985c49587c839f899994d2a7fcfec0837f85af",
+   "log_sanitised": true
+  },
+  {
+   "id": "c03-cmake",
+   "argv": [
+    "cmake",
+    "-S",
+    "$WORK/src/libdmg-hfsplus-7ac55ec64c96f7800d9818ce64c79670e7f02b67",
+    "-B",
+    "$WORK/b",
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_C_FLAGS=-fcommon -w -O1",
+    "-DCMAKE_POLICY_VERSION_MINIMUM=3.5"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:52Z",
+   "log_sha256": "83e3cf704d52bfd683c4683036728f157da044d4f538cecbf336b0d27d8b0a16",
+   "log_sanitised": true
+  },
+  {
+   "id": "c04-make",
+   "argv": [
+    "make",
+    "-C",
+    "$WORK/b",
+    "-j4",
+    "hfsplus",
+    "dmg-bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:53Z",
+   "log_sha256": "6ec86bbafeb3ef8ea2fc20d8fea94475e26935be435a1df6149e1d0fec33a7af",
+   "log_sanitised": true
+  },
+  {
+   "id": "c05-newfs_hfs",
+   "argv": [
+    "$WORK/src/diskdev_cmds-540.1.linux3/newfs_hfs.tproj/newfs_hfs",
+    "-v",
+    "INIX",
+    "$WORK/pure.hfs"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "1ed8341ff2da8f84b2a3e5e1a17fb60230e93ca93d6051d73d26e8f8d5fd9b01",
+   "log_sanitised": true
+  },
+  {
+   "id": "c06-hfsplus",
+   "argv": [
+    "$WORK/b/hfs/hfsplus",
+    "$WORK/pure.hfs",
+    "addall",
+    "$WORK/tree",
+    "/"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "e447e76bc4e2237b05dee5c20dd507bee976f86e323ec3c3a6268616983a5f8d",
+   "log_sanitised": true
+  },
+  {
+   "id": "c07-dmg",
+   "argv": [
+    "$WORK/b/dmg/dmg",
+    "build",
+    "$WORK/pure.hfs",
+    "$WORK/pure.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "6d379db8b3385c40b9d6a16dbda23df6b5b8306c3b9bf8fa9254cc9a9ec753af",
+   "log_sanitised": true
+  },
+  {
+   "id": "c08-hfsplus",
+   "argv": [
+    "$WORK/b/hfs/hfsplus",
+    "$WORK/pure.hfs",
+    "ls",
+    "/"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "ead326b77abc57043e7a7c72dd5c0bf0b760dd452aea46718574c8570a971f99",
+   "log_sanitised": true
+  },
+  {
+   "id": "c09-hfsdump",
+   "argv": [
+    "$DOWNLOADS/hfsfuse/hfsdump",
+    "$WORK/pure.hfs"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "6a0c2722eb25b09b1af7de72107256d1d228d0c505c6c33c57705f0907c22877",
+   "log_sanitised": true
+  },
+  {
+   "id": "c10-7zz",
+   "argv": [
+    "$DOWNLOADS/7zip-26.04/7zz",
+    "t",
+    "$WORK/pure.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "eb3c280be1434a6399d381ff488d7dde95964087cd46d3328bb67fa17934c1e9",
+   "log_sanitised": true
+  },
+  {
+   "id": "c11-7zz",
+   "argv": [
+    "$DOWNLOADS/7zip-26.04/7zz",
+    "l",
+    "$WORK/pure.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "5b8d464506ed7854229b4cfc05cae5749ddc10356967927baca1e18b0388f8e5",
+   "log_sanitised": true
+  },
+  {
+   "id": "c12-python3",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/pure.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:55Z",
+   "log_sha256": "c3999d18c3024fc998e2a3f08dc783b3ba27cfbd8222ca1ef21e709178fe610d",
+   "log_sanitised": true
+  },
+  {
+   "id": "c13-python3",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "scripts/hfsdmg/udif_info.py",
+    "$WORK/pure.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:13:56Z",
+   "log_sha256": "c7858e01b0db73b0493241d9d535ab742f1e1e5a15a16b27bcf345a77145f61c",
+   "log_sanitised": true
+  },
+  {
+   "id": "c14-7zz",
+   "argv": [
+    "$DOWNLOADS/7zip-26.04/7zz",
+    "t",
+    "$DOWNLOADS/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/DeviceSupport/15.4/DeveloperDiskImage.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:14:02Z",
+   "log_sha256": "79a35105077350e06c57a8c36f4ae024c2d3c511a8565aa4c633f21a0509775a",
+   "log_sanitised": true
+  },
+  {
+   "id": "c15-python3",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "scripts/hfsdmg/udif_info.py",
+    "$DOWNLOADS/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/DeviceSupport/15.4/DeveloperDiskImage.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:14:02Z",
+   "log_sha256": "33f171119059666b5590560640090531936b3d9dea5c4aa1124a45b8971926b3",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "out-pure.dmg",
+   "path": "(scratch, not committed) pure.dmg",
+   "sha256": "c62aef4935fbcdf778542b7d817a1ebb0bcc5a3a8d8ad7e01c5b0dbe40a0fada"
+  },
+  {
+   "id": "out-pure.hfs",
+   "path": "(scratch, not committed) pure.hfs",
+   "sha256": "c83edb02c06fafddec06dedf5f66e0fd655930eddbd00f9b95f00c235b12efc4"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "c00-sed",
+    "c01-sed",
+    "c02-make",
+    "c03-cmake",
+    "c04-make",
+    "c05-newfs_hfs",
+    "c06-hfsplus",
+    "c07-dmg",
+    "c08-hfsplus",
+    "c09-hfsdump",
+    "c10-7zz",
+    "c11-7zz",
+    "c12-python3",
+    "c13-python3",
+    "c14-7zz",
+    "c15-python3"
+   ],
+   "output_ids": [
+    "out-pure.dmg",
+    "out-pure.hfs"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the HFS+ tools are built, no app code compiled"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no app code linked"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources compiled"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "c00-sed",
+    "c01-sed",
+    "c02-make",
+    "c03-cmake",
+    "c04-make",
+    "c05-newfs_hfs",
+    "c06-hfsplus",
+    "c07-dmg",
+    "c08-hfsplus",
+    "c09-hfsdump",
+    "c10-7zz",
+    "c11-7zz",
+    "c12-python3",
+    "c13-python3",
+    "c14-7zz",
+    "c15-python3"
+   ],
+   "output_ids": [
+    "out-pure.dmg",
+    "out-pure.hfs"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "unsigned; signing is epic 8"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "nothing mounted or run"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no hdiutil attach (no Mac); see INIX-207"
+  }
+ },
+ "negative_tests": [],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Pure HFS+ volume built with newfs_hfs and hfsplus, wrapped by dmg build into a UDIF with an Apple partition map; hfsdump, 7zz and the INIX-124 checker accept it (hfsplus_ls=True, hfsdump_H+_v4_unjournaled=True, 7zz_t_ok=True, 7zz_lists_files=True, bundle_check_dmg=True). Reference comparison is in the research note. Not shown: hdiutil attach, the Apple_HFSX label on an H+ volume."
+ }
+}

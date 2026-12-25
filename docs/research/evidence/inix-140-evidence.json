@@ -1,0 +1,497 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-140",
+ "created_utc": "2026-10-17T15:45:41Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "41f2c96d5828ef804dbaa2beeaf4929b1e56a394",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) WatchOS SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) WatchSimulator SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) iPhoneOS SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "repro.m",
+   "kind": "source",
+   "sha256": "0dc0f1aa540cec3fe1a4766da737883c8588d50807d28af333db8d3c0db01643",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/objc-stubs/repro.m in this repository",
+    "retrieved_utc": "2026-10-17T15:45:41Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "watch-arm64_32-asm",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-fno-objc-msgsend-selector-stubs",
+    "-fno-objc-msgsend-class-selector-stubs",
+    "-S",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-o",
+    "-"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:35Z",
+   "log_sha256": "59bdd68497b7dfc93a72fc91b87cd07ded96df1ec84cb77622b8e8d72715dc3d",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-arm64_32-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-fno-objc-msgsend-selector-stubs",
+    "-fno-objc-msgsend-class-selector-stubs",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/watch-arm64_32"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:36Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-arm64-asm",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-S",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-o",
+    "-"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:36Z",
+   "log_sha256": "e8ac10ffcc4015525f97a75e7242c8384315b66ecd35693645090386b7d3c9f1",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/watch-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchsim-arm64-asm",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-S",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-o",
+    "-"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:37Z",
+   "log_sha256": "7bedd7b4f4671c134d4deacaeff8b5aff58f1e3fe3ee6a7d7ec329dcc4f7911a",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchsim-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/watchsim-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchsim-x86_64-asm",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-S",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-o",
+    "-"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:38Z",
+   "log_sha256": "3b290782eeceade4be8e1c52bf6cf98d1f70ec8fafdfea5116b0ca95278817a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchsim-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/watchsim-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-arm64-asm",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-S",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-o",
+    "-"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:39Z",
+   "log_sha256": "34217bd9355d5f6e20e091870017d4ef31941316fcab4c6ce6610090edd4aa0a",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/ios-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T15:45:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arm64_32-noflag-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/noflag"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:45:40Z",
+   "log_sha256": "3e880ce6742450dbb01731b22e7d46661cfe5a8da578e5e364f867a83c0648b2",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arm64e-noflag-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64e-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/e-noflag"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:45:41Z",
+   "log_sha256": "8f98233ccb36560ae1d564b32c8725e2134c2b31bc2ba3a6ac6d21b1175f1923",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-arm64e-flag-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64e-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-fno-objc-msgsend-selector-stubs",
+    "$REPO/scripts/objc-stubs/repro.m",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/inix-140/prove/out/e-flag"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T15:45:41Z",
+   "log_sha256": "c65267424ee97f75bcb52f6d054553f074864a5e72ee9a07498171b7d5dc5e9f",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "watch-arm64_32-exe",
+   "path": "out/watch-arm64_32",
+   "sha256": "8965912e9770311d8252d7ae1560dd58c2b75f5e8f23dfe268417d142bcc329e"
+  },
+  {
+   "id": "watch-arm64-exe",
+   "path": "out/watch-arm64",
+   "sha256": "60fd6c99dddcded83e4910113f680863bd5f5b662f46911228dd1412ef6dba22"
+  },
+  {
+   "id": "watchsim-arm64-exe",
+   "path": "out/watchsim-arm64",
+   "sha256": "8cb475b80f44842a579f6c783b5628964810f61e8e0da627005e7bce57c2fbef"
+  },
+  {
+   "id": "watchsim-x86_64-exe",
+   "path": "out/watchsim-x86_64",
+   "sha256": "5dcc7596a5def2f22dca5a85dc3e9328c6a6bed8b023f4cdb67d6db97abeeab0"
+  },
+  {
+   "id": "ios-arm64-exe",
+   "path": "out/ios-arm64",
+   "sha256": "97e8ad1e92ab0d84edff150f3ee5f3130496a052c69f8260702f48f904d5822e"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lld source citation is in the report; no build stage reads it"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "watch-arm64_32-asm",
+    "watch-arm64-asm",
+    "watchsim-arm64-asm",
+    "watchsim-x86_64-asm",
+    "ios-arm64-asm"
+   ],
+   "output_ids": [
+    "watch-arm64_32-exe",
+    "watch-arm64-exe",
+    "watchsim-arm64-exe",
+    "watchsim-x86_64-exe",
+    "ios-arm64-exe"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "watch-arm64_32-link",
+    "watch-arm64-link",
+    "watchsim-arm64-link",
+    "watchsim-x86_64-link",
+    "ios-arm64-link"
+   ],
+   "output_ids": [
+    "watch-arm64_32-exe",
+    "watch-arm64-exe",
+    "watchsim-arm64-exe",
+    "watchsim-x86_64-exe",
+    "ios-arm64-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bare executables"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bare executables"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "nothing was executed"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no archive or upload"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "arm64_32-selector-stubs-noflag",
+   "stage": "link",
+   "description": "arm64_32 reproducer linked WITHOUT -fno-objc-msgsend-selector-stubs must fail (the lld gap)",
+   "command_id": "neg-arm64_32-noflag-link",
+   "expected_failure": "ld64.lld: error: TODO: implement this",
+   "result": "pass"
+  },
+  {
+   "id": "arm64e-noflag",
+   "stage": "link",
+   "description": "arm64e reproducer without the selector-stub flag must fail with the cfstring relocation error, not the stub TODO",
+   "command_id": "neg-arm64e-noflag-link",
+   "expected_failure": "ld64.lld: error: INVALID relocation has invalid width of 8 bytes",
+   "result": "pass"
+  },
+  {
+   "id": "arm64e-flag",
+   "stage": "link",
+   "description": "arm64e reproducer with the selector-stub flag must fail with the cfstring relocation error, not the stub TODO",
+   "command_id": "neg-arm64e-flag-link",
+   "expected_failure": "ld64.lld: error: INVALID relocation has invalid width of 8 bytes",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "watchos-arm64_32",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchos-arm64_32",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "pass",
+  "statement": "With the flag added by scripts/lib/objc_stubs.py for arm64_32 only, the Objective-C reproducer links for watchOS arm64_32 and keeps selector stubs on arm64 device and simulator; without it the arm64_32 link fails with 'TODO: implement this'. arm64e fails with a different error whatever the flag. Nothing was executed."
+ }
+}

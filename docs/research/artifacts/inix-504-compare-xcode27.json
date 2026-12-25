@@ -1,0 +1,29 @@
+{
+ "counts": {
+  "WRONG": 0,
+  "equal": 3,
+  "refused": 1
+ },
+ "runs": {
+  "v149-lab": {
+   "bytes": 5560792,
+   "result": "equal",
+   "sha256": "4df3caf97392edbe161682ef6e38969e16da95fdaa94cfe8d5c3dac1b30afd91"
+  },
+  "v149-lab-mdt2": {
+   "bytes": 5560792,
+   "result": "equal",
+   "sha256": "9821321a33a740b100a309bc8b2adad7250e64f08ac820397f6c05bb2e72d92a"
+  },
+  "v149-one": {
+   "result": "refused",
+   "why": "The visionOS App Icon \u201cAppIcon\u201d must have at least 2 layers. (INIX_ACTOOL_STRICT=1: the viraptor path is not byte-equal to actool)"
+  },
+  "v149-two": {
+   "bytes": 2911352,
+   "result": "equal",
+   "sha256": "aff1adb37d821e05c6fdbc0de6e271b8ada322110f0b3b953019e803759b76f3"
+  }
+ },
+ "xcode": "27"
+}

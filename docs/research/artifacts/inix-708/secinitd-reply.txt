@@ -1,0 +1,18 @@
+10.INIX-708: the reply secinitd sent the Catalyst app under dxrun with DXRUN_TASKTOKENS=1 (lshost jobs: secinitd, containermanagerd,
+containermanagerd_system, coreservicesd, dirhelper). Strings of the 692-byte message the app received on its reply port, from a
+DXRUN_TRACE=4 run (dxrun prints each received message body); observed behaviour only. The app then calls exit(1) (wait status 0x100).
+secinitd itself now passes coreservicesd's session check-in (10019, 3457 on its own task port, 10054 with its token, 3458 and four
+mach_vm_map requests on its task port from coreservicesd, which dxrun serves with shared memfd mappings), looks up
+com.apple.containermanagerd, and stays alive.
+
+CPX@
+SECINITD_REPLY_MESSAGE_FAILURE_REASON
+container_query: Error Domain=MCMErrorDomain Code=149 "Container query {class: 2, persona: (null)} failed with 0
+(149) INVALID_CONFIG_FILE; " UserInfo={NSLocalizedDescription=Container query {class: 2, persona: (null)} failed with 0
+(149) INVALID_CONFIG_FILE; }
+SECINITD_FAILURE_ERROR_DOMAIN
+MCMErrorDomain
+SECINITD_REPLY_FAILURE_CODE
+SECINITD_MESSAGE_TYPE_KEY
+SECINITD_FAILURE_ERROR_CODE
+SECINITD_REPLY_MESSAGE_VERSION_NUMBER_KEY

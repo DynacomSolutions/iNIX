@@ -1,0 +1,17 @@
+simhost: bootstrap port 0xb03
+simhost: spawned /var/tmp/inix-660/t/simsvc pid 3379880
+simhost: spawned /var/tmp/inix-660/t/simsvc pid 3379885
+simhost: MIG id 0x7202 size 152 complex 0 name "com.inix.svc660"
+simhost: look up "com.inix.svc660" -> 0x0
+simhost: MIG id 0x7201 size 168 complex 1 name "com.inix.svc660"
+simhost: registered "com.inix.svc660" -> 0xc03
+simsvc server: registered com.inix.svc660, waiting
+simhost: MIG id 0x7202 size 152 complex 0 name "com.inix.svc660"
+simhost: look up "com.inix.svc660" -> 0xc03
+simsvc client: looked up com.inix.svc660 -> port 0xd03
+simsvc server: got id 28928 "ping" from the client
+simsvc server: oksimsvc client: reply id 28929 "pong"
+simsvc client: ok
+simhost: pid 3379880 exited status 0x0
+simhost: pid 3379885 exited status 0x0
+simhost: done (2 children)

@@ -1,0 +1,40 @@
+{
+ "comment": "4.INIX-525: lab app and pipeline shaders; same fields as cases.json, no oracle names.",
+ "cases": [
+  {
+   "id": "lab-macos",
+   "src": "examples/macos-lab/Resources/Lab.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "lab-ios",
+   "src": "examples/ios-ipados-lab/Resources/Lab.metal",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "pipeline-macos",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "pipeline-ios",
+   "src": "examples/metal-pipeline/Shaders.metal",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ]
+  },
+  {
+   "id": "probe-macos",
+   "src": "examples/media-hw-probes/probes/metal/Probe.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,483 @@
+{
+ "lanes": {
+  "xcode-26-cirrus": {
+   "fixtures": {
+    "fixture-ws": {
+     "compare": "oracle rc=65, no bundle (Xcode fails too)",
+     "path_count": 0,
+     "reason": "Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or gene",
+     "scheme_actions": [
+      {
+       "env_names": 38,
+       "rc": 0,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Pre-build"
+      }
+     ],
+     "stage": "build",
+     "status": "failed",
+     "target": "App",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "multiapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "status": "built",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "multipkgapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 6,
+     "status": "built",
+     "target": "MultiPkgApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "multiws": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "scheme_actions": [
+      {
+       "env_names": 43,
+       "rc": 0,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Record environment"
+      },
+      {
+       "env_names": 43,
+       "rc": 0,
+       "stage": "post",
+       "status": "ran",
+       "title": "Record environment after build"
+      }
+     ],
+     "status": "built",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "multiws-failpost": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "reason": "post-action 'Fail after build' exited 4 (Xcode fails the build too; the product was built)",
+     "scheme_actions": [
+      {
+       "env_names": 4,
+       "rc": 4,
+       "stage": "post",
+       "status": "ran",
+       "title": "Fail after build"
+      }
+     ],
+     "stage": "scheme_action",
+     "status": "failed",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "multiws-failpre": {
+     "compare": "oracle rc=65, no bundle (Xcode fails too)",
+     "path_count": 0,
+     "reason": "pre-action 'Fail' exited 3 (Xcode fails the build too)",
+     "scheme_actions": [
+      {
+       "env_names": 4,
+       "rc": 3,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Fail"
+      }
+     ],
+     "stage": "scheme_action",
+     "status": "failed",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "resapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 22,
+     "status": "built",
+     "target": "ResApp",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    },
+    "uiprobe": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 6,
+     "status": "built",
+     "target": "UIProbe",
+     "xcode": {
+      "build": "17A324",
+      "major": 26,
+      "sdk_version": "26.0",
+      "version": "26.0"
+     }
+    }
+   },
+   "oracle": "xcode26",
+   "scheme_actions": {
+    "post": {
+     "cwd": {
+      "both_temporary_folder": true,
+      "linux": "/tmp",
+      "reference": "$TMPDIR of the runner (/private/var/folders/.../T)"
+     },
+     "equal": true,
+     "names_linux": 49,
+     "names_only_linux": [],
+     "names_reference": 1597,
+     "product": {
+      "linux": "present",
+      "reference": "present"
+     },
+     "value_differences": {},
+     "values_compared": 22
+    },
+    "pre": {
+     "cwd": {
+      "both_temporary_folder": true,
+      "linux": "/tmp",
+      "reference": "$TMPDIR of the runner (/private/var/folders/.../T)"
+     },
+     "equal": true,
+     "names_linux": 49,
+     "names_only_linux": [],
+     "names_reference": 1597,
+     "product": {
+      "linux": null,
+      "reference": null
+     },
+     "value_differences": {},
+     "values_compared": 22
+    }
+   }
+  },
+  "xcode-27.0-cirrus": {
+   "fixtures": {
+    "fixture-ws": {
+     "compare": "oracle rc=65, no bundle (Xcode fails too)",
+     "path_count": 0,
+     "reason": "Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or gene",
+     "scheme_actions": [
+      {
+       "env_names": 38,
+       "rc": 0,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Pre-build"
+      }
+     ],
+     "stage": "build",
+     "status": "failed",
+     "target": "App",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "multiapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "status": "built",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "multipkgapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 6,
+     "status": "built",
+     "target": "MultiPkgApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "multiws": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "scheme_actions": [
+      {
+       "env_names": 43,
+       "rc": 0,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Record environment"
+      },
+      {
+       "env_names": 43,
+       "rc": 0,
+       "stage": "post",
+       "status": "ran",
+       "title": "Record environment after build"
+      }
+     ],
+     "status": "built",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "multiws-failpost": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 18,
+     "reason": "post-action 'Fail after build' exited 4 (Xcode fails the build too; the product was built)",
+     "scheme_actions": [
+      {
+       "env_names": 4,
+       "rc": 4,
+       "stage": "post",
+       "status": "ran",
+       "title": "Fail after build"
+      }
+     ],
+     "stage": "scheme_action",
+     "status": "failed",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "multiws-failpre": {
+     "compare": "oracle rc=65, no bundle (Xcode fails too)",
+     "path_count": 0,
+     "reason": "pre-action 'Fail' exited 3 (Xcode fails the build too)",
+     "scheme_actions": [
+      {
+       "env_names": 4,
+       "rc": 3,
+       "stage": "pre",
+       "status": "ran",
+       "title": "Fail"
+      }
+     ],
+     "stage": "scheme_action",
+     "status": "failed",
+     "target": "MultiApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "resapp": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 22,
+     "status": "built",
+     "target": "ResApp",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    },
+    "uiprobe": {
+     "compare": {
+      "allowed": {
+       "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+      },
+      "equal": true,
+      "info_plist_equal": true,
+      "paths_equal": true,
+      "unexpected_differences": []
+     },
+     "path_count": 6,
+     "status": "built",
+     "target": "UIProbe",
+     "xcode": {
+      "build": "27A266a",
+      "major": 27,
+      "sdk_version": "27.0",
+      "version": "27.0"
+     }
+    }
+   },
+   "oracle": "xcode27",
+   "scheme_actions": {
+    "post": {
+     "cwd": {
+      "both_temporary_folder": true,
+      "linux": "/tmp",
+      "reference": "$TMPDIR of the runner (/private/var/folders/.../T)"
+     },
+     "equal": true,
+     "names_linux": 49,
+     "names_only_linux": [],
+     "names_reference": 1705,
+     "product": {
+      "linux": "present",
+      "reference": "present"
+     },
+     "value_differences": {},
+     "values_compared": 22
+    },
+    "pre": {
+     "cwd": {
+      "both_temporary_folder": true,
+      "linux": "/tmp",
+      "reference": "$TMPDIR of the runner (/private/var/folders/.../T)"
+     },
+     "equal": true,
+     "names_linux": 49,
+     "names_only_linux": [],
+     "names_reference": 1705,
+     "product": {
+      "linux": null,
+      "reference": null
+     },
+     "value_differences": {},
+     "values_compared": 22
+    }
+   }
+  }
+ },
+ "oracle_runs": {
+  "xcode26": {
+   "run": 41062580754,
+   "xcode": "26.0 (17A324)"
+  },
+  "xcode27": {
+   "run": 41062585823,
+   "xcode": "27.0 (27A266a)"
+  }
+ },
+ "schema": "inix-568-builds"
+}

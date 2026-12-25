@@ -1,0 +1,45 @@
+{
+ "api_calls_total": 4,
+ "checks": {
+  "a_ios": {
+   "capabilities": 1,
+   "pass": true,
+   "profile_expiry_month": "2027-10"
+  },
+  "a_p12_cert_expiry_month": "2027-10",
+  "a_tvos": {
+   "capabilities": 1,
+   "pass": true,
+   "profile_expiry_month": "2027-10"
+  },
+  "negatives": {
+   "real profile against a root file without the Apple root": true,
+   "real profile checked after its certificate expired (clock in 2045)": true,
+   "real profile with a different expected team": true
+  },
+  "profile_types": {
+   "ios": "no device list",
+   "tvos": "no device list"
+  }
+ },
+ "reads": {
+  "api_calls_reads": 4,
+  "bundle_ids": 6,
+  "certificate_types": {
+   "DEVELOPER_ID_APPLICATION": 1,
+   "DEVELOPER_ID_APPLICATION_G2": 1,
+   "DISTRIBUTION": 1,
+   "IOS_DISTRIBUTION": 1
+  },
+  "certificates": 4,
+  "dev_certificates_usable": 0,
+  "devices": 0,
+  "devices_enabled_ios": 0,
+  "p12_cert_listed_by_api": true,
+  "profiles": 6
+ },
+ "throwaway": {
+  "ran": false,
+  "reason": "no usable development certificate (certificate creation and device registration were not approved)"
+ }
+}

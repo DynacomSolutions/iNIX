@@ -1,0 +1,280 @@
+{
+ "actions": {
+  "EnumPropIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.EnumPropIntent",
+   "identifier": "EnumPropIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe14EnumPropIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe14EnumPropIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "entity",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Entity"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "EnumPropEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Enum prop"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "EnumPropEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.EnumPropQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Enum Prop"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.EnumPropEntity",
+   "mangledTypeName": "8EntProbe14EnumPropEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "level",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Level"
+     },
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "Level"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "backup",
+     "isOptional": true,
+     "title": {
+      "alternatives": [],
+      "key": "Backup level"
+     },
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "Level"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "levels",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Levels"
+     },
+     "valueType": {
+      "array": {
+       "wrapper": {
+        "capabilities": 3,
+        "memberValueType": {
+         "linkEnumeration": {
+          "wrapper": {
+           "identifier": "Level"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "tags",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Tags"
+     },
+     "valueType": {
+      "array": {
+       "wrapper": {
+        "capabilities": 3,
+        "memberValueType": {
+         "primitive": {
+          "wrapper": {
+           "typeIdentifier": 0
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "counts",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Counts"
+     },
+     "valueType": {
+      "array": {
+       "wrapper": {
+        "capabilities": 3,
+        "memberValueType": {
+         "primitive": {
+          "wrapper": {
+           "typeIdentifier": 2
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "EnumPropEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Low"
+      }
+     },
+     "identifier": "low"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "High"
+      }
+     },
+     "identifier": "high"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Level"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.Level",
+   "identifier": "Level",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe5LevelO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "EnumPropQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "EnumPropEntity",
+   "fullyQualifiedIdentifier": "EntProbe.EnumPropQuery",
+   "identifier": "EnumPropQuery",
+   "mangledTypeName": "8EntProbe13EnumPropQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "EnumPropQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "EnumPropEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

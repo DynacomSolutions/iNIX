@@ -1,0 +1,25 @@
+=== INIX-490 HOST
+Xcode 27.0
+Build version 27A266a
+26.5
+udid 89C09C0F-34B7-4999-BCE4-8E5A5F0F4EEC
+bootstatus exit 0
+=== INIX-490 VOICEOVER
+$RUNNER_TEMP/inix490/p/UITests.xctestrun
+xcodebuild exit 142
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+INIX490 audit: Error Domain=com.apple.accessibilityAudit Code=-902 "Invalid target app 2877" UserInfo={NSLocalizedDescription=Invalid target app 2877}
+INIX490 enable ok
+<unknown>:0: error: -[UITests.UITests testVoiceOverNavigation] : failed: caught error: "Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}"
+Test Case '-[UITests.UITests testVoiceOverNavigation]' failed (45.375 seconds).
+	 Executed 1 test, with 1 failure (1 unexpected) in 45.375 (45.379) seconds
+	 Executed 1 test, with 1 failure (1 unexpected) in 45.375 (45.383) seconds
+	 Executed 1 test, with 1 failure (1 unexpected) in 45.375 (45.386) seconds
+=== INIX-490 HOSTED
+xcodebuild exit 70
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix490/h/hosted.xctestrun -destination id=89C09C0F-34B7-4999-BCE4-8E5A5F0F4EEC
+2026-10-28 03:21:03.324 xcodebuild[5391:31623] Writing error result bundle to /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ResultBundle_2026-28-10_03-21-0003.xcresult
+xcodebuild: error: Failed to build workspace temporary with scheme Transient Testing.: Cannot test target “UnitTests” on “inix-490”: DYLD_INSERT_LIBRARIES should be provided in testing environment variables
+Cannot test target “SwiftTests” on “inix-490”: DYLD_INSERT_LIBRARIES should be provided in testing environment variables
+=== INIX-490 END

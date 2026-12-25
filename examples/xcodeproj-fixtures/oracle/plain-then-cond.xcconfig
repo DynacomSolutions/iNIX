@@ -1,0 +1,4 @@
+F = base
+F[sdk=iphonesimulator*] = $(inherited) -sim
+F[config=Debug] = $(inherited) -dbg
+F[config=Release] = $(inherited) -rel

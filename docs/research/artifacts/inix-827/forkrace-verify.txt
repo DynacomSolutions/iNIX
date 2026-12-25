@@ -1,0 +1,15 @@
+diag-wide-1 rc 0 597s: forkrace: ok 1000 forks, 10 busy threads, 595.6 s resets: 
+diag-wide-2 rc 0 373s: forkrace: ok 1000 forks, 10 busy threads, 372.4 s resets: 
+fix3-8-1 rc 0 153s: forkrace: ok 1000 forks, 8 busy threads, 152.3 s resets: 
+fix3-8-2 rc 0 155s: forkrace: ok 1000 forks, 8 busy threads, 155.1 s resets: 
+fix3-8-3 rc 0 152s: forkrace: ok 1000 forks, 8 busy threads, 150.9 s resets: 
+fix3-wide-1 rc 0 329s: forkrace: ok 1000 forks, 10 busy threads, 327.3 s resets: 
+fix3-wide-2 rc 0 519s: forkrace: ok 1000 forks, 10 busy threads, 518.2 s resets: 
+fix3-wide-3 rc 0 334s: forkrace: ok 1000 forks, 10 busy threads, 333.0 s resets: 
+rebase-main-1 rc 1 22s: forkrace: HANG at fork 0: child did not exec and exit in 20 s (origin/main dxrun, 100 forks, 10 busy threads)
+rebase-main-2 rc 1 24s: forkrace: HANG at fork 0
+rebase-main-3 rc 1 23s: forkrace: HANG at fork 1
+rebase-main-4 rc 1 22s: forkrace: HANG at fork 1
+rebase-fix-1 rc 0 43s: forkrace: ok 100 forks, 10 busy threads, 41.9 s resets: 
+rebase-fix-2 rc 0 34s: forkrace: ok 100 forks, 10 busy threads, 33.2 s resets: 
+rebase-fix-3 rc 0 39s: forkrace: ok 100 forks, 10 busy threads, 38.1 s resets: 

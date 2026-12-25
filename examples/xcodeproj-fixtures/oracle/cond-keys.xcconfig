@@ -1,0 +1,10 @@
+C[config=Debug] = d
+C[config=Rel*] = r
+T1[target=App] = app
+T1[target=Core] = core
+M[sdk=macosx*] = mac
+M[sdk=iphone*] = ios
+M[sdk=iphoneos] = exact-dev
+M[sdk=iphonesimulator] = exact-sim
+N[sdk=iphoneos*][config=Debug] = dev-dbg
+N = n

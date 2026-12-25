@@ -1,0 +1,75 @@
+{
+ "source": "scripts/ib/nibload/{mac,ios}.swift, ib-oracle.yml variants nib-load and nib-load27. out/*/compiled nibs of those runs were not committed; the ibtool nib here is the committed compile of the same fixture by the same Xcode.",
+ "entries": [
+  {
+   "nib": "docs/research/artifacts/inix-462/linux-nibs/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-475/oracle/nibload/11-mac-linux-nib.txt",
+   "note": "Xcode 26.0, AppKit, Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-119/oracle/macos/compiled/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-475/oracle/nibload/12-mac-ibtool-nib.txt",
+   "note": "Xcode 26.0, AppKit, ibtool nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-462/linux-nibs/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-475/oracle/nibload/24-ios-linux-nib.txt",
+   "note": "Xcode 26.0, UIKit, Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-119/oracle/ios/compiled/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-475/oracle/nibload/25-ios-ibtool-nib.txt",
+   "note": "Xcode 26.0, UIKit, ibtool nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-462/linux-nibs/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-462/oracle/nibload/24-ios-linux-nib.txt",
+   "note": "Xcode 26.0, UIKit, Linux nib, first run"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-119/oracle/ios/compiled/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-462/oracle/nibload/25-ios-ibtool-nib.txt",
+   "note": "Xcode 26.0, UIKit, ibtool nib, first run"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-462/linux-nibs/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload/11-mac-linux-nib.txt",
+   "note": "Xcode 27.0, AppKit, Xcode 26 mode Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/oracle-xcode27/macos/compiled/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload/12-mac-ibtool-nib.txt",
+   "note": "Xcode 27.0, AppKit, ibtool nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-462/linux-nibs/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload/24-ios-linux-nib.txt",
+   "note": "Xcode 27.0, UIKit, Xcode 26 mode Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/oracle-xcode27/ios/compiled/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload/25-ios-ibtool-nib.txt",
+   "note": "Xcode 27.0, UIKit, ibtool nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/linux-nibs-xcode27/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload27/11-mac-linux-nib.txt",
+   "note": "Xcode 27.0, AppKit, Xcode 27 mode Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/oracle-xcode27/macos/compiled/MainMenu.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload27/12-mac-ibtool-nib.txt",
+   "note": "Xcode 27.0, AppKit, ibtool nib, second run"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/linux-nibs-xcode27/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload27/24-ios-linux-nib.txt",
+   "note": "Xcode 27.0, UIKit, Xcode 27 mode Linux nib"
+  },
+  {
+   "nib": "docs/research/artifacts/inix-519/oracle-xcode27/ios/compiled/BadgeView.nib",
+   "mac_output": "docs/research/artifacts/inix-519/oracle-xcode27/nibload27/25-ios-ibtool-nib.txt",
+   "note": "Xcode 27.0, UIKit, ibtool nib, second run"
+  }
+ ]
+}

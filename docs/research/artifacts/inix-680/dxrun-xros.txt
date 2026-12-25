@@ -1,0 +1,13 @@
+reality: 98943 bytes sha256 a11282eb3b5a829f5ad291392089328f304a12ef22a12728597a15166db22c12
+--- local file headers (name, method, compressed, uncompressed)
+assets/Scene_0.compiledscene method=0x8063 csize=372 usize=561 extra=56 at=0
+assets/Material_0.compiledmaterial method=0x8063 csize=334 usize=308 extra=56 at=486
+assets/Mesh_0.compiledmesh method=0x63 csize=92020 usize=317861 extra=56 at=940
+assetMap.json method=0x0 csize=1025 usize=1025 extra=56 at=93072
+header.json method=0x0 csize=216 usize=216 extra=56 at=94196
+.align/ method=0x0 csize=0 usize=0 extra=3758 at=94509
+--- stored entries header.json and assetMap.json
+== header.json
+{"versionInfo":{"id":"com.apple.RealityKit","frameworkVersion":"453.7.5","originPlatform":"RealityFilePlatformMacOS"},"minVersion":15,"metadata":{},"targetPlatform":"RealityFilePlatformAll","restrictedSeedVersion":0}
+== assetMap.json
+{"scenes":[{"fileName":"Scene_0.compiledscene","sceneName":"Scene.usda","sceneIdentifier":null,"sceneCompatibilityVariants":[],"GUID":":1690e38d-84fd-4077-b847-d4fe79b8d814:1:00"}],"assets":[{"fileNames":["Scene_0.compiledscene"],"internalDependencies":[1,2],"label":"Scene.usda","metadata":{},"GUID":":1690e38d-84fd-4077-b847-d4fe79b8d814:1:00","externalSource":null,"typeName":"Scene"},{"fileNames":["Material_0.compiledmaterial"],"internalDependencies":[],"label":null,"metadata":{"cdm:primpath":"/Root/Ball","Engine/RE-debugName":"/Root/Ball"},"GUID":":805fef35-488a-4414-bc5d-1c03857a11e7:1:00","externalSource":null,"typeName":"Material"},{"fileNames":["Mesh_0.compiledmesh"],"internalDependencies":[],"label":null,"metadata":{"cdm:primpath":"/Root/Ball","Engine/RE-debugName":"/Root/Ball"},"GUID":":bf638c13-b7d3-45bc-a06a-78ed2d1e8cbd:1:00","externalSource":null,"typeName":"Mesh"}],"certifiedFreeOfChangeSceneActions":true,"configurationSetNames":[],"configurationEntryDescriptors":[],"defaultConfigurationNames":[]}

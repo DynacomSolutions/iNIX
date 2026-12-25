@@ -1,0 +1,45 @@
+--- btn-screen
+btnprobe: screen scale 3 traits displayScale 3 idiom 0 legibility 0 sizeCategory UICTContentSizeCategoryL style 1 contrast 0
+btnprobe: view UIView frame {{0, 0}, {240, 120}} scale 1 layer 1
+btnprobe: view   UIView frame {{10, 10}, {60, 60}} scale 1 layer 1
+btnprobe: view   UILabel frame {{80, 20}, {150, 30}} scale 3 layer 3
+btnprobe: label   "Hello iNIX" font .SFUI-Regular .AppleSystemUIFont size 20.000000 weight? ascender 19.042969 descender -4.824219 leading 0.000000 lineHeight 23.867188 capHeight 14.091797 xHeight 10.439453
+btnprobe: label   color 0.000000 0.000000 0.000000 1.000000 align 4 intrinsic {85.666666666666671, 24} textRect {{0, 0}, {85.666666666666671, 24}}
+btnprobe: view   UIButton frame {{80, 70}, {80, 30}} scale 1 layer 1
+btnprobe: button tint 0.000000 0.533333 1.000000 1.000000 configuration no intrinsic {30, 30}
+btnprobe: view     UIButtonLabel frame {{107.66666666666667, 76}, {25.000000000000014, 18}} scale 3 layer 3
+btnprobe: label     "Tap" font .SFUI-Regular .AppleSystemUIFont size 15.000000 weight? ascender 14.282227 descender -3.618164 leading 0.000000 lineHeight 17.900391 capHeight 10.568848 xHeight 7.895508
+btnprobe: label     color 0.000000 0.533333 1.000000 1.000000 align 0 intrinsic {25, 18} textRect {{0, 0}, {25, 18}}
+btnprobe: render 240x120 fnv 3da9f50025d65103 button-area fnv 6d0328854d37c54b
+--- btn-screen stderr
+--- btn-screen exit 0
+--- btn-forced3
+btnprobe: screen scale 3 traits displayScale 3 idiom 0 legibility 0 sizeCategory UICTContentSizeCategoryL style 1 contrast 0
+btnprobe: view UIView frame {{0, 0}, {240, 120}} scale 3 layer 3
+btnprobe: view   UIView frame {{10, 10}, {60, 60}} scale 3 layer 3
+btnprobe: view   UILabel frame {{80, 20}, {150, 30}} scale 3 layer 3
+btnprobe: label   "Hello iNIX" font .SFUI-Regular .AppleSystemUIFont size 20.000000 weight? ascender 19.042969 descender -4.824219 leading 0.000000 lineHeight 23.867188 capHeight 14.091797 xHeight 10.439453
+btnprobe: label   color 0.000000 0.000000 0.000000 1.000000 align 4 intrinsic {85.666666666666671, 24} textRect {{0, 0}, {85.666666666666671, 24}}
+btnprobe: view   UIButton frame {{80, 70}, {80, 30}} scale 3 layer 3
+btnprobe: button tint 0.000000 0.533333 1.000000 1.000000 configuration no intrinsic {30, 30}
+btnprobe: view     UIButtonLabel frame {{107.66666666666667, 76}, {25.000000000000014, 18}} scale 3 layer 3
+btnprobe: label     "Tap" font .SFUI-Regular .AppleSystemUIFont size 15.000000 weight? ascender 14.282227 descender -3.618164 leading 0.000000 lineHeight 17.900391 capHeight 10.568848 xHeight 7.895508
+btnprobe: label     color 0.000000 0.533333 1.000000 1.000000 align 0 intrinsic {25, 18} textRect {{0, 0}, {25, 18}}
+btnprobe: render 240x120 fnv 3da9f50025d65103 button-area fnv 6d0328854d37c54b
+--- btn-forced3 stderr
+--- btn-forced3 exit 0
+--- btn-forced1
+btnprobe: screen scale 3 traits displayScale 3 idiom 0 legibility 0 sizeCategory UICTContentSizeCategoryL style 1 contrast 0
+btnprobe: view UIView frame {{0, 0}, {240, 120}} scale 1 layer 1
+btnprobe: view   UIView frame {{10, 10}, {60, 60}} scale 1 layer 1
+btnprobe: view   UILabel frame {{80, 20}, {150, 30}} scale 1 layer 1
+btnprobe: label   "Hello iNIX" font .SFUI-Regular .AppleSystemUIFont size 20.000000 weight? ascender 19.042969 descender -4.824219 leading 0.000000 lineHeight 23.867188 capHeight 14.091797 xHeight 10.439453
+btnprobe: label   color 0.000000 0.000000 0.000000 1.000000 align 4 intrinsic {85.666666666666671, 24} textRect {{0, 0}, {85.666666666666671, 24}}
+btnprobe: view   UIButton frame {{80, 70}, {80, 30}} scale 1 layer 1
+btnprobe: button tint 0.000000 0.533333 1.000000 1.000000 configuration no intrinsic {30, 30}
+btnprobe: view     UIButtonLabel frame {{107.66666666666667, 76}, {25.000000000000014, 18}} scale 1 layer 1
+btnprobe: label     "Tap" font .SFUI-Regular .AppleSystemUIFont size 15.000000 weight? ascender 14.282227 descender -3.618164 leading 0.000000 lineHeight 17.900391 capHeight 10.568848 xHeight 7.895508
+btnprobe: label     color 0.000000 0.533333 1.000000 1.000000 align 0 intrinsic {25, 18} textRect {{0, 0}, {25, 18}}
+btnprobe: render 240x120 fnv b187ee0de426e2a1 button-area fnv f98d4841929c91db
+--- btn-forced1 stderr
+--- btn-forced1 exit 0

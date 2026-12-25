@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 010/10] SWBCore: find bitcode_strip on the executable search path for the copy phase
+
+---
+ Sources/SWBCore/SpecImplementations/Tools/CopyTool.swift | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Sources/SWBCore/SpecImplementations/Tools/CopyTool.swift b/Sources/SWBCore/SpecImplementations/Tools/CopyTool.swift
+index a7f97a5..515c788 100644
+--- a/Sources/SWBCore/SpecImplementations/Tools/CopyTool.swift
++++ b/Sources/SWBCore/SpecImplementations/Tools/CopyTool.swift
+@@ -75,7 +75,7 @@ public final class CopyToolSpec : CompilerSpec, SpecIdentifierType, @unchecked S
+                 }
+                 // FIXME: We should change the .xcspec file to make this setting conditional on $(PBXCP_STRIP_BITCODE).  Then we can just always generate this value.
+                 // Find bitcode_strip in our effective toolchains.
+-                if let bitcodeStripPath = cbc.producer.toolchains.lazy.compactMap({ $0.executableSearchPaths.lookup(Path("bitcode_strip")) }).first {
++                if let bitcodeStripPath = cbc.producer.toolchains.lazy.compactMap({ $0.executableSearchPaths.lookup(Path("bitcode_strip")) }).first ?? cbc.producer.executableSearchPaths.lookup(Path("bitcode_strip")) {
+                     return cbc.scope.namespace.parseLiteralString(bitcodeStripPath.str) as MacroStringExpression
+                 }
+                 return nil

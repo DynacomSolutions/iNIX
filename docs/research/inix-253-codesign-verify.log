@@ -1,0 +1,2740 @@
+=====INIX-253-RESULTS-BEGIN=====
+
+== host ==
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+arm64
+Xcode 26.0
+Build version 17A324
+exit: 0
+
+##### BUNDLE ios-adhoc
+
+== ios-adhoc verify deep strict ==
+ios-adhoc/IOSExt.app: valid on disk
+ios-adhoc/IOSExt.app: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc root CodeResources ==
+{
+  "files" => {
+    "Assets.car" => {length = 20, bytes = 0x80a212d641656340512fc501313aeeb9a7e}
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0xb996da4216f5a438218d2a9a15f0f2832050850}
+    "Info.plist" => {length = 20, bytes = 0x2f7e58e91984cfe59e7f8cb8a949eb159ac76dc}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x2d76c47cb9d98e2c53431cb6c42d8eeb34b3d}
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {length = 20, bytes = 0x5a1ce7f85059e2796f1581fed45d6033beb5188}
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {length = 20, bytes = 0xe0f454e79e7c8328e2c75cebd8bd71966312}
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x9dabb76ded1dd2a18ea5b5a6219f34b78665}
+    "PlugIns/IntentsExt.appex/Info.plist" => {length = 20, bytes = 0x12defff3854873422702cae5f78b28c2b4faea1}
+    "PlugIns/IntentsExt.appex/IntentsExt" => {length = 20, bytes = 0xd832d5b5c1ee35748e3ceb5f512b130273fe93}
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x70c559143a559fd0c9e296ca65768bf8bee9d0}
+    "PlugIns/NotificationContent.appex/Info.plist" => {length = 20, bytes = 0x1db98b7ebe6293f5d36acf172ede091b8be52e1}
+    "PlugIns/NotificationContent.appex/NotificationContent" => {length = 20, bytes = 0xe394a68e2ad51feaf4fa9f692498af588d9616d}
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x213f3544f5edd5bd4a05d687c893fbd69e08518}
+    "PlugIns/NotificationService.appex/Info.plist" => {length = 20, bytes = 0xc5a792ec9a18c2c445bfb881a392ef3a9b0ec5a}
+    "PlugIns/NotificationService.appex/NotificationService" => {length = 20, bytes = 0x789538675bd626a4759d397d63a49af2fb63a62}
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x89fb32d74f0adf89be989a96edbc2c336517f2d}
+    "PlugIns/Share.appex/Info.plist" => {length = 20, bytes = 0x8463b32ac9a15af299ff7a3de7cc376705f4c5}
+    "PlugIns/Share.appex/Share" => {length = 20, bytes = 0x889057f6d9cc71a2ad03ffc69d8a5b0b0eb524b}
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xb68622da181af74d67e251b6ed13cc425651be}
+    "PlugIns/Widget.appex/Info.plist" => {length = 20, bytes = 0xb8d692d77ffb38cfb4e51e2b08d4749fbb111a}
+    "PlugIns/Widget.appex/Widget" => {length = 20, bytes = 0x3bd5b7c2e6dbf9595c6f8bccc24aefaf13ab84}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x4b1c47dd87ced8b3cd5de05ef3edf7f1dbb12}
+  }
+  "files2" => {
+    "Assets.car" => {
+      "hash2" => {length = 32, bytes = 0xc9dd3e3d71e282a5... fe12d4aadd15e2a0}
+    }
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0xa5751217d49a80a9... 79baf4c4dd0f3cc}
+    }
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xe9c54895786fcf0... 965fb31eb17476f5}
+    }
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {
+      "hash2" => {length = 32, bytes = 0x85113460b9247d29... 6c7673eb51de6ded}
+    }
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x2c91936f5c790e3... aa4e4db484de4578}
+    }
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xea5c67077c95454... c571467f771be77c}
+    }
+    "PlugIns/IntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xad7854843ca70d5... d832b1a872218bd}
+    }
+    "PlugIns/IntentsExt.appex/IntentsExt" => {
+      "hash2" => {length = 32, bytes = 0x6a1ae67b74d770e8... 32a38baa1623eb22}
+    }
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x49233a49a8f1e1... 83e489622375fb7}
+    }
+    "PlugIns/NotificationContent.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xba242fdff5146ce0... 888639b4024633d}
+    }
+    "PlugIns/NotificationContent.appex/NotificationContent" => {
+      "hash2" => {length = 32, bytes = 0x5d794f4920c6ba5d... ab9c27b6ef6ab12e}
+    }
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xd13af94995c9f1b9... a8c69d876a4ef3bd}
+    }
+    "PlugIns/NotificationService.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xca24facf4cd39458... 23928a6a9350ecbe}
+    }
+    "PlugIns/NotificationService.appex/NotificationService" => {
+      "hash2" => {length = 32, bytes = 0xa0b2627719ea10aa... c67be7e2ef4443e}
+    }
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x887879224bab24c... ae941ac12e63bf38}
+    }
+    "PlugIns/Share.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xa1c9bc22c1caf91... 7ecbe6811f335ed}
+    }
+    "PlugIns/Share.appex/Share" => {
+      "hash2" => {length = 32, bytes = 0x13d0332dee35f12c... df117547eabeb758}
+    }
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xdb7a898f7bb16bb... 75aba948559976c8}
+    }
+    "PlugIns/Widget.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x93391e4f80a39... 9a331df127813}
+    }
+    "PlugIns/Widget.appex/Widget" => {
+      "hash2" => {length = 32, bytes = 0xb6924aa128dbab9e... 101c423a7233127}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xd98155953624e3d... 5ca3b6dd54a57342}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== ios-adhoc item [Frameworks/Lab.framework] .framework verify ==
+ios-adhoc/IOSExt.app/Frameworks/Lab.framework: valid on disk
+ios-adhoc/IOSExt.app/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1298 flags=0x2(adhoc) hashes=34+3 location=embedded
+Signature=adhoc
+Info.plist entries=4
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/Frameworks/Lab.framework/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== ios-adhoc item [PlugIns/AppIntentsExt.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/AppIntentsExt.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/AppIntentsExt.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/AppIntentsExt.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/AppIntentsExt.appex/AppIntentsExt
+Identifier=uk.co.dynacom.inix.iosext.appintentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1408 flags=0x2(adhoc) hashes=33+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/AppIntentsExt.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/AppIntentsExt.appex/AppIntentsExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [PlugIns/IntentsExt.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/IntentsExt.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/IntentsExt.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/IntentsExt.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/IntentsExt.appex/IntentsExt
+Identifier=uk.co.dynacom.inix.iosext.intentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1277 flags=0x2(adhoc) hashes=29+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/IntentsExt.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/IntentsExt.appex/IntentsExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationContent.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/NotificationContent.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/NotificationContent.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationContent.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/NotificationContent.appex/NotificationContent
+Identifier=uk.co.dynacom.inix.iosext.notificationcontent
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x2(adhoc) hashes=30+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationContent.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/NotificationContent.appex/NotificationContent
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationService.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/NotificationService.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/NotificationService.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationService.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/NotificationService.appex/NotificationService
+Identifier=uk.co.dynacom.inix.iosext.notificationservice
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x2(adhoc) hashes=30+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/NotificationService.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/NotificationService.appex/NotificationService
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [PlugIns/Share.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/Share.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/Share.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/Share.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/Share.appex/Share
+Identifier=uk.co.dynacom.inix.iosext.share
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1304 flags=0x2(adhoc) hashes=30+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/Share.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/Share.appex/Share
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [PlugIns/Widget.appex] .appex verify ==
+ios-adhoc/IOSExt.app/PlugIns/Widget.appex: valid on disk
+ios-adhoc/IOSExt.app/PlugIns/Widget.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [PlugIns/Widget.appex] .appex display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/Widget.appex/Widget
+Identifier=uk.co.dynacom.inix.iosext.widget
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1497 flags=0x2(adhoc) hashes=36+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [PlugIns/Widget.appex] .appex entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/PlugIns/Widget.appex/Widget
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== ios-adhoc item [] .app verify ==
+ios-adhoc/IOSExt.app: valid on disk
+ios-adhoc/IOSExt.app: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc item [] .app display ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/IOSExt
+Identifier=uk.co.dynacom.inix.iosext
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1426 flags=0x2(adhoc) hashes=34+7 location=embedded
+Signature=adhoc
+Info.plist entries=18
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=23
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc item [] .app entitlements ==
+Executable=<tmp>/ios-adhoc/IOSExt.app/IOSExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+##### BUNDLE macos-adhoc
+
+== macos-adhoc verify deep strict ==
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+macos-adhoc/MacLab.app: valid on disk
+macos-adhoc/MacLab.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc root CodeResources ==
+{
+  "files" => {
+    "Resources/MainMenu.nib" => {length = 20, bytes = 0xa2e445e2d1e2781ff730bb12a0cf922ea8afbf}
+    "Resources/PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x3869781fb9f2f77832cf5155ced69523e1eb1edf}
+  }
+  "files2" => {
+    "Frameworks/Lab.framework" => {
+      "cdhash" => {length = 20, bytes = 0x944dcf5fe8dc2d2714e9669a78bfe86fa147e97c}
+      "requirement" => "(cdhash H"944dcf5fe8dc2d2714e9669a78bfe86fa147e97c") or (cdhash H"1d47ddea7e6dd1d1455a0b19945d5e5c002b88a0")"
+    }
+    "Helpers/lab-helper" => {
+      "cdhash" => {length = 20, bytes = 0x078d9e1e6e116e6fe60794d2dd9929db8e25c18}
+      "requirement" => "(cdhash H"0078d9e1e6e116e6fe60794d2dd9929db8e25c18") or (cdhash H"70ef25136f2a5a4611f52f25488b7468de345f36")"
+    }
+    "Library/LoginItems/LabLoginItem.app" => {
+      "cdhash" => {length = 20, bytes = 0x768ead1d937c441de53b5f8da9e1598cde3c8f}
+      "requirement" => "(cdhash H"768ead1d937c441de53b5f8da9e105980cde3c8f") or (cdhash H"1878a5febbd6a76713fc109f715a7b7562a48890")"
+    }
+    "PlugIns/LabPlugIn.bundle" => {
+      "cdhash" => {length = 20, bytes = 0xc04e6a4916e2789d327a22f1b40e589749cb984}
+      "requirement" => "(cdhash H"c04e6a4916e27809d327a22f1b40e589749cb984") or (cdhash H"b2713ef9c3b768a0b3d61d7916ffe4bb237208c3")"
+    }
+    "Resources/MainMenu.nib" => {
+      "hash2" => {length = 32, bytes = 0xd960c873c07f28c1... b4b3dc46218a457}
+    }
+    "Resources/PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xa3d5643e4edd364a... 4094e6a36959a12}
+    }
+    "XPCServices/LabXPCService.xpc" => {
+      "cdhash" => {length = 20, bytes = 0x2da58bd06ee22c0eb76b4e7498a0ac6c9942d}
+      "requirement" => "(cdhash H"2da58bd06e0e22c0eb076b4e7498a00ac6c9942d") or (cdhash H"0a3a81d5312a19816c7264daa10219db33aab2fe")"
+    }
+  }
+  "rules" => {
+    "^Resources/" => true
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^[^/]+$" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^Resources/" => {
+      "weight" => 20
+    }
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== macos-adhoc item [Contents/Library/LoginItems/LabLoginItem.app] .app verify ==
+macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: valid on disk
+macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [Contents/Library/LoginItems/LabLoginItem.app] .app display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem
+Identifier=uk.co.dynacom.inix.macoslab.loginitem
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=998 flags=0x10002(adhoc,runtime) hashes=20+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [Contents/Library/LoginItems/LabLoginItem.app] .app entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/></dict></plist>
+exit: 0
+
+== macos-adhoc item [Contents/Frameworks/Lab.framework] .framework verify ==
+macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework: valid on disk
+macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [Contents/Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5114 flags=0x10002(adhoc,runtime) hashes=153+3 location=embedded
+Signature=adhoc
+Info.plist entries=5
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=2
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [Contents/Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== macos-adhoc item [Contents/Helpers/lab-helper] bare verify ==
+macos-adhoc/MacLab.app/Contents/Helpers/lab-helper: valid on disk
+macos-adhoc/MacLab.app/Contents/Helpers/lab-helper: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [Contents/Helpers/lab-helper] bare display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+Identifier=lab-helper
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=779 flags=0x10002(adhoc,runtime) hashes=14+7 location=embedded
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources=none
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [Contents/Helpers/lab-helper] bare entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.inherit</key><true/></dict></plist>
+exit: 0
+
+== macos-adhoc item [Contents/PlugIns/LabPlugIn.bundle] .bundle verify ==
+macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: valid on disk
+macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [Contents/PlugIns/LabPlugIn.bundle] .bundle display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn
+Identifier=uk.co.dynacom.inix.macoslab.plugin
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=643 flags=0x10002(adhoc,runtime) hashes=13+3 location=embedded
+Signature=adhoc
+Info.plist entries=14
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [Contents/PlugIns/LabPlugIn.bundle] .bundle entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== macos-adhoc item [Contents/XPCServices/LabXPCService.xpc] .xpc verify ==
+macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc: valid on disk
+macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [Contents/XPCServices/LabXPCService.xpc] .xpc display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService
+Identifier=uk.co.dynacom.inix.macoslab.xpc
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=832 flags=0x10002(adhoc,runtime) hashes=15+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [Contents/XPCServices/LabXPCService.xpc] .xpc entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/></dict></plist>
+exit: 0
+
+== macos-adhoc item [] .app verify ==
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--prepared:<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+--validated:<tmp>/macos-adhoc/MacLab.app/Contents/Helpers/lab-helper
+macos-adhoc/MacLab.app: valid on disk
+macos-adhoc/MacLab.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc item [] .app display ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/MacOS/MacLab
+Identifier=uk.co.dynacom.inix.macoslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5244 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded
+Signature=adhoc
+Info.plist entries=21
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=7
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc item [] .app entitlements ==
+Executable=<tmp>/macos-adhoc/MacLab.app/Contents/MacOS/MacLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.network.client</key><true/></dict></plist>
+exit: 0
+
+##### BUNDLE tvos-adhoc
+
+== tvos-adhoc verify deep strict ==
+tvos-adhoc/TVLab.app: valid on disk
+tvos-adhoc/TVLab.app: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc root CodeResources ==
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0x011c2a8ecfc4dae465444d8374361c1c88d8f2d}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x3ee8ba9e68edbbbc1ae54fc56be138f774ae4a}
+    "PlugIns/TopShelf.appex/Info.plist" => {length = 20, bytes = 0x26ac4a4934f77cfc8955bc4bdf814b946d033c5}
+    "PlugIns/TopShelf.appex/TopShelf" => {length = 20, bytes = 0x2aed9a8e76e6f4941c62452df4811c2814a39c}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xcdf5fc9613d1cc92... 89df6b843755052}
+    }
+    "PlugIns/TopShelf.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x9e9a5acd4ff950a... 3a395cd434a628a}
+    }
+    "PlugIns/TopShelf.appex/TopShelf" => {
+      "hash2" => {length = 32, bytes = 0x346dc943af701f27... 50b0ce8afd4cfb5f}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== tvos-adhoc item [PlugIns/TopShelf.appex] .appex verify ==
+tvos-adhoc/TVLab.app/PlugIns/TopShelf.appex: valid on disk
+tvos-adhoc/TVLab.app/PlugIns/TopShelf.appex: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc item [PlugIns/TopShelf.appex] .appex display ==
+Executable=<tmp>/tvos-adhoc/TVLab.app/PlugIns/TopShelf.appex/TopShelf
+Identifier=uk.co.dynacom.inix.tvoslab.topshelf
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2396 flags=0x2(adhoc) hashes=64+7 location=embedded
+Signature=adhoc
+Info.plist entries=16
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== tvos-adhoc item [PlugIns/TopShelf.appex] .appex entitlements ==
+Executable=<tmp>/tvos-adhoc/TVLab.app/PlugIns/TopShelf.appex/TopShelf
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== tvos-adhoc item [] .app verify ==
+tvos-adhoc/TVLab.app: valid on disk
+tvos-adhoc/TVLab.app: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc item [] .app display ==
+Executable=<tmp>/tvos-adhoc/TVLab.app/TVLab
+Identifier=uk.co.dynacom.inix.tvoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4659 flags=0x2(adhoc) hashes=135+7 location=embedded
+Signature=adhoc
+Info.plist entries=17
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=4
+Internal requirements count=0 size=12
+exit: 0
+
+== tvos-adhoc item [] .app entitlements ==
+Executable=<tmp>/tvos-adhoc/TVLab.app/TVLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+##### BUNDLE visionos-adhoc
+
+== visionos-adhoc verify deep strict ==
+visionos-adhoc/VisionLab.app: valid on disk
+visionos-adhoc/VisionLab.app: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc root CodeResources ==
+{
+  "files" => {
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0x523615bce89259184cdb056e7287ad2b14a30}
+    "Info.plist" => {length = 20, bytes = 0x804e9c76fe38c097b56b3eb693d92fe1c582c65}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0xafded4ce8dc14510... 5ed1b5eda393acf2}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== visionos-adhoc item [Frameworks/Lab.framework] .framework verify ==
+visionos-adhoc/VisionLab.app/Frameworks/Lab.framework: valid on disk
+visionos-adhoc/VisionLab.app/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc item [Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/visionos-adhoc/VisionLab.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4210 flags=0x2(adhoc) hashes=125+3 location=embedded
+Signature=adhoc
+Info.plist entries=4
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== visionos-adhoc item [Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/visionos-adhoc/VisionLab.app/Frameworks/Lab.framework/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== visionos-adhoc item [] .app verify ==
+visionos-adhoc/VisionLab.app: valid on disk
+visionos-adhoc/VisionLab.app: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc item [] .app display ==
+Executable=<tmp>/visionos-adhoc/VisionLab.app/VisionLab
+Identifier=uk.co.dynacom.inix.visionoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4343 flags=0x2(adhoc) hashes=125+7 location=embedded
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=4
+Internal requirements count=0 size=12
+exit: 0
+
+== visionos-adhoc item [] .app entitlements ==
+Executable=<tmp>/visionos-adhoc/VisionLab.app/VisionLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+##### BUNDLE watchos-adhoc
+
+== watchos-adhoc verify deep strict ==
+watchos-adhoc/WatchLabCompanion.app: valid on disk
+watchos-adhoc/WatchLabCompanion.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc root CodeResources ==
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0x0101c55731481ae7868280c276552904fa52a}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {length = 20, bytes = 0x39caa9b39f15707064269c8c916da8ef6fd564d}
+    "Watch/WatchLab.app/Info.plist" => {length = 20, bytes = 0x6534d4a799419de919d24f44c5446aeee5777}
+    "Watch/WatchLab.app/PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xdddad0f8c462f7a2858fdd84f6baab5222642a40}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {length = 20, bytes = 0x2d8161ed5274b89d2ed79d2af024c618fc9f98}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {length = 20, bytes = 0x2fc1da8249a429931aa054e28d3d3ba9fc1ee86}
+    "Watch/WatchLab.app/WatchLab" => {length = 20, bytes = 0x188abaf9da43c155f788746874d4044d06dbe37}
+  }
+  "files2" => {
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x6cbca95d04b3dde... 7e109eaaf1bb46b}
+    }
+    "Watch/WatchLab.app/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xeb11588a75257446... 2c1b332819edffb}
+    }
+    "Watch/WatchLab.app/PkgInfo" => {
+      "hash2" => {length = 32, bytes = 0x8221c94bd63798a0... 4b1d38d7e8eca0}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x976ce794cdfab424... 88d712e00eca72}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {
+      "hash2" => {length = 32, bytes = 0x21a7bc99e25ba2e... d4937f66183ca1d}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xaccdd07c63ff195... 63eafed89786ac83}
+    }
+    "Watch/WatchLab.app/WatchLab" => {
+      "hash2" => {length = 32, bytes = 0xa490e3c5fb5ac249... d8eff216856466e}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex verify ==
+watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex: valid on disk
+watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex display ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex/Complication
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp.complication
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2605 flags=0x2(adhoc) hashes=70+7 location=embedded
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex entitlements ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex/Complication
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app] .app verify ==
+watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app: valid on disk
+watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app] .app display ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/WatchLab
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=3552 flags=0x2(adhoc) hashes=100+7 location=embedded
+Signature=adhoc
+Info.plist entries=20
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=3
+Internal requirements count=0 size=12
+exit: 0
+
+== watchos-adhoc item [Watch/WatchLab.app] .app entitlements ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/Watch/WatchLab.app/WatchLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+== watchos-adhoc item [] .app verify ==
+watchos-adhoc/WatchLabCompanion.app: valid on disk
+watchos-adhoc/WatchLabCompanion.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc item [] .app display ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/WatchLabCompanion
+Identifier=uk.co.dynacom.inix.watchlab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2484 flags=0x2(adhoc) hashes=67+7 location=embedded
+Signature=adhoc
+Info.plist entries=14
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=7
+Internal requirements count=0 size=12
+exit: 0
+
+== watchos-adhoc item [] .app entitlements ==
+Executable=<tmp>/watchos-adhoc/WatchLabCompanion.app/WatchLabCompanion
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.application-groups</key><array><string>group.org.example.lab</string></array></dict></plist>
+exit: 0
+
+##### BUNDLE ios-identity
+
+== ios-identity verify deep strict ==
+ios-identity/IOSExt.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity root CodeResources ==
+{
+  "files" => {
+    "Assets.car" => {length = 20, bytes = 0x80a212d641656340512fc501313aeeb9a7e}
+    "embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0x665d35256274cdeb5d6b486a34afe26ae2b4e86f}
+    "Info.plist" => {length = 20, bytes = 0x2f7e58e91984cfe59e7f8cb8a949eb159ac76dc}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xb7716d764097d2181330397cf3419e3a9c9f0e9}
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {length = 20, bytes = 0x9f10ccc6e1dc3ecd6ae60facea5b0917134f69}
+    "PlugIns/AppIntentsExt.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {length = 20, bytes = 0xe0f454e79e7c8328e2c75cebd8bd71966312}
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xa35324e746eacbb1df3684173ffc14dc9f88a}
+    "PlugIns/IntentsExt.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/IntentsExt.appex/Info.plist" => {length = 20, bytes = 0x12defff3854873422702cae5f78b28c2b4faea1}
+    "PlugIns/IntentsExt.appex/IntentsExt" => {length = 20, bytes = 0xd7c8ad5661d9f2db8878b2e339ddb79a6aac2364}
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xb9bac372bd32ce7c5591aaa27752ff96bdeaa14e}
+    "PlugIns/NotificationContent.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/NotificationContent.appex/Info.plist" => {length = 20, bytes = 0x1db98b7ebe6293f5d36acf172ede091b8be52e1}
+    "PlugIns/NotificationContent.appex/NotificationContent" => {length = 20, bytes = 0xca17d62ef76510d7828c9de7d9498323bfb38611}
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xc3397d2c945d3ba5267369355e493438477a7917}
+    "PlugIns/NotificationService.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/NotificationService.appex/Info.plist" => {length = 20, bytes = 0xc5a792ec9a18c2c445bfb881a392ef3a9b0ec5a}
+    "PlugIns/NotificationService.appex/NotificationService" => {length = 20, bytes = 0x9cbf6dafbef835df45146ade9ef9b8bce958d2a}
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xd718a1725558a136872991338c688e499a43179}
+    "PlugIns/Share.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/Share.appex/Info.plist" => {length = 20, bytes = 0x8463b32ac9a15af299ff7a3de7cc376705f4c5}
+    "PlugIns/Share.appex/Share" => {length = 20, bytes = 0x24df347b7539c99ce479d3239c665d495aa91728}
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xdd996924adb42ac473bf1ffc52f33af4ddf380}
+    "PlugIns/Widget.appex/embedded.mobileprovision" => {length = 20, bytes = 0x2d561b61221b7892e089daa6a62cd9ff27b59fa}
+    "PlugIns/Widget.appex/Info.plist" => {length = 20, bytes = 0xb8d692d77ffb38cfb4e51e2b08d4749fbb111a}
+    "PlugIns/Widget.appex/Widget" => {length = 20, bytes = 0x205596d2cbe3fc61f3b55726f8193ec69cec81}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x4b1c47dd87ced8b3cd5de05ef3edf7f1dbb12}
+  }
+  "files2" => {
+    "Assets.car" => {
+      "hash2" => {length = 32, bytes = 0xc9dd3e3d71e282a5... fe12d4aadd15e2a0}
+    }
+    "embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0x4767cda3d240d8e7... a3dc515bdf1f599e}
+    }
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xadc9788e2d298fde... f587f833d121e8d}
+    }
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {
+      "hash2" => {length = 32, bytes = 0xb431c52e467c65b... 17472519a29f72c}
+    }
+    "PlugIns/AppIntentsExt.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x2c91936f5c790e3... aa4e4db484de4578}
+    }
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x41ee887bc7a5abf... 46e738a1b1bdeb1}
+    }
+    "PlugIns/IntentsExt.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/IntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xad7854843ca70d5... d832b1a872218bd}
+    }
+    "PlugIns/IntentsExt.appex/IntentsExt" => {
+      "hash2" => {length = 32, bytes = 0xf52eaa4b36afcc... 43baa85cd3e11684}
+    }
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xb0ce9f56d61fb89... bc558f2b35421b90}
+    }
+    "PlugIns/NotificationContent.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/NotificationContent.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xba242fdff5146ce0... 888639b4024633d}
+    }
+    "PlugIns/NotificationContent.appex/NotificationContent" => {
+      "hash2" => {length = 32, bytes = 0xe19234ba3378ead1... b4a550256c8a4ef5}
+    }
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x50cea27058cdfa27... 540adc627eb4d9b}
+    }
+    "PlugIns/NotificationService.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/NotificationService.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xca24facf4cd39458... 23928a6a9350ecbe}
+    }
+    "PlugIns/NotificationService.appex/NotificationService" => {
+      "hash2" => {length = 32, bytes = 0x3ced5e126ecefa2e... ff7428661c502276}
+    }
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa2d16a147bf849a9... cd697a8af58aff8}
+    }
+    "PlugIns/Share.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/Share.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xa1c9bc22c1caf91... 7ecbe6811f335ed}
+    }
+    "PlugIns/Share.appex/Share" => {
+      "hash2" => {length = 32, bytes = 0x698e7ab49097d1e0... f0581740646a52a5}
+    }
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xc764f02ecfe6678... d5aba8a2aeb34f}
+    }
+    "PlugIns/Widget.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x215045cddc4f23... f4159b9b5416d342}
+    }
+    "PlugIns/Widget.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x93391e4f80a39... 9a331df127813}
+    }
+    "PlugIns/Widget.appex/Widget" => {
+      "hash2" => {length = 32, bytes = 0xe3fcc7fdee5970f4... 21d325b278865fc9}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xd98155953624e3d... 5ca3b6dd54a57342}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== ios-identity item [Frameworks/Lab.framework] .framework verify ==
+ios-identity/IOSExt.app/Frameworks/Lab.framework: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/ios-identity/IOSExt.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1298 flags=0x0(none) hashes=34+3 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=1 size=104
+exit: 0
+
+== ios-identity item [Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/Frameworks/Lab.framework/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== ios-identity item [PlugIns/AppIntentsExt.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/AppIntentsExt.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/AppIntentsExt.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/AppIntentsExt.appex/AppIntentsExt
+Identifier=uk.co.dynacom.inix.iosext.appintentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1408 flags=0x0(none) hashes=33+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=116
+exit: 0
+
+== ios-identity item [PlugIns/AppIntentsExt.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/AppIntentsExt.appex/AppIntentsExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [PlugIns/IntentsExt.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/IntentsExt.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/IntentsExt.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/IntentsExt.appex/IntentsExt
+Identifier=uk.co.dynacom.inix.iosext.intentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1277 flags=0x0(none) hashes=29+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=112
+exit: 0
+
+== ios-identity item [PlugIns/IntentsExt.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/IntentsExt.appex/IntentsExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [PlugIns/NotificationContent.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/NotificationContent.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/NotificationContent.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/NotificationContent.appex/NotificationContent
+Identifier=uk.co.dynacom.inix.iosext.notificationcontent
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x0(none) hashes=30+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=124
+exit: 0
+
+== ios-identity item [PlugIns/NotificationContent.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/NotificationContent.appex/NotificationContent
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [PlugIns/NotificationService.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/NotificationService.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/NotificationService.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/NotificationService.appex/NotificationService
+Identifier=uk.co.dynacom.inix.iosext.notificationservice
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x0(none) hashes=30+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=124
+exit: 0
+
+== ios-identity item [PlugIns/NotificationService.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/NotificationService.appex/NotificationService
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [PlugIns/Share.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/Share.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/Share.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/Share.appex/Share
+Identifier=uk.co.dynacom.inix.iosext.share
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1304 flags=0x0(none) hashes=30+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=108
+exit: 0
+
+== ios-identity item [PlugIns/Share.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/Share.appex/Share
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [PlugIns/Widget.appex] .appex verify ==
+ios-identity/IOSExt.app/PlugIns/Widget.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [PlugIns/Widget.appex] .appex display ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/Widget.appex/Widget
+Identifier=uk.co.dynacom.inix.iosext.widget
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1497 flags=0x0(none) hashes=36+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=108
+exit: 0
+
+== ios-identity item [PlugIns/Widget.appex] .appex entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/PlugIns/Widget.appex/Widget
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== ios-identity item [] .app verify ==
+ios-identity/IOSExt.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== ios-identity item [] .app display ==
+Executable=<tmp>/ios-identity/IOSExt.app/IOSExt
+Identifier=uk.co.dynacom.inix.iosext
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1426 flags=0x0(none) hashes=34+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=30
+Internal requirements count=1 size=104
+exit: 0
+
+== ios-identity item [] .app entitlements ==
+Executable=<tmp>/ios-identity/IOSExt.app/IOSExt
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+##### BUNDLE macos-identity
+
+== macos-identity verify deep strict ==
+macos-identity/MacLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity root CodeResources ==
+{
+  "files" => {
+    "Resources/MainMenu.nib" => {length = 20, bytes = 0xa2e445e2d1e2781ff730bb12a0cf922ea8afbf}
+    "Resources/PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x3869781fb9f2f77832cf5155ced69523e1eb1edf}
+  }
+  "files2" => {
+    "Frameworks/Lab.framework" => {
+      "cdhash" => {length = 20, bytes = 0xa29da5b446151f157efbce1ff4791c605fdb29cb}
+      "requirement" => "(identifier "org.example.lab.framework") and (certificate leaf = H"f465a174edc56ad1fe47780ca45f6eea1006b5b4")"
+    }
+    "Helpers/lab-helper" => {
+      "cdhash" => {length = 20, bytes = 0xa0afbe41a636eddca5abecf63ab52ebbdec9}
+      "requirement" => "(identifier "lab-helper") and (certificate leaf = H"f465a174edc56ad1fe47780ca45f6eea1006b5b4")"
+    }
+    "Library/LoginItems/LabLoginItem.app" => {
+      "cdhash" => {length = 20, bytes = 0x5ea4b6554f38be8da3f4654fec48a21cfbae6dd}
+      "requirement" => "(identifier "uk.co.dynacom.inix.macoslab.loginitem") and (certificate leaf = H"f465a174edc56ad1fe47780ca45f6eea1006b5b4")"
+    }
+    "PlugIns/LabPlugIn.bundle" => {
+      "cdhash" => {length = 20, bytes = 0x86447166769b1ccb9e999cd80c5238bef876058}
+      "requirement" => "(identifier "uk.co.dynacom.inix.macoslab.plugin") and (certificate leaf = H"f465a174edc56ad1fe47780ca45f6eea1006b5b4")"
+    }
+    "Resources/MainMenu.nib" => {
+      "hash2" => {length = 32, bytes = 0xd960c873c07f28c1... b4b3dc46218a457}
+    }
+    "Resources/PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xa3d5643e4edd364a... 4094e6a36959a12}
+    }
+    "XPCServices/LabXPCService.xpc" => {
+      "cdhash" => {length = 20, bytes = 0x7f652615e38d1f15e64e44777e3e065862af2a1}
+      "requirement" => "(identifier "uk.co.dynacom.inix.macoslab.xpc") and (certificate leaf = H"f465a174edc56ad1fe47780ca45f6eea1006b5b4")"
+    }
+  }
+  "rules" => {
+    "^Resources/" => true
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^[^/]+$" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^Resources/" => {
+      "weight" => 20
+    }
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== macos-identity item [Contents/Library/LoginItems/LabLoginItem.app] .app verify ==
+macos-identity/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [Contents/Library/LoginItems/LabLoginItem.app] .app display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem
+Identifier=uk.co.dynacom.inix.macoslab.loginitem
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=998 flags=0x10000(runtime) hashes=20+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=1 size=116
+exit: 0
+
+== macos-identity item [Contents/Library/LoginItems/LabLoginItem.app] .app entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== macos-identity item [Contents/Frameworks/Lab.framework] .framework verify ==
+macos-identity/MacLab.app/Contents/Frameworks/Lab.framework: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [Contents/Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5114 flags=0x10000(runtime) hashes=153+3 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=2
+Internal requirements count=1 size=104
+exit: 0
+
+== macos-identity item [Contents/Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== macos-identity item [Contents/Helpers/lab-helper] bare verify ==
+macos-identity/MacLab.app/Contents/Helpers/lab-helper: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [Contents/Helpers/lab-helper] bare display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Helpers/lab-helper
+Identifier=lab-helper
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=779 flags=0x10000(runtime) hashes=14+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources=none
+Internal requirements count=1 size=88
+exit: 0
+
+== macos-identity item [Contents/Helpers/lab-helper] bare entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/Helpers/lab-helper
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== macos-identity item [Contents/PlugIns/LabPlugIn.bundle] .bundle verify ==
+macos-identity/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [Contents/PlugIns/LabPlugIn.bundle] .bundle display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn
+Identifier=uk.co.dynacom.inix.macoslab.plugin
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=643 flags=0x10000(runtime) hashes=13+3 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=1 size=112
+exit: 0
+
+== macos-identity item [Contents/PlugIns/LabPlugIn.bundle] .bundle entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== macos-identity item [Contents/XPCServices/LabXPCService.xpc] .xpc verify ==
+macos-identity/MacLab.app/Contents/XPCServices/LabXPCService.xpc: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [Contents/XPCServices/LabXPCService.xpc] .xpc display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService
+Identifier=uk.co.dynacom.inix.macoslab.xpc
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=832 flags=0x10000(runtime) hashes=15+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=1 size=108
+exit: 0
+
+== macos-identity item [Contents/XPCServices/LabXPCService.xpc] .xpc entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== macos-identity item [] .app verify ==
+macos-identity/MacLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== macos-identity item [] .app display ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/MacOS/MacLab
+Identifier=uk.co.dynacom.inix.macoslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5244 flags=0x10000(runtime) hashes=153+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=7
+Internal requirements count=1 size=104
+exit: 0
+
+== macos-identity item [] .app entitlements ==
+Executable=<tmp>/macos-identity/MacLab.app/Contents/MacOS/MacLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+##### BUNDLE tvos-identity
+
+== tvos-identity verify deep strict ==
+tvos-identity/TVLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== tvos-identity root CodeResources ==
+{
+  "files" => {
+    "embedded.mobileprovision" => {length = 20, bytes = 0x8f273afb81d51127395ebf788af25fd3922ca9d}
+    "Info.plist" => {length = 20, bytes = 0x011c2a8ecfc4dae465444d8374361c1c88d8f2d}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xce52184f5ecb8af3ee5e17b1bbdf94cae93daa5}
+    "PlugIns/TopShelf.appex/embedded.mobileprovision" => {length = 20, bytes = 0x8f273afb81d51127395ebf788af25fd3922ca9d}
+    "PlugIns/TopShelf.appex/Info.plist" => {length = 20, bytes = 0x26ac4a4934f77cfc8955bc4bdf814b946d033c5}
+    "PlugIns/TopShelf.appex/TopShelf" => {length = 20, bytes = 0x23c5c98e1de2447c69ace6a489a49a37ddc2dc4f}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0xc5701d243c0838a... 601fee12169c85b2}
+    }
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x8effeec14d29de... 5fdda7461d94e57}
+    }
+    "PlugIns/TopShelf.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0xc5701d243c0838a... 601fee12169c85b2}
+    }
+    "PlugIns/TopShelf.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x9e9a5acd4ff950a... 3a395cd434a628a}
+    }
+    "PlugIns/TopShelf.appex/TopShelf" => {
+      "hash2" => {length = 32, bytes = 0x60a7d6de5a839022... b03b5239995c7d87}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== tvos-identity item [PlugIns/TopShelf.appex] .appex verify ==
+tvos-identity/TVLab.app/PlugIns/TopShelf.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== tvos-identity item [PlugIns/TopShelf.appex] .appex display ==
+Executable=<tmp>/tvos-identity/TVLab.app/PlugIns/TopShelf.appex/TopShelf
+Identifier=uk.co.dynacom.inix.tvoslab.topshelf
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2396 flags=0x0(none) hashes=64+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=112
+exit: 0
+
+== tvos-identity item [PlugIns/TopShelf.appex] .appex entitlements ==
+Executable=<tmp>/tvos-identity/TVLab.app/PlugIns/TopShelf.appex/TopShelf
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== tvos-identity item [] .app verify ==
+tvos-identity/TVLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== tvos-identity item [] .app display ==
+Executable=<tmp>/tvos-identity/TVLab.app/TVLab
+Identifier=uk.co.dynacom.inix.tvoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4659 flags=0x0(none) hashes=135+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=6
+Internal requirements count=1 size=104
+exit: 0
+
+== tvos-identity item [] .app entitlements ==
+Executable=<tmp>/tvos-identity/TVLab.app/TVLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+##### BUNDLE visionos-identity
+
+== visionos-identity verify deep strict ==
+visionos-identity/VisionLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== visionos-identity root CodeResources ==
+{
+  "files" => {
+    "embedded.mobileprovision" => {length = 20, bytes = 0x6056a515bd38a8c17a9911c8988994d3e5dd1b12}
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0xd74d84e1482fdc2ead1e8ac1258a3e1b9cd4915}
+    "Info.plist" => {length = 20, bytes = 0x804e9c76fe38c097b56b3eb693d92fe1c582c65}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0x347739bfafd6dc53... 1a19d37ad78576e}
+    }
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0xed5370fc27fa5ae2... 5d88f6996216126}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== visionos-identity item [Frameworks/Lab.framework] .framework verify ==
+visionos-identity/VisionLab.app/Frameworks/Lab.framework: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== visionos-identity item [Frameworks/Lab.framework] .framework display ==
+Executable=<tmp>/visionos-identity/VisionLab.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4210 flags=0x0(none) hashes=125+3 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=1 size=104
+exit: 0
+
+== visionos-identity item [Frameworks/Lab.framework] .framework entitlements ==
+Executable=<tmp>/visionos-identity/VisionLab.app/Frameworks/Lab.framework/Lab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+exit: 0
+
+== visionos-identity item [] .app verify ==
+visionos-identity/VisionLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== visionos-identity item [] .app display ==
+Executable=<tmp>/visionos-identity/VisionLab.app/VisionLab
+Identifier=uk.co.dynacom.inix.visionoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4343 flags=0x0(none) hashes=125+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=5
+Internal requirements count=1 size=108
+exit: 0
+
+== visionos-identity item [] .app entitlements ==
+Executable=<tmp>/visionos-identity/VisionLab.app/VisionLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+##### BUNDLE watchos-identity
+
+== watchos-identity verify deep strict ==
+watchos-identity/WatchLabCompanion.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== watchos-identity root CodeResources ==
+{
+  "files" => {
+    "embedded.mobileprovision" => {length = 20, bytes = 0x79c9e12c79bf36fd72566a29eaeeef681079cc83}
+    "Info.plist" => {length = 20, bytes = 0x0101c55731481ae7868280c276552904fa52a}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {length = 20, bytes = 0x80bfbcc9d021991beba8a890c995b196b1668d8}
+    "Watch/WatchLab.app/embedded.mobileprovision" => {length = 20, bytes = 0x79c9e12c79bf36fd72566a29eaeeef681079cc83}
+    "Watch/WatchLab.app/Info.plist" => {length = 20, bytes = 0x6534d4a799419de919d24f44c5446aeee5777}
+    "Watch/WatchLab.app/PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x2137b1ea790c67b389c89bd2ea77c34d6246819}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {length = 20, bytes = 0x899a21a249b0dc6ec461f5df5d96be2870f63092}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/embedded.mobileprovision" => {length = 20, bytes = 0x79c9e12c79bf36fd72566a29eaeeef681079cc83}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {length = 20, bytes = 0x2fc1da8249a429931aa054e28d3d3ba9fc1ee86}
+    "Watch/WatchLab.app/WatchLab" => {length = 20, bytes = 0xf11c6cb9de2414947a8b62f69d22e29b0d99a85}
+  }
+  "files2" => {
+    "embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0xef423e9cd14a22a... d47ac8175e6aced}
+    }
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x3dc0bdb8562452f... 7a28d1be2753456d}
+    }
+    "Watch/WatchLab.app/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0xef423e9cd14a22a... d47ac8175e6aced}
+    }
+    "Watch/WatchLab.app/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xeb11588a75257446... 2c1b332819edffb}
+    }
+    "Watch/WatchLab.app/PkgInfo" => {
+      "hash2" => {length = 32, bytes = 0x8221c94bd63798a0... 4b1d38d7e8eca0}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x7d89fe727db379e7... 93cd4a89fdc7fee8}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {
+      "hash2" => {length = 32, bytes = 0xdd5cfb217d3eabc... 364cf0e5162c93a0}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/embedded.mobileprovision" => {
+      "hash2" => {length = 32, bytes = 0xef423e9cd14a22a... d47ac8175e6aced}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xaccdd07c63ff195... 63eafed89786ac83}
+    }
+    "Watch/WatchLab.app/WatchLab" => {
+      "hash2" => {length = 32, bytes = 0xcf464d64c12a6637... 46801ba564979291}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+== watchos-identity item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex verify ==
+watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== watchos-identity item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex display ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex/Complication
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp.complication
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2605 flags=0x0(none) hashes=70+7 location=embedded
+Signature size=2956
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=1
+Internal requirements count=1 size=128
+exit: 0
+
+== watchos-identity item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex entitlements ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex/Complication
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== watchos-identity item [Watch/WatchLab.app] .app verify ==
+watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== watchos-identity item [Watch/WatchLab.app] .app display ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app/WatchLab
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=3552 flags=0x0(none) hashes=100+7 location=embedded
+Signature size=2956
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=5
+Internal requirements count=1 size=116
+exit: 0
+
+== watchos-identity item [Watch/WatchLab.app] .app entitlements ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/Watch/WatchLab.app/WatchLab
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+== watchos-identity item [] .app verify ==
+watchos-identity/WatchLabCompanion.app: CSSMERR_TP_NOT_TRUSTED
+In architecture: arm64
+exit: 1
+
+== watchos-identity item [] .app display ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/WatchLabCompanion
+Identifier=uk.co.dynacom.inix.watchlab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2484 flags=0x0(none) hashes=67+7 location=embedded
+Signature size=2875
+Authority=(unavailable)
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=10
+Internal requirements count=1 size=104
+exit: 0
+
+== watchos-identity item [] .app entitlements ==
+Executable=<tmp>/watchos-identity/WatchLabCompanion.app/WatchLabCompanion
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+warning: binary contains an invalid entitlements blob. The OS will ignore these entitlements.
+exit: 0
+
+##### APPLE-SIGNED CONTROL ios-unsigned
+
+== ios-unsigned apple sign [Frameworks/Lab.framework] .framework ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/AppIntentsExt.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/IntentsExt.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/NotificationContent.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/NotificationService.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/Share.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [PlugIns/Widget.appex] .appex ==
+exit: 0
+
+== ios-unsigned apple sign [] .app ==
+exit: 0
+
+== ios-unsigned apple verify deep strict ==
+ios-unsigned/IOSExt.app: valid on disk
+ios-unsigned/IOSExt.app: satisfies its Designated Requirement
+exit: 0
+
+== ios-unsigned apple root CodeResources ==
+{
+  "files" => {
+    "Assets.car" => {length = 20, bytes = 0x80a212d641656340512fc501313aeeb9a7e}
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0x8f2d816db68198591fc239a7bb0468ffbec6}
+    "Info.plist" => {length = 20, bytes = 0x2f7e58e91984cfe59e7f8cb8a949eb159ac76dc}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x2d76c47cb9d98e2c53431cb6c42d8eeb34b3d}
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {length = 20, bytes = 0x6a55e689c222f32a3d824ceddd68e5d78ee617d}
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {length = 20, bytes = 0xe0f454e79e7c8328e2c75cebd8bd71966312}
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x9dabb76ded1dd2a18ea5b5a6219f34b78665}
+    "PlugIns/IntentsExt.appex/Info.plist" => {length = 20, bytes = 0x12defff3854873422702cae5f78b28c2b4faea1}
+    "PlugIns/IntentsExt.appex/IntentsExt" => {length = 20, bytes = 0x9569c89cf8759d4deb686910a05f2cc3f71b2dfb}
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x70c559143a559fd0c9e296ca65768bf8bee9d0}
+    "PlugIns/NotificationContent.appex/Info.plist" => {length = 20, bytes = 0x1db98b7ebe6293f5d36acf172ede091b8be52e1}
+    "PlugIns/NotificationContent.appex/NotificationContent" => {length = 20, bytes = 0x8a2593bfd57b3722232429c5d06d138ae2b3d9a1}
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x213f3544f5edd5bd4a05d687c893fbd69e08518}
+    "PlugIns/NotificationService.appex/Info.plist" => {length = 20, bytes = 0xc5a792ec9a18c2c445bfb881a392ef3a9b0ec5a}
+    "PlugIns/NotificationService.appex/NotificationService" => {length = 20, bytes = 0x919458bdb611acf6cadc799bdec2ff9b1bd2ee8}
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x89fb32d74f0adf89be989a96edbc2c336517f2d}
+    "PlugIns/Share.appex/Info.plist" => {length = 20, bytes = 0x8463b32ac9a15af299ff7a3de7cc376705f4c5}
+    "PlugIns/Share.appex/Share" => {length = 20, bytes = 0x3d12ff8cb557734951918a52da6bea7f2c1156f}
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xb68622da181af74d67e251b6ed13cc425651be}
+    "PlugIns/Widget.appex/Info.plist" => {length = 20, bytes = 0xb8d692d77ffb38cfb4e51e2b08d4749fbb111a}
+    "PlugIns/Widget.appex/Widget" => {length = 20, bytes = 0xae7215369a9b6704ec1142cdb6cb8d416df747}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x4b1c47dd87ced8b3cd5de05ef3edf7f1dbb12}
+  }
+  "files2" => {
+    "Assets.car" => {
+      "hash2" => {length = 32, bytes = 0xc9dd3e3d71e282a5... fe12d4aadd15e2a0}
+    }
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0x4cb4b7de757fc7ce... b483e3f41d83edb6}
+    }
+    "PlugIns/AppIntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xe9c54895786fcf0... 965fb31eb17476f5}
+    }
+    "PlugIns/AppIntentsExt.appex/AppIntentsExt" => {
+      "hash2" => {length = 32, bytes = 0x5040fa66ef98e1a1... 43fd62e5cfc3f9}
+    }
+    "PlugIns/AppIntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x2c91936f5c790e3... aa4e4db484de4578}
+    }
+    "PlugIns/IntentsExt.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xea5c67077c95454... c571467f771be77c}
+    }
+    "PlugIns/IntentsExt.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xad7854843ca70d5... d832b1a872218bd}
+    }
+    "PlugIns/IntentsExt.appex/IntentsExt" => {
+      "hash2" => {length = 32, bytes = 0x992f91922a2e2396... ff20303a3d6658c}
+    }
+    "PlugIns/NotificationContent.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x49233a49a8f1e1... 83e489622375fb7}
+    }
+    "PlugIns/NotificationContent.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xba242fdff5146ce0... 888639b4024633d}
+    }
+    "PlugIns/NotificationContent.appex/NotificationContent" => {
+      "hash2" => {length = 32, bytes = 0x711bd2f0ac5ee77e... e48a78dad27f64b}
+    }
+    "PlugIns/NotificationService.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xd13af94995c9f1b9... a8c69d876a4ef3bd}
+    }
+    "PlugIns/NotificationService.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xca24facf4cd39458... 23928a6a9350ecbe}
+    }
+    "PlugIns/NotificationService.appex/NotificationService" => {
+      "hash2" => {length = 32, bytes = 0x6770a3b1bc2572bb... 1c2ebd2381f82}
+    }
+    "PlugIns/Share.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x887879224bab24c... ae941ac12e63bf38}
+    }
+    "PlugIns/Share.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xa1c9bc22c1caf91... 7ecbe6811f335ed}
+    }
+    "PlugIns/Share.appex/Share" => {
+      "hash2" => {length = 32, bytes = 0x84bf68c68c1ec4f8... 8d249660171b58}
+    }
+    "PlugIns/Widget.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xdb7a898f7bb16bb... 75aba948559976c8}
+    }
+    "PlugIns/Widget.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x93391e4f80a39... 9a331df127813}
+    }
+    "PlugIns/Widget.appex/Widget" => {
+      "hash2" => {length = 32, bytes = 0x95473ecd3f17bff... e15d43c5a67d487a}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xd98155953624e3d... 5ca3b6dd54a57342}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+##### APPLE-SIGNED CONTROL macos-unsigned
+
+== macos-unsigned apple sign [Contents/Library/LoginItems/LabLoginItem.app] .app ==
+macos-unsigned/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: replacing existing signature
+exit: 0
+
+== macos-unsigned apple sign [Contents/Frameworks/Lab.framework] .framework ==
+macos-unsigned/MacLab.app/Contents/Frameworks/Lab.framework: replacing existing signature
+exit: 0
+
+== macos-unsigned apple sign [Contents/Helpers/lab-helper] bare ==
+macos-unsigned/MacLab.app/Contents/Helpers/lab-helper: replacing existing signature
+exit: 0
+
+== macos-unsigned apple sign [Contents/PlugIns/LabPlugIn.bundle] .bundle ==
+macos-unsigned/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: replacing existing signature
+exit: 0
+
+== macos-unsigned apple sign [Contents/XPCServices/LabXPCService.xpc] .xpc ==
+macos-unsigned/MacLab.app/Contents/XPCServices/LabXPCService.xpc: replacing existing signature
+exit: 0
+
+== macos-unsigned apple sign [] .app ==
+macos-unsigned/MacLab.app: replacing existing signature
+exit: 0
+
+== macos-unsigned apple verify deep strict ==
+--prepared:<tmp>/macos-unsigned/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--prepared:<tmp>/macos-unsigned/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--prepared:<tmp>/macos-unsigned/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--validated:<tmp>/macos-unsigned/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--validated:<tmp>/macos-unsigned/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:<tmp>/macos-unsigned/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:<tmp>/macos-unsigned/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--validated:<tmp>/macos-unsigned/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--prepared:<tmp>/macos-unsigned/MacLab.app/Contents/Helpers/lab-helper
+--validated:<tmp>/macos-unsigned/MacLab.app/Contents/Helpers/lab-helper
+macos-unsigned/MacLab.app: valid on disk
+macos-unsigned/MacLab.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-unsigned apple root CodeResources ==
+{
+  "files" => {
+    "Resources/MainMenu.nib" => {length = 20, bytes = 0xa2e445e2d1e2781ff730bb12a0cf922ea8afbf}
+    "Resources/PrivacyInfo.xcprivacy" => {length = 20, bytes = 0x3869781fb9f2f77832cf5155ced69523e1eb1edf}
+  }
+  "files2" => {
+    "Frameworks/Lab.framework" => {
+      "cdhash" => {length = 20, bytes = 0xb05472ace5972fa110e37a758154155aa1478385}
+      "requirement" => "cdhash H"b05472ace5972fa110e37a758154155aa1478385" or cdhash H"e956809855e6006cd3178204d1961fd6f87a37b8""
+    }
+    "Helpers/lab-helper" => {
+      "cdhash" => {length = 20, bytes = 0x658c5133e3aea556cab691cca8a71ebbe5fb162}
+      "requirement" => "cdhash H"658c5133e3aea556ca0b691cca8a71ebbe5fb162" or cdhash H"1b3a7c51d1de7970040bf1c52acc9ebc9dd3d6bb""
+    }
+    "Library/LoginItems/LabLoginItem.app" => {
+      "cdhash" => {length = 20, bytes = 0x549caac382b3a72fdff8636f85e8f943cebcf5b}
+      "requirement" => "cdhash H"549caac382b3a72fdff80636f85e8f943cebcf5b" or cdhash H"bd59b4e84c4bbc293f7c7f605f14cbd377cfa28c""
+    }
+    "PlugIns/LabPlugIn.bundle" => {
+      "cdhash" => {length = 20, bytes = 0xc187af7e94107dda1af4572074a46f36f4d4720}
+      "requirement" => "cdhash H"c187af7e94107dda1af4572074a46f036f4d4720" or cdhash H"fec706ac49daa7a78400a9d03c871cd36f9ac84b""
+    }
+    "Resources/MainMenu.nib" => {
+      "hash2" => {length = 32, bytes = 0xd960c873c07f28c1... b4b3dc46218a457}
+    }
+    "Resources/PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0xa3d5643e4edd364a... 4094e6a36959a12}
+    }
+    "XPCServices/LabXPCService.xpc" => {
+      "cdhash" => {length = 20, bytes = 0x8f1aef79858221ec579271ba3a9f8c56a323ce7}
+      "requirement" => "cdhash H"8f01aef79858221ec579271ba3a9f8c56a323ce7" or cdhash H"2883f6ab0b20753e7001677f400246acd5126484""
+    }
+  }
+  "rules" => {
+    "^Resources/" => true
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^[^/]+$" => {
+      "nested" => true
+      "weight" => 10
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^Resources/" => {
+      "weight" => 20
+    }
+    "^Resources/.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^Resources/.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Resources/Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+##### APPLE-SIGNED CONTROL tvos-unsigned
+
+== tvos-unsigned apple sign [PlugIns/TopShelf.appex] .appex ==
+exit: 0
+
+== tvos-unsigned apple sign [] .app ==
+exit: 0
+
+== tvos-unsigned apple verify deep strict ==
+tvos-unsigned/TVLab.app: valid on disk
+tvos-unsigned/TVLab.app: satisfies its Designated Requirement
+exit: 0
+
+== tvos-unsigned apple root CodeResources ==
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0x011c2a8ecfc4dae465444d8374361c1c88d8f2d}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0x3ee8ba9e68edbbbc1ae54fc56be138f774ae4a}
+    "PlugIns/TopShelf.appex/Info.plist" => {length = 20, bytes = 0x26ac4a4934f77cfc8955bc4bdf814b946d033c5}
+    "PlugIns/TopShelf.appex/TopShelf" => {length = 20, bytes = 0xe496e436aec112c6f6e3a84f95fd33ca7af9121}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "PlugIns/TopShelf.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xcdf5fc9613d1cc92... 89df6b843755052}
+    }
+    "PlugIns/TopShelf.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0x9e9a5acd4ff950a... 3a395cd434a628a}
+    }
+    "PlugIns/TopShelf.appex/TopShelf" => {
+      "hash2" => {length = 32, bytes = 0xf74a63e76317ac... 71a359f7e85a7b2}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+##### APPLE-SIGNED CONTROL visionos-unsigned
+
+== visionos-unsigned apple sign [Frameworks/Lab.framework] .framework ==
+exit: 0
+
+== visionos-unsigned apple sign [] .app ==
+exit: 0
+
+== visionos-unsigned apple verify deep strict ==
+visionos-unsigned/VisionLab.app: valid on disk
+visionos-unsigned/VisionLab.app: satisfies its Designated Requirement
+exit: 0
+
+== visionos-unsigned apple root CodeResources ==
+{
+  "files" => {
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {length = 20, bytes = 0xcd4a14cd9d35c432b7ae9c62f34e7731c14f87}
+    "Frameworks/Lab.framework/Info.plist" => {length = 20, bytes = 0x22bc66249ee99b62aeae847d9fc58ce816a2e}
+    "Frameworks/Lab.framework/Lab" => {length = 20, bytes = 0xd55ed899c0cc6d7bb1f9605a8f7499beecc3653}
+    "Info.plist" => {length = 20, bytes = 0x804e9c76fe38c097b56b3eb693d92fe1c582c65}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "Frameworks/Lab.framework/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0xa7b7acfedf3973ff... fa35a5ed67ba53bd}
+    }
+    "Frameworks/Lab.framework/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xed31af38783a36d... 765fee5496669d5}
+    }
+    "Frameworks/Lab.framework/Lab" => {
+      "hash2" => {length = 32, bytes = 0xf5245e921a5d818... 2cf8cb5af01d6a6a}
+    }
+    "PrivacyInfo.xcprivacy" => {
+      "hash2" => {length = 32, bytes = 0x52b684775ce389d... 8d7d8daadcb144e2}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+
+##### APPLE-SIGNED CONTROL watchos-unsigned
+
+== watchos-unsigned apple sign [Watch/WatchLab.app/PlugIns/Complication.appex] .appex ==
+exit: 0
+
+== watchos-unsigned apple sign [Watch/WatchLab.app] .app ==
+exit: 0
+
+== watchos-unsigned apple sign [] .app ==
+exit: 0
+
+== watchos-unsigned apple verify deep strict ==
+watchos-unsigned/WatchLabCompanion.app: valid on disk
+watchos-unsigned/WatchLabCompanion.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-unsigned apple root CodeResources ==
+{
+  "files" => {
+    "Info.plist" => {length = 20, bytes = 0x0101c55731481ae7868280c276552904fa52a}
+    "PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {length = 20, bytes = 0x305ff1da1654152b67fbb27aad12390d5474bf3}
+    "Watch/WatchLab.app/Info.plist" => {length = 20, bytes = 0x6534d4a799419de919d24f44c5446aeee5777}
+    "Watch/WatchLab.app/PkgInfo" => {length = 20, bytes = 0x9f9eeacfe2d65f2c3d6b092e375b4782d08f31}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {length = 20, bytes = 0xdddad0f8c462f7a2858fdd84f6baab5222642a40}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {length = 20, bytes = 0x507c1e1412e6194a233b607ab4d317adf8d51839}
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {length = 20, bytes = 0x2fc1da8249a429931aa054e28d3d3ba9fc1ee86}
+    "Watch/WatchLab.app/WatchLab" => {length = 20, bytes = 0x7520592a3326ad21d0d1c3dfbd9cd987f12dc9ae}
+  }
+  "files2" => {
+    "Watch/WatchLab.app/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x8e8df627dd4c169... 58867e3dbc7f183d}
+    }
+    "Watch/WatchLab.app/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xeb11588a75257446... 2c1b332819edffb}
+    }
+    "Watch/WatchLab.app/PkgInfo" => {
+      "hash2" => {length = 32, bytes = 0x8221c94bd63798a0... 4b1d38d7e8eca0}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/_CodeSignature/CodeResources" => {
+      "hash2" => {length = 32, bytes = 0x976ce794cdfab424... 88d712e00eca72}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Complication" => {
+      "hash2" => {length = 32, bytes = 0x8ad9e85223a1f89... a0e76a7c7eb8d5}
+    }
+    "Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist" => {
+      "hash2" => {length = 32, bytes = 0xaccdd07c63ff195... 63eafed89786ac83}
+    }
+    "Watch/WatchLab.app/WatchLab" => {
+      "hash2" => {length = 32, bytes = 0x3b6e0e09cfad7fb... 1222a36d254f4a35}
+    }
+  }
+  "rules" => {
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^version.plist$" => true
+  }
+  "rules2" => {
+    ".*\.dSYM($|/)" => {
+      "weight" => 11
+    }
+    "^.*" => true
+    "^.*\.lproj/" => {
+      "optional" => true
+      "weight" => 1000
+    }
+    "^.*\.lproj/locversion.plist$" => {
+      "omit" => true
+      "weight" => 1100
+    }
+    "^(.*/)?\.DS_Store$" => {
+      "omit" => true
+      "weight" => 2000
+    }
+    "^Base\.lproj/" => {
+      "weight" => 1010
+    }
+    "^embedded\.provisionprofile$" => {
+      "weight" => 20
+    }
+    "^Info\.plist$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^PkgInfo$" => {
+      "omit" => true
+      "weight" => 20
+    }
+    "^version\.plist$" => {
+      "weight" => 20
+    }
+  }
+}
+exit: 0
+=====INIX-253-RESULTS-END=====

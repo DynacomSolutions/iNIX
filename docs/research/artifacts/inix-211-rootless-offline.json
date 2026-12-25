@@ -1,0 +1,120 @@
+{
+ "schema": "inix-211-rootless-offline-v1",
+ "task": "2.INIX-211",
+ "date": "2026-10-21",
+ "image": {
+  "format": "tar root file system, built by scripts/offline-rebuild/image.py, no Docker, no root",
+  "tar_sha256": "aede4821d65385b66b47e1d5c3e5acc9dac38ac20fe56701f73b61f67080b6a2",
+  "tar_bytes": 691261440,
+  "files": 10368,
+  "symlinks": 110,
+  "index_sha256": "e77593385973a7f8da8b8697f1d336e5548e8f174632e64e0b4dd7048d519e4c",
+  "built_from": "strace of 2.INIX-113 run J-A (execs and successful opens), the 82 host entries of host-tools.txt with ldd libraries, /usr/share/cmake, git templates, python 3.14 standard library, gcc 16 tree"
+ },
+ "sandbox": {
+  "launcher": "unshare --net --mount --map-root-user, then bwrap --unshare-user --die-with-parent (image entries read-only at /, tmpfs /tmp and HOME, downloads read-only, run directory read-write)",
+  "bwrap": "0.11.2",
+  "kernel": "7.1.5-arch1-2",
+  "scope": "systemd-run --user --scope MemoryHigh=8G MemoryMax=12G MemorySwapMax=512M IOWeight=10",
+  "podman": "not installed",
+  "docker": "not used"
+ },
+ "user_namespaces": {
+  "unprivileged_userns_clone": 1,
+  "max_user_namespaces": 1029361,
+  "apparmor_restrict_unprivileged_userns": "absent",
+  "unshare -Urn": "works (uid 0 in the namespace, only lo, DOWN)",
+  "bwrap --unshare-user": "works",
+  "verdict": "unprivileged user namespaces exist and are usable without root on this host"
+ },
+ "runs": {
+  "KA": {
+   "cells": "all 40 cells",
+   "rc_nonzero": {
+    "swb-sample-ios-debug": "127",
+    "neg-no-checkouts": "1",
+    "neg-fetch": "128"
+   },
+   "preflight_isolated": true,
+   "network_inet_attempt_count": 0,
+   "flagged_host_executables": {},
+   "host_reads_distinct": {
+    "other": 145,
+    "config": 11,
+    "libraries": 151,
+    "tools_and_data": 426,
+    "headers": 657
+   }
+  },
+  "KB": {
+   "cells": "all 40 cells",
+   "rc_nonzero": {
+    "swb-sample-ios-debug": "127",
+    "neg-no-checkouts": "1",
+    "neg-fetch": "128"
+   },
+   "preflight_isolated": true,
+   "network_inet_attempt_count": 0,
+   "flagged_host_executables": {},
+   "host_reads_distinct": {
+    "other": 145,
+    "config": 11,
+    "libraries": 151,
+    "tools_and_data": 426,
+    "headers": 657
+   }
+  },
+  "KC": {
+   "cells": "swb-sample-ios-debug",
+   "rc_nonzero": {},
+   "preflight_isolated": true,
+   "network_inet_attempt_count": 0,
+   "flagged_host_executables": {
+    "host-other": {
+     "<data-dir>/inix-211/s/swb/swift-build": 1
+    }
+   },
+   "host_reads_distinct": {
+    "other": 39,
+    "config": 5,
+    "libraries": 94,
+    "tools_and_data": 222,
+    "headers": 308
+   }
+  },
+  "KD": {
+   "cells": "swb-sample-ios-debug",
+   "rc_nonzero": {},
+   "preflight_isolated": true,
+   "network_inet_attempt_count": 0,
+   "flagged_host_executables": {
+    "host-other": {
+     "<data-dir>/inix-211/s/swb/swift-build": 1
+    }
+   },
+   "host_reads_distinct": {
+    "other": 39,
+    "config": 5,
+    "libraries": 94,
+    "tools_and_data": 222,
+    "headers": 308
+   }
+  }
+ },
+ "subset_check": {
+  "method": "image.py verify: every host_reads path (and, where the scan has one, its sha256) resolves to an image file, directly or through image symlinks; directories count when a file below them is in the image; the bind-mounted checkout, the tmpfs home and Swift TemporaryDirectory scratch are exempt",
+  "KA": 0,
+  "KB": 0,
+  "KC": 0,
+  "KD": 0,
+  "unit": "host reads outside the image",
+  "allow_list_tools_in_image": "82 of 82 host tools (dsymutil and go come from the manifest), sha256 equal to host-tools.json"
+ },
+ "bit_identity": {
+  "KA_vs_KB": "identical: 125 of 125 (compare.py, MAP=1 CANON=1)",
+  "KC_vs_KD": "identical: 5 of 5",
+  "total": "130 of 130 products bit-identical",
+  "note": "swb-sample-ios-debug could not run in KA and KB (rc 127: the 3.INIX-077 patched swift-build-0002 binary no longer exists on this host); it was rebuilt from the same patched tree and run twice in the same sandbox (KC, KD)"
+ },
+ "negative_controls": "neg-no-checkouts rc 1 and neg-fetch rc 128 in KA and KB, as in 2.INIX-113"
+}

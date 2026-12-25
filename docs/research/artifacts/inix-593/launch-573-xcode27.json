@@ -1,0 +1,144 @@
+{
+ "cases": [
+  {
+   "alive": true,
+   "case": "ios_lab",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.ioslab: 3825"
+  },
+  {
+   "case": "ios_lab:ios",
+   "expect": "refuse",
+   "install_exit": 4,
+   "install_output": "chitectures: [iOS, arm64]. This device can run code for these platforms: iOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t\u201ciOS Lab\u201d Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of iOS.",
+   "kind": "ios"
+  },
+  {
+   "case": "ios_extensions",
+   "install_exit": 1,
+   "install_output": "are.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later.",
+   "kind": "ios"
+  },
+  {
+   "case": "ios_extensions:ios",
+   "expect": "refuse",
+   "install_exit": 1,
+   "install_output": "are.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later.",
+   "kind": "ios"
+  },
+  {
+   "alive": true,
+   "case": "watch_companion|ios",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.companion: 4134"
+  },
+  {
+   "alive": true,
+   "case": "ui_probes",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.uiprobe: 4239"
+  },
+  {
+   "alive": false,
+   "case": "persist_net",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 3,
+   "output": "or was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):\nSimulator device failed to launch uk.co.dynacom.inix.persistnet.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):\n\tProcess failed to launch.",
+   "spawn_exit": 163,
+   "spawn_output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=163):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=163):\n\tSecurity policy issue"
+  },
+  {
+   "alive": false,
+   "case": "media_hw_probes",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.mhw.coregraphics: 4587"
+  },
+  {
+   "alive": true,
+   "case": "tvos_lab",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "tvos",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.tvoslab: 5048"
+  },
+  {
+   "case": "tvos_lab:tvos",
+   "expect": "refuse",
+   "install_exit": 4,
+   "install_output": "e architectures: arm64. This device can run code for these platforms: tvOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t\u201ctvOS Lab\u201d Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of tvOS.",
+   "kind": "tvos"
+  },
+  {
+   "alive": true,
+   "case": "watch_companion|watch",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "watch",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.companion.watchkitapp: 5681"
+  },
+  {
+   "alive": false,
+   "case": "macos_lab:mac",
+   "kind": "mac",
+   "launch_exit": -6,
+   "signal": "SIGABRT",
+   "stderr": "eKit' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit' (no such file), '/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit' (no such file, not in dyld cache)\n"
+  },
+  {
+   "alive": true,
+   "case": "ui_probes:mac",
+   "kind": "mac",
+   "launch_exit": 0
+  },
+  {
+   "alive": false,
+   "amfi_log": [
+    "2026-10-30 12:39:23.662 E  taskgated-helper[4443:4e92] [com.apple.ManagedClient:ProvisioningProfiles] Disallowing uk.co.dynacom.inix.persistnet because no eligible provisioning profiles found",
+    "2026-10-30 12:39:23.672 Df amfid[102:6db4] $TMP/Probe.app/Contents/MacOS/Probe not valid: Error Domain=AppleMobileFileIntegrityError Code=-413 \"No matching profile found\" UserInfo={NSURL=file",
+    "2026-10-30 12:39:23.672 Df kernel[0:74b6] (AppleMobileFileIntegrity) AMFI: bailing out because of restricted entitlements."
+   ],
+   "case": "persist_net:mac",
+   "kind": "mac",
+   "launch_exit": -9,
+   "signal": "SIGKILL"
+  },
+  {
+   "alive": false,
+   "amfi_log": [
+    "2026-10-30 12:39:23.672 Df kernel[0:74b6] (AppleMobileFileIntegrity) AMFI: bailing out because of restricted entitlements."
+   ],
+   "case": "media_hw_probes:mac",
+   "kind": "mac",
+   "launch_exit": 0
+  },
+  {
+   "case": "visionos_lab:vision",
+   "kind": "vision",
+   "refused": "visionOS has no simulator that launches an app (the visionOS simulator answers SurfBoard crashed, 10.INIX-396); the device build is refused without a launch"
+  }
+ ],
+ "host": "26.5",
+ "runtimes": {
+  "ios": "iOS 27.0",
+  "tvos": "tvOS 27.0",
+  "watch": "watchOS 27.0"
+ },
+ "source": "run 41098822407 (11.INIX-573, PR #594)",
+ "xcode": "Xcode 27.0 Build version 27A266a"
+}

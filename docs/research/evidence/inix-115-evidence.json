@@ -1,0 +1,501 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-115",
+  "created_utc": "2026-10-25T12:58:35Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "70bbd5a4d393bec94d7be7234af5aa565e234d1c",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "ib-fixtures",
+      "kind": "fixture",
+      "sha256": "0af4f07fca7955f6bc7d9e40673e9611a973ce910f31905c57abd23976fdeb86",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/ib-fixtures (hash of path:sha256 lines, sorted)",
+        "retrieved_utc": "2026-10-25T12:58:35Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/selftest.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:27Z",
+      "log_sha256": "b8954a56d91119ef812a4c43cfd34e82a9a082690c355e60ab8a46ebf51717a4",
+      "log_sanitised": true
+    },
+    {
+      "id": "matrix",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/matrix.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "f57285c118e59509a10f69f71593396d62fb1a516a484252e478ac0fdefee4e7",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/ibcompare.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "fccbbd2aa3b52363af676b5f6d3910bc52f3e98252e4cc7da5e93cdb3bdca3da",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-BadgeView.nib",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/xib2nib.py",
+        "examples/ib-fixtures/ios/BadgeView.xib",
+        "/tmp/tmp7zx23u52/BadgeView.nib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-Main.storyboardc",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/xib2nib.py",
+        "examples/ib-fixtures/ios/Main.storyboard",
+        "/tmp/tmp7zx23u52/Main.storyboardc"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-LaunchScreen.storyboardc",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/xib2nib.py",
+        "examples/ib-fixtures/ios/LaunchScreen.storyboard",
+        "/tmp/tmp7zx23u52/LaunchScreen.storyboardc"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-MainMenu.nib",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/xib2nib.py",
+        "examples/ib-fixtures/macos/MainMenu.xib",
+        "/tmp/tmp7zx23u52/MainMenu.nib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-Window.storyboardc",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ib/xib2nib.py",
+        "examples/ib-fixtures/macos/Window.storyboard",
+        "/tmp/tmp7zx23u52/Window.storyboardc"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-25T12:58:35Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "generated-BadgeView.nib",
+      "path": "(generated) BadgeView.nib",
+      "sha256": "4e988a58271274e4c6f1b49dfd6052c1442028529f77eccd333b37299830d63d"
+    },
+    {
+      "id": "generated-Main.storyboardc",
+      "path": "(generated) Main.storyboardc",
+      "sha256": "9ba50594b352b45e15fb5582e69e354cf3363b29659a4faa4c38951c6e9592dd"
+    },
+    {
+      "id": "generated-LaunchScreen.storyboardc",
+      "path": "(generated) LaunchScreen.storyboardc",
+      "sha256": "faa6277c50d2f06de37ffa7ca0b400eb27c60b3b800eadf35295bfa52e4a6ab1"
+    },
+    {
+      "id": "generated-MainMenu.nib",
+      "path": "(generated) MainMenu.nib",
+      "sha256": "3108bf34f789bcea40072382230b33f2b7ba90c87043c8ab26676653b472c232"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "ibtool-oracle",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39031095398",
+      "workflow": ".github/workflows/ib-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "ibtool",
+          "version": "24127 (26.0)"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/capacitor/compiled/Main.storyboardc/Info.plist",
+          "sha256": "3e9bdaa408d1eb6ae5e989b813a8644e0a4a981202c536905de52a7291e69aa4"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/capacitor/compiled/Main.storyboardc/UIViewController-BYZ-38-t0r.nib",
+          "sha256": "f9d413195ae089725549257dcf3d11af9e6c426a129fc0376b77ba9337a00312"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/fixtures-head.txt",
+          "sha256": "3b86034d2a5d3e74f1b7dd019208a48abe1fb4d21326de2ff2427bb794566369"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/BadgeView.nib",
+          "sha256": "4e988a58271274e4c6f1b49dfd6052c1442028529f77eccd333b37299830d63d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/LaunchScreen.storyboardc/01J-lp-oVM-view-Ze5-6b-2t3.nib",
+          "sha256": "c6fb1dc0e5ba8260e704b821c723860e1382f9768096afc4a4725c22d099e56c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/LaunchScreen.storyboardc/Info.plist",
+          "sha256": "1f255d5cc53b531e3f29a9406a8df49a958e2bf9443d3e20bd8374f707f7d5c8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/LaunchScreen.storyboardc/UIViewController-01J-lp-oVM.nib",
+          "sha256": "54f3637f671feba5f19e82ec4f4a7fb448bb3cfc0fb180f089aa571fc8f053e2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/Main.storyboardc/DET-01-ab-view-DET-01-vw.nib",
+          "sha256": "e91348c92952ef270f04226dc128aab1c1d935f0748f09796373164f5268a62b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/Main.storyboardc/Info.plist",
+          "sha256": "b3fa9348e61008bddead2ed4f20a0a1193626a156cf6bbc293e45e248b74754a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/Main.storyboardc/LST-01-ab-view-LST-01-tv.nib",
+          "sha256": "f68c6bbfed712febff1cb4dd055a921cccf8c9fbc4cff53aef1f70b701a65322"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/Main.storyboardc/UINavigationController-NAV-01-ab.nib",
+          "sha256": "27e5272ff4f46c0fa69935978cae85e493ac4a053ead98ac3f276735f4fa13b5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/ios/compiled/Main.storyboardc/UIViewController-DET-01-ab.nib",
+          "sha256": "fc1cab2e0b42d6ea2d2e34f01a02bba037a4988162e0a687c5b4ace4d644b404"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/linked.sha256",
+          "sha256": "7e60f0a8e2ce18c377d7fe571175412d5ff09e28a8c990c5108c45ad6f38b5e5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/capacitor-compile-Main.storyboard.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/capacitor-link.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/ios-compile-BadgeView.xib.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/ios-compile-LaunchScreen.storyboard.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/ios-compile-Main.storyboard.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/ios-link.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/macos-compile-MainMenu.xib.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/macos-compile-Window.storyboard.txt",
+          "sha256": "ce82e10bfcbf17dcd2812fd647d2ab58f0cee546dee442337d20c57ba2d34c63"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/macos-link.txt",
+          "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/tvos-compile-Main.storyboard.txt",
+          "sha256": "d1359b81febd409ff15e7c052f9b39635db6de1e5fd5b3aa2cfa6891a1cd47b5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/logs/tvos-link.txt",
+          "sha256": "63e200c4eacf092ddd464c842217a1fe645dcc4349ff09972a6b9c1d8af99c68"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/macos/compiled/MainMenu.nib",
+          "sha256": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/macos/compiled/Window.storyboardc/Info.plist",
+          "sha256": "af740fc6162541e58815532a383c9a29c1177f5f6845ee92de486db24d12e5b2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/macos/compiled/Window.storyboardc/NSViewController-WIN-01-vc.nib",
+          "sha256": "90fb019797fdf9ed07f192f9e7e64dede8bb27a20bd44ea0d08d4dfcbdbd4c9d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/macos/compiled/Window.storyboardc/WIN-01-vc-view-WIN-01-vw.nib",
+          "sha256": "f4808d3b166c8e8c77b7a15cb79e59babc8c811259b2ae4397a430544466ef89"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/00-xcode-select.txt",
+          "sha256": "7b3d167e896ea723c6295fc417d4ef421cb13f879b90e101ad6682426bd8afe2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/01-ibtool-version.txt",
+          "sha256": "f2dd090cd0780a04c4e7e4ebd1a7bbc13cf426c85115bfff2ad3443b560b2e19"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/02-sdk-path.txt",
+          "sha256": "7688de945cea15d32f403210c9ffb7d54d7cf114c747566027c9010568420c86"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/03-platforms.txt",
+          "sha256": "3524d98a4a8b98319607c61e6778434693fd6755231cbbda1ce5cde37866237d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/04-runtimes.txt",
+          "sha256": "a35407621a43700bd899f8ad6a5fbad2cceaf782c9e3cc02cadf1b77a4da088d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/05-ib-plugins.txt",
+          "sha256": "5a6015c07e55e6a2632c2cfad39a048a2cdaf8f0e69c59426256a39145fcf2c9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/06-ibtool-help.txt",
+          "sha256": "7ba13b130014d160ec85682fae91d6d903841e3e0ff80dec10e369519de7fff8"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/07-ibtool-print-targets.txt",
+          "sha256": "e6e6a6072bbc59165279594bbe1f82c69e12e3831474c8eb214c52eadfefb459"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-bare.txt",
+          "sha256": "5b8c6e0f75c8c08011b7fd6f9ed021c15c393053083dc5d79219881e04a7d543"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-default.txt",
+          "sha256": "50566e3ef24d38624982a2e10c94315084a586478cc749691ab2423c69d985b5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-device-appletv.txt",
+          "sha256": "0b54fd569c9e2901c135a65fedb057b0a0cdd8282c4b8b0ae30dc76a5e92d489"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-no-device.txt",
+          "sha256": "8d2cd1121d03435dd43dd5b1a94b625b49f283d34a84a50a5aa5b96084e64326"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-no-target.txt",
+          "sha256": "a06e16e0454264b4c874346a5dd62f046b8e43b5502f2a545f177198805da8d9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-platform-appletvos.txt",
+          "sha256": "46bd7bfa4c99f1f446abfa75242917ecad95124fcfeaca7c0415ee5786d5e34d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-sdk-appletvos.txt",
+          "sha256": "6bbc8aab859d902720c4c3d635c5afb1410771828f3327197ceb3588492b7533"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-sdk-appletvsim.txt",
+          "sha256": "9456035f674796bdb35fcb3b4a7118676989fc497ac4dcb2cd74d27776edfaa5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/10-target-tvos-15.txt",
+          "sha256": "ca520a9a61a55ee5e3119c55c29f951b1c7abffed7cbc40d276f31f6bff9ef58"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/20-empty-bare.txt",
+          "sha256": "6bed93fed99da834a122efbdc49b8206f09b5bdadb1579a723a78ba0b3d215e9"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/20-empty-device-tv.txt",
+          "sha256": "2e8f3a8cc8f8bc84d01ee46e200afcafe350a8bf8bc89674387e7fffce5565cb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/30-ios-control.txt",
+          "sha256": "7e246b57532aac61448356498f11b08706198f96fc8cc636648a7f30d3328277"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/tvos-diag/40-plutil-lint.txt",
+          "sha256": "d0b16e7731fb4944539f93382eb346b733fa58126e0b3c9f3dad48662d6c05f3"
+        },
+        {
+          "path": "docs/research/artifacts/inix-019/oracle/versions.txt",
+          "sha256": "2356465fe7f0ac0876330c0c3f5bc9cfb819426a9500108050bc19e33ef1b4e1"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest"
+      ],
+      "output_ids": [
+        "generated-BadgeView.nib",
+        "generated-Main.storyboardc",
+        "generated-LaunchScreen.storyboardc",
+        "generated-MainMenu.nib"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "compare",
+        "compile-BadgeView.nib",
+        "compile-Main.storyboardc",
+        "compile-LaunchScreen.storyboardc",
+        "compile-MainMenu.nib",
+        "compile-Window.storyboardc"
+      ],
+      "output_ids": [
+        "generated-BadgeView.nib",
+        "generated-Main.storyboardc",
+        "generated-LaunchScreen.storyboardc",
+        "generated-MainMenu.nib"
+      ]
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "ibtool --link of one compiled input copied it unchanged (linked.sha256); the Linux compiler writes the linked layout directly"
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "selftest",
+        "matrix"
+      ],
+      "output_ids": [
+        "generated-BadgeView.nib",
+        "generated-Main.storyboardc",
+        "generated-LaunchScreen.storyboardc",
+        "generated-MainMenu.nib"
+      ]
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled; this task covers interface resources only"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "resources are not signed on their own"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; nothing loaded a Linux-written nib in UIKit or AppKit"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-reader-bad-input",
+      "stage": "resource_processing",
+      "description": "Reader rejects empty, truncated, wrong-magic and wrong-version NIBArchive input",
+      "command_id": "selftest",
+      "expected_failure": "test_negative",
+      "result": "pass"
+    },
+    {
+      "id": "neg-mutated-xib",
+      "stage": "compile",
+      "description": "A mutated XIB or storyboard (text, constant, frame, selector, size class, event, class name, menu key) changes exactly the expected object graphs and the comparison reports the difference",
+      "command_id": "selftest",
+      "expected_failure": "test_mutated_input_changes_exactly_the_expected_graphs",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unsupported-shape",
+      "stage": "compile",
+      "description": "Shapes outside the observed ones (presentation segue, other size class, other button style, unknown element, priority, tvOS, wrong platform) raise instead of being guessed",
+      "command_id": "selftest",
+      "expected_failure": "test_unsupported_input_is_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-comparison-sensitive",
+      "stage": "compile",
+      "description": "Swapping two objects, dropping a value or dropping an object in a reference graph makes the comparison fail",
+      "command_id": "selftest",
+      "expected_failure": "test_compare_is_order_and_value_sensitive",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "The Linux compilers (scripts/ib/xib2nib.py, macnib.py) produce object graphs equal to ibtool 24127 (Xcode 26.0) for 12 of the 13 reference files: the iOS XIB, all iOS storyboard nibs (navigation controller with embedded table controller, table view with a nested prototype-cell archive, show segue, touch-up and bar button actions, height-class variations with trait storage, safe-area guides, button configuration, launch screen), the macOS main menu nib, the Window storyboard controller nib and the three Info.plist files. The Window storyboard view nib differs in exactly two NSFrame strings because ibtool solves Auto Layout for hand-written frames and Linux has no font metrics. tvOS has no reference output. The equality holds only for the fixture shapes; other shapes raise. Nothing was loaded on a device, so UIKit and AppKit acceptance of a Linux-written nib is unverified."
+  }
+}

@@ -1,0 +1,217 @@
+diff --git a/lld/MachO/Driver.cpp b/lld/MachO/Driver.cpp
+index c054e21f..a8d28436 100644
+--- a/lld/MachO/Driver.cpp
++++ b/lld/MachO/Driver.cpp
+@@ -2421,6 +2421,9 @@ bool link(ArrayRef<const char *> argsArr, llvm::raw_ostream &stdoutOS,
+ 
+     initLLVM(); // must be run before any call to addFile()
+     createFiles(args);
++    // A dylib reached first as a re-export is explicitly linked only once its
++    // own flag is read, so this waits until every input is loaded.
++    symtab->rebindToExplicitDylibs();
+ 
+     // Now that all dylibs have been loaded, search for those that should be
+     // re-exported.
+diff --git a/lld/MachO/SymbolTable.cpp b/lld/MachO/SymbolTable.cpp
+index f70bb973..cae72b77 100644
+--- a/lld/MachO/SymbolTable.cpp
++++ b/lld/MachO/SymbolTable.cpp
+@@ -267,6 +267,17 @@ Symbol *SymbolTable::addCommon(StringRef name, InputFile *file, uint64_t size,
+   return s;
+ }
+ 
++// A public re-export (/usr/lib or /System/Library/Frameworks) that no flag
++// names is implicitly linked: its symbols bind to it, not to its umbrella. ld64
++// looks a symbol up in the explicitly linked dylibs (and their non-public
++// re-exports) first and in the implicitly linked ones only after that
++// (InputFiles::searchLibraries). lld loads a re-export, and adds its symbols,
++// as soon as it loads the umbrella, so the re-export could win over a later
++// explicit dylib that exports the same symbol.
++static bool isImplicitlyLinkedReexport(const DylibFile *file) {
++  return file->umbrella != file && !file->isExplicitlyLinked();
++}
++
+ Symbol *SymbolTable::addDylib(StringRef name, DylibFile *file, bool isWeakDef,
+                               bool isTlv) {
+   auto [s, wasInserted] = insert(name, file);
+@@ -287,15 +298,44 @@ Symbol *SymbolTable::addDylib(StringRef name, DylibFile *file, bool isWeakDef,
+   if (wasInserted || isa<Undefined>(s) ||
+       (isa<DylibSymbol>(s) &&
+        ((!isWeakDef && s->isWeakDef()) ||
+-        (!isDynamicLookup && cast<DylibSymbol>(s)->isDynamicLookup())))) {
++        (!isDynamicLookup && cast<DylibSymbol>(s)->isDynamicLookup()) ||
++        (!isDynamicLookup && config->namespaceKind == NamespaceKind::twolevel &&
++         !cast<DylibSymbol>(s)->isDynamicLookup() &&
++         file->isExplicitlyLinked() &&
++         isImplicitlyLinkedReexport(cast<DylibSymbol>(s)->getFile()))))) {
+     if (auto *dynsym = dyn_cast<DylibSymbol>(s))
+       dynsym->unreference();
+     replaceSymbol<DylibSymbol>(s, file, name, isWeakDef, refState, isTlv);
++  } else if (!isDynamicLookup &&
++             config->namespaceKind == NamespaceKind::twolevel &&
++             isa<DylibSymbol>(s) && !cast<DylibSymbol>(s)->isDynamicLookup() &&
++             (isWeakDef || !s->isWeakDef()) && !file->isExplicitlyLinked() &&
++             isImplicitlyLinkedReexport(cast<DylibSymbol>(s)->getFile())) {
++    // `file` was reached as a re-export (Foundation through AppKit) before
++    // the flag that names it (-framework Foundation): it is not explicitly
++    // linked yet. Decide once every input is loaded.
++    shadowedDylibDefs.push_back({s, name, file, isWeakDef, isTlv});
+   }
+ 
+   return s;
+ }
+ 
++void SymbolTable::rebindToExplicitDylibs() {
++  for (const ShadowedDylibDef &d : shadowedDylibDefs) {
++    auto *dysym = dyn_cast<DylibSymbol>(d.sym);
++    // Still bound to an implicitly linked re-export, and the shadowed file is
++    // now explicitly linked: ld64 finds it first (InputFiles::searchLibraries).
++    if (!dysym || dysym->isDynamicLookup() || !d.file->isExplicitlyLinked() ||
++        !isImplicitlyLinkedReexport(dysym->getFile()))
++      continue;
++    RefState refState = dysym->getRefState();
++    dysym->unreference();
++    replaceSymbol<DylibSymbol>(d.sym, d.file, d.name, d.isWeakDef, refState,
++                               d.isTlv);
++  }
++  shadowedDylibDefs.clear();
++}
++
+ Symbol *SymbolTable::addDynamicLookup(StringRef name) {
+   return addDylib(name, /*file=*/nullptr, /*isWeakDef=*/false, /*isTlv=*/false);
+ }
+diff --git a/lld/MachO/SymbolTable.h b/lld/MachO/SymbolTable.h
+index fd87b789..1255bb3c 100644
+--- a/lld/MachO/SymbolTable.h
++++ b/lld/MachO/SymbolTable.h
+@@ -65,8 +65,22 @@ public:
+   Symbol *find(llvm::CachedHashStringRef name);
+   Symbol *find(StringRef name) { return find(llvm::CachedHashStringRef(name)); }
+ 
++  // Call once every input file is loaded: bind the symbols that an implicitly
++  // linked re-export took first to the dylib that a later flag named.
++  void rebindToExplicitDylibs();
++
+ private:
+   std::pair<Symbol *, bool> insert(StringRef name, const InputFile *);
++  // Definitions that lost to an implicitly linked re-export while their file
++  // was not yet explicitly linked (rebindToExplicitDylibs()).
++  struct ShadowedDylibDef {
++    Symbol *sym;
++    StringRef name;
++    DylibFile *file;
++    bool isWeakDef;
++    bool isTlv;
++  };
++  std::vector<ShadowedDylibDef> shadowedDylibDefs;
+   llvm::DenseMap<llvm::CachedHashStringRef, int> symMap;
+   std::vector<Symbol *> symVector;
+ };
+diff --git a/lld/test/MachO/reexport-explicit-first.s b/lld/test/MachO/reexport-explicit-first.s
+new file mode 100644
+index 00000000..ea7c975c
+--- /dev/null
++++ b/lld/test/MachO/reexport-explicit-first.s
+@@ -0,0 +1,102 @@
++# REQUIRES: aarch64
++## ld64 looks a symbol up in the explicitly linked dylibs before the implicitly
++## linked public re-exports. ApplicationServices re-exports the public CFNetwork,
++## which exports _NSHTTPCookieName as Foundation does. The symbol must bind to
++## Foundation whatever the order of the -framework flags, and CFNetwork gets no
++## load command. A symbol that only CFNetwork exports still binds to CFNetwork.
++## AppKit re-exports ApplicationServices and then Foundation. Foundation is loaded
++## as that re-export before -framework Foundation is read, and the symbol must
++## still bind to it.
++
++# RUN: rm -rf %t; split-file %s %t
++# RUN: llvm-mc -filetype=obj -triple=arm64-apple-macos14.0 %t/main.s -o %t/main.o
++# RUN: llvm-mc -filetype=obj -triple=arm64-apple-macos14.0 %t/only.s -o %t/only.o
++# RUN: %lld -arch arm64 -platform_version macos 14.0 14.0 -syslibroot %t/sdk -lSystem -no_fixup_chains \
++# RUN:   -framework ApplicationServices -framework Foundation %t/main.o -o %t/as-first
++# RUN: llvm-objdump --macho --bind --dylibs-used %t/as-first | FileCheck %s --check-prefix=FOUNDATION
++# RUN: %lld -arch arm64 -platform_version macos 14.0 14.0 -syslibroot %t/sdk -lSystem -no_fixup_chains \
++# RUN:   -framework Foundation -framework ApplicationServices %t/main.o -o %t/f-first
++# RUN: llvm-objdump --macho --bind --dylibs-used %t/f-first | FileCheck %s --check-prefix=FOUNDATION
++# RUN: %lld -arch arm64 -platform_version macos 14.0 14.0 -syslibroot %t/sdk -lSystem -no_fixup_chains \
++# RUN:   -framework ApplicationServices -framework Foundation %t/only.o -o %t/only
++# RUN: llvm-objdump --macho --bind --dylibs-used %t/only | FileCheck %s --check-prefix=CFNETWORK
++# RUN: %lld -arch arm64 -platform_version macos 14.0 14.0 -syslibroot %t/sdk -lSystem -no_fixup_chains \
++# RUN:   -framework AppKit -framework Foundation %t/main.o -o %t/appkit
++# RUN: llvm-objdump --macho --bind --dylibs-used %t/appkit | FileCheck %s --check-prefix=APPKIT
++
++# FOUNDATION-NOT: CFNetwork.framework
++# FOUNDATION:     __DATA_CONST __got {{.*}} pointer 0 Foundation _NSHTTPCookieName
++# FOUNDATION-NOT: CFNetwork
++
++# APPKIT-NOT: CFNetwork.framework
++# APPKIT:     __DATA_CONST __got {{.*}} pointer 0 Foundation _NSHTTPCookieName
++# APPKIT-NOT: CFNetwork
++
++# CFNETWORK: /System/Library/Frameworks/CFNetwork.framework/CFNetwork
++# CFNETWORK: __DATA_CONST __got {{.*}} pointer 0 CFNetwork _CFNetworkOnly
++
++#--- main.s
++.globl _main
++.p2align 2
++_main:
++  adrp x0, _NSHTTPCookieName@GOTPAGE
++  ldr x0, [x0, _NSHTTPCookieName@GOTPAGEOFF]
++  ret
++
++#--- only.s
++.globl _main
++.p2align 2
++_main:
++  adrp x0, _CFNetworkOnly@GOTPAGE
++  ldr x0, [x0, _CFNetworkOnly@GOTPAGEOFF]
++  ret
++
++#--- sdk/usr/lib/libSystem.tbd
++--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '/usr/lib/libSystem.B.dylib'
++exports:
++  - targets: [ arm64-macos ]
++    symbols: [ dyld_stub_binder ]
++...
++
++#--- sdk/System/Library/Frameworks/Foundation.framework/Foundation.tbd
++--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '/System/Library/Frameworks/Foundation.framework/Foundation'
++exports:
++  - targets: [ arm64-macos ]
++    symbols: [ _NSHTTPCookieName ]
++...
++
++#--- sdk/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices.tbd
++--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices'
++reexported-libraries:
++  - targets: [ arm64-macos ]
++    libraries: [ '/System/Library/Frameworks/CFNetwork.framework/CFNetwork' ]
++...
++
++#--- sdk/System/Library/Frameworks/CFNetwork.framework/CFNetwork.tbd
++--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '/System/Library/Frameworks/CFNetwork.framework/CFNetwork'
++exports:
++  - targets: [ arm64-macos ]
++    symbols: [ _CFNetworkOnly, _NSHTTPCookieName ]
++...
++
++#--- sdk/System/Library/Frameworks/AppKit.framework/AppKit.tbd
++--- !tapi-tbd
++tbd-version: 4
++targets: [ arm64-macos ]
++install-name: '/System/Library/Frameworks/AppKit.framework/AppKit'
++reexported-libraries:
++  - targets: [ arm64-macos ]
++    libraries: [ '/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices', '/System/Library/Frameworks/Foundation.framework/Foundation' ]
++...

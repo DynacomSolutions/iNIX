@@ -1,0 +1,459 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-112",
+  "created_utc": "2026-10-17T21:54:00Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "04e63606d4a285ed1559f636b93588c59483f266",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "clang",
+      "version": "LLVM 23.1.3",
+      "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+    },
+    {
+      "name": "ld64.lld",
+      "version": "LLVM 23.1.3",
+      "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+    },
+    {
+      "name": "dsymutil",
+      "version": "LLVM 23.1.3",
+      "sha256": "e5152eb8c33e9581223f65ff0873070b4b3a261b87021175c70ff81b86ebd08a"
+    },
+    {
+      "name": "rcodesign",
+      "version": "apple-codesign 0.29.0",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "fixture-hello_foundation.m",
+      "kind": "fixture",
+      "sha256": "893aeb23e8dff601fa5d10b4dbe5194e88eb1d343adc53b3847a9b71a3e1a8f3",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/macos-cross/src in this repository",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "sdk-iPhoneOS-27.0",
+      "kind": "sdk",
+      "sha256": "2227b37c40c85b24d2b9ade62cdf8f6a889f1ff36e79019a2d5136264768f112",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "public Cirrus tart image of Xcode 27.0 (sha256 is of SDKSettings.json)",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "sdk-MacOSX-27.0",
+      "kind": "sdk",
+      "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "public Cirrus tart image of Xcode 27.0 (sha256 is of SDKSettings.json)",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "llvm-23.1.3-clang",
+      "kind": "toolchain",
+      "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "LLVM 23.1.3 Linux X64 release (clang, ld64.lld, dsymutil, llvm-lipo)",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "rcodesign-0.29.0",
+      "kind": "dependency",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "apple-codesign 0.29.0 x86_64-unknown-linux-musl release binary",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "throwaway-development-identity",
+      "kind": "credential-reference",
+      "sha256": "0d7b4bb596baec86ff9748bde038dcc356399b9d6fed8d33d0912505e7297c2f",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/ident.py via scripts/signing/fake_apple.py: a throwaway CA and certificate, no Apple account (sha256 is of the certificate; the key stays in scratch)",
+        "retrieved_utc": "2026-10-17T21:54:00Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "compare-default",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "default-a",
+        "default-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "58aee2dde522a3835cfbc195d89d31cf6dffd16d20d16d2ecc38e5d0a12ef147",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-fixed",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "fixed-a",
+        "fixed-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-tsa",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "tsa-a",
+        "tsa-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "cba3edbdcbee74760f1a1452de2c470d8b174c99480d0455fe1796dd8c854fec",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-naive",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "naive-a",
+        "naive-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "63e336d9eed28ca9dbc89403174107ef0dfbf4b24cd47c2f1aa1875762966c9f",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-nomap",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "nomap-a",
+        "nomap-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "5563f1d7f80d01f4e88df68d769d9c84c407334284f11bbf2b203209373f72bb",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-compare",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "931210b0c1cdbe4b6eca31ca908d0d63cabc3732970d6c6024c4644f45b793c5",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-tsa",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/tsa.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "931210b0c1cdbe4b6eca31ca908d0d63cabc3732970d6c6024c4644f45b793c5",
+      "log_sanitised": true
+    },
+    {
+      "id": "verdict",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--verdict",
+        "res"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T21:54:00Z",
+      "log_sha256": "299720b7f1d233349b5c6017a509f4f4213e12b499853fadd444144fed2b8f3c",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "fixed-Demo-mac.zip",
+      "path": "runs/fixed-a/out/Demo-mac.zip",
+      "sha256": "d52bd6b0174e3d277c06b2c36bcafff4de06abd8aec7ba6d2f01258186c7e1c4"
+    },
+    {
+      "id": "fixed-Demo.dmg",
+      "path": "runs/fixed-a/out/Demo.dmg",
+      "sha256": "9e56c6540ff14ffb35602ef65e4f028e26e0c809b44c78616573b3b0e31ec3aa"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Info.plist",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Info.plist",
+      "sha256": "ff752cce0e89409f97b904587393c34e68f42d93256fa23fd652d88b7ac2fffc"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Demo",
+      "sha256": "e2b170b629a22d553fcd493357f832501eb33c45f375b2cdb50bf2c69e2e6af3"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+      "sha256": "e38fa0c6c1b1b5d932e66c6f2bc85caf14d1f3e990beebb39502317e1221a185"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+      "sha256": "ff6de14801143f214cdf2fafcd189977c8e4061f7cc8b071e323f20fd8d3c0f9"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+      "path": "runs/fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+      "sha256": "cca9981572aa4b4ae9efa9f66bdc58ad57eb47847b140e5682b9e3710fa0e19c"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+      "path": "runs/fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+      "sha256": "5124e8c377f777195a181585e3e975e900fab4633602f08cc1529d6b8d1bef57"
+    },
+    {
+      "id": "fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+      "path": "runs/fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+      "sha256": "0872e2e07948aeacb1021f960ae2ac0bdd8ad046abbabd78a4780d3caa791b76"
+    },
+    {
+      "id": "fixed-export-Demo.ipa",
+      "path": "runs/fixed-a/out/export/Demo.ipa",
+      "sha256": "c057e335d2126f5444f1661c5ea9377367dc2f43901cfcb2d4fac1dbea252c13"
+    },
+    {
+      "id": "fixed-export-ExportOptions.plist",
+      "path": "runs/fixed-a/out/export/ExportOptions.plist",
+      "sha256": "d10a6c4a5f1fbe816cd44f17156e12dd2fed7d1f243791e679020daae61c8884"
+    },
+    {
+      "id": "fixed-mac-Demo.app-Contents-Info.plist",
+      "path": "runs/fixed-a/out/mac/Demo.app/Contents/Info.plist",
+      "sha256": "6ac92f0c5394d3160e0f4c8d88cdc8a726614435bd524ea7e951db47c79c7561"
+    },
+    {
+      "id": "fixed-mac-Demo.app-Contents-MacOS-Demo",
+      "path": "runs/fixed-a/out/mac/Demo.app/Contents/MacOS/Demo",
+      "sha256": "3eff04eda171070a3fcc6463aad4f4857cad19e1609edab80824239cae481de6"
+    },
+    {
+      "id": "fixed-mac-Demo.app-Contents-PkgInfo",
+      "path": "runs/fixed-a/out/mac/Demo.app/Contents/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "fixed-mac-Demo.app-Contents-_CodeSignature-CodeResources",
+      "path": "runs/fixed-a/out/mac/Demo.app/Contents/_CodeSignature/CodeResources",
+      "sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b"
+    },
+    {
+      "id": "src-build.py",
+      "path": "scripts/repro-signed/build.py",
+      "sha256": "0414ff91e4b0d1309dfd97795537859a7cc03417c04ce9ddf4433e9df89fef29"
+    },
+    {
+      "id": "src-compare.py",
+      "path": "scripts/repro-signed/compare.py",
+      "sha256": "5794befe1dd49874848f4c5aa0271e1cb7359b042de29045620b22b0af8c75d8"
+    },
+    {
+      "id": "src-ident.py",
+      "path": "scripts/repro-signed/ident.py",
+      "sha256": "e5b338e4f476edf67a02d47088df33b408eb99ec36a90e48976ebe4597baea35"
+    },
+    {
+      "id": "src-make_evidence.py",
+      "path": "scripts/repro-signed/make_evidence.py",
+      "sha256": "be516785f59839a8f008909e72ade1e2acbde49958ac717795d7f709fcd73334"
+    },
+    {
+      "id": "src-run.sh",
+      "path": "scripts/repro-signed/run.sh",
+      "sha256": "f2a4ff5a5c18371a83301a3205bf00b1a7ce0fae3ed677bfd669846f97bcc3f5"
+    },
+    {
+      "id": "src-tsa.py",
+      "path": "scripts/repro-signed/tsa.py",
+      "sha256": "685d16e91bca0b078c9cb0462d99284c8424421f71ed5c880dc98a12ca4ebda4"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "one Objective-C fixture; no project ingestion"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "compare-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo"
+      ],
+      "reason": "iOS arm64 and macOS arm64+x86_64 objects; the debug info is path-free only with prefix maps (control: compare-nomap)"
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "compare-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "fixed-mac-Demo.app-Contents-MacOS-Demo"
+      ],
+      "reason": "ld64.lld with -oso_prefix; llvm-lipo for the fat macOS executable"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no asset catalogue, nib or strings in the fixture; Info.plist ordering is covered under packaging"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "compare-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "fixed-Demo.xcarchive-Info.plist",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+        "fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+        "fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+        "fixed-export-Demo.ipa",
+        "fixed-Demo-mac.zip",
+        "fixed-Demo.dmg",
+        "fixed-Demo.xcarchive-Info.plist",
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+        "fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+        "fixed-mac-Demo.app-Contents-Info.plist"
+      ],
+      "reason": ".app, .xcarchive with dSYM, .ipa, .zip and a UDIF .dmg"
+    },
+    "signing": {
+      "status": "pass",
+      "command_ids": [
+        "compare-default",
+        "compare-fixed",
+        "compare-tsa",
+        "verdict"
+      ],
+      "output_ids": [
+        "fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+        "fixed-mac-Demo.app-Contents-_CodeSignature-CodeResources",
+        "fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "fixed-Demo.dmg"
+      ],
+      "reason": "rcodesign with a throwaway development identity; identical only with --signing-time pinned; the signing time, a time-stamp token and what they feed are the only differences otherwise"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple notarisation or installer-package signing"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-default-signing-time",
+      "stage": "signing",
+      "description": "Two builds with the default signing time (now) must differ",
+      "command_id": "compare-default",
+      "expected_failure": "executables, .ipa, .zip and .dmg differ; every difference is classified",
+      "result": "pass"
+    },
+    {
+      "id": "neg-time-stamp-token",
+      "stage": "signing",
+      "description": "Two builds with a local RFC 3161 time-stamp server must differ in the token",
+      "command_id": "compare-tsa",
+      "expected_failure": "CMS unsignedAttrs differ",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-prefix-map",
+      "stage": "link",
+      "description": "Two builds from different directories without prefix maps must differ",
+      "command_id": "compare-nomap",
+      "expected_failure": "build directory in the debug info changes the executable",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-normalisation",
+      "stage": "packaging",
+      "description": "Info-ZIP and an unpinned xorriso staging tree must differ",
+      "command_id": "compare-naive",
+      "expected_failure": "zip entry times and .dmg directory records differ",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Signed iOS .app/.xcarchive/.ipa and macOS .app/.zip/.dmg (rcodesign, throwaway development identity, no network) are byte-identical across two builds from different directories, times and source mtimes once --signing-time is pinned, SOURCE_DATE_EPOCH is set, paths are prefix-mapped and the zip and dmg staging times are fixed. Without the pin the only differences are the CMS signing time, the RSA signature over it, the CodeDirectory digests that follow from a changed contained executable, and an RFC 3161 token. Not shown: Apple codesign or timestamp server, productsign/.pkg signing, notarisation, Swift sources, runtime."
+  }
+}

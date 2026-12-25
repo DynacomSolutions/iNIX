@@ -1,0 +1,117 @@
+--- a/target/arm/tcg/helper-a64-defs.h
++++ b/target/arm/tcg/helper-a64-defs.h
+@@ -82,11 +82,23 @@
+ 
+ DEF_HELPER_FLAGS_2(dc_zva, TCG_CALL_NO_WG, void, env, i64)
+ 
++#ifdef CONFIG_USER_ONLY
++/*
++ * Under linux-user, pauth_check_trap() is a no-op, so pac* helpers never
++ * raise an exception, never read/write TCG globals, and have no side effects.
++ */
++DEF_HELPER_FLAGS_3(pacia, TCG_CALL_NO_RWG_SE, i64, env, i64, i64)
++DEF_HELPER_FLAGS_3(pacib, TCG_CALL_NO_RWG_SE, i64, env, i64, i64)
++DEF_HELPER_FLAGS_3(pacda, TCG_CALL_NO_RWG_SE, i64, env, i64, i64)
++DEF_HELPER_FLAGS_3(pacdb, TCG_CALL_NO_RWG_SE, i64, env, i64, i64)
++DEF_HELPER_FLAGS_3(pacga, TCG_CALL_NO_RWG_SE, i64, env, i64, i64)
++#else
+ DEF_HELPER_FLAGS_3(pacia, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(pacib, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(pacda, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(pacdb, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(pacga, TCG_CALL_NO_WG, i64, env, i64, i64)
++#endif
+ DEF_HELPER_FLAGS_3(autia, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autia_combined, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autib, TCG_CALL_NO_WG, i64, env, i64, i64)
+--- a/accel/tcg/cpu-exec.c
++++ b/accel/tcg/cpu-exec.c
+@@ -380,12 +380,71 @@
+     return cs->cc->tcg_ops->get_tb_cpu_state(cs);
+ }
+ 
++#ifdef CONFIG_USER_ONLY
++static __attribute__((noinline)) const void *
++inix_lookup_tb_ptr_slow(CPUState *cpu, vaddr pc, uint64_t cs_base,
++                        uint32_t flags, uint32_t cflags)
++{
++    TCGTBCPUState s = {
++        .pc = pc,
++        .cs_base = cs_base,
++        .flags = flags,
++        .cflags = cflags,
++    };
++    TranslationBlock *tb;
++
++    if (check_for_breakpoints(cpu, s.pc, &s.cflags)) {
++        cpu_loop_exit(cpu);
++    }
++
++    tb = tb_lookup(cpu, s);
++    if (tb == NULL) {
++        return tcg_code_gen_epilogue;
++    }
++
++    if (unlikely(qemu_loglevel_mask(CPU_LOG_TB_CPU | CPU_LOG_EXEC))) {
++        log_cpu_exec(s.pc, cpu, tb);
++    }
++
++    return tb->tc.ptr;
++}
++
++static __attribute__((noinline)) const void *
++inix_lookup_tb_ptr_log(CPUState *cpu, vaddr pc, const TranslationBlock *tb)
++{
++    log_cpu_exec(pc, cpu, tb);
++    return tb->tc.ptr;
++}
++#endif
++
+ const void *HELPER(lookup_tb_ptr)(CPUArchState *env)
+ {
+     CPUState *cpu = env_cpu(env);
+     TranslationBlock *tb;
+ 
+-#ifndef CONFIG_USER_ONLY
++#ifdef CONFIG_USER_ONLY
++    TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
++    uint32_t cflags = curr_cflags(cpu);
++
++    if (likely(QTAILQ_EMPTY(&cpu->breakpoints))) {
++        uint32_t hash = tb_jmp_cache_hash_func(s.pc);
++        CPUJumpCache *jc = cpu->tb_jmp_cache;
++
++        tb = qatomic_read(&jc->array[hash].tb);
++        if (likely(tb &&
++                   jc->array[hash].pc == s.pc &&
++                   tb->cs_base == s.cs_base &&
++                   tb->flags == s.flags &&
++                   tb_cflags(tb) == cflags)) {
++            tcg_debug_assert((tb_cflags(tb) & CF_PCREL) || tb->pc == s.pc);
++            if (unlikely(qemu_loglevel_mask(CPU_LOG_TB_CPU | CPU_LOG_EXEC))) {
++                return inix_lookup_tb_ptr_log(cpu, s.pc, tb);
++            }
++            return tb->tc.ptr;
++        }
++    }
++    return inix_lookup_tb_ptr_slow(cpu, s.pc, s.cs_base, s.flags, cflags);
++#else
+     /*
+      * By definition we've just finished a TB, so I/O is OK.
+      * Avoid the possibility of calling cpu_io_recompile() if
+@@ -394,7 +453,6 @@
+      * The next TB, if we chain to it, will clear the flag again.
+      */
+     cpu->neg.can_do_io = true;
+-#endif
+ 
+     TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
+     s.cflags = curr_cflags(cpu);
+@@ -413,6 +471,7 @@
+     }
+ 
+     return tb->tc.ptr;
++#endif
+ }
+ 
+ /* Return the current PC from CPU, which may be cached in TB. */

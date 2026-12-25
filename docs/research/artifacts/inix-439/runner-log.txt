@@ -1,0 +1,1097 @@
+=== BEGIN bisect439-apple
+DEVICE name=Apple Paravirtual device registryID=4294967703 lowPower=false headless=false argumentBuffers=1
+FILE bisect414/apple.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: OK maxThreads=1024 width=32
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+exit 0
+=== END bisect439-apple
+=== BEGIN log439-apple
+2026-10-23 06:35:32.371 Df MTLCompilerService[1341:1e64] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1340) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.371 F  MTLCompilerService[1341:1e64] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.371 A  MTLCompilerService[1341:1e64] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.381 A  MTLCompilerService[1342:1e67] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.391 Df MTLCompilerService[1342:1e67] [com.apple.xpc:connection] [0x103354070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.392 Df MTLCompilerService[1342:1e68] [com.apple.xpc:connection] [0x1033546a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1340].0x1033546a0
+2026-10-23 06:35:32.394 Df MTLCompilerService[1342:1e68] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1340) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.394 F  MTLCompilerService[1342:1e68] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.394 A  MTLCompilerService[1342:1e68] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.403 A  MTLCompilerService[1343:1e6c] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.414 Df MTLCompilerService[1343:1e6c] [com.apple.xpc:connection] [0x102a64070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.416 Df MTLCompilerService[1343:1e6d] [com.apple.xpc:connection] [0x102a646a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1340].0x102a646a0
+2026-10-23 06:35:32.417 Df MTLCompilerService[1343:1e6d] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1340) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.417 F  MTLCompilerService[1343:1e6d] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.417 A  MTLCompilerService[1343:1e6d] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.427 A  MTLCompilerService[1344:1e71] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.437 Df MTLCompilerService[1344:1e71] [com.apple.xpc:connection] [0x105584070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.438 Df MTLCompilerService[1344:1e73] [com.apple.xpc:connection] [0x1055846a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1340].0x1055846a0
+2026-10-23 06:35:32.440 Df MTLCompilerService[1344:1e73] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1340) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.440 F  MTLCompilerService[1344:1e73] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.440 A  MTLCompilerService[1344:1e73] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.470 A  MTLCompilerService[1346:1e7b] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.480 Df MTLCompilerService[1346:1e7b] [com.apple.xpc:connection] [0x100efc070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.482 Df MTLCompilerService[1346:1e7d] [com.apple.xpc:connection] [0x100efc6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x100efc6a0
+2026-10-23 06:35:32.484 Df MTLCompilerService[1346:1e7d] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.484 F  MTLCompilerService[1346:1e7d] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.484 A  MTLCompilerService[1346:1e7d] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.495 A  MTLCompilerService[1347:1e80] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.505 Df MTLCompilerService[1347:1e80] [com.apple.xpc:connection] [0x1031b8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.507 Df MTLCompilerService[1347:1e81] [com.apple.xpc:connection] [0x1031b86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1031b86a0
+2026-10-23 06:35:32.508 Df MTLCompilerService[1347:1e81] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.508 F  MTLCompilerService[1347:1e81] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.508 A  MTLCompilerService[1347:1e81] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.519 A  MTLCompilerService[1348:1e85] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.530 Df MTLCompilerService[1348:1e85] [com.apple.xpc:connection] [0x105500070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.531 Df MTLCompilerService[1348:1e87] [com.apple.xpc:connection] [0x1055006a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1055006a0
+2026-10-23 06:35:32.533 Df MTLCompilerService[1348:1e88] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.533 F  MTLCompilerService[1348:1e88] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.533 A  MTLCompilerService[1348:1e88] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.543 A  MTLCompilerService[1349:1e8b] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.554 Df MTLCompilerService[1349:1e8b] [com.apple.xpc:connection] [0x103698070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.556 Df MTLCompilerService[1349:1e8d] [com.apple.xpc:connection] [0x1036986a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1036986a0
+2026-10-23 06:35:32.557 Df MTLCompilerService[1349:1e8d] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.557 F  MTLCompilerService[1349:1e8d] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.557 A  MTLCompilerService[1349:1e8d] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.587 A  MTLCompilerService[1351:1e94] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.597 Df MTLCompilerService[1351:1e94] [com.apple.xpc:connection] [0x102a94070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.599 Df MTLCompilerService[1351:1e95] [com.apple.xpc:connection] [0x102a946a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x102a946a0
+2026-10-23 06:35:32.601 Df MTLCompilerService[1351:1e95] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.601 F  MTLCompilerService[1351:1e95] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.601 A  MTLCompilerService[1351:1e95] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.610 A  MTLCompilerService[1352:1e99] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.620 Df MTLCompilerService[1352:1e99] [com.apple.xpc:connection] [0x100df8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.622 Df MTLCompilerService[1352:1e9b] [com.apple.xpc:connection] [0x100df86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x100df86a0
+2026-10-23 06:35:32.623 Df MTLCompilerService[1352:1e9b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.623 F  MTLCompilerService[1352:1e9b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.623 A  MTLCompilerService[1352:1e9b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.633 A  MTLCompilerService[1353:1e9e] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.644 Df MTLCompilerService[1353:1e9e] [com.apple.xpc:connection] [0x1035e4070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.645 Df MTLCompilerService[1353:1ea0] [com.apple.xpc:connection] [0x1035e46a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x1035e46a0
+2026-10-23 06:35:32.647 Df MTLCompilerService[1353:1ea0] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.647 F  MTLCompilerService[1353:1ea0] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.647 A  MTLCompilerService[1353:1ea0] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.657 A  MTLCompilerService[1354:1ea3] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.667 Df MTLCompilerService[1354:1ea3] [com.apple.xpc:connection] [0x104ee8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.668 Df MTLCompilerService[1354:1ea4] [com.apple.xpc:connection] [0x104ee86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x104ee86a0
+2026-10-23 06:35:32.670 Df MTLCompilerService[1354:1ea4] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.670 F  MTLCompilerService[1354:1ea4] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.670 A  MTLCompilerService[1354:1ea4] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.701 A  MTLCompilerService[1356:1ead] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.711 Df MTLCompilerService[1356:1ead] [com.apple.xpc:connection] [0x10160c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.713 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x10160c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1355].0x10160c6a0
+2026-10-23 06:35:32.714 Df MTLCompilerService[1356:1eaf] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1355) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.714 Df MTLCompilerService[1356:1eaf] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:32.716 A  MTLCompilerService[1356:1eaf] (libsystem_info.dylib) Retrieve User by ID
+2026-10-23 06:35:32.717 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x101619f50] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-10-23 06:35:32.717 Df MTLCompilerService[1356:1eb0] [com.apple.xpc:connection] [0x10161a490] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.agent
+2026-10-23 06:35:32.719 Df MTLCompilerService[1356:1eaf] (MTLCompiler) Compilation SUCCESS (ParentProcessName=metalprobe_1355)<private> (TYPE=MTLBuildFunctions<private>): Time 4.638625 ms
+2026-10-23 06:35:32.756 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x10160c6a0] invalidated because the client process (pid 1355) either cancelled the connection or exited
+2026-10-23 06:35:32.756 E  MTLCompilerService[1356:1eaf] MTLCompilerService: XPC_ERROR_CONNECTION_INVALID - Connection to host app '<private>' is invalid, could not establish XPC connection
+=== END log439-apple
+=== BEGIN bisect439-apple-mem22
+DEVICE name=Apple Paravirtual device registryID=4294967703 lowPower=false headless=false argumentBuffers=1
+FILE bisect414/apple-mem22.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+exit 0
+=== END bisect439-apple-mem22
+=== BEGIN log439-apple-mem22
+2026-10-23 06:35:32.484 Df MTLCompilerService[1346:1e7d] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.484 F  MTLCompilerService[1346:1e7d] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.484 A  MTLCompilerService[1346:1e7d] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.495 A  MTLCompilerService[1347:1e80] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.505 Df MTLCompilerService[1347:1e80] [com.apple.xpc:connection] [0x1031b8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.507 Df MTLCompilerService[1347:1e81] [com.apple.xpc:connection] [0x1031b86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1031b86a0
+2026-10-23 06:35:32.508 Df MTLCompilerService[1347:1e81] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.508 F  MTLCompilerService[1347:1e81] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.508 A  MTLCompilerService[1347:1e81] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.519 A  MTLCompilerService[1348:1e85] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.530 Df MTLCompilerService[1348:1e85] [com.apple.xpc:connection] [0x105500070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.531 Df MTLCompilerService[1348:1e87] [com.apple.xpc:connection] [0x1055006a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1055006a0
+2026-10-23 06:35:32.533 Df MTLCompilerService[1348:1e88] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.533 F  MTLCompilerService[1348:1e88] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.533 A  MTLCompilerService[1348:1e88] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.543 A  MTLCompilerService[1349:1e8b] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.554 Df MTLCompilerService[1349:1e8b] [com.apple.xpc:connection] [0x103698070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.556 Df MTLCompilerService[1349:1e8d] [com.apple.xpc:connection] [0x1036986a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1345].0x1036986a0
+2026-10-23 06:35:32.557 Df MTLCompilerService[1349:1e8d] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1345) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.557 F  MTLCompilerService[1349:1e8d] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.557 A  MTLCompilerService[1349:1e8d] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.587 A  MTLCompilerService[1351:1e94] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.597 Df MTLCompilerService[1351:1e94] [com.apple.xpc:connection] [0x102a94070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.599 Df MTLCompilerService[1351:1e95] [com.apple.xpc:connection] [0x102a946a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x102a946a0
+2026-10-23 06:35:32.601 Df MTLCompilerService[1351:1e95] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.601 F  MTLCompilerService[1351:1e95] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.601 A  MTLCompilerService[1351:1e95] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.610 A  MTLCompilerService[1352:1e99] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.620 Df MTLCompilerService[1352:1e99] [com.apple.xpc:connection] [0x100df8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.622 Df MTLCompilerService[1352:1e9b] [com.apple.xpc:connection] [0x100df86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x100df86a0
+2026-10-23 06:35:32.623 Df MTLCompilerService[1352:1e9b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.623 F  MTLCompilerService[1352:1e9b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.623 A  MTLCompilerService[1352:1e9b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.633 A  MTLCompilerService[1353:1e9e] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.644 Df MTLCompilerService[1353:1e9e] [com.apple.xpc:connection] [0x1035e4070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.645 Df MTLCompilerService[1353:1ea0] [com.apple.xpc:connection] [0x1035e46a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x1035e46a0
+2026-10-23 06:35:32.647 Df MTLCompilerService[1353:1ea0] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.647 F  MTLCompilerService[1353:1ea0] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.647 A  MTLCompilerService[1353:1ea0] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.657 A  MTLCompilerService[1354:1ea3] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.667 Df MTLCompilerService[1354:1ea3] [com.apple.xpc:connection] [0x104ee8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.668 Df MTLCompilerService[1354:1ea4] [com.apple.xpc:connection] [0x104ee86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1350].0x104ee86a0
+2026-10-23 06:35:32.670 Df MTLCompilerService[1354:1ea4] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1350) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.670 F  MTLCompilerService[1354:1ea4] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:32.670 A  MTLCompilerService[1354:1ea4] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:32.701 A  MTLCompilerService[1356:1ead] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:32.711 Df MTLCompilerService[1356:1ead] [com.apple.xpc:connection] [0x10160c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:32.713 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x10160c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1355].0x10160c6a0
+2026-10-23 06:35:32.714 Df MTLCompilerService[1356:1eaf] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1355) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:32.714 Df MTLCompilerService[1356:1eaf] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:32.716 A  MTLCompilerService[1356:1eaf] (libsystem_info.dylib) Retrieve User by ID
+2026-10-23 06:35:32.717 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x101619f50] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-10-23 06:35:32.717 Df MTLCompilerService[1356:1eb0] [com.apple.xpc:connection] [0x10161a490] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.agent
+2026-10-23 06:35:32.719 Df MTLCompilerService[1356:1eaf] (MTLCompiler) Compilation SUCCESS (ParentProcessName=metalprobe_1355)<private> (TYPE=MTLBuildFunctions<private>): Time 4.638625 ms
+2026-10-23 06:35:32.756 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x10160c6a0] invalidated because the client process (pid 1355) either cancelled the connection or exited
+2026-10-23 06:35:32.756 E  MTLCompilerService[1356:1eaf] MTLCompilerService: XPC_ERROR_CONNECTION_INVALID - Connection to host app '<private>' is invalid, could not establish XPC connection
+2026-10-23 06:35:38.391 A  MTLCompilerService[1404:2085] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.401 Df MTLCompilerService[1404:2085] [com.apple.xpc:connection] [0x10140c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.403 Df MTLCompilerService[1404:2088] [com.apple.xpc:connection] [0x10140c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x10140c6a0
+2026-10-23 06:35:38.406 Df MTLCompilerService[1404:2088] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.406 F  MTLCompilerService[1404:2088] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.406 A  MTLCompilerService[1404:2088] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.416 A  MTLCompilerService[1405:208b] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.426 Df MTLCompilerService[1405:208b] [com.apple.xpc:connection] [0x105670070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.428 Df MTLCompilerService[1405:208c] [com.apple.xpc:connection] [0x1056706a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x1056706a0
+2026-10-23 06:35:38.429 Df MTLCompilerService[1405:208c] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.429 F  MTLCompilerService[1405:208c] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.429 A  MTLCompilerService[1405:208c] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.439 A  MTLCompilerService[1406:2091] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.451 Df MTLCompilerService[1406:2091] [com.apple.xpc:connection] [0x104a6c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.453 Df MTLCompilerService[1406:2093] [com.apple.xpc:connection] [0x104a6c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x104a6c6a0
+2026-10-23 06:35:38.454 Df MTLCompilerService[1406:2093] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.454 F  MTLCompilerService[1406:2093] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.454 A  MTLCompilerService[1406:2093] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.464 A  MTLCompilerService[1407:2096] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.475 Df MTLCompilerService[1407:2096] [com.apple.xpc:connection] [0x101638070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.477 Df MTLCompilerService[1407:2097] [com.apple.xpc:connection] [0x1016386a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x1016386a0
+2026-10-23 06:35:38.479 Df MTLCompilerService[1407:2097] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.479 F  MTLCompilerService[1407:2097] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.479 A  MTLCompilerService[1407:2097] (libsystem_trace.dylib) Activity for state dumps
+=== END log439-apple-mem22
+=== BEGIN bisect439-apple-cap22
+DEVICE name=Apple Paravirtual device registryID=4294967703 lowPower=false headless=false argumentBuffers=1
+FILE bisect414/apple-cap22.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+exit 0
+=== END bisect439-apple-cap22
+=== BEGIN log439-apple-cap22
+2026-10-23 06:35:32.756 Df MTLCompilerService[1356:1eaf] [com.apple.xpc:connection] [0x10160c6a0] invalidated because the client process (pid 1355) either cancelled the connection or exited
+2026-10-23 06:35:32.756 E  MTLCompilerService[1356:1eaf] MTLCompilerService: XPC_ERROR_CONNECTION_INVALID - Connection to host app '<private>' is invalid, could not establish XPC connection
+2026-10-23 06:35:38.391 A  MTLCompilerService[1404:2085] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.401 Df MTLCompilerService[1404:2085] [com.apple.xpc:connection] [0x10140c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.403 Df MTLCompilerService[1404:2088] [com.apple.xpc:connection] [0x10140c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x10140c6a0
+2026-10-23 06:35:38.406 Df MTLCompilerService[1404:2088] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.406 F  MTLCompilerService[1404:2088] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.406 A  MTLCompilerService[1404:2088] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.416 A  MTLCompilerService[1405:208b] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.426 Df MTLCompilerService[1405:208b] [com.apple.xpc:connection] [0x105670070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.428 Df MTLCompilerService[1405:208c] [com.apple.xpc:connection] [0x1056706a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x1056706a0
+2026-10-23 06:35:38.429 Df MTLCompilerService[1405:208c] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.429 F  MTLCompilerService[1405:208c] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.429 A  MTLCompilerService[1405:208c] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.439 A  MTLCompilerService[1406:2091] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.451 Df MTLCompilerService[1406:2091] [com.apple.xpc:connection] [0x104a6c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.453 Df MTLCompilerService[1406:2093] [com.apple.xpc:connection] [0x104a6c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x104a6c6a0
+2026-10-23 06:35:38.454 Df MTLCompilerService[1406:2093] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.454 F  MTLCompilerService[1406:2093] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.454 A  MTLCompilerService[1406:2093] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:38.464 A  MTLCompilerService[1407:2096] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:38.475 Df MTLCompilerService[1407:2096] [com.apple.xpc:connection] [0x101638070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:38.477 Df MTLCompilerService[1407:2097] [com.apple.xpc:connection] [0x1016386a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1403].0x1016386a0
+2026-10-23 06:35:38.479 Df MTLCompilerService[1407:2097] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1403) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:38.479 F  MTLCompilerService[1407:2097] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.479 A  MTLCompilerService[1407:2097] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.706 A  MTLCompilerService[1417:2119] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.716 Df MTLCompilerService[1417:2119] [com.apple.xpc:connection] [0x1029ac070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.717 Df MTLCompilerService[1417:211b] [com.apple.xpc:connection] [0x1029ac6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x1029ac6a0
+2026-10-23 06:35:42.719 Df MTLCompilerService[1417:211b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.719 F  MTLCompilerService[1417:211b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.719 A  MTLCompilerService[1417:211b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.728 A  MTLCompilerService[1418:211e] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.739 Df MTLCompilerService[1418:211e] [com.apple.xpc:connection] [0x100e64070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.740 Df MTLCompilerService[1418:2120] [com.apple.xpc:connection] [0x100e646a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x100e646a0
+2026-10-23 06:35:42.742 Df MTLCompilerService[1418:2120] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.742 F  MTLCompilerService[1418:2120] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.742 A  MTLCompilerService[1418:2120] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.751 A  MTLCompilerService[1419:2124] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.761 Df MTLCompilerService[1419:2124] [com.apple.xpc:connection] [0x10131c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.763 Df MTLCompilerService[1419:2125] [com.apple.xpc:connection] [0x10131c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x10131c6a0
+2026-10-23 06:35:42.765 Df MTLCompilerService[1419:2125] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.765 F  MTLCompilerService[1419:2125] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.765 A  MTLCompilerService[1419:2125] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.774 A  MTLCompilerService[1420:2129] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.784 Df MTLCompilerService[1420:2129] [com.apple.xpc:connection] [0x102cb8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.786 Df MTLCompilerService[1420:212b] [com.apple.xpc:connection] [0x102cb86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x102cb86a0
+2026-10-23 06:35:42.787 Df MTLCompilerService[1420:212b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.787 F  MTLCompilerService[1420:212b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.787 A  MTLCompilerService[1420:212b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:45.390 A  MTLCompilerService[1452:228a] (libsystem_info.dylib) Retrieve User by ID
+2026-10-23 06:35:45.391 A  MTLCompilerService[1452:228a] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:45.402 Df MTLCompilerService[1452:228a] [com.apple.xpc:connection] [0x10069d870] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:45.403 Df MTLCompilerService[1452:228d] [com.apple.xpc:connection] [0x10069dea0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1447].0x10069dea0
+2026-10-23 06:35:45.406 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.409 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.414 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 8.749666 ms
+2026-10-23 06:35:45.415 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.415 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.416 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 1.262625 ms
+2026-10-23 06:35:45.417 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.418 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.419 Df MTLCompilerService[1452:228d] [com.apple.xpc:connection] [0x1006a6620] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-10-23 06:35:45.419 Df MTLCompilerService[1452:228e] [com.apple.xpc:connection] [0x1006a6b60] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.agent
+2026-10-23 06:35:45.421 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 3.999583 ms
+2026-10-23 06:35:45.422 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.422 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.423 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 0.976000 ms
+2026-10-23 06:35:45.424 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.427 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.496 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 71.935333 ms
+2026-10-23 06:35:45.497 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.498 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.499 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 1.865083 ms
+2026-10-23 06:35:45.500 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.502 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.524 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 24.031125 ms
+2026-10-23 06:35:45.524 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.525 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.526 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 1.304833 ms
+=== END log439-apple-cap22
+=== BEGIN bisect439-apple-attr22
+DEVICE name=Apple Paravirtual device registryID=4294967703 lowPower=false headless=false argumentBuffers=1
+FILE bisect414/apple-attr22.metallib
+  newLibraryWithURL: ACCEPT (0.00 s) functions=["add_arrays"]
+  function add_arrays type=3
+  PSO compute add_arrays: FAIL domain=CompilerError code=1 Compilation failed due to an interrupted connection: XPC_ERROR_CONNECTION_INTERRUPTED. This error occurred after multiple retries.
+  makeLibrary(data:): ACCEPT (0.00 s) functions=["add_arrays"]
+exit 0
+=== END bisect439-apple-attr22
+=== BEGIN log439-apple-attr22
+2026-10-23 06:35:38.479 F  MTLCompilerService[1407:2097] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:38.479 A  MTLCompilerService[1407:2097] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.706 A  MTLCompilerService[1417:2119] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.716 Df MTLCompilerService[1417:2119] [com.apple.xpc:connection] [0x1029ac070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.717 Df MTLCompilerService[1417:211b] [com.apple.xpc:connection] [0x1029ac6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x1029ac6a0
+2026-10-23 06:35:42.719 Df MTLCompilerService[1417:211b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.719 F  MTLCompilerService[1417:211b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.719 A  MTLCompilerService[1417:211b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.728 A  MTLCompilerService[1418:211e] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.739 Df MTLCompilerService[1418:211e] [com.apple.xpc:connection] [0x100e64070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.740 Df MTLCompilerService[1418:2120] [com.apple.xpc:connection] [0x100e646a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x100e646a0
+2026-10-23 06:35:42.742 Df MTLCompilerService[1418:2120] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.742 F  MTLCompilerService[1418:2120] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.742 A  MTLCompilerService[1418:2120] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.751 A  MTLCompilerService[1419:2124] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.761 Df MTLCompilerService[1419:2124] [com.apple.xpc:connection] [0x10131c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.763 Df MTLCompilerService[1419:2125] [com.apple.xpc:connection] [0x10131c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x10131c6a0
+2026-10-23 06:35:42.765 Df MTLCompilerService[1419:2125] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.765 F  MTLCompilerService[1419:2125] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.765 A  MTLCompilerService[1419:2125] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:42.774 A  MTLCompilerService[1420:2129] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:42.784 Df MTLCompilerService[1420:2129] [com.apple.xpc:connection] [0x102cb8070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:42.786 Df MTLCompilerService[1420:212b] [com.apple.xpc:connection] [0x102cb86a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1416].0x102cb86a0
+2026-10-23 06:35:42.787 Df MTLCompilerService[1420:212b] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1416) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:42.787 F  MTLCompilerService[1420:212b] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:42.787 A  MTLCompilerService[1420:212b] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:45.390 A  MTLCompilerService[1452:228a] (libsystem_info.dylib) Retrieve User by ID
+2026-10-23 06:35:45.391 A  MTLCompilerService[1452:228a] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:45.402 Df MTLCompilerService[1452:228a] [com.apple.xpc:connection] [0x10069d870] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:45.403 Df MTLCompilerService[1452:228d] [com.apple.xpc:connection] [0x10069dea0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1447].0x10069dea0
+2026-10-23 06:35:45.406 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.409 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.414 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 8.749666 ms
+2026-10-23 06:35:45.415 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.415 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.416 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 1.262625 ms
+2026-10-23 06:35:45.417 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.418 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.419 Df MTLCompilerService[1452:228d] [com.apple.xpc:connection] [0x1006a6620] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-10-23 06:35:45.419 Df MTLCompilerService[1452:228e] [com.apple.xpc:connection] [0x1006a6b60] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.agent
+2026-10-23 06:35:45.421 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 3.999583 ms
+2026-10-23 06:35:45.422 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.422 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.423 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 0.976000 ms
+2026-10-23 06:35:45.424 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.427 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.496 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 71.935333 ms
+2026-10-23 06:35:45.497 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLSpecializeFunctionToArchive - function specialization
+2026-10-23 06:35:45.498 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.499 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLSpecializeFunctionToArchive<private>): Time 1.865083 ms
+2026-10-23 06:35:45.500 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.502 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.524 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 24.031125 ms
+2026-10-23 06:35:45.524 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation BEGIN (ParentProcessName=com_apple_WebKit_GPU_1447) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:45.525 Df MTLCompilerService[1452:228d] (MTLCompiler) MTLCompiler upgrade pass forced to use air version 2.7
+2026-10-23 06:35:45.526 Df MTLCompilerService[1452:228d] (MTLCompiler) Compilation SUCCESS (ParentProcessName=com_apple_WebKit_GPU_1447)<private> (TYPE=MTLBuildFunctions<private>): Time 1.304833 ms
+2026-10-23 06:35:47.049 A  MTLCompilerService[1538:239c] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:47.059 Df MTLCompilerService[1538:239c] [com.apple.xpc:connection] [0x10536c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:47.060 Df MTLCompilerService[1538:239e] [com.apple.xpc:connection] [0x10536c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1537].0x10536c6a0
+2026-10-23 06:35:47.062 Df MTLCompilerService[1538:239e] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1537) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:47.062 F  MTLCompilerService[1538:239e] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:47.062 A  MTLCompilerService[1538:239e] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:47.070 A  MTLCompilerService[1539:23a1] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:47.081 Df MTLCompilerService[1539:23a1] [com.apple.xpc:connection] [0x100f1c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:47.083 Df MTLCompilerService[1539:23a3] [com.apple.xpc:connection] [0x100f1c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1537].0x100f1c6a0
+2026-10-23 06:35:47.084 Df MTLCompilerService[1539:23a3] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1537) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:47.084 F  MTLCompilerService[1539:23a3] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:47.084 A  MTLCompilerService[1539:23a3] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:47.093 A  MTLCompilerService[1540:23a7] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:47.104 Df MTLCompilerService[1540:23a7] [com.apple.xpc:connection] [0x10368c070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:47.105 Df MTLCompilerService[1540:23a8] [com.apple.xpc:connection] [0x10368c6a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1537].0x10368c6a0
+2026-10-23 06:35:47.107 Df MTLCompilerService[1540:23a8] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1537) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:47.107 F  MTLCompilerService[1540:23a8] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:47.107 A  MTLCompilerService[1540:23a8] (libsystem_trace.dylib) Activity for state dumps
+2026-10-23 06:35:47.118 A  MTLCompilerService[1541:23ac] (libsystem_info.dylib) Membership API: translate identifier
+2026-10-23 06:35:47.127 Df MTLCompilerService[1541:23ac] [com.apple.xpc:connection] [0x1050c4070] activating connection: mach=false listener=true peer=false name=com.apple.MTLCompilerService
+2026-10-23 06:35:47.129 Df MTLCompilerService[1541:23ad] [com.apple.xpc:connection] [0x1050c46a0] activating connection: mach=false listener=false peer=true name=com.apple.MTLCompilerService.peer[1537].0x1050c46a0
+2026-10-23 06:35:47.130 Df MTLCompilerService[1541:23ad] (MTLCompiler) Compilation BEGIN (ParentProcessName=metalprobe_1537) Build request: MTLBuildFunctions - pipeline
+2026-10-23 06:35:47.130 F  MTLCompilerService[1541:23ad] (MTLCompiler) LLVM ERROR: <private>
+2026-10-23 06:35:47.130 A  MTLCompilerService[1541:23ad] (libsystem_trace.dylib) Activity for state dumps
+=== END log439-apple-attr22
+=== BEGIN crash-reports439
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063538.0003.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:38.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 74,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:38.4294 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1405,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:38.4057 +0000",
+  "procStartAbsTime" : 1795340699,
+  "procExitAbsTime" : 1795901006,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1403,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1405},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":8331,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6088257920},{"value":6088257936},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6088257904},"sp":{"value":6088257856},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":8332,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":7237618283419875671},{"value":7208344880051308887},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":4355},{"value":6088814816},{"value":4465244464},{"value":4465245392},{"value":4465245336},{"value":4465245328},{"value":4465245064},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4465244160},"sp":{"value":4465244128},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthread_
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063538.000.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:38.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 74,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:38.4792 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1407,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:38.4545 +0000",
+  "procStartAbsTime" : 1796512051,
+  "procExitAbsTime" : 1797094094,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1403,
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1407},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":8342,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6157103488},{"value":6157103504},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6157103472},"sp":{"value":6157103424},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":8343,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":1173109635190866042},{"value":1161006205538513018},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":5635},{"value":6157660384},{"value":4397906224},{"value":4397907152},{"value":4397907096},{"value":4397907088},{"value":4397906824},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4397905920},"sp":{"value":4397905888},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthread_kill","symbolLocation":296,"imageInd
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063538.0002.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:38.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 74,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:38.4544 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1406,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:38.4294 +0000",
+  "procStartAbsTime" : 1795909168,
+  "procExitAbsTime" : 1796499663,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1403,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1406},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":8337,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6101692800},{"value":6101692816},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6101692784},"sp":{"value":6101692736},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":8338,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6102249408},{"value":6102249536},{"value":419432703},{"value":0},{"value":0},{"value":6102249408},{"value":6102249408},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6102249376},"sp":{"value":6102249360},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"t
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063542.000.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:42.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 79,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:42.7417 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1418,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:42.7190 +0000",
+  "procStartAbsTime" : 1898862370,
+  "procExitAbsTime" : 1899402730,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1416,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1418},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":8478,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6164328832},{"value":6164328848},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6164328816},"sp":{"value":6164328768},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":8479,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6164885440},{"value":6164885568},{"value":419432703},{"value":0},{"value":0},{"value":6164885440},{"value":6164885440},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6164885408},"sp":{"value":6164885392},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"t
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063542.0002.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:42.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 79,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:42.7647 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1419,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:42.7419 +0000",
+  "procStartAbsTime" : 1899410739,
+  "procExitAbsTime" : 1899949326,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1416,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1419},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":8484,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6160970112},{"value":6160970128},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6160970096},"sp":{"value":6160970048},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":8485,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":3041606912389901127},{"value":3055258445014195015},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":5379},{"value":6162100448},{"value":4394645808},{"value":4394646736},{"value":4394646680},{"value":4394646672},{"value":4394646408},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4394645504},"sp":{"value":4394645472},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthread_
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063542.0003.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:42.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 79,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:42.7872 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1420,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:42.7646 +0000",
+  "procStartAbsTime" : 1899957594,
+  "procExitAbsTime" : 1900490364,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1416,
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1420},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":8489,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6131937664},{"value":6131937680},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6131937648},"sp":{"value":6131937600},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":8490,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6132494272},{"value":6132494400},{"value":419432703},{"value":0},{"value":0},{"value":6132494272},{"value":6132494272},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6132494240},"sp":{"value":6132494224},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"triggered":true,"id":8491,"threadStat
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063538.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:38.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 74,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:38.4056 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1404,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:38.3818 +0000",
+  "procStartAbsTime" : 1794767856,
+  "procExitAbsTime" : 1795331032,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1403,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1404},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":8325,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6157529472},{"value":6157529488},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6157529456},"sp":{"value":6157529408},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":8327,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6158086080},{"value":6158086208},{"value":419432703},{"value":0},{"value":0},{"value":6158086080},{"value":6158086080},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6158086048},"sp":{"value":6158086032},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"t
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063547.0002.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:47.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 83,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:47.0845 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1539,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:47.0617 +0000",
+  "procStartAbsTime" : 2003088635,
+  "procExitAbsTime" : 2003624962,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1537,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1539},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":9121,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6162936192},{"value":6162936208},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6162936176},"sp":{"value":6162936128},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":9123,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":585451934016184423},{"value":602199700216926311},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":4611},{"value":6163493088},{"value":4390451504},{"value":4390452432},{"value":4390452376},{"value":4390452368},{"value":4390452104},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4390451200},"sp":{"value":4390451168},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthread_ki
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063547.0003.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:47.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 83,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:47.1297 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1541,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:47.1069 +0000",
+  "procStartAbsTime" : 2004172052,
+  "procExitAbsTime" : 2004713603,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1537,
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1541},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":9132,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6094139776},{"value":6094139792},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6094139760},"sp":{"value":6094139712},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":9133,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":15538206202474969722},{"value":15547072659287493242},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":5891},{"value":6095270112},{"value":4459297072},{"value":4459298000},{"value":4459297944},{"value":4459297936},{"value":4459297672},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4459296768},"sp":{"value":4459296736},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthread_kill","symbolLocation":296,"imageI
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063547.000.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:47.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 83,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:47.1069 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1540,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:47.0844 +0000",
+  "procStartAbsTime" : 2003633160,
+  "procExitAbsTime" : 2004163087,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1537,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1540},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 1,
+  "threads" : [{"id":9127,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6123139456},{"value":6123139472},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6123139440},"sp":{"value":6123139392},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"triggered":true,"id":9128,"threadState":{"x":[{"value":0},{"value":0},{"value":0},{"value":0},{"value":8669801040,"symbolLocation":0,"symbol":"_os_log_current_test_callback"},{"value":0},{"value":62},{"value":18446726482597246976},{"value":13897713136186586452},{"value":13896165027790865748},{"value":0},{"value":0},{"value":24913574133223692},{"value":24895977652210688},{"value":774144},{"value":10},{"value":328},{"value":8727715848},{"value":0},{"value":6},{"value":5123},{"value":6123696352},{"value":4431804720},{"value":4431805648},{"value":4431805592},{"value":4431805584},{"value":4431805320},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6882347144},"cpsr":{"value":1073745920},"fp":{"value":4431804416},"sp":{"value":4431804384},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882108848,"matchesCrashFrame":1},"far":{"value":0}},"frames":[{"imageOffset":38320,"symbol":"__pthread_kill","symbolLocation":8,"imageIndex":1},{"imageOffset":26760,"symbol":"pthrea
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063542.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:42.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 79,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:42.7189 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1417,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:42.6970 +0000",
+  "procStartAbsTime" : 1898334742,
+  "procExitAbsTime" : 1898853195,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1416,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1417},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":8473,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6136754560},{"value":6136754576},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6136754544},"sp":{"value":6136754496},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":8474,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6137311168},{"value":6137311296},{"value":419432703},{"value":0},{"value":0},{"value":6137311168},{"value":6137311168},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6137311136},"sp":{"value":6137311120},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"t
+--- <mac-home>/Library/Logs/DiagnosticReports/MTLCompilerService-2026-10-23-063547.ips
+{"app_name":"MTLCompilerService","timestamp":"2026-10-23 06:35:47.00 +0000","app_version":"370.63.1","slice_uuid":"789286ae-8e6f-35f3-93b7-ce51f5c054d4","build_version":"370.63.1","platform":1,"bundleID":"com.apple.MTLCompilerService","share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 26.0 (25A354)","roots_installed":0,"name":"MTLCompilerService","incident_id":"<redacted>"}
+{
+  "uptime" : 83,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "VirtualMac2,1",
+  "coalitionID" : 552,
+  "osVersion" : {
+    "train" : "macOS 26.0",
+    "build" : "25A354",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-10-23 06:35:47.0619 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "<redacted>",
+  "pid" : 1538,
+  "translated" : false,
+  "cpuType" : "ARM-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-10-23 06:35:47.0392 +0000",
+  "procStartAbsTime" : 2002549169,
+  "procExitAbsTime" : 2003076249,
+  "procName" : "MTLCompilerService",
+  "procPath" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/XPCServices\/MTLCompilerService.xpc\/Contents\/MacOS\/MTLCompilerService",
+  "bundleInfo" : {"CFBundleShortVersionString":"370.63.1","CFBundleVersion":"370.63.1","CFBundleIdentifier":"com.apple.MTLCompilerService"},
+  "buildInfo" : {"ProjectName":"Metal","SourceVersion":"370063001000000","BuildVersion":"8"},
+  "parentProc" : "launchd",
+  "parentPid" : 1,
+  "coalitionName" : "com.openssh.sshd.9FD9C68B-60F6-4A48-B99D-C66AC7D84D1C",
+  "crashReporterKey" : "<redacted>",
+  "developerMode" : 1,
+  "responsiblePid" : 1537,
+  "responsibleProc" : "metalprobe",
+  "throttleTimeout" : 10,
+  "codeSigningID" : "com.apple.MTLCompilerService",
+  "codeSigningTeamID" : "",
+  "codeSigningFlags" : 570492929,
+  "codeSigningValidationCategory" : 1,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "instructionByteStream" : {"beforePC":"fyMD1f17v6n9AwCRFOD\/l78DAJH9e8Go\/w9f1sADX9YQKYDSARAA1A==","atPC":"AwEAVH8jA9X9e7+p\/QMAkQng\/5e\/AwCR\/XvBqP8PX9bAA1\/WcAqA0g=="},
+  "bootSessionUUID" : "104228BC-DC65-452B-893F-8436D5657947",
+  "sip" : "disabled",
+  "exception" : {"codes":"0x0000000000000000, 0x0000000000000000","rawCodes":[0,0],"type":"EXC_CRASH","signal":"SIGABRT"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"MTLCompilerService","byPid":1538},
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 2,
+  "threads" : [{"id":9116,"frames":[{"imageOffset":34004,"symbol":"__semwait_signal_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":164052,"symbol":"nanosleep$NOCANCEL","symbolLocation":208,"imageIndex":2},{"imageOffset":163752,"symbol":"sleep$NOCANCEL","symbolLocation":52,"imageIndex":2},{"imageOffset":87564,"symbol":"_dispatch_queue_cleanup2","symbolLocation":212,"imageIndex":3},{"imageOffset":18084,"symbol":"_pthread_tsd_cleanup","symbolLocation":620,"imageIndex":4},{"imageOffset":29416,"symbol":"_pthread_exit","symbolLocation":84,"imageIndex":4},{"imageOffset":17364,"symbol":"pthread_exit","symbolLocation":88,"imageIndex":4},{"imageOffset":69884,"symbol":"dispatch_main","symbolLocation":136,"imageIndex":3},{"imageOffset":97908,"symbol":"_xpc_objc_main","symbolLocation":768,"imageIndex":5},{"imageOffset":167160,"symbol":"_xpc_main","symbolLocation":40,"imageIndex":5},{"imageOffset":96720,"symbol":"xpc_main","symbolLocation":64,"imageIndex":5},{"imageOffset":18012,"symbol":"main","symbolLocation":56,"imageIndex":0},{"imageOffset":36180,"symbol":"start","symbolLocation":7184,"imageIndex":6}],"threadState":{"x":[{"value":4},{"value":0},{"value":1},{"value":1},{"value":1},{"value":0},{"value":52},{"value":0},{"value":8704466944,"symbolLocation":0,"symbol":"__scounted"},{"value":16387},{"value":8704428048,"symbolLocation":16,"symbol":"_main_thread"},{"value":0},{"value":8704475944,"symbolLocation":0,"symbol":"vm_page_size"},{"value":0},{"value":694272},{"value":15},{"value":423},{"value":8727715904},{"value":0},{"value":6093042048},{"value":6093042064},{"value":8704430304,"symbolLocation":2272,"symbol":"_main_thread"},{"value":8704524336,"symbolLocation":0,"symbol":"_pthread_keys"},{"value":8704429256,"symbolLocation":1224,"symbol":"_main_thread"},{"value":8704428336,"symbolLocation":304,"symbol":"_main_thread"},{"value":8704491520},{"value":10},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880989396},"cpsr":{"value":1610616832},"fp":{"value":6093042032},"sp":{"value":6093041984},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104532},"far":{"value":0}}},{"id":9117,"frames":[{"imageOffset":34060,"symbol":"__sigsuspend_nocancel","symbolLocation":8,"imageIndex":1},{"imageOffset":87816,"symbol":"_dispatch_sigsuspend","symbolLocation":48,"imageIndex":3},{"imageOffset":87768,"symbol":"_dispatch_sig_thread","symbolLocation":56,"imageIndex":3}],"threadState":{"x":[{"value":4},{"value":0},{"value":0},{"value":6093598656},{"value":6093598784},{"value":419432703},{"value":0},{"value":0},{"value":6093598656},{"value":6093598656},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":410},{"value":8727720376},{"value":0},{"value":6880778432,"symbolLocation":0,"symbol":"_dispatch_sigsuspend.mask"},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0},{"value":0}],"flavor":"ARM_THREAD_STATE64","lr":{"value":6880610056},"cpsr":{"value":536875008},"fp":{"value":6093598624},"sp":{"value":6093598608},"esr":{"value":1442840704,"description":"(Syscall)"},"pc":{"value":6882104588},"far":{"value":0}}},{"t
+--- /Library/Logs/DiagnosticReports/Kernel_2026-10-23-063534-1_mac-vm-apple-runner-7tswq-feef4752.gpuRestart
+Fri Oct 23 06:35:34 2026
+
+Event:               GPU Reset
+Date/Time:           Fri Oct 23 06:35:34 2026
+Application:         metalprobe
+Path:                /Users/*
+Tailspin:            /Library/Logs/DiagnosticReports/gpuRestart2026-10-23-063534.tailspin
+GPUSubmission Trace ID: 1000140a
+OS Version:          Mac OS X Version 26.0 (Build 25A354)
+Graphics Hardware:   Undefined
+Signature:           3
+
+Report Data:
+
+AppleParavirtGPU HardwareDiagnosisReport (BEGIN)
+====
+ name=Exec written=88160 read=88160 cstamp=0x48000 sstamp=0x48000 GPUstamp=0x48000
+ 0 cmd(s) in all
+====
+ name=Object written=59356 read=59356 cstamp=0x91500 sstamp=0x91500 GPUstamp=0x91500
+ 0 cmd(s) in all
+====
+ name=Memory written=8008 read=8008 cstamp=0x13700 sstamp=0x13700 GPUstamp=0x13700
+ 0 cmd(s) in all
+====
+ name=Display[0] written=14624 read=14624 cstamp=0xf600 sstamp=0xf600 GPUstamp=0xf600
+ 0 cmd(s) in all
+====
+*name=Info written=7816 read=7816 cstamp=0xc100 sstamp=0xc100 GPUstamp=0xc000
+ CMD=0x43 signalStamp=0xc100 barrierCount=0
+ submitEvent:INCOMPLETE barrierEvent:complete
+ 1 cmd(s) in all
+====
+AppleParavirtGPU HardwareDiagnosisReport (END)
+
+
+
+--- /Library/Logs/DiagnosticReports/Kernel_2026-10-23-063534_mac-vm-apple-runner-7tswq-feef4752.gpuRestart
+Fri Oct 23 06:35:34 2026
+
+Event:               GPU Reset
+Date/Time:           Fri Oct 23 06:35:34 2026
+Application:         metalprobe
+Path:                /Users/*
+Tailspin:            /Library/Logs/DiagnosticReports/gpuRestart2026-10-23-063534.tailspin
+GPUSubmission Trace ID: f0013e6
+OS Version:          Mac OS X Version 26.0 (Build 25A354)
+Graphics Hardware:   Undefined
+Signature:           3
+
+Report Data:
+
+AppleParavirtGPU HardwareDiagnosisReport (BEGIN)
+====
+ name=Exec written=88160 read=88160 cstamp=0x48000 sstamp=0x48000 GPUstamp=0x48000
+ 0 cmd(s) in all
+====
+ name=Object written=59088 read=59088 cstamp=0x90e00 sstamp=0x90e00 GPUstamp=0x90e00
+ 0 cmd(s) in all
+====
+ name=Memory written=7672 read=7672 cstamp=0x12a00 sstamp=0x12a00 GPUstamp=0x12a00
+ 0 cmd(s) in all
+====
+ name=Display[0] written=14624 read=14624 cstamp=0xf600 sstamp=0xf600 GPUstamp=0xf600
+ 0 cmd(s) in all
+====
+*name=Info written=7776 read=7776 cstamp=0xc000 sstamp=0xc000 GPUstamp=0xbf00
+ CMD=0x43 signalStamp=0xc000 barrierCount=2
+ barrier 0: stampIndex=0x3 stampValue=0x12a00
+ barrier 1: stampIndex=0x2 stampValue=0x90e00
+ submitEvent:INCOMPLETE barrierEvent:complete
+ 1 cmd(s) in all
+====
+AppleParavirtGPU HardwareDiagnosisReport (END)
+
+
+
+--- /Library/Logs/DiagnosticReports/Analytics-Census-2026-10-23-065142.core_analytics
+{"bug_type":"211","timestamp":"2026-10-23 06:50:00.00 +0000","os_version":"macOS 26.0 (25A354)","roots_installed":0,"incident_id":"<redacted>"}
+{"WiFiChipset":"<unknown>","_marker":"<metadata>","_preferredUserInterfaceLanguage":"en-US","_userInterfaceLanguage":"en","_userSetRegionFormat":"US","basebandChipset":"<unknown>","basebandFirmwareVersion":"<unknown>","configDbVersion":9,"configUuid":"7e1b6395-81bb-4a15-8ceb-88f2bd991fa3","currentCountry":"Thailand","deviceCapacity":128,"market":"LocationFrameworkNotSupported","optIn3rdParty":false,"productSku":"<unknown>","rolloverReason":"scheduled","startTimestamp":"2026-10-15T10:50:00Z","stateDbType":"sqlite","stateDbVersion":11,"submissionMode":"ohttp","version":"2.4"}
+{"aggregationPeriod":"Weekly","aggregationPeriodStartTimestamp":"2026-10-14T16:00:00Z","deviceId":"<redacted>","message":{"Count":2,"IHAOptIn":null,"OptIn":true},"name":"Census","numDaysAggregated":5,"sampling":100.0,"uuid":"8f0387ee-60ea-46a5-a9c0-ae63bb746dc0_6"}
+{"_marker":"<end-of-file>"}
+
+--- /Library/Logs/DiagnosticReports/Analytics-2026-10-23-065144.000.core_analytics
+{"bug_type":"211","timestamp":"2026-10-23 06:50:00.00 +0000","os_version":"macOS 26.0 (25A354)","roots_installed":0,"incident_id":"<redacted>"}
+{"HighEngagementCategory1":"","HighEngagementCategory2":"","TopCategory1":"","TopCategory2":"","TopCategory3":"","WiFiChipset":"<unknown>","_marker":"<metadata>","_preferredUserInterfaceLanguage":"en-US","_userInterfaceLanguage":"en","_userSetRegionFormat":"US","appStoreCountry":"Unknown","basebandChipset":"<unknown>","basebandFirmwareVersion":"<unknown>","configDbVersion":9,"configParentUuid":"20088223-280c-4530-9e59-3f9d56b523f8","configUuid":"073996d6-3a3e-4fed-af81-9055f36ca2b0","currentCountry":"Thailand","deviceCapacity":128,"dramSize":8.0,"greyMatterCountryPolicy":"ROW","homeCarrierBundleVersion":"<unknown>","homeCarrierCountry":"<unknown>","homeCarrierName":"<unknown>","isDualSim":false,"isGreyMatterAvailable":false,"market":"LocationFrameworkNotSupported","optIn3rdParty":false,"optInStatus":true,"productSku":"<unknown>","rolloverReason":"scheduled","servingCarrierName":"<unknown>","startTimestamp":"2026-10-15T10:50:00Z","stateDbType":"sqlite","stateDbVersion":11,"submissionMode":"default","trialExperiments":"0","trialRollouts":"0","version":"2.4"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"com.apple.message.requireadminpasswordforprefs":"Password required"},"name":"MT_com.apple.security.requireAdminPasswordForPrefs","numDaysAggregated":1,"sampling":100.0,"uuid":"3dd0d5f5-22bb-490a-babe-cd553a38f491_3"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"com.apple.message.actuate_detents":"yes","com.apple.message.force_click_pressure":"Medium","com.apple.message.hw_model":null,"com.apple.message.lookup":"3f_click","com.apple.message.quick_action_menu":"off","com.apple.message.secondary_click":"2f_click","com.apple.message.silent_click":"no","com.apple.message.tap_to_click":"no","com.apple.message.three_finger_drag":"no"},"name":"MT_com.apple.trackpad2.preferences","numDaysAggregated":1,"sampling":100.0,"uuid":"d60ab9d1-b01f-4eba-ae49-415eaf71dd82_3"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"Count":1,"com.apple.message.signature":null},"name":"MT_com.apple.iokituser.hid.iohidpostevent","numDaysAggregated":1,"sampling":100.0,"uuid":"2620e6bc-77f8-42b6-a046-abebc8aab707_2"}
+{"aggregationPeriod":"Daily","deviceId":"<redacted>","message":{"AssetSpecifier":"PKITrustStore","AssetType":"com.apple.MobileAsset.PKITrustStore","AssetVersion":"1.0.1.11.6270,0","ClientName":null,"Count":1,"FromLocation":"AttemptNextGraft:graftDownloaded","GraftingFailureReason":"N/A","GraftingResult":true,"MapExclaveFailureReason":"N/A","MapExclaveResult":false,"MountingFailureReason":null,"MountingResult":null,"Operation":"3","PersonalizeFailureReason":"N/A","PersonalizeResult":false,"SecureReason":"N/A","isLowPowerModeEnabled":false,"isPluggedIn":null,"thermalPressureLevel":"Nominal"},"name":"MobileAssetSecureDetail_gms90days","numDaysAggregated":1,"sampling":50.0,"uuid":"def2d5b5-736f-43f8-80d1-33e554a8f00a_7"}
+{"aggregationPeriod":"Daily","deviceId":"<redacted>","message":{"Count":1,"modeName":"liteMode"},"name":"modeViewAggregation","numDaysAggregated":1,"sampling":100.0,"uuid":"33d50084-feb4-4c38-923f-6213cd122c20_3"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"Count":1,"com.apple.message.architecture":"64","com.apple.message.context_type":"Metal","com.apple.message.intermediate_frameworks":"IOGPU,AppleParavirtGPUMetalIOGPUFamily,SkyLight,libdispatch.dylib,Direct,dyld","com.apple.message.signature1":"com.apple.WindowServer","com.apple.message.signature2":"0","com.apple.message.signature3":"Metal"},"name":"MT_com.apple.graphics.clients","numDaysAggregated":1,"sampling":100.0,"uuid":"0fee1503-848e-41ad-a358-6aab34b03890_2"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"Count":2,"com.apple.message.architecture":"64","com.apple.message.context_type":"Metal","com.apple.message.intermediate_frameworks":"IOGPU,AppleParavirtGPUMetalIOGPUFamily,RenderBox,libdispatch.dylib,libsystem_pthread.dylib","com.apple.message.signature1":"com.apple.SecurityAgent","com.apple.message.signature2":"55600.0.7","com.apple.message.signature3":"Metal"},"name":"MT_com.apple.graphics.clients","numDaysAggregated":1,"sampling":100.0,"uuid":"0fee1503-848e-41ad-a358-6aab34b03890_2"}
+{"aggregationPeriod":"Daily","deviceId":"<redacted>","message":{"Count":1,"sum_of_SAQa":null,"sum_of_SAQb":null,"sum_of_SAQc":null,"sum_of_SAQd":null,"sum_of_SARa":null,"sum_of_SARb":null,"sum_of_SARc":null,"sum_of_SARd":null,"sum_of_SASa":null,"sum_of_SASb":null,"sum_of_SASc":null,"sum_of_SASd":null,"sum_of_SATa":null,"sum_of_SATb":null,"sum_of_SATc":null,"sum_of_SATd":null},"name":"AllPowerDeliveryDualDie_LongTerm","numDaysAggregated":1,"sampling":100.0,"uuid":"cda80141-c44b-42d3-b3d5-1ee8ff666586_3"}
+{"aggregationPeriod":"Daily","deviceId":"6D3A0863-1BB6-5479-2D8E-F1CD465F29D5","message":{"Count":3,"bug_type":"211","error":"Unable to create a new log file (OSALog:10:0)","saved":0},"name":"LogWritingUsage","numDaysAggregated":1,"sampling":100.0,"uuid":"04df0e6c-25dd-4bf7-a534-3b58099e5c15_4"}
+{"aggregationPeriod":"Daily","deviceId":"<redacted>","message":{"Context":"com.apple.message.carddav_accounts","Count":1,"EventName":"message","Fault":true,"Reason":"ExpressionError","TransformUuid":"3b12a904-b15e-4ef7-8f7f-1402fcc96209_1"},"name":"TransformExpressionFailure","numDaysAggregated":1,"sampling":100.0,"uuid":"9c15f2f3-7762-4ec5-a1eb-2b750c57a698"}
+{"aggregationPeriod":"Daily","deviceId":"<redacted>","message":{"Context":"com.apple.message.disabled_accounts","Count":1,"EventName":"message","Fault":true,"Reason":"Expres
+=== END crash-reports439

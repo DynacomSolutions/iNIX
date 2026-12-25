@@ -1,0 +1,93 @@
+Output of Apple's productbuild and pkgbuild (macOS VM, macOS 26.5, Xcode 26.0 17A324, runner user 501:20, umask 0022), run 41124294202 job 124298681613, 10.INIX-603.
+Fixture: scripts/bundle/pkg_ownership.py fixture (real universal executable). Lines: source mode(octal) uid gid path, as printed by pkg_ownership.py dump, sorted.
+Apple's readers agree: lsbom -p mugf and cpio -itv of the same Payload show the same modes and root:wheel.
+
+== members: productbuild --component App.app /Applications
+bom 000000 0 0 .
+bom 040755 0 0 ./App.app
+bom 040755 0 0 ./App.app/Contents
+bom 100644 0 0 ./App.app/Contents/Info.plist
+bom 040755 0 0 ./App.app/Contents/MacOS
+bom 100755 0 0 ./App.app/Contents/MacOS/App
+bom 100644 0 0 ./App.app/Contents/PkgInfo
+bom 040755 0 0 ./App.app/Contents/Resources
+bom 100644 0 0 ./App.app/Contents/Resources/a.txt
+bom 040700 0 0 ./App.app/Contents/Resources/priv
+bom 100600 0 0 ./App.app/Contents/Resources/priv/c.txt
+bom 040755 0 0 ./App.app/Contents/Resources/sub
+bom 100644 0 0 ./App.app/Contents/Resources/sub/b.txt
+bom 100600 0 0 ./App.app/Contents/embedded.provisionprofile
+cpio 040755 0 0 .
+cpio 040755 0 0 ./App.app
+cpio 040755 0 0 ./App.app/Contents
+cpio 100644 0 0 ./App.app/Contents/Info.plist
+cpio 040755 0 0 ./App.app/Contents/MacOS
+cpio 100755 0 0 ./App.app/Contents/MacOS/App
+cpio 100644 0 0 ./App.app/Contents/PkgInfo
+cpio 040755 0 0 ./App.app/Contents/Resources
+cpio 100644 0 0 ./App.app/Contents/Resources/a.txt
+cpio 040700 0 0 ./App.app/Contents/Resources/priv
+cpio 100600 0 0 ./App.app/Contents/Resources/priv/c.txt
+cpio 040755 0 0 ./App.app/Contents/Resources/sub
+cpio 100644 0 0 ./App.app/Contents/Resources/sub/b.txt
+cpio 100600 0 0 ./App.app/Contents/embedded.provisionprofile
+
+== pkgbuild --root --install-location /Applications (default ownership; not compared)
+bom 040755 0 0 .
+bom 040755 0 0 ./App.app
+bom 040755 0 0 ./App.app/Contents
+bom 100644 0 0 ./App.app/Contents/Info.plist
+bom 040755 0 0 ./App.app/Contents/MacOS
+bom 100755 0 0 ./App.app/Contents/MacOS/App
+bom 100644 0 0 ./App.app/Contents/PkgInfo
+bom 040755 0 0 ./App.app/Contents/Resources
+bom 100644 0 0 ./App.app/Contents/Resources/a.txt
+bom 040700 0 0 ./App.app/Contents/Resources/priv
+bom 100600 0 0 ./App.app/Contents/Resources/priv/c.txt
+bom 040755 0 0 ./App.app/Contents/Resources/sub
+bom 100644 0 0 ./App.app/Contents/Resources/sub/b.txt
+bom 100600 0 0 ./App.app/Contents/embedded.provisionprofile
+cpio 040755 0 0 .
+cpio 040755 0 0 ./App.app
+cpio 040755 0 0 ./App.app/Contents
+cpio 100644 0 0 ./App.app/Contents/Info.plist
+cpio 040755 0 0 ./App.app/Contents/MacOS
+cpio 100755 0 0 ./App.app/Contents/MacOS/App
+cpio 100644 0 0 ./App.app/Contents/PkgInfo
+cpio 040755 0 0 ./App.app/Contents/Resources
+cpio 100644 0 0 ./App.app/Contents/Resources/a.txt
+cpio 040700 0 0 ./App.app/Contents/Resources/priv
+cpio 100600 0 0 ./App.app/Contents/Resources/priv/c.txt
+cpio 040755 0 0 ./App.app/Contents/Resources/sub
+cpio 100644 0 0 ./App.app/Contents/Resources/sub/b.txt
+cpio 100600 0 0 ./App.app/Contents/embedded.provisionprofile
+
+== pkgbuild --ownership preserve (not compared)
+bom 040755 501 20 .
+bom 040755 501 20 ./App.app
+bom 040755 501 20 ./App.app/Contents
+bom 100644 501 20 ./App.app/Contents/Info.plist
+bom 040755 501 20 ./App.app/Contents/MacOS
+bom 100755 501 20 ./App.app/Contents/MacOS/App
+bom 100644 501 20 ./App.app/Contents/PkgInfo
+bom 040755 501 20 ./App.app/Contents/Resources
+bom 100644 501 20 ./App.app/Contents/Resources/a.txt
+bom 040700 501 20 ./App.app/Contents/Resources/priv
+bom 100600 501 20 ./App.app/Contents/Resources/priv/c.txt
+bom 040755 501 20 ./App.app/Contents/Resources/sub
+bom 100644 501 20 ./App.app/Contents/Resources/sub/b.txt
+bom 100600 501 20 ./App.app/Contents/embedded.provisionprofile
+cpio 040755 501 20 .
+cpio 040755 501 20 ./App.app
+cpio 040755 501 20 ./App.app/Contents
+cpio 100644 501 20 ./App.app/Contents/Info.plist
+cpio 040755 501 20 ./App.app/Contents/MacOS
+cpio 100755 501 20 ./App.app/Contents/MacOS/App
+cpio 100644 501 20 ./App.app/Contents/PkgInfo
+cpio 040755 501 20 ./App.app/Contents/Resources
+cpio 100644 501 20 ./App.app/Contents/Resources/a.txt
+cpio 040700 501 20 ./App.app/Contents/Resources/priv
+cpio 100600 501 20 ./App.app/Contents/Resources/priv/c.txt
+cpio 040755 501 20 ./App.app/Contents/Resources/sub
+cpio 100644 501 20 ./App.app/Contents/Resources/sub/b.txt
+cpio 100600 501 20 ./App.app/Contents/embedded.provisionprofile

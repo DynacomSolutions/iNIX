@@ -1,0 +1,607 @@
+[
+ {
+  "AXFrame": "{{0, 0}, {402, 874}}",
+  "AXLabel": "ScreenProbe",
+  "AXUniqueId": null,
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 874,
+   "width": 402,
+   "x": 0,
+   "y": 0
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXApplication",
+  "role_description": "application",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "None"
+  ],
+  "type": "Application"
+ },
+ {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "StaticText",
+   "Scrollable"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{20, 160}, {100, 40}}",
+  "AXLabel": "Tap",
+  "AXUniqueId": "probe.button",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 40,
+   "width": 100,
+   "x": 20,
+   "y": 160
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Button",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{20, 210}, {63, 28}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.switch",
+  "AXValue": "1",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 28,
+   "width": 63,
+   "x": 20,
+   "y": 210
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Button",
+   "Scrollable",
+   "Toggle"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{20, 250}, {200, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider",
+  "AXValue": 0.5,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 250
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{20, 290}, {200, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.field",
+  "AXValue": "Name",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 200,
+   "x": 20,
+   "y": 290
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "TextOperationsAvailable"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{20, 340}, {47, 32}}",
+  "AXLabel": "Decrement",
+  "AXUniqueId": "probe.stepper-Decrement",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 32,
+   "width": 47,
+   "x": 20,
+   "y": 340
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Button",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{67, 340}, {47, 32}}",
+  "AXLabel": "Increment",
+  "AXUniqueId": "probe.stepper-Increment",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 32,
+   "width": 47,
+   "x": 67,
+   "y": 340
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Button",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{230, 340}, {150, 30}}",
+  "AXLabel": "Section",
+  "AXUniqueId": "probe.header",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 150,
+   "x": 230,
+   "y": 340
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Header"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{20, 385}, {200, 32}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.segment",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 32,
+   "width": 200,
+   "x": 20,
+   "y": 385
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXTabGroup",
+  "role_description": "tab group",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable"
+  ],
+  "type": "TabGroup"
+ },
+ {
+  "AXFrame": "{{230, 385}, {100, 32}}",
+  "AXLabel": "Picked",
+  "AXUniqueId": "probe.selected",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 32,
+   "width": 100,
+   "x": 230,
+   "y": 385
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Button",
+   "Selected",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{20, 430}, {200, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider2",
+  "AXValue": 0.3370000123977661,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 430
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{230, 430}, {100, 40}}",
+  "AXLabel": "Off",
+  "AXUniqueId": "probe.disabled",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 40,
+   "width": 100,
+   "x": 230,
+   "y": 430
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Button",
+   "NotEnabled",
+   "Scrollable"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{20, 480}, {100, 30}}",
+  "AXLabel": "Docs",
+  "AXUniqueId": "probe.link",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 100,
+   "x": 20,
+   "y": 480
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Link"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{230, 480}, {40, 40}}",
+  "AXLabel": "Logo",
+  "AXUniqueId": "probe.image",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 40,
+   "width": 40,
+   "x": 230,
+   "y": 480
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Image",
+   "Scrollable"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{20, 525}, {200, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.search",
+  "AXValue": "Find",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 200,
+   "x": 20,
+   "y": 525
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "TextOperationsAvailable"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{230, 525}, {80, 30}}",
+  "AXLabel": "Plain",
+  "AXUniqueId": "probe.plain",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 80,
+   "x": 230,
+   "y": 525
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{29, 532.5}, {282, 195}}",
+  "AXLabel": null,
+  "AXUniqueId": null,
+  "AXValue": 2,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 195,
+   "width": 282,
+   "x": 29,
+   "y": 532.5
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "PickerElement",
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{20, 700}, {63, 28}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.switch2",
+  "AXValue": "0",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 28,
+   "width": 63,
+   "x": 20,
+   "y": 700
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Button",
+   "Scrollable",
+   "Toggle"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{120, 700}, {150, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.field2",
+  "AXValue": "Alice",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 150,
+   "x": 120,
+   "y": 700
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "TextOperationsAvailable"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{20, 745}, {150, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.secure",
+  "AXValue": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 150,
+   "x": 20,
+   "y": 745
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXTextField",
+  "role_description": "secure text field",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "TextOperationsAvailable",
+   "SecureTextField"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{20, 790}, {150, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider3",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 150,
+   "x": 20,
+   "y": 790
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{200, 790}, {150, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider4",
+  "AXValue": 1,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 150,
+   "x": 200,
+   "y": 790
+  },
+  "help": null,
+  "pid": 2976,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ }
+]

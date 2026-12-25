@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="KT01-01-vc">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="KT01-01-sc">
+            <objects>
+                <windowController id="KT01-01-wc" sceneMemberID="viewController">
+                    <window key="window" title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="KT01-01-wn">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+                        <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="480" height="270"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1055"/>
+                    </window>
+                    <connections>
+                        <segue destination="KT01-01-vc" kind="relationship" relationship="window.shadowedContentViewController" id="KT01-01-sg"/>
+                    </connections>
+                </windowController>
+                <customObject id="KT01-01-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+        <scene sceneID="KT01-02-sc">
+            <objects>
+                <viewController id="KT01-01-vc" customClass="KeyTableController01" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="KT01-01-vw">
+                        <rect key="frame" x="0.0" y="0.0" width="480" height="270"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="KT01-01-tf">
+                                <rect key="frame" x="18" y="234" width="444" height="16"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Status" id="KT01-01-tc">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="KT01-01-bt">
+                                <rect key="frame" x="216" y="20" width="48" height="24"/>
+                                <buttonCell key="cell" type="push" title="Run" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="KT01-01-bc">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="run:" target="KT01-01-vc" id="KT01-01-a1"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="KT01-01-tf" firstAttribute="leading" secondItem="KT01-01-vw" secondAttribute="leading" constant="20" id="KT01-01-c1"/>
+                            <constraint firstAttribute="trailing" secondItem="KT01-01-tf" secondAttribute="trailing" constant="20" id="KT01-01-c2"/>
+                            <constraint firstItem="KT01-01-tf" firstAttribute="top" secondItem="KT01-01-vw" secondAttribute="top" constant="20" id="KT01-01-c3"/>
+                            <constraint firstItem="KT01-01-bt" firstAttribute="centerX" secondItem="KT01-01-vw" secondAttribute="centerX" id="KT01-01-c4"/>
+                            <constraint firstAttribute="bottom" secondItem="KT01-01-bt" secondAttribute="bottom" constant="20" id="KT01-01-c5"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <customObject id="KT01-02-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="400"/>
+        </scene>
+    </scenes>
+</document>

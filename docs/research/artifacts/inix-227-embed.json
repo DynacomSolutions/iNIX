@@ -1,0 +1,389 @@
+{
+ "cells": {
+  "none": {
+   "order": {
+    "tasks_in_order": [
+     "sign_fw",
+     "sign_ext",
+     "copy_fw",
+     "sign_fw_copy",
+     "copy_ext",
+     "stdlib",
+     "sign_app",
+     "validate"
+    ],
+    "scan_folders": [
+     "Frameworks",
+     "PlugIns",
+     "SystemExtensions",
+     "Extensions",
+     "../Fw.framework"
+    ],
+    "ext_compile_application_extension": true,
+    "ext_link_without_fapplication_extension": true,
+    "bitcode_strip_copies": 1
+   },
+   "layout": {
+    "links_concurrency": {
+     "app": false,
+     "fw": false,
+     "ext": false
+    },
+    "embedded": []
+   },
+   "verify": {
+    "sealed": 6,
+    "pages": 17
+   },
+   "negatives": [
+    {
+     "name": "tamper-fw-executable",
+     "expect": "sealed file changed: Frameworks/Fw.framework/Fw"
+    },
+    {
+     "name": "tamper-fw-executable-alone",
+     "expect": "executable pages differ"
+    },
+    {
+     "name": "tamper-ext-executable",
+     "expect": "sealed file changed: PlugIns/Ext.appex/Ext"
+    },
+    {
+     "name": "resign-fw-after-app",
+     "expect": "sealed file changed: Frameworks/Fw.framework/"
+    },
+    {
+     "name": "resign-ext-after-app",
+     "expect": "sealed file changed: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "remove-ext",
+     "expect": "sealed file missing: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "unsealed-library-in-ext",
+     "expect": "files not sealed"
+    }
+   ]
+  },
+  "fw": {
+   "order": {
+    "tasks_in_order": [
+     "sign_fw",
+     "sign_ext",
+     "copy_fw",
+     "sign_fw_copy",
+     "copy_ext",
+     "stdlib",
+     "sign_app",
+     "validate"
+    ],
+    "scan_folders": [
+     "Frameworks",
+     "PlugIns",
+     "SystemExtensions",
+     "Extensions",
+     "../Fw.framework"
+    ],
+    "ext_compile_application_extension": true,
+    "ext_link_without_fapplication_extension": true,
+    "bitcode_strip_copies": 1
+   },
+   "layout": {
+    "links_concurrency": {
+     "app": false,
+     "fw": true,
+     "ext": false
+    },
+    "embedded": [
+     "libswift_Concurrency.dylib"
+    ],
+    "bytes": 545440,
+    "source_bytes": 7741808,
+    "source_has_bitcode": true
+   },
+   "verify": {
+    "sealed": 7,
+    "pages": 17
+   },
+   "negatives": [
+    {
+     "name": "tamper-fw-executable",
+     "expect": "sealed file changed: Frameworks/Fw.framework/Fw"
+    },
+    {
+     "name": "tamper-fw-executable-alone",
+     "expect": "executable pages differ"
+    },
+    {
+     "name": "tamper-ext-executable",
+     "expect": "sealed file changed: PlugIns/Ext.appex/Ext"
+    },
+    {
+     "name": "tamper-library",
+     "expect": "sealed file changed: Frameworks/libswift_Concurrency.dylib"
+    },
+    {
+     "name": "resign-fw-after-app",
+     "expect": "sealed file changed: Frameworks/Fw.framework/"
+    },
+    {
+     "name": "resign-ext-after-app",
+     "expect": "sealed file changed: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "remove-ext",
+     "expect": "sealed file missing: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "unsealed-library-in-ext",
+     "expect": "files not sealed"
+    },
+    {
+     "name": "duplicate-library",
+     "expect": "Swift libraries in the app"
+    }
+   ]
+  },
+  "ext": {
+   "order": {
+    "tasks_in_order": [
+     "sign_fw",
+     "sign_ext",
+     "copy_fw",
+     "sign_fw_copy",
+     "copy_ext",
+     "stdlib",
+     "sign_app",
+     "validate"
+    ],
+    "scan_folders": [
+     "Frameworks",
+     "PlugIns",
+     "SystemExtensions",
+     "Extensions",
+     "../Fw.framework"
+    ],
+    "ext_compile_application_extension": true,
+    "ext_link_without_fapplication_extension": true,
+    "bitcode_strip_copies": 1
+   },
+   "layout": {
+    "links_concurrency": {
+     "app": false,
+     "fw": false,
+     "ext": true
+    },
+    "embedded": [
+     "libswift_Concurrency.dylib"
+    ],
+    "bytes": 545440,
+    "source_bytes": 7741808,
+    "source_has_bitcode": true
+   },
+   "verify": {
+    "sealed": 7,
+    "pages": 17
+   },
+   "negatives": [
+    {
+     "name": "tamper-fw-executable",
+     "expect": "sealed file changed: Frameworks/Fw.framework/Fw"
+    },
+    {
+     "name": "tamper-fw-executable-alone",
+     "expect": "executable pages differ"
+    },
+    {
+     "name": "tamper-ext-executable",
+     "expect": "sealed file changed: PlugIns/Ext.appex/Ext"
+    },
+    {
+     "name": "tamper-library",
+     "expect": "sealed file changed: Frameworks/libswift_Concurrency.dylib"
+    },
+    {
+     "name": "resign-fw-after-app",
+     "expect": "sealed file changed: Frameworks/Fw.framework/"
+    },
+    {
+     "name": "resign-ext-after-app",
+     "expect": "sealed file changed: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "remove-ext",
+     "expect": "sealed file missing: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "unsealed-library-in-ext",
+     "expect": "files not sealed"
+    },
+    {
+     "name": "duplicate-library",
+     "expect": "Swift libraries in the app"
+    }
+   ]
+  },
+  "all": {
+   "order": {
+    "tasks_in_order": [
+     "sign_fw",
+     "sign_ext",
+     "copy_fw",
+     "sign_fw_copy",
+     "copy_ext",
+     "stdlib",
+     "sign_app",
+     "validate"
+    ],
+    "scan_folders": [
+     "Frameworks",
+     "PlugIns",
+     "SystemExtensions",
+     "Extensions",
+     "../Fw.framework"
+    ],
+    "ext_compile_application_extension": true,
+    "ext_link_without_fapplication_extension": true,
+    "bitcode_strip_copies": 1
+   },
+   "layout": {
+    "links_concurrency": {
+     "app": true,
+     "fw": true,
+     "ext": true
+    },
+    "embedded": [
+     "libswift_Concurrency.dylib"
+    ],
+    "bytes": 545440,
+    "source_bytes": 7741808,
+    "source_has_bitcode": true
+   },
+   "verify": {
+    "sealed": 7,
+    "pages": 18
+   },
+   "negatives": [
+    {
+     "name": "tamper-fw-executable",
+     "expect": "sealed file changed: Frameworks/Fw.framework/Fw"
+    },
+    {
+     "name": "tamper-fw-executable-alone",
+     "expect": "executable pages differ"
+    },
+    {
+     "name": "tamper-ext-executable",
+     "expect": "sealed file changed: PlugIns/Ext.appex/Ext"
+    },
+    {
+     "name": "tamper-library",
+     "expect": "sealed file changed: Frameworks/libswift_Concurrency.dylib"
+    },
+    {
+     "name": "resign-fw-after-app",
+     "expect": "sealed file changed: Frameworks/Fw.framework/"
+    },
+    {
+     "name": "resign-ext-after-app",
+     "expect": "sealed file changed: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "remove-ext",
+     "expect": "sealed file missing: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "unsealed-library-in-ext",
+     "expect": "files not sealed"
+    },
+    {
+     "name": "duplicate-library",
+     "expect": "Swift libraries in the app"
+    }
+   ]
+  },
+  "sim": {
+   "order": {
+    "tasks_in_order": [
+     "sign_fw",
+     "sign_ext",
+     "copy_fw",
+     "sign_fw_copy",
+     "copy_ext",
+     "stdlib",
+     "sign_app",
+     "validate"
+    ],
+    "scan_folders": [
+     "Frameworks",
+     "PlugIns",
+     "SystemExtensions",
+     "Extensions",
+     "../Fw.framework"
+    ],
+    "ext_compile_application_extension": true,
+    "ext_link_without_fapplication_extension": true,
+    "bitcode_strip_copies": 0
+   },
+   "layout": {
+    "links_concurrency": {
+     "app": true,
+     "fw": true,
+     "ext": true
+    },
+    "embedded": [
+     "libswift_Concurrency.dylib"
+    ],
+    "bytes": 1118896,
+    "source_bytes": 1147264,
+    "source_has_bitcode": false
+   },
+   "verify": {
+    "sealed": 7,
+    "pages": 14
+   },
+   "negatives": [
+    {
+     "name": "tamper-fw-executable",
+     "expect": "sealed file changed: Frameworks/Fw.framework/Fw"
+    },
+    {
+     "name": "tamper-fw-executable-alone",
+     "expect": "executable pages differ"
+    },
+    {
+     "name": "tamper-ext-executable",
+     "expect": "sealed file changed: PlugIns/Ext.appex/Ext"
+    },
+    {
+     "name": "tamper-library",
+     "expect": "sealed file changed: Frameworks/libswift_Concurrency.dylib"
+    },
+    {
+     "name": "resign-fw-after-app",
+     "expect": "sealed file changed: Frameworks/Fw.framework/"
+    },
+    {
+     "name": "resign-ext-after-app",
+     "expect": "sealed file changed: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "remove-ext",
+     "expect": "sealed file missing: PlugIns/Ext.appex/"
+    },
+    {
+     "name": "unsealed-library-in-ext",
+     "expect": "files not sealed"
+    },
+    {
+     "name": "duplicate-library",
+     "expect": "Swift libraries in the app"
+    }
+   ]
+  }
+ },
+ "swbuild_sha256": "01d99b5bc45450bc61c87ec4e66fa25ae0e2b7d7063e47efca6ebe8e1b399420",
+ "swift_build_commit": "495f7280",
+ "patches": "0001 0002 0004 0005 0006 0007 0008 0009 0010"
+}

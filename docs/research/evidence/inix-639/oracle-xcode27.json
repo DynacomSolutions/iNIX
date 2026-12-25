@@ -1,0 +1,320 @@
+{
+ "build": "27A266a",
+ "cells": {
+  "iphoneos-Debug": {
+   "diagnostics": [
+    "2026-11-02 09:45:47.810 appintentsmetadataprocessor[1998:10571] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "2026-11-02 09:45:48.638 appintentsmetadataprocessor[2044:10691] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "warning: Conditional compilation flags do not have values in Swift; they are either present or absent (rather than '_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG') (in target 'LocalKit' from project 'LocalKit')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')"
+   ],
+   "files": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "info_plist": {
+    "BuildMachineOSBuild": "25F71",
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphoneos27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {},
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "rc": "rc=0",
+   "settings": {
+    "CREATE_INFOPLIST_SECTION_IN_BINARY": "NO",
+    "DEVELOPMENT_LANGUAGE": "en",
+    "DONT_GENERATE_INFOPLIST_FILE": "NO",
+    "EXECUTABLE_NAME": "App",
+    "GENERATE_INFOPLIST_FILE": "YES",
+    "INFOPLIST_ENABLE_CFBUNDLEICONS_MERGE": "YES",
+    "INFOPLIST_EXPAND_BUILD_SETTINGS": "YES",
+    "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "INFOPLIST_PATH": "App.app/Info.plist",
+    "INFOPLIST_PREPROCESS": "NO",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "MARKETING_VERSION": "1.0",
+    "PBDEVELOPMENTPLIST_PATH": "App.app/pbdevelopment.plist",
+    "PLATFORM_NAME": "iphoneos",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "PROCESSED_INFOPLIST_PATH": "./build/App.build/Debug-iphoneos/App.build/Objects-normal/undefined_arch/Processed-Info.plist",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+    "PRODUCT_BUNDLE_PACKAGE_TYPE": "APPL",
+    "PRODUCT_MODULE_NAME": "App",
+    "PRODUCT_NAME": "App",
+    "SDK_NAME": "iphoneos27.0",
+    "STRINGS_FILE_INFOPLIST_RENAME": "YES",
+    "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+    "TARGETED_DEVICE_FAMILY": "1",
+    "VERSIONPLIST_PATH": "App.app/version.plist"
+   }
+  },
+  "iphoneos-Release": {
+   "diagnostics": [
+    "2026-11-02 09:45:51.397 appintentsmetadataprocessor[2100:11073] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "2026-11-02 09:45:51.857 appintentsmetadataprocessor[2123:11176] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')"
+   ],
+   "files": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "info_plist": {
+    "BuildMachineOSBuild": "25F71",
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphoneos27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {},
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "rc": "rc=0",
+   "settings": {
+    "CREATE_INFOPLIST_SECTION_IN_BINARY": "NO",
+    "DEVELOPMENT_LANGUAGE": "en",
+    "DONT_GENERATE_INFOPLIST_FILE": "NO",
+    "EXECUTABLE_NAME": "App",
+    "GENERATE_INFOPLIST_FILE": "YES",
+    "INFOPLIST_ENABLE_CFBUNDLEICONS_MERGE": "YES",
+    "INFOPLIST_EXPAND_BUILD_SETTINGS": "YES",
+    "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "INFOPLIST_PATH": "App.app/Info.plist",
+    "INFOPLIST_PREPROCESS": "NO",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "MARKETING_VERSION": "1.0",
+    "PBDEVELOPMENTPLIST_PATH": "App.app/pbdevelopment.plist",
+    "PLATFORM_NAME": "iphoneos",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "PROCESSED_INFOPLIST_PATH": "./build/App.build/Release-iphoneos/App.build/Objects-normal/undefined_arch/Processed-Info.plist",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+    "PRODUCT_BUNDLE_PACKAGE_TYPE": "APPL",
+    "PRODUCT_MODULE_NAME": "App",
+    "PRODUCT_NAME": "App",
+    "SDK_NAME": "iphoneos27.0",
+    "STRINGS_FILE_INFOPLIST_RENAME": "YES",
+    "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+    "TARGETED_DEVICE_FAMILY": "1",
+    "VERSIONPLIST_PATH": "App.app/version.plist"
+   }
+  },
+  "iphonesimulator-Debug": {
+   "diagnostics": [
+    "2026-11-02 09:45:40.466 appintentsmetadataprocessor[1878:10072] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "2026-11-02 09:45:42.028 appintentsmetadataprocessor[1906:10194] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "warning: Conditional compilation flags do not have values in Swift; they are either present or absent (rather than '_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG') (in target 'LocalKit' from project 'LocalKit')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')"
+   ],
+   "files": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "info_plist": {
+    "BuildMachineOSBuild": "25F71",
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {}
+   },
+   "rc": "rc=0",
+   "settings": {
+    "CREATE_INFOPLIST_SECTION_IN_BINARY": "NO",
+    "DEVELOPMENT_LANGUAGE": "en",
+    "DONT_GENERATE_INFOPLIST_FILE": "NO",
+    "EXECUTABLE_NAME": "App",
+    "GENERATE_INFOPLIST_FILE": "YES",
+    "INFOPLIST_ENABLE_CFBUNDLEICONS_MERGE": "YES",
+    "INFOPLIST_EXPAND_BUILD_SETTINGS": "YES",
+    "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "INFOPLIST_PATH": "App.app/Info.plist",
+    "INFOPLIST_PREPROCESS": "NO",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "MARKETING_VERSION": "1.0",
+    "PBDEVELOPMENTPLIST_PATH": "App.app/pbdevelopment.plist",
+    "PLATFORM_NAME": "iphonesimulator",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "PROCESSED_INFOPLIST_PATH": "./build/App.build/Debug-iphonesimulator/App.build/Objects-normal/undefined_arch/Processed-Info.plist",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+    "PRODUCT_BUNDLE_PACKAGE_TYPE": "APPL",
+    "PRODUCT_MODULE_NAME": "App",
+    "PRODUCT_NAME": "App",
+    "SDK_NAME": "iphonesimulator27.0",
+    "STRINGS_FILE_INFOPLIST_RENAME": "YES",
+    "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+    "TARGETED_DEVICE_FAMILY": "1",
+    "VERSIONPLIST_PATH": "App.app/version.plist"
+   }
+  },
+  "iphonesimulator-Release": {
+   "diagnostics": [
+    "2026-11-02 09:45:44.880 appintentsmetadataprocessor[1941:10341] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "2026-11-02 09:45:45.264 appintentsmetadataprocessor[1955:10385] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')",
+    "warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')"
+   ],
+   "files": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "info_plist": {
+    "BuildMachineOSBuild": "25F71",
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {}
+   },
+   "rc": "rc=0",
+   "settings": {
+    "CREATE_INFOPLIST_SECTION_IN_BINARY": "NO",
+    "DEVELOPMENT_LANGUAGE": "en",
+    "DONT_GENERATE_INFOPLIST_FILE": "NO",
+    "EXECUTABLE_NAME": "App",
+    "GENERATE_INFOPLIST_FILE": "YES",
+    "INFOPLIST_ENABLE_CFBUNDLEICONS_MERGE": "YES",
+    "INFOPLIST_EXPAND_BUILD_SETTINGS": "YES",
+    "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "INFOPLIST_PATH": "App.app/Info.plist",
+    "INFOPLIST_PREPROCESS": "NO",
+    "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+    "MARKETING_VERSION": "1.0",
+    "PBDEVELOPMENTPLIST_PATH": "App.app/pbdevelopment.plist",
+    "PLATFORM_NAME": "iphonesimulator",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "PROCESSED_INFOPLIST_PATH": "./build/App.build/Release-iphonesimulator/App.build/Objects-normal/undefined_arch/Processed-Info.plist",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+    "PRODUCT_BUNDLE_PACKAGE_TYPE": "APPL",
+    "PRODUCT_MODULE_NAME": "App",
+    "PRODUCT_NAME": "App",
+    "SDK_NAME": "iphonesimulator27.0",
+    "STRINGS_FILE_INFOPLIST_RENAME": "YES",
+    "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
+    "TARGETED_DEVICE_FAMILY": "1",
+    "VERSIONPLIST_PATH": "App.app/version.plist"
+   }
+  }
+ },
+ "run": "41491864739",
+ "schema": "plist639-oracle-v1",
+ "xcodebuild": "Xcode 27.0"
+}

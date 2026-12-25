@@ -1,0 +1,13 @@
+rounding  llama.cpp__ggml__src__ggml-metal__kernels__reduce.metal@macosx:kernel_cumsum_blk_f32 buf3 f32 differ 541/1800 ulp 256 abs 1.91e-06 rel 1.56e-05 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn2_ArcTan2float16 buf2 f16 differ 1/312 ulp 1 abs 1.53e-05 rel 0.000719 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn2_ArcTan2float32 buf2 f32 differ 304/312 ulp 308 abs 3.1e-06 rel 2.03e-05 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn2_LogAddExpcomplex64 buf2 f32 differ 272/624 ulp 6144 abs 1.67e-06 rel 0.000398 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn2_Powercomplex64 buf2 f32 differ 589/624 ulp 1362 abs 3.15e-05 rel 0.000122 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn2_Remainderfloat16 buf2 f16 differ 8/312 ulp 64 abs 0.000977 rel 0.0345 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn4large_ArcTan2float32 buf2 f32 differ 381/396 ulp 310 abs 3.1e-06 rel 2.08e-05 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn4large_LogAddExpcomplex64 buf2 f32 differ 359/792 ulp 1440 abs 1.91e-06 rel 0.000156 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn4large_Powercomplex64 buf2 f32 differ 753/792 ulp 3934 abs 3.43e-05 rel 0.000429 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary.metal@macosx:gn4large_Remainderfloat16 buf2 f16 differ 13/396 ulp 8 abs 0.000977 rel 0.00556 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary_two.metal@macosx:gn2_DivModfloat16 buf3 f16 differ 11/312 ulp 8 abs 0.000977 rel 0.00431 nan mac 0 linux 0
+rounding  mlx__mlx__backend__metal__kernels__binary_two.metal@macosx:gn4large_DivModfloat16 buf3 f16 differ 20/396 ulp 16 abs 0.000977 rel 0.0128 nan mac 0 linux 0
+diff648: rounding 12

@@ -1,0 +1,1252 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-009",
+ "created_utc": "2026-10-17T02:55:22Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "d0fff97217aaba40430e6ebc6a44e3d7ab561099",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "llvm-objdump",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "swiftc",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) AppleTVOS.sdk extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json, archive_sha256 the OCI manifest hash; no Apple signature checked",
+    "retrieved_utc": "2026-10-16T22:18:10Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "appletvsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "9e368705116336255b32e6d15734745d1f8ad00e1372e5c45f1896401dd555a5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) AppleTVSimulator.sdk extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json, archive_sha256 the OCI manifest hash; no Apple signature checked",
+    "retrieved_utc": "2026-10-16T22:18:10Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) iPhoneOS.sdk extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json, archive_sha256 the OCI manifest hash; no Apple signature checked",
+    "retrieved_utc": "2026-10-16T22:18:10Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "tvos-probe-source",
+   "kind": "source",
+   "sha256": "a898d1e2be11406f98641da1d13d2bc1173323f15c43f1ec34311f0cca397657",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/tvos/src in this repository; sha256 is over the files concatenated in name order",
+    "retrieved_utc": "2026-10-17T02:55:22Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "c-device-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.c",
+    "-o",
+    "$WORK/out/c-device-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-device-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/c-device-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/c-device-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-device-arm64-headers",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "--dylibs-used",
+    "$WORK/out/c-device-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:23Z",
+   "log_sha256": "c1cbf57be8e4764e08a07db120826fadba9c4900f4c1e1288989a5c31900e1a3",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-device-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello_uikit.m",
+    "-o",
+    "$WORK/out/objc-device-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-device-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/objc-device-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/objc-device-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-device-arm64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-device-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVOS",
+    "--arch",
+    "ARM64",
+    "--capability",
+    "arm64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "Foundation.framework",
+    "--dylib",
+    "libobjc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:25Z",
+   "log_sha256": "be7b12e498a39ac36cc406d7ade6ab1dbc5c1563081ce325b703a705fee391da",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-device-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device-arm64",
+    "-parse-as-library",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.swift",
+    "-o",
+    "$WORK/out/swift-device-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:49:25Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-device-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swift-device-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/swift-device-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-device-arm64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/swift-device-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvos",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVOS",
+    "--arch",
+    "ARM64",
+    "--capability",
+    "arm64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "libswiftCore"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:48Z",
+   "log_sha256": "797f0be0d9af6833e99eb499a38000240332cac87707d691fa017a229cecf211",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.c",
+    "-o",
+    "$WORK/out/c-sim-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/c-sim-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/c-sim-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-arm64-headers",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "--dylibs-used",
+    "$WORK/out/c-sim-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:49Z",
+   "log_sha256": "afaea7de407f4eaf592e05ac27f8ed19cf10edacacb3d7733b07d7082a44bd7f",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello_uikit.m",
+    "-o",
+    "$WORK/out/objc-sim-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/objc-sim-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/objc-sim-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-arm64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-sim-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVSimulator",
+    "--arch",
+    "ARM64",
+    "--capability",
+    "arm64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "Foundation.framework",
+    "--dylib",
+    "libobjc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:51Z",
+   "log_sha256": "7351683f3f59ea9595ddc1d451ddeb147b0602003f56e163e469f8d0e2851a17",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-arm64-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-sim-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-sim-arm64",
+    "-parse-as-library",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.swift",
+    "-o",
+    "$WORK/out/swift-sim-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:50:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swift-sim-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/swift-sim-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-arm64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/swift-sim-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVSimulator",
+    "--arch",
+    "ARM64",
+    "--capability",
+    "arm64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "libswiftCore"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "d0fc78ecba3b609b5f649e04abb11fd4f5f9acf5e288d9fba416d5936a0d3a12",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-x86_64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.c",
+    "-o",
+    "$WORK/out/c-sim-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/c-sim-x86_64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/c-sim-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "c-sim-x86_64-headers",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "--dylibs-used",
+    "$WORK/out/c-sim-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "3eb200a427aa5691101a597c083847cce5a0b11beea327ec1019216f92230890",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-x86_64-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello_uikit.m",
+    "-o",
+    "$WORK/out/objc-sim-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/objc-sim-x86_64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/objc-sim-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "objc-sim-x86_64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-sim-x86_64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVSimulator",
+    "--arch",
+    "X86_64",
+    "--capability",
+    "x86_64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "Foundation.framework",
+    "--dylib",
+    "libobjc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:27Z",
+   "log_sha256": "5c85d3abb53e789b4cdbc8d517aed91d20d7e003316881cee8697e2b6ba22d8d",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-x86_64-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-sim-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-sim-x86_64",
+    "-parse-as-library",
+    "-c",
+    "$REPO/scripts/tvos/src/hello.swift",
+    "-o",
+    "$WORK/out/swift-sim-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:52:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/swift-sim-x86_64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/swift-sim-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:53:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-sim-x86_64-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/swift-sim-x86_64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "tvossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVSimulator",
+    "--arch",
+    "X86_64",
+    "--capability",
+    "x86_64",
+    "--device-family",
+    "3",
+    "--dylib",
+    "libSystem",
+    "--dylib",
+    "UIKit.framework",
+    "--dylib",
+    "libswiftCore"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:53:49Z",
+   "log_sha256": "6b6ed4223e4b1a93ae85d278ef40d816c8445b3b4ccba9aa859c82b48878d397",
+   "log_sanitised": true
+  },
+  {
+   "id": "finding-wrong-sdk-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/hello_uikit.m",
+    "-o",
+    "$WORK/out/finding1.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:53:49Z",
+   "log_sha256": "0b8b32c70ac4d57354aa61ca8343bb24bd9a8eacd7eb353eac84bd5d101bbec8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/objc-device-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg2"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:54:00Z",
+   "log_sha256": "4c735da532e5af0accc8d5a31755f1c670c0c1a96bc8cc610a546a7a904c469d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-sim-sdk-for-device",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/objc-device-arm64.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg3"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:54:01Z",
+   "log_sha256": "059806528809454d98fc83e15ac2d81d50579ebf20dd00278a648735322b4c34",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-objc",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/scripts/tvos/src/bad_unavailable.m",
+    "-o",
+    "$WORK/out/neg4.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:54:01Z",
+   "log_sha256": "0d7ec5ce1f5e4089603ae2e3119e644f67b38d38a07ad9e4847896803411ff5b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-swift",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-neg",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-neg",
+    "-c",
+    "$REPO/scripts/tvos/src/bad_unavailable.swift",
+    "-o",
+    "$WORK/out/neg5.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:54:10Z",
+   "log_sha256": "3c18b7789d0a1165023bb86459581deca82896306f30b3c2cbd3974a725fce18",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-platform",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-device-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--minos",
+    "17.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVOS",
+    "--platform",
+    "tvossimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:55:21Z",
+   "log_sha256": "6646b28b2538a8f482a8c875915e32f37cd27936c72d43e745f0082fa60ba31f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-sdk",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-device-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--minos",
+    "17.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVOS",
+    "--platform",
+    "tvos",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:55:21Z",
+   "log_sha256": "7aa384d30f1cf0dfab4d72aa9b36d879b28f7733b6e78a68c93872b10f794b35",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-family",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/out/objc-device-arm64.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--minos",
+    "17.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.tvhello",
+    "--supported-platform",
+    "AppleTVOS",
+    "--platform",
+    "tvos",
+    "--device-family",
+    "1"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:55:22Z",
+   "log_sha256": "c0bf64671c41f9993274c53279cfd1507be75bddef56ea2b882555a36c664ad3",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "c-device-arm64-obj",
+   "path": "out/c-device-arm64.o",
+   "sha256": "f94aee83be89280ab607b2847b7607eb7dd8294e9e90f0c3b6c3d1654d492408"
+  },
+  {
+   "id": "c-device-arm64",
+   "path": "out/c-device-arm64",
+   "sha256": "be9ad5c178482d914dd5bad6f4b3aa410646c26ac96219bad61c88bf40a9bba5"
+  },
+  {
+   "id": "objc-device-arm64-obj",
+   "path": "out/objc-device-arm64.o",
+   "sha256": "30ab5363f864ce761c93cab42bcff0fb8511191d29f3a79be38952b185a5626f"
+  },
+  {
+   "id": "objc-device-arm64",
+   "path": "out/objc-device-arm64",
+   "sha256": "6612242467aa4532f419977245d750a211704c923780fe0bc2ff10c0c05f2633"
+  },
+  {
+   "id": "objc-device-arm64-plist",
+   "path": "out/objc-device-arm64.app/Info.plist",
+   "sha256": "02614c181508e612921edc1da5f65e6e191c975b84c2763d2bcc0cf9e4c4c161"
+  },
+  {
+   "id": "swift-device-arm64-obj",
+   "path": "out/swift-device-arm64.o",
+   "sha256": "7a732f0ca7156c97cefc33cc7aee083adfd970f56491d8b8f4a8db82634003f3"
+  },
+  {
+   "id": "swift-device-arm64",
+   "path": "out/swift-device-arm64",
+   "sha256": "b44f7a863a8d434a883ff726ff1581a105072d0d3e4f74f0eeb627400ee433b6"
+  },
+  {
+   "id": "swift-device-arm64-plist",
+   "path": "out/swift-device-arm64.app/Info.plist",
+   "sha256": "02614c181508e612921edc1da5f65e6e191c975b84c2763d2bcc0cf9e4c4c161"
+  },
+  {
+   "id": "c-sim-arm64-obj",
+   "path": "out/c-sim-arm64.o",
+   "sha256": "9ed8207d4cb0723f01c5f0c65c7ab67da35b235c7bfef17afcf491a994dd5cd2"
+  },
+  {
+   "id": "c-sim-arm64",
+   "path": "out/c-sim-arm64",
+   "sha256": "837dabe20ca634582363e5771a4ef0a18e3ab7f24c8ba7e232a455c32d0a6ab8"
+  },
+  {
+   "id": "objc-sim-arm64-obj",
+   "path": "out/objc-sim-arm64.o",
+   "sha256": "e44dc7cfba97eeac8025c3f7093f619e271201e18bba58ea4ecdfb30f3e07f96"
+  },
+  {
+   "id": "objc-sim-arm64",
+   "path": "out/objc-sim-arm64",
+   "sha256": "5444e5b910886bb619a85b02f75daf3c829553eb72bcf9aa94ac251143e7fcc8"
+  },
+  {
+   "id": "objc-sim-arm64-plist",
+   "path": "out/objc-sim-arm64.app/Info.plist",
+   "sha256": "71bcfafb682e8db12498b1b9df84034e754af5c936446873d15ff46d7041f211"
+  },
+  {
+   "id": "swift-sim-arm64-obj",
+   "path": "out/swift-sim-arm64.o",
+   "sha256": "84a2e69835170f5ef23e9d38ad925c8af95e7344040e9509e9c7aaac797409e9"
+  },
+  {
+   "id": "swift-sim-arm64",
+   "path": "out/swift-sim-arm64",
+   "sha256": "06ad5b31d5f791d40fd9af10e5aa2a81c60ba8b129440815c55e0c032ae35b54"
+  },
+  {
+   "id": "swift-sim-arm64-plist",
+   "path": "out/swift-sim-arm64.app/Info.plist",
+   "sha256": "71bcfafb682e8db12498b1b9df84034e754af5c936446873d15ff46d7041f211"
+  },
+  {
+   "id": "c-sim-x86_64-obj",
+   "path": "out/c-sim-x86_64.o",
+   "sha256": "4148055928d4b519533f3f5fef4b45cb6ee57f2a8dc5bd2c7c91f7f589453bdb"
+  },
+  {
+   "id": "c-sim-x86_64",
+   "path": "out/c-sim-x86_64",
+   "sha256": "5ace62744db0d78635a813b4f71069e54a4473c1d3bf0487e96f1a9c59fc0526"
+  },
+  {
+   "id": "objc-sim-x86_64-obj",
+   "path": "out/objc-sim-x86_64.o",
+   "sha256": "d37f0091b0848ebaa4cdcb24c5466cfaae811aaf6d86c2d0b73bec31639e8b6d"
+  },
+  {
+   "id": "objc-sim-x86_64",
+   "path": "out/objc-sim-x86_64",
+   "sha256": "19d6a2c99eb3bc16326ccaa07e743643c2ead9640df2be3a83487ddbbdacb483"
+  },
+  {
+   "id": "objc-sim-x86_64-plist",
+   "path": "out/objc-sim-x86_64.app/Info.plist",
+   "sha256": "124dda600d240291b21a8f69e75d88c116d42f1c45f8ecb3f7274fba5849d055"
+  },
+  {
+   "id": "swift-sim-x86_64-obj",
+   "path": "out/swift-sim-x86_64.o",
+   "sha256": "c21884f8738b8cfee31b36e67ccaf899e3bb1f760247a9816f15be018ad780ee"
+  },
+  {
+   "id": "swift-sim-x86_64",
+   "path": "out/swift-sim-x86_64",
+   "sha256": "4fc4dd101ca902b9d3875c7ebfcf643be375fa63980764c855acf605a1643bcb"
+  },
+  {
+   "id": "swift-sim-x86_64-plist",
+   "path": "out/swift-sim-x86_64.app/Info.plist",
+   "sha256": "124dda600d240291b21a8f69e75d88c116d42f1c45f8ecb3f7274fba5849d055"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not built from source reading; see the report"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "c-device-arm64-compile",
+    "objc-device-arm64-compile",
+    "swift-device-arm64-compile",
+    "c-sim-arm64-compile",
+    "objc-sim-arm64-compile",
+    "swift-sim-arm64-compile",
+    "c-sim-x86_64-compile",
+    "objc-sim-x86_64-compile",
+    "swift-sim-x86_64-compile",
+    "finding-wrong-sdk-compile"
+   ],
+   "output_ids": [
+    "c-device-arm64-obj",
+    "objc-device-arm64-obj",
+    "swift-device-arm64-obj",
+    "c-sim-arm64-obj",
+    "objc-sim-arm64-obj",
+    "swift-sim-arm64-obj",
+    "c-sim-x86_64-obj",
+    "objc-sim-x86_64-obj",
+    "swift-sim-x86_64-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "c-device-arm64-link",
+    "objc-device-arm64-link",
+    "swift-device-arm64-link",
+    "c-sim-arm64-link",
+    "objc-sim-arm64-link",
+    "swift-sim-arm64-link",
+    "c-sim-x86_64-link",
+    "objc-sim-x86_64-link",
+    "swift-sim-x86_64-link",
+    "c-device-arm64-headers",
+    "c-sim-arm64-headers",
+    "c-sim-x86_64-headers",
+    "objc-device-arm64-verify",
+    "swift-device-arm64-verify",
+    "objc-sim-arm64-verify",
+    "swift-sim-arm64-verify",
+    "objc-sim-x86_64-verify",
+    "swift-sim-x86_64-verify"
+   ],
+   "output_ids": [
+    "c-device-arm64",
+    "objc-device-arm64",
+    "swift-device-arm64",
+    "c-sim-arm64",
+    "objc-sim-arm64",
+    "swift-sim-arm64",
+    "c-sim-x86_64",
+    "objc-sim-x86_64",
+    "swift-sim-x86_64"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no asset catalogue, storyboard or launch image; Info.plist is written directly"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "objc-device-arm64-verify",
+    "swift-device-arm64-verify",
+    "objc-sim-arm64-verify",
+    "swift-sim-arm64-verify",
+    "objc-sim-x86_64-verify",
+    "swift-sim-x86_64-verify"
+   ],
+   "output_ids": [
+    "objc-device-arm64-plist",
+    "swift-device-arm64-plist",
+    "objc-sim-arm64-plist",
+    "swift-sim-arm64-plist",
+    "objc-sim-x86_64-plist",
+    "swift-sim-x86_64-plist"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple hardware or simulator; nothing was executed"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-wrong-sdk-link",
+   "stage": "link",
+   "description": "tvOS object linked against the iPhoneOS SDK must fail",
+   "command_id": "neg-wrong-sdk-link",
+   "expected_failure": "tbd lacks the tvOS target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-sim-sdk-for-device",
+   "stage": "link",
+   "description": "device object linked against the AppleTVSimulator SDK must fail",
+   "command_id": "neg-sim-sdk-for-device",
+   "expected_failure": "tbd lacks the tvOS device target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-objc",
+   "stage": "compile",
+   "description": "UIDevice batteryLevel (API_UNAVAILABLE(tvos)) in Objective-C must fail",
+   "command_id": "neg-unavailable-objc",
+   "expected_failure": "unavailable: not available on tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-swift",
+   "stage": "compile",
+   "description": "UIDevice.batteryLevel in Swift must fail on tvOS",
+   "command_id": "neg-unavailable-swift",
+   "expected_failure": "unavailable in tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-verify-platform",
+   "stage": "link",
+   "description": "device binary asserted as tvossimulator must be rejected",
+   "command_id": "neg-verify-platform",
+   "expected_failure": "platform assertion",
+   "result": "pass"
+  },
+  {
+   "id": "neg-verify-sdk",
+   "stage": "link",
+   "description": "sdk 26.0 assertion on the 27.0 binary must be rejected",
+   "command_id": "neg-verify-sdk",
+   "expected_failure": "sdk assertion",
+   "result": "pass"
+  },
+  {
+   "id": "neg-verify-family",
+   "stage": "packaging",
+   "description": "UIDeviceFamily 1 assertion on the tvOS plist must be rejected",
+   "command_id": "neg-verify-family",
+   "expected_failure": "UIDeviceFamily assertion",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "C, Objective-C (UIKit) and Swift (UIKit) executables, and Objective-C and Swift minimal unsigned .app bundles, linked for arm64 tvOS device, arm64 tvOS simulator and x86_64 tvOS simulator against the Xcode 27.0 (27A266a) AppleTVOS and AppleTVSimulator SDKs with clang/ld64.lld and Swift 6.4.1; per-cell results {'c-device-arm64': True, 'objc-device-arm64': True, 'swift-device-arm64': True, 'c-sim-arm64': True, 'objc-sim-arm64': True, 'swift-sim-arm64': True, 'c-sim-x86_64': True, 'objc-sim-x86_64': True, 'swift-sim-x86_64': True}. Not demonstrated: execution, signing, xtool/SwiftPM tvOS build, Xcode 27.1."
+ }
+}

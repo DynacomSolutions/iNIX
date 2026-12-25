@@ -1,0 +1,2988 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-031",
+ "created_utc": "2026-10-30T11:00:08Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0a9c68471fee4fb9f78a3ff7df0142435d7b3773",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "9e368705116336255b32e6d15734745d1f8ad00e1372e5c45f1896401dd555a5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "tvos-lab-sources",
+   "kind": "source",
+   "sha256": "fe1c75beb61dbbd79cb89f3261b55ea2088610526f85527e3cdcd3845d82abc4",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/tvos-lab, examples/shared-core/Sources, examples/api-canaries, examples/asset-fixtures/tvos.xcassets (file contents in path order)",
+    "retrieved_utc": "2026-10-30T11:00:08Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "neg-actool-brand-assets",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$REPO/examples/asset-fixtures/tvos.xcassets",
+    "--compile",
+    "$WORK/actool-out",
+    "--platform",
+    "appletvos",
+    "--minimum-deployment-target",
+    "27.0",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/actool-partial.plist"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "e1b783bf8ad9035e487c707a31fd45cd77b731c5f2969dd7e701440814557248",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvcar-demo-catalogue",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/tvcar.py",
+    "--demo-catalogue",
+    "$WORK/assets-src/Lab.xcassets"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvcar-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/tvcar.py",
+    "$WORK/assets-src/Lab.xcassets",
+    "--compile",
+    "$WORK/assets",
+    "--minimum-deployment-target",
+    "27.0",
+    "--app-icon",
+    "App Icon & Top Shelf Image",
+    "--output-partial-info-plist",
+    "$WORK/assets/partial.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-tv-asset-writers",
+   "argv": [
+    "grep",
+    "-n",
+    "tvOS brand assets and image stacks",
+    "$REPO/docs/research/inix-018-assets.md"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:58Z",
+   "log_sha256": "136374d29a49ff40bb54491600bd2ff0f1fa5baf7e4699cabcec81a03cfc7844",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/device/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/device-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TVLab",
+    "-I",
+    "$WORK/out/device",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TVLab/App.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/ControllersView.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/FocusCollection.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/PlayerScreen.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/Poster.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RemoteLog.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RootView.swift",
+    "-o",
+    "$WORK/out/device-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:50Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-topshelf-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TopShelf",
+    "-application-extension",
+    "-I",
+    "$WORK/out/device",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TopShelf/ContentProvider.swift",
+    "-o",
+    "$WORK/out/device-topshelf.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:38Z",
+   "log_sha256": "8cc8f25780836428da6175d50fd0a55faac78dbc802dbb3b524e119ff40c3957",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/device-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-swift-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Canaries",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/device-canary-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-objc-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-Dmain=inix_canary_main",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/device-canary-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "AVKit",
+    "-framework",
+    "GameController",
+    "-framework",
+    "TVUIKit",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/device/TVLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link-extension",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-topshelf.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "TVServices",
+    "-Wl,-rpath,@executable_path/../../Frameworks",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-o",
+    "$WORK/out/device/TopShelf"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link-gate",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "$WORK/out/device-canary-swift.o",
+    "$WORK/out/device-canary-objc.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "AVKit",
+    "-framework",
+    "GameController",
+    "-framework",
+    "TVUIKit",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/device/TVLab-gate"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/device/spec.json",
+    "$WORK/out/device"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:32Z",
+   "log_sha256": "31b290024ea52a345d051264cf26625ccaa3ac4c7eb79b578e0656dff1e1a3c9",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assets-car",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/car.py",
+    "dump",
+    "$WORK/out/device/TVLab.app/Assets.car"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:32Z",
+   "log_sha256": "c2bbeef238cf49030f08874b098b7e80b988906becf27cf68b90abfd4b73e50a",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:32Z",
+   "log_sha256": "db1c4bee52dccb2a1d28ad524b72c25f661962c2bca90a021fb377813e024d8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/device/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "60c6f8a0e8ae368ab773faf89f920e3746480033b6a9bf4c803c530360f624a0",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/device/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "e08e0c69a3cef91fe4024c2f5e0d53eec3738baa5c5f54a5ad8207664e9d697b",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TVLab",
+    "$WORK/out/device/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "d483783845113bef23a13d78d0c9240b5d6495fab86e67cf3dddce746e08756c",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-adhoc-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TopShelf",
+    "$WORK/out/device/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "d473afcfcddb6cbad2f8c997d3554cb1102a315bb4e2063911a2594b0d2b9671",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/device/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "d124c1e166a787000505a9c78f5553b61da562513885d90179d0fc26d11f5227",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/device/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "08196ed1b7dea338210c8d793c8fc1d8787453cdd8ea3319e82cca6bf90beb0b",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/device/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "20e8a7bfbcff951f2cd44376f8bbf329fb25c0a557f5a3fe52fb4680549e0fe3",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-check-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/device/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "df0e4b25feaf2351bfddd6d856b88397012af335a1a611c8bd776d73bf720220",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/device/TVLab-gate",
+    "--platform",
+    "tvos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "17ce2e232081c6ed47af1dbf20ad79fb2c98df6489b9eba836a6ac2601fb4e85",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-gate-27.1",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/device/TVLab-gate",
+    "--platform",
+    "tvos",
+    "--floor",
+    "27.1"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "f2e87121d267c3e86eafc55ff9bca836497614ad16443af919ff3654b92e5a61",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appex-wrong-folder-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-appex-wrong-folder/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:33Z",
+   "log_sha256": "7c05cf169074a6b9c3b20e52b46035f9afcd05310c2c0a3cb1de351fa7e9c68d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-extension-point-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-no-extension-point/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "ebbcb82e537672d1d6e8d3d460cdff4540d25f3815fa3a84943be01a0e542177",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-extension-point-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-wrong-extension-point/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "08254086259fb28916d02b6d5d654415a5da9e7a7de64c7ed2b6a0512a291ce0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-icon-not-in-assets-car/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "964cef3ee4e50e885b1d307550d3ccf26eeb294ee35f179defc067b1e4f0c4c7",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-family-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-ios-family/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "7fca6391ef746a4578bc27202c3ac225bce02950101b9e4bf83c8ce633d049b0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-orientations-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/mut-ios-orientations/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "b1dd60cc62691c55c87180be2a0b26145127367272b2ea1dae829006708de984",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "7312d15edac96ca431101486ad69ca19612cffb6772f85abe67f1bbfc400717a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "cf4c407be0393e3fe217ef548893e767c96782d39e5e877b194f41590e62c90a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/device/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "b488e7ad5ed6dbb183806ffdc5084ddb3e044a8ac08652e69d7a650c2aeb147e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "563b664f408f7316b10cb1bc15165157f76cd6e10a5a53a3531ef00d191e2c4c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-coremotion-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/coremotion.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "841714d59c9034cfb5f9101261e437beceef927757f8ac41dd76c2137ce495ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/simulator/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/simulator-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:34Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TVLab",
+    "-I",
+    "$WORK/out/simulator",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TVLab/App.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/ControllersView.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/FocusCollection.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/PlayerScreen.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/Poster.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RemoteLog.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RootView.swift",
+    "-o",
+    "$WORK/out/simulator-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-topshelf-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TopShelf",
+    "-application-extension",
+    "-I",
+    "$WORK/out/simulator",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TopShelf/ContentProvider.swift",
+    "-o",
+    "$WORK/out/simulator-topshelf.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:15Z",
+   "log_sha256": "cbdf6bf56cece6aa7681415ef60b9c908b656b7ee42a84bbb3596857f981adb7",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/simulator-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-lab.o",
+    "$WORK/out/simulator-sharecore.o",
+    "$WORK/out/simulator-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "AVKit",
+    "-framework",
+    "GameController",
+    "-framework",
+    "TVUIKit",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/simulator/TVLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-link-extension",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-topshelf.o",
+    "$WORK/out/simulator-sharecore.o",
+    "$WORK/out/simulator-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "TVServices",
+    "-Wl,-rpath,@executable_path/../../Frameworks",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-o",
+    "$WORK/out/simulator/TopShelf"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/simulator/spec.json",
+    "$WORK/out/simulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "7720ac48ca64f9ac71c8d307f8854bb2016b3e998ddbd98ef4f4d290a9ddf372",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assets-car",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/car.py",
+    "dump",
+    "$WORK/out/simulator/TVLab.app/Assets.car"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "c2bbeef238cf49030f08874b098b7e80b988906becf27cf68b90abfd4b73e50a",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "0c4d27c7573fcd10720112160c8922bd6e8adbff0e5b032d5a86e149d05d15d1",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/simulator/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "1e933caf89bef762cb90efdde0488f49e761b93fe7755af7965dbc32a97c129e",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/simulator/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "15a48973dd964423bb75a9d9f8dcc26bea20e284c7de1b197168055be1b3e4e6",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TVLab",
+    "$WORK/out/simulator/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "af7385f5644b7027fcc1137ef6ea3f2476442c0bbcb98f719473bc7316cb149c",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-adhoc-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TopShelf",
+    "$WORK/out/simulator/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:13Z",
+   "log_sha256": "6f8aeea738c4e1111fe8a9aaa37c7a34c9e07264ac68436b348e0e88423c2305",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/simulator/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "e9f6b4721eb388fd5b71e3a9a52f117a0bc685b7f3f1c381ff23ea3f492c9600",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/simulator/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "1e5f256c9cca9d8a9d06f524bb7c8bae518c074a20ebff9dadcddf5d69b3361b",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/simulator/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "99a86babd755df0b96b25660068be883d643fd9d55308c2e431943d6ce8ae6c8",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-check-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/simulator/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "325ba75ecfd591ba27666455a56383fa28be14513f0f54fa6c1e4b5dd9e95371",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appex-wrong-folder-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-appex-wrong-folder/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "660544c4d3b7ece25bb6d883cee81747fbcddc7a13132e8609b6147779aa2589",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-extension-point-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-no-extension-point/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "d1c66cd4e53867398850d767509c312dc4eb574fc405f17276b194c206c7018d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-extension-point-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-wrong-extension-point/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "4af19ed4f9842e9695b04a8edcb7b106da67836a1bde9d9c997325df8639e4f8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-icon-not-in-assets-car/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "2064f391570c03f15a337e3c0958ee80355cb4f9a838afb16e21a7aa8d8506ab",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-family-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-ios-family/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "09074ad50f8ea178c01834e200d625ae6ac510277917e3031df665bd8d583993",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-orientations-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/mut-ios-orientations/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:14Z",
+   "log_sha256": "cd2f7551e19ccd37e293d179e0ff3c670a2e5dc85a4bb0f42ddd62bf3f21e6fb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "e17320e2def6ea4589957103095550384bc50058f26594c4bdc4292e665403e8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "614526bf75f83162e594021dd29d638fae7423091d0ce1440f7e39038cfe7e73",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "arm64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "afd69a557a85849d900b4d8e7b76aa53ca3d21b68bb6fd44f1d2b8dabaaef85b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "941d25e4accd85e5aab999f44b6d12d90e93d647cc1477307a2052547d686f86",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-coremotion-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/coremotion.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "841714d59c9034cfb5f9101261e437beceef927757f8ac41dd76c2137ce495ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/simulator-x86_64/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/simulator-x86_64-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:15Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TVLab",
+    "-I",
+    "$WORK/out/simulator-x86_64",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TVLab/App.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/ControllersView.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/FocusCollection.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/PlayerScreen.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/Poster.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RemoteLog.swift",
+    "$REPO/examples/tvos-lab/Sources/TVLab/RootView.swift",
+    "-o",
+    "$WORK/out/simulator-x86_64-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:06Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-topshelf-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "TopShelf",
+    "-application-extension",
+    "-I",
+    "$WORK/out/simulator-x86_64",
+    "-wmo",
+    "-c",
+    "$REPO/examples/tvos-lab/Sources/TopShelf/ContentProvider.swift",
+    "-o",
+    "$WORK/out/simulator-x86_64-topshelf.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:01Z",
+   "log_sha256": "cbdf6bf56cece6aa7681415ef60b9c908b656b7ee42a84bbb3596857f981adb7",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/simulator-x86_64-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-x86_64-lab.o",
+    "$WORK/out/simulator-x86_64-sharecore.o",
+    "$WORK/out/simulator-x86_64-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "AVKit",
+    "-framework",
+    "GameController",
+    "-framework",
+    "TVUIKit",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/simulator-x86_64/TVLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-link-extension",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-x86_64-topshelf.o",
+    "$WORK/out/simulator-x86_64-sharecore.o",
+    "$WORK/out/simulator-x86_64-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "TVServices",
+    "-Wl,-rpath,@executable_path/../../Frameworks",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-o",
+    "$WORK/out/simulator-x86_64/TopShelf"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/simulator-x86_64/spec.json",
+    "$WORK/out/simulator-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "23b2807244d494fac4ddf061ae48dc800dd356c04b1f13f5e41b419ffc66c133",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-assets-car",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/car.py",
+    "dump",
+    "$WORK/out/simulator-x86_64/TVLab.app/Assets.car"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "c2bbeef238cf49030f08874b098b7e80b988906becf27cf68b90abfd4b73e50a",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "8f571b131836dd52d34f5809601ff4516af27dcf1a141b268a28f2d168bcec6b",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "91ebf3848dc33650ee1a0f1f8914f1ba2ad5590902f46b45321410c2568763cd",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:52Z",
+   "log_sha256": "2cdefe67751b1e972bd5de25e8fa2563af92b7e161a6dcb33448d264a7243f35",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TVLab",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "cb24d340fdaa7a711c0eb95ac481e01997c23cd86631782b78222bcbe10659c3",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-adhoc-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "TopShelf",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "0cb0835c08c03d88f1de2741368f601827e23e0b1d7ceed29ea5f2b4098afdda",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-id-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "8637f8c13e1b5d73e98a2f726990e46b4f65410cb74b503eefbac56865b7651c",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "70542f31d937ff08538a7123ee41b1fc10c324c4bf80863f1486113ef96eef52",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "2befcdad556f1ed73d8a4336abfd743b798ecd95f3013e518512437bb64c7e59",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-x86_64-sign-id-check-TopShelf",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/simulator-x86_64/signed/TVLab.app-id/PlugIns/TopShelf.appex"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "6300965e8824d56a7f0aa8aa6b5ed6e0b2bd624f87328085277b78b461e8a543",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-appex-wrong-folder-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-appex-wrong-folder/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "9930d34da1d8b58a0672ae0ab371a4cf3f59290073f7befc627f7dd169bcb0dc",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-extension-point-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-no-extension-point/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "a4c7b9987352c1cf872b50f733f1305d3dee248bfd89c6c87e035c9bad799a3c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-extension-point-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-wrong-extension-point/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "6b79c70b376d6360c97ab37a632cac5a2ffe4b775d41285118d71b124a586963",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-icon-not-in-assets-car/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "66b5ab89a6d6a4c71ea847bfc50469a71cf701eb969e94bc6a69daf147cf080f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-family-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-ios-family/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:53Z",
+   "log_sha256": "ef11d036794363e67e71a01e7d9d5922666169845cb4585365bd99cd3b048689",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-orientations-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/mut-ios-orientations/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "c6d0e9ca98638b29eca0605e930c918a578ca76857e5a216a3e6f52e531d496f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/TVLab.app",
+    "--platform",
+    "appletvos",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "e1b926baee98c75a4e9445feabde4d329306de210472ef64f54442eb5071e6af",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "2649aa8bf291d4d721734e025e41b5054150c416ef73bd2517878612fd841f36",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-simulator-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/tvos-lab/verify.py",
+    "$WORK/out/simulator-x86_64/TVLab.app",
+    "--platform",
+    "appletvsimulator",
+    "--arch",
+    "x86_64",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "498041501fefb984ab400d01d782410ec167fb77a4393edff38f09e859e90b8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api-simulator-x86_64",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "941d25e4accd85e5aab999f44b6d12d90e93d647cc1477307a2052547d686f86",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-coremotion-simulator-x86_64",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/coremotion.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "841714d59c9034cfb5f9101261e437beceef927757f8ac41dd76c2137ce495ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios-only-api-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-coremotion-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/tvos-lab/Negative/coremotion.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:04Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "AVKit",
+    "-framework",
+    "GameController",
+    "-framework",
+    "TVUIKit",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/neg-link"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:08Z",
+   "log_sha256": "3f1417680684be85e62fb44fa12683e895f879c02bdfa82d660389957575db5d",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "assets-car",
+   "path": "assets/Assets.car",
+   "sha256": "a2eedb7ddbfc0d465f813b7cd375df49506650865106ffb65bbbbe8dffd885aa"
+  },
+  {
+   "id": "assets-partial-plist",
+   "path": "assets/partial.plist",
+   "sha256": "fe0bb0c34872c97abe16311179a02e550e98b2ee9248c8e60e972d32d701c58d"
+  },
+  {
+   "id": "device-sharecore-obj",
+   "path": "out/device-sharecore.o",
+   "sha256": "a411939de037ee40213f99ffd0b88e3507b952be16b1899577e1f1f0ddb1e5d9"
+  },
+  {
+   "id": "device-lab-obj",
+   "path": "out/device-lab.o",
+   "sha256": "fb5a8dc93187ff05a030560b7bc9028ad0b5ed96ab3298fa87a8828f47256530"
+  },
+  {
+   "id": "device-topshelf-obj",
+   "path": "out/device-topshelf.o",
+   "sha256": "4d5b214da643fe2506402ef709bddacb3a27f2f27a3855c768c772310ce15d3e"
+  },
+  {
+   "id": "device-shim-obj",
+   "path": "out/device-shim.o",
+   "sha256": "955bdcf88beea7dc563d5a9015b415d084eb210176dc30689fb2e05089c00612"
+  },
+  {
+   "id": "device-canary-swift-obj",
+   "path": "out/device-canary-swift.o",
+   "sha256": "958ec47e778e271f9c0787549c6f5b2da631342e3887c3c321dd7b7a07df2cfa"
+  },
+  {
+   "id": "device-canary-objc-obj",
+   "path": "out/device-canary-objc.o",
+   "sha256": "2e4e08ebfdd0dd810b768435b1a8af3bb9fa21638e6ad5ab9b34879561021265"
+  },
+  {
+   "id": "device-exe",
+   "path": "out/device/TVLab",
+   "sha256": "43efa7646ec3087edaa1677eceb3c4aa0d0e6e4e045f0b620b0e3bd32b2e4505"
+  },
+  {
+   "id": "device-extension-exe",
+   "path": "out/device/TopShelf",
+   "sha256": "244a948e041c1efd229e285e7e65635e25d3f131b1e80cb4e6e8fb957ad41e9d"
+  },
+  {
+   "id": "device-gate-exe",
+   "path": "out/device/TVLab-gate",
+   "sha256": "2980832881882dfd10b134383566f7e66e1bee9a021fb51aa0c02d26d281ca1c"
+  },
+  {
+   "id": "device-plist",
+   "path": "out/device/TVLab.app/Info.plist",
+   "sha256": "c932f98f6354cc5b72e072c386e5d92cf3f2587b3680104cde015414b4dbaebf"
+  },
+  {
+   "id": "device-extension-plist",
+   "path": "out/device/TVLab.app/PlugIns/TopShelf.appex/Info.plist",
+   "sha256": "9eba9a585aaccd344f38f921500b0a83267310df4231c3893a0395cd434a628a"
+  },
+  {
+   "id": "device-signed-exe",
+   "path": "out/device/signed/TVLab.app/TVLab",
+   "sha256": "b28e0deba54c0bee545011ca332a5788441caf5eb9595ec29d51f1e41205e182"
+  },
+  {
+   "id": "simulator-sharecore-obj",
+   "path": "out/simulator-sharecore.o",
+   "sha256": "74dd6764830664771955d15a727ab7eb35a2246e905b974b3d2097890592aac3"
+  },
+  {
+   "id": "simulator-lab-obj",
+   "path": "out/simulator-lab.o",
+   "sha256": "5e01d977f7e396e81f649a5bdb6631f5f0b40d1f34d98768f13c3831f7d069a9"
+  },
+  {
+   "id": "simulator-topshelf-obj",
+   "path": "out/simulator-topshelf.o",
+   "sha256": "fd37acc2f339002a92b9420a3c26354b6db19dc0187dee974ff820dec255053e"
+  },
+  {
+   "id": "simulator-shim-obj",
+   "path": "out/simulator-shim.o",
+   "sha256": "0cbb3f9d20afefaa3951ec844c222f328d39879e1dfe90ce9962af31dcfa3aff"
+  },
+  {
+   "id": "simulator-exe",
+   "path": "out/simulator/TVLab",
+   "sha256": "b7c93793995d8e9c149a4318201fb326d7c66c796cbf69d27f6ce9f12663d15e"
+  },
+  {
+   "id": "simulator-extension-exe",
+   "path": "out/simulator/TopShelf",
+   "sha256": "8c51041aa6037124d2426718fc091ead3146f2986ba09c030ee6a518f198f2cf"
+  },
+  {
+   "id": "simulator-plist",
+   "path": "out/simulator/TVLab.app/Info.plist",
+   "sha256": "52b74d42f43176a772e1261e926856b7a496ad6d162b459dbe37d4dda7afb624"
+  },
+  {
+   "id": "simulator-extension-plist",
+   "path": "out/simulator/TVLab.app/PlugIns/TopShelf.appex/Info.plist",
+   "sha256": "de1ae91aea2bee1d6f4ae440a5a89874eefc70c74aaaf86149648005f64e521f"
+  },
+  {
+   "id": "simulator-signed-exe",
+   "path": "out/simulator/signed/TVLab.app/TVLab",
+   "sha256": "7c6a00861f4b97e4ba38ac3f2559c938f5da411114caf92af6026481403fc9af"
+  },
+  {
+   "id": "simulator-x86_64-sharecore-obj",
+   "path": "out/simulator-x86_64-sharecore.o",
+   "sha256": "68b574706c5996fb5e01c4c587bf67a790275150732c1f8c7ae3de7f83d91024"
+  },
+  {
+   "id": "simulator-x86_64-lab-obj",
+   "path": "out/simulator-x86_64-lab.o",
+   "sha256": "3a2ed2e36ec94b78f69e5e77c6a25547ab1c9bd99f96c5160afdb7f2d7ff31a7"
+  },
+  {
+   "id": "simulator-x86_64-topshelf-obj",
+   "path": "out/simulator-x86_64-topshelf.o",
+   "sha256": "b5b6ff8e89d33fce9316af477e7b3a444f8e7ca39164c860d2e7b0eb3b5c6ff7"
+  },
+  {
+   "id": "simulator-x86_64-shim-obj",
+   "path": "out/simulator-x86_64-shim.o",
+   "sha256": "ec7f927dc3285405e8735e596979b80e42b21a9ab4dde3bf78f25566c0900afa"
+  },
+  {
+   "id": "simulator-x86_64-exe",
+   "path": "out/simulator-x86_64/TVLab",
+   "sha256": "742d15fe2383245985aca1700e3c1bccd283c799e91394fc7ea4b7a760bc1392"
+  },
+  {
+   "id": "simulator-x86_64-extension-exe",
+   "path": "out/simulator-x86_64/TopShelf",
+   "sha256": "c4950b459864a3a8294bcdb04a3b53fd7c31e3cca350cb33e9d42c7782062b91"
+  },
+  {
+   "id": "simulator-x86_64-plist",
+   "path": "out/simulator-x86_64/TVLab.app/Info.plist",
+   "sha256": "52b74d42f43176a772e1261e926856b7a496ad6d162b459dbe37d4dda7afb624"
+  },
+  {
+   "id": "simulator-x86_64-extension-plist",
+   "path": "out/simulator-x86_64/TVLab.app/PlugIns/TopShelf.appex/Info.plist",
+   "sha256": "de1ae91aea2bee1d6f4ae440a5a89874eefc70c74aaaf86149648005f64e521f"
+  },
+  {
+   "id": "simulator-x86_64-signed-exe",
+   "path": "out/simulator-x86_64/signed/TVLab.app/TVLab",
+   "sha256": "722c884cea6f1a2f8876b44bb669a824d6ada772e836950f04d5853084fbb7b6"
+  },
+  {
+   "id": "inspect-tv-asset-writers-log",
+   "path": "logs/inspect-tv-asset-writers.log",
+   "sha256": "136374d29a49ff40bb54491600bd2ff0f1fa5baf7e4699cabcec81a03cfc7844"
+  },
+  {
+   "id": "neg-actool-brand-assets-log",
+   "path": "logs/neg-actool-brand-assets.log",
+   "sha256": "e1b783bf8ad9035e487c707a31fd45cd77b731c5f2969dd7e701440814557248"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "inspect-tv-asset-writers"
+   ],
+   "output_ids": [
+    "inspect-tv-asset-writers-log"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "tvcar-compile",
+    "device-sharecore-compile",
+    "device-lab-compile",
+    "device-topshelf-compile",
+    "device-shim-compile",
+    "device-canary-swift-compile",
+    "device-canary-objc-compile",
+    "simulator-sharecore-compile",
+    "simulator-lab-compile",
+    "simulator-topshelf-compile",
+    "simulator-shim-compile",
+    "simulator-x86_64-sharecore-compile",
+    "simulator-x86_64-lab-compile",
+    "simulator-x86_64-topshelf-compile",
+    "simulator-x86_64-shim-compile"
+   ],
+   "output_ids": [
+    "device-sharecore-obj",
+    "device-lab-obj",
+    "device-topshelf-obj",
+    "device-shim-obj",
+    "device-canary-swift-obj",
+    "device-canary-objc-obj",
+    "simulator-sharecore-obj",
+    "simulator-lab-obj",
+    "simulator-topshelf-obj",
+    "simulator-shim-obj",
+    "simulator-x86_64-sharecore-obj",
+    "simulator-x86_64-lab-obj",
+    "simulator-x86_64-topshelf-obj",
+    "simulator-x86_64-shim-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "device-link",
+    "device-link-extension",
+    "device-link-gate",
+    "simulator-link",
+    "simulator-link-extension",
+    "simulator-x86_64-link",
+    "simulator-x86_64-link-extension"
+   ],
+   "output_ids": [
+    "device-exe",
+    "device-extension-exe",
+    "device-gate-exe",
+    "device-signed-exe",
+    "simulator-exe",
+    "simulator-extension-exe",
+    "simulator-signed-exe",
+    "simulator-x86_64-exe",
+    "simulator-x86_64-extension-exe",
+    "simulator-x86_64-signed-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "tvcar-demo-catalogue",
+    "tvcar-compile"
+   ],
+   "output_ids": [
+    "assets-car",
+    "assets-partial-plist"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "device-assemble",
+    "device-assert",
+    "device-gate",
+    "simulator-assemble",
+    "simulator-assert",
+    "simulator-x86_64-assemble",
+    "simulator-x86_64-assert"
+   ],
+   "output_ids": [
+    "assets-partial-plist",
+    "device-plist",
+    "device-extension-plist",
+    "simulator-plist",
+    "simulator-extension-plist",
+    "simulator-x86_64-plist",
+    "simulator-x86_64-extension-plist"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "device-sign-TopShelf",
+    "device-sign-app",
+    "device-adhoc-app",
+    "device-adhoc-TopShelf",
+    "device-sign-id-TopShelf",
+    "device-sign-id-app",
+    "device-sign-id-check-app",
+    "device-sign-id-check-TopShelf",
+    "simulator-sign-TopShelf",
+    "simulator-sign-app",
+    "simulator-adhoc-app",
+    "simulator-adhoc-TopShelf",
+    "simulator-sign-id-TopShelf",
+    "simulator-sign-id-app",
+    "simulator-sign-id-check-app",
+    "simulator-sign-id-check-TopShelf",
+    "simulator-x86_64-sign-TopShelf",
+    "simulator-x86_64-sign-app",
+    "simulator-x86_64-adhoc-app",
+    "simulator-x86_64-adhoc-TopShelf",
+    "simulator-x86_64-sign-id-TopShelf",
+    "simulator-x86_64-sign-id-app",
+    "simulator-x86_64-sign-id-check-app",
+    "simulator-x86_64-sign-id-check-TopShelf"
+   ],
+   "output_ids": [
+    "device-signed-exe",
+    "simulator-signed-exe",
+    "simulator-x86_64-signed-exe"
+   ]
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or simulator host; nothing was executed, so no focus update, remote press, playback, controller event or Top Shelf load is verified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-actool-brand-assets",
+   "stage": "resource_processing",
+   "description": "the Linux actool stand-in must reject the tvOS brand-assets catalogue (no layered image stack writer): no Assets.car, no tvOS icon or Top Shelf image",
+   "command_id": "neg-actool-brand-assets",
+   "expected_failure": "unsupported platform 'appletvos'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-gate-27.1",
+   "stage": "link",
+   "description": "the 028 gate at floor 27.1 must reject the 27.0 device binary",
+   "command_id": "device-gate-27.1",
+   "expected_failure": "below the tvOS floor 27.1",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appex-wrong-folder-device",
+   "stage": "packaging",
+   "description": "device: Top Shelf extension moved from PlugIns to Frameworks must be rejected",
+   "command_id": "neg-appex-wrong-folder-device",
+   "expected_failure": "sits in one of",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-extension-point-device",
+   "stage": "packaging",
+   "description": "device: extension Info.plist without an NSExtension dictionary must be rejected",
+   "command_id": "neg-no-extension-point-device",
+   "expected_failure": "appex Info.plist has NSExtension with an extension point",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-extension-point-device",
+   "stage": "packaging",
+   "description": "device: extension point com.apple.widgetkit-extension instead of the Top Shelf point must be rejected",
+   "command_id": "neg-wrong-extension-point-device",
+   "expected_failure": "FAIL Top Shelf extension point is",
+   "result": "pass"
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-device",
+   "stage": "packaging",
+   "description": "device: CFBundlePrimaryIcon names a stack that Assets.car does not hold must be rejected",
+   "command_id": "neg-icon-not-in-assets-car-device",
+   "expected_failure": "FAIL TVLab.app: CFBundleIconName No Such Icon is an app icon in Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-family-device",
+   "stage": "packaging",
+   "description": "device: Info.plist with UIDeviceFamily [1, 2] must be rejected",
+   "command_id": "neg-ios-family-device",
+   "expected_failure": "FAIL UIDeviceFamily",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-orientations-device",
+   "stage": "packaging",
+   "description": "device: Info.plist with the iOS-only UISupportedInterfaceOrientations key must be rejected",
+   "command_id": "neg-ios-orientations-device",
+   "expected_failure": "FAIL no iOS-only Info.plist keys",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "stage": "link",
+   "description": "device: bundle asserted as appletvsimulator must be rejected",
+   "command_id": "neg-wrong-platform-device",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform appletvsimulator",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "stage": "link",
+   "description": "device: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-device",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "stage": "link",
+   "description": "device: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-device",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api-device",
+   "stage": "compile",
+   "description": "device: UIDevice.orientation (API_UNAVAILABLE(tvos, visionos)) must not compile",
+   "command_id": "neg-ios-only-api-device",
+   "expected_failure": "is unavailable in tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-coremotion-device",
+   "stage": "compile",
+   "description": "device: import CoreMotion (not in the tvOS SDK) must not compile",
+   "command_id": "neg-coremotion-device",
+   "expected_failure": "no such module 'CoreMotion'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appex-wrong-folder-simulator",
+   "stage": "packaging",
+   "description": "simulator: Top Shelf extension moved from PlugIns to Frameworks must be rejected",
+   "command_id": "neg-appex-wrong-folder-simulator",
+   "expected_failure": "sits in one of",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-extension-point-simulator",
+   "stage": "packaging",
+   "description": "simulator: extension Info.plist without an NSExtension dictionary must be rejected",
+   "command_id": "neg-no-extension-point-simulator",
+   "expected_failure": "appex Info.plist has NSExtension with an extension point",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-extension-point-simulator",
+   "stage": "packaging",
+   "description": "simulator: extension point com.apple.widgetkit-extension instead of the Top Shelf point must be rejected",
+   "command_id": "neg-wrong-extension-point-simulator",
+   "expected_failure": "FAIL Top Shelf extension point is",
+   "result": "pass"
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-simulator",
+   "stage": "packaging",
+   "description": "simulator: CFBundlePrimaryIcon names a stack that Assets.car does not hold must be rejected",
+   "command_id": "neg-icon-not-in-assets-car-simulator",
+   "expected_failure": "FAIL TVLab.app: CFBundleIconName No Such Icon is an app icon in Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-family-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist with UIDeviceFamily [1, 2] must be rejected",
+   "command_id": "neg-ios-family-simulator",
+   "expected_failure": "FAIL UIDeviceFamily",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-orientations-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist with the iOS-only UISupportedInterfaceOrientations key must be rejected",
+   "command_id": "neg-ios-orientations-simulator",
+   "expected_failure": "FAIL no iOS-only Info.plist keys",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted as appletvos must be rejected",
+   "command_id": "neg-wrong-platform-simulator",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform appletvos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-simulator",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-simulator",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api-simulator",
+   "stage": "compile",
+   "description": "simulator: UIDevice.orientation (API_UNAVAILABLE(tvos, visionos)) must not compile",
+   "command_id": "neg-ios-only-api-simulator",
+   "expected_failure": "is unavailable in tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-coremotion-simulator",
+   "stage": "compile",
+   "description": "simulator: import CoreMotion (not in the tvOS SDK) must not compile",
+   "command_id": "neg-coremotion-simulator",
+   "expected_failure": "no such module 'CoreMotion'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appex-wrong-folder-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Top Shelf extension moved from PlugIns to Frameworks must be rejected",
+   "command_id": "neg-appex-wrong-folder-simulator-x86_64",
+   "expected_failure": "sits in one of",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-extension-point-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: extension Info.plist without an NSExtension dictionary must be rejected",
+   "command_id": "neg-no-extension-point-simulator-x86_64",
+   "expected_failure": "appex Info.plist has NSExtension with an extension point",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-extension-point-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: extension point com.apple.widgetkit-extension instead of the Top Shelf point must be rejected",
+   "command_id": "neg-wrong-extension-point-simulator-x86_64",
+   "expected_failure": "FAIL Top Shelf extension point is",
+   "result": "pass"
+  },
+  {
+   "id": "neg-icon-not-in-assets-car-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: CFBundlePrimaryIcon names a stack that Assets.car does not hold must be rejected",
+   "command_id": "neg-icon-not-in-assets-car-simulator-x86_64",
+   "expected_failure": "FAIL TVLab.app: CFBundleIconName No Such Icon is an app icon in Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-family-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Info.plist with UIDeviceFamily [1, 2] must be rejected",
+   "command_id": "neg-ios-family-simulator-x86_64",
+   "expected_failure": "FAIL UIDeviceFamily",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-orientations-simulator-x86_64",
+   "stage": "packaging",
+   "description": "simulator-x86_64: Info.plist with the iOS-only UISupportedInterfaceOrientations key must be rejected",
+   "command_id": "neg-ios-orientations-simulator-x86_64",
+   "expected_failure": "FAIL no iOS-only Info.plist keys",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted as appletvos must be rejected",
+   "command_id": "neg-wrong-platform-simulator-x86_64",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform appletvos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-simulator-x86_64",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-simulator-x86_64",
+   "stage": "link",
+   "description": "simulator-x86_64: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-simulator-x86_64",
+   "expected_failure": "FAIL app: LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api-simulator-x86_64",
+   "stage": "compile",
+   "description": "simulator-x86_64: UIDevice.orientation (API_UNAVAILABLE(tvos, visionos)) must not compile",
+   "command_id": "neg-ios-only-api-simulator-x86_64",
+   "expected_failure": "is unavailable in tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-coremotion-simulator-x86_64",
+   "stage": "compile",
+   "description": "simulator-x86_64: import CoreMotion (not in the tvOS SDK) must not compile",
+   "command_id": "neg-coremotion-simulator-x86_64",
+   "expected_failure": "no such module 'CoreMotion'",
+   "result": "pass"
+  },
+  {
+   "id": "ctl-ios-only-api-ios",
+   "stage": "compile",
+   "description": "control: the same ios_only_api.swift compiles for iOS, so the tvOS failure is platform-specific",
+   "command_id": "ctl-ios-only-api-ios",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "ctl-coremotion-ios",
+   "stage": "compile",
+   "description": "control: the same coremotion.swift compiles for iOS, so the tvOS failure is platform-specific",
+   "command_id": "ctl-coremotion-ios",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "stage": "link",
+   "description": "arm64-apple-tvos object linked against the AppleTVSimulator SDK must fail",
+   "command_id": "neg-device-triple-simulator-sdk",
+   "expected_failure": "incompatible with",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "avplayer",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avplayer",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avplayer",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "avkit",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avkit",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "avkit",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "gamecontroller",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "gamecontroller",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "gamecontroller",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "tvuikit",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tvuikit",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tvuikit",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "tvservices",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tvservices",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tvservices",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tvservices",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "tv-brand-assets",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "tvOS device arm64, simulator arm64 and simulator x86_64 (deployment 27.0) builds of examples/tvos-lab with its Top Shelf extension, linking ShareCore, compiled, linked, were bundled with the appex, signed ad hoc on Linux (extension then app, checked with scripts/signing/adhoc.py) under PlugIns and passed the Mach-O, Info.plist and bundle assertions: {'device': True, 'simulator': True, 'simulator-x86_64': True}. The device build also passed the 028 canary gate. 38 negative and control tests. An Assets.car with the App Icon and Top Shelf Image brand assets (layered image stacks) from the INIX-162 Linux writer is in the app bundle and parses with scripts/assets/car.py, and the bundle's Info.plist carries CFBundleIcons and TVTopShelfImage. Nothing was executed; CoreUI loading of that car, the radiosity renditions (INIX-239), nibs and shaders were not checked or built."
+ }
+}

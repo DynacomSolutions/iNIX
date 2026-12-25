@@ -1,0 +1,152 @@
+# 10.INIX-694: Mac oracle 43609628500 (scripts/darwinuser/oracle694f.sh at 5985ba29, xcode27 runner, iOS simulator): the helper's staging setattrlist (common 0x470000, FSOPT_NOFOLLOW, 64-byte buffer from dxrun run h2p) replayed. Boot status lines dropped.
+=== INIX-694f begin
+26.5
+Xcode 26.0
+*** Terminating app due to uncaught exception 'NSFileHandleOperationException', reason: '*** -[_NSStdIOFileHandle writeData:]: Broken pipe'
+*** First throw call stack:
+(
+)
+libc++abi: terminating due to uncaught exception of type NSException
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+--- build-sim
+--- build-sim exit 0
+--- build-host
+--- build-host exit 0
+--- boot
+Monitoring boot status for inix-694f (0953A12A-3643-48B5-A4A2-1B1F0BDE44AC).
+Booting device...
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+--- boot exit 0
+--- sim-plain
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 0
+before: getattrlist owner 501 group 20 accessmask 40700 flags 0 extsec length 0
+before: acl none (errno 2)
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 20 mode 755 flags 0
+after: getattrlist owner 501 group 20 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- sim-plain exit 0
+--- host-plain
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 0
+before: getattrlist owner 501 group 20 accessmask 40700 flags 0 extsec length 0
+before: acl none (errno 2)
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 20 mode 755 flags 0
+after: getattrlist owner 501 group 20 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- host-plain exit 0
+--- root-plain
+ids: uid 0 euid 0 gid 0 egid 0
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 0
+before: getattrlist owner 501 group 20 accessmask 40700 flags 0 extsec length 0
+before: acl none (errno 2)
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 0 mode 755 flags 0
+after: getattrlist owner 501 group 0 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- root-plain exit 0
+--- host-g1000-plain
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 0
+before: getattrlist owner 501 group 20 accessmask 40700 flags 0 extsec length 0
+before: acl none (errno 2)
+setattrlist -> -1 errno 1 (Operation not permitted)
+after: stat uid 501 gid 20 mode 700 flags 0
+after: getattrlist owner 501 group 20 accessmask 40700 flags 0 extsec length 0
+after: acl none (errno 2)
+--- host-g1000-plain exit 0
+--- sim-acl
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 8000
+before: getattrlist owner 501 group 20 accessmask 40700 flags 8000 extsec length 68
+before: acl !#acl 1
+group:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete
+
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 20 mode 755 flags 0
+after: getattrlist owner 501 group 20 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- sim-acl exit 0
+--- host-acl
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 8000
+before: getattrlist owner 501 group 20 accessmask 40700 flags 8000 extsec length 68
+before: acl !#acl 1
+group:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete
+
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 20 mode 755 flags 0
+after: getattrlist owner 501 group 20 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- host-acl exit 0
+--- root-acl
+ids: uid 0 euid 0 gid 0 egid 0
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 8000
+before: getattrlist owner 501 group 20 accessmask 40700 flags 8000 extsec length 68
+before: acl !#acl 1
+group:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete
+
+setattrlist -> 0 errno 0 (ok)
+after: stat uid 501 gid 0 mode 755 flags 0
+after: getattrlist owner 501 group 0 accessmask 40755 flags 0 extsec length 0
+after: acl none (errno 2)
+--- root-acl exit 0
+--- host-g1000-acl
+ids: uid 501 euid 501 gid 20 egid 20
+call: common 470000 options 1 size 64
+before: stat uid 501 gid 20 mode 700 flags 8000
+before: getattrlist owner 501 group 20 accessmask 40700 flags 8000 extsec length 68
+before: acl !#acl 1
+group:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete
+
+setattrlist -> -1 errno 1 (Operation not permitted)
+after: stat uid 501 gid 20 mode 700 flags 8000
+after: getattrlist owner 501 group 20 accessmask 40700 flags 8000 extsec length 68
+after: acl !#acl 1
+group:ABCDEFAB-CDEF-ABCD-EFAB-CDEF0000000C:everyone:12:deny:delete
+
+--- host-g1000-acl exit 0
+=== INIX-694f end

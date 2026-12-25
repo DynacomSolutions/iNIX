@@ -1,0 +1,48 @@
+Setting temp directory to '<repo-root>/.data/_host/tmp/run-a44b0c3f53-c-553b6100a5/UnrealBuildTool/adf0f92e'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+.zshrc is missing. Falling back to .bash_profile.
+Unable to find valid SDK(s) for Android:
+  Found Sdk Version, MinRequired=r27c, MaxRequired=r29.
+  Found AutoSdk Version, Required=r27c.
+        Registering build platform: Android - buildable: False
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+IOS Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: IOS - buildable: True
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+        Registering build platform: Linux - buildable: False
+        Registering build platform: LinuxArm64 - buildable: False
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+Mac Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: Mac - buildable: True
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+TVOS Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: TVOS - buildable: True
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+        Registering build platform: Win64 - buildable: False
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+VisionOS Installed SDK(s): MinVersion_Sdk=15.3.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: VisionOS - buildable: True
+    Registering build platform: UnrealBuildTool.WasmPlatformFactory
+Wasm emsdk: /opt/unreal/5.9/Engine/Platforms/Wasm/NoEmsdk (none found; not an AutoSDK folder)
+Wasm needs emscripten 6.0.10 (emsdk). Set WASM_EMSDK_ROOT (or EMSDK) to an emsdk folder with 'emsdk install 6.0.10' and 'emsdk activate 6.0.10' done, or place it at $(UE_SDKS_ROOT)/HostMac/Wasm/6.0.10 (or its Emscripten subfolder). Looked at: /opt/unreal/5.9/Engine/Platforms/Wasm/NoEmsdk (installed version: none)
+Unable to find valid SDK(s) for Wasm:
+  Found Sdk Version, Required=6.0.10.
+  Found AutoSdk Version, Required=6.0.10.
+Wasm needs emscripten 6.0.10 (emsdk). Set WASM_EMSDK_ROOT (or EMSDK) to an emsdk folder with 'emsdk install 6.0.10' and 'emsdk activate 6.0.10' done, or place it at $(UE_SDKS_ROOT)/HostMac/Wasm/6.0.10 (or its Emscripten subfolder). Looked at: /opt/unreal/5.9/Engine/Platforms/Wasm/NoEmsdk (installed version: none)
+        Registering build platform: Wasm - buildable: False
+##PlatformValidate: Mac VALID 
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Result: Succeeded
+
+Timeline:
+[2147483.647] +26.555 UnrealBuildTool
+ 2147483.647          [2147483.647] +25.385 Main
+ 2147483.647           2147483.647          [2147483.647] +10.348 XmlConfig.ReadConfigFiles()
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.305 Find target files
+ 2147483.647           2147483.647          [2147483.647]  +0.999 AddTelemetry
+ 2147483.647           2147483.647          [2147483.647]  +0.064 SingleInstanceMutex.Acquire()
+ 2147483.647           2147483.647          [2147483.647]  +9.483 RegisterPlatforms
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +9.483 UEBuildPlatform.RegisterPlatforms()
+ 2147483.647          [2147483.647]  +0.099 FileMetadataPrefetch.Stop()
+ 2147483.647          [2147483.647]  +0.135 TelemetryService.FlushEvents

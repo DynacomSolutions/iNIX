@@ -1,0 +1,294 @@
+# 10.INIX-694 Mac oracle: xctest-oracle.yml run 42109098709 (xcode27, watchOS 27.0 24R362, Apple Watch Series 11 46mm), oracle674.sh INIX-694 section.
+# Trimmed: repeated bootstatus polls, 'Unable to create bundleRef' and extension-point binding-map lines are dropped; helper-print environment is cut to its first lines.
+=== INIX-694 watchos LSD
+--- boot
+Monitoring boot status for inix-694 (E6CCF0C6-FE2D-4517-A5BB-B42394265B29).
+Booting device...
+[2026-11-05 21:32:13 +0000] Status=0, isTerminal=NO, Elapsed=00:00.
+	Booting
+
+[2026-11-05 21:32:15 +0000] Status=2, isTerminal=NO, Elapsed=00:02.
+
+[2026-11-05 21:32:29 +0000] Status=4, isTerminal=NO, Elapsed=00:16.
+	Waiting on System App
+
+[2026-11-05 21:32:30 +0000] Status=4, isTerminal=NO, Elapsed=00:17.
+	Waiting on System App
+
+[2026-11-05 21:32:31 +0000] Status=4, isTerminal=NO, Elapsed=00:18.
+	Waiting on System App
+
+[2026-11-05 21:32:32 +0000] Status=4, isTerminal=NO, Elapsed=00:19.
+	Waiting on System App
+
+[2026-11-05 21:32:33 +0000] Status=4, isTerminal=NO, Elapsed=00:20.
+	Waiting on System App
+
+[2026-11-05 21:32:34 +0000] Status=4, isTerminal=NO, Elapsed=00:21.
+	Waiting on System App
+
+[2026-11-05 21:32:35 +0000] Status=4, isTerminal=NO, Elapsed=00:22.
+	Waiting on System App
+
+[2026-11-05 21:32:36 +0000] Status=4, isTerminal=NO, Elapsed=00:23.
+	Waiting on System App
+
+[2026-11-05 21:32:37 +0000] Status=4, isTerminal=NO, Elapsed=00:24.
+	Waiting on System App
+
+[2026-11-05 21:32:38 +0000] Status=4, isTerminal=NO, Elapsed=00:25.
+	Waiting on System App
+
+[2026-11-05 21:32:39 +0000] Status=4, isTerminal=NO, Elapsed=00:26.
+	Waiting on System App
+
+[2026-11-05 21:32:40 +0000] Status=4, isTerminal=NO, Elapsed=00:27.
+	Waiting on System App
+
+[2026-11-05 21:32:41 +0000] Status=4, isTerminal=NO, Elapsed=00:28.
+	Waiting on System App
+
+[2026-11-05 21:32:42 +0000] Status=4, isTerminal=NO, Elapsed=00:29.
+	Waiting on System App
+
+[2026-11-05 21:32:43 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:30.
+	Finished
+
+--- boot exit 0
+--- lsd-store-wait
+csstore after 32 s
+--- lsd-store-wait exit 0
+--- lsd-store
+total 17480
+drwxr-xr-x  5 admin  staff      160 Nov  5 13:32 .
+drwxr-xr-x  6 admin  staff      192 Nov  5 13:32 ..
+-rw-rw----  1 admin  staff  4444248 Nov  5 13:32 SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore
+-rw-rw----  1 admin  staff  4489216 Nov  5 13:32 com.apple.LaunchServices-33554481-v2.csstore
+-rw-r--r--  1 admin  staff    12288 Nov  5 13:32 com.apple.LaunchServices.unregisteredtypes-501.db
+--- lsd-store exit 0
+--- lsd-log
+getpwuid_r did not find a match for uid 501
+2026-11-05 13:32:14.672 Df lsd[1737:24a2] [com.apple.launchservices:db] void _LSDatabaseCreateRecoveryFile(NSURL *__strong): Successfully created recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com.apple.LaunchServices.error
+2026-11-05 13:32:14.676 E  lsd[1737:24a2] [com.apple.launchservices:db] _CSStoreCreateWithURL failed with error Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices-33554481-v2.csstore” couldn’t be opened because there is no such file." UserInfo={NSFilePath=<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com.apple.La
+2026-11-05 13:32:14.677 E  lsd[1737:24a2] [com.apple.launchservices:db] _LSDatabaseCreateFromPersistentStoreIgnoringRecoveryFile failed with error Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices-33554481-v2.csstore” couldn’t be opened because there is no such file." UserInfo={NSFilePath=<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394
+2026-11-05 13:32:14.691 E  lsd[1737:24a2] [com.apple.launchservices:default] Secured device number is zero for <FSNode 0x103806380> { isDir = y, path = '/private/preboot' }
+2026-11-05 13:32:14.732 E  lsd[1737:24a2] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/MobileCoreTypes.bundle/
+2026-11-05 13:32:16.681 E  lsd[1737:24a2] [com.apple.launchservices:db] Error -50 registering path /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/MobileCoreTypes.bundle
+2026-11-05 13:32:16.716 Df lsd[1737:24a2] [com.apple.launchservices:db] Done reregistering extension points
+2026-11-05 13:32:16.728 Df lsd[1737:24a2] [com.apple.launchservices:db] Registered 24 new canonical strings from string localizer <_LSStringLocalizer 0x10380f600> { 'CoreServices.framework'; <_LSStringsFileContent 0x10380fdb0> { 1 localizations loaded: en } }
+2026-11-05 13:32:16.728 Df lsd[1737:24a2] [com.apple.launchservices:appinstallation] #LSDatabaseBuilder Seeding database with UID: 501, EUID 501
+2026-11-05 13:32:16.967 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.AppStoreTrampoline/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:16.977 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.AXRemoteViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:16.994 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.campo/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.007 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.campo.CampoWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.017 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.CarouselLiveActivitiesAlertUI/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.025 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.Celebrations/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.034 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.Celebrations.Widget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.043 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.clockface/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.049 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.ctkui/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.051 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.DataMigrationMonitor/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.059 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.DateComplicationsHost/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.066 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.DateComplicationsHost.DateComplications/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.067 E  lsd[1737:2566] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/Applications/DateComplicationsHost.app/PlugIns/DateComplicationsExtension.appex/
+2026-11-05 13:32:17.084 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.datadetectors.DDActionsService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.094 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.FitnessNotifications/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.143 Df lsd[1737:256a] [com.apple.appinstallation:TransactionLog] com.apple.gamecenter/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.155 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.CloudKit.ShareBear/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.170 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.Mandrake/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.177 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.MobileSMS/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.179 E  lsd[1737:24ba] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/Applications/MobileSMS.app/
+2026-11-05 13:32:17.189 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.NanoCalculator.watchkitapp/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.195 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoCalculator.watchkitapp.NanoCalculatorWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.204 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoContacts/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.223 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.NanoContacts.NCABIntentsExtension/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.229 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoMailComposeService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.237 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoMaps/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.250 Df lsd[1737:256a] [com.apple.appinstallation:TransactionLog] com.apple.NanoMaps.NanoMapsWidgetKitComplications/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.261 Df lsd[1737:256a] [com.apple.appinstallation:TransactionLog] com.apple.NanoMedications/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.287 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.NanoMedications.NanoMedicationsWidgetExtension/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.292 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoMessageUIViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.302 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.nanomusicrecognition/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.337 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.nanomusicrecognition.NanoMusicRecognitionWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.350 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.nanonews/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.358 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.nanonews.widget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.382 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.NanoNowPlaying/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.397 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.NanoNowPlaying.widgets/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.416 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.NanoNowPlayingViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.438 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.NanoSettings/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.458 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoSettings.NanoSettingsIntents/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.471 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoSettings.NanoSettingsWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.484 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.nanosharing.NanoSharing/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.490 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.nanosharing.NanoSharing.NearbyExampleExtension/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.508 Df lsd[1737:256a] [com.apple.appinstallation:TransactionLog] com.apple.NanoTextSizeViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.514 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.NanoTranslate/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.523 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NanoTranslate.Widget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.539 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.NowExercising.watchkitapp/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.553 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.PreBoard/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.559 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.PreviewShell/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.562 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.QuickboardViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.586 Df lsd[1737:2567] [com.apple.appinstallation:TransactionLog] com.apple.ReBoard/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.591 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SafariViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.615 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SafetyMonitorApp/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.635 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SafetyMonitorApp.SuggestionWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.636 E  lsd[1737:2568] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/Applications/SafetyMonitorApp.app/PlugIns/SafetyMonitorSuggestionWidgetExtension.appex/
+2026-11-05 13:32:17.658 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SafetyMonitorApp.WatchLiveActivities/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.659 E  lsd[1737:2568] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/Applications/SafetyMonitorApp.app/PlugIns/WatchLiveActivitiesExtension.appex/
+2026-11-05 13:32:17.676 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.shortcuts.watch/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.697 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.shortcuts.watch.ShortcutsWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.709 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SOSApp/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.722 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.SOSApp.SOSWidget/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.758 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.StoreKitUIService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.765 Df lsd[1737:2568] [com.apple.appinstallation:TransactionLog] com.apple.chrono.WidgetRenderer-Activities/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.769 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.chrono.WidgetRenderer-Default/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.788 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.chrono.WidgetRenderer-Snapshots/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.791 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.workflowuiwatch/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.796 Df lsd[1737:2566] [com.apple.appinstallation:TransactionLog] com.apple.WorkoutRemoteViewService/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.804 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.AccessibilityUIServer/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.821 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.AccessibilityUIServer.AccessibilityControlsExtension/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.835 Df lsd[1737:24a4] [com.apple.appinstallation:TransactionLog] com.apple.AccessibilityUIServer.AccessibilityAppIntents/Unknown Persona:5:4:1:1:registering app extension
+2026-11-05 13:32:17.848 Df lsd[1737:24ba] [com.apple.appinstallation:TransactionLog] com.apple.Carousel/Unknown Persona:5:4:1:1:registering app bundle
+2026-11-05 13:32:17.851 E  lsd[1737:24ba] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/Carousel.app/
+grep: stdout: Broken pipe
+--- lsd-log exit 0
+--- lsd-log-all
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-05 13:32:14.497 Df lsd[1737:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24R362 - 612 - 0x4
+2026-11-05 13:32:14.497 E  lsd[1737:24a2] [com.apple.launchservices:default] setiopolicy_np failed (1), continuing and hoping for the best
+2026-11-05 13:32:14.498 Df lsd[1737:24a2] [com.apple.launchservices:default] lsd starting with schema version 33554481 for effective user 501
+2026-11-05 13:32:14.498 A  lsd[1737:24a2] (libsystem_containermanager.dylib) container_system_path_for_identifier
+2026-11-05 13:32:14.500 Df lsd[1737:24a2] [com.apple.containermanager:xpc] Requesting container lookup; class = 12, identifier = com.apple.lsd, group_identifier = (null), create = 1, temp = 0, euid = 501, uid = 501
+2026-11-05 13:32:14.500 A  lsd[1737:24a2] (libsystem_containermanager.dylib) container_query_t
+2026-11-05 13:32:14.500 Df lsd[1737:24a2] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 12, identifier = [com.apple.lsd](1), gidentifier = [(null)](0), flags = 900000003
+2026-11-05 13:32:14.668 Df lsd[1737:24a2] [com.apple.containermanager:sandbox] Consumed sandbox extension; path = [<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/Containers/Data/System/19DF18C4-320E-4D92-88D4-95612AC8DFA4], handle = 0
+2026-11-05 13:32:14.668 A  lsd[1737:24a2] (libsystem_containermanager.dylib) container_copy_object
+2026-11-05 13:32:14.668 Df lsd[1737:24a2] [com.apple.containermanager:unspecified] container_system_path_for_identifier: success
+2026-11-05 13:32:14.669 A  lsd[1737:24a2] (libsystem_containermanager.dylib) container_query_t
+2026-11-05 13:32:14.669 Df lsd[1737:24a2] [com.apple.containermanager:query] Query; personaid = 4294967295, type = NOPERSONA, name = <unknown>, origin [pid = 0, personaid = 0], proximate [pid = 0, personaid = 0], euid = 501, uid = 501, class = 10, identifier = [(null)](0), gidentifier = [(null)](0), flags = 900000003
+2026-11-05 13:32:14.671 A  lsd[1737:24a2] (libsystem_containermanager.dylib) container_copy_sandbox_token
+2026-11-05 13:32:14.671 Df lsd[1737:24a2] [com.apple.launchservices:db] Successfully removed recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com.apple.LaunchServices.syncInterrupted
+2026-11-05 13:32:14.672 Df lsd[1737:24a2] [com.apple.launchservices:db] void _LSDatabaseCreateRecoveryFile(NSURL *__strong): Successfully created recovery file <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com.apple.LaunchServices.error
+2026-11-05 13:32:14.675 Df lsd[1737:24a2] [com.apple.xpc:connection] [0x103835040] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-11-05 13:32:14.676 E  lsd[1737:24a2] [com.apple.launchservices:db] _CSStoreCreateWithURL failed with error Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices-33554481-v2.csstore” couldn’t be opened because there is no such file." UserInfo={NSFilePath=<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com.apple.La
+2026-11-05 13:32:14.677 E  lsd[1737:24a2] [com.apple.launchservices:db] _LSCreateStoreWithFileContents Failed with error Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices-33554481-v2.csstore” couldn’t be opened because there is no such file." UserInfo={NSFilePath=<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd/com
+2026-11-05 13:32:14.677 E  lsd[1737:24a2] [com.apple.launchservices:db] _LSDatabaseCreateFromPersistentStoreIgnoringRecoveryFile failed with error Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.LaunchServices-33554481-v2.csstore” couldn’t be opened because there is no such file." UserInfo={NSFilePath=<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394
+2026-11-05 13:32:14.679 Df lsd[1737:24a2] [com.apple.launchservices:db] Registering CoreTypes bundle
+2026-11-05 13:32:14.681 Df lsd[1737:24a2] [com.apple.launchservices:default] adding container for <FSNode 0x103806440> { isDir = y, path = '/Volumes/Xcode' }
+2026-11-05 13:32:14.682 Df lsd[1737:24a2] [com.apple.launchservices:default] Adding database record for volume <FSNode 0x103806440> { isDir = y, path = '/Volumes/Xcode' } with volume ID 16777222
+2026-11-05 13:32:14.690 Df lsd[1737:24a2] [com.apple.launchservices:default] Found secured device number 16777240 for <FSNode 0x1038062a0> { isDir = y, path = '/' }
+2026-11-05 13:32:14.691 E  lsd[1737:24a2] [com.apple.launchservices:default] Could not get non-fictional device number: Error Domain=NSCocoaErrorDomain Code=260 "The file “preboot” couldn’t be opened because there is no such file." UserInfo={NSURL=file:///private/preboot/, NSFilePath=/private/preboot, NSUnderlyingError=0x103a830c0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"
+2026-11-05 13:32:14.691 E  lsd[1737:24a2] [com.apple.launchservices:default] Secured device number is zero for <FSNode 0x103806380> { isDir = y, path = '/private/preboot' }
+2026-11-05 13:32:14.732 E  lsd[1737:24a2] [com.apple.launchservices:default] LSStringLocalizer development region English not found in localizations available for bundle file:///Volumes/Xcode/Runtimes/watchOS%2027.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/MobileCoreTypes.bundle/
+2026-11-05 13:32:14.742 Df lsd[1737:24a2] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-11-05 13:32:16.400 Df lsd[1737:24a2] [com.apple.appinstallation:TransactionLog] com.apple.mobilecoretypes/Unknown Persona:5:5:1:1:Building bundle record for app
+2026-11-05 13:32:16.400 Df lsd[1737:24a2] [com.apple.launchservices:appinstallation] No bundles to remove for com.apple.mobilecoretypes
+2026-11-05 13:32:16.405 Df lsd[1737:24a2] [com.apple.appinstallation:TransactionLog] com.apple.mobilecoretypes/Unknown Persona:5:5:2:0:Built bundle record for app
+2026-11-05 13:32:16.558 Df lsd[1737:24a2] [com.apple.coreservicesstore:GC] GCing and writing store 0x103850908 with writer 0x16cf4a250
+2026-11-05 13:32:16.611 Df lsd[1737:24a2] (libMobileGestalt.dylib) Could not get unique chip ID
+2026-11-05 13:32:16.612 Df lsd[1737:24a2] [com.apple.xpc:connection] [0x103835a40] activating connection: mach=true listener=false peer=false name=com.apple.iconservices
+2026-11-05 13:32:16.681 E  lsd[1737:24a2] [com.apple.launchservices:db] Error -50 registering path /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/MobileCoreTypes.bundle
+2026-11-05 13:32:16.681 Df lsd[1737:24a2] [com.apple.launchservices:db] Registering extension points
+2026-11-05 13:32:16.689 E  lsd[1737:24a2] [com.apple.launchservices:registration] couldn't set declaring framework of extension point com.apple.printing.discovery: Error Domain=NSCocoaErrorDomain Code=260 "The file “PrintKitUI.framework” couldn’t be opened because there is no such file." UserInfo={NSURL=file:///System/Library/PrivateFrameworks/PrintKitUI.framework, NSFilePath=/System/Library/Priva
+Child process terminated with signal 13: Broken pipe
+--- lsd-log-all exit 0
+--- installd-log
+getpwuid_r did not find a match for uid 501
+2026-11-05 13:32:16.791 Df installd[1758:256c] [com.apple.xpc:connection] [0x10545c500] activating connection: mach=false listener=false peer=false name=com.apple.MobileInstallationHelperService
+2026-11-05 13:32:16.850 Df com.apple.MobileInstallationHelperService[1759:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24R362 - 612 - 0x4
+2026-11-05 13:32:16.850 A  com.apple.MobileInstallationHelperService[1759:2573] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-11-05 13:32:16.852 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = (null), group_identifier = systemgroup.com.apple.mobile.installationhelperlogs, create = 1, temp = 0, euid = 501, uid = 501
+2026-11-05 13:32:16.852 A  com.apple.MobileInstallationHelperService[1759:2573] (libsystem_containermanager.dylib) container_query_t
+2026-11-05 13:32:16.852 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), gidentifier = [systemgroup.com.apple.mobile.installationhelperlogs](1), flags = 900000003
+2026-11-05 13:32:16.854 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.containermanager:sandbox] Consumed sandbox extension; path = [<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/Containers/Shared/SystemGroup/EEB5D4FD-235C-4E0C-96E9-81772E34A9DE], handle = 0
+2026-11-05 13:32:16.854 A  com.apple.MobileInstallationHelperService[1759:2573] (libsystem_containermanager.dylib) container_copy_object
+2026-11-05 13:32:16.854 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-11-05 13:32:16.855 F  com.apple.MobileInstallationHelperService[1759:2573] [com.apple.defaults:User Defaults] Could not resolve UID for user "mobile".
+2026-11-05 13:32:16.855 A  com.apple.MobileInstallationHelperService[1759:2573] (libsystem_trace.dylib) Activity for state dumps
+2026-11-05 13:32:16.855 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.xpc:connection] [0x105810500] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-11-05 13:32:16.856 A  com.apple.MobileInstallationHelperService[1759:2573] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-11-05 13:32:16.856 Df com.apple.MobileInstallationHelperService[1759:2573] [com.apple.xpc:connection] [0x105810b40] activating connection: mach=false listener=true peer=false name=com.apple.MobileInstallationHelperService
+2026-11-05 13:32:16.857 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.xpc:connection] [0x105810c80] activating connection: mach=false listener=false peer=true name=com.apple.MobileInstallationHelperService.peer[1758].0x105810c80
+2026-11-05 13:32:16.857 Df installd[1758:256c] [com.apple.xpc:connection] [0x10545c640] activating connection: mach=false listener=false peer=false name=com.apple.MobileInstallationHelperService
+2026-11-05 13:32:16.857 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.xpc:connection] [0x105810dc0] activating connection: mach=false listener=false peer=true name=com.apple.MobileInstallationHelperService.peer[1758].0x105810dc0
+2026-11-05 13:32:16.858 Df installd[1758:256c] [com.apple.xpc:connection] [0x10545c780] activating connection: mach=false listener=false peer=false name=com.apple.MobileInstallationHelperService
+2026-11-05 13:32:16.858 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.xpc:connection] [0x105810f00] activating connection: mach=false listener=false peer=true name=com.apple.MobileInstallationHelperService.peer[1758].0x105810f00
+2026-11-05 13:32:16.935 Df installd[1758:2577] (MobileSystemServices) 0x16b4b3000 -[MIClientConnection rebuildBuiltInContentMappingWithCompletion:]: Rebuild built-in content mapping requested by client lsd (pid 1737 (501/20))
+2026-11-05 13:32:29.731 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.xpc:connection] [0x105810780] activating connection: mach=false listener=false peer=true name=com.apple.MobileInstallationHelperService.peer[1873].0x105810780
+2026-11-05 13:32:29.732 A  com.apple.MobileInstallationHelperService[1759:2575] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-11-05 13:32:29.732 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = (null), group_identifier = systemgroup.com.apple.installcoordinationd, create = 1, temp = 0, euid = 501, uid = 501
+2026-11-05 13:32:29.732 A  com.apple.MobileInstallationHelperService[1759:2575] (libsystem_containermanager.dylib) container_query_t
+2026-11-05 13:32:29.732 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), gidentifier = [systemgroup.com.apple.installcoordinationd](1), flags = 900000003
+2026-11-05 13:32:29.734 A  com.apple.MobileInstallationHelperService[1759:2575] (libsystem_containermanager.dylib) container_copy_object
+2026-11-05 13:32:29.734 Df com.apple.MobileInstallationHelperService[1759:2575] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+--- installd-log exit 0
+--- helper-jobs
+1758	0	com.apple.mobile.installd
+1737	0	com.apple.lsd
+1759	0	com.apple.MobileInstallationHelperService
+1713	0	com.apple.containermanagerd
+--- helper-jobs exit 0
+--- helper-print
+system/com.apple.MobileInstallationHelperService = {
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc
+	type = XPCService
+	state = running
+	bundle id = com.apple.MobileInstallationHelperService
+
+	program = /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+	global environment = {
+		(environment trimmed)
+	}
+
+	inherited environment = {
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.zwWYEi0DM1/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.uzS1gGKlvR/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.1aCo2YYgBl/com.apple.webinspectord_sim.socket
+	}
+
+	default environment = {
+		DYLD_FALLBACK_FRAMEWORK_PATH => /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data
+		DYLD_FALLBACK_LIBRARY_PATH => /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/tmp/
+	}
+
+	environment = {
+		XPC_SERVICE_NAME => com.apple.MobileInstallationHelperService
+	}
+		    1759      - 	com.apple.MobileInstallationHelperService
+		 0x3cb03    M   A   com.apple.MobileInstallationHelperService
+--- helper-print exit 0
+--- helper-procs
+  162 /usr/libexec/lsd runAsRoot
+  359 /usr/libexec/lsd
+  626 /System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/Contents/MacOS/com.apple.MobileInstallationHelperService
+ 1737 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd
+ 1758 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd
+ 1759 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+--- helper-procs exit 0
+--- lsd-files
+<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/Library/MobileInstallation:
+total 16
+drwxr-xr-x   7 admin  staff   224 Nov  5 13:32 .
+drwxr-xr-x  62 admin  staff  1984 Nov  5 13:32 ..
+drwxr-xr-x   2 admin  staff    64 Nov  5 13:32 BackedUpState
+drwxr-xr-x   2 admin  staff    64 Nov  5 13:32 Journal
+-rw-r--r--   1 admin  staff   394 Nov  5 13:32 LastBuildInfo.plist
+drwxr-xr-x   2 admin  staff    64 Nov  5 13:32 LaunchServicesOperations
+-rw-r--r--   1 admin  staff    69 Nov  5 13:32 LinkedParentBundles.plist
+
+<mac-home>/Library/Developer/CoreSimulator/Devices/E6CCF0C6-FE2D-4517-A5BB-B42394265B29/data/var/db/lsd:
+total 17480
+drwxr-xr-x  5 admin  staff      160 Nov  5 13:32 .
+drwxr-xr-x  6 admin  staff      192 Nov  5 13:32 ..
+-rw-rw----  1 admin  staff  4444248 Nov  5 13:32 SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore
+-rw-rw----  1 admin  staff  4489216 Nov  5 13:32 com.apple.LaunchServices-33554481-v2.csstore
+-rw-r--r--  1 admin  staff    12288 Nov  5 13:32 com.apple.LaunchServices.unregisteredtypes-501.db
+--- lsd-files exit 0
+--- shutdown
+--- shutdown exit 0
+--- delete
+--- delete exit 0
+=== INIX-694 end

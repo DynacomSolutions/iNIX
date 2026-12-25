@@ -1,0 +1,20 @@
++ id
+uid=1001(runner) gid=1001(runner) groups=1001(runner),27(sudo),100(users),123(docker)
++ grep -E '^(CapEff|CapBnd|Seccomp|NoNewPrivs)' /proc/self/status
+CapEff:	0000000000000000
+CapBnd:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
++ cat /proc/self/uid_map
+         0 2438725632      65536
++ ls -l /dev/kvm
+ls: cannot access '/dev/kvm': No such file or directory
++ hostname
+inix525-unconf
++ cd /tmp/w/repo
++ export WINE=/tmp/w/wine-11.19-amd64/bin/wine WINEPREFIX=/tmp/w/prefix WINEDLLOVERRIDES=mscoree,mshtml=d WINEDEBUG=-all DISPLAY=
++ WINE=/tmp/w/wine-11.19-amd64/bin/wine
++ WINEPREFIX=/tmp/w/prefix
++ WINEDLLOVERRIDES=mscoree,mshtml=d
++ WINEDEBUG=-all

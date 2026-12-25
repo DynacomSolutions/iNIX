@@ -1,0 +1,34 @@
+{
+ "row": "8.INIX-523",
+ "date": "2026-10-29",
+ "host": "macOS 26.5 25F71 arm64",
+ "rosetta_preinstalled": false,
+ "rosetta_install": "sudo -n softwareupdate --install-rosetta --agree-to-license: finished successfully, job VM only",
+ "cluster_change_needed": false,
+ "runs": {
+  "xcode26": {
+   "id": 40822535624,
+   "conclusion": "success"
+  },
+  "xcode27": {
+   "id": 40822539000,
+   "conclusion": "success"
+  }
+ },
+ "copies": {
+  "notarised": {
+   "archs": "x86_64 arm64",
+   "shell_arch_x86_64": "ALIVE after 4 s, translated (vmmap X86-64 translated, ps flags 0x34004)",
+   "open_arch_x86_64": "ALIVE after 4 s",
+   "spctl": "accepted, Notarized Developer ID",
+   "codesign_verify": "valid"
+  },
+  "adhoc": {
+   "archs": "x86_64 arm64",
+   "shell_arch_x86_64": "ALIVE after 4 s, translated (vmmap X86-64 translated, ps flags 0x34004)",
+   "open_arch_x86_64": "ALIVE after 4 s",
+   "spctl": "rejected exit 3 (expected)",
+   "codesign_verify": "valid"
+  }
+ }
+}

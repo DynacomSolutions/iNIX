@@ -1,0 +1,306 @@
+{
+ "actions": {
+  "DefaultTargetsIntent": {
+   "allowedTargets": [
+    {
+     "type": 0
+    }
+   ],
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.DefaultTargetsIntent",
+   "identifier": "DefaultTargetsIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe20DefaultTargetsIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Default targets"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "ExtensionIntent": {
+   "allowedTargets": [
+    {
+     "extensionPointIdentifier": "com.apple.appintents-extension",
+     "type": 3
+    },
+    {
+     "extensionPointIdentifier": "com.apple.widgetkit-extension",
+     "type": 3
+    }
+   ],
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ExtensionIntent",
+   "identifier": "ExtensionIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe15ExtensionIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Extension"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "ItemIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ItemIntent",
+   "identifier": "ItemIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe10ItemIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "item",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Item"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "ItemEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Item"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "MainOnlyIntent": {
+   "allowedTargets": [
+    {
+     "type": 1
+    }
+   ],
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.MainOnlyIntent",
+   "identifier": "MainOnlyIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe14MainOnlyIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Main only"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "ItemEntity": {
+   "allowedTargets": [
+    {
+     "type": 1
+    },
+    {
+     "extensionPointIdentifier": "com.apple.appintents-extension",
+     "type": 3
+    }
+   ],
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.ItemQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Item"
+   },
+   "effectiveBundleIdentifiers": [],
+   "entitySyncMetadata": {
+    "entitySyncType": 0
+   },
+   "fullyQualifiedTypeName": "EntProbe.ItemEntity",
+   "mangledTypeName": "8EntProbe10ItemEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "ItemEntity",
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "27A266a"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "ItemQuery": {
+   "allowedTargets": [
+    {
+     "type": 1
+    },
+    {
+     "extensionPointIdentifier": "com.apple.appintents-extension",
+     "type": 3
+    }
+   ],
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 66,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "ItemEntity",
+   "fullyQualifiedIdentifier": "EntProbe.ItemQuery",
+   "identifier": "ItemQuery",
+   "mangledTypeName": "8EntProbe9ItemQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "ItemQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "ItemEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

@@ -1,0 +1,784 @@
+{
+ "gaps": [
+  {
+   "class": "no-device",
+   "id": "device-install",
+   "owner": "8.INIX-263",
+   "status": "gap",
+   "what": "installd, amfid and launch of a development or ad hoc IPA on a physical iPhone, iPad or Apple TV: no device is attached to this host or the macOS VM, so nothing could be installed; cable (usbmuxd), network (Wi-Fi pairing, OTA over HTTPS) and device-service (lockdownd, Developer Mode, installation proxy) paths are all unexercised"
+  },
+  {
+   "class": "tooling",
+   "id": "apple-tooling-acceptance",
+   "owner": "8.INIX-264",
+   "status": "gap",
+   "what": "Apple's own acceptance of these IPAs: codesign --verify and spctl on the macOS VM, xcrun simctl install of a device-signed app (refused by design), App Store Connect validation; the chain is a throwaway one, so the VM would reject trust either way"
+  },
+  {
+   "class": "network",
+   "id": "ota-distribution",
+   "owner": "8.INIX-265",
+   "status": "gap",
+   "what": "Over-the-air ad hoc installation: manifest.plist, itms-services link, HTTPS with a trusted certificate; no hosting and no device"
+  }
+ ],
+ "negatives": [
+  {
+   "name": "missing-payload",
+   "platform": "iphoneos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "iphoneos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "iphoneos",
+   "reason": "zip: executable IOSExt is not marked executable",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: DTPlatformName appletvos",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "iphoneos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-bundle-id-mismatch",
+   "platform": "iphoneos",
+   "reason": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.iosext does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-expired",
+   "platform": "iphoneos",
+   "reason": ".: profile: profile expired 2026-10-17",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-device-not-listed",
+   "platform": "iphoneos",
+   "reason": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-wrong-platform",
+   "platform": "iphoneos",
+   "reason": ".: profile platform ['tvOS'] is not iOS",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-certificate-not-listed",
+   "platform": "iphoneos",
+   "reason": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-missing",
+   "platform": "iphoneos",
+   "reason": "sealed file missing: embedded.mobileprovision",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "distribution-profile-in-development-app",
+   "platform": "iphoneos",
+   "reason": ".: development profile lacks get-task-allow",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "iphoneos",
+   "reason": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "nested-extension-executable-changed",
+   "platform": "iphoneos",
+   "reason": "sealed file changed: PlugIns/IntentsExt.appex/IntentsExt",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "missing-payload",
+   "platform": "iphoneos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "iphoneos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "iphoneos",
+   "reason": "zip: executable IOSExt is not marked executable",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: DTPlatformName appletvos",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "iphoneos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-bundle-id-mismatch",
+   "platform": "iphoneos",
+   "reason": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.iosext does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-expired",
+   "platform": "iphoneos",
+   "reason": ".: profile: profile expired 2026-10-17",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-device-not-listed",
+   "platform": "iphoneos",
+   "reason": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-wrong-platform",
+   "platform": "iphoneos",
+   "reason": ".: profile platform ['tvOS'] is not iOS",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-certificate-not-listed",
+   "platform": "iphoneos",
+   "reason": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-missing",
+   "platform": "iphoneos",
+   "reason": "sealed file missing: embedded.mobileprovision",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "iphoneos",
+   "reason": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "nested-extension-executable-changed",
+   "platform": "iphoneos",
+   "reason": "sealed file changed: PlugIns/IntentsExt.appex/IntentsExt",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "missing-payload",
+   "platform": "iphoneos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "iphoneos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "iphoneos",
+   "reason": "zip: executable IOSExt is not marked executable",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: DTPlatformName appletvos",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "iphoneos",
+   "reason": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "iphoneos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "iphoneos",
+   "reason": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "missing-payload",
+   "platform": "appletvos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "appletvos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "appletvos",
+   "reason": "zip: executable TVLab is not marked executable",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "appletvos",
+   "reason": "TVLab.app: DTPlatformName iphoneos",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "appletvos",
+   "reason": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "appletvos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-bundle-id-mismatch",
+   "platform": "appletvos",
+   "reason": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.tvoslab does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-expired",
+   "platform": "appletvos",
+   "reason": ".: profile: profile expired 2026-10-17",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-device-not-listed",
+   "platform": "appletvos",
+   "reason": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-wrong-platform",
+   "platform": "appletvos",
+   "reason": ".: profile platform ['iOS'] is not tvOS",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-certificate-not-listed",
+   "platform": "appletvos",
+   "reason": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "profile-missing",
+   "platform": "appletvos",
+   "reason": "sealed file missing: embedded.mobileprovision",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "distribution-profile-in-development-app",
+   "platform": "appletvos",
+   "reason": ".: development profile lacks get-task-allow",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "appletvos",
+   "reason": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "nested-extension-executable-changed",
+   "platform": "appletvos",
+   "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "rejected",
+   "variant": "development"
+  },
+  {
+   "name": "missing-payload",
+   "platform": "appletvos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "appletvos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "appletvos",
+   "reason": "zip: executable TVLab is not marked executable",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "appletvos",
+   "reason": "TVLab.app: DTPlatformName iphoneos",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "appletvos",
+   "reason": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "appletvos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-bundle-id-mismatch",
+   "platform": "appletvos",
+   "reason": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.tvoslab does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-expired",
+   "platform": "appletvos",
+   "reason": ".: profile: profile expired 2026-10-17",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-device-not-listed",
+   "platform": "appletvos",
+   "reason": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-wrong-platform",
+   "platform": "appletvos",
+   "reason": ".: profile platform ['iOS'] is not tvOS",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-certificate-not-listed",
+   "platform": "appletvos",
+   "reason": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "profile-missing",
+   "platform": "appletvos",
+   "reason": "sealed file missing: embedded.mobileprovision",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "appletvos",
+   "reason": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "nested-extension-executable-changed",
+   "platform": "appletvos",
+   "reason": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "rejected",
+   "variant": "ad-hoc"
+  },
+  {
+   "name": "missing-payload",
+   "platform": "appletvos",
+   "reason": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "parent-path-member",
+   "platform": "appletvos",
+   "reason": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "executable-bit-lost",
+   "platform": "appletvos",
+   "reason": "zip: executable TVLab is not marked executable",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "wrong-platform",
+   "platform": "appletvos",
+   "reason": "TVLab.app: DTPlatformName iphoneos",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-missing-minimum-os",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-macos-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-wrong-platform-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-no-executable-key",
+   "platform": "appletvos",
+   "reason": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "info-device-family",
+   "platform": "appletvos",
+   "reason": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "swiftsupport-not-embedded",
+   "platform": "appletvos",
+   "reason": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  },
+  {
+   "name": "nested-extension-unsigned",
+   "platform": "appletvos",
+   "reason": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "rejected",
+   "variant": "adhoc-signature"
+  }
+ ],
+ "rcodesign": "apple-codesign 0.29.0",
+ "variants": [
+  {
+   "bytes": 202328,
+   "checks": 138,
+   "ipa": "iphoneos-development.ipa",
+   "items": 7,
+   "platform": "iphoneos",
+   "published": true,
+   "sha256": "4bac8396249ae44e35a700ebdf7f43c111f6f02a995fd5e10c9aeb45a204d3a3",
+   "variant": "development"
+  },
+  {
+   "bytes": 202086,
+   "checks": 138,
+   "ipa": "iphoneos-ad-hoc.ipa",
+   "items": 7,
+   "platform": "iphoneos",
+   "published": false,
+   "sha256": "4a013585bad7fcb9296f4f57dc5f927917b0421d2460941d72abca0bbc565562",
+   "variant": "ad-hoc"
+  },
+  {
+   "bytes": 156772,
+   "checks": 138,
+   "ipa": "iphoneos-adhoc-signature.ipa",
+   "items": 7,
+   "platform": "iphoneos",
+   "published": false,
+   "sha256": "22b59e18899cf3f6be3683e36bb6242996af91179b859fb82903cddc48aa06d8",
+   "variant": "adhoc-signature"
+  },
+  {
+   "bytes": 233902,
+   "checks": 41,
+   "ipa": "appletvos-development.ipa",
+   "items": 2,
+   "platform": "appletvos",
+   "published": true,
+   "sha256": "0daf043caea37ec2cb98577d55fedac28812ed3c42be092d26e761c66a67ff14",
+   "variant": "development"
+  },
+  {
+   "bytes": 233798,
+   "checks": 41,
+   "ipa": "appletvos-ad-hoc.ipa",
+   "items": 2,
+   "platform": "appletvos",
+   "published": false,
+   "sha256": "18745eafb1f9be8980fe0baaab3e207a30189eb80cbb0bd72f6ae55dec3c70b6",
+   "variant": "ad-hoc"
+  },
+  {
+   "bytes": 220977,
+   "checks": 41,
+   "ipa": "appletvos-adhoc-signature.ipa",
+   "items": 2,
+   "platform": "appletvos",
+   "published": false,
+   "sha256": "5b9c7bf81280546d4ddb51ce1156e2d988fd0683f191cc7b082e81f5e104bbee",
+   "variant": "adhoc-signature"
+  },
+  {
+   "bundle_id": "uk.co.dynacom.inix.ioslab",
+   "bytes": 182229,
+   "checks": 27,
+   "ipa": "IOSLab-iphonesimulator.ipa",
+   "items": 1,
+   "platform": "iphonesimulator",
+   "published": true,
+   "sha256": "7127dac4800a65949a4e5ad994ee2ac9aff2ad8ff16405074072aba4bc47b99d",
+   "variant": "simulator"
+  },
+  {
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "bytes": 220707,
+   "checks": 41,
+   "ipa": "TVLab-appletvsimulator.ipa",
+   "items": 2,
+   "platform": "appletvsimulator",
+   "published": true,
+   "sha256": "46df7edd6d14b117b2501b9fab4dd3bf09e5ca2e4808455ff99eaaf8b8ab3f00",
+   "variant": "simulator"
+  }
+ ]
+}

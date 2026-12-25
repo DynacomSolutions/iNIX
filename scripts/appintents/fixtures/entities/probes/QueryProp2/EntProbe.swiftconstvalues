@@ -1,0 +1,1987 @@
+[
+  {
+    "typeName": "EntProbe.Level",
+    "mangledTypeName": "8EntProbe5LevelO",
+    "kind": "enum",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 5,
+    "conformances": [
+      "Swift.Equatable",
+      "Swift.Hashable",
+      "Swift.RawRepresentable",
+      "AppIntents.AppEnum",
+      "AppIntents.AppValue",
+      "AppIntents.StaticDisplayRepresentable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.CaseDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible",
+      "Swift.CaseIterable"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "Swift.Equatable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Hashable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.RawRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppEnum",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.StaticDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.CaseDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.CaseIterable",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "RawValue",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.Level",
+        "substitutedMangledTypeName": "8EntProbe5LevelO"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.Level",
+        "substitutedMangledTypeName": "8EntProbe5LevelO"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "some AppIntents.ResolverSpecification",
+        "substitutedMangledTypeName": "10AppIntents0A4EnumPAAE28defaultResolverSpecificationQrvpZQOy8EntProbe5LevelO_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ResolverSpecification"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "AllCases",
+        "substitutedTypeName": "Swift.Array<EntProbe.Level>",
+        "substitutedMangledTypeName": "Say8EntProbe5LevelOG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 7,
+        "valueKind": "RawLiteral",
+        "value": "Level"
+      },
+      {
+        "label": "caseDisplayRepresentations",
+        "type": "Swift.Dictionary<EntProbe.Level, AppIntents.DisplayRepresentation>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 8,
+        "valueKind": "Dictionary",
+        "value": [
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "low"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "Low"
+            }
+          },
+          {
+            "key": {
+              "valueKind": "Enum",
+              "value": {
+                "name": "high"
+              }
+            },
+            "value": {
+              "valueKind": "RawLiteral",
+              "value": "High"
+            }
+          }
+        ]
+      },
+      {
+        "label": "allCases",
+        "type": "Swift.Array<EntProbe.Level>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "valueKind": "Array",
+        "value": [
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "low"
+            }
+          },
+          {
+            "valueKind": "Enum",
+            "value": {
+              "name": "high"
+            }
+          }
+        ]
+      },
+      {
+        "label": "rawValue",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "valueKind": "Runtime"
+      }
+    ],
+    "cases": [
+      {
+        "name": "low",
+        "rawValue": "low"
+      },
+      {
+        "name": "high",
+        "rawValue": "high"
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.GadgetEntity",
+    "mangledTypeName": "8EntProbe12GadgetEntityV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 11,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "EntProbe.GadgetQuery",
+        "substitutedMangledTypeName": "8EntProbe11GadgetQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.GadgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12GadgetEntityV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.GadgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12GadgetEntityV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntProbe.GadgetEntity>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy8EntProbe12GadgetEntityVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 14,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_label",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 15,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Label"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_note",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 16,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Note"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_weight",
+        "type": "AppIntents.EntityProperty<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 17,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Weight"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_link",
+        "type": "AppIntents.EntityProperty<Foundation.URL>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.URL>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Link"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_level",
+        "type": "AppIntents.EntityProperty<EntProbe.Level>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 19,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<EntProbe.Level>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Level"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_rank",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Int>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 20,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Int>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rank"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 12,
+        "valueKind": "RawLiteral",
+        "value": "Gadget"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "EntProbe.GadgetQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "EntProbe.GadgetQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "label",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 15,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.String>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Label"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 15,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Label"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$label",
+        "type": "AppIntents.EntityProperty<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 15,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "note",
+        "type": "Swift.Optional<Swift.String>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 16,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Note"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 16,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Note"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$note",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.String>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 16,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "weight",
+        "type": "Swift.Double",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 17,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Double>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Weight"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 17,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Weight"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$weight",
+        "type": "AppIntents.EntityProperty<Swift.Double>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 17,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "link",
+        "type": "Foundation.URL",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 18,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.URL>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Link"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 18,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Link"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$link",
+        "type": "AppIntents.EntityProperty<Foundation.URL>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 18,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "level",
+        "type": "EntProbe.Level",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 19,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<EntProbe.Level>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Level"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 19,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Level"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$level",
+        "type": "AppIntents.EntityProperty<EntProbe.Level>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 19,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "rank",
+        "type": "Swift.Optional<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 20,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Int>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Rank"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 20,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Rank"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$rank",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Int>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 20,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 21,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.GadgetQuery",
+    "mangledTypeName": "8EntProbe11GadgetQueryV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 24,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityStringQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityStringQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Foundation.NSPredicate",
+        "substitutedMangledTypeName": "So11NSPredicateC"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "EntProbe.GadgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12GadgetEntityV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.GadgetEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12GadgetEntityVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.GadgetEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12GadgetEntityVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "EntProbe.GadgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12GadgetEntityV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<EntProbe.GadgetEntity, Foundation.NSPredicate>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 26,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<EntProbe.GadgetEntity, Foundation.NSPredicate>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<EntProbe.GadgetEntity, Foundation.NSPredicate>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.String>, Swift.String, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.String>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$label",
+                              "rootType": "EntProbe.GadgetEntity",
+                              "components": [
+                                {
+                                  "label": "$label",
+                                  "type": "AppIntents.EntityProperty<Swift.String>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.String>, Swift.String, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.NotEqualToComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.HasPrefixComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.HasSuffixComparator<AppIntents.EntityProperty<Swift.String>, Swift.String, Swift.String, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.String) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Double>, Swift.Double, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Double>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$weight",
+                              "rootType": "EntProbe.GadgetEntity",
+                              "components": [
+                                {
+                                  "label": "$weight",
+                                  "type": "AppIntents.EntityProperty<Swift.Double>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Double>, Swift.Double, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.LessThanOrEqualToComparator<AppIntents.EntityProperty<Swift.Double>, Swift.Double, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Double) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanOrEqualToComparator<AppIntents.EntityProperty<Swift.Double>, Swift.Double, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Double) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Swift.Double>, Swift.Double, Swift.Double, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Double, Swift.Double) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<EntProbe.Level>, EntProbe.Level, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.GadgetEntity, AppIntents.EntityProperty<EntProbe.Level>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$level",
+                              "rootType": "EntProbe.GadgetEntity",
+                              "components": [
+                                {
+                                  "label": "$level",
+                                  "type": "AppIntents.EntityProperty<EntProbe.Level>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<EntProbe.Level>, EntProbe.Level, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<EntProbe.Level>, EntProbe.Level, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(EntProbe.Level) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Optional<Swift.Int>>, Swift.Optional<Swift.Int>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Optional<Swift.Int>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$rank",
+                              "rootType": "EntProbe.GadgetEntity",
+                              "components": [
+                                {
+                                  "label": "$rank",
+                                  "type": "AppIntents.EntityProperty<Swift.Optional<Swift.Int>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.GadgetEntity, EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Optional<Swift.Int>>, Swift.Optional<Swift.Int>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Optional<Swift.Int>>, Swift.Optional<Swift.Int>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Optional<Swift.Int>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<EntProbe.GadgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 45,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<EntProbe.GadgetEntity>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<EntProbe.GadgetEntity>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<EntProbe.GadgetEntity>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.GadgetEntity, AppIntents.EntityProperty<Swift.Double>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$weight",
+                              "rootType": "EntProbe.GadgetEntity",
+                              "components": [
+                                {
+                                  "label": "$weight",
+                                  "type": "AppIntents.EntityProperty<Swift.Double>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.WidgetEntity",
+    "mangledTypeName": "8EntProbe12WidgetEntityV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 53,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "EntProbe.WidgetQuery",
+        "substitutedMangledTypeName": "8EntProbe11WidgetQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.WidgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12WidgetEntityV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.WidgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12WidgetEntityV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntProbe.WidgetEntity>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy8EntProbe12WidgetEntityVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 56,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_size",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 57,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Size"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 54,
+        "valueKind": "RawLiteral",
+        "value": "Widget"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "EntProbe.WidgetQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 55,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "EntProbe.WidgetQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "size",
+        "type": "Swift.Int",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 57,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Int>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Size"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 57,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Size"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$size",
+        "type": "AppIntents.EntityProperty<Swift.Int>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 57,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 58,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.WidgetQuery",
+    "mangledTypeName": "8EntProbe11WidgetQueryV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 61,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EnumerableEntityQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EnumerableEntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Foundation.NSPredicate",
+        "substitutedMangledTypeName": "So11NSPredicateC"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "EntProbe.WidgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12WidgetEntityV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.WidgetEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12WidgetEntityVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.WidgetEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe12WidgetEntityVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "EntProbe.WidgetEntity",
+        "substitutedMangledTypeName": "8EntProbe12WidgetEntityV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "findIntentDescription",
+        "type": "Swift.Optional<AppIntents.IntentDescription>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 63,
+        "valueKind": "NilLiteral"
+      },
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<EntProbe.WidgetEntity, Foundation.NSPredicate>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 64,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<EntProbe.WidgetEntity, Foundation.NSPredicate>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<EntProbe.WidgetEntity, Foundation.NSPredicate>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.WidgetEntity, EntProbe.WidgetEntity, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.WidgetEntity, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$size",
+                              "rootType": "EntProbe.WidgetEntity",
+                              "components": [
+                                {
+                                  "label": "$size",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.WidgetEntity, EntProbe.WidgetEntity, AppIntents.EntityProperty<Swift.Int>, Swift.Int, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Swift.Int>, Swift.Int, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Swift.Int) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<EntProbe.WidgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 69,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<EntProbe.WidgetEntity>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<EntProbe.WidgetEntity>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<EntProbe.WidgetEntity>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.WidgetEntity, AppIntents.EntityProperty<Swift.Int>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$size",
+                              "rootType": "EntProbe.WidgetEntity",
+                              "components": [
+                                {
+                                  "label": "$size",
+                                  "type": "AppIntents.EntityProperty<Swift.Int>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.GadgetIntent",
+    "mangledTypeName": "8EntProbe12GadgetIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+    "line": 77,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe12GadgetIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe06GadgetC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_gadget",
+        "type": "AppIntents.IntentParameter<EntProbe.GadgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 79,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.GadgetEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Gadget"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.GadgetEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_widget",
+        "type": "AppIntents.IntentParameter<EntProbe.WidgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 80,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.WidgetEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Widget"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.WidgetEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 78,
+        "valueKind": "RawLiteral",
+        "value": "Gadget"
+      },
+      {
+        "label": "gadget",
+        "type": "EntProbe.GadgetEntity",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 79,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.GadgetEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Gadget"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.GadgetEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 79,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Gadget"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$gadget",
+        "type": "AppIntents.IntentParameter<EntProbe.GadgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 79,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "widget",
+        "type": "EntProbe.WidgetEntity",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 80,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<EntProbe.WidgetEntity>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Widget"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "default",
+              "type": "Swift.Optional<EntProbe.WidgetEntity>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "requestDisambiguationDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+            "line": 80,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Widget"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$widget",
+        "type": "AppIntents.IntentParameter<EntProbe.WidgetEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/QueryProp2/App/Probe.swift",
+        "line": 80,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

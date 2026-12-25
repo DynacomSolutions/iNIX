@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="iNIX">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#04080f"/></linearGradient>
+    <radialGradient id="glow" cx="0.9" cy="0.08" r="0.6"><stop offset="0" stop-color="#e8414a" stop-opacity="0.13"/><stop offset="1" stop-color="#e8414a" stop-opacity="0"/></radialGradient><radialGradient id="glow2" cx="0.15" cy="0.95" r="0.6"><stop offset="0" stop-color="#2d65a8" stop-opacity="0.25"/><stop offset="1" stop-color="#2d65a8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0525a"/><stop offset="1" stop-color="#cc2b31"/></linearGradient>
+    <linearGradient id="blue" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8fd4"/><stop offset="1" stop-color="#2d65a8"/></linearGradient>
+    <pattern id="cgrid" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="2" fill="#eaf0fb" fill-opacity="0.07"/></pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#tile)"/>
+  <rect width="1280" height="640" fill="url(#cgrid)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+  <rect width="1280" height="640" fill="url(#glow2)"/>
+  <svg x="110" y="160" width="320" height="320" viewBox="0 0 1024 1024">  
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#04080f"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0525a"/><stop offset="1" stop-color="#cc2b31"/></linearGradient>
+    <linearGradient id="blue" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8fd4"/><stop offset="1" stop-color="#2d65a8"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e0f2"/></linearGradient>
+    <clipPath id="sq"><rect width="1024" height="1024" rx="224"/></clipPath>
+    <radialGradient id="glow" cx="0.9" cy="0.08" r="0.6"><stop offset="0" stop-color="#e8414a" stop-opacity="0.13"/><stop offset="1" stop-color="#e8414a" stop-opacity="0"/></radialGradient><radialGradient id="glow2" cx="0.15" cy="0.95" r="0.6"><stop offset="0" stop-color="#2d65a8" stop-opacity="0.25"/><stop offset="1" stop-color="#2d65a8" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse" x="8" y="8"><circle cx="24" cy="24" r="2.4" fill="#eaf0fb" fill-opacity="0.07"/></pattern>
+  </defs>
+  <g clip-path="url(#sq)">
+  <rect width="1024" height="1024" fill="url(#tile)"/>
+  <rect width="1024" height="1024" fill="url(#grid)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect width="1024" height="1024" fill="url(#glow2)"/>
+  </g>
+  <rect x="6" y="6" width="1012" height="1012" rx="218" fill="none" stroke="#eaf0fb" stroke-opacity="0.08" stroke-width="12"/>
+  <g transform="translate(0 25)">
+  <polygon points="282,226 356,300 282,374 208,300" fill="url(#red)"/>
+  <polygon points="226,420 338,420 338,748 226,748" fill="url(#ink)"/>
+  <mask id="cutm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><rect x="-2000" y="-2000" width="6000" height="6000" fill="#fff"/><polygon points="396,226 514,226 816,748 698,748" fill="#000" stroke="#000" stroke-width="44" stroke-linejoin="miter"/></mask>
+  <polygon points="698,226 816,226 514,748 396,748" fill="url(#blue)" mask="url(#cutm)"/>
+  <polygon points="396,226 514,226 816,748 698,748" fill="url(#ink)"/>
+  </g>
+</svg>
+  <g transform="translate(522 190) scale(0.34) translate(18 -226)">
+  <polygon points="56,226 130,300 56,374 -18,300" fill="url(#red)"/>
+  <polygon points="0,420 112,420 112,748 0,748" fill="#eaf0fb"/>
+  <polygon points="202,226 314,226 314,748 202,748" fill="#eaf0fb"/>
+  <polygon points="490,226 602,226 602,748 490,748" fill="#eaf0fb"/>
+  <polygon points="202,226 320,226 602,748 484,748" fill="#eaf0fb"/>
+  <polygon points="692,226 804,226 804,748 692,748" fill="#eaf0fb"/>
+  <mask id="cuts" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><rect x="-2000" y="-2000" width="6000" height="6000" fill="#fff"/><polygon points="894,226 1012,226 1314,748 1196,748" fill="#000" stroke="#000" stroke-width="44" stroke-linejoin="miter"/></mask>
+  <polygon points="1196,226 1314,226 1012,748 894,748" fill="url(#blue)" mask="url(#cuts)"/>
+  <polygon points="894,226 1012,226 1314,748 1196,748" fill="#eaf0fb"/>
+  </g>
+  <text x="522" y="420" font-family="JetBrainsMono NF, JetBrains Mono, monospace" font-size="36" fill="#eaf0fb">Apple apps, built on Linux.</text>
+  <text x="522" y="476" font-family="JetBrainsMono NF, JetBrains Mono, monospace" font-size="30" fill="#8a9ab8"><tspan fill="#e8414a">$</tspan> inix build</text>
+</svg>

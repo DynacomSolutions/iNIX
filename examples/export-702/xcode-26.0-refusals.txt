@@ -1,0 +1,239 @@
+=====BEGIN export as-manual archive=T-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 AppStore Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export as-manual=====
+=====BEGIN export as-nosym-nostrip archive=T-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 AppStore Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>stripSwiftSymbols</key>
+	<false/>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>uploadSymbols</key>
+	<false/>
+</dict>
+</plist>
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export as-nosym-nostrip=====
+=====BEGIN export as-auto archive=T-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+</dict>
+</plist>
+error: exportArchive No profiles for 'dev.inix.throwaway' were found
+
+** EXPORT FAILED **
+rc=70
+=====END export as-auto=====
+=====BEGIN export adhoc-thin archive=T-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>compileBitcode</key>
+	<false/>
+	<key>method</key>
+	<string>release-testing</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 AdHoc Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>thinning</key>
+	<string>&lt;thin-for-all-variants&gt;</string>
+</dict>
+</plist>
+error: exportArchive No "iOS Ad Hoc" profiles for team 'TESTTEAM01' matching 'iNIX700 AdHoc Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export adhoc-thin=====
+=====BEGIN export debugging archive=T-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>debugging</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 Dev Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Development</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+</dict>
+</plist>
+error: exportArchive No "iOS App Development" profiles for team 'TESTTEAM01' matching 'iNIX700 Dev Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export debugging=====
+=====BEGIN export nostrip-strip archive=T-nostrip=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 AppStore Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export nostrip-strip=====
+=====BEGIN export nostrip-keep archive=T-nostrip=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>dev.inix.throwaway</key>
+		<string>iNIX700 AppStore Throwaway</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>stripSwiftSymbols</key>
+	<false/>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore Throwaway' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export nostrip-keep=====
+=====BEGIN export ext-manual archive=E-unsigned=====
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.example.exthost</key>
+		<string>iNIX700 AppStore ExtHost</string>
+		<key>com.example.exthost.widget</key>
+		<string>iNIX700 AppStore ExtHost Widget</string>
+	</dict>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TESTTEAM01</string>
+	<key>uploadSymbols</key>
+	<true/>
+</dict>
+</plist>
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore ExtHost Widget' are installed.
+
+error: exportArchive No "iOS App Store" profiles for team 'TESTTEAM01' matching 'iNIX700 AppStore ExtHost' are installed.
+
+** EXPORT FAILED **
+rc=70
+=====END export ext-manual=====

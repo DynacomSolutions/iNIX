@@ -1,0 +1,17 @@
+{
+  "steps": [
+    {
+      "action": "navigate",
+      "html": "<!doctype html><input id='name'><button id='save'>Save</button><output id='result'></output><script>const input = document.querySelector('#name'); const result = document.querySelector('#result'); document.querySelector('#save').onclick = () => { result.textContent = input.value; result.dataset.state = 'saved'; };</script>"
+    },
+    {"action": "waitForSelector", "selector": "#name"},
+    {"action": "fill", "selector": "#name", "value": "iNIX"},
+    {"action": "click", "selector": "#save"},
+    {"action": "waitForFunction", "expression": "document.querySelector('#result').dataset.state === 'saved'"},
+    {"action": "evaluate", "expression": "document.querySelector('#name').value.length", "expect": 4},
+    {"action": "assertText", "selector": "#result", "expect": "iNIX"},
+    {"action": "assertAttribute", "selector": "#result", "attribute": "data-state", "expect": "saved"},
+    {"action": "assertCount", "selector": "output", "expect": 1},
+    {"action": "snapshot", "path": "saved.png"}
+  ]
+}

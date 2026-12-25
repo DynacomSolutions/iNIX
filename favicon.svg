@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="iNIX">
+  <title>iNIX</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#04080f"/></linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0525a"/><stop offset="1" stop-color="#cc2b31"/></linearGradient>
+    <linearGradient id="blue" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8fd4"/><stop offset="1" stop-color="#2d65a8"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e0f2"/></linearGradient>
+    <clipPath id="sq"><rect width="1024" height="1024" rx="224"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+  <rect width="1024" height="1024" fill="url(#tile)"/>
+  </g>
+  <g transform="translate(512 512) scale(1.16) translate(-512 -487)">
+  <polygon points="282,226 356,300 282,374 208,300" fill="url(#red)"/>
+  <polygon points="226,420 338,420 338,748 226,748" fill="url(#ink)"/>
+  <mask id="cutm" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><rect x="-2000" y="-2000" width="6000" height="6000" fill="#fff"/><polygon points="396,226 514,226 816,748 698,748" fill="#000" stroke="#000" stroke-width="44" stroke-linejoin="miter"/></mask>
+  <polygon points="698,226 816,226 514,748 396,748" fill="url(#blue)" mask="url(#cutm)"/>
+  <polygon points="396,226 514,226 816,748 698,748" fill="url(#ink)"/>
+  </g>
+</svg>

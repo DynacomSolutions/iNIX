@@ -1,0 +1,58 @@
+== notarised hdiutil attach ==
+Checksumming Driver Descriptor Map (DDM : 0)…
+     Driver Descriptor Map (DDM : 0): verified   CRC32 $6A56B9FF
+Checksumming Apple (Apple_partition_map : 1)…
+     Apple (Apple_partition_map : 1): verified   CRC32 $3C75E4B6
+Checksumming Macintosh (Apple_Driver_ATAPI : 2)…
+  Macintosh (Apple_Driver_ATAPI : 2): verified   CRC32 $C71C0011
+Checksumming Mac_OS_X (Apple_HFS : 3)…
+            Mac_OS_X (Apple_HFS : 3): verified   CRC32 $DCDEFBE2
+Checksumming  (Apple_Free : 4)…
+                    (Apple_Free : 4): verified   CRC32 $00000000
+verified   CRC32 $47146623
+/dev/diskN          	Apple_partition_scheme         	
+/dev/diskNs1        	Apple_partition_map            	
+/dev/diskNs2        	Apple_Driver_ATAPI             	
+/dev/diskNs3        	Apple_HFS                      	$W/mnt
+exit: 0
+== notarised volume listing ==
+drwxr-xr-x 4096 .
+drwxr-xr-x 4096 ./IOSLab.app
+drwxr-xr-x 4096 ./IOSLab.app/Contents
+-rw-r--r-- 3099 ./IOSLab.app/Contents/Info.plist
+drwxr-xr-x 4096 ./IOSLab.app/Contents/MacOS
+-rwxr-xr-x 1305776 ./IOSLab.app/Contents/MacOS/IOSLab
+-rw-r--r-- 8 ./IOSLab.app/Contents/PkgInfo
+drwxr-xr-x 4096 ./IOSLab.app/Contents/Resources
+-rw-r--r-- 29160 ./IOSLab.app/Contents/Resources/Assets.car
+-rw-r--r-- 2881 ./IOSLab.app/Contents/Resources/BadgeView.nib
+-rw-r--r-- 373 ./IOSLab.app/Contents/Resources/PrivacyInfo.xcprivacy
+drwxr-xr-x 4096 ./IOSLab.app/Contents/Resources/ar.lproj
+-rw-r--r-- 103 ./IOSLab.app/Contents/Resources/ar.lproj/Localizable.strings
+-rw-r--r-- 525 ./IOSLab.app/Contents/Resources/ar.lproj/Localizable.stringsdict
+-rw-r--r-- 7928 ./IOSLab.app/Contents/Resources/default.metallib
+drwxr-xr-x 4096 ./IOSLab.app/Contents/Resources/en.lproj
+-rw-r--r-- 89 ./IOSLab.app/Contents/Resources/en.lproj/Localizable.strings
+-rw-r--r-- 377 ./IOSLab.app/Contents/Resources/en.lproj/Localizable.stringsdict
+drwxr-xr-x 4096 ./IOSLab.app/Contents/Resources/fr.lproj
+-rw-r--r-- 101 ./IOSLab.app/Contents/Resources/fr.lproj/Localizable.strings
+-rw-r--r-- 431 ./IOSLab.app/Contents/Resources/fr.lproj/Localizable.stringsdict
+drwxr-xr-x 4096 ./IOSLab.app/Contents/Resources/ja.lproj
+-rw-r--r-- 97 ./IOSLab.app/Contents/Resources/ja.lproj/Localizable.strings
+-rw-r--r-- 380 ./IOSLab.app/Contents/Resources/ja.lproj/Localizable.stringsdict
+drwxr-xr-x 4096 ./IOSLab.app/Contents/_CodeSignature
+-rw-r--r-- 6160 ./IOSLab.app/Contents/_CodeSignature/CodeResources
+exit: 0
+== notarised volume owners ==
+thomas thomas
+thomas
+exit: 0
+== notarised volume xattrs ==
+exit: 0
+== notarised write on volume ==
+touch: mnt/inix726: Permission denied
+refused
+exit: 0
+== notarised detach ==
+"diskN" ejected.
+exit: 0

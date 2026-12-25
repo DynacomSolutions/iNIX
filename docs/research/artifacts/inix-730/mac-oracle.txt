@@ -1,0 +1,158 @@
+Gatekeeper and stapler on macOS	Check	﻿2026-11-10T17:12:01.8531500Z ##[group]Run echo "=====INIX-270-RESULTS-BEGIN====="
+^[[36;1mecho "=====INIX-270-RESULTS-BEGIN====="^[[0m
+^[[36;1mif [ "$PROBE" = 1 ]; then bash scripts/gatekeeper/enforce.sh; elif [ "$ROSETTA" = 1 ]; then bash scripts/gatekeeper/rosetta.sh gk-artefacts; else bash scripts/gatekeeper/vm_check.sh gk-artefacts; fi^[[0m
+^[[36;1mecho "=====INIX-270-RESULTS-END====="^[[0m
+=====INIX-270-RESULTS-BEGIN=====
+
+== host ==
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+assessments enabled
+501
+System Integrity Protection status: enabled.
+exit: 0
+
+== zip unpack ==
+MacLab.app
+exit: 0
+
+== build version ==
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 1
+    minos 26.0
+      sdk 27.0
+exit: 0
+
+== sbx730 quarantined, user approved, plain ==
+path 1:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x00c3
+  sandbox approval policy: rv 0 errno 0 approval none
+path 3:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: none (-1)
+  sandbox approval policy: rv 0 errno 0 approval none
+path 4:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: none (-1)
+  sandbox approval policy: rv 0 errno 0 approval none
+path 5:
+  fstatfs: type apfs, read-only 1, quarantine-mount 0
+  quarantine: none (-1)
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== tl726 quarantined ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== tl726 user approved ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== tl726 plain ==
+should run translocated: ok=1 value=0
+translocated: $W/u/MacLab.app
+translocated shape: $W/u/MacLab.app
+mount: type apfs, read-only 0, from /dev/disk5s5
+is translocated: ok=1 value=0
+original: $W/u/MacLab.app
+original is the argument: 1
+translocated Contents entries: 9
+write inside translocated copy: allowed
+delete secure directory: ok=0
+delete error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 0
+
+== sbx730 on the volume and a ditto copy of it ==
+path 1:
+  fstatfs: type hfs, read-only 1, quarantine-mount 1
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== xattr of the ditto copy ==
+0083;Safari
+exit: 0
+
+== tl726 app on the volume ==
+should run translocated: ok=1 value=1
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+exit: 1
+
+== sbx730 IOSLab on its volume and its ditto copy ==
+path 1:
+  fstatfs: type hfs, read-only 1, quarantine-mount 1
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+path 2:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+exit: 0
+
+== open quarantined ==
+exit: 0
+
+== after open quarantined ==
+running translocated
+/private/var/folders/<user>/T/AppTranslocation/<UUID>/d/MacLab.app/Contents/MacOS/MacLab
+CoreServicesUIAgent running
+0083;Safari
+exit: 0
+
+== open user approved ==
+exit: 0
+
+== after open user approved ==
+running translocated
+/private/var/folders/<user>/T/AppTranslocation/<UUID>/d/MacLab.app/Contents/MacOS/MacLab
+00c3;Safari
+exit: 0
+
+== lsappinfo user approved ==
+exit: 0
+
+== open plain ==
+exit: 0
+
+== after open plain ==
+running from the original path
+/private/var/folders/<user>/T/tmp.BAffcjbb9x/u/MacLab.app/Contents/MacOS/MacLab
+exit: 0
+
+== lsappinfo plain ==
+exit: 0
+
+== log show launch ==
+Timestamp               Ty Process[PID:TID]
+Df runningboardd [com.apple.runningboard:process] Checking PreventLaunch: global:0 exPath:/private/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/AppTranslocation/A425558A-C299-408F-9F76-470283C86432/d/MacLab.app/Contents/MacOS/MacLab pred
+Df runningboardd [com.apple.runningboard:process] Checking PreventLaunch: global:0 exPath:/private/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/AppTranslocation/AC44C853-F06A-4849-96C2-54D8951E3351/d/MacLab.app/Contents/MacOS/MacLab pred
+Df runningboardd [com.apple.runningboard:process] Checking PreventLaunch: global:0 exPath:$W/u/MacLab.app/Contents/MacOS/MacLab predicates:(null) allow:(null)
+exit: 0
+
+== dtrace ==
+dtrace: system integrity protection is on, some features will not be available
+
+exit: 0
+
+== dtrace runningboardd launchd routines ==
+no trace
+exit: 0
+=====INIX-270-RESULTS-END=====

@@ -1,0 +1,771 @@
+=== INIX-675 HOST
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+lab uk.co.dynacom.inix.watchlab.standalone
+=== INIX-675 CATALOGUE
+runtime ios com.apple.CoreSimulator.SimRuntime.iOS-27-0
+runtime watchos com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes
+== Runtimes ==
+iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+=== INIX-675 CREATE
+id PHONE 8006549E-DB43-4FFD-A20A-F4D7BFE64720
+id PHONE2 0A30B555-3F4F-4FBD-8408-4B0288212482
+id WATCH 112C09E8-3460-4E38-8FCC-AF669688046B
+id WATCH2 165F7DA8-EAAC-437F-BDCF-4737900DB521
+--- list-devices-created
+    inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown) 
+    inix-675-phone2 (0A30B555-3F4F-4FBD-8408-4B0288212482) (Shutdown) 
+    inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown) 
+    inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown) 
+--- list-devices-created stderr
+--- list-devices-created exit 0
+=== INIX-675 PAIR
+--- pair-bad-watch
+--- pair-bad-watch stderr
+Invalid device: 00000000-0000-0000-0000-000000000000
+--- pair-bad-watch exit 148
+--- pair-bad-phone
+--- pair-bad-phone stderr
+Invalid device: 00000000-0000-0000-0000-000000000000
+--- pair-bad-phone exit 148
+--- pair-two-phones
+--- pair-two-phones stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):
+Unable to pair devices
+At least one of the requested devices does not support pairing.
+Underlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=2):
+	Unable to pair devices
+	At least one of the requested devices does not support pairing.
+--- pair-two-phones exit 147
+--- pair-two-watches
+--- pair-two-watches stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):
+Unable to pair devices
+At least one of the requested devices does not support pairing.
+Underlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=2):
+	Unable to pair devices
+	At least one of the requested devices does not support pairing.
+--- pair-two-watches exit 147
+--- pair
+4B495D7F-D060-4466-B897-1C91F3F1ADF8
+--- pair stderr
+--- pair exit 0
+id PAIR 4B495D7F-D060-4466-B897-1C91F3F1ADF8
+--- pairs-one
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+--- pairs-one stderr
+--- pairs-one exit 0
+--- pairs-one-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    }
+  }
+}
+--- pairs-one-json stderr
+--- pairs-one-json exit 0
+--- pair-again
+--- pair-again stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):
+Unable to pair devices
+The selected devices are already paired with each other.
+Underlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=1):
+	Unable to pair devices
+	The selected devices are already paired with each other.
+--- pair-again exit 147
+--- pair-watch-to-phone2
+--- pair-watch-to-phone2 stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):
+Unable to pair devices
+At least one of the requested devices is already paired with the maximum number of supported devices and cannot accept another pairing.
+Underlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=4):
+	Unable to pair devices
+	At least one of the requested devices is already paired with the maximum number of supported devices and cannot accept another pairing.
+--- pair-watch-to-phone2 exit 147
+--- pair-second-watch
+F157513F-F972-4B89-92BC-7C531D9B2B4B
+--- pair-second-watch stderr
+--- pair-second-watch exit 0
+id PAIR2 F157513F-F972-4B89-92BC-7C531D9B2B4B
+--- pairs-two
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+--- pairs-two stderr
+--- pairs-two exit 0
+--- pairs-two-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-two-json stderr
+--- pairs-two-json exit 0
+--- pair-activate-bad
+--- pair-activate-bad stderr
+Invalid device pair: 00000000-0000-0000-0000-000000000000
+--- pair-activate-bad exit 148
+--- pair-activate-device
+--- pair-activate-device stderr
+Invalid device pair: 112C09E8-3460-4E38-8FCC-AF669688046B
+--- pair-activate-device exit 148
+--- pair-activate-shutdown
+--- pair-activate-shutdown stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=37):
+This pair is already active.
+Operation already in progress
+--- pair-activate-shutdown exit 37
+--- pairs-activated-shutdown
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+--- pairs-activated-shutdown stderr
+--- pairs-activated-shutdown exit 0
+--- pairs-activated-shutdown-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-activated-shutdown-json stderr
+--- pairs-activated-shutdown-json exit 0
+=== INIX-675 BOOT
+--- boot-phone
+--- boot-phone stderr
+--- boot-phone exit 0
+--- pairs-phone-booted
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-phone-booted stderr
+--- pairs-phone-booted exit 0
+--- pairs-phone-booted-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-phone-booted-json stderr
+--- pairs-phone-booted-json exit 0
+--- boot-watch
+--- boot-watch stderr
+--- boot-watch exit 0
+--- bootstatus-phone
+Monitoring boot status for inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720).
+[2026-11-05 19:39:12 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 19:39:14 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-05 19:39:14 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-05 19:39:26 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-11-05 19:39:26 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-11-05 19:39:30 +0000] Status=2, isTerminal=NO, Elapsed=00:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-11-05 19:39:31 +0000] Status=2, isTerminal=NO, Elapsed=00:31.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-11-05 19:39:32 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:22 seconds
+
+[2026-11-05 19:39:33 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:23 seconds
+
+[2026-11-05 19:39:33 +0000] Status=2, isTerminal=NO, Elapsed=00:33.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:23 seconds
+
+[2026-11-05 19:39:34 +0000] Status=2, isTerminal=NO, Elapsed=00:33.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:24 seconds
+
+[2026-11-05 19:39:35 +0000] Status=2, isTerminal=NO, Elapsed=00:34.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:25 seconds
+
+[2026-11-05 19:39:36 +0000] Status=2, isTerminal=NO, Elapsed=00:35.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:26 seconds
+
+[2026-11-05 19:39:38 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:27 seconds
+
+[2026-11-05 19:39:39 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:29 seconds
+
+[2026-11-05 19:39:40 +0000] Status=2, isTerminal=NO, Elapsed=00:39.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:30 seconds
+
+[2026-11-05 19:39:42 +0000] Status=2, isTerminal=NO, Elapsed=00:41.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:30 seconds
+
+[2026-11-05 19:39:49 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:49.
+	Finished
+
+--- bootstatus-phone stderr
+--- bootstatus-phone exit 0
+--- bootstatus-watch
+Monitoring boot status for inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B).
+[2026-11-05 19:39:50 +0000] Status=4, isTerminal=NO, Elapsed=00:48.
+	Waiting on System App
+
+[2026-11-05 19:39:50 +0000] Status=4, isTerminal=NO, Elapsed=00:48.
+	Waiting on System App
+
+[2026-11-05 19:39:57 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+	Waiting on System App
+
+[2026-11-05 19:39:59 +0000] Status=4, isTerminal=NO, Elapsed=00:57.
+	Waiting on System App
+
+[2026-11-05 19:39:59 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
+	Waiting on System App
+
+[2026-11-05 19:40:00 +0000] Status=4, isTerminal=NO, Elapsed=00:58.
+	Waiting on System App
+
+[2026-11-05 19:40:01 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:59.
+	Finished
+
+--- bootstatus-watch stderr
+--- bootstatus-watch exit 0
+--- pairs-both-booted
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, connected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Booted)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-both-booted stderr
+--- pairs-both-booted exit 0
+--- pairs-both-booted-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, connected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Booted",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-both-booted-json stderr
+--- pairs-both-booted-json exit 0
+--- pair-activate-booted
+--- pair-activate-booted stderr
+scripts/darwinuser/pair675.sh: line 18:  2817 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$s" "$@"
+--- pair-activate-booted exit 142
+--- pairs-activated-booted
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (inactive, connected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Booted)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-activated-booted stderr
+--- pairs-activated-booted exit 0
+--- pairs-activated-booted-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, connected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Booted",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-activated-booted-json stderr
+--- pairs-activated-booted-json exit 0
+--- pair-activate-active
+--- pair-activate-active stderr
+scripts/darwinuser/pair675.sh: line 18:  3246 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$s" "$@"
+--- pair-activate-active exit 142
+--- pairs-activated-active
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (inactive, connected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Booted)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-activated-active stderr
+--- pairs-activated-active exit 0
+--- pairs-activated-active-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, connected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Booted",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-activated-active-json stderr
+--- pairs-activated-active-json exit 0
+=== INIX-675 WATCHAPP
+--- install-lab
+--- install-lab stderr
+--- install-lab exit 0
+--- listapps-lab
+2
+--- listapps-lab stderr
+--- listapps-lab exit 0
+--- launch-lab
+uk.co.dynacom.inix.watchlab.standalone: 3706
+--- launch-lab stderr
+--- launch-lab exit 0
+--- terminate-lab
+--- terminate-lab stderr
+--- terminate-lab exit 0
+--- uninstall-lab
+--- uninstall-lab stderr
+--- uninstall-lab exit 0
+=== INIX-675 SHUTDOWN
+--- shutdown-watch
+--- shutdown-watch stderr
+--- shutdown-watch exit 0
+--- pairs-watch-shutdown
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (inactive, connected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (inactive, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-watch-shutdown stderr
+--- pairs-watch-shutdown exit 0
+--- pairs-watch-shutdown-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, connected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(inactive, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-watch-shutdown-json stderr
+--- pairs-watch-shutdown-json exit 0
+--- shutdown-phone
+--- shutdown-phone stderr
+--- shutdown-phone exit 0
+--- pairs-shutdown
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (active, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+--- pairs-shutdown stderr
+--- pairs-shutdown exit 0
+--- pairs-shutdown-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-shutdown-json stderr
+--- pairs-shutdown-json exit 0
+--- boot-pair-bad
+--- boot-pair-bad stderr
+Invalid device or device pair: 00000000-0000-0000-0000-000000000000
+--- boot-pair-bad exit 148
+--- boot-pair
+--- boot-pair stderr
+--- boot-pair exit 0
+--- list-devices-pair-booted
+    inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted) 
+    inix-675-phone2 (0A30B555-3F4F-4FBD-8408-4B0288212482) (Shutdown) 
+    inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Booted) 
+    inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown) 
+--- list-devices-pair-booted stderr
+--- list-devices-pair-booted exit 0
+--- pairs-pair-booted
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Booted)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+F157513F-F972-4B89-92BC-7C531D9B2B4B (active, disconnected)
+    Watch: inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Booted)
+--- pairs-pair-booted stderr
+--- pairs-pair-booted exit 0
+--- pairs-pair-booted-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Booted",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    },
+    "F157513F-F972-4B89-92BC-7C531D9B2B4B": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Booted",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch2",
+        "state": "Shutdown",
+        "udid": "165F7DA8-EAAC-437F-BDCF-4737900DB521"
+      }
+    }
+  }
+}
+--- pairs-pair-booted-json stderr
+--- pairs-pair-booted-json exit 0
+--- list-devices-pair-shutdown
+    inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown) 
+    inix-675-phone2 (0A30B555-3F4F-4FBD-8408-4B0288212482) (Shutdown) 
+    inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown) 
+    inix-675-watch2 (165F7DA8-EAAC-437F-BDCF-4737900DB521) (Shutdown) 
+--- list-devices-pair-shutdown stderr
+--- list-devices-pair-shutdown exit 0
+=== INIX-675 UNPAIR
+--- unpair-bad
+--- unpair-bad stderr
+Invalid device pair: 00000000-0000-0000-0000-000000000000
+--- unpair-bad exit 148
+--- unpair-device
+--- unpair-device stderr
+Invalid device pair: 165F7DA8-EAAC-437F-BDCF-4737900DB521
+--- unpair-device exit 148
+--- device-set pairs
+keys ['DefaultDevices', 'DevicePairs', 'Version']
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 {"active": true, "companion": "8006549E-DB43-4FFD-A20A-F4D7BFE64720", "gizmo": "112C09E8-3460-4E38-8FCC-AF669688046B"}
+F157513F-F972-4B89-92BC-7C531D9B2B4B {"active": true, "companion": "8006549E-DB43-4FFD-A20A-F4D7BFE64720", "gizmo": "165F7DA8-EAAC-437F-BDCF-4737900DB521"}
+--- unpair
+--- unpair stderr
+--- unpair exit 0
+--- pairs-unpaired
+== Device Pairs ==
+4B495D7F-D060-4466-B897-1C91F3F1ADF8 (active, disconnected)
+    Watch: inix-675-watch (112C09E8-3460-4E38-8FCC-AF669688046B) (Shutdown)
+    Phone: inix-675-phone (8006549E-DB43-4FFD-A20A-F4D7BFE64720) (Shutdown)
+--- pairs-unpaired stderr
+--- pairs-unpaired exit 0
+--- pairs-unpaired-json
+{
+  "pairs": {
+    "4B495D7F-D060-4466-B897-1C91F3F1ADF8": {
+      "phone": {
+        "name": "inix-675-phone",
+        "state": "Shutdown",
+        "udid": "8006549E-DB43-4FFD-A20A-F4D7BFE64720"
+      },
+      "state": "(active, disconnected)",
+      "watch": {
+        "name": "inix-675-watch",
+        "state": "Shutdown",
+        "udid": "112C09E8-3460-4E38-8FCC-AF669688046B"
+      }
+    }
+  }
+}
+--- pairs-unpaired-json stderr
+--- pairs-unpaired-json exit 0
+--- unpair-again
+--- unpair-again stderr
+Invalid device pair: F157513F-F972-4B89-92BC-7C531D9B2B4B
+--- unpair-again exit 148
+--- device-set pairs
+--- delete-paired-watch
+--- delete-paired-watch stderr
+--- delete-paired-watch exit 0
+--- pairs-after-delete
+== Device Pairs ==
+--- pairs-after-delete stderr
+--- pairs-after-delete exit 0
+--- pairs-after-delete-json
+{
+  "pairs": {}
+}
+--- pairs-after-delete-json stderr
+--- pairs-after-delete-json exit 0
+--- pair-after-delete
+CF38BA62-270F-4356-BB48-1BC51B3AAD66
+--- pair-after-delete stderr
+--- pair-after-delete exit 0
+id PAIR3 CF38BA62-270F-4356-BB48-1BC51B3AAD66
+--- delete-paired-phone
+--- delete-paired-phone stderr
+--- delete-paired-phone exit 0
+--- pairs-after-phone-delete
+0
+--- pairs-after-phone-delete stderr
+--- pairs-after-phone-delete exit 1
+=== INIX-675 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- list-devices-deleted
+--- list-devices-deleted stderr
+--- list-devices-deleted exit 0
+=== INIX-675 END

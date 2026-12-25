@@ -1,0 +1,143 @@
+/* 10.INIX-721 (review of #1086): shared sampler slots, a depth32+stencil8 texture (Metal format 260), the zero buffer an unbound read-only argument gets and the refusal of an
+   unbound argument the shader may write, and the refusal of a buffer address whose bits 62 and 63 are a tag of the translator's pointers in the function.
+     python3 -I scripts/metal-linux/runtime721.py t.metallib; cc -Iscripts/metal-linux/runtime -o t scripts/metal-linux/runtime721.c -LOUT -linixmtl; ./t t.metallib
+   Mac runs: none cover these (they are runtime rules of this Vulkan path, not Metal behaviour a Mac run measured). */
+#include "inixmtl.h"
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define CK(x) do { if (!(x)) { printf("FAIL %d %s (%s)\n", __LINE__, #x, err); return 1; } } while (0)
+static char err[600];
+static unsigned char *slurp(const char *p, size_t *n) { FILE *f = fopen(p, "rb"); if (!f) return NULL; fseek(f, 0, 2); *n = (size_t)ftell(f); rewind(f); unsigned char *b = malloc(*n); if (fread(b, 1, *n, f) != *n) { fclose(f); free(b); return NULL; } fclose(f); return b; }
+static int check_argbuf_reflection(IMLibrary *l) {
+    /* Match the 43 entries at slot 16 in fsRealityPbr. */
+    IMFunction *f = im_function_create(l, "argbuf43", NULL, 0, err, sizeof err);
+    CK(f);
+    CK(im_function_argbuf_length(f, 16) == 43 * 8);
+    for (int id = 0; id < 43; id++) {
+        int kind = -1;
+        CK(im_function_argbuf_offset(f, 16, id, &kind) == id * 8 && kind == id % 3);
+    }
+    CK(im_function_argbuf_offset(f, 16, 43, NULL) == -1);
+    im_function_release(f);
+    puts("argument buffer reflection: all 43 entries read from slot 16");
+    return 0;
+}
+
+int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 0);   /* the translator is a child process: no unflushed output to copy into it */
+    IMDevice *d = im_device_create(err, sizeof err); CK(d);
+    /* shared sampler slots: one slot for one state, counted by references */
+    IMSampler *a = im_sampler_create(d, 1, 1, 0, 0, 0, 0, 1), *b = im_sampler_create(d, 1, 1, 0, 0, 0, 0, 1), *n = im_sampler_create(d, 0, 0, 0, 0, 0, 0, 1);
+    CK(a && b && n);
+    CK(a == b && im_sampler_index(a) == im_sampler_index(b));
+    CK(im_sampler_index(n) != im_sampler_index(a));
+    uint32_t ia = im_sampler_index(a);
+    im_sampler_release(b);                                   /* one reference left: the slot stays */
+    IMSampler *c = im_sampler_create(d, 1, 1, 0, 0, 0, 0, 1); CK(c == a && im_sampler_index(c) == ia);
+    im_sampler_release(c); im_sampler_release(a);            /* the last reference: the slot is free again */
+    IMSampler *e = im_sampler_create(d, 1, 0, 0, 0, 0, 0, 1); CK(e && im_sampler_index(e) != im_sampler_index(n));
+    printf("samplers of one state share slot %u, a release keeps it while a reference is left\n", (unsigned)ia);
+    im_sampler_release(e); im_sampler_release(n);
+    /* depth32+stencil8: created, written and read back through the depth aspect; 8 bytes a texel, depth in the first 4, the other 4 read as 0 */
+    IMTexture *t = im_texture_create(d, 260, 4, 4, 5, err, sizeof err); CK(t);
+    unsigned char in[4 * 4 * 8], out[4 * 4 * 8]; float z[16];
+    for (int i = 0; i < 16; i++) { z[i] = (float)i / 16.0f; memcpy(in + i * 8, &z[i], 4); memset(in + i * 8 + 4, 0xAA, 4); }
+    CK(!im_texture_replace(t, 0, 0, 4, 4, in, 32)); memset(out, 0x55, sizeof out); CK(!im_texture_get(t, 0, 0, 4, 4, out, 32));
+    int same = 1, zero = 1;
+    for (int i = 0; i < 16; i++) { same &= !memcmp(out + i * 8, &z[i], 4); for (int k = 4; k < 8; k++) zero &= out[i * 8 + k] == 0; }
+    printf("depth32+stencil8 (260): depth words %s, stencil half reads %s\n", same ? "round-trip" : "WRONG", zero ? "0" : "WRONG");
+    CK(same && zero);
+    im_texture_release(t);
+    /* buffer arguments */
+    size_t len; unsigned char *lib = slurp(argv[1], &len); CK(lib);
+    IMLibrary *l = im_library_create(d, lib, len, err, sizeof err); CK(l);
+    if (check_argbuf_reflection(l)) return 1;
+    IMFunction *rd = im_function_create(l, "rd", NULL, 0, err, sizeof err), *wr = im_function_create(l, "wr", NULL, 0, err, sizeof err), *ok = im_function_create(l, "ok", NULL, 0, err, sizeof err);
+    CK(rd && wr && ok);
+    IMCompute *prd = im_compute_create(d, rd, err, sizeof err), *pwr = im_compute_create(d, wr, err, sizeof err), *pok = im_compute_create(d, ok, err, sizeof err); CK(prd && pwr && pok);
+    IMBuffer *o = im_buffer_create(d, 64, NULL); CK(o);
+    IMCmd *cm = im_cmd_create(d); im_cmd_set_compute(cm, prd); im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    CK(!im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0)); CK(!im_cmd_commit(cm)); im_cmd_release(cm);   /* `in` is unbound and read only: it reads zeros */
+    uint32_t *ov = im_buffer_contents(o); CK(ov[0] == 5 && ov[3] == 5);
+    printf("unbound read-only buffer reads zeros: o[0] = %u\n", ov[0]);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, pwr); im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    int rc = im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0);       /* `u` is unbound and the kernel writes it: refused, the shared zero buffer stays zero */
+    printf("unbound writable buffer: rc %d, %s\n", rc, im_cmd_error(cm) ? im_cmd_error(cm) : "no error");
+    CK(rc != 0 && im_cmd_error(cm) && strstr(im_cmd_error(cm), "may write it")); im_cmd_release(cm);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, prd); im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    CK(!im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0)); CK(!im_cmd_commit(cm)); im_cmd_release(cm);
+    CK(((uint32_t *)im_buffer_contents(o))[0] == 5);          /* still zero plus 5: nothing wrote the zero buffer */
+    /* a buffer address whose bits 62 and 63 XOR-ed with the device's shared top bits match a tag of the function's pointers:
+       `gt` uses tag 2 (private), `tg` uses tag 3 (threadgroup); the device's own addresses (RADV: top 3, lavapipe: top 0) yield tag 0 and succeed for both. */
+    uint64_t top = im_buffer_address(o) >> 62;
+    IMFunction *gtf = im_function_create(l, "gt", NULL, 0, err, sizeof err); CK(gtf);
+    IMCompute *pgt = im_compute_create(d, gtf, err, sizeof err); CK(pgt);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, pgt); im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, (((uint64_t)2 ^ top) << 62) | 4);
+    rc = im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0);
+    printf("gt with colliding tag address: rc %d, %s\n", rc, im_cmd_error(cm) ? im_cmd_error(cm) : "no error");
+    CK(rc != 0 && im_cmd_error(cm) && strstr(im_cmd_error(cm), "tag")); im_cmd_release(cm);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, pgt); im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    rc = im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0);
+    CK(!rc); CK(!im_cmd_commit(cm)); CK(((uint32_t *)im_buffer_contents(o))[3] == 3);
+    printf("gt with the device's own buffer address %#llx (top %llu): o[3] = %u\n", (unsigned long long)im_buffer_address(o), (unsigned long long)top, ((uint32_t *)im_buffer_contents(o))[3]);
+    im_cmd_release(cm);
+    /* 11.INIX-950: threadgroup gen pointer (tag 3) with device buffer addresses (even on high-half drivers where top == 3) */
+    IMFunction *tgf = im_function_create(l, "tg", NULL, 0, err, sizeof err); CK(tgf);
+    IMCompute *ptg = im_compute_create(d, tgf, err, sizeof err); CK(ptg);
+    uint32_t init_in[4] = {100, 101, 102, 103};
+    IMBuffer *inb = im_buffer_create(d, sizeof init_in, init_in); CK(inb);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, ptg);
+    im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 1, (((uint64_t)3 ^ top) << 62) | 4);
+    rc = im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0);
+    printf("tg with colliding tag address: rc %d, %s\n", rc, im_cmd_error(cm) ? im_cmd_error(cm) : "no error");
+    CK(rc != 0 && im_cmd_error(cm) && strstr(im_cmd_error(cm), "tag")); im_cmd_release(cm);
+    cm = im_cmd_create(d); im_cmd_set_compute(cm, ptg);
+    im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+    im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 1, im_buffer_address(inb));
+    rc = im_cmd_dispatch(cm, 1, 1, 1, 4, 1, 1, 0);
+    CK(!rc); CK(!im_cmd_commit(cm));
+    ov = im_buffer_contents(o);
+    CK(ov[0] == 10 && ov[1] == 101 && ov[2] == 12 && ov[3] == 103);
+    printf("tg with the device's own buffer address %#llx (top %llu): o = [%u, %u, %u, %u]\n",
+           (unsigned long long)im_buffer_address(o), (unsigned long long)top, ov[0], ov[1], ov[2], ov[3]);
+    im_cmd_release(cm); im_buffer_release(inb);
+    /* The MPS probe uses 8x8 textures. The private format fails and the public formats remain available. */
+    CK(!im_texture_create(d, 500, 8, 8, 3, err, sizeof err));
+    CK(strstr(err, "pixel format 500"));
+    err[0] = 0;
+    IMTexture *r32 = im_texture_create(d, 55, 8, 8, 3, err, sizeof err); CK(r32);
+    im_texture_release(r32);
+
+    IMFunction *sf = im_function_create(l, "srgb", NULL, 0, err, sizeof err); CK(sf);
+    IMCompute *sp = im_compute_create(d, sf, err, sizeof err); CK(sp);
+    int kind = -1;
+    CK(im_function_argbuf_offset(sf, 1, 0, &kind) == 0 && kind == 1);
+    const float linear[] = {0.00303527f, 0.21586050f, 1.0f, 64.0f / 255.0f};
+    const int formats[] = {71, 81};
+    for (int i = 0; i < 2; i++) {
+        IMTexture *srgb = im_texture_create(d, formats[i], 8, 8, 3, err, sizeof err); CK(srgb);
+        const unsigned char input[] = {i ? 255 : 10, 128, i ? 10 : 255, 64};
+        const unsigned char encoded[] = {i ? 225 : 137, 188, i ? 137 : 225, 64};
+        CK(!im_texture_replace(srgb, 0, 0, 1, 1, input, sizeof input));
+        uint64_t handle = im_texture_handle(srgb);
+        CK(handle == ((UINT64_C(1) << 33) | im_texture_index(srgb)));
+        IMBuffer *args = im_buffer_create(d, sizeof handle, &handle); CK(args);
+        cm = im_cmd_create(d); im_cmd_set_compute(cm, sp);
+        im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+        im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 1, im_buffer_address(args));
+        CK(!im_cmd_dispatch(cm, 1, 1, 1, 1, 1, 1, 0)); CK(!im_cmd_commit(cm));
+        const float *values = im_buffer_contents(o);
+        for (int channel = 0; channel < 4; channel++)
+            CK(fabsf(values[channel] - linear[channel]) < 0.00001f);
+        unsigned char bytes[4];
+        CK(!im_texture_get(srgb, 0, 0, 1, 1, bytes, sizeof bytes));
+        CK(!memcmp(bytes, encoded, sizeof bytes));
+        printf("sRGB format %d: argument buffer decodes reads and encodes writes\n", formats[i]);
+        im_cmd_release(cm); im_buffer_release(args); im_texture_release(srgb);
+    }
+    printf("ok\n"); return 0;
+}

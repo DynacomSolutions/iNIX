@@ -1,0 +1,92 @@
+{
+ "schema": "xcodeproj-corpus-build-v1",
+ "results": [
+  {
+   "slug": "Alamofire__watchOS_Example_watchOS_Example.xcodeproj",
+   "project": "Alamofire",
+   "xcodeproj": "watchOS Example/watchOS Example.xcodeproj",
+   "target": "watchOS Example WatchKit App",
+   "kind": "watch app",
+   "sdks": [
+    "watchos",
+    "watchsimulator"
+   ],
+   "triple": "arm64-apple-watchos-simulator",
+   "workspace": "Alamofire.xcworkspace",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 3 project(s), 14 target(s)",
+   "product": null,
+   "status": "failed",
+   "stage": "build",
+   "rc": 1,
+   "errors": [
+    "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 6.0, but the range of supported deployment target versions is 9.0 to 27.0.x."
+   ]
+  },
+  {
+   "slug": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj",
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-Demo",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator",
+    "maccatalyst",
+    "xros",
+    "xrsimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Kingfisher.xcworkspace",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY 'iPhone Developer' replaced by '-'; 2 project(s), 7 target(s)",
+   "product": "/var/tmp/inix-618/cb/Kingfisher__Demo_Kingfisher-Demo.xcodeproj/Kingfisher-Demo/dd/Products/Debug-iphonesimulator/Kingfisher-Demo.app",
+   "status": "built"
+  },
+  {
+   "slug": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj",
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-tvOS-Demo",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator"
+   ],
+   "triple": "arm64-apple-tvos-simulator",
+   "workspace": "Kingfisher.xcworkspace",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 2 project(s), 7 target(s)",
+   "product": "/var/tmp/inix-618/cb/Kingfisher__Demo_Kingfisher-Demo.xcodeproj/Kingfisher-tvOS-Demo/dd/Products/Debug-appletvsimulator/Kingfisher-tvOS-Demo.app",
+   "status": "built"
+  },
+  {
+   "slug": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj",
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-macOS-Demo",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "workspace": "Kingfisher.xcworkspace",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY 'Mac Developer' replaced by '-'; 2 project(s), 7 target(s)",
+   "product": "/var/tmp/inix-618/cb/Kingfisher__Demo_Kingfisher-Demo.xcodeproj/Kingfisher-macOS-Demo/dd/Products/Debug/Kingfisher-macOS-Demo.app",
+   "status": "built"
+  },
+  {
+   "slug": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj",
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-watchOS-Demo",
+   "kind": "watch app",
+   "sdks": [
+    "watchos",
+    "watchsimulator"
+   ],
+   "triple": "arm64-apple-watchos-simulator",
+   "workspace": "Kingfisher.xcworkspace",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY 'iPhone Developer' replaced by '-'; 2 project(s), 7 target(s)",
+   "product": "/var/tmp/inix-618/cb/Kingfisher__Demo_Kingfisher-Demo.xcodeproj/Kingfisher-watchOS-Demo/dd/Products/Debug-watchsimulator/Kingfisher-watchOS-Demo.app",
+   "status": "built"
+  }
+ ]
+}

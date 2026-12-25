@@ -1,0 +1,26 @@
+# 10.INIX-661 evidence: logd_sim standalone under dxrun (no launchd_sim, no broker)
+# Apple's iOS 27.0 /usr/libexec/logd run directly under scripts/darwinuser/simrun.sh. Black-box: syscall trace only.
+
+## Result: logd inits, creates var/db/diagnostics/logd.0.log, writes its 0x4c-byte store header,
+## then a host-port MIG routine it needs is unimplemented and it exit(1)s.
+
+```
+last IPC + the unimplemented host MIG, then exit:
+14:dxrun: BSD syscall 38 not implemented
+29:dxrun: BSD syscall 38 not implemented
+2566:[1582235] mach trap -18 0x103 0x203 0x0 0x7f6141c9efa0 0xc800000000 0x70300000000
+2575:[1582235] mach trap -18 0x103 0x203 0x2800001513 0x80300000103 0xd5a00000000 0x80300000000
+3352:dxrun: MIG 225 on host port 0x203 args 0x5000009 0x0
+3353:dxrun: MIG id 225 on kernel object 0x203 not implemented
+3354:[1582235] mach trap -18 0x103 0x203 0x2400001513 0x80300000203 0xe100000000 0x80300000000
+3384:    path /var/tmp/inix-660/device/data/var/db/diagnostics/logd.0.log
+3386:[1582235] fsync(95) 0x4 0x0 0x2 0x7f6141ca25c4 lr 0x1000075a4
+3387:[1582235] write(4) 0x4 0x7f6141ca2578 0x4c 0x7f6141ca25c4 lr 0x1cfbd0880
+3389:[1582235] fsync(95) 0x4 0x0 0x2 0x7f6141ca25c4 lr 0x1000075a4
+3390:[1582235] exit(1) 0x1 0x1 0x120a8 0x22ebc4548 lr 0x1c827a804
+```
+
+Reading: mach_host subsystem (host port, subsystem base 200), routine id 225 (index 25), not implemented in dxrun.
+logd_sim is a launchd job; run standalone it lacks the launchd-supplied service/special ports and this host
+routine, so it cannot reach its receive loop. Full boot needs launchd_sim to start it (xpcproxy_sim + the
+holding-tank rendezvous), which is 10.INIX-660's remaining work.

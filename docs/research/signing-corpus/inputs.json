@@ -1,0 +1,765 @@
+{
+ "inputs": {
+  "appletvos-throwaway-chain": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "b3c0f0adac8c0ed3ce7304b7938b375115d1a0245b95a2e5b289efd6735fd8fc"
+  },
+  "appletvos-throwaway-chain+coderesources-byte": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "7bc5df538c67c4df0d2ba51973e3df07159782c09ff140b874e93f8c79d6c198"
+  },
+  "appletvos-throwaway-chain+coderesources-removed": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "7cb6c2e3d9b9a94b7312132f9af3ee5683a0719c6d083cb82f43ff72d4b33634"
+  },
+  "appletvos-throwaway-chain+exe-code-byte": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "b4ff2144db648f077a6fafba5d28a4ed9b4ec4e3704c71b0c6378852d45e1b95"
+  },
+  "appletvos-throwaway-chain+extra-file": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "5116ffe3ade2384af2af5bc3a598c691c1f4d423791c75a7f30370e2560827b8"
+  },
+  "appletvos-throwaway-chain+info-plist-value": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "e334b3143cf6d45527c4788ce2ce1e4b543bfdff8a212b6534858b01816d102c"
+  },
+  "appletvos-throwaway-chain+sealed-file-byte": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "bit 0 of byte 0 of PlugIns/TopShelf.appex/Info.plist",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "d0ccf117b691de3c6f148ad4520f9ec275e5178df5998a7f325571d50f7c1b80"
+  },
+  "appletvos-throwaway-chain+sealed-file-removed": {
+   "archive": "examples/install-artefacts/appletvos-development.ipa",
+   "base": "appletvos-throwaway-chain",
+   "base_description": "tvOS device app signed with the throwaway test chain",
+   "change": "removed PlugIns/TopShelf.appex/Info.plist",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "4e199a1b284d14072d1eb746fd572022d64e6c0ef895fdea0cbdebd896bbf9fe"
+  },
+  "catalyst-adhoc": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "d714d235cbaa2ce17f20211ccb688b07fd555582145f008d0b35e376c2fdcef4"
+  },
+  "catalyst-adhoc+coderesources-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "7cc5eb3053916806fc5918f8286342b7a17c32f73ab25c69d811611187f0ea44"
+  },
+  "catalyst-adhoc+coderesources-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "fd6a9424d1a42ab9a0d45e255e5b0fbbef116fe4671723e2f8ee32d3f2f11694"
+  },
+  "catalyst-adhoc+exe-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "ccedaab5a2cdd82953ef4118fa23ab1024845fd85962af4fe5d616252a750b01"
+  },
+  "catalyst-adhoc+extra-file": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "ab39ef95dd4efc1ae440da332c3a8b8147663f1bd18b3041451ce55cc0c58428"
+  },
+  "catalyst-adhoc+info-plist-value": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "03553a6f9f89a1f22920b0f5c8be225047d6f039d0e07586a6f8508d54a35262"
+  },
+  "catalyst-adhoc+sealed-file-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "bit 0 of byte 0 of Resources/AppIcon.icns",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "a61f272e9dac8d69a2472bc95f54656be435b2c7c95af2faf5a47ca6cf4b2233"
+  },
+  "catalyst-adhoc+sealed-file-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "removed Resources/AppIcon.icns",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "35638fa3d2425af18ad4e056c3f12b9f213b6b0f1ba0fdc8550757e96cfd1f58"
+  },
+  "catalyst-adhoc+slice-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "base": "catalyst-adhoc",
+   "base_description": "Mac Catalyst app, ad hoc, two slices",
+   "change": "bit 0 of byte 0x80 of the first slice of the fat executable",
+   "mutation": "slice-code-byte",
+   "tree_sha256": "1f71c68c1630d5583ca964a3221230c3422a33e1db4f1a69272e9738446c9957"
+  },
+  "catalyst-adhoc-min26": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "3448018908de40f3e42e9b30f24b1ebfa062674b798a46c233d1e16045e981ee"
+  },
+  "catalyst-adhoc-min26+coderesources-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "ce8e618fccc27cce3e7b58116d0a862fefaf0eaeddfd1d598175047199903ab2"
+  },
+  "catalyst-adhoc-min26+coderesources-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "895337475a7cd02be8c3267b478dca3fc32dba05055dabb76fee5c1cab39cf52"
+  },
+  "catalyst-adhoc-min26+exe-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "0f14c3161b88b6c46ebe3cf505b1f2c7a821531106bda180a37d28c4329c58f5"
+  },
+  "catalyst-adhoc-min26+extra-file": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "8a080bc40933d160fc4ac35db14110bd3fe977840b3411f15ddbdc5f53b70f95"
+  },
+  "catalyst-adhoc-min26+info-plist-value": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "c82b967be59dddb1cfbc700b4634ab4226357b170dd617a1bdb055f47e8ac3e2"
+  },
+  "catalyst-adhoc-min26+sealed-file-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "bit 0 of byte 0 of Resources/AppIcon.icns",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "f1553947d2fdd13bdf3344baf61fe49ba41954b731024bec12b75450c626bb5f"
+  },
+  "catalyst-adhoc-min26+sealed-file-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "removed Resources/AppIcon.icns",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "0b6de89ec856fa1a96c0b7d09f7d60bb6fa9e9b33ae94e567e5deac07afc336f"
+  },
+  "catalyst-adhoc-min26+slice-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "base": "catalyst-adhoc-min26",
+   "base_description": "Mac Catalyst app, ad hoc, minimum OS 26",
+   "change": "bit 0 of byte 0x80 of the first slice of the fat executable",
+   "mutation": "slice-code-byte",
+   "tree_sha256": "102f7189ed8ec5955329f6074d09b7a3087b27b1f37dfaeb9ce5c2f6287d3657"
+  },
+  "catalyst-devid-notarised": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "204b57d7d4dfbcdc8ec6545f62fbf95b7c72f1ef1ff498c9daf34d2ddc0260bc"
+  },
+  "catalyst-devid-notarised+coderesources-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "8d2553c4fe568602f393257bdebdfcd3fe47be0966426804f41e0d950e47ef96"
+  },
+  "catalyst-devid-notarised+coderesources-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "1d2c4e86138c257c2323201c3012ab630b0a6a8a8713f7b7b244094a609bbd52"
+  },
+  "catalyst-devid-notarised+exe-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "f4fef2eae088f0297106d1849164a82b298c8a0a2773e5abddad15b6444bb85a"
+  },
+  "catalyst-devid-notarised+extra-file": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "e959d567997c5cccce87ac4abed348e1d8ba25ced010583f783e32f420915d20"
+  },
+  "catalyst-devid-notarised+info-plist-value": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "764940723a16524612f06399297a876c299a2a422997f867cdc5de1113c99d5d"
+  },
+  "catalyst-devid-notarised+sealed-file-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "bit 0 of byte 0 of Resources/AppIcon.icns",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "e818ab1e288841235ca84414f99dd3a124b4fcd40b0297f60473f1295eb376e2"
+  },
+  "catalyst-devid-notarised+sealed-file-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "removed Resources/AppIcon.icns",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "898ac39fc510c048e2a5f63acceaba7a642dcbbf511f581a0ebc13b3e4cc3514"
+  },
+  "catalyst-devid-notarised+slice-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "base": "catalyst-devid-notarised",
+   "base_description": "Mac Catalyst app, Developer ID, notarised and stapled",
+   "change": "bit 0 of byte 0x80 of the first slice of the fat executable",
+   "mutation": "slice-code-byte",
+   "tree_sha256": "5cc5070537ec912ebfad23ad46b9af0f99179b3f8430ae0d9006f468820e0e80"
+  },
+  "catalyst-devid-notarised-min26": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "5ab6133230056fe16ce1d64d751ad9eb3e5d94dac7c63bfdc0cdb1d1e167a6f1"
+  },
+  "catalyst-devid-notarised-min26+coderesources-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "e51d508bcc5edbd86d887ae54e8bc8d6be21b995f2a50115d1b1916d1c60564e"
+  },
+  "catalyst-devid-notarised-min26+coderesources-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "ddb694add72557ae653eda1a21f76140a36b97ce888bf5b79bdabbb5b3cab869"
+  },
+  "catalyst-devid-notarised-min26+exe-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "4ed038ec2c98735edacc2254136c2c7c36d9cd5aa0d47f6344b5886b7840dbc3"
+  },
+  "catalyst-devid-notarised-min26+extra-file": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "feab2911425b0f750408cffca4d75462eedb3ab3601d91355e5a07579e6c691e"
+  },
+  "catalyst-devid-notarised-min26+info-plist-value": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "0596c8897390da0b7e48d5f39fe9d318c17f86306da2fec661a7d19e76439ccb"
+  },
+  "catalyst-devid-notarised-min26+sealed-file-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "bit 0 of byte 0 of Resources/AppIcon.icns",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "171992f77c0d3e2b6f9f50b99439f323b59758b913a3d27d3db9466abd8782ed"
+  },
+  "catalyst-devid-notarised-min26+sealed-file-removed": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "removed Resources/AppIcon.icns",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "36af86e7876a79674161ede25431f0da35f60cdccd1332a302703de4fd59dfc1"
+  },
+  "catalyst-devid-notarised-min26+slice-code-byte": {
+   "archive": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "base": "catalyst-devid-notarised-min26",
+   "base_description": "same, minimum OS 26",
+   "change": "bit 0 of byte 0x80 of the first slice of the fat executable",
+   "mutation": "slice-code-byte",
+   "tree_sha256": "693ee99e8f1f9c1435a40c115d7a7b07731a2125e1892499e814a971b0cbe8f8"
+  },
+  "ioslab-sim-adhoc": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "7729e46607d306b34e7e78cc0f6253ae7e9760fb67f1d434ada242c11bfe4fa2"
+  },
+  "ioslab-sim-adhoc+coderesources-byte": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "e2dff528a644df5f4c7b7a7a574a2100c7502fae751457f70d0fe82f0fb2f53f"
+  },
+  "ioslab-sim-adhoc+coderesources-removed": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "84c47482c8aaf20dbc3af972f47d8628b8a463d84feec673e9c9bbe8c2fba135"
+  },
+  "ioslab-sim-adhoc+exe-code-byte": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "08d1c8dc0f84a681606370be7f18168e5af10661d88e3e7b185c4d02466bd201"
+  },
+  "ioslab-sim-adhoc+extra-file": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "38c180c81a363472417a31c324096582c2dd1eb350ad751018b7bb8254a94526"
+  },
+  "ioslab-sim-adhoc+info-plist-value": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "83e8ec688f7bda952674ec6282c1948b67cb37435a943ea70854e933c1e43b56"
+  },
+  "ioslab-sim-adhoc+sealed-file-byte": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "bit 0 of byte 0 of Assets.car",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "1411896497c520e77f344b616c5f6ebe64a368dcbdf3ecb8359e6377eb592622"
+  },
+  "ioslab-sim-adhoc+sealed-file-removed": {
+   "archive": "examples/install-artefacts/IOSLab-iphonesimulator.ipa",
+   "base": "ioslab-sim-adhoc",
+   "base_description": "iOS simulator app, ad hoc, sealed resources",
+   "change": "removed Assets.car",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "f94f00dc0c72c5cf3fcac586d981f93b0897b30727460e4cb0a30ebdb384c0ad"
+  },
+  "ioslab-sim-unsealed": {
+   "archive": "examples/runtime-artefacts/IOSLab-iphonesimulator-arm64.zip",
+   "base": "ioslab-sim-unsealed",
+   "base_description": "iOS simulator app with a linker signature only, no CodeResources",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "018b43f30828a5b9873d6b762f95b14bf7714a5aa26f6bd39eebc7430cdc0f27"
+  },
+  "iphoneos-throwaway-chain": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "58129cf20737241cf473ff14937cc61fe720f87055e19e7fb40ebb23f6af7f4e"
+  },
+  "iphoneos-throwaway-chain+coderesources-byte": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "891aa19755fabc4b295cb102f16cb8bffd4ef7b17e483079ad4bebdc32ddc01b"
+  },
+  "iphoneos-throwaway-chain+coderesources-removed": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "2dfed64d6ec47038bbd79e0e3b902ab1d932e7e89631df60a57fa3e183d3d906"
+  },
+  "iphoneos-throwaway-chain+exe-code-byte": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "9234a450775221a40cadb006ade788445c92dd67d505e893b7b2eb4b77a41396"
+  },
+  "iphoneos-throwaway-chain+extra-file": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "578bdedae971729d788d3e028d8c539693b3243082ef660fc0f74d8a9aa58649"
+  },
+  "iphoneos-throwaway-chain+info-plist-value": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "f88f445eb484283f381ddd579b8ee20aee99f7b14ca3ca2effba7fdfe9f4cdf0"
+  },
+  "iphoneos-throwaway-chain+sealed-file-byte": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "bit 0 of byte 0 of Assets.car",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "976d6474ed96b03ab14031075dcc962a03cb702fc9cfa41c4076a9aede8bc8b8"
+  },
+  "iphoneos-throwaway-chain+sealed-file-removed": {
+   "archive": "examples/install-artefacts/iphoneos-development.ipa",
+   "base": "iphoneos-throwaway-chain",
+   "base_description": "iOS device app signed with the throwaway test chain (no Apple root)",
+   "change": "removed Assets.car",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "a21f9b98dd673d76955c7954937fb7b2527f74654e17adc6f504c884c31ec84e"
+  },
+  "maclab-universal-unsealed": {
+   "archive": "examples/runtime-artefacts/MacLab-macos-universal.zip",
+   "base": "maclab-universal-unsealed",
+   "base_description": "macOS app, linker signature only",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "7faa20f33812426e9ef27884d196a52a68e4bea45d9efa002d72c0f19a8390a9"
+  },
+  "multiapp-sim-adhoc": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "dc3ccc0e4fcb8bc2d891e7b9381e1fc28d8788f923ccb1eee835e8041c666626"
+  },
+  "multiapp-sim-adhoc+coderesources-byte": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "5d8e85256d2c5e72ef76abe90623a72e350f0a2bc566473e425aa1ac9a71ff2d"
+  },
+  "multiapp-sim-adhoc+coderesources-removed": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "dd0d9f59fa6410450ac1476d91df26cc03c3169d6faf2472783fc91d04c53e3d"
+  },
+  "multiapp-sim-adhoc+exe-code-byte": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "fba1ca9f6e9de91c065f507e993659e544334ca6ab4bbf9512eb51a202686d13"
+  },
+  "multiapp-sim-adhoc+extra-file": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "81f794856d39104f170466784bd33b4947a25b5b879bdf088c808b45f51cbc87"
+  },
+  "multiapp-sim-adhoc+info-plist-value": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "4b857bee6730fa1daecdf727129241106894efac7ab6713769e9aeb6ac0a991d"
+  },
+  "multiapp-sim-adhoc+sealed-file-byte": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "bit 0 of byte 0 of Frameworks/MultiKit.framework/Info.plist",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "359eafb2364cd15afb79de11ca5a684cf1f3895f364f67be5ddd1bb64abbb4ed"
+  },
+  "multiapp-sim-adhoc+sealed-file-removed": {
+   "archive": "examples/runtime-artefacts/MultiApp-iphonesimulator-arm64-inix590.zip",
+   "base": "multiapp-sim-adhoc",
+   "base_description": "iOS simulator app with nested code, ad hoc",
+   "change": "removed Frameworks/MultiKit.framework/Info.plist",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "f4715e3315764de50bee8320f769730cf9352370a8fd903f212e3fbee34afd95"
+  },
+  "tvlab-sim-adhoc": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "4e4741e13a7425f2a486905e3b42c4aae7b6446806f45a831fd424b5f55ce8d2"
+  },
+  "tvlab-sim-adhoc+coderesources-byte": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "24d53650febe4901be7ff92c5d16d4dc654c654d7298aabdce431a8b1533567c"
+  },
+  "tvlab-sim-adhoc+coderesources-removed": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "2d419bf5acdb18dd92a0d2083162ca83a2b870851dffa3b2290b56995a938af8"
+  },
+  "tvlab-sim-adhoc+exe-code-byte": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "5f0629f75c1b8486e05e00f585c63069742eb27d304b956a3384b70aefa6ebff"
+  },
+  "tvlab-sim-adhoc+extra-file": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "5a07ee46ad1c0cfe4ab7de4b16edc3ebf4ef23e4093319332dfaaddbb7f99ac9"
+  },
+  "tvlab-sim-adhoc+info-plist-value": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "f79188595fe65de0fbe2f29b6d0a6017d554513281af105ca5b03567f3e8398e"
+  },
+  "tvlab-sim-adhoc+sealed-file-byte": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0 of PlugIns/TopShelf.appex/Info.plist",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "fb3e35362f71a2c7bc7de861251bcb3031d2479de31a98e59c1f735c8a6b1e96"
+  },
+  "tvlab-sim-adhoc+sealed-file-removed": {
+   "archive": "examples/install-artefacts/TVLab-appletvsimulator.ipa",
+   "base": "tvlab-sim-adhoc",
+   "base_description": "tvOS simulator app, ad hoc",
+   "change": "removed PlugIns/TopShelf.appex/Info.plist",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "809ecb5706ca75e738686d5aa71ce8b641d7e387c37a4adaa6d4d759b74bcbd3"
+  },
+  "tvlab-sim-unsealed": {
+   "archive": "examples/runtime-artefacts/TVLab-appletvsimulator-arm64.zip",
+   "base": "tvlab-sim-unsealed",
+   "base_description": "tvOS simulator app, linker signature only",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "6d51fa7c1316547cd2061ac6481051cdb053aa35a64d5591998a5dee79edd0e4"
+  },
+  "visionlab-sim-adhoc": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "081cd2608aa5a7789a894659fd96790efba49364df33b143de026c6de295e62d"
+  },
+  "visionlab-sim-adhoc+coderesources-byte": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "d8c1ce0a7f1f97a8929609b8175c99279af616a1c3942a1ab1d6e813f5284b95"
+  },
+  "visionlab-sim-adhoc+coderesources-removed": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "dffe55e4be1d8222a7230b50095ff40456d68cba4ee06b8f3e11be81adfa7191"
+  },
+  "visionlab-sim-adhoc+exe-code-byte": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "121a764926ee0e68e6abe4b813428aa3df789ad92b7868a0d1ede6c8a4d67959"
+  },
+  "visionlab-sim-adhoc+extra-file": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "db324c95323b197d8bb9c0ef51adde8681cccca212ee38daaffcef20520c777a"
+  },
+  "visionlab-sim-adhoc+info-plist-value": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "071dcb11fc917cab97b6c247729f5ebbfa8c517d609f160b63af4ab88bb02d8e"
+  },
+  "visionlab-sim-adhoc+sealed-file-byte": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0 of Assets.car",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "a18effe51e5815b29e728efefdbd87c52b70f7df50f2d46817aed6e43d9226b4"
+  },
+  "visionlab-sim-adhoc+sealed-file-removed": {
+   "archive": "examples/install-artefacts/VisionLab-xrsimulator.ipa",
+   "base": "visionlab-sim-adhoc",
+   "base_description": "visionOS simulator app, ad hoc",
+   "change": "removed Assets.car",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "2af3d5d52d953d121bf64f002f77886191198676a21a764cfabaf711f4df0bcb"
+  },
+  "watchlab-sim-adhoc": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": null,
+   "mutation": null,
+   "tree_sha256": "b94a9dadcdfd65be9c04a6f65641b575269caba5b5398f07eff80ecabf396b48"
+  },
+  "watchlab-sim-adhoc+coderesources-byte": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "one bit in the middle of CodeResources",
+   "mutation": "coderesources-byte",
+   "tree_sha256": "3910abb4b257569cd05992bd06153cc573cf54b75f437c9f529b34bb505ff21a"
+  },
+  "watchlab-sim-adhoc+coderesources-removed": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "CodeResources deleted",
+   "mutation": "coderesources-removed",
+   "tree_sha256": "1d555c81e452db88a15d81c4aa0a1bfb4e0165a8f09c083bd43dbe9cf0942b4d"
+  },
+  "watchlab-sim-adhoc+exe-code-byte": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0x80 of the executable",
+   "mutation": "exe-code-byte",
+   "tree_sha256": "80d58a3e365295e927c9ee0c9ca58117980bdfeabf290e5015b624ea1ff69b66"
+  },
+  "watchlab-sim-adhoc+extra-file": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "unsealed.txt added at the bundle root",
+   "mutation": "extra-file",
+   "tree_sha256": "6d5df47ecfdb387bbc3ebf48fa01976d5bf62461d3c42f365e91387a1b1470b1"
+  },
+  "watchlab-sim-adhoc+info-plist-value": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "CFBundleVersion changed",
+   "mutation": "info-plist-value",
+   "tree_sha256": "122d79c529cb5082609af8108c30bd701ac6e97a8788a67d644efa75e86512bb"
+  },
+  "watchlab-sim-adhoc+sealed-file-byte": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "bit 0 of byte 0 of Assets.car",
+   "mutation": "sealed-file-byte",
+   "tree_sha256": "2730826fb8762a9942334463a86786906caf69e8d7a5127d55d4c0d705692073"
+  },
+  "watchlab-sim-adhoc+sealed-file-removed": {
+   "archive": "examples/install-artefacts/WatchLab-watchsimulator.ipa",
+   "base": "watchlab-sim-adhoc",
+   "base_description": "watchOS simulator app, ad hoc",
+   "change": "removed Assets.car",
+   "mutation": "sealed-file-removed",
+   "tree_sha256": "8ad048279232e235794e7b698e1e765fb73dfe1c6789eff4bccd2aaa5b5c097d"
+  }
+ },
+ "note": "Inputs of the frozen Apple signing-verdict corpus (10.INIX-590): bases are committed archives, mutations are deterministic (scripts/signing-corpus/inputs.py). tree_sha256 is the hash of the extracted tree."
+}

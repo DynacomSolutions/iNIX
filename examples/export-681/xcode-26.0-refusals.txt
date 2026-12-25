@@ -1,0 +1,30 @@
+=====BEGIN export-1=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string></string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 16:26:41.491 xcodebuild[1413:7860] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_16-26-41.490.xcdistributionlogs".
+error: exportArchive No Team Found in Archive
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-1=====
+=====BEGIN export-2=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>EXAMPLE001</string><key>signingStyle</key><string>manual</string><key>signingCertificate</key><string></string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 16:26:41.918 xcodebuild[1417:7881] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_16-26-41.917.xcdistributionlogs".
+error: exportArchive No signing certificate "iOS Distribution" found
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-2=====
+=====BEGIN export-3=====
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>EXAMPLE001</string><key>signingStyle</key><string>automatic</string><key>uploadSymbols</key><false/></dict></plist>
+2026-10-30 16:26:42.414 xcodebuild[1421:7904] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/Throwaway_2026-10-30_16-26-42.414.xcdistributionlogs".
+error: exportArchive No profiles for 'dev.inix.throwaway' were found
+
+** EXPORT FAILED **
+
+rc=70
+=====END export-3=====

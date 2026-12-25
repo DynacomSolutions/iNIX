@@ -1,0 +1,136 @@
+{
+ "row": "8.INIX-218",
+ "workflow_run": "https://github.com/DynacomSolutions/iNIX/actions/runs/39715531475",
+ "runner": "mac-vm-apple, macOS 26.0 (25A354), Xcode 26.0 (17A324), Apple clang 17.0.0",
+ "fixture": "scripts/macos-cross/src/hello_foundation.m, universal arm64+x86_64, ad hoc codesign, no network, no notarisation",
+ "steps_exit_codes": "all 48 steps rc=0 (compile, link, lipo, dsymutil, codesign, codesign --verify, ditto, pkgbuild, hdiutil, xcodebuild -exportArchive)",
+ "passes": {
+  "natural": {
+   "identical": [
+    "Demo.dSYM/Contents/Info.plist",
+    "export/Demo.app/Contents/Info.plist",
+    "export/Demo.app/Contents/PkgInfo",
+    "export/Demo.app/Contents/_CodeSignature/CodeResources",
+    "mac/Demo.app/Contents/Info.plist",
+    "mac/Demo.app/Contents/PkgInfo",
+    "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+   ],
+   "different": {
+    "Demo.dSYM/Contents/Resources/DWARF/Demo": [
+     "slice 0: no code signature; differs: True",
+     "  differing ranges by region: {'LC_UUID': 1}",
+     "slice 1: no code signature; differs: True",
+     "  differing ranges by region: {'LC_UUID': 1}"
+    ],
+    "Demo.dSYM/Contents/Resources/Relocations/aarch64/Demo.yml": [
+     "line differs: \"binary-path:     '<runner-temp>/inix-218/n\" vs \"binary-path:     '<runner-temp>/inix-218/d\""
+    ],
+    "Demo.dSYM/Contents/Resources/Relocations/x86_64/Demo.yml": [
+     "line differs: \"binary-path:     '<runner-temp>/inix-218/n\" vs \"binary-path:     '<runner-temp>/inix-218/d\""
+    ],
+    "Demo.dmg": [
+     "UDIF wrapper (hdiutil): 22807 vs 22802 bytes; raw images 10690560 vs 10690560 bytes, differ",
+     "69 differing ranges: {'GPT: disk and partition GUIDs, header and entry-array CRCs': 8, \"APFS block checksum (Fletcher-64, follows the block's other changes)\": 10, 'APFS container/volume UUID': 8, 'APFS timestamp (nanoseconds since 1970, wall clock)': 88, 'inside a file extent (the differing signed executable)': 9, 'copy temporary name `.BC.T_xxxxxx` (last two characters, stored again in another record)': 1, 'copy temporary name `.BC.T_xxxxxx` (6 random characters)': 4}"
+    ],
+    "Demo.pkg": [
+     "TOC leaves that differ (20 of 42): {'timestamp (wall clock at build)': 7, \"heap offset/length/size/checksum: follows the part's changed bytes\": 9, 'FinderCreateTime (not initialised; varies per run)': 2, 'inode number of the staged file': 2}",
+     "xar header identical apart from the compressed TOC length 677 vs 676; TOC checksum differs (it hashes the TOC)",
+     "part Bom: DIFFERS (1047 vs 1045 bytes)",
+     "part PackageInfo: identical (355 vs 355 bytes)",
+     "part Payload: DIFFERS (4709 vs 4708 bytes)",
+     "  Payload: gunzipped cpio, 10 entries, names identical; entries by differing field: {'mtime': 8, 'content, mtime': 1, 'none': 1} (the gzip stream differs because its input does)",
+     "  Bom: 58331 bytes inflated; 12 four-byte words differ and each equals a Payload entry mtime, size or cksum(1), or a fat slice's offset, size or cksum(1), on both sides; bytes differing outside those words: 0"
+    ],
+    "Demo.zip": [
+     "  Demo.app/: differs in date_time, extra",
+     "  Demo.app/Contents/: differs in date_time, extra",
+     "  Demo.app/Contents/_CodeSignature/: differs in date_time, extra",
+     "  Demo.app/Contents/_CodeSignature/CodeResources: differs in date_time, extra",
+     "  Demo.app/Contents/MacOS/: differs in date_time, extra",
+     "  Demo.app/Contents/MacOS/Demo: differs in date_time, CRC, compress_size, extra",
+     "  Demo.app/Contents/Info.plist: differs in date_time, extra",
+     "  Demo.app/Contents/PkgInfo: differs in date_time, extra"
+    ],
+    "export/Demo.app/Contents/MacOS/Demo": [
+     "slice 0: bytes before the signature DIFFER (13296 bytes)",
+     "  differing ranges by region: {'LC_UUID': 1, 'nlist N_OSO (object file path, mtime)': 1}",
+     "  CodeDirectory: DIFFERS (338 vs 338 bytes)",
+     "  Requirements: identical (12 bytes)",
+     "  CMS signature: identical (8 bytes)",
+     "slice 1: bytes before the signature DIFFER (50272 bytes)",
+     "  differing ranges by region: {'LC_UUID': 1, 'nlist N_OSO (object file path, mtime)': 1}",
+     "  CodeDirectory: DIFFERS (338 vs 338 bytes)",
+     "  Requirements: identical (12 bytes)",
+     "  CMS signature: identical (8 bytes)"
+    ],
+    "mac/Demo.app/Contents/MacOS/Demo": [
+     "slice 0: bytes before the signature DIFFER (13296 bytes)",
+     "  differing ranges by region: {'LC_UUID': 1, 'nlist N_OSO (object file path, mtime)': 1}",
+     "  CodeDirectory: DIFFERS (338 vs 338 bytes)",
+     "  Requirements: identical (12 bytes)",
+     "  CMS signature: identical (8 bytes)",
+     "slice 1: bytes before the signature DIFFER (50272 bytes)",
+     "  differing ranges by region: {'LC_UUID': 1, 'nlist N_OSO (object file path, mtime)': 1}",
+     "  CodeDirectory: DIFFERS (338 vs 338 bytes)",
+     "  Requirements: identical (12 bytes)",
+     "  CMS signature: identical (8 bytes)"
+    ]
+   },
+   "only_one_side": []
+  },
+  "pinned": {
+   "identical": [
+    "Demo.dSYM/Contents/Info.plist",
+    "Demo.dSYM/Contents/Resources/DWARF/Demo",
+    "Demo.zip",
+    "export/Demo.app/Contents/Info.plist",
+    "export/Demo.app/Contents/MacOS/Demo",
+    "export/Demo.app/Contents/PkgInfo",
+    "export/Demo.app/Contents/_CodeSignature/CodeResources",
+    "mac/Demo.app/Contents/Info.plist",
+    "mac/Demo.app/Contents/MacOS/Demo",
+    "mac/Demo.app/Contents/PkgInfo",
+    "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+   ],
+   "different": {
+    "Demo.dSYM/Contents/Resources/Relocations/aarch64/Demo.yml": [
+     "line differs: \"binary-path:     '<runner-temp>/inix-218/p\" vs \"binary-path:     '<runner-temp>/inix-218/d\""
+    ],
+    "Demo.dSYM/Contents/Resources/Relocations/x86_64/Demo.yml": [
+     "line differs: \"binary-path:     '<runner-temp>/inix-218/p\" vs \"binary-path:     '<runner-temp>/inix-218/d\""
+    ],
+    "Demo.dmg": [
+     "UDIF wrapper (hdiutil): 22790 vs 22801 bytes; raw images 10690560 vs 10690560 bytes, differ",
+     "60 differing ranges: {'GPT: disk and partition GUIDs, header and entry-array CRCs': 8, \"APFS block checksum (Fletcher-64, follows the block's other changes)\": 10, 'APFS container/volume UUID': 8, 'APFS timestamp (nanoseconds since 1970, wall clock)': 97, 'copy temporary name `.BC.T_xxxxxx` (last two characters, stored again in another record)': 1, 'copy temporary name `.BC.T_xxxxxx` (6 random characters)': 4}"
+    ],
+    "Demo.pkg": [
+     "TOC leaves that differ (18 of 42): {'timestamp (wall clock at build)': 7, \"heap offset/length/size/checksum: follows the part's changed bytes\": 7, 'FinderCreateTime (not initialised; varies per run)': 2, 'inode number of the staged file': 2}",
+     "xar header identical apart from the compressed TOC length 675 vs 676; TOC checksum differs (it hashes the TOC)",
+     "part Bom: DIFFERS (1045 vs 1045 bytes)",
+     "part PackageInfo: identical (355 vs 355 bytes)",
+     "part Payload: DIFFERS (4701 vs 4702 bytes)",
+     "  Payload: gunzipped cpio, 10 entries, names identical; entries by differing field: {'mtime': 9, 'none': 1} (the gzip stream differs because its input does)",
+     "  Bom: 58331 bytes inflated; 9 four-byte words differ and each equals a Payload entry mtime, size or cksum(1), or a fat slice's offset, size or cksum(1), on both sides; bytes differing outside those words: 0"
+    ]
+   },
+   "only_one_side": []
+  }
+ },
+ "sha256_pinned_a": {
+  "Demo.dSYM/Contents/Info.plist": "6e3c76b3701850711c6bf54a5e2d14b008c765f8a34cb319ddfffb3edf5e732a",
+  "Demo.dSYM/Contents/Resources/DWARF/Demo": "a5541a6d47e927fbc08d85fc2cbea4ef612f05daeae45d44634783339c95b835",
+  "Demo.dSYM/Contents/Resources/Relocations/aarch64/Demo.yml": "53df868446938f8befadafd5b3e3df5b60aaf318a114ccac517301c75d568f09",
+  "Demo.dSYM/Contents/Resources/Relocations/x86_64/Demo.yml": "1c0f3a207495bf6e6e82658a22e51c8abde94414ac3d50d74686f5af006007c6",
+  "Demo.dmg": "6c1aa03ea30daed7b65b70a5c032881e07922a90a88cb9511e272d41fe238ec9",
+  "Demo.pkg": "f3503675e8338e0cb9754e58f1adda93a36fc1507a781f422a3e0b06a5037c3a",
+  "Demo.zip": "5ff0aaa40bbdfa928682e5ef03c8031dbe09f6a0be0c27a1c2d2c6ce53e72979",
+  "export/Demo.app/Contents/Info.plist": "d8257a47423f725124eb31ff828327ecd90f604ebcb82795d5b3c8bfd355c118",
+  "export/Demo.app/Contents/MacOS/Demo": "6bb81b5688a7c43d18b51b8f5964cddbe930dfc93de861d01c711a1e3074ca85",
+  "export/Demo.app/Contents/PkgInfo": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0",
+  "export/Demo.app/Contents/_CodeSignature/CodeResources": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b",
+  "mac/Demo.app/Contents/Info.plist": "d8257a47423f725124eb31ff828327ecd90f604ebcb82795d5b3c8bfd355c118",
+  "mac/Demo.app/Contents/MacOS/Demo": "6bb81b5688a7c43d18b51b8f5964cddbe930dfc93de861d01c711a1e3074ca85",
+  "mac/Demo.app/Contents/PkgInfo": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0",
+  "mac/Demo.app/Contents/_CodeSignature/CodeResources": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b"
+ }
+}

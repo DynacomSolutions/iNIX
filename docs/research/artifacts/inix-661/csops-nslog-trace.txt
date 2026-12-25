@@ -1,0 +1,46 @@
+# 10.INIX-661 evidence: csops op 7 and the NSLog path under dxrun
+# Black-box: dxrun syscall traces (DXRUN_TRACE). Host x86_64, qemu-aarch64, iOS 27.0 runtime, macOS Darwin root.
+
+## nslog test source (fixtures/nslog661.m, built arm64-apple-ios18.0-simulator)
+
+## BASELINE (dxrun before this row): csops op 7 returns ENOENT
+```
+$ simrun.sh nslog  -> stderr:
+before
+after
+
+trace around the two csops(CS_OPS_ENTITLEMENTS_BLOB=7) calls (the NSLog/os_log metadata path, lr 0x261812c0c):
+before
+[428440] mach trap -47 0x7fec55722af0 0x404000102 0x0 0x0 0x0 0xa0300000000
+[428440] proc_info(336) 0x2 0x68998 0xb 0x0 lr 0x300666640
+[428440] open(5) 0x7fec557211f0 0x0 0x0 0x30039c8f0 lr 0x30066f984
+[428440] csops(169) 0x68998 0x7 0x7fec55722230 0x408 lr 0x261812c0c
+[428440]   -> errno 2
+[428440] proc_info(336) 0x2 0x68998 0xb 0x0 lr 0x300666640
+[428440] open(5) 0x7fec55721310 0x0 0x0 0x30039c8f0 lr 0x30066f984
+[428440] csops(169) 0x68998 0x7 0x7fec55722350 0x408 lr 0x261812c0c
+[428440]   -> errno 2
+[428440] proc_info(336) 0x2 0x68998 0xd 0x0 lr 0x300665e24
+after
+[428440] exit(1) 0x0 0x1 0x120a8 0x22ebc4548 lr 0x1c827a804
+```
+
+## FIXED (this row): csops op 7/16 return the xnu empty 8-byte header, no ENOENT
+```
+$ simrun.sh nslog  -> stderr:
+before
+after
+
+same window, now no 'errno 2' after csops 7:
+before
+[819822] mach trap -47 0x7f9a19122af0 0x404000102 0x0 0x0 0x0 0xa0300000000
+[819822] proc_info(336) 0x2 0xc826e 0xb 0x0 lr 0x300666640
+[819822] open(5) 0x7f9a191211f0 0x0 0x0 0x30039c8f0 lr 0x30066f984
+[819822] csops(169) 0xc826e 0x7 0x7f9a19122230 0x408 lr 0x261812c0c
+[819822] proc_info(336) 0x2 0xc826e 0xb 0x0 lr 0x300666640
+[819822] open(5) 0x7f9a19121310 0x0 0x0 0x30039c8f0 lr 0x30066f984
+[819822] csops(169) 0xc826e 0x7 0x7f9a19122350 0x408 lr 0x261812c0c
+[819822] proc_info(336) 0x2 0xc826e 0xd 0x0 lr 0x300665e24
+after
+[819822] exit(1) 0x0 0x1 0x120a8 0x22ebc4548 lr 0x1c827a804
+```

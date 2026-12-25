@@ -1,0 +1,60 @@
+host: 26.0 | VirtualMac2,1 | 
+visionOS device types: ['Apple Vision Pro']
+recipe device-type skipped: the runtime has only ['Apple Vision Pro']
+recipe long-wait: booted=True ok=False shell_crash=False (480s)
+recipe erase: booted=True ok=False shell_crash=True (71s)
+=====VISIONOS-BOOT-BEGIN=====
+{
+ "runtime": "visionOS 26.0 26.0",
+ "attempts": [
+  {
+   "recipe": "long-wait",
+   "device_type": "Apple Vision Pro",
+   "booted": true,
+   "launches": {
+    "com.apple.Preferences": {
+     "ok": false,
+     "pid": 0,
+     "error": "xcrun simctl launch 5E02F96C-1467-475B-9240-0889A85A0C31 com.apple.Preferences: no result after 45s"
+    }
+   },
+   "udid": "5E02F96C-1467-475B-9240-0889A85A0C31",
+   "boot_retries": 0,
+   "poll": {
+    "seconds": 320,
+    "launch_attempts": 6
+   },
+   "error": "xcrun simctl install 5E02F96C-1467-475B-9240-0889A85A0C31 /var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix-396-hdd_z2rf/VisionLab.app: no result after 120s",
+   "ok": false,
+   "shell_crash": false,
+   "log": "",
+   "seconds": 480
+  },
+  {
+   "recipe": "erase",
+   "device_type": "Apple Vision Pro",
+   "booted": true,
+   "launches": {
+    "com.apple.Preferences": {
+     "ok": false,
+     "pid": 0,
+     "error": "xcrun simctl launch 5E02F96C-1467-475B-9240-0889A85A0C31 com.apple.Preferences: exit 5: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:14315) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to"
+    },
+    "uk.co.dynacom.inix.visionoslab": {
+     "ok": false,
+     "pid": 0,
+     "error": "xcrun simctl launch 5E02F96C-1467-475B-9240-0889A85A0C31 uk.co.dynacom.inix.visionoslab: exit 5: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch uk.co.dynacom.inix.visionoslab.\nThe system shell (SurfBoard:14982) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe r"
+    }
+   },
+   "udid": "5E02F96C-1467-475B-9240-0889A85A0C31",
+   "boot_retries": 0,
+   "ok": false,
+   "shell_crash": true,
+   "log": "",
+   "seconds": 71
+  }
+ ],
+ "launch_works": false
+}
+=====VISIONOS-BOOT-END=====
+INIX_RUNTIME_RECORD {"os_version": "visionOS 26.0 26.0", "device_model": "Apple Vision Pro (simulator)", "artefact_sha256": "df89f44164a8d38ce5902cad167ceb40ea058da1643a07f4c2449fa99e8479e5", "asserts": {"api": "pass"}}

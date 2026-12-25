@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TauriAppleProbe",
+  "version": "0.1.0",
+  "identifier": "dev.inix.tauri-apple-probe",
+  "build": { "frontendDist": "../dist" },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [{ "label": "main", "title": "tauri-apple-probe", "width": 640, "height": 400 }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app"],
+    "category": "DeveloperTool",
+    "copyright": "iNIX probe",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png"],
+    "resources": { "res/data.json": "probe/data.json", "res/NOTICE.txt": "NOTICE.txt" },
+    "macOS": {
+      "entitlements": "Entitlements.plist",
+      "hardenedRuntime": true,
+      "minimumSystemVersion": "11.0",
+      "files": { "Resources/extra/README.txt": "res/NOTICE.txt" }
+    }
+  }
+}

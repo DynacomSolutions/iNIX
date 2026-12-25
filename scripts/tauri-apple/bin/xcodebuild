@@ -1,0 +1,165 @@
+#!/usr/bin/env -S python3 -I
+"""10.INIX-781: the `xcodebuild` that `tauri ios build` (cargo-mobile2) calls, on Linux. It maps each call onto iNIX's own tools:
+
+  xcodebuild -version                                          Xcode and build version of INIX_XCODE_VERSION_PLIST, as xcodebuild prints them
+  xcodebuild -scheme S -workspace W -sdk iphoneos|iphonesimulator [-arch A] -configuration C [-allowProvisioningUpdates] build|archive [-archivePath P]
+                                                               inix-xcodebuild (10.INIX-742/743) on W's one .xcodeproj (on W itself when it holds
+                                                               several, as a CocoaPods workspace does: 10.INIX-794), for generic/platform=iOS
+                                                               (or iOS Simulator); -arch is ARCHS=A; the archive is unsigned (CODE_SIGNING_ALLOWED=NO)
+                                                               and the export signs it, as Xcode's export re-signs an archive
+  xcodebuild -exportArchive -archivePath A -exportOptionsPlist O -exportPath D [-allowProvisioningUpdates]
+                                                               scripts/bundle/export_archive.py (9.INIX-681), with every identity that the `security`
+                                                               stand-in put in the user's keychain search list and the profiles in
+                                                               ~/Library/MobileDevice/Provisioning Profiles and ~/Library/Developer/Xcode/UserData/Provisioning Profiles
+
+cargo-mobile2 starts xcodebuild with only HOME, PATH, TERM and the CLI's TAURI*, WRY*, CARGO_*, RUST_*, TMPDIR variables. The iNIX paths come back from
+the file that TAURI_INIX_ENV names (`export KEY=VALUE` lines; the setup action writes it): a variable already set wins.
+Run Script phases (Tauri's "Build Rust Code") run with the caller's PATH and HOME (INIX_SCRIPT_ENV=caller), unsandboxed (INIX_SANDBOX_NONE=consumer):
+the phase talks to the tauri-cli's options server on 127.0.0.1 and writes Externals/ into the project, as it does under Xcode.
+"""
+import os, plistlib, re, shlex, subprocess, sys, tempfile, xml.etree.ElementTree as ET
+
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+
+def die(msg, rc=64):
+    sys.stderr.write(f"xcodebuild (iNIX, Tauri): error: {msg}\n"); sys.exit(rc)
+
+
+def load_env():
+    f = os.environ.get("TAURI_INIX_ENV")
+    if not f: return
+    if not os.path.isfile(f): die(f"TAURI_INIX_ENV names {f}, which is not a file")
+    for line in open(f):
+        t = shlex.split(line, comments=True)
+        if not t: continue
+        if t[0] == "export": t = t[1:]
+        for kv in t:
+            k, sep, v = kv.partition("=")
+            if not sep or not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", k): die(f"{f}: not KEY=VALUE: {kv!r}")
+            os.environ.setdefault(k, v)
+
+
+def need(k):
+    v = os.environ.get(k)
+    if not v: die(f"{k} is not set (the setup action's tauri component with xcodeproj sets it; or set TAURI_INIX_ENV)")
+    return v
+
+
+def version():
+    v = plistlib.load(open(need("INIX_XCODE_VERSION_PLIST"), "rb"))
+    print(f"Xcode {v.get('CFBundleShortVersionString')}\nBuild version {v.get('ProductBuildVersion')}")
+
+
+def project_of(ws):
+    """The .xcodeproj files of workspace WS: `self:` (an .xcodeproj's own project.xcworkspace) or group:/container: FileRefs to .xcodeproj."""
+    ws = os.path.abspath(ws)
+    data = os.path.join(ws, "contents.xcworkspacedata")
+    if not os.path.isfile(data): die(f"{ws} has no contents.xcworkspacedata")
+    base = os.path.dirname(ws); out = []
+    for e in ET.parse(data).iter("FileRef"):
+        loc = e.get("location", ""); kind, _, rel = loc.partition(":")
+        if kind == "self" and base.endswith(".xcodeproj"): out.append(base)
+        elif kind in ("group", "container", "absolute") and rel.endswith(".xcodeproj"):
+            out.append(rel if kind == "absolute" else os.path.normpath(os.path.join(base, rel)))
+    if not out: die(f"{ws} holds no projects")
+    return out
+
+
+def build(argv):
+    a = {"settings": []}; actions = []; i = 0
+    while i < len(argv):
+        x = argv[i]
+        if x in ("-scheme", "-workspace", "-project", "-sdk", "-arch", "-configuration", "-archivePath", "-derivedDataPath", "-destination"):
+            if i + 1 >= len(argv): die(f"{x} needs a value")
+            if x == "-arch": a["settings"].append(f"ARCHS={argv[i + 1]}")
+            else: a[x[1:]] = argv[i + 1]
+            i += 2; continue
+        if x in ("-allowProvisioningUpdates", "-quiet"): pass
+        elif re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", x): a["settings"].append(x)
+        elif x in ("build", "archive"): actions.append(x)
+        else: die(f"argument {x!r} is not served")
+        i += 1
+    if not actions: actions = ["build"]
+    # one project: build it (-project); several (a CocoaPods workspace: the app's project and Pods.xcodeproj, 10.INIX-794): build the workspace
+    if "project" in a: proj, cont = a["project"], ["-project", a["project"]]
+    elif "workspace" in a:
+        ps = project_of(a["workspace"])
+        proj, cont = (ps[0], ["-project", ps[0]]) if len(ps) == 1 else (a["workspace"], ["-workspace", os.path.abspath(a["workspace"])])
+    else: die("-workspace or -project is required")
+    sdk = a.get("sdk", "iphoneos")
+    dest = a.get("destination") or {"iphoneos": "generic/platform=iOS", "iphonesimulator": "generic/platform=iOS Simulator"}.get(sdk) or die(f"-sdk {sdk} is not served")
+    cmd = [sys.executable, "-I", os.environ.get("INIX_XCODEBUILD_PY") or os.path.join(REPO, "scripts", "xcodeproj-ingest", "inix_xcodebuild.py"), *cont, "-scheme", a.get("scheme") or die("-scheme is required"), "-destination", dest]
+    if "archivePath" in a and not a["archivePath"].endswith(".xcarchive"): a["archivePath"] += ".xcarchive"  # xcodebuild adds it too
+    for k in ("configuration", "archivePath", "derivedDataPath"):
+        if k in a: cmd += [f"-{k}", a[k]]
+    if not any(s.startswith("CODE_SIGNING_ALLOWED=") for s in a["settings"]): a["settings"].append("CODE_SIGNING_ALLOWED=NO")
+    env = dict(os.environ, INIX_SANDBOX_NONE="consumer", INIX_SCRIPT_ENV="caller")
+    # a Tauri project (src-tauri/gen/apple/APP.xcodeproj): the Swift build of tauri, tauri-plugin and tauri-utils (scripts/tauri-apple/swift_patch.py);
+    # cargo writes the patch into Cargo.lock, which is put back after the build
+    gen = os.path.dirname(os.path.abspath(proj)); manifest = os.path.join(gen, "..", "..", "Cargo.toml")
+    lock = None
+    if os.path.basename(gen) == "apple" and os.path.isfile(manifest):
+        r = subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts", "tauri-apple", "swift_patch.py"), "--manifest-path", manifest,
+                            "--out", os.path.join(gen, ".tauri")], stdout=subprocess.PIPE, text=True)
+        if r.returncode: sys.exit(r.returncode)
+        lp = subprocess.run(["cargo", "locate-project", "--workspace", "--message-format", "plain", "--manifest-path", manifest], capture_output=True, text=True)
+        lock = os.path.join(os.path.dirname(lp.stdout.strip()), "Cargo.lock") if lp.returncode == 0 else None
+    saved = open(lock, "rb").read() if lock and os.path.isfile(lock) else None
+    try: rc = subprocess.run(cmd + a["settings"] + actions, env=env).returncode
+    finally:
+        if saved is not None and open(lock, "rb").read() != saved: open(lock, "wb").write(saved)
+    sys.exit(rc)
+
+
+def keychain_identities():
+    """(p12, password file) of each identity in the keychains of the user's search list (scripts/tauri-apple/bin/security)."""
+    sys.path.insert(0, HERE)
+    import importlib.machinery, importlib.util
+    spec = importlib.util.spec_from_loader("security_standin", importlib.machinery.SourceFileLoader("security_standin", os.path.join(HERE, "security")))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return [(i["p12"], i["password_file"]) for k in m.search_list() for i in m.load(k)["identities"]]
+
+
+def export(argv):
+    a = {}; i = 0; extra = []
+    while i < len(argv):
+        x = argv[i]
+        if x in ("-archivePath", "-exportOptionsPlist", "-exportPath"):
+            if i + 1 >= len(argv): die(f"{x} needs a value")
+            a[x] = argv[i + 1]; i += 2; continue
+        if x in ("-exportArchive", "-quiet"): pass
+        elif x == "-allowProvisioningUpdates": extra.append(x)
+        else: die(f"argument {x!r} is not served with -exportArchive")
+        i += 1
+    for k in ("-archivePath", "-exportOptionsPlist", "-exportPath"):
+        if k not in a: die(f"{k} is required")
+    home = os.path.expanduser("~")
+    with tempfile.TemporaryDirectory(prefix="inix-profiles-") as prof:
+        for d in (os.path.join(home, "Library", "MobileDevice", "Provisioning Profiles"),
+                  os.path.join(home, "Library", "Developer", "Xcode", "UserData", "Provisioning Profiles")):
+            if os.path.isdir(d):
+                for n in sorted(os.listdir(d)):
+                    if n.endswith((".mobileprovision", ".provisionprofile")) and not os.path.exists(os.path.join(prof, n)):
+                        os.symlink(os.path.join(d, n), os.path.join(prof, n))
+        cmd = [sys.executable, "-I", os.path.join(REPO, "scripts", "bundle", "export_archive.py"), "-archivePath", a["-archivePath"],
+               "-exportPath", a["-exportPath"], "-exportOptionsPlist", a["-exportOptionsPlist"], "--profiles", prof, "--rcodesign", need("INIX_RCODESIGN"),
+               "--xcode", plistlib.load(open(need("INIX_XCODE_VERSION_PLIST"), "rb"))["CFBundleShortVersionString"].split(".")[0] + ".0", *extra]
+        for p12, pw in keychain_identities(): cmd += ["--identity", f"{p12}={pw}"]
+        # a throwaway CA's root and intermediates (fake_apple.py, the CI check); unset, the profiles and identities chain to Apple's own root
+        if os.environ.get("INIX_EXPORT_APPLE_ROOT"): cmd += ["--apple-root", os.environ["INIX_EXPORT_APPLE_ROOT"]]
+        if os.environ.get("INIX_EXPORT_WWDR"): cmd += ["--wwdr", os.environ["INIX_EXPORT_WWDR"]]
+        sys.exit(subprocess.run(cmd).returncode)
+
+
+def main():
+    load_env()
+    argv = sys.argv[1:]
+    if argv[:1] == ["-version"]: return version()
+    if "-downloadPlatform" in argv: die("-downloadPlatform: platforms are not downloaded on Linux; the setup action's SDKs are the platforms", 70)
+    if "-exportArchive" in argv: return export(argv)
+    return build(argv)
+
+
+if __name__ == "__main__":
+    main()

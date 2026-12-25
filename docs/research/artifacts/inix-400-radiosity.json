@@ -1,0 +1,201 @@
+{
+ "binaries_read": {
+  "CoreThemeDefinition": "34f52cf3961fe56faee7ec772984fa140a58982af87aada26787dce66f2fd9c8",
+  "CoreUI": "0970d61df10cae900de8d7e2981a0b016fb33be6d71a2c465b6a32afa2df9e3b",
+  "not_committed": true,
+  "source": "Xcode.app/Contents/Developer/Platforms/MacOSX.platform/System/AssetRuntime/System/Library/PrivateFrameworks/*.framework/Versions/A, arm64, from registry macos-vz/xcode-disk:26-dynacom.2"
+ },
+ "checks": {
+  "actool_cars_from_their_own_flattened_pixels": [
+   {
+    "car": "examples/asset-oracle/tvos-whole",
+    "equal": true,
+    "flattened": [
+     400,
+     240
+    ],
+    "idiom": 3,
+    "plane": [
+     480,
+     320
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-whole",
+    "equal": true,
+    "flattened": [
+     800,
+     480
+    ],
+    "idiom": 3,
+    "plane": [
+     960,
+     640
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-whole",
+    "equal": true,
+    "flattened": [
+     64,
+     38
+    ],
+    "idiom": 6,
+    "plane": [
+     144,
+     118
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_two",
+    "equal": true,
+    "flattened": [
+     400,
+     240
+    ],
+    "idiom": 3,
+    "plane": [
+     480,
+     320
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_two",
+    "equal": true,
+    "flattened": [
+     800,
+     480
+    ],
+    "idiom": 3,
+    "plane": [
+     960,
+     640
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_two",
+    "equal": true,
+    "flattened": [
+     1280,
+     768
+    ],
+    "idiom": 6,
+    "plane": [
+     1360,
+     848
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_s180_100",
+    "equal": true,
+    "flattened": [
+     400,
+     240
+    ],
+    "idiom": 3,
+    "plane": [
+     480,
+     320
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_s180_100",
+    "equal": true,
+    "flattened": [
+     800,
+     480
+    ],
+    "idiom": 3,
+    "plane": [
+     960,
+     640
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_s180_100",
+    "equal": true,
+    "flattened": [
+     1280,
+     768
+    ],
+    "idiom": 6,
+    "plane": [
+     1360,
+     848
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_hgrad",
+    "equal": true,
+    "flattened": [
+     400,
+     240
+    ],
+    "idiom": 3,
+    "plane": [
+     480,
+     320
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_hgrad",
+    "equal": true,
+    "flattened": [
+     800,
+     480
+    ],
+    "idiom": 3,
+    "plane": [
+     960,
+     640
+    ]
+   },
+   {
+    "car": "examples/asset-oracle/tvos-r239/r_hgrad",
+    "equal": true,
+    "flattened": [
+     1280,
+     768
+    ],
+    "idiom": 6,
+    "plane": [
+     1360,
+     848
+    ]
+   }
+  ],
+  "golden_99_catalogues_tvos_stack_1x_2x": {
+   "command": "python3 -I scripts/assets/radiosity239.py --golden",
+   "different": 0,
+   "equal": 198,
+   "grids": 198
+  },
+  "linux_car_csi_blocks_vs_actool": "ZZZZRadiosityImage CSI blocks of r_two, r_s180_100 and r_hgrad (1x, 2x, App Store) byte-identical to actool's"
+ },
+ "constants": {
+  "cell": "trunc(64 x sum) low 16 bits, cell size 32",
+  "cell_weights_float32": {
+   "inner_8_to_23": 0.22497506439685822,
+   "outer": -0.16247506439685822
+  },
+  "gaussian": "n = 40 x scale, sigma = n / 2, taps int16(trunc(g f)), sum 16345 (1x) 16300 (2x), divisor 16384, round (sum + 8192) >> 14",
+  "header_float32": 0.7255510687828064
+ },
+ "date": "2026-10-23",
+ "functions": {
+  "CoreThemeDefinition": {
+   "-[TDFlattenedImageRenditionSpec drawFlattenedImageIntoContext:document:]": "0x4491c",
+   "-[TDRadiosityImageRenditionSpec createCSIRepresentationWithCompression:colorSpaceID:document:]": "0x409cc"
+  },
+  "CoreUI": {
+   "+[CUINamedLayerStack _doRadiosityBlurOnPixelBuffer:...]": "0xaa8ec",
+   "-[CSIBitmapWrapper compressedData:usedEncoding:andRowChunkSize:]": "0x68afc",
+   "-[CSIGenerator writeBitmap:toData:compress:]": "0xf6ce8",
+   "_encodeRadiosity": "0x45054"
+  }
+ },
+ "not_run": "Apple-side runner (mac-vm-apple) unavailable: macOS node NotReady, run 39835856856 queued over an hour and cancelled; no new oracle cars were captured",
+ "oracle": "actool 24127, Xcode 26.0 (17A324), CoreUI 969, platform appletvos",
+ "row": "4.INIX-400",
+ "tool": "scripts/assets/radiosity239.py"
+}

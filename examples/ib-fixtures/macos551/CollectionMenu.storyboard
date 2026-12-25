@@ -1,0 +1,817 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23727" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="76F-5F-A8D">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23727"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Application-->
+        <scene sceneID="3B0-65-117">
+            <objects>
+                <application id="9B8-D1-F79" sceneMemberID="viewController">
+                    <menu key="mainMenu" title="Fixture text 1" systemMenu="main" id="547-DA-BF0">
+                        <items>
+                            <menuItem title="Fixture text 2" id="70F-EC-42B">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 3" systemMenu="apple" id="3B5-19-694">
+                                    <items>
+                                        <menuItem title="Fixture text 4" id="A58-35-220">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="orderFrontStandardAboutPanel:" target="Ady-hI-5gd" id="363-7E-333"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="AB4-7F-56A"/>
+                                        <menuItem title="Fixture text 5" keyEquivalent="," id="112-36-7CE"/>
+                                        <menuItem isSeparatorItem="YES" id="D11-CC-3AC"/>
+                                        <menuItem title="Fixture text 6" id="804-10-8B5">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 7" systemMenu="services" id="2D6-26-ABB"/>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="C86-BC-B6D"/>
+                                        <menuItem title="Fixture text 8" keyEquivalent="h" id="011-1A-D06">
+                                            <connections>
+                                                <action selector="hide:" target="Ady-hI-5gd" id="26B-60-D1C"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 9" keyEquivalent="h" id="1A1-68-761">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="hideOtherApplications:" target="Ady-hI-5gd" id="100-01-BCC"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 10" id="2D4-A4-D88">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="unhideAllApplications:" target="Ady-hI-5gd" id="570-81-2AB"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="12B-C7-503"/>
+                                        <menuItem title="Fixture text 11" keyEquivalent="q" id="7C5-AD-60D">
+                                            <connections>
+                                                <action selector="terminate:" target="Ady-hI-5gd" id="348-70-C4B"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 12" id="BAD-EB-48F">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 13" id="B82-D2-0F7">
+                                    <items>
+                                        <menuItem title="Fixture text 14" keyEquivalent="n" id="ADF-E3-122">
+                                            <connections>
+                                                <action selector="newDocument:" target="Ady-hI-5gd" id="28D-0C-CE5"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 15" keyEquivalent="o" id="66E-DB-65D">
+                                            <connections>
+                                                <action selector="openDocument:" target="Ady-hI-5gd" id="034-29-722"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 16" id="AA5-64-A78">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 17" systemMenu="recentDocuments" id="C71-3E-9E3">
+                                                <items>
+                                                    <menuItem title="Fixture text 18" id="FD1-B9-F99">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="clearRecentDocuments:" target="Ady-hI-5gd" id="C62-0A-B44"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="2D9-41-C6A"/>
+                                        <menuItem title="Fixture text 19" keyEquivalent="w" id="DB9-F6-3AD">
+                                            <connections>
+                                                <action selector="performClose:" target="Ady-hI-5gd" id="34E-EA-12F"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 20" keyEquivalent="s" id="FC5-9C-C8B">
+                                            <connections>
+                                                <action selector="saveDocument:" target="Ady-hI-5gd" id="96D-30-A51"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 21" keyEquivalent="S" id="FF6-AB-039">
+                                            <connections>
+                                                <action selector="saveDocumentAs:" target="Ady-hI-5gd" id="EB3-EE-300"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 22" id="A5A-44-4BF">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="revertDocumentToSaved:" target="Ady-hI-5gd" id="780-F3-CCF"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="8B6-84-E2B"/>
+                                        <menuItem title="Fixture text 23" keyEquivalent="P" id="570-AF-E20">
+                                            <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="runPageLayout:" target="Ady-hI-5gd" id="D47-52-7D0"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 24" keyEquivalent="p" id="FDF-B3-627">
+                                            <connections>
+                                                <action selector="print:" target="Ady-hI-5gd" id="C33-5C-C30"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 25" id="1AF-A0-ECF">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 26" id="667-FA-410">
+                                    <items>
+                                        <menuItem title="Fixture text 27" keyEquivalent="z" id="571-F8-659">
+                                            <connections>
+                                                <action selector="undo:" target="Ady-hI-5gd" id="A22-79-818"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 28" keyEquivalent="Z" id="10A-CC-35B">
+                                            <connections>
+                                                <action selector="redo:" target="Ady-hI-5gd" id="901-48-7D1"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="330-70-E9E"/>
+                                        <menuItem title="Fixture text 29" keyEquivalent="x" id="3F2-5E-39C">
+                                            <connections>
+                                                <action selector="cut:" target="Ady-hI-5gd" id="DD5-40-F01"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 30" keyEquivalent="c" id="1A6-85-1B4">
+                                            <connections>
+                                                <action selector="copy:" target="Ady-hI-5gd" id="C5B-7F-364"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 31" keyEquivalent="v" id="C77-4D-46B">
+                                            <connections>
+                                                <action selector="paste:" target="Ady-hI-5gd" id="511-EC-2E1"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 32" keyEquivalent="V" id="140-E0-EC5">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="pasteAsPlainText:" target="Ady-hI-5gd" id="0A8-55-157"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 33" id="548-DB-F2F">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="delete:" target="Ady-hI-5gd" id="647-9E-700"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 34" keyEquivalent="a" id="094-16-94E">
+                                            <connections>
+                                                <action selector="selectAll:" target="Ady-hI-5gd" id="E90-2C-9DF"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="BE5-CF-0D7"/>
+                                        <menuItem title="Fixture text 35" id="0B8-0A-532">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 36" id="8F0-9C-102">
+                                                <items>
+                                                    <menuItem title="Fixture text 37" tag="1" keyEquivalent="f" id="DC4-2C-399">
+                                                        <connections>
+                                                            <action selector="performFindPanelAction:" target="Ady-hI-5gd" id="101-78-64E"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 38" tag="12" keyEquivalent="f" id="E5A-B2-970">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="performFindPanelAction:" target="Ady-hI-5gd" id="70B-8B-D98"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 39" tag="2" keyEquivalent="g" id="ED7-64-1EF">
+                                                        <connections>
+                                                            <action selector="performFindPanelAction:" target="Ady-hI-5gd" id="9CB-5A-52E"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 40" tag="3" keyEquivalent="G" id="654-3F-D76">
+                                                        <connections>
+                                                            <action selector="performFindPanelAction:" target="Ady-hI-5gd" id="CF2-13-E26"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 41" tag="7" keyEquivalent="e" id="426-22-129">
+                                                        <connections>
+                                                            <action selector="performFindPanelAction:" target="Ady-hI-5gd" id="E06-BC-9CD"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 42" keyEquivalent="j" id="425-F0-DD5">
+                                                        <connections>
+                                                            <action selector="centerSelectionInVisibleArea:" target="Ady-hI-5gd" id="26E-CB-934"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 43" id="A09-35-585">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 44" id="76C-12-560">
+                                                <items>
+                                                    <menuItem title="Fixture text 45" keyEquivalent=":" id="B81-C2-858">
+                                                        <connections>
+                                                            <action selector="showGuessPanel:" target="Ady-hI-5gd" id="ADB-72-E9A"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 46" keyEquivalent=";" id="01B-DB-D6C">
+                                                        <connections>
+                                                            <action selector="checkSpelling:" target="Ady-hI-5gd" id="D0D-AD-B68"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="F9B-8A-CA1"/>
+                                                    <menuItem title="Fixture text 47" id="F45-BD-F7A">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleContinuousSpellChecking:" target="Ady-hI-5gd" id="EC1-57-390"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 48" id="E8A-7A-458">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleGrammarChecking:" target="Ady-hI-5gd" id="E9D-A5-F81"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 49" id="D81-94-7B3">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticSpellingCorrection:" target="Ady-hI-5gd" id="377-5D-C19"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 50" id="3ED-C6-CB4">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 51" id="CB4-06-081">
+                                                <items>
+                                                    <menuItem title="Fixture text 52" id="4E2-72-3E2">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="orderFrontSubstitutionsPanel:" target="Ady-hI-5gd" id="CA9-C9-19C"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="CDD-B0-ABC"/>
+                                                    <menuItem title="Fixture text 53" id="134-1E-773">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleSmartInsertDelete:" target="Ady-hI-5gd" id="E49-88-B23"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 54" id="998-30-B58">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticQuoteSubstitution:" target="Ady-hI-5gd" id="979-C0-B42"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 55" id="171-95-F06">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticDashSubstitution:" target="Ady-hI-5gd" id="F88-C9-2BD"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 56" id="12D-B4-E5D">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticLinkDetection:" target="Ady-hI-5gd" id="02A-CF-5C3"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 57" id="31B-CB-499">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticDataDetection:" target="Ady-hI-5gd" id="1C3-19-C98"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 58" id="DD8-6F-A53">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleAutomaticTextReplacement:" target="Ady-hI-5gd" id="32D-FA-F2C"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 59" id="EE8-24-F0A">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 60" id="407-AE-2F3">
+                                                <items>
+                                                    <menuItem title="Fixture text 61" id="4AC-FE-3D8">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="uppercaseWord:" target="Ady-hI-5gd" id="B07-E1-9CA"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 62" id="0CD-33-B3D">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="lowercaseWord:" target="Ady-hI-5gd" id="0C3-13-D6F"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 63" id="68D-C5-AB1">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="capitalizeWord:" target="Ady-hI-5gd" id="FA8-4D-434"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 64" id="CE9-C1-AF9">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 65" id="40E-66-B66">
+                                                <items>
+                                                    <menuItem title="Fixture text 66" id="3DA-C1-4E2">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="startSpeaking:" target="Ady-hI-5gd" id="D46-AE-F0D"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 67" id="A45-CD-066">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="stopSpeaking:" target="Ady-hI-5gd" id="956-4C-686"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 68" id="47F-7A-547">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 69" id="878-25-173">
+                                    <items>
+                                        <menuItem title="Fixture text 70" id="75A-28-167">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 71" systemMenu="font" id="295-98-EA3">
+                                                <items>
+                                                    <menuItem title="Fixture text 72" keyEquivalent="t" id="52A-F9-2D2"/>
+                                                    <menuItem title="Fixture text 73" tag="2" keyEquivalent="b" id="766-8A-909"/>
+                                                    <menuItem title="Fixture text 74" tag="1" keyEquivalent="i" id="2EA-8C-E2E"/>
+                                                    <menuItem title="Fixture text 75" keyEquivalent="u" id="538-7F-3FC">
+                                                        <connections>
+                                                            <action selector="underline:" target="Ady-hI-5gd" id="0F5-40-9B8"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="193-34-558"/>
+                                                    <menuItem title="Fixture text 76" tag="3" keyEquivalent="+" id="101-C9-244"/>
+                                                    <menuItem title="Fixture text 77" tag="4" keyEquivalent="-" id="8CC-C7-75A"/>
+                                                    <menuItem isSeparatorItem="YES" id="307-0E-FF9"/>
+                                                    <menuItem title="Fixture text 78" id="3EF-A8-23C">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Fixture text 79" id="7E1-AB-1FE">
+                                                            <items>
+                                                                <menuItem title="Fixture text 80" id="B8E-41-0EC">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="useStandardKerning:" target="Ady-hI-5gd" id="5BB-ED-84A"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 81" id="E93-3D-055">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="turnOffKerning:" target="Ady-hI-5gd" id="EC7-EB-6B1"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 82" id="0BF-E4-A01">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="tightenKerning:" target="Ady-hI-5gd" id="580-7F-A1A"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 83" id="E7D-3F-2A9">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="loosenKerning:" target="Ady-hI-5gd" id="8FD-8A-8D3"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                            </items>
+                                                        </menu>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 84" id="6A8-9C-92B">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Fixture text 85" id="24E-11-6B1">
+                                                            <items>
+                                                                <menuItem title="Fixture text 86" id="AC9-3E-539">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="useStandardLigatures:" target="Ady-hI-5gd" id="B7C-C4-3E4"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 87" id="2FF-09-BAB">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="turnOffLigatures:" target="Ady-hI-5gd" id="09D-8B-A64"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 88" id="9EB-C6-1D8">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="useAllLigatures:" target="Ady-hI-5gd" id="7A0-45-899"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                            </items>
+                                                        </menu>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 89" id="48E-62-92E">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Fixture text 90" id="77B-FC-8C4">
+                                                            <items>
+                                                                <menuItem title="Fixture text 91" id="605-77-41F">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="unscript:" target="Ady-hI-5gd" id="D02-9F-F1F"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 92" id="336-A1-38F">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="superscript:" target="Ady-hI-5gd" id="26B-7C-ECA"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 93" id="96C-CB-C18">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="subscript:" target="Ady-hI-5gd" id="D9D-E0-4A5"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 94" id="1BA-3E-E0E">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="raiseBaseline:" target="Ady-hI-5gd" id="D39-9C-1B9"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem title="Fixture text 95" id="7AA-F1-EE8">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="lowerBaseline:" target="Ady-hI-5gd" id="726-AA-3AE"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                            </items>
+                                                        </menu>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="CF8-E1-AC7"/>
+                                                    <menuItem title="Fixture text 96" keyEquivalent="C" id="0E1-9D-CC6">
+                                                        <connections>
+                                                            <action selector="orderFrontColorPanel:" target="Ady-hI-5gd" id="698-89-D1B"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="7BE-DE-1D7"/>
+                                                    <menuItem title="Fixture text 97" keyEquivalent="c" id="797-F1-D68">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="copyFont:" target="Ady-hI-5gd" id="F8D-AE-64B"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 98" keyEquivalent="v" id="CA4-05-484">
+                                                        <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="pasteFont:" target="Ady-hI-5gd" id="DC5-D3-26D"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 99" id="464-96-533">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <menu key="submenu" title="Fixture text 100" id="A73-95-03A">
+                                                <items>
+                                                    <menuItem title="Fixture text 101" keyEquivalent="{" id="91B-14-CAD">
+                                                        <connections>
+                                                            <action selector="alignLeft:" target="Ady-hI-5gd" id="142-6B-566"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 102" keyEquivalent="|" id="1B4-61-AD1">
+                                                        <connections>
+                                                            <action selector="alignCenter:" target="Ady-hI-5gd" id="B61-CB-5D1"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 103" id="DE2-8B-BDD">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="alignJustified:" target="Ady-hI-5gd" id="BED-66-112"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 104" keyEquivalent="}" id="EF3-15-35B">
+                                                        <connections>
+                                                            <action selector="alignRight:" target="Ady-hI-5gd" id="680-08-6A0"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="507-C6-ACE"/>
+                                                    <menuItem title="Fixture text 105" id="1B4-23-792">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <menu key="submenu" title="Fixture text 106" id="236-75-1D7">
+                                                            <items>
+                                                                <menuItem title="Fixture text 107" enabled="NO" id="9B1-B7-363">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                </menuItem>
+                                                                <menuItem id="F53-26-61B">
+                                                                    <string key="title">	Default</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeBaseWritingDirectionNatural:" target="Ady-hI-5gd" id="49B-3B-B34"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem id="042-EC-39A">
+                                                                    <string key="title">	Left to Right</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeBaseWritingDirectionLeftToRight:" target="Ady-hI-5gd" id="2B2-75-FB9"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem id="F65-58-BB2">
+                                                                    <string key="title">	Right to Left</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeBaseWritingDirectionRightToLeft:" target="Ady-hI-5gd" id="43E-B6-904"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem isSeparatorItem="YES" id="B96-06-41E"/>
+                                                                <menuItem title="Fixture text 108" enabled="NO" id="224-F7-500">
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                </menuItem>
+                                                                <menuItem id="E7C-D6-7EF">
+                                                                    <string key="title">	Default</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeTextWritingDirectionNatural:" target="Ady-hI-5gd" id="6B8-1C-0B1"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem id="538-A5-D67">
+                                                                    <string key="title">	Left to Right</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeTextWritingDirectionLeftToRight:" target="Ady-hI-5gd" id="138-92-36D"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                                <menuItem id="391-C7-BDD">
+                                                                    <string key="title">	Right to Left</string>
+                                                                    <modifierMask key="keyEquivalentModifierMask"/>
+                                                                    <connections>
+                                                                        <action selector="makeTextWritingDirectionRightToLeft:" target="Ady-hI-5gd" id="F1D-F6-60F"/>
+                                                                    </connections>
+                                                                </menuItem>
+                                                            </items>
+                                                        </menu>
+                                                    </menuItem>
+                                                    <menuItem isSeparatorItem="YES" id="C60-92-1E4"/>
+                                                    <menuItem title="Fixture text 109" id="564-46-3D0">
+                                                        <modifierMask key="keyEquivalentModifierMask"/>
+                                                        <connections>
+                                                            <action selector="toggleRuler:" target="Ady-hI-5gd" id="A40-50-E18"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 110" keyEquivalent="c" id="EE3-BA-0AF">
+                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="copyRuler:" target="Ady-hI-5gd" id="C14-F7-69E"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                    <menuItem title="Fixture text 111" keyEquivalent="v" id="624-4B-0A5">
+                                                        <modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/>
+                                                        <connections>
+                                                            <action selector="pasteRuler:" target="Ady-hI-5gd" id="C2A-2B-21E"/>
+                                                        </connections>
+                                                    </menuItem>
+                                                </items>
+                                            </menu>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 112" id="2AF-CF-CA2">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 113" id="211-1C-37D">
+                                    <items>
+                                        <menuItem title="Fixture text 114" keyEquivalent="t" id="3C4-F3-7A2">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="toggleToolbarShown:" target="Ady-hI-5gd" id="67D-B2-CE5"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 115" id="CB7-2D-AAA">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="runToolbarCustomizationPalette:" target="Ady-hI-5gd" id="7C6-E0-F54"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 116" id="0E6-E4-1BF">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 117" systemMenu="window" id="F25-AB-55E">
+                                    <items>
+                                        <menuItem title="Fixture text 118" keyEquivalent="m" id="497-C4-C30">
+                                            <connections>
+                                                <action selector="performMiniaturize:" target="Ady-hI-5gd" id="F44-41-27A"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Fixture text 119" id="8AA-C6-A48">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="performZoom:" target="Ady-hI-5gd" id="E38-23-9FE"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="9CA-01-A07"/>
+                                        <menuItem title="Fixture text 120" id="E46-2B-DCE">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="arrangeInFront:" target="Ady-hI-5gd" id="FA6-0C-B10"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Fixture text 121" id="3A9-B4-5CE">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Fixture text 122" systemMenu="help" id="81C-8B-8B3">
+                                    <items>
+                                        <menuItem title="Fixture text 123" keyEquivalent="?" id="0FA-54-70D">
+                                            <connections>
+                                                <action selector="showHelp:" target="Ady-hI-5gd" id="B5A-37-6AB"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                        </items>
+                    </menu>
+                    <connections>
+                        <outlet property="delegate" destination="175-DF-F17" id="7D7-20-33C"/>
+                    </connections>
+                </application>
+                <customObject id="175-DF-F17" customClass="FxAppDelegate" customModule="IBFixtures" customModuleProvider="target"/>
+                <customObject id="36E-1E-7CC" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="0.0"/>
+        </scene>
+        <!--Window Controller-->
+        <scene sceneID="4B0-0C-C60">
+            <objects>
+                <windowController id="76F-5F-A8D" sceneMemberID="viewController">
+                    <window key="window" title="Fixture text 124" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="116-EF-B23">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+                        <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="620" height="480"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1680" height="1027"/>
+                        <value key="minSize" type="size" width="350" height="300"/>
+                        <connections>
+                            <outlet property="delegate" destination="76F-5F-A8D" id="1F4-95-D78"/>
+                        </connections>
+                    </window>
+                    <connections>
+                        <segue destination="DF4-F8-CDC" kind="relationship" relationship="window.shadowedContentViewController" id="CB6-8A-282"/>
+                    </connections>
+                </windowController>
+                <customObject id="44E-D8-7EA" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="250"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="AA8-EF-CA5">
+            <objects>
+                <viewController id="DF4-F8-CDC" customClass="FxViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="ED9-DC-2D6">
+                        <rect key="frame" x="0.0" y="0.0" width="620" height="480"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <scrollView wantsLayer="YES" autohidesScrollers="YES" horizontalLineScroll="10" horizontalPageScroll="10" verticalLineScroll="10" verticalPageScroll="10" usesPredominantAxisScrolling="NO" translatesAutoresizingMaskIntoConstraints="NO" id="6BA-CA-4A3">
+                                <rect key="frame" x="0.0" y="0.0" width="620" height="450"/>
+                                <clipView key="contentView" id="652-E5-662">
+                                    <rect key="frame" x="1" y="1" width="618" height="448"/>
+                                    <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                    <subviews>
+                                        <collectionView id="829-95-3A8">
+                                            <rect key="frame" x="0.0" y="0.0" width="618" height="448"/>
+                                            <autoresizingMask key="autoresizingMask" widthSizable="YES"/>
+                                            <collectionViewFlowLayout key="collectionViewLayout" minimumInteritemSpacing="10" minimumLineSpacing="10" id="CF8-CA-40F">
+                                                <size key="itemSize" width="250" height="250"/>
+                                                <edgeInsets key="sectionInset" left="40" right="40" top="30" bottom="30"/>
+                                            </collectionViewFlowLayout>
+                                            <color key="primaryBackgroundColor" name="controlBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                            <connections>
+                                                <outlet property="dataSource" destination="DF4-F8-CDC" id="3A5-FE-B7D"/>
+                                            </connections>
+                                        </collectionView>
+                                    </subviews>
+                                </clipView>
+                                <scroller key="horizontalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" horizontal="YES" id="546-4E-F00">
+                                    <rect key="frame" x="1" y="144" width="233" height="15"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                                <scroller key="verticalScroller" hidden="YES" wantsLayer="YES" verticalHuggingPriority="750" doubleValue="1" horizontal="NO" id="252-80-F0A">
+                                    <rect key="frame" x="234" y="1" width="15" height="143"/>
+                                    <autoresizingMask key="autoresizingMask"/>
+                                </scroller>
+                            </scrollView>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="0F6-E8-2E4">
+                                <rect key="frame" x="13" y="448" width="108" height="32"/>
+                                <buttonCell key="cell" type="push" title="Fixture text 125" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="C64-3C-28B">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="clearCachePressedWithSender:" target="XfG-lQ-9wD" id="B72-7A-71C"/>
+                                </connections>
+                            </button>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="788-FE-75B" userLabel="Heavy GIFs">
+                                <rect key="frame" x="259" y="448" width="103" height="32"/>
+                                <buttonCell key="cell" type="push" title="Fixture text 126" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="3E6-1F-C42">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <segue destination="287-2D-210" kind="show" id="044-1F-6CE"/>
+                                </connections>
+                            </button>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="CBA-76-DF8">
+                                <rect key="frame" x="531" y="448" width="76" height="32"/>
+                                <buttonCell key="cell" type="push" title="Fixture text 127" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="7F7-CF-2F8">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="reloadPressedWithSender:" target="XfG-lQ-9wD" id="282-9A-36E"/>
+                                </connections>
+                            </button>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="CD7-BC-81F">
+                                <rect key="frame" x="417" y="448" width="78" height="32"/>
+                                <buttonCell key="cell" type="push" title="Fixture text 128" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="F83-BA-FA5">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <segue destination="66D-D0-A7F" kind="show" id="DA3-82-9A5"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstAttribute="trailing" secondItem="6BA-CA-4A3" secondAttribute="trailing" id="105-43-E38"/>
+                            <constraint firstItem="0F6-E8-2E4" firstAttribute="top" secondItem="ED9-DC-2D6" secondAttribute="top" constant="5" id="C1D-C1-22A"/>
+                            <constraint firstItem="CBA-76-DF8" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="788-FE-75B" secondAttribute="trailing" constant="12" symbolic="YES" id="E14-0E-3F5"/>
+                            <constraint firstItem="0F6-E8-2E4" firstAttribute="leading" secondItem="ED9-DC-2D6" secondAttribute="leading" constant="20" id="E16-1F-0ED"/>
+                            <constraint firstItem="788-FE-75B" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="0F6-E8-2E4" secondAttribute="trailing" constant="12" symbolic="YES" id="60A-FC-A76"/>
+                            <constraint firstItem="6BA-CA-4A3" firstAttribute="top" secondItem="ED9-DC-2D6" secondAttribute="top" constant="30" id="207-D8-D38"/>
+                            <constraint firstItem="CD7-BC-81F" firstAttribute="top" secondItem="ED9-DC-2D6" secondAttribute="top" constant="5" id="173-9F-47A"/>
+                            <constraint firstAttribute="bottom" secondItem="6BA-CA-4A3" secondAttribute="bottom" id="097-F2-762"/>
+                            <constraint firstItem="6BA-CA-4A3" firstAttribute="leading" secondItem="ED9-DC-2D6" secondAttribute="leading" id="8A6-09-7E8"/>
+                            <constraint firstItem="788-FE-75B" firstAttribute="top" secondItem="ED9-DC-2D6" secondAttribute="top" constant="5" id="4FE-B7-A0F"/>
+                            <constraint firstAttribute="trailing" secondItem="CBA-76-DF8" secondAttribute="trailing" constant="20" id="C81-F1-006"/>
+                            <constraint firstItem="788-FE-75B" firstAttribute="centerX" secondItem="ED9-DC-2D6" secondAttribute="centerX" id="0DE-DE-1DF"/>
+                            <constraint firstItem="CBA-76-DF8" firstAttribute="leading" secondItem="CD7-BC-81F" secondAttribute="trailing" constant="50" id="84D-E6-D06"/>
+                            <constraint firstItem="CBA-76-DF8" firstAttribute="top" secondItem="ED9-DC-2D6" secondAttribute="top" constant="5" id="A70-F2-CA2"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="collectionView" destination="829-95-3A8" id="CEB-1F-BC4"/>
+                    </connections>
+                </viewController>
+                <customObject id="9AB-6A-2C7" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="831"/>
+        </scene>
+        <!--SwiftUI View Controller-->
+        <scene sceneID="601-F1-F9D">
+            <objects>
+                <viewController id="66D-D0-A7F" customClass="FxSwiftUIViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="D48-9C-1E0">
+                        <rect key="frame" x="0.0" y="0.0" width="620" height="474"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </view>
+                </viewController>
+                <customObject id="711-16-B57" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="1406"/>
+        </scene>
+        <!--Heavy View Controller-->
+        <scene sceneID="826-27-8A8">
+            <objects>
+                <viewController id="287-2D-210" customClass="FxGIFHeavyViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="C15-96-2AC">
+                        <rect key="frame" x="0.0" y="0.0" width="569" height="480"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <stackView distribution="fillEqually" orientation="vertical" alignment="leading" horizontalStackHuggingPriority="249.99998474121094" verticalStackHuggingPriority="249.99998474121094" detachesHiddenViews="YES" translatesAutoresizingMaskIntoConstraints="NO" id="974-E3-541">
+                                <rect key="frame" x="0.0" y="0.0" width="569" height="480"/>
+                            </stackView>
+                        </subviews>
+                        <constraints>
+                            <constraint firstAttribute="bottom" secondItem="974-E3-541" secondAttribute="bottom" id="6E7-1E-780"/>
+                            <constraint firstItem="974-E3-541" firstAttribute="leading" secondItem="C15-96-2AC" secondAttribute="leading" id="0C1-81-C3F"/>
+                            <constraint firstAttribute="trailing" secondItem="974-E3-541" secondAttribute="trailing" id="344-E3-9C4"/>
+                            <constraint firstItem="974-E3-541" firstAttribute="top" secondItem="C15-96-2AC" secondAttribute="top" id="C29-79-D90"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="stackView" destination="974-E3-541" id="FE1-BF-895"/>
+                    </connections>
+                </viewController>
+                <customObject id="FE8-35-D45" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="766.5" y="831"/>
+        </scene>
+    </scenes>
+</document>

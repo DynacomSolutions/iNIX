@@ -1,0 +1,14 @@
+EQ              signatures-as-committed
+EQ              asan
+EQ              ubsan
+EQ              coverage-c
+EQ              coverage-swift
+EQ              backdeploy
+EQ              asan-from-other-directory
+NOT-RUN-OS      load-linux-built  no LOAD line, exit 134; dyld: the loader (macOS 14.0) is newer than the root; loader13 (macOS 13.0): dies in libobjc-trampolines.dylib (arm64e-only slice for an arm64 process)
+METAL-ELSEWHERE load-linux-built/metallib  ours: None; Mac: ACCEPT device=Apple Paravirtual device functions=["add_arrays"] pipeline threads 1024
+NOT-RUN-OS      load-apple-built-control  no LOAD line, exit 134; dyld: the loader (macOS 14.0) is newer than the root; loader13 (macOS 13.0): dies in libobjc-trampolines.dylib (arm64e-only slice for an arm64 process)
+METAL-ELSEWHERE load-apple-built-control/metallib  ours: None; Mac: ACCEPT device=Apple Paravirtual device functions=["add_arrays"] pipeline threads 1024
+macOS 13: 9 of 11 sections EQ or METAL-ELSEWHERE; 2 refused or failing (load-linux-built, load-apple-built-control)
+matches the recorded verdict
+rc=0

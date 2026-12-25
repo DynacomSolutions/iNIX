@@ -1,0 +1,252 @@
+{
+ "cases": {
+  "tvos-whole": {
+   "bytes": [
+    37640,
+    38536
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": false,
+   "oracle": "tvos-whole",
+   "renditions": 26,
+   "renditions_byte_equal": 19,
+   "renditions_differing": [
+    {
+     "apple": 603,
+     "layout": 1002,
+     "name": "Contents.json",
+     "ours": 603
+    },
+    {
+     "apple": 358,
+     "layout": 1004,
+     "name": "ZZZZPackedAsset-",
+     "ours": 0
+    },
+    {
+     "apple": 480,
+     "layout": 1004,
+     "name": "ZZZZPackedAsset-",
+     "ours": 0
+    },
+    {
+     "apple": 493,
+     "layout": 1004,
+     "name": "ZZZZPackedAsset-",
+     "ours": 480
+    },
+    {
+     "apple": 334,
+     "layout": 1003,
+     "name": "l.png",
+     "ours": 334
+    },
+    {
+     "apple": 338,
+     "layout": 1003,
+     "name": "l.png",
+     "ours": 334
+    },
+    {
+     "apple": 338,
+     "layout": 1003,
+     "name": "l.png",
+     "ours": 376
+    }
+   ],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": [
+    "BITMAPKEYS",
+    "CARHEADER"
+   ]
+  },
+  "visionos-three-layer-icon": {
+   "bytes": [
+    5560936,
+    5560792
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "v149-lab",
+   "renditions": 17,
+   "renditions_byte_equal": 16,
+   "renditions_differing": [
+    {
+     "apple": 2538922,
+     "layout": 1008,
+     "name": "layer.png",
+     "ours": 2539069
+    }
+   ],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "visionos-two-layer-icon": {
+   "bytes": [
+    2911496,
+    2911352
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "v149-two",
+   "renditions": 12,
+   "renditions_byte_equal": 11,
+   "renditions_differing": [
+    {
+     "apple": 2538922,
+     "layout": 1008,
+     "name": "layer.png",
+     "ours": 2539069
+    }
+   ],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-complication-circular": {
+   "bytes": [
+    18280,
+    18280
+   ],
+   "car_byte_equal": true,
+   "key_sets_equal": true,
+   "oracle": "w141-comp-circular",
+   "renditions": 1,
+   "renditions_byte_equal": 1,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-eight-families": {
+   "bytes": [
+    28056,
+    28056
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "w141-whole-watchos",
+   "renditions": 13,
+   "renditions_byte_equal": 13,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-icon-and-complication": {
+   "bytes": [
+    43720,
+    43720
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "w141-whole-full",
+   "renditions": 30,
+   "renditions_byte_equal": 30,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-legacy-full": {
+   "bytes": [
+    43560,
+    43560
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "w141-icon-full",
+   "renditions": 29,
+   "renditions_byte_equal": 29,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-legacy-partial": {
+   "bytes": [
+    23672,
+    23672
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "w141-icon-partial",
+   "renditions": 5,
+   "renditions_byte_equal": 5,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  },
+  "watch-single-size-icon": {
+   "bytes": [
+    22200,
+    22200
+   ],
+   "car_byte_equal": false,
+   "key_sets_equal": true,
+   "oracle": "watchos-whole",
+   "renditions": 3,
+   "renditions_byte_equal": 3,
+   "renditions_differing": [],
+   "variables_byte_equal": [
+    "APPEARANCEKEYS",
+    "BITMAPKEYS",
+    "CARHEADER",
+    "EXTENDED_METADATA",
+    "FACETKEYS",
+    "KEYFORMAT"
+   ],
+   "variables_differing": []
+  }
+ },
+ "xcode": 27
+}

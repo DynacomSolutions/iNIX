@@ -1,0 +1,38 @@
+{
+ "catalyst-adhoc+exe-code-byte:class": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-adhoc+exe-code-byte:spctl": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-adhoc+exe-code-byte:verify": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-adhoc-min26+exe-code-byte:class": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-adhoc-min26+exe-code-byte:spctl": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-adhoc-min26+exe-code-byte:verify": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised+exe-code-byte:class": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised+exe-code-byte:spctl": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised+exe-code-byte:verify": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised-min26+exe-code-byte:class": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised-min26+exe-code-byte:spctl": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ },
+ "catalyst-devid-notarised-min26+exe-code-byte:verify": {
+  "reason": "the flipped byte lies in the padding of the fat header, outside every slice: Apple answers 'An internal error has occurred' (exit 1), Linux sees every slice intact. The slice-code-byte mutation covers a byte inside a slice."
+ }
+}

@@ -1,0 +1,138 @@
+=== BEGIN host
+dxrun $DXRUN on Linux 7.1.5-arch1-2 x86_64
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+=== END host
+=== BEGIN signatures-as-committed
+asan: CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+asan: Signature=adhoc
+ubsan: CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+ubsan: Signature=adhoc
+cov-c: CodeDirectory v=20400 size=1480 flags=0x20002(adhoc,linker-signed) hashes=43+0 location=embedded
+cov-c: Signature=adhoc
+cov-swift: CodeDirectory v=20400 size=1800 flags=0x20002(adhoc,linker-signed) hashes=53+0 location=embedded
+cov-swift: Signature=adhoc
+backdeploy: CodeDirectory v=20400 size=840 flags=0x20002(adhoc,linker-signed) hashes=23+0 location=embedded
+backdeploy: Signature=adhoc
+libclang_rt.asan_osx_dynamic.dylib: CodeDirectory v=20400 size=8168 flags=0x20002(adhoc,linker-signed) hashes=251+0 location=embedded
+libclang_rt.asan_osx_dynamic.dylib: Signature=adhoc
+libclang_rt.ubsan_osx_dynamic.dylib: CodeDirectory v=20400 size=3208 flags=0x20002(adhoc,linker-signed) hashes=96+0 location=embedded
+libclang_rt.ubsan_osx_dynamic.dylib: Signature=adhoc
+CHECK asan page hashes ok
+CHECK ubsan page hashes ok
+CHECK cov-c page hashes ok
+CHECK cov-swift page hashes ok
+CHECK backdeploy page hashes ok
+CHECK libclang_rt.asan_osx_dynamic.dylib page hashes ok
+CHECK libclang_rt.ubsan_osx_dynamic.dylib page hashes ok
+=== END signatures-as-committed
+=== BEGIN asan
+asan:
+	@rpath/libclang_rt.asan_osx_dynamic.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+=================================================================
+==1957041==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000000d9 at pc 0x00010000093c bp 0x7f02d50218f0 sp 0x7f02d50218e8
+WRITE of size 1 at 0x6020000000d9 thread T0
+    #0 0x000100000938 in main ($W/bin/asan:arm64+0x100000938)
+    #1 0x7f02d50444e0  (/usr/lib/dyld:arm64+0x204e0)
+
+0x6020000000d9 is located 1 bytes after 8-byte region [0x6020000000d0,0x6020000000d8)
+allocated by thread T0 here:
+    #0 0x000300456568 in malloc ($W/bin/libclang_rt.asan_osx_dynamic.dylib:arm64+0x3e568)
+    #1 0x0001000008d4 in main ($W/bin/asan:arm64+0x1000008d4)
+    #2 0x7f02d50444e0  (/usr/lib/dyld:arm64+0x204e0)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow ($W/bin/asan:arm64+0x100000938) in main
+Shadow bytes around the buggy address:
+  0x601ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x602000000000: fa fa fd fa fa fa fd fd fa fa fd fd fa fa 00 05
+=>0x602000000080: fa fa 00 04 fa fa 00 00 fa fa 00[fa]fa fa fa fa
+  0x602000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+exit 134
+=== END asan
+=== BEGIN ubsan
+src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior src/ubsan.c:6:7 
+-2147483648
+exit 0
+=== END ubsan
+=== BEGIN coverage-c
+few
+exit 0
+-rw-r--r--  1 dxrun  dxrun  224 - ./cov-c.profraw
+=== END coverage-c
+=== BEGIN coverage-swift
+1 24
+exit 0
+-rw-r--r--  1 dxrun  dxrun  224 - ./cov-c.profraw
+-rw-r--r--  1 dxrun  dxrun  616 - ./cov-swift.profraw
+=== END coverage-swift
+=== BEGIN coverage-report
+--- cov-c
+Filename                                                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%
+TOTAL                                                                                                                                     4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%
+--- cov-swift
+Filename                                                                                                                                       Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -
+TOTAL                                                                                                                                                7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -
+=== END coverage-report
+=== BEGIN backdeploy
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 1
+    minos 11.0
+      sdk 27.0
+backdeploy:
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.27.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	@rpath/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0, weak)
+	/usr/lib/swift/libswiftFoundation.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+1 24
+exit 0
+=== END backdeploy
+=== BEGIN asan-from-other-directory
+dyld[1975969]: Library not loaded: @rpath/libclang_rt.asan_osx_dynamic.dylib
+  Referenced from: <4C4C4404-5555-3144-A1AF-54EF9E0422D8> $W/elsewhere/asan
+  Reason: tried: '$W/elsewhere/libclang_rt.asan_osx_dynamic.dylib' (no such file), '$W/elsewhere/libclang_rt.asan_osx_dynamic.dylib' (no such file)
+exit 134
+=== END asan-from-other-directory
+=== BEGIN load-linux-built
+LOAD metallib: REJECT Failed(what: "no Metal device")
+LOAD mom: ACCEPT entities=["Author", "Book"]
+LOAD mlmodelc: ACCEPT inputs=["x"] outputs=["y"]
+exit 0
+=== END load-linux-built
+=== BEGIN load-apple-built-control
+LOAD metallib: REJECT Failed(what: "no Metal device")
+LOAD mom: ACCEPT entities=["Author", "Book"]
+LOAD mlmodelc: ACCEPT inputs=["x"] outputs=["y"]
+exit 0
+=== END load-apple-built-control
+=== BEGIN load-negative-control
+LOAD metallib: REJECT Failed(what: "no Metal device")
+LOAD mom: REJECT Failed(what: "NSManagedObjectModel(contentsOf:) returned nil")
+LOAD mlmodelc: REJECT Error Domain=com.apple.CoreML Code=0 "Unable to load model: file://$REPO/examples/vm-runtime-fixtures/src/. Compile the model with Xcode or `MLModel.compileModel(at:)`. " UserInfo={NSLocalizedDescription=Unable to load model: file://$REPO/examples/vm-runtime-fixtures/src/. Compile the model with Xcode or `MLModel.compileModel(at:)`. , NSUnderlyingError=0x70101c360 {Error Domain=com.apple.CoreML Code=3 "Failed to open file: $REPO/examples/vm-runtime-fixtures/src/coremldata.bin. It is not a valid .mlmodelc file. : unspecified iostream_category error" UserInfo={NSLocalizedDescription=Failed to open file: $REPO/examples/vm-runtime-fixtures/src/coremldata.bin. It is not a valid .mlmodelc file. : unspecified iostream_category error}}}
+exit 0
+=== END load-negative-control

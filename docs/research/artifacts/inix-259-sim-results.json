@@ -1,0 +1,296 @@
+{
+ "note": "Runner results printed by .github/workflows/runtime-sim.yml on the mac-vm-apple runner (macOS 26.0 VM, Xcode 26.0, simulator and native runs, never a device). The runs are kept as printed; the first run's visionOS cell failed with a 300 s simulator boot timeout, the second run passed. The results validate as a log record only (host is Darwin).",
+ "runs": [
+  {
+   "results": {
+    "cells": [
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "simctl",
+       "--artefact",
+       "examples/runtime-artefacts/IOSLab-iphonesimulator-arm64.zip",
+       "--sha256",
+       "f43069e2f971b5aed486a15faedd9aa3e692dc299db2a2d29ba294f189251232",
+       "--bundle-id",
+       "uk.co.dynacom.inix.ioslab",
+       "--asserts",
+       "lifecycle,api"
+      ],
+      "duration_ms": 50319,
+      "exit_code": 0,
+      "harness": "scripts/runner/runtime.py",
+      "id": "ios-sim-lifecycle-api",
+      "kind": "toolchain",
+      "output_sha256": "9ab1db7fcd6ec9c24388709d383a777562b088a699211b1c69175411097ceac4",
+      "platform": "iOS",
+      "runtime": {
+       "artefact_sha256": "f43069e2f971b5aed486a15faedd9aa3e692dc299db2a2d29ba294f189251232",
+       "asserts": {
+        "api": "pass",
+        "lifecycle": "pass"
+       },
+       "device_model": "iPhone 17 (simulator)",
+       "os_version": "iOS 26.0 26.0",
+       "target_model": "iPhone simulator device type (any installed)",
+       "target_os": "iOS simulator runtime (any installed)"
+      },
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:22:45Z",
+      "status": "pass"
+     },
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "simctl",
+       "--artefact",
+       "examples/runtime-artefacts/TVLab-appletvsimulator-arm64.zip",
+       "--sha256",
+       "126680de195787999feed04acac535f7103104a90c8bfb6a8505ec01493c3248",
+       "--bundle-id",
+       "uk.co.dynacom.inix.tvoslab",
+       "--asserts",
+       "lifecycle,api",
+       "--platform",
+       "tvos",
+       "--alive",
+       "5"
+      ],
+      "duration_ms": 28672,
+      "exit_code": 0,
+      "harness": "scripts/runner/runtime.py",
+      "id": "tvos-sim-lifecycle-api",
+      "kind": "toolchain",
+      "output_sha256": "4d8fab2e18f53514db75ccf1858734478c1cdfea50301d35543b0062afba8783",
+      "platform": "tvOS",
+      "runtime": {
+       "artefact_sha256": "126680de195787999feed04acac535f7103104a90c8bfb6a8505ec01493c3248",
+       "asserts": {
+        "api": "pass",
+        "lifecycle": "pass"
+       },
+       "device_model": "Apple TV 4K (3rd generation) (simulator)",
+       "os_version": "tvOS 26.0 26.0",
+       "target_model": "Apple TV simulator device type (any installed)",
+       "target_os": "tvOS 26 runtime (any installed)"
+      },
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:23:35Z",
+      "status": "pass"
+     },
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "simctl",
+       "--artefact",
+       "examples/runtime-artefacts/VisionLab-xrsimulator-arm64.zip",
+       "--sha256",
+       "df89f44164a8d38ce5902cad167ceb40ea058da1643a07f4c2449fa99e8479e5",
+       "--bundle-id",
+       "uk.co.dynacom.inix.visionoslab",
+       "--asserts",
+       "api",
+       "--platform",
+       "visionos"
+      ],
+      "duration_ms": 305782,
+      "exit_code": 1,
+      "harness": "scripts/runner/runtime.py",
+      "id": "visionos-sim-api",
+      "kind": "toolchain",
+      "output_sha256": "ca8ef846d47629a2ed504f89ef31415583a6ebd3b4640a637947863ff584f219",
+      "platform": "visionOS",
+      "reason": "exit code 1",
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:24:04Z",
+      "status": "fail"
+     },
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "simctl",
+       "--artefact",
+       "examples/runtime-artefacts/WatchLab-watchsimulator-arm64.zip",
+       "--sha256",
+       "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+       "--bundle-id",
+       "uk.co.dynacom.inix.watchlab.standalone",
+       "--asserts",
+       "lifecycle,api",
+       "--platform",
+       "watchos",
+       "--alive",
+       "5"
+      ],
+      "duration_ms": 44575,
+      "exit_code": 0,
+      "harness": "scripts/runner/runtime.py",
+      "id": "watchos-sim-lifecycle-api",
+      "kind": "toolchain",
+      "output_sha256": "a0682db72aa6c0252178627553debf0e7a55af3e1b95d703d2ea28da09218db5",
+      "platform": "watchOS",
+      "runtime": {
+       "artefact_sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+       "asserts": {
+        "api": "pass",
+        "lifecycle": "pass"
+       },
+       "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+       "os_version": "watchOS 26.0 26.0",
+       "target_model": "Apple Watch simulator device type (any installed)",
+       "target_os": "watchOS 26 runtime (any installed)"
+      },
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:29:09Z",
+      "status": "pass"
+     },
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "macos",
+       "--artefact",
+       "examples/runtime-artefacts/MacLab-macos-universal.zip",
+       "--sha256",
+       "12ee1905e62782707b58ad632caa7b9574f0e347118d3618cae7efc53fb3b6eb",
+       "--bundle-id",
+       "uk.co.dynacom.inix.macoslab",
+       "--asserts",
+       "lifecycle,api",
+       "--alive",
+       "5"
+      ],
+      "duration_ms": 6901,
+      "exit_code": 0,
+      "harness": "scripts/runner/runtime.py",
+      "id": "macos-native-lifecycle-api",
+      "kind": "toolchain",
+      "output_sha256": "f4a9a5aeba8348d4dee87cd95e151b18835f275f312d0a93e6267a0c3d3c4bc0",
+      "platform": "macOS",
+      "runtime": {
+       "artefact_sha256": "12ee1905e62782707b58ad632caa7b9574f0e347118d3618cae7efc53fb3b6eb",
+       "asserts": {
+        "api": "pass",
+        "lifecycle": "pass"
+       },
+       "device_model": "VirtualMac2,1 arm64 (native, VM)",
+       "os_version": "macOS 26.0 (25A354)",
+       "target_model": "Apple silicon Mac VM, native (any host)",
+       "target_os": "macOS 26 host (native)"
+      },
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:29:54Z",
+      "status": "pass"
+     }
+    ],
+    "created_utc": "2026-10-22T00:30:01Z",
+    "digest": "ad5a6893804f2d27f172bb03260ad0e48029a4b907b7a03cb29aa7de36e82fd9",
+    "host": {
+     "arch": "arm64",
+     "kernel": "25.0.0",
+     "os": "Darwin"
+    },
+    "mode": "all",
+    "schema_version": "runner-results-v1",
+    "source": {
+     "dirty": false,
+     "revision": "9597899d2a175fa26414fd1beb68668c347a467f"
+    },
+    "strict": false,
+    "summary": {
+     "fail": 1,
+     "pass": 4,
+     "skipped": 0
+    }
+   },
+   "run_id": 39698869647,
+   "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39698869647"
+  },
+  {
+   "results": {
+    "cells": [
+     {
+      "arch": "arm64",
+      "class": "apple-runtime",
+      "command": [
+       "python3",
+       "-I",
+       "scripts/runner/runtime.py",
+       "simctl",
+       "--artefact",
+       "examples/runtime-artefacts/VisionLab-xrsimulator-arm64.zip",
+       "--sha256",
+       "df89f44164a8d38ce5902cad167ceb40ea058da1643a07f4c2449fa99e8479e5",
+       "--bundle-id",
+       "uk.co.dynacom.inix.visionoslab",
+       "--asserts",
+       "api",
+       "--platform",
+       "visionos"
+      ],
+      "duration_ms": 65957,
+      "exit_code": 0,
+      "harness": "scripts/runner/runtime.py",
+      "id": "visionos-sim-api",
+      "kind": "toolchain",
+      "output_sha256": "3d772cc3448e98ca67a30db634396d7cf60d55b9a1dbb177b1fef5ea622f6ae9",
+      "platform": "visionOS",
+      "runtime": {
+       "artefact_sha256": "df89f44164a8d38ce5902cad167ceb40ea058da1643a07f4c2449fa99e8479e5",
+       "asserts": {
+        "api": "pass"
+       },
+       "device_model": "Apple Vision Pro (simulator)",
+       "os_version": "visionOS 26.0 26.0",
+       "target_model": "Apple Vision simulator device type (any installed)",
+       "target_os": "visionOS 26 runtime (any installed)"
+      },
+      "sdk": "xcode-27.0",
+      "started_utc": "2026-10-22T00:35:30Z",
+      "status": "pass"
+     }
+    ],
+    "created_utc": "2026-10-22T00:36:36Z",
+    "digest": "22e766c12921e7dd42bb4b0718d451d00df810c516ee53a4bf886ba5429052f6",
+    "host": {
+     "arch": "arm64",
+     "kernel": "25.0.0",
+     "os": "Darwin"
+    },
+    "mode": "all",
+    "schema_version": "runner-results-v1",
+    "source": {
+     "dirty": false,
+     "revision": "ccfc0b5adf67240a718fcfb2778eed23c166d545"
+    },
+    "strict": false,
+    "summary": {
+     "fail": 0,
+     "pass": 1,
+     "skipped": 0
+    }
+   },
+   "run_id": 39700253959,
+   "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39700253959"
+  }
+ ]
+}

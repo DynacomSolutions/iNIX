@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 11/11] SWBUniversalPlatform: pass -isysroot to the clang behind a swiftc link
+
+---
+ Sources/SWBUniversalPlatform/Specs/Ld.xcspec | 14 +++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/Sources/SWBUniversalPlatform/Specs/Ld.xcspec b/Sources/SWBUniversalPlatform/Specs/Ld.xcspec
+index 6f2783c..7d80be1 100644
+--- a/Sources/SWBUniversalPlatform/Specs/Ld.xcspec
++++ b/Sources/SWBUniversalPlatform/Specs/Ld.xcspec
+@@ -187,6 +187,20 @@
+                 CommandLineFlag = "-sdk";
+                 IsInputDependency = Yes;
+             },
++            {
++                // swiftc gives clang `--sysroot`, which carries no SDK version, so ld64.lld repeats the deployment target as the LC_BUILD_VERSION sdk field. `-isysroot` makes clang pass the SDK's own version.
++                Name = SWIFTC_ISYSROOT_LINKER_INPUT;
++                Type = Path;
++                DefaultValue = "$(SDKROOT)";
++                Condition = "$(LINKER_DRIVER) == swiftc && $(SWIFTC_PASS_SDKROOT) == YES";
++                CommandLineArgs = (
++                    "-Xclang-linker",
++                    "-isysroot",
++                    "-Xclang-linker",
++                    "$(value)",
++                );
++                IsInputDependency = Yes;
++            },
+             {
+                 Name = CLANG_RESOURCE_DIR_CLANG;
+                 DefaultValue = "$(CLANG_RESOURCE_DIR)";

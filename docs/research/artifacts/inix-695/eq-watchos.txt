@@ -1,0 +1,26 @@
+list-runtimes                EQ
+list-devicetypes             EQ
+create                       EQ
+list-devices-shutdown        EQ
+boot                         EQ
+bootstatus                   EQ
+list-devices-booted          EQ
+spawn                        EQ
+install-lab                  EQ
+container-lab                EQ
+listapps-lab                 EQ
+install-probe                EQ
+launch-probe                 EQ
+launch-lab                   REFUSED  WatchKit aborts: 'Unexpected app type 0. Can't launch. currentBundleRecord: (null)'; LaunchServices has no record of the app because the simulator's lsd and installd registration do not run on Linux (artifacts/inix-690)
+lab-alive                    REFUSED  follows the refused launch; the check lists launchd_sim's jobs (spawn launchctl list), not booted on Linux
+terminate-lab                REFUSED  follows the refused launch
+uninstall-lab                EQ
+container-after-uninstall    EQ
+uninstall-probe              EQ
+xctest-control               EQ
+xctest-unittests             EQ
+xctest-swifttests            EQ
+shutdown                     EQ
+delete                       EQ
+device-dir-after-delete      EQ
+watchos: ok

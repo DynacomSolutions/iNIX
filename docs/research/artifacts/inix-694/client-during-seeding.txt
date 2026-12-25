@@ -1,0 +1,46 @@
+# 10.INIX-694: a LaunchServices client under the same bootstrap while lsd builds its first database (device h8, 00:11-00:31)
+# lshost groups: containermanagerd, installd, lsd (services), then lsprobe register WatchLab.app, lsprobe lookup uk.co.dynacom.inix.watchlab.standalone, WatchLab
+lshost: spawned /var/tmp/inix-674/w/sim/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanagerd pid 253958
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: spawned /var/tmp/inix-674/w/sim/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd pid 254521
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: spawned /var/tmp/inix-674/w/sim/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd pid 254526
+lshost: look-up "com.apple.diagnosticd"
+lshost: check-in "com.apple.containermanagerd.system"
+lshost: check-in "com.apple.containermanagerd"
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: look-up "com.apple.diagnosticd"
+lshost: look-up "com.apple.containermanagerd.system"
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: look-up "com.apple.diagnosticd"
+lshost: unknown "com.apple.MobileInstallationHelperService" (0x40000324)
+lshost: unknown "com.apple.MobileInstallationHelperService" (0x40000324)
+lshost: look-up "com.apple.containermanagerd"
+lshost: look-up "com.apple.containermanagerd.system"
+lshost: look-up "com.apple.containermanagerd"
+lshost: check-in "com.apple.mobile.installd"
+lshost: spawned /var/tmp/inix-694/bin/lsprobe pid 296843
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: look-up "com.apple.diagnosticd"
+lshost: look-up "com.apple.lsd.mapdb"
+lshost: unknown "com.apple.iconservices" (0x40000324)
+lshost: unknown "com.apple.distributed_notifications@1v3" (0x40000324)
+lshost: look-up "com.apple.mobile.installd"
+lshost: check-in "com.apple.lsd.mapdb"
+lshost: check-in "com.apple.lsd.modifydb"
+lshost: check-in "com.apple.lsd.open"
+lshost: check-in "com.apple.lsd.advertisingidentifiers"
+lshost: check-in "com.apple.lsd.rebuild"
+lsprobe: register /var/tmp/inix-694/WatchLab.app -> 0
+lshost: pid 296843 exited status 0x100
+lshost: spawned /var/tmp/inix-694/bin/lsprobe pid 1168448
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: look-up "com.apple.diagnosticd"
+lshost: look-up "com.apple.lsd.mapdb"
+qemu: uncaught target signal 11 (Segmentation fault) - core dumped
+lshost: pid 1168448 exited status 0x8b
+lshost: spawn /var/tmp/inix-694/WatchLab.app/WatchLab: 2

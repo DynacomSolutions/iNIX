@@ -1,0 +1,145 @@
+=== lldb705 run 1
+rc=0
+  out (lldb) target create "dbg705"
+  out Current executable set to '/tmp/w705/dbg705' (arm64).
+  out (lldb) b main
+  out Breakpoint 1: where = dbg705`main + 32 at dbg705.c:10:9, address = 0x0000000100000470
+  out (lldb) process launch
+  out Process 3594223 launched: '/tmp/w705/dbg705' (arm64)
+  out Process 3594223 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+  out       frame #0: 0x0000000100000470 dbg705`main(argc=1, argv=0x00007fee3de60f70) at dbg705.c:10:9
+  out    7   	
+  out    8   	int main(int argc, char **argv)
+  out    9   	{
+  out -> 10  	    int value = 41;
+  out     	        ^
+  out    11  	    value = value + argc;
+  out    12  	    int sq = square(value);
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out Target 0: (dbg705) stopped.
+  out (lldb) register read pc
+  out       pc = 0x0000000100000470  dbg705`main + 32 at dbg705.c:10:9
+  out (lldb) next
+  out Process 3594223 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = step over
+  out       frame #0: 0x0000000100000478 dbg705`main(argc=1, argv=0x00007fee3de60f70) at dbg705.c:11:13
+  out    8   	int main(int argc, char **argv)
+  out    9   	{
+  out    10  	    int value = 41;
+  out -> 11  	    value = value + argc;
+  out     	            ^
+  out    12  	    int sq = square(value);
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out Target 0: (dbg705) stopped.
+  out (lldb) frame variable value
+  out (int) value = 41
+  out (lldb) next
+  out Process 3594223 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = step over
+  out       frame #0: 0x0000000100000488 dbg705`main(argc=1, argv=0x00007fee3de60f70) at dbg705.c:12:21
+  out    9   	{
+  out    10  	    int value = 41;
+  out    11  	    value = value + argc;
+  out -> 12  	    int sq = square(value);
+  out     	                    ^
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out    15  	}
+  out Target 0: (dbg705) stopped.
+  out (lldb) frame variable value argc
+  out (int) value = 42
+  out (int) argc = 1
+  out (lldb) si
+  out Process 3594223 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+  out       frame #0: 0x000000010000048c dbg705`main(argc=1, argv=0x00007fee3de60f70) at dbg705.c:12:14
+  out    9   	{
+  out    10  	    int value = 41;
+  out    11  	    value = value + argc;
+  out -> 12  	    int sq = square(value);
+  out     	             ^
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out    15  	}
+  out Target 0: (dbg705) stopped.
+  out (lldb) register read pc
+  out       pc = 0x000000010000048c  dbg705`main + 60 at dbg705.c:12:14
+  out (lldb) process continue
+  out value=42 sq=1764
+  out Process 3594223 resuming
+  out Process 3594223 exited with status = 0 (0x00000000)
+=== lldb705 run 2
+rc=0
+  out (lldb) target create "dbg705"
+  out Current executable set to '/tmp/w705/dbg705' (arm64).
+  out (lldb) b main
+  out Breakpoint 1: where = dbg705`main + 32 at dbg705.c:10:9, address = 0x0000000100000470
+  out (lldb) process launch
+  out Process 3608793 launched: '/tmp/w705/dbg705' (arm64)
+  out Process 3608793 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = breakpoint 1.1
+  out       frame #0: 0x0000000100000470 dbg705`main(argc=1, argv=0x00007ff8f6c7cf70) at dbg705.c:10:9
+  out    7   	
+  out    8   	int main(int argc, char **argv)
+  out    9   	{
+  out -> 10  	    int value = 41;
+  out     	        ^
+  out    11  	    value = value + argc;
+  out    12  	    int sq = square(value);
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out Target 0: (dbg705) stopped.
+  out (lldb) register read pc
+  out       pc = 0x0000000100000470  dbg705`main + 32 at dbg705.c:10:9
+  out (lldb) next
+  out Process 3608793 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = step over
+  out       frame #0: 0x0000000100000478 dbg705`main(argc=1, argv=0x00007ff8f6c7cf70) at dbg705.c:11:13
+  out    8   	int main(int argc, char **argv)
+  out    9   	{
+  out    10  	    int value = 41;
+  out -> 11  	    value = value + argc;
+  out     	            ^
+  out    12  	    int sq = square(value);
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out Target 0: (dbg705) stopped.
+  out (lldb) frame variable value
+  out (int) value = 41
+  out (lldb) next
+  out Process 3608793 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = step over
+  out       frame #0: 0x0000000100000488 dbg705`main(argc=1, argv=0x00007ff8f6c7cf70) at dbg705.c:12:21
+  out    9   	{
+  out    10  	    int value = 41;
+  out    11  	    value = value + argc;
+  out -> 12  	    int sq = square(value);
+  out     	                    ^
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out    15  	}
+  out Target 0: (dbg705) stopped.
+  out (lldb) frame variable value argc
+  out (int) value = 42
+  out (int) argc = 1
+  out (lldb) si
+  out Process 3608793 stopped
+  out * thread #1, queue = 'com.apple.main-thread', stop reason = instruction step into
+  out       frame #0: 0x000000010000048c dbg705`main(argc=1, argv=0x00007ff8f6c7cf70) at dbg705.c:12:14
+  out    9   	{
+  out    10  	    int value = 41;
+  out    11  	    value = value + argc;
+  out -> 12  	    int sq = square(value);
+  out     	             ^
+  out    13  	    printf("value=%d sq=%d\n", value, sq);
+  out    14  	    return sq == 1764 ? 0 : 3;
+  out    15  	}
+  out Target 0: (dbg705) stopped.
+  out (lldb) register read pc
+  out       pc = 0x000000010000048c  dbg705`main + 60 at dbg705.c:12:14
+  out (lldb) process continue
+  out value=42 sq=1764
+  out Process 3608793 resuming
+  out Process 3608793 exited with status = 0 (0x00000000)
+=== lldb705 pwd /tmp/w705

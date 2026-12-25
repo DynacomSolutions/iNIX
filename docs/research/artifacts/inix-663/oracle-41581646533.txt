@@ -1,0 +1,1123 @@
+=== INIX-663 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+arm64
+=== INIX-663 BUILD
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.McwBUDqwVm/simprobe: replacing existing signature
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.McwBUDqwVm/iosurf: replacing existing signature
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.McwBUDqwVm/InixProbe.app: replacing existing signature
+built: Info.plist
+InixProbe
+_CodeSignature
+ioslab uk.co.dynacom.inix.ioslab
+=== INIX-663 CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+--- list-runtimes
+== Runtimes ==
+iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+visionOS 27.0 (27.0 - 24M362) - com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+[
+  {
+    "buildversion": "24A434",
+    "bundlePath": "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime",
+    "identifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+    "isAvailable": true,
+    "isInternal": false,
+    "lastUsage": {
+      "arm64": "0001-01-01T00:00:00Z"
+    },
+    "name": "iOS 27.0",
+    "platform": "iOS",
+    "runtimeRoot": "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot",
+    "supportedArchitectures": [
+      "arm64"
+    ],
+    "supportedDeviceTypes": [
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+        "name": "iPhone 18 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 18 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max",
+        "name": "iPhone 18 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "name": "iPhone 17 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "name": "iPhone 17 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17e.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "name": "iPhone 17e",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone Air.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+        "name": "iPhone Air",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+        "name": "iPhone 17",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro",
+        "name": "iPhone 16 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max",
+        "name": "iPhone 16 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16e.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16e",
+        "name": "iPhone 16e",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
+        "name": "iPhone 16",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 16 Plus.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-16-Plus",
+        "name": "iPhone 16 Plus",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro",
+        "name": "iPhone 15 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Pro-Max",
+        "name": "iPhone 15 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15",
+        "name": "iPhone 15",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 15 Plus.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-15-Plus",
+        "name": "iPhone 15 Plus",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro",
+        "name": "iPhone 14 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Pro-Max",
+        "name": "iPhone 14 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14",
+        "name": "iPhone 14",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 14 Plus.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-14-Plus",
+        "name": "iPhone 14 Plus",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (3rd generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation",
+        "name": "iPhone SE (3rd generation)",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro",
+        "name": "iPhone 13 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-Pro-Max",
+        "name": "iPhone 13 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13",
+        "name": "iPhone 13",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 13 mini.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-13-mini",
+        "name": "iPhone 13 mini",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro",
+        "name": "iPhone 12 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-Pro-Max",
+        "name": "iPhone 12 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12",
+        "name": "iPhone 12",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 12 mini.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-12-mini",
+        "name": "iPhone 12 mini",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone SE (2nd generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-SE--2nd-generation-",
+        "name": "iPhone SE (2nd generation)",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro",
+        "name": "iPhone 11 Pro",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11 Pro Max.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11-Pro-Max",
+        "name": "iPhone 11 Pro Max",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 11.simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-11",
+        "name": "iPhone 11",
+        "productFamily": "iPhone"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB",
+        "name": "iPad Pro 13-inch (M5) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M5).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB",
+        "name": "iPad Pro 13-inch (M5)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-16GB",
+        "name": "iPad Pro 11-inch (M5) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M5).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB",
+        "name": "iPad Pro 11-inch (M5)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-16GB",
+        "name": "iPad Pro 11-inch (M4) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 11-inch (M4).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M4-8GB",
+        "name": "iPad Pro 11-inch (M4)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-16GB",
+        "name": "iPad Pro 13-inch (M4) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro 13-inch (M4).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M4-8GB",
+        "name": "iPad Pro 13-inch (M4)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M4).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M4",
+        "name": "iPad Air 13-inch (M4)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M4).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4",
+        "name": "iPad Air 11-inch (M4)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (A16).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+        "name": "iPad (A16)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M3).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M3",
+        "name": "iPad Air 13-inch (M3)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M3).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M3",
+        "name": "iPad Air 11-inch (M3)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 11-inch (M2).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M2",
+        "name": "iPad Air 11-inch (M2)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air 13-inch (M2).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-13-inch-M2",
+        "name": "iPad Air 13-inch (M2)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (A17 Pro).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-A17-Pro",
+        "name": "iPad mini (A17 Pro)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-16GB",
+        "name": "iPad Pro (11-inch) (4th generation) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (4th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-4th-generation-8GB",
+        "name": "iPad Pro (11-inch) (4th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation) (16GB).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-16GB",
+        "name": "iPad Pro (12.9-inch) (6th generation) (16GB)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (6th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-6th-generation-8GB",
+        "name": "iPad Pro (12.9-inch) (6th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (10th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-10th-generation",
+        "name": "iPad (10th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (5th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air-5th-generation",
+        "name": "iPad Air (5th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad mini (6th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-mini-6th-generation",
+        "name": "iPad mini (6th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (3rd generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-3rd-generation",
+        "name": "iPad Pro (11-inch) (3rd generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (5th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-12-9-inch-5th-generation",
+        "name": "iPad Pro (12.9-inch) (5th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad (9th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-9th-generation",
+        "name": "iPad (9th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Air (4th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Air--4th-generation-",
+        "name": "iPad Air (4th generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (11-inch) (2nd generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--11-inch---2nd-generation-",
+        "name": "iPad Pro (11-inch) (2nd generation)",
+        "productFamily": "iPad"
+      },
+      {
+        "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype",
+        "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-",
+        "name": "iPad Pro (12.9-inch) (4th generation)",
+        "productFamily": "iPad"
+      }
+    ],
+    "version": "27.0"
+  }
+]
+--- list-devicetypes-iphone17pro
+== Device Types ==
+iPhone 17 Pro (com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro)
+iPhone 17 Pro Max (com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max)
+--- list-devicetypes-iphone17pro stderr
+--- list-devicetypes-iphone17pro exit 0
+[
+  {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "maxRuntimeVersion": 4294967295,
+    "maxRuntimeVersionString": "65535.255.255",
+    "minRuntimeVersion": 1703936,
+    "minRuntimeVersionString": "26.0.0",
+    "modelIdentifier": "iPhone18,1",
+    "name": "iPhone 17 Pro",
+    "productFamily": "iPhone"
+  }
+]
+=== INIX-663 CREATE
+--- create
+3DB155E0-F72F-41BA-A832-9813825009CE
+--- create stderr
+--- create exit 0
+udid 3DB155E0-F72F-41BA-A832-9813825009CE
+--- create-by-name
+7B7EF3FC-CD91-4F4E-AAB1-2BD8173D7406
+--- create-by-name stderr
+--- create-by-name exit 0
+--- create-bad-devicetype
+--- create-bad-devicetype stderr
+Invalid device type: com.apple.CoreSimulator.SimDeviceType.NoSuch
+--- create-bad-devicetype exit 146
+--- create-bad-runtime
+--- create-bad-runtime stderr
+Invalid runtime: com.apple.CoreSimulator.SimRuntime.iOS-1-0
+--- create-bad-runtime exit 145
+--- device.plist
+{
+  "deviceType" => "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
+  "isDeleted" => false
+  "isEphemeral" => false
+  "name" => "inix-663"
+  "runtime" => "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+  "runtimePolicy" => "System"
+  "state" => 1
+  "UDID" => "3DB155E0-F72F-41BA-A832-9813825009CE"
+}
+--- device tree
+.
+./data
+./data/Library
+./data/Library/.localized
+./data/Library/AddressBook
+./data/Library/AddressBook/AddressBook.sqlitedb
+./data/Library/AddressBook/AddressBook.sqlitedb-shm
+./data/Library/AddressBook/AddressBook.sqlitedb-wal
+./data/Library/AddressBook/AddressBookImages.sqlitedb
+./data/Library/AddressBook/AddressBookImages.sqlitedb-shm
+./data/Library/AddressBook/AddressBookImages.sqlitedb-wal
+./data/Library/Caches
+./data/Library/Preferences
+./data/Library/Preferences/.GlobalPreferences.plist
+./data/Library/Preferences/Logging
+./data/Library/Preferences/com.apple.UIAutomation.plist
+./data/Media
+./data/Media/DCIM
+./data/Media/DCIM/100APPLE
+./data/Media/Downloads
+./data/Media/Downloads/downloads.28.sqlitedb
+./data/Media/Downloads/downloads.28.sqlitedb-shm
+./data/Media/Downloads/downloads.28.sqlitedb-wal
+./data/Media/PhotoData
+./data/Media/PhotoData/AlbumsMetadata
+./data/Media/PhotoData/Caches
+./data/Media/PhotoData/MISC
+./data/Media/PhotoData/Photos.sqlite
+./data/Media/PhotoData/Photos.sqlite-shm
+./data/Media/PhotoData/Photos.sqlite-wal
+./data/Media/PhotoData/Thumbnails
+./data/Media/PhotoData/assetUUIDForPath.plist
+./data/Media/PhotoData/changes
+./data/Media/PhotoData/changes-shm
+./data/Media/PhotoData/changes-wal
+./data/Media/PhotoData/protection
+./data/Media/iTunes_Control
+./data/Media/iTunes_Control/iTunes
+./data/tmp
+./data/var
+./data/var/run
+./data/var/run/memory_warning_simulation
+./data/var/spool
+./data/var/spool/mdt
+./device.plist
+--- list-devices-shutdown
+== Devices ==
+-- iOS 27.0 --
+    inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+--- list-json-shutdown
+{
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+    {
+      "dataPath": "<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data",
+      "dataPathSize": 18337792,
+      "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+      "isAvailable": true,
+      "logPath": "<mac-home>/Library/Logs/CoreSimulator/3DB155E0-F72F-41BA-A832-9813825009CE",
+      "name": "inix-663",
+      "state": "Shutdown",
+      "udid": "3DB155E0-F72F-41BA-A832-9813825009CE"
+    }
+  ]
+}
+--- list-json-shutdown stderr
+--- list-json-shutdown exit 0
+--- spawn-shutdown
+--- spawn-shutdown stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Process spawn via launchd failed because device is not booted.
+Underlying error (domain=com.apple.SimLaunchHostService.RequestError, code=3):
+	Bad or unknown session: com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE
+--- spawn-shutdown exit 149
+=== INIX-663 BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- boot-again
+--- boot-again stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to boot device in current state: Booted
+--- boot-again exit 149
+--- bootstatus
+Monitoring boot status for inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE).
+[2026-11-03 05:33:54 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-03 05:33:54 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-03 05:33:55 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-03 05:33:55 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:02 seconds
+
+[2026-11-03 05:33:56 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-03 05:33:57 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-03 05:33:58 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:05 seconds
+
+[2026-11-03 05:33:59 +0000] Status=2, isTerminal=NO, Elapsed=00:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-11-03 05:34:00 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-11-03 05:34:03 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-11-03 05:34:03 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-11-03 05:34:04 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-03 05:34:05 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-11-03 05:34:06 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:12 seconds
+
+[2026-11-03 05:34:07 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:13 seconds
+
+[2026-11-03 05:34:08 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-11-03 05:34:08 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-11-03 05:34:09 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:16 seconds
+
+[2026-11-03 05:34:10 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-11-03 05:34:11 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-11-03 05:34:12 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:19 seconds
+
+[2026-11-03 05:34:13 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-11-03 05:34:14 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:21 seconds
+
+[2026-11-03 05:34:15 +0000] Status=2, isTerminal=NO, Elapsed=00:27.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:22 seconds
+
+[2026-11-03 05:34:16 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:23 seconds
+
+[2026-11-03 05:34:17 +0000] Status=2, isTerminal=NO, Elapsed=00:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:24 seconds
+
+[2026-11-03 05:34:18 +0000] Status=2, isTerminal=NO, Elapsed=00:30.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.keyboards.migrator (KeyboardMigrator.migrator)
+		Migration Elapsed:00:25 seconds
+
+[2026-11-03 05:34:19 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:31.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- bootstatus-again
+Monitoring boot status for inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE).
+Device already booted, nothing to do.
+
+--- bootstatus-again stderr
+--- bootstatus-again exit 0
+--- list-devices-booted
+== Devices ==
+-- iOS 27.0 --
+    inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+--- list-json-booted
+{
+  "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+    {
+      "dataPath": "<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data",
+      "dataPathSize": 194555904,
+      "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+      "isAvailable": true,
+      "lastUsedAt": "2026-11-03T05:33:48Z",
+      "logPath": "<mac-home>/Library/Logs/CoreSimulator/3DB155E0-F72F-41BA-A832-9813825009CE",
+      "logPathSize": 65536,
+      "name": "inix-663",
+      "state": "Booted",
+      "udid": "3DB155E0-F72F-41BA-A832-9813825009CE"
+    }
+  ]
+}
+--- list-json-booted stderr
+--- list-json-booted exit 0
+--- device.plist booted
+{
+  "deviceType" => "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
+  "isDeleted" => false
+  "isEphemeral" => false
+  "lastUsedAt" => 2026-11-03 05:33:48 +0000
+  "name" => "inix-663"
+  "runtime" => "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+  "runtimePolicy" => "System"
+  "state" => 3
+  "UDID" => "3DB155E0-F72F-41BA-A832-9813825009CE"
+}
+=== INIX-663 SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd <mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.tr5kPeO3MX/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793684028
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-663
+simprobe: env SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=<mac-home>
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+simprobe: env SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2622
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=460.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=3.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=1206
+simprobe: env SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=iPhone18,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=V53
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env SIMULATOR_UDID=3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.E7S9Ktvgmv/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.2kvJcRIIFg/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/tmp/
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+--- spawn-booted
+simprobe: argc 2
+simprobe: arg 1 0
+simprobe: cwd <mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.tr5kPeO3MX/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793684028
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-663
+simprobe: env SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=<mac-home>
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+simprobe: env SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2622
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=460.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=3.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=1206
+simprobe: env SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=iPhone18,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=V53
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env SIMULATOR_UDID=3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.E7S9Ktvgmv/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.2kvJcRIIFg/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/tmp/
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000001.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE
+--- spawn-booted stderr
+simprobe: stderr line
+--- spawn-booted exit 0
+--- spawn-missing
+--- spawn-missing stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+Process spawn via launchd failed.
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+--- spawn-missing exit 111
+--- spawn-bad-udid
+--- spawn-bad-udid stderr
+Invalid device: 00000000-0000-0000-0000-000000000000
+--- spawn-bad-udid exit 148
+--- iosurf
+IOMainPort: kr 0x0 port-nonzero 1
+root entry: nonzero 1
+root name: kr 0x0 nonempty 1
+service IOSurfaceRoot: found 1 class IOSurfaceRoot
+service IOCoreSurfaceRoot: found 0 class -
+service IOMobileFramebuffer: found 1 class AppleParavirtDisplay
+service AppleM2ScalerCSCDriver: found 0 class -
+service IOPMrootDomain: found 1 class IOPMrootDomain
+bpr alignment 128 bpr max 32767 width max 16384
+surface 64x32 BGRA: width 64 height 32 bpe 4 bpr 256 alloc 8192 planes 0 fmt 0x42475241 id-nonzero 1
+surface 100x7 BGRA: width 100 height 7 bpe 4 bpr 512 alloc 3584 planes 0 fmt 0x42475241 id-nonzero 1
+surface 33x5 L008: width 33 height 5 bpe 1 bpr 128 alloc 640 planes 0 fmt 0x4c303038 id-nonzero 1
+ids distinct 1
+lock: kr 0x0 base-nonzero 1
+unlock: kr 0x0 seed-changed 1
+value roundtrip 1
+in use 0
+in use after increment 1 use count 1
+lookup same process: found 1 same-base 0
+lookup: lock 0 width 64 first-word 0xc0de0000
+child lookup: spawn 0 exit 0
+iosurf: done
+--- iosurf stderr
+--- iosurf exit 0
+=== INIX-663 INSTALL
+--- install
+--- install stderr
+--- install exit 0
+--- container
+<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Bundle/Application/EACF345E-E4EA-4A99-BDB0-9525F263748C/InixProbe.app
+--- container stderr
+--- container exit 0
+--- container-app
+<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Bundle/Application/EACF345E-E4EA-4A99-BDB0-9525F263748C/InixProbe.app
+--- container-app stderr
+--- container-app exit 0
+--- container-data
+<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CFBC7FE8-A8EE-4046-8736-879AFDD47539
+--- container-data stderr
+--- container-data exit 0
+--- container-groups
+--- container-groups stderr
+--- container-groups exit 0
+--- container-missing
+--- container-missing stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-missing exit 2
+--- listapps-probe
+{
+  "ApplicationType": "User",
+  "Bundle": "file://<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Bundle/Application/EACF345E-E4EA-4A99-BDB0-9525F263748C/InixProbe.app/",
+  "BundleContainer": "file://<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Bundle/Application/EACF345E-E4EA-4A99-BDB0-9525F263748C/",
+  "CFBundleDisplayName": "InixProbe",
+  "CFBundleExecutable": "InixProbe",
+  "CFBundleIdentifier": "dev.inix.probe663",
+  "CFBundleName": "InixProbe",
+  "CFBundleShortVersionString": "1.0",
+  "CFBundleVersion": "1",
+  "DataContainer": "file://<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CFBC7FE8-A8EE-4046-8736-879AFDD47539/",
+  "GroupContainers": {},
+  "IsAppClip": "0",
+  "IsDeveloperApp": "1",
+  "IsFirstParty": "0",
+  "IsHidden": "0",
+  "IsRemovable": "1",
+  "Path": "<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Bundle/Application/EACF345E-E4EA-4A99-BDB0-9525F263748C/InixProbe.app",
+  "SBAppTags": []
+}
+--- listapps-probe stderr
+--- listapps-probe exit 0
+--- installed tree
+./Bundle
+./Bundle/Application
+./Bundle/Application/<UUID>
+./Bundle/Application/<UUID>/.com.apple.mobile_container_manager.metadata.plist
+./Bundle/Application/<UUID>/BundleMetadata.plist
+./Bundle/Application/<UUID>/InixProbe.app
+./Bundle/Application/<UUID>/SerializedPlaceholder.ipa
+./Data/Application
+./Data/Application/<UUID>
+./Data/Application/<UUID>/.com.apple.mobile_container_manager.metadata.plist
+./Data/Application/<UUID>/Documents
+./Data/Application/<UUID>/Library
+./Data/Application/<UUID>/SystemData
+./Data/Application/<UUID>/tmp
+./Temp/Bundle
+./Temp/Bundle/Application
+--- install-again
+--- install-again stderr
+--- install-again exit 0
+--- install-device-build
+--- install-device-build stderr
+An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=1):
+App installation failed: Unable to Install “IOSExt”
+Please try again later.
+Appex bundle at <mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Caches/com.apple.mobile.installd.staging/temp.jBggqh/extracted/IOSExt.app/PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist
+Underlying error (domain=IXUserPresentableErrorDomain, code=1):
+	Unable to Install “IOSExt”
+	Please try again later.
+--- install-device-build exit 1
+--- install-missing
+--- install-missing stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+Simulator device failed to install the application.
+Unhandled error domain NSPOSIXErrorDomain, code 2
+Underlying error (domain=NSPOSIXErrorDomain, code=2):
+	lstat of /no/such.app failed: No such file or directory
+	Unhandled error domain NSPOSIXErrorDomain, code 2
+--- install-missing exit 2
+=== INIX-663 LAUNCH
+--- launch
+--- launch stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch dev.inix.probe663.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "dev.inix.probe663" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch exit 3
+--- launch-console
+simprobe: argc 3
+simprobe: arg 1 3
+simprobe: arg 2 x
+simprobe: cwd /
+simprobe: env CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CF0F6576-DEA1-4C9B-9A3D-8B4BC1912170
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CF0F6576-DEA1-4C9B-9A3D-8B4BC1912170
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.tr5kPeO3MX/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793684028
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-663
+simprobe: env SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Library/Application Support/Simulator/extended_display.plist
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=<mac-home>
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+simprobe: env SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2622
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=460.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=3.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=1206
+simprobe: env SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=iPhone18,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=V53
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data
+simprobe: env SIMULATOR_UDID=3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.E7S9Ktvgmv/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.2kvJcRIIFg/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CF0F6576-DEA1-4C9B-9A3D-8B4BC1912170/tmp
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=UIKitApplication:dev.inix.probe663[d6aa][rb-legacy]
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.3DB155E0-F72F-41BA-A832-9813825009CE
+simprobe: env _DYLD_CLOSURE_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/3DB155E0-F72F-41BA-A832-9813825009CE/data/Containers/Data/Application/CF0F6576-DEA1-4C9B-9A3D-8B4BC1912170
+simprobe: stderr line
+dev.inix.probe663: 2649
+--- launch-console stderr
+--- launch-console exit 0
+--- launch-missing
+--- launch-missing stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):
+Simulator device failed to launch dev.inix.nosuch.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):
+	The request to open "dev.inix.nosuch" failed.
+--- launch-missing exit 4
+--- terminate-not-running
+--- terminate-not-running stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate dev.inix.probe663.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "dev.inix.probe663" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-not-running exit 3
+--- terminate-missing
+--- terminate-missing stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):
+Simulator device failed to terminate dev.inix.nosuch.
+found nothing to terminate
+Underlying error (domain=NSPOSIXErrorDomain, code=3):
+	The request to terminate "dev.inix.nosuch" failed. found nothing to terminate
+	found nothing to terminate
+--- terminate-missing exit 3
+--- install-ioslab
+--- install-ioslab stderr
+--- install-ioslab exit 0
+--- launch-ioslab
+uk.co.dynacom.inix.ioslab: 2712
+--- launch-ioslab stderr
+--- launch-ioslab exit 0
+--- ioslab-alive
+1
+--- ioslab-alive stderr
+--- ioslab-alive exit 0
+--- terminate-ioslab
+--- terminate-ioslab stderr
+--- terminate-ioslab exit 0
+--- uninstall-ioslab
+--- uninstall-ioslab stderr
+--- uninstall-ioslab exit 0
+--- uninstall
+--- uninstall stderr
+--- uninstall exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- uninstall-again
+--- uninstall-again stderr
+--- uninstall-again exit 0
+=== INIX-663 SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+--- shutdown-again
+--- shutdown-again stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to shutdown device in current state: Shutdown
+--- shutdown-again exit 149
+--- list-devices-after-shutdown
+    inix-663 (3DB155E0-F72F-41BA-A832-9813825009CE) (Shutdown) 
+--- list-devices-after-shutdown stderr
+--- list-devices-after-shutdown exit 0
+--- install-shutdown
+--- install-shutdown stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to lookup in current state: Shutdown
+--- install-shutdown exit 149
+--- launch-shutdown
+--- launch-shutdown stderr
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to lookup in current state: Shutdown
+--- launch-shutdown exit 149
+=== INIX-663 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- delete-again
+--- delete-again stderr
+Invalid device: 3DB155E0-F72F-41BA-A832-9813825009CE
+--- delete-again exit 148
+--- boot-deleted
+--- boot-deleted stderr
+Invalid device or device pair: 3DB155E0-F72F-41BA-A832-9813825009CE
+--- boot-deleted exit 148
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-663 END

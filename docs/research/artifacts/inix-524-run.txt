@@ -1,0 +1,255 @@
+##### run 40821726359
+=== INIX-524 HOST
+Xcode 27.0
+Build version 27A266a
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-524 tvos
+XCPreviewAgent.app
+XCTRunner.app
+cdtool
+xctest
+libXCTestBundleInject.dylib
+udid EA593778-B40A-4581-B8B3-EFEB61985381
+bootstatus exit 0
+<runner-temp>/inix524/tvsimulator/UIProbe.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+<runner-temp>/inix524/tvsimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix524/tvsimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+<runner-temp>/inix524/tvsimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix524/tvsimulator/UIProbe.app: replacing existing signature
+--- tvos HOSTLESS
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix524/tvos-hl/hl.xctestrun -destination id=EA593778-B40A-4581-B8B3-EFEB61985381
+Test Suite 'All tests' started at 2026-10-28 23:22:08.160.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 23:22:08.165.
+Test Suite 'UnitTests' started at 2026-10-28 23:22:08.166.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.003 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 23:22:08.180.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.014) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 23:22:08.180.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.015) seconds
+Test Suite 'All tests' passed at 2026-10-28 23:22:08.180.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.020) seconds
+Test Suite 'All tests' started at 2026-10-28 23:22:09.834.
+Test Suite 'All tests' passed at 2026-10-28 23:22:09.835.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-tvos17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-aremlqilzkmfitcgzqdicxlpwfav/Logs/Test/Test-Transient Testing-2026.10.28_23-22-00--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- tvos HOSTED
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix524/tvos-h/h.xctestrun -destination id=EA593778-B40A-4581-B8B3-EFEB61985381
+Test Suite 'All tests' started at 2026-10-28 23:22:15.446.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 23:22:15.447.
+Test Suite 'UnitTests' started at 2026-10-28 23:22:15.447.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 23:22:15.454.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 23:22:15.454.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'All tests' passed at 2026-10-28 23:22:15.454.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'All tests' started at 2026-10-28 23:22:17.776.
+Test Suite 'All tests' passed at 2026-10-28 23:22:17.776.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-tvos17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-eidbowruhgeipgglnynwqletjtti/Logs/Test/Test-Transient Testing-2026.10.28_23-22-11--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-524 watchos
+XCPreviewAgent.app
+XCTRunner.app
+cdtool
+xctest
+libXCTestBundleInject.dylib
+udid 592DC9E3-5801-4CE4-A96F-D13F6314F368
+bootstatus exit 0
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app: replacing existing signature
+--- watchos HOSTLESS
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix524/watchos-hl/hl.xctestrun -destination id=592DC9E3-5801-4CE4-A96F-D13F6314F368
+Test Suite 'All tests' started at 2026-10-28 23:22:58.925.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 23:22:58.926.
+Test Suite 'UnitTests' started at 2026-10-28 23:22:58.926.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.004 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 23:22:58.936.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 23:22:58.937.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Suite 'All tests' passed at 2026-10-28 23:22:58.937.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.013) seconds
+Test Suite 'All tests' started at 2026-10-28 23:23:00.384.
+Test Suite 'All tests' passed at 2026-10-28 23:23:00.385.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-watchos10.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-cuyuboixnzizqzcyujsbifcfehvv/Logs/Test/Test-Transient Testing-2026.10.28_23-22-55--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- watchos HOSTED
+xcodebuild exit 142
+}
+*** If you believe this error represents a bug, please attach the result bundle at <mac-home>/Library/Developer/Xcode/DerivedData/temporary-fzghezdypmgppzdqmivpmlaylbca/Logs/Test/Test-Transient Testing-2026.10.28_23-23-01--0700.xcresult
+scripts/xctest/oracle524.sh: line 7:  2634 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+##### run 40857061722
+=== INIX-524 HOST
+Xcode 27.0
+Build version 27A266a
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-524 watchos
+XCPreviewAgent.app
+XCTRunner.app
+cdtool
+xctest
+libXCTestBundleInject.dylib
+udid 267496B7-4243-4E05-A24F-1ABA1A0AAC29
+bootstatus exit 0
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix524/watchsimulator/UIProbe.app: replacing existing signature
+--- watchos HOSTLESS
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix524/watchos-hl/hl.xctestrun -destination id=267496B7-4243-4E05-A24F-1ABA1A0AAC29
+Test Suite 'All tests' started at 2026-10-29 03:42:39.124.
+Test Suite 'UnitTests.xctest' started at 2026-10-29 03:42:39.125.
+Test Suite 'UnitTests' started at 2026-10-29 03:42:39.125.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.004 seconds).
+Test Suite 'UnitTests' passed at 2026-10-29 03:42:39.135.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-29 03:42:39.135.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.010) seconds
+Test Suite 'All tests' passed at 2026-10-29 03:42:39.135.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.011) seconds
+Test Suite 'All tests' started at 2026-10-29 03:42:40.516.
+Test Suite 'All tests' passed at 2026-10-29 03:42:40.516.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-watchos10.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​✔ Test addition() passed after 0.001 seconds.
+​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-ckltrxnaamzqxqboibplfsyjhbyf/Logs/Test/Test-Transient Testing-2026.10.29_03-42-35--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- watchos HOSTED
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix524/watchos-h/h.xctestrun -destination id=267496B7-4243-4E05-A24F-1ABA1A0AAC29
+2026-10-29 03:42:46.803428-0700 UIProbe[2573:14575] [SceneConfiguration] Info.plist contained no UIScene configuration dictionary (looking for configuration named "Default Configuration")
+2026-10-29 03:42:46.864393-0700 UIProbe[2573:14575] [API] cannot add handler to 0 from 0 - dropping
+Test Suite 'All tests' started at 2026-10-29 03:42:46.917.
+Test Suite 'UnitTests.xctest' started at 2026-10-29 03:42:46.918.
+Test Suite 'UnitTests' started at 2026-10-29 03:42:46.918.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-10-29 03:42:46.926.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-29 03:42:46.926.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'All tests' passed at 2026-10-29 03:42:46.926.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+2026-10-29 03:42:48.676568-0700 UIProbe[2627:14814] [SceneConfiguration] Info.plist contained no UIScene configuration dictionary (looking for configuration named "Default Configuration")
+2026-10-29 03:42:48.733849-0700 UIProbe[2627:14814] [API] cannot add handler to 0 from 0 - dropping
+Test Suite 'All tests' started at 2026-10-29 03:42:48.781.
+Test Suite 'All tests' passed at 2026-10-29 03:42:48.781.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-watchos10.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-cybnakccknhhhwdyebcfvedlvinh/Logs/Test/Test-Transient Testing-2026.10.29_03-42-41--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started

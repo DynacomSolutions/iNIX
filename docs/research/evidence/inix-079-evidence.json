@@ -1,0 +1,943 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-079",
+  "created_utc": "2026-10-17T12:34:07Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "68ccac55623b40e1c79d5d92b1b9ead735a12835",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM native)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "swift-build 6.4.1 with 3.INIX-077 patches",
+      "version": "swift-build-0002 from scripts/swiftbuild/patches",
+      "sha256": "2aa890c3cb437ff47d9cb3d8f49da436ff93f1a4cdcbcc1458c3c4d6b12ac015"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, bundle read-only; tvOS triples added to a scratch copy over the public Cirrus image SDKs",
+        "retrieved_utc": "2026-10-17T12:34:07Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "sdk-floor-fixture",
+      "kind": "fixture",
+      "sha256": "a4e74bafc58a2d35432ce2412fe9350cbc1d0827836ffd38f0c720cec071d8a5",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/swiftbuild/sdk-floor-fixture (git index listing hash)",
+        "retrieved_utc": "2026-10-17T12:34:07Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "fixed-native-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-ios",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "cec1cff808712f3ba1a7e4edd0297c019c4a5048836ecb1af19379482d8121a7",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-native-ios-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-ios-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "24724e16e1698019a2d9d11cf1ea3a4a07ec10d6098a4ae71208ff3869c46dfb",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-native-macos-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-macos-arm64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "3a0553d10736766d9ecfd5207755c6a2a101a9f01ee082f2dfe31eff7492b493",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-native-macos-x86_64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-macos-x86_64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "aaa1b02ee9ce2da358b9a521382b65b3b1913d3248f37d4ecdb0c7caab529686",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-native-tvos",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-tvos",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "d3e76608b3c5a9e20a1f193fbb5ee03ec4260209c55721c1c06ac224335768cc",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-native-tvos-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-tvos-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-native-tvos-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "6d1265a4d0f01ae1ad44b5ac532cb8aaa5029651ffbed994219301d93c05e061",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-ios",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-ios",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "ee78b79c1271f48f5847a2071affb6c30e85ff73e8288237786dd1dbd970f6e7",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-ios-sim",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-ios-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "1653b02f00ae613e0e2bd127cf3ef09352b9fcbd0f6e5f037e35a5dcd8be53d2",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-macos-arm64",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-macos-arm64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "aa5d92521005d2fae39061ad4428c997d7708cecd5b52ff4d4adeddedf0d8f40",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-macos-x86_64",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-macos-x86_64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "5b6d659e587c9e27dc43eb2e24f10de8dbb7db3a14bde8a01059fab45b243c34",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-tvos",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-tvos",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "89800dd4d291a7fcd91e09491f5ad4066ab728c6f5e6a89b2d237260755f5cd7",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-swiftbuild-tvos-sim",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-fixed",
+        "--swift-sdk",
+        "arm64-apple-tvos-simulator",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-fixed-swiftbuild-tvos-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "3880ad97c5e8dc8883901b5b32ac4af3e1edcb3f26f834787ad6770250826f99",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-ios",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "8c1bf697a131fa48152efc72f79744b610b93e6b0877d6db763d2f6735949d95",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-ios-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-ios-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "1e0f13157074006acb04567f56f70276bd3abfb5af0192490b80bfcacdf2a110",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-macos-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-macos-arm64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "1536962f892ddb1223326b65e52798ff8dfc18588c692dcb024a0bb0fae5b60b",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-macos-x86_64",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-macos-x86_64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "43084a1c9f9f94094313b9fa682dd3d7dd7b42c3a94c5706750987bdf79a9d60",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-tvos",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-tvos",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "65346a1adf7b648ca26840e092f22c10a32548136e36306bf03085418eca6eeb",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-native-tvos-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-tvos-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-native-tvos-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "1aedf1ddc80511ea43ede8c07a426ae57a83a56b3b09498a0d7cdd524bfc4693",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-ios",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-ios",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "faf8c12b6b73c2543130d849b3b57f4d01f889b6be6d4f91ea345db1a9b639b4",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-ios-sim",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-ios-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "80c8b3d77d122265bd246658bd16378fb102aa47f115c0f05b1657775ef8a38a",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-macos-arm64",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-macos-arm64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "073722f1f95793a9c69331c50b13027397cf9da093f542e49bf1eeed8eb27aaa",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-macos-x86_64",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-macos-x86_64",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "9c878e311e0b9984645413fc6e2ee50f9babdbcadd58ca2d70761aeb9d6b07d4",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-tvos",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-tvos",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-tvos",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "e4fa249e2eb0e8fd49edf3d548da6d1893e06e0239bf451b2cfdf7041d5cd2ad",
+      "log_sanitised": true
+    },
+    {
+      "id": "nofix-swiftbuild-tvos-sim",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-079/sdks-nofix",
+        "--swift-sdk",
+        "arm64-apple-tvos-simulator",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-079/b-nofix-swiftbuild-tvos-sim",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T12:34:07Z",
+      "log_sha256": "998d3225c705e8f14bb68fe4ce3387b94037d7add9f678195cc4497bea3975e8",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-fixed-native-ios",
+      "path": "scratch/inix-079/products/fixed-native-ios",
+      "sha256": "295caf4d247f87d183f9c6da3c3c46144f9f767c0aaa389898c3d7d9a6eea655"
+    },
+    {
+      "id": "bin-fixed-native-ios-sim",
+      "path": "scratch/inix-079/products/fixed-native-ios-sim",
+      "sha256": "433a955d418ec771dede6fb5e7caa22786a15cfeaab55555e557b8933d2fbbd8"
+    },
+    {
+      "id": "bin-fixed-native-macos-arm64",
+      "path": "scratch/inix-079/products/fixed-native-macos-arm64",
+      "sha256": "0d0882c2466cec67d566de83147a82bf756ae1a095a9abc9846de390763b605b"
+    },
+    {
+      "id": "bin-fixed-native-macos-x86_64",
+      "path": "scratch/inix-079/products/fixed-native-macos-x86_64",
+      "sha256": "ceecebf5b6d3bf82c7d2375ef3ad687a8f9c3d316c6c5d3bf0a5360a6b9cf69c"
+    },
+    {
+      "id": "bin-fixed-native-tvos",
+      "path": "scratch/inix-079/products/fixed-native-tvos",
+      "sha256": "dbc5936734edcdea3abfc2dc3553b7a253605a467420d0784c98316dea23a600"
+    },
+    {
+      "id": "bin-fixed-native-tvos-sim",
+      "path": "scratch/inix-079/products/fixed-native-tvos-sim",
+      "sha256": "17a21586dc1415913286132e9a5a27d4b34425d74269914827d85179552eaae8"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-ios",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-ios",
+      "sha256": "6b69777ab9a81465c381e970a356cc216df0dd47f770ee0352c3fc87dc3972c3"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-ios-sim",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-ios-sim",
+      "sha256": "411cbbf07479fb536afd144b2d572d665dc5ea5f293505e725302d60957f2208"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-macos-arm64",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-macos-arm64",
+      "sha256": "2be58752fd34d3fcf356f041b80f7c6525b0765ec94bf0d4e744c889d3eb158a"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-macos-x86_64",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-macos-x86_64",
+      "sha256": "6eec5fbfaf246f09d7e76d417771299af5c3f88dc8f581c10d3f4615ab0cda9f"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-tvos",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-tvos",
+      "sha256": "b0de1dd5c4122a180519fc65fed0ef3dd091ec9219398ebdea95122704650b06"
+    },
+    {
+      "id": "bin-fixed-swiftbuild-tvos-sim",
+      "path": "scratch/inix-079/products/fixed-swiftbuild-tvos-sim",
+      "sha256": "0bf4b03af35b1e758b0a94b65303a1660d6795c62e41cbbd5008e4e4fbd3bbdb"
+    },
+    {
+      "id": "bin-nofix-native-ios",
+      "path": "scratch/inix-079/products/nofix-native-ios",
+      "sha256": "a92ac80271401be876632a3832d387b2376ad745fcc02185bcefa7d7a6eb2503"
+    },
+    {
+      "id": "bin-nofix-native-ios-sim",
+      "path": "scratch/inix-079/products/nofix-native-ios-sim",
+      "sha256": "018293789e5ad809bf8b3487a902d6faa1fae33e69d8c2d4bbed328fe366a411"
+    },
+    {
+      "id": "bin-nofix-native-macos-arm64",
+      "path": "scratch/inix-079/products/nofix-native-macos-arm64",
+      "sha256": "b9fb25df782fa7642f3265c74d7ebb29872545c4e440354cdafc08f62675a742"
+    },
+    {
+      "id": "bin-nofix-native-macos-x86_64",
+      "path": "scratch/inix-079/products/nofix-native-macos-x86_64",
+      "sha256": "8339f567defe341cd5709635eb4178c02931cd00316ae28ea67c5e658163ec41"
+    },
+    {
+      "id": "bin-nofix-native-tvos",
+      "path": "scratch/inix-079/products/nofix-native-tvos",
+      "sha256": "0e618faf2ff5ca0b7e8b8a0f972732f32efb69c4c082e85ad1fc9426340cc659"
+    },
+    {
+      "id": "bin-nofix-native-tvos-sim",
+      "path": "scratch/inix-079/products/nofix-native-tvos-sim",
+      "sha256": "69c79e7fb68536c3909b6a9c7ce691082ca2d58c10d618654514534c63bdb52d"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-ios",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-ios",
+      "sha256": "df61593dfdfde2c58d786c66a92667c0b90feb54800f4edbb06bc454b5c89aab"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-ios-sim",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-ios-sim",
+      "sha256": "9e79c931ff34d352e3c540649e7b68a407468534c397d0e6733ed72b45658c5f"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-macos-arm64",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-macos-arm64",
+      "sha256": "620880d07a8eb8bd9cfcc727149742edc447e7881b24f0c3f8b26b9266e752df"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-macos-x86_64",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-macos-x86_64",
+      "sha256": "4d74b914ead46148b5db82905bd7c4a0723888095def879a7a2693af0f9138be"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-tvos",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-tvos",
+      "sha256": "0e76e91a6ba6592d476b16d08bcc889a87e03b002f6ad9e019caea0bfcc88b64"
+    },
+    {
+      "id": "bin-nofix-swiftbuild-tvos-sim",
+      "path": "scratch/inix-079/products/nofix-swiftbuild-tvos-sim",
+      "sha256": "66bd9897604dd7612ea0d87593a7915e824848fe5439fa0de2179a9e4cb0335c"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "build investigation"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "fixed-native-ios",
+        "fixed-native-ios-sim",
+        "fixed-native-macos-arm64",
+        "fixed-native-macos-x86_64",
+        "fixed-native-tvos",
+        "fixed-native-tvos-sim",
+        "fixed-swiftbuild-ios",
+        "fixed-swiftbuild-ios-sim",
+        "fixed-swiftbuild-macos-arm64",
+        "fixed-swiftbuild-macos-x86_64",
+        "fixed-swiftbuild-tvos",
+        "fixed-swiftbuild-tvos-sim"
+      ],
+      "output_ids": [
+        "bin-fixed-native-ios",
+        "bin-fixed-native-ios-sim",
+        "bin-fixed-native-macos-arm64",
+        "bin-fixed-native-macos-x86_64",
+        "bin-fixed-native-tvos",
+        "bin-fixed-native-tvos-sim",
+        "bin-fixed-swiftbuild-ios",
+        "bin-fixed-swiftbuild-ios-sim",
+        "bin-fixed-swiftbuild-macos-arm64",
+        "bin-fixed-swiftbuild-macos-x86_64",
+        "bin-fixed-swiftbuild-tvos",
+        "bin-fixed-swiftbuild-tvos-sim"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "fixed-native-ios",
+        "fixed-native-ios-sim",
+        "fixed-native-macos-arm64",
+        "fixed-native-macos-x86_64",
+        "fixed-native-tvos",
+        "fixed-native-tvos-sim",
+        "fixed-swiftbuild-ios",
+        "fixed-swiftbuild-ios-sim",
+        "fixed-swiftbuild-macos-arm64",
+        "fixed-swiftbuild-macos-x86_64",
+        "fixed-swiftbuild-tvos",
+        "fixed-swiftbuild-tvos-sim"
+      ],
+      "output_ids": [
+        "bin-fixed-native-ios",
+        "bin-fixed-native-ios-sim",
+        "bin-fixed-native-macos-arm64",
+        "bin-fixed-native-macos-x86_64",
+        "bin-fixed-native-tvos",
+        "bin-fixed-native-tvos-sim",
+        "bin-fixed-swiftbuild-ios",
+        "bin-fixed-swiftbuild-ios-sim",
+        "bin-fixed-swiftbuild-macos-arm64",
+        "bin-fixed-swiftbuild-macos-x86_64",
+        "bin-fixed-swiftbuild-tvos",
+        "bin-fixed-swiftbuild-tvos-sim"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the fixture has no resources"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bare executables"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "codesign is a stub; Swift Build tvOS simulator calls a hard-coded /usr/bin/codesign and fails after the link in: fixed-swiftbuild-tvos-sim, nofix-swiftbuild-tvos-sim"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-nofix-native-ios",
+      "stage": "link",
+      "description": "native ios without the INIX-079 toolsets",
+      "command_id": "nofix-native-ios",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-native-ios-sim",
+      "stage": "link",
+      "description": "native ios-sim without the INIX-079 toolsets",
+      "command_id": "nofix-native-ios-sim",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-native-macos-arm64",
+      "stage": "link",
+      "description": "native macos-arm64 without the INIX-079 toolsets",
+      "command_id": "nofix-native-macos-arm64",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (14.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-native-macos-x86_64",
+      "stage": "link",
+      "description": "native macos-x86_64 without the INIX-079 toolsets",
+      "command_id": "nofix-native-macos-x86_64",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (14.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-native-tvos",
+      "stage": "link",
+      "description": "native tvos without the INIX-079 toolsets",
+      "command_id": "nofix-native-tvos",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-native-tvos-sim",
+      "stage": "link",
+      "description": "native tvos-sim without the INIX-079 toolsets",
+      "command_id": "nofix-native-tvos-sim",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-ios",
+      "stage": "link",
+      "description": "swiftbuild ios without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-ios",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-ios-sim",
+      "stage": "link",
+      "description": "swiftbuild ios-sim without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-ios-sim",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-macos-arm64",
+      "stage": "link",
+      "description": "swiftbuild macos-arm64 without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-macos-arm64",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (14.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-macos-x86_64",
+      "stage": "link",
+      "description": "swiftbuild macos-x86_64 without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-macos-x86_64",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (14.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-tvos",
+      "stage": "link",
+      "description": "swiftbuild tvos without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-tvos",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nofix-swiftbuild-tvos-sim",
+      "stage": "link",
+      "description": "swiftbuild tvos-sim without the INIX-079 toolsets",
+      "command_id": "nofix-swiftbuild-tvos-sim",
+      "expected_failure": "LC_BUILD_VERSION sdk equals minos (17.0), not 27.0",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "Per-triple toolsets with swiftCompiler.extraCLIOptions -Xclang-linker -isysroot <SDK> in the generated Swift SDK copies make SwiftPM native and Swift Build record LC_BUILD_VERSION sdk 27.0 with minos unchanged for iOS, iOS simulator, macOS arm64 and x86_64, tvOS and tvOS simulator; without them sdk equals minos in every cell. Nothing ran."
+  }
+}

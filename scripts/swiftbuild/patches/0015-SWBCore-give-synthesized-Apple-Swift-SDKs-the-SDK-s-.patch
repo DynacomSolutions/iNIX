@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 015/15] SWBCore: give synthesized Apple Swift SDKs the SDK's
+ DeviceFamilies
+
+A registered SDK reads SupportedTargets.<platform>.DeviceFamilies from its
+SDKSettings.plist; the SDK synthesized from a Swift SDK manifest had none, so
+the Info.plist of a device build got no UIDeviceFamily (3.INIX-553: Xcode
+writes [4] for a watchOS app). Read the families from the SDKSettings.plist
+in the Swift SDK's sdkRootPath, for Apple triples only.
+---
+ Sources/SWBCore/SDKRegistry.swift         | 13 +++++++++++++
+ Tests/SWBCoreTests/SDKRegistryTests.swift | 17 +++++++++++++++++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/Sources/SWBCore/SDKRegistry.swift b/Sources/SWBCore/SDKRegistry.swift
+index 116bc92..e9a804f 100644
+--- a/Sources/SWBCore/SDKRegistry.swift
++++ b/Sources/SWBCore/SDKRegistry.swift
+@@ -1096,6 +1096,15 @@ public final class SDKRegistry: SDKRegistryLookup, CustomStringConvertible, Send
+         return try synthesizedSDK(platform: platform, swiftSDK: swiftSDK, triple: versionedTriple, additionalContext: additionalContext, deploymentTargetSettingName: deploymentTargetSettingName)
+     }
+ 
++    /// The `DeviceFamilies` that an Apple SDK's own `SDKSettings.plist` lists for `platformName`, or nil.
++    /// A registered SDK reads them in `SDKVariant`; a synthesized one has no SDKSettings of its own, so without this
++    /// a device build has no families and the Info.plist gets no `UIDeviceFamily`.
++    @_spi(Testing) public static func appleDeviceFamilies(sdkRoot: Path, platformName: String, fs: any FSProxy = localFS) -> PropertyListItem? {
++        let settings = sdkRoot.join("SDKSettings.plist")
++        guard fs.exists(settings), let plist = try? PropertyList.fromPath(settings, fs: fs) else { return nil }
++        return plist.dictValue?["SupportedTargets"]?.dictValue?[platformName]?.dictValue?["DeviceFamilies"]
++    }
++
+     @discardableResult public func synthesizedSDK(platform: Platform, swiftSDK: SwiftSDK, triple versionedTriple: LLVMTriple, additionalContext: SwiftSDKAdditionalContext?, deploymentTargetSettingName: String?) throws -> SDK? {
+         // Don't allow re-registering the same SDK
+         if let existing = sdksByPath[swiftSDK.manifestPath] {
+@@ -1155,6 +1164,10 @@ public final class SDKRegistry: SDKRegistryLookup, CustomStringConvertible, Send
+                 deploymentTargetSettingName.map {
+                     ["DeploymentTargetSettingName": .plString($0)]
+                 } ?? [:], uniquingKeysWith: { _, new in new }
++            ).merging(
++                (unversionedTriple.vendor == "apple" ? Self.appleDeviceFamilies(sdkRoot: additionalContext?.overrideSdkRoot ?? sdkroot, platformName: platform.name) : nil).map {
++                    ["DeviceFamilies": $0]
++                } ?? [:], uniquingKeysWith: { _, new in new }
+             ).merging(
+                 versionedTriple.version.map { version in
+                     [
+diff --git a/Tests/SWBCoreTests/SDKRegistryTests.swift b/Tests/SWBCoreTests/SDKRegistryTests.swift
+index c68f706..d86d7aa 100644
+--- a/Tests/SWBCoreTests/SDKRegistryTests.swift
++++ b/Tests/SWBCoreTests/SDKRegistryTests.swift
+@@ -513,6 +513,23 @@ import SWBMacro
+         }
+     }
+ 
++    @Test
++    func synthesizedAppleSDKDeviceFamilies() async throws {
++        try await withTemporaryDirectory { dir in
++            let sdk = dir.join("WatchOS.sdk")
++            try localFS.createDirectory(sdk, recursive: true)
++            let watch: PropertyListItem = .plArray([.plDict(["DisplayName": "Apple Watch", "Identifier": "4", "Name": "watch"])])
++            try await localFS.writePlist(sdk.join("SDKSettings.plist"), .plDict([
++                "CanonicalName": "watchos27.0",
++                "SupportedTargets": .plDict(["watchos": .plDict(["DeviceFamilies": watch]), "other": .plDict([:])]),
++            ]))
++            #expect(SDKRegistry.appleDeviceFamilies(sdkRoot: sdk, platformName: "watchos") == watch)
++            #expect(SDKRegistry.appleDeviceFamilies(sdkRoot: sdk, platformName: "other") == nil)
++            #expect(SDKRegistry.appleDeviceFamilies(sdkRoot: sdk, platformName: "iphoneos") == nil)
++            #expect(SDKRegistry.appleDeviceFamilies(sdkRoot: dir.join("Missing.sdk"), platformName: "watchos") == nil)
++        }
++    }
++
+     @Test
+     func SDKVariantsEvaluatedTargetedDeviceFamilyIdentifierSkipping() async throws {
+         try await withRegistryForTestInputs([

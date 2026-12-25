@@ -1,0 +1,78 @@
+##### run 40876167911 (oracle539.sh)
+=== INIX-539 HOST
+Xcode 27.0
+Build version 27A266a
+=== INIX-539 tvos
+udid CE4CC4E5-4401-478C-B3A5-990DC4E1196D
+bootstatus exit 0
+--- tvos LaunchUITests
+<runner-temp>/inix539/tvos-LaunchUITests/LaunchUITests.xctestrun
+xcodebuild exit 0
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' started.
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (5.901 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.901 (5.903) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.901 (5.903) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.901 (5.905) seconds
+** TEST EXECUTE SUCCEEDED **
+VERDICT tvos LaunchUITests PASS
+--- tvos UITests
+<runner-temp>/inix539/tvos-UITests/UITests.xctestrun
+xcodebuild exit 0
+Test Case '-[UITests.UITests testAuditDefault]' started.
+INIX506 audit default ok
+Test Case '-[UITests.UITests testAuditDefault]' passed (4.559 seconds).
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' started.
+INIX506 enable ok
+INIX506 moveForward attempt 1: <XCUIVoiceOverOutput: VoiceOver Navigation Updates. Use two-finger triple tap to toggl>
+INIX506 moveForward attempts: 1
+INIX506 currentSpeech: <XCUIVoiceOverOutput: VoiceOver Navigation Updates. Use two-finger triple tap to toggl>
+INIX506 moveBackward: <XCUIVoiceOverOutput: VoiceOver Navigation Updates. Use two-finger triple tap to toggl>
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' passed (14.263 seconds).
+Test Case '-[UITests.UITests testVariantEnableFirst]' started.
+INIX506 variant enableFirst moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantEnableFirst]' passed (11.940 seconds).
+Test Case '-[UITests.UITests testVariantSettle8]' started.
+INIX506 variant settle8 moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantSettle8]' passed (19.752 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 50.515 (50.519) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 50.515 (50.523) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 50.515 (50.524) seconds
+** TEST EXECUTE SUCCEEDED **
+VERDICT tvos UITests PASS
+=== INIX-539 watchos
+udid 8B8CC01F-4641-42D8-B885-24C24B7F31CE
+bootstatus exit 0
+--- watchos LaunchUITests
+<runner-temp>/inix539/watchos-LaunchUITests/LaunchUITests.xctestrun
+xcodebuild exit 0
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' started.
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (5.096 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.096 (5.097) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.096 (5.097) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.096 (5.098) seconds
+** TEST EXECUTE SUCCEEDED **
+VERDICT watchos LaunchUITests PASS
+--- watchos UITests
+<runner-temp>/inix539/watchos-UITests/UITests.xctestrun
+xcodebuild exit 0
+Test Case '-[UITests.UITests testAuditDefault]' started.
+INIX506 audit default ok
+Test Case '-[UITests.UITests testAuditDefault]' passed (4.010 seconds).
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' started.
+INIX506 enable ok
+INIX506 moveForward attempt 1: <XCUIVoiceOverOutput: xctest host>
+INIX506 moveForward attempts: 1
+INIX506 currentSpeech: <XCUIVoiceOverOutput: xctest host>
+INIX506 moveBackward: <XCUIVoiceOverOutput: xctest host>
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' passed (15.076 seconds).
+Test Case '-[UITests.UITests testVariantEnableFirst]' started.
+INIX506 variant enableFirst moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantEnableFirst]' passed (12.457 seconds).
+Test Case '-[UITests.UITests testVariantSettle8]' started.
+INIX506 variant settle8 moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantSettle8]' passed (20.637 seconds).
+	 Executed 4 tests, with 0 failures (0 unexpected) in 52.181 (52.184) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 52.181 (52.184) seconds
+	 Executed 4 tests, with 0 failures (0 unexpected) in 52.181 (52.185) seconds
+** TEST EXECUTE SUCCEEDED **
+VERDICT watchos UITests PASS

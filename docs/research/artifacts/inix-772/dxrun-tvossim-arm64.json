@@ -1,0 +1,162 @@
+{
+ "host": {
+  "arch": "x86_64",
+  "dxrun": "dxrun-918",
+  "linux": "7.2.15-arch1-1"
+ },
+ "runs": {
+  "tvossim-arm64": {
+   "asan": {
+    "head": [
+     "=================================================================",
+     "==2245==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000303800c59 at pc 0x000100000934 bp 0x7f9226bfea80 sp 0x7f9226bfea78",
+     "WRITE of size 1 at 0x000303800c59 thread T0",
+     "==2245==WARN: Invalid dyld module map detected. This is most likely a bug in the sanitizer.",
+     "==2245==WARN: Backtraces may be unreliable.",
+     "    #0 0x000100000930 in main ($BIN/asan:arm64+0x100000930)",
+     "    #1 0x0003000bc3b4  (/usr/lib/dyld:arm64+0x103b4)",
+     "    #2 0x7f92344844e0  (<unknown module>)",
+     "",
+     "0x000303800c59 is located 1 bytes after 8-byte region [0x000303800c50,0x000303800c58)",
+     "allocated by thread T0 here:",
+     "    #0 0x0003003bcc3c in malloc ($BIN/libclang_rt.asan_tvossim_dynamic.dylib:arm64+0x3cc3c)",
+     "    #1 0x0001000008cc in main ($BIN/asan:arm64+0x1000008cc)",
+     "    #2 0x0003000bc3b4  (/usr/lib/dyld:arm64+0x103b4)",
+     "    #3 0x7f92344844e0  (<unknown module>)",
+     "",
+     "SUMMARY: AddressSanitizer: heap-buffer-overflow ($BIN/asan:arm64+0x100000930) in main",
+     "Shadow bytes around the buggy address:",
+     "  0x000303800980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa",
+     "  0x000303800a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa",
+     "  0x000303800a80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa",
+     "  0x000303800b00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa",
+     "  0x000303800b80: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa",
+     "=>0x000303800c00: fa fa fa fa fa fa fa fa fa fa 00[fa]fa fa 05 fa",
+     "  0x000303800c80: fa fa 05 fa fa fa 06 fa fa fa 00 04 fa fa 07 fa",
+     "  0x000303800d00: fa fa fd fd fa fa fd fa fa fa fd fa fa fa fd fd",
+     "  0x000303800d80: fa fa fd fd fa fa fd fd fa fa fd fd fa fa fd fa",
+     "  0x000303800e00: fa fa fd fa fa fa fd fa fa fa 00 00 fa fa 00 00",
+     "  0x000303800e80: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa 00 00",
+     "Shadow byte legend (one shadow byte represents 8 application bytes):",
+     "  Addressable:           00",
+     "  Partially addressable: 01 02 03 04 05 06 07 ",
+     "  Heap left redzone:       fa",
+     "  Freed heap region:       fd",
+     "  Stack left redzone:      f1",
+     "  Stack mid redzone:       f2",
+     "  Stack right redzone:     f3",
+     "  Stack after return:      f5",
+     "  Stack use after scope:   f8",
+     "  Global redzone:          f9"
+    ],
+    "sig": {
+     "access": "WRITE of size 1",
+     "error": "heap-buffer-overflow",
+     "exit": 134,
+     "region": "1 bytes after 8-byte region",
+     "summary_function": "main"
+    }
+   },
+   "backdeploy": {
+    "build_version": [
+     " platform 8",
+     "    minos 14.0",
+     "      sdk 27.0"
+    ],
+    "compat_symbols": [
+     "_swift_FORCE_LOAD_$_swiftCompatibility56",
+     "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+     "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+     "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+    ],
+    "exit": 0,
+    "libs": [
+     "/usr/lib/libSystem.B.dylib",
+     "/usr/lib/libc++.1.dylib",
+     "/usr/lib/libobjc.A.dylib",
+     "/usr/lib/swift/libswiftCore.dylib",
+     "/usr/lib/swift/libswiftCoreFoundation.dylib",
+     "/usr/lib/swift/libswiftDarwin.dylib",
+     "/usr/lib/swift/libswiftDispatch.dylib",
+     "/usr/lib/swift/libswiftFoundation.dylib",
+     "/usr/lib/swift/libswiftObjectiveC.dylib",
+     "/usr/lib/swift/libswiftXPC.dylib",
+     "@rpath/libswift_Concurrency.dylib"
+    ],
+    "stdout": "1 24"
+   },
+   "cov-c": {
+    "coverage": {
+     "files": [
+      "../vm-runtime-fixtures/src/cov.c"
+     ],
+     "merge": "ok",
+     "profraw": {
+      "magic_ok": true,
+      "size": 224,
+      "version": 10
+     },
+     "totals": {
+      "functions": [
+       1,
+       1
+      ],
+      "lines": [
+       4,
+       4
+      ],
+      "regions": [
+       4,
+       3
+      ]
+     }
+    },
+    "exit": 0,
+    "stdout": "few"
+   },
+   "cov-swift": {
+    "coverage": {
+     "files": [
+      "../vm-runtime-fixtures/src/backdeploy.swift"
+     ],
+     "merge": "ok",
+     "profraw": {
+      "magic_ok": true,
+      "size": 640,
+      "version": 10
+     },
+     "totals": {
+      "functions": [
+       5,
+       5
+      ],
+      "lines": [
+       7,
+       7
+      ],
+      "regions": [
+       7,
+       7
+      ]
+     }
+    },
+    "exit": 0,
+    "stdout": "1 24"
+   },
+   "runtime": "tvos 27.0 (24J360)",
+   "ubsan": {
+    "head": [
+     "-2147483648",
+     "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+     "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+    ],
+    "sig": {
+     "continues": true,
+     "exit": 0,
+     "location": "ubsan.c:6:7",
+     "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+    }
+   }
+  }
+ }
+}

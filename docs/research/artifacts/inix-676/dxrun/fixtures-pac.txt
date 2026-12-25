@@ -1,0 +1,57 @@
+=== inix-429/lld/swb-s1_print rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x2e0001804c19e4, fault address 0x2e0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f93f2efdea0 x2=0x7f93f2efe168 x3=0x7f94002ad048
+=== inix-429/lld/swb-s2_final rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x110001804c19e4, fault address 0x110001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fe7698a1ea0 x2=0x7fe7698a2168 x3=0x7fe76996d068
+=== inix-429/lld/swb-s3_vtable rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x680001804c19e4, fault address 0x680001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f1e1e3a1ea0 x2=0x7f1e1e3a2168 x3=0x7f1e1e46d068
+=== inix-429/lld/swb-s4_witness rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x150001804c19e4, fault address 0x150001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f31850e1ea0 x2=0x7f31850e2168 x3=0x7f31851ad068
+=== inix-429/lld/swb-s5_closure rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x660001804c19e4, fault address 0x660001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f3a564a1ea0 x2=0x7f3a564a2168 x3=0x7f3a5656d068
+=== inix-429/lld/swb-s6_objc rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x380001804c19e4, fault address 0x380001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f17f5ea1ea0 x2=0x7f17f5ea2168 x3=0x7f17f5f6d068
+=== inix-448/lld/fixed-objc_closure rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x1e0001804c19e4, fault address 0x1e0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7ff231ee1e90 x2=0x7ff231ee2158 x3=0x7ff231fad088
+=== inix-448/lld/fixed-part_objc rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x590001804c19e4, fault address 0x590001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f3549221ea0 x2=0x7f3549222168 x3=0x7f35492ed068
+=== inix-448/lld/fixed-part_subclass rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x290001804c19e4, fault address 0x290001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fa3108e1e90 x2=0x7fa3108e2158 x3=0x7fa3109ad078
+=== inix-448/lld/fixed-part_witness rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x7f0001804c19e4, fault address 0x7f0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fe1e6d21e90 x2=0x7fe1e6d22158 x3=0x7fe1e6ded078
+=== inix-448/lld/fixed-s2_final rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x5f0001804c19e4, fault address 0x5f0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f7bcbffdea0 x2=0x7f7bcbffe168 x3=0x7f7bd81ad068
+=== inix-448/lld/fixed-s3_vtable rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x470001804c19e4, fault address 0x470001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fcdf26fcea0 x2=0x7fcdf26fd168 x3=0x7fce002ad068
+=== inix-448/lld/fixed-s4_witness rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x450001804c19e4, fault address 0x450001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f1b41fa1e90 x2=0x7f1b41fa2158 x3=0x7f1b4206d068
+=== inix-448/lld/fixed-s5_closure rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x2b0001804c19e4, fault address 0x2b0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f129eca1e90 x2=0x7f129eca2158 x3=0x7f129ed6d068
+=== inix-448/lld/fixed-s6_objc rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x360001804c19e4, fault address 0x360001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fadf92e1ea0 x2=0x7fadf92e2168 x3=0x7fadf93ad068
+=== inix-429/lld/exe-macos11 rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x1f0001804c19e4, fault address 0x1f0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7ff868f21ea0 x2=0x7ff868f22168 x3=0x7ff868fed068
+=== inix-429/lld/exe-macos14 rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x4d0001804c19e4, fault address 0x4d0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f5cb3ffdea0 x2=0x7f5cb3ffe168 x3=0x7f5cc04ed068
+=== inix-206/apple/pac-macos.exe rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x700001804c19e4, fault address 0x700001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7fa270b21ea0 x2=0x7fa270b22168 x3=0x7fa270bed068
+=== inix-206/apple/pacsw-macos.exe rc=139
+  out dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0xc0001804c19e4, fault address 0xc0001804c19e4, insn 0x0
+  out   x0=0x1ef4b96d0 x1=0x7f48654e1e90 x2=0x7f48654e2158 x3=0x7f48655ad068

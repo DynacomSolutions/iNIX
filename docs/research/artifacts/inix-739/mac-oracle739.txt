@@ -1,0 +1,558 @@
+=== INIX-739 HOST
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+=== INIX-739 CATALOGUE
+runtime ios com.apple.CoreSimulator.SimRuntime.iOS-27-0
+runtime watchos com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-739 CODESIGN
+--- codesign-phone-pair-standin
+--- codesign-phone-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app: valid on disk
+pair-standin/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin exit 0
+--- codesign-watch-pair-standin
+--- codesign-watch-pair-standin stderr
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin exit 0
+--- codesign-phone-pair-standin-independent
+--- codesign-phone-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app: satisfies its Designated Requirement
+--- codesign-phone-pair-standin-independent exit 0
+--- codesign-watch-pair-standin-independent
+--- codesign-watch-pair-standin-independent stderr
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: valid on disk
+pair-standin-independent/Payload/CompanionPhone.app/Watch/CompanionWatch.app: satisfies its Designated Requirement
+--- codesign-watch-pair-standin-independent exit 0
+=== INIX-739 CREATE
+id PHONE B26C8737-BAEE-4D08-8FB9-8DA94EB4BD09
+id WATCH FB30595A-5877-44BB-90C2-06CE16495D70
+--- pair
+AEC48909-E8BB-4DCF-82CC-842A3F1125C7
+--- pair stderr
+--- pair exit 0
+id PAIR AEC48909-E8BB-4DCF-82CC-842A3F1125C7
+--- boot-phone
+--- boot-phone stderr
+--- boot-phone exit 0
+--- boot-watch
+--- boot-watch stderr
+--- boot-watch exit 0
+--- bootstatus-phone
+Monitoring boot status for inix-739-phone (B26C8737-BAEE-4D08-8FB9-8DA94EB4BD09).
+[2026-11-10 20:38:49 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:38:50 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-10 20:38:53 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-10 20:39:06 +0000] Status=2, isTerminal=NO, Elapsed=00:30.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-11-10 20:39:08 +0000] Status=2, isTerminal=NO, Elapsed=00:32.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-11-10 20:39:12 +0000] Status=2, isTerminal=NO, Elapsed=00:35.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-11-10 20:39:13 +0000] Status=2, isTerminal=NO, Elapsed=00:37.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:24 seconds
+
+[2026-11-10 20:39:15 +0000] Status=2, isTerminal=NO, Elapsed=00:38.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.accounts.obsolescencemigrator (AccountsObsolescence.migrator)
+		Migration Elapsed:00:25 seconds
+
+[2026-11-10 20:39:21 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:45.
+	Finished
+
+--- bootstatus-phone stderr
+--- bootstatus-phone exit 0
+--- bootstatus-watch
+Monitoring boot status for inix-739-watch (FB30595A-5877-44BB-90C2-06CE16495D70).
+[2026-11-10 20:39:21 +0000] Status=4, isTerminal=NO, Elapsed=00:44.
+	Waiting on System App
+
+[2026-11-10 20:39:24 +0000] Status=4, isTerminal=NO, Elapsed=00:47.
+	Waiting on System App
+
+[2026-11-10 20:39:29 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-11-10 20:39:30 +0000] Status=4, isTerminal=NO, Elapsed=00:52.
+	Waiting on System App
+
+[2026-11-10 20:39:31 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+	Waiting on System App
+
+[2026-11-10 20:39:31 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+	Waiting on System App
+
+[2026-11-10 20:39:32 +0000] Status=4, isTerminal=NO, Elapsed=00:55.
+	Waiting on System App
+
+[2026-11-10 20:39:37 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
+	Waiting on System App
+
+[2026-11-10 20:39:37 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
+	Waiting on System App
+
+[2026-11-10 20:39:38 +0000] Status=4, isTerminal=NO, Elapsed=01:00.
+	Waiting on System App
+
+[2026-11-10 20:39:39 +0000] Status=4, isTerminal=NO, Elapsed=01:01.
+	Waiting on System App
+
+[2026-11-10 20:39:40 +0000] Status=4, isTerminal=NO, Elapsed=01:03.
+	Waiting on System App
+
+[2026-11-10 20:39:41 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
+	Waiting on System App
+
+[2026-11-10 20:39:42 +0000] Status=4, isTerminal=NO, Elapsed=01:04.
+	Waiting on System App
+
+[2026-11-10 20:39:43 +0000] Status=4, isTerminal=NO, Elapsed=01:05.
+	Waiting on System App
+
+[2026-11-10 20:39:44 +0000] Status=4, isTerminal=NO, Elapsed=01:06.
+	Waiting on System App
+
+[2026-11-10 20:39:45 +0000] Status=4, isTerminal=NO, Elapsed=01:08.
+	Waiting on System App
+
+[2026-11-10 20:39:46 +0000] Status=4, isTerminal=NO, Elapsed=01:08.
+	Waiting on System App
+
+[2026-11-10 20:39:47 +0000] Status=4, isTerminal=NO, Elapsed=01:09.
+	Waiting on System App
+
+[2026-11-10 20:39:48 +0000] Status=4, isTerminal=NO, Elapsed=01:10.
+	Waiting on System App
+
+[2026-11-10 20:39:49 +0000] Status=4, isTerminal=NO, Elapsed=01:11.
+	Waiting on System App
+
+[2026-11-10 20:39:50 +0000] Status=4, isTerminal=NO, Elapsed=01:12.
+	Waiting on System App
+
+[2026-11-10 20:39:51 +0000] Status=4294967295, isTerminal=YES, Elapsed=01:14.
+	Finished
+
+--- bootstatus-watch stderr
+--- bootstatus-watch exit 0
+=== INIX-739 CONTROL
+--- control-install
+--- control-install stderr
+--- control-install exit 0
+--- control-launch
+uk.co.dynacom.inix.ioslab: 3127
+--- control-launch stderr
+--- control-launch exit 0
+--- control-terminate
+--- control-terminate stderr
+--- control-terminate exit 0
+--- control-uninstall
+--- control-uninstall stderr
+--- control-uninstall exit 0
+=== INIX-739 CASE pair-standin
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin
+--- install-phone-pair-standin stderr
+--- install-phone-pair-standin exit 0
+--- listapps-phone-pair-standin
+present
+--- listapps-phone-pair-standin stderr
+--- listapps-phone-pair-standin exit 0
+--- watch-app-after-install-pair-standin
+absent
+--- watch-app-after-install-pair-standin stderr
+--- watch-app-after-install-pair-standin exit 0
+--- launch-phone-pair-standin
+dev.inix.throwaway: 3800
+--- launch-phone-pair-standin stderr
+--- launch-phone-pair-standin exit 0
+--- terminate-phone-pair-standin
+--- terminate-phone-pair-standin stderr
+--- terminate-phone-pair-standin exit 0
+--- watch-app-after-phone-launch-pair-standin
+absent
+--- watch-app-after-phone-launch-pair-standin stderr
+--- watch-app-after-phone-launch-pair-standin exit 0
+--- install-watch-directly-pair-standin
+--- install-watch-directly-pair-standin stderr
+--- install-watch-directly-pair-standin exit 0
+--- listapps-watch-pair-standin
+present
+--- listapps-watch-pair-standin stderr
+--- listapps-watch-pair-standin exit 0
+--- uninstall-watch-pair-standin
+--- uninstall-watch-pair-standin stderr
+--- uninstall-watch-pair-standin exit 0
+--- uninstall-phone-pair-standin
+--- uninstall-phone-pair-standin stderr
+--- uninstall-phone-pair-standin exit 0
+--- watch-app-after-phone-uninstall-pair-standin
+absent
+--- watch-app-after-phone-uninstall-pair-standin stderr
+--- watch-app-after-phone-uninstall-pair-standin exit 0
+=== INIX-739 CASE pair-standin-independent
+bundles dev.inix.throwaway dev.inix.throwaway.watchkitapp
+--- install-phone-pair-standin-independent
+--- install-phone-pair-standin-independent stderr
+--- install-phone-pair-standin-independent exit 0
+--- listapps-phone-pair-standin-independent
+present
+--- listapps-phone-pair-standin-independent stderr
+--- listapps-phone-pair-standin-independent exit 0
+--- watch-app-after-install-pair-standin-independent
+absent
+--- watch-app-after-install-pair-standin-independent stderr
+--- watch-app-after-install-pair-standin-independent exit 0
+--- launch-phone-pair-standin-independent
+dev.inix.throwaway: 5582
+--- launch-phone-pair-standin-independent stderr
+--- launch-phone-pair-standin-independent exit 0
+--- terminate-phone-pair-standin-independent
+--- terminate-phone-pair-standin-independent stderr
+--- terminate-phone-pair-standin-independent exit 0
+--- watch-app-after-phone-launch-pair-standin-independent
+absent
+--- watch-app-after-phone-launch-pair-standin-independent stderr
+--- watch-app-after-phone-launch-pair-standin-independent exit 0
+--- install-watch-directly-pair-standin-independent
+--- install-watch-directly-pair-standin-independent stderr
+--- install-watch-directly-pair-standin-independent exit 0
+--- listapps-watch-pair-standin-independent
+present
+--- listapps-watch-pair-standin-independent stderr
+--- listapps-watch-pair-standin-independent exit 0
+--- uninstall-watch-pair-standin-independent
+--- uninstall-watch-pair-standin-independent stderr
+--- uninstall-watch-pair-standin-independent exit 0
+--- uninstall-phone-pair-standin-independent
+--- uninstall-phone-pair-standin-independent stderr
+--- uninstall-phone-pair-standin-independent exit 0
+--- watch-app-after-phone-uninstall-pair-standin-independent
+absent
+--- watch-app-after-phone-uninstall-pair-standin-independent stderr
+--- watch-app-after-phone-uninstall-pair-standin-independent exit 0
+=== INIX-739 LATE-PAIR
+id PHONE2 231C1E75-4941-494D-8C1F-98FDBD6EF060
+--- late-boot-phone
+--- late-boot-phone stderr
+--- late-boot-phone exit 0
+--- late-bootstatus-phone
+Monitoring boot status for inix-739-latephone (231C1E75-4941-494D-8C1F-98FDBD6EF060).
+[2026-11-10 20:45:37 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:45:37 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:45:38 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:45:38 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-10 20:45:39 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:02 seconds
+
+[2026-11-10 20:45:40 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-10 20:45:41 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-10 20:45:42 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:05 seconds
+
+[2026-11-10 20:45:44 +0000] Status=2, isTerminal=NO, Elapsed=00:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-11-10 20:45:45 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-11-10 20:45:46 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-11-10 20:45:46 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-11-10 20:45:47 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-10 20:45:48 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-11-10 20:45:49 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic) (Concurrent: Running plugin com.apple.appleaccount.migrator (AppleAccountMigrator.migrator, concurrent after com.apple.appleaccount.mergebuddyprovisioningresponse.migrator))
+		Migration Elapsed:00:12 seconds
+
+[2026-11-10 20:45:50 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic) (Concurrent: Running plugin com.apple.appleaccount.migrator (AppleAccountMigrator.migrator, concurrent after com.apple.appleaccount.mergebuddyprovisioningresponse.migrator))
+		Migration Elapsed:00:13 seconds
+
+[2026-11-10 20:45:51 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-11-10 20:45:52 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-11-10 20:45:53 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:16 seconds
+
+[2026-11-10 20:45:54 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-11-10 20:45:55 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-11-10 20:45:56 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:19 seconds
+
+[2026-11-10 20:45:57 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-11-10 20:45:58 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:21 seconds
+
+[2026-11-10 20:45:59 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:22 seconds
+
+[2026-11-10 20:46:02 +0000] Status=2, isTerminal=NO, Elapsed=00:29.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:23 seconds
+
+[2026-11-10 20:46:05 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:31.
+	Finished
+
+--- late-bootstatus-phone stderr
+--- late-bootstatus-phone exit 0
+--- late-install-phone
+--- late-install-phone stderr
+--- late-install-phone exit 0
+id WATCH2 87CEF4B2-B7AE-48BC-9701-DC0E97A60AEB
+--- late-pair
+B3394D25-9B82-4478-AA77-B44A8A9208A3
+--- late-pair stderr
+--- late-pair exit 0
+id PAIR2 B3394D25-9B82-4478-AA77-B44A8A9208A3
+--- late-boot-watch
+--- late-boot-watch stderr
+--- late-boot-watch exit 0
+--- late-bootstatus-watch
+Monitoring boot status for inix-739-latewatch (87CEF4B2-B7AE-48BC-9701-DC0E97A60AEB).
+[2026-11-10 20:46:22 +0000] Status=2, isTerminal=NO, Elapsed=00:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:46:23 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-10 20:46:33 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-10 20:46:33 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-10 20:46:34 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-11-10 20:46:35 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:12 seconds
+
+[2026-11-10 20:46:37 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.addressbook.migrator (AddressBookLegacy.migrator)
+		Migration Elapsed:00:13 seconds
+
+[2026-11-10 20:46:43 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.NanoHealthMigrator (NanoHealthMigrator.migrator)
+		Migration Elapsed:00:14 seconds
+
+[2026-11-10 20:46:47 +0000] Status=4, isTerminal=NO, Elapsed=00:28.
+	Waiting on System App
+
+[2026-11-10 20:46:47 +0000] Status=4, isTerminal=NO, Elapsed=00:28.
+	Waiting on System App
+
+[2026-11-10 20:46:48 +0000] Status=4, isTerminal=NO, Elapsed=00:29.
+	Waiting on System App
+
+[2026-11-10 20:46:49 +0000] Status=4, isTerminal=NO, Elapsed=00:30.
+	Waiting on System App
+
+[2026-11-10 20:46:50 +0000] Status=4, isTerminal=NO, Elapsed=00:31.
+	Waiting on System App
+
+[2026-11-10 20:46:50 +0000] Status=4, isTerminal=NO, Elapsed=00:31.
+	Waiting on System App
+
+[2026-11-10 20:46:51 +0000] Status=4, isTerminal=NO, Elapsed=00:32.
+	Waiting on System App
+
+[2026-11-10 20:46:52 +0000] Status=4, isTerminal=NO, Elapsed=00:33.
+	Waiting on System App
+
+[2026-11-10 20:46:54 +0000] Status=4, isTerminal=NO, Elapsed=00:35.
+	Waiting on System App
+
+[2026-11-10 20:46:54 +0000] Status=4, isTerminal=NO, Elapsed=00:35.
+	Waiting on System App
+
+[2026-11-10 20:46:55 +0000] Status=4, isTerminal=NO, Elapsed=00:36.
+	Waiting on System App
+
+[2026-11-10 20:46:57 +0000] Status=4, isTerminal=NO, Elapsed=00:38.
+	Waiting on System App
+
+[2026-11-10 20:46:57 +0000] Status=4, isTerminal=NO, Elapsed=00:38.
+	Waiting on System App
+
+[2026-11-10 20:46:58 +0000] Status=4, isTerminal=NO, Elapsed=00:39.
+	Waiting on System App
+
+[2026-11-10 20:46:59 +0000] Status=4, isTerminal=NO, Elapsed=00:40.
+	Waiting on System App
+
+[2026-11-10 20:47:00 +0000] Status=4, isTerminal=NO, Elapsed=00:41.
+	Waiting on System App
+
+[2026-11-10 20:47:03 +0000] Status=4, isTerminal=NO, Elapsed=00:44.
+	Waiting on System App
+
+[2026-11-10 20:47:03 +0000] Status=4, isTerminal=NO, Elapsed=00:44.
+	Waiting on System App
+
+[2026-11-10 20:47:04 +0000] Status=4, isTerminal=NO, Elapsed=00:45.
+	Waiting on System App
+
+[2026-11-10 20:47:04 +0000] Status=4, isTerminal=NO, Elapsed=00:45.
+	Waiting on System App
+
+[2026-11-10 20:47:05 +0000] Status=4, isTerminal=NO, Elapsed=00:46.
+	Waiting on System App
+
+[2026-11-10 20:47:08 +0000] Status=4, isTerminal=NO, Elapsed=00:49.
+	Waiting on System App
+
+[2026-11-10 20:47:08 +0000] Status=4, isTerminal=NO, Elapsed=00:49.
+	Waiting on System App
+
+[2026-11-10 20:47:09 +0000] Status=4, isTerminal=NO, Elapsed=00:50.
+	Waiting on System App
+
+[2026-11-10 20:47:10 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-11-10 20:47:10 +0000] Status=4, isTerminal=NO, Elapsed=00:51.
+	Waiting on System App
+
+[2026-11-10 20:47:11 +0000] Status=4, isTerminal=NO, Elapsed=00:52.
+	Waiting on System App
+
+[2026-11-10 20:47:12 +0000] Status=4, isTerminal=NO, Elapsed=00:53.
+	Waiting on System App
+
+[2026-11-10 20:47:13 +0000] Status=4, isTerminal=NO, Elapsed=00:54.
+	Waiting on System App
+
+[2026-11-10 20:47:14 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:55.
+	Finished
+
+--- late-bootstatus-watch stderr
+--- late-bootstatus-watch exit 0
+--- late-watch-app-after-pair
+absent
+--- late-watch-app-after-pair stderr
+--- late-watch-app-after-pair exit 0
+=== INIX-739 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-739 END

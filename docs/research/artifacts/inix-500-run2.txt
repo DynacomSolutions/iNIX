@@ -1,0 +1,356 @@
+=== INIX-500 HOST
+Xcode 27.0
+Build version 27A266a
+udid E46AFA95-72D6-48EB-BDA0-A4E5E0ED3C0C
+bootstatus exit 0
+=== INIX-500 XCODEBUILT
+
+Resolve Package Graph
+2026-10-28 07:50:51.490 xcodebuild[2176:11858] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  SwiftTests: $RUNNER_TEMP/inix500/pkg
+
+Information about workspace "SwiftTests":
+    Schemes:
+        SwiftTests
+
+scheme SwiftTests
+build exit 0
+** TEST BUILD SUCCEEDED **
+$RUNNER_TEMP/inix500/dd/Build/Products
+$RUNNER_TEMP/inix500/dd/Build/Products/SwiftTests_SwiftTests_iphonesimulator27.0-arm64.xctestrun
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.swiftmodule
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.swiftmodule/arm64-apple-ios-simulator.abi.json
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.swiftmodule/Project
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.swiftmodule
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.swiftmodule/arm64-apple-ios-simulator.abi.json
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.swiftmodule/Project
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/Lib.o
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest/_CodeSignature
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest/SwiftTests
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest/Info.plist
+xcode bundle $RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest
+##### DUMP xcode-built
+Info.plist
+SwiftTests
+_CodeSignature
+
+$RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/SwiftTests.xctest/_CodeSignature:
+CodeResources
+--- Info.plist
+{
+  "BuildMachineOSBuild" => "25F71"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleExecutable" => "SwiftTests"
+  "CFBundleIdentifier" => "pkg.SwiftTests"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "SwiftTests"
+  "CFBundlePackageType" => "BNDL"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24A430"
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "24A430"
+  "DTSDKName" => "iphonesimulator27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "MinimumOSVersion" => "17.0"
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+}
+--- otool -L
+	@rpath/XCTest.framework/XCTest (compatibility version 0.0.0, current version 25228.0.0)
+	@rpath/libXCTestSwiftSupport.dylib (compatibility version 1.0.0, current version 25228.0.0)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	@rpath/Testing.framework/Testing (compatibility version 1.0.0, current version 1.0.0)
+--- load commands
+   1 LC_RPATH $RUNNER_TEMP/inix500/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+   1 LC_RPATH /usr/lib/swift
+   1 LC_RPATH @loader_path
+   1 LC_RPATH @loader_path/../..
+   1 LC_RPATH @loader_path/../Frameworks
+   1 LC_RPATH @loader_path/Frameworks
+--- sections
+__TEXT __text
+__TEXT __stubs
+__TEXT __init_offsets
+__TEXT __const
+__TEXT __cstring
+__TEXT __swift5_typeref
+__TEXT __constg_swiftt
+__TEXT __swift5_fieldmd
+__TEXT __swift5_types
+__TEXT __swift_as_entry
+__TEXT __swift_as_ret
+__TEXT __swift_as_cont
+__TEXT __unwind_info
+__TEXT __eh_frame
+__TEXT __DATA_CONST
+__const __DATA_CONST
+__objc_imageinfo __DATA_CONST
+__swift5_tests __DATA_CONST
+__got __DATA_CONST
+__DATA __data
+__DATA __llvm_prf_cnts
+__DATA __llvm_prf_data
+__DATA __llvm_prf_names
+__DATA __llvm_prf_bits
+__DATA __llvm_prf_vnds
+__DATA __llvm_prf_vns
+__DATA __llvm_prf_vtab
+__DATA __bss
+__DATA __common
+__DATA __LLVM_COV
+__llvm_covfun __LLVM_COV
+__llvm_covmap __LLVM_COV
+__LINKEDIT 
+--- undefined symbols (Testing/XCTest related)
+_$s7Testing10SuiteTraitMp
+_$s7Testing12__ExpressionV16__fromSyntaxNodeyACSSFZ
+_$s7Testing12__ExpressionV18__fromFunctionCallyA2CSg_S2SSg5label_AC5valuetdtFZ
+_$s7Testing12__ExpressionV21__fromBinaryOperationyA2C_SSACtFZ
+_$s7Testing12__ExpressionVMa
+_$s7Testing12__ExpressionVMn
+_$s7Testing14SourceLocationV17__uncheckedFileID8filePath4line6columnACSS_SSS2itcfC
+_$s7Testing14SourceLocationV6__here6fileID0E4Path4line6columnACSS_SSS2itFZ
+_$s7Testing14SourceLocationVMa
+_$s7Testing14__SourceBoundsV21__uncheckedLowerBound05upperF0AcA0B8LocationV_Si4line_Si6columnttcfC
+_$s7Testing14__SourceBoundsVMa
+_$s7Testing14__requiringTryyxxnKRi_zRi0_zlF
+_$s7Testing16__requiringAwait_9isolationxxn_ScA_pSgYitYaRi_zRi0_zlF
+_$s7Testing16__requiringAwait_9isolationxxn_ScA_pSgYitYaRi_zRi0_zlFTu
+_$s7Testing17__requiringUnsafeyxxnRi_zRi0_zlF
+_$s7Testing19__checkFunctionCall_7calling_10expression8comments10isRequired14sourceLocations6ResultOyq0_s5Error_pGx_q0_Sgx_q_tKXEq_AA12__ExpressionVSayAA7CommentVGyXKSbAA06SourceK0VtKr1_lF
+_$s7Testing22__checkBinaryOperation___10expression8comments10isRequired14sourceLocations6ResultOyyts5Error_pGx_Sbx_q_yXEtXEq_yXKAA12__ExpressionVSayAA7CommentVGyXKSbAA06SourceJ0Vtr0_lF
+_$s7Testing36__defaultSynchronousIsolationContextScA_pSgvg
+_$s7Testing4TestV10__function5named2in02xcB18CompatibleSelector11displayName6traits12sourceBounds10parameters12testFunctionACSS_xmSg10ObjectiveC0H0VSgSSSgSayAA0B5Trait_pGAA08__SourceM0VSaySS05firstJ0_AR06secondJ0ypXp4typetGyyYaYbKctRi_zRi0_zlFZ
+_$s7Testing4TestV10__function5named2in02xcB18CompatibleSelector11displayName6traits9arguments12sourceBounds10parameters12testFunctionACSS_xmSg10ObjectiveC0H0VSgSSSgSayAA0B5Trait_pGq_yYaYbKcAA08__SourceN0VSaySS05firstJ0_AS06secondJ0ypXp4typetGy7ElementQy_YaYbKctSlR_s8SendableR_sA2_A1_RQRi_zRi0_zr0_lF
+_$s7Testing4TestV6__type_11displayName6traits12sourceBoundsACxm_SSSgSayAA10SuiteTrait_pGAA08__SourceH0VtRi_zRi0_zlFZ
+_$s7Testing4TestV7__store_4into8asTypeAtSbACyYaYbc_SvSVtFZ
+_$s7Testing7CommentVMa
+_$s7Testing9TestTraitMp
+_$ss6ResultO7TestingE10__expectedyyytRszrlF
+_$ss6ResultO7TestingE10__requiredxyKF
+_swift_bridgeObjectRelease
+_swift_errorRelease
+--- exported symbols
+0000000000001864 T _$s10SwiftTests0A12TestingProbeV8additionyyF
+00000000000027d8 T _$s10SwiftTests0A12TestingProbeV8positiveyySiKF
+0000000000001860 T _$s10SwiftTests0A12TestingProbeVACycfC
+0000000000003b54 T _$s10SwiftTests0A12TestingProbeVMa
+0000000000009764 S _$s10SwiftTests0A12TestingProbeVMn
+000000000000c010 S _$s10SwiftTests0A12TestingProbeVN
+0000000000003b74 T _$s3Lib3libyyF
+--- xctestrun
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CodeCoverageBuildableInfos</key>
+	<array>
+		<dict>
+			<key>Architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>BuildableIdentifier</key>
+			<string>Lib:primary</string>
+			<key>IncludeInReport</key>
+			<true/>
+			<key>IsStatic</key>
+			<true/>
+			<key>Name</key>
+			<string>Lib</string>
+			<key>ProductPaths</key>
+			<array>
+				<string>__TESTROOT__/Debug-iphonesimulator/PackageFrameworks/Lib_1E0663EA_PackageProduct.framework/Lib_1E0663EA_PackageProduct</string>
+			</array>
+			<key>SourceFiles</key>
+			<array>
+				<string>$RUNNER_TEMP/inix500/pkg/Sources/Lib/Lib.swift</string>
+			</array>
+			<key>Toolchains</key>
+			<array>
+				<string>com.apple.dt.toolchain.XcodeDefault</string>
+			</array>
+		</dict>
+		<dict>
+			<key>Architectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>BuildableIdentifier</key>
+			<string>SwiftTests:primary</string>
+			<key>IncludeInReport</key>
+			<true/>
+			<key>IsStatic</key>
+			<false/>
+			<key>Name</key>
+			<string>SwiftTests</string>
+			<key>ProductPaths</key>
+			<array>
+				<string>__TESTROOT__/Debug-iphonesimulator/SwiftTests.xctest/SwiftTests</string>
+			</array>
+			<key>SourceFiles</key>
+			<array>
+				<string>Sources/Lib/Lib.swift</string>
+				<string>Tests/SwiftTests/SwiftTestingTests.swift</string>
+			</array>
+			<key>SourceFilesCommonPathPrefix</key>
+			<string>$RUNNER_TEMP/inix500/pkg/</string>
+			<key>Toolchains</key>
+			<array>
+				<string>com.apple.dt.toolchain.XcodeDefault</string>
+			</array>
+		</dict>
+	</array>
+	<key>ContainerInfo</key>
+	<dict>
+		<key>ContainerName</key>
+		<string>pkg</string>
+		<key>SchemeName</key>
+		<string>SwiftTests</string>
+	</dict>
+	<key>TestConfigurations</key>
+	<array>
+		<dict>
+			<key>IsEnabled</key>
+			<true/>
+			<key>Name</key>
+			<string>Test Scheme Action</string>
+			<key>TestTargets</key>
+			<array>
+				<dict>
+					<key>BlueprintName</key>
+--- run Xcode-built bundle
+xcodebuild exit 0
+Test Suite 'All tests' passed at 2026-10-28 07:51:13.679.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​✔ Test positive(_:) with 3 test cases passed after 0.002 seconds.
+✔ Test addition() passed after 0.002 seconds.
+✔ Suite "Swift Testing probe" passed after 0.003 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.003 seconds.
+** TEST EXECUTE SUCCEEDED **
+=== INIX-500 OURS
+##### DUMP ours
+Info.plist
+SwiftTests
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleExecutable" => "SwiftTests"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.uiprobe.SwiftTests"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "SwiftTests"
+  "CFBundlePackageType" => "BNDL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleVersion" => "1"
+  "DTPlatformName" => "iphonesimulator"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKName" => "iphonesimulator27.0"
+  "MinimumOSVersion" => "17.0"
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+}
+--- otool -L
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	@rpath/Testing.framework/Testing (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+--- load commands
+   1 LC_RPATH @executable_path/Frameworks
+   1 LC_RPATH @loader_path/Frameworks
+--- sections
+__TEXT __text
+__TEXT __stubs
+__TEXT __cstring
+__TEXT __swift5_typeref
+__TEXT __const
+__TEXT __constg_swiftt
+__TEXT __swift5_fieldmd
+__TEXT __swift5_types
+__TEXT __swift_as_entry
+__TEXT __swift_as_ret
+__TEXT __swift_as_cont
+__TEXT __unwind_info
+__TEXT __eh_frame
+__TEXT __DATA_CONST
+__got __DATA_CONST
+__const __DATA_CONST
+__swift5_tests __DATA_CONST
+__objc_imageinfo __DATA_CONST
+__DATA __data
+__DATA __LINKEDIT
+--- undefined symbols (Testing/XCTest related)
+_$s7Testing10SuiteTraitMp
+_$s7Testing12__ExpressionV16__fromSyntaxNodeyACSSFZ
+_$s7Testing12__ExpressionV18__fromFunctionCallyA2CSg_S2SSg5label_AC5valuetdtFZ
+_$s7Testing12__ExpressionV21__fromBinaryOperationyA2C_SSACtFZ
+_$s7Testing12__ExpressionVMa
+_$s7Testing12__ExpressionVMn
+_$s7Testing14SourceLocationV17__uncheckedFileID8filePath4line6columnACSS_SSS2itcfC
+_$s7Testing14SourceLocationV6__here6fileID0E4Path4line6columnACSS_SSS2itFZ
+_$s7Testing14SourceLocationVMa
+_$s7Testing14__SourceBoundsV21__uncheckedLowerBound05upperF0AcA0B8LocationV_Si4line_Si6columnttcfC
+_$s7Testing14__SourceBoundsVMa
+_$s7Testing14__requiringTryyxxnKRi_zRi0_zlF
+_$s7Testing16__requiringAwait_9isolationxxn_ScA_pSgYitYaRi_zRi0_zlF
+_$s7Testing16__requiringAwait_9isolationxxn_ScA_pSgYitYaRi_zRi0_zlFTu
+_$s7Testing17__requiringUnsafeyxxnRi_zRi0_zlF
+_$s7Testing19__checkFunctionCall_7calling_10expression8comments10isRequired14sourceLocations6ResultOyq0_s5Error_pGx_q0_Sgx_q_tKXEq_AA12__ExpressionVSayAA7CommentVGyXKSbAA06SourceK0VtKr1_lF
+_$s7Testing22__checkBinaryOperation___10expression8comments10isRequired14sourceLocations6ResultOyyts5Error_pGx_Sbx_q_yXEtXEq_yXKAA12__ExpressionVSayAA7CommentVGyXKSbAA06SourceJ0Vtr0_lF
+_$s7Testing36__defaultSynchronousIsolationContextScA_pSgvg
+_$s7Testing4TestV10__function5named2in02xcB18CompatibleSelector11displayName6traits12sourceBounds10parameters12testFunctionACSS_xmSg10ObjectiveC0H0VSgSSSgSayAA0B5Trait_pGAA08__SourceM0VSaySS05firstJ0_AR06secondJ0ypXp4typetGyyYaYbKctRi_zRi0_zlFZ
+_$s7Testing4TestV10__function5named2in02xcB18CompatibleSelector11displayName6traits9arguments12sourceBounds10parameters12testFunctionACSS_xmSg10ObjectiveC0H0VSgSSSgSayAA0B5Trait_pGq_yYaYbKcAA08__SourceN0VSaySS05firstJ0_AS06secondJ0ypXp4typetGy7ElementQy_YaYbKctSlR_s8SendableR_sA2_A1_RQRi_zRi0_zr0_lF
+_$s7Testing4TestV6__type_11displayName6traits12sourceBoundsACxm_SSSgSayAA10SuiteTrait_pGAA08__SourceH0VtRi_zRi0_zlFZ
+_$s7Testing4TestV7__store_4into8asTypeAtSbACyYaYbc_SvSVtFZ
+_$s7Testing7CommentVMa
+_$s7Testing9TestTraitMp
+_$ss6ResultO7TestingE10__expectedyyytRszrlF
+_$ss6ResultO7TestingE10__requiredxyKF
+_swift_bridgeObjectRelease
+_swift_errorRelease
+--- exported symbols
+00000000000033c8 T ___isPlatformVersionAtLeast
+=== INIX-500 OURS HOSTED
+xcodebuild exit 142
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix500/h/hosted.xctestrun -destination id=E46AFA95-72D6-48EB-BDA0-A4E5E0ED3C0C
+2026-10-28 07:51:21.480913-0700 UIProbe[2581:14097] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+scripts/xctest/oracle500.sh: line 7:  2534 Alarm clock: 14         perl -e 'alarm shift; exec @ARGV' "$@"
+=== INIX-500 END

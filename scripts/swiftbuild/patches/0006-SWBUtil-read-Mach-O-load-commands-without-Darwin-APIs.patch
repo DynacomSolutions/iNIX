@@ -1,0 +1,334 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 6/7] SWBUtil: read Mach-O load commands without Darwin APIs
+
+---
+ Sources/SWBUtil/MachO.swift                 | 140 +++++++++++++++++++++++++++-
+ Tests/SWBUtilTests/MachOPortableTests.swift | 119 +++++++++++++++++++++++
+ 2 files changed, 254 insertions(+), 5 deletions(-)
+
+diff --git a/Sources/SWBUtil/MachO.swift b/Sources/SWBUtil/MachO.swift
+index f081e17..14adb71 100644
+--- a/Sources/SWBUtil/MachO.swift
++++ b/Sources/SWBUtil/MachO.swift
+@@ -517,6 +517,102 @@ fileprivate func parseMachONullTerminatedString(_ ptr: UnsafeRawBufferPointer) t
+     return result
+ }
+ 
++#if !canImport(Darwin)
++/// A reader for the few facts the Swift standard library embedder needs from a thin Mach-O (file type, UUID, linked libraries, Swift ABI version), written
++/// against the file format so it works where Darwin's `MachO` module is absent.
++struct PortableSlice {
++    let fileType: UInt32
++    let uuid: UUID?
++    let dylibs: [(path: String, linkage: MachO.Slice.LinkageType)]
++    let swiftABIVersion: SwiftABIVersion?
++
++    init(reader: any BinaryReaderView) throws {
++        let magic: UInt32 = try reader.peek()
++        let swap = magic == MH_CIGAM || magic == MH_CIGAM_64
++        let is64 = magic == MH_MAGIC_64 || magic == MH_CIGAM_64
++        func bytes(_ offset: Int, _ count: Int) throws -> [UInt8] {
++            try (offset ..< offset + count).map { try reader.peek(offset: $0) as UInt8 }
++        }
++        func u32(_ b: [UInt8], _ o: Int) -> UInt32 {
++            let v = UInt32(b[o]) | UInt32(b[o + 1]) << 8 | UInt32(b[o + 2]) << 16 | UInt32(b[o + 3]) << 24
++            return swap ? v.byteSwapped : v
++        }
++        func cString(_ b: [UInt8], _ o: Int, _ end: Int) throws -> String {
++            guard o <= end, let n = b[o ..< end].firstIndex(of: 0), let s = String(bytes: b[o ..< n], encoding: machOStringEncoding) else {
++                throw BinaryReaderError.parseError("Failed to parse string in load command")
++            }
++            return s
++        }
++
++        // mach_header: magic, cputype, cpusubtype, filetype, ncmds, sizeofcmds, flags (+ reserved for 64 bit)
++        let headerSize = is64 ? 32 : 28
++        let h = try bytes(0, headerSize)
++        let ncmds = Int(u32(h, 16)), sizeofcmds = Int(u32(h, 20))
++        guard sizeofcmds <= (1 << 24), ncmds <= sizeofcmds / 8 else { throw BinaryReaderError.parseError("Invalid load command table") }
++        let cmds = try bytes(headerSize, sizeofcmds)
++
++        var uuid: UUID? = nil, dylibs: [(path: String, linkage: MachO.Slice.LinkageType)] = [], sections: [Int] = []
++        var offset = 0
++        for _ in 0 ..< ncmds {
++            guard offset + 8 <= cmds.count else { throw BinaryReaderError.parseError("Load command out of bounds") }
++            let cmd = u32(cmds, offset), size = Int(u32(cmds, offset + 4))
++            guard size >= 8, offset + size <= cmds.count else { throw BinaryReaderError.parseError("Load command out of bounds") }
++            switch cmd {
++            case 0xC, 0x20, 0x80000018, 0x80000023, 0x8000001F:  // LC_LOAD_DYLIB, LC_LAZY_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB, LC_LOAD_UPWARD_DYLIB, LC_REEXPORT_DYLIB
++                let linkage: MachO.Slice.LinkageType = cmd == 0xC ? .normal : cmd == 0x20 ? .lazy : cmd == 0x80000018 ? .weak : cmd == 0x80000023 ? .upward : .reexport
++                dylibs.append((try cString(cmds, offset + Int(u32(cmds, offset + 8)), offset + size), linkage))
++            case 0x1B:  // LC_UUID
++                guard uuid == nil else { throw BinaryReaderError.parseError("Encountered multiple UUID load commands") }
++                guard size >= 24 else { throw BinaryReaderError.parseError("Truncated LC_UUID") }
++                let u = cmds[offset + 8 ..< offset + 24]
++                uuid = UUID(uuid: (u[u.startIndex], u[u.startIndex + 1], u[u.startIndex + 2], u[u.startIndex + 3], u[u.startIndex + 4], u[u.startIndex + 5], u[u.startIndex + 6], u[u.startIndex + 7],
++                                   u[u.startIndex + 8], u[u.startIndex + 9], u[u.startIndex + 10], u[u.startIndex + 11], u[u.startIndex + 12], u[u.startIndex + 13], u[u.startIndex + 14], u[u.startIndex + 15]))
++            case 0x1, 0x19:  // LC_SEGMENT, LC_SEGMENT_64: the offsets of the ObjC image info sections (the Swift ABI version lives there)
++                let segHeader = cmd == 0x19 ? 72 : 56, sectSize = cmd == 0x19 ? 80 : 68, offsetField = cmd == 0x19 ? 48 : 40
++                guard size >= segHeader else { throw BinaryReaderError.parseError("Truncated segment command") }
++                let nsects = Int(u32(cmds, offset + segHeader - 8))
++                guard nsects <= (size - segHeader) / sectSize else { throw BinaryReaderError.parseError("Truncated segment command") }
++                for i in 0 ..< nsects {
++                    let s = offset + segHeader + i * sectSize
++                    let sect = String(decoding: cmds[s ..< s + 16].prefix { $0 != 0 }, as: UTF8.self), seg = String(decoding: cmds[s + 16 ..< s + 32].prefix { $0 != 0 }, as: UTF8.self)
++                    if [("__DATA", "__objc_imageinfo"), ("__DATA_CONST", "__objc_imageinfo"), ("__OBJC", "__image_info")].contains(where: { $0 == (seg, sect) }) {
++                        sections.append(Int(u32(cmds, s + offsetField)))
++                    }
++                }
++            default:
++                break
++            }
++            offset += size
++        }
++
++        self.fileType = u32(h, 12)
++        self.uuid = uuid
++        self.dylibs = dylibs
++        guard sections.count <= 1 else { throw BinaryReaderError.parseError("Found multiple ObjC image info sections") }
++        if let o = sections.first {
++            // objc_image_info: version (4 bytes), flags (4 bytes); the Swift version is bits 8 to 15 of the flags. Swift 5.0 uses 7, the first stable ABI.
++            let flags = try bytes(o + 4, 4)
++            let v = Int((u32(flags, 0) >> 8) & 0xff)
++            self.swiftABIVersion = v == 0 ? nil : (v < 7 ? .unstable(v) : .stable(v))
++        } else {
++            self.swiftABIVersion = nil
++        }
++    }
++}
++
++/// A fat architecture entry for the platforms without Darwin's `fat_arch`.
++fileprivate struct PortableFatArch: MachOFatHeader {
++    let cputype: cpu_type_t
++    let cpusubtype: cpu_subtype_t
++    let align: UInt32
++    let offset: UInt64
++    let size: UInt64
++    let structSize: Int
++    func offset(byteSwappedIfNeeded swap: Bool) -> UInt64 { offset }
++    func size(byteSwappedIfNeeded swap: Bool) -> UInt64 { size }
++}
++#endif
++
+ // MARK: - Mach-O wrappers
+ 
+ extension UInt8: BinaryDataType{}
+@@ -909,7 +1005,7 @@ public final class MachO {
+                     self = try .mach_header_64(reader.peek())
+                 #else
+                 case MH_MAGIC, MH_CIGAM, MH_MAGIC_64, MH_CIGAM_64:
+-                    throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++                    self = .portable(try PortableSlice(reader: reader))
+                 #endif
+ 
+                 case UInt32(bigEndian: StaticArchive.ARMAG1):
+@@ -928,6 +1024,8 @@ public final class MachO {
+             #if canImport(Darwin)
+             case mach_header(mach_header)
+             case mach_header_64(mach_header_64)
++            #else
++            case portable(PortableSlice)
+             #endif
+         }
+ 
+@@ -1011,7 +1109,8 @@ public final class MachO {
+                 return (pathStr, linkageType)
+             }
+             #else
+-            throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++            guard case let .portable(p) = header else { return [] }
++            return p.dylibs.map { ($0.path, $0.linkage) }
+             #endif
+         }
+ 
+@@ -1059,6 +1158,9 @@ public final class MachO {
+                 return .macho(FileType(rawValue: header.filetype))
+             case .mach_header_64(let header):
+                 return .macho(FileType(rawValue: header.filetype))
++#else
++            case .portable(let p):
++                return .macho(FileType(rawValue: p.fileType))
+ #endif
+             }
+         }
+@@ -1076,7 +1178,8 @@ public final class MachO {
+             guard uuids.count == 1 else { throw BinaryReaderError.parseError("Encountered multiple UUID load commands") }
+             return uuids[0]
+             #else
+-            throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++            guard case let .portable(p) = header else { return nil }
++            return p.uuid
+             #endif
+         }
+ 
+@@ -1385,7 +1488,8 @@ public final class MachO {
+             let vers = Int(swiftVersion)
+             return vers < 7 ? .unstable(vers) : .stable(vers)
+             #else
+-            throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++            guard case let .portable(p) = header else { return nil }
++            return p.swiftABIVersion
+             #endif
+         }
+ 
+@@ -1665,7 +1769,33 @@ extension Array where Element == any MachOFatHeader {
+ 
+         self = archs
+         #else
+-        throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++        // Fat headers are big endian on disk.
++        let magic: UInt32 = try reader.read()
++        guard [FAT_MAGIC, FAT_CIGAM, FAT_MAGIC_64, FAT_CIGAM_64].contains(magic) else { throw BinaryReaderError.parseError("Not a fat Mach-O header") }
++        let is64bit = magic == FAT_MAGIC_64 || magic == FAT_CIGAM_64
++        func be32(_ r: BinaryReader) throws -> UInt32 { (try r.read() as UInt32).byteSwapped }
++        func be64(_ r: BinaryReader) throws -> UInt64 { UInt64(try be32(r)) << 32 | UInt64(try be32(r)) }
++        func entry(_ r: BinaryReader) throws -> PortableFatArch {
++            let cputype = Int32(bitPattern: try be32(r)), cpusubtype = Int32(bitPattern: try be32(r))
++            if is64bit {
++                let offset = try be64(r), size = try be64(r), align = try be32(r); _ = try be32(r)
++                return PortableFatArch(cputype: cputype, cpusubtype: cpusubtype, align: align, offset: offset, size: size, structSize: 32)
++            }
++            let offset = UInt64(try be32(r)), size = UInt64(try be32(r)), align = try be32(r)
++            return PortableFatArch(cputype: cputype, cpusubtype: cpusubtype, align: align, offset: offset, size: size, structSize: 20)
++        }
++        let count = try be32(reader)
++        guard count <= 1 << 16 else { throw BinaryReaderError.parseError("Too many fat architectures") }
++        var archs: [any MachOFatHeader] = try (0 ..< count).map { _ in try entry(reader) }
++
++        // Hidden CPU_TYPE_ARM64 slice (0x0100000c): nfat_arch says N, the entry at N+1 hides arm64 from OS versions that cannot read it. Like lipo, read only one.
++        if let first = archs.map({ $0.offset(byteSwappedIfNeeded: false) }).min(), let structSize = archs.first?.structSize,
++           UInt64(reader.offset) + UInt64(structSize) <= first {
++            let hidden = try entry(BinaryReader(data: reader.data, startingAt: reader.offset, size: structSize))
++            if hidden.cputype == 0x0100000c { archs.append(hidden) }
++        }
++
++        self = archs
+         #endif
+     }
+ }
+diff --git a/Tests/SWBUtilTests/MachOPortableTests.swift b/Tests/SWBUtilTests/MachOPortableTests.swift
+new file mode 100644
+index 0000000..0e55e70
+--- /dev/null
++++ b/Tests/SWBUtilTests/MachOPortableTests.swift
+@@ -0,0 +1,119 @@
++//===----------------------------------------------------------------------===//
++//
++// This source file is part of the Swift open source project
++//
++// Copyright (c) 2025 Apple Inc. and the Swift project authors
++// Licensed under Apache License v2.0 with Runtime Library Exception
++//
++// See http://swift.org/LICENSE.txt for license information
++// See http://swift.org/CONTRIBUTORS.txt for the list of Swift project authors
++//
++//===----------------------------------------------------------------------===//
++
++import Foundation
++
++import Testing
++@_spi(Testing) import SWBUtil
++
++#if !canImport(Darwin)
++/// Exercises the Darwin-free Mach-O reader with Mach-O files synthesised in memory: thin and fat, 32 and 64 bit, either byte order and the hidden arm64 slice.
++@Suite
++fileprivate struct MachOPortableTests {
++    static let uuidBytes: [UInt8] = Array(0x10 ..< 0x20)
++    static let cpuArm64: UInt32 = 0x0100000c, cpuX86_64: UInt32 = 0x01000007, cpuArm: UInt32 = 12, cpuI386: UInt32 = 7
++
++    struct Shape: CustomStringConvertible {
++        var is64 = true, bigEndian = false
++        var description: String { "\(is64 ? 64 : 32) bit \(bigEndian ? "big" : "little") endian" }
++    }
++
++    /// A thin Mach-O with `LC_SEGMENT(_64)` holding `__objc_imageinfo`, `LC_UUID` and one `LC_LOAD_DYLIB`, `LC_LOAD_WEAK_DYLIB` and `LC_REEXPORT_DYLIB`.
++    static func thin(_ shape: Shape, cpu: UInt32, fileType: UInt32 = 6, swiftVersion: UInt32 = 7) -> [UInt8] {
++        func w(_ v: UInt32) -> [UInt8] {
++            let b = (0 ..< 4).map { UInt8(truncatingIfNeeded: v >> (8 * UInt32($0))) }
++            return shape.bigEndian ? b.reversed() : b
++        }
++        func name(_ s: String, _ n: Int) -> [UInt8] { Array(s.utf8) + [UInt8](repeating: 0, count: n - s.utf8.count) }
++        func dylib(_ cmd: UInt32, _ path: String) -> [UInt8] {
++            let size = (24 + path.utf8.count + 1 + 7) & ~7
++            return w(cmd) + w(UInt32(size)) + w(24) + w(2) + w(0) + w(0) + Array(path.utf8) + [UInt8](repeating: 0, count: size - 24 - path.utf8.count)
++        }
++        let headerSize = shape.is64 ? 32 : 28, sectSize = shape.is64 ? 80 : 68, segSize = (shape.is64 ? 72 : 56) + sectSize
++        let others = dylib(0xC, "/usr/lib/libSystem.B.dylib") + dylib(0x80000018, "@rpath/libWeak.dylib") + dylib(0x8000001F, "/usr/lib/swift/libre.dylib")
++        let uuid = w(0x1B) + w(24) + Self.uuidBytes
++        let ncmds = 5, sizeofcmds = segSize + others.count + uuid.count
++        let imageInfo = headerSize + sizeofcmds
++        var seg = w(shape.is64 ? 0x19 : 0x1) + w(UInt32(segSize)) + name("__DATA", 16)
++        seg += shape.is64 ? w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) : w(0) + w(0) + w(0) + w(0)  // vmaddr, vmsize, fileoff, filesize
++        seg += w(3) + w(3) + w(1) + w(0)  // maxprot, initprot, nsects, flags
++        // Section: sectname, segname, addr and size (4 or 8 bytes each), offset, then align, reloff, nreloc, flags and the reserved words.
++        seg += name("__objc_imageinfo", 16) + name("__DATA", 16) + (shape.is64 ? w(0) + w(0) + w(0) + w(0) : w(0) + w(0)) + w(UInt32(imageInfo))
++        seg += w(2) + w(0) + w(0) + w(0) + w(0) + w(0) + (shape.is64 ? w(0) : [])
++        var out = w(shape.is64 ? 0xfeedfacf : 0xfeedface) + w(cpu) + w(0) + w(fileType) + w(UInt32(ncmds)) + w(UInt32(sizeofcmds)) + w(0) + (shape.is64 ? w(0) : [])
++        out += seg + others + uuid + w(0) + w(swiftVersion << 8)
++        return out
++    }
++
++    static func fat(_ slices: [[UInt8]], cpus: [UInt32], is64: Bool = false, hidden: Int? = nil) -> [UInt8] {
++        func be(_ v: UInt32) -> [UInt8] { (0 ..< 4).map { UInt8(truncatingIfNeeded: v >> (8 * UInt32(3 - $0))) } }
++        let visible = hidden == nil ? slices.count : slices.count - 1
++        var out = be(is64 ? 0xcafebabf : 0xcafebabe) + be(UInt32(visible))
++        var offset = 0x4000
++        var entries: [UInt8] = [], body: [UInt8] = []
++        for (s, c) in zip(slices, cpus) {
++            entries += be(c) + be(0) + (is64 ? be(0) + be(UInt32(offset)) + be(0) + be(UInt32(s.count)) : be(UInt32(offset)) + be(UInt32(s.count))) + be(14) + (is64 ? be(0) : [])
++            body += [UInt8](repeating: 0, count: offset - 0x4000 - body.count) + s
++            offset = (0x4000 + body.count + 0x3fff) & ~0x3fff
++        }
++        out += entries
++        out += [UInt8](repeating: 0, count: 0x4000 - out.count) + body
++        return out
++    }
++
++    func check(_ bytes: [UInt8], count: Int, shape: Shape, sourceLocation: SourceLocation = #_sourceLocation) throws {
++        let tmp = try NamedTemporaryDirectory()
++        let path = tmp.path.join("machO")
++        try localFS.write(path, contents: ByteString(bytes))
++        let readers = try [BinaryReader(data: ByteString(bytes)), BinaryReader(data: #require(FileHandle(forReadingAtPath: path.str), sourceLocation: sourceLocation))]
++        for reader in readers {
++            let (slices, linkage) = try MachO(reader: reader).slicesIncludingLinkage()
++            #expect(linkage == .macho(.dylib), sourceLocation: sourceLocation)
++            #expect(slices.count == count, sourceLocation: sourceLocation)
++            for slice in slices {
++                #expect(try slice.linkedLibraryPaths() == ["/usr/lib/libSystem.B.dylib", "@rpath/libWeak.dylib", "/usr/lib/swift/libre.dylib"], "\(shape)", sourceLocation: sourceLocation)
++                #expect(try slice.uuid()?.uuid.0 == 0x10 && slice.uuid()?.uuid.15 == 0x1F, "\(shape)", sourceLocation: sourceLocation)
++                #expect(try slice.swiftABIVersion() == .stable(7), "\(shape)", sourceLocation: sourceLocation)
++            }
++        }
++    }
++
++    @Test(arguments: [Shape(is64: true), Shape(is64: false), Shape(is64: true, bigEndian: true), Shape(is64: false, bigEndian: true)])
++    func thinMachO(shape: Shape) throws {
++        try check(Self.thin(shape, cpu: shape.is64 ? Self.cpuArm64 : Self.cpuArm), count: 1, shape: shape)
++    }
++
++    @Test(arguments: [false, true])
++    func fatMachO(is64: Bool) throws {
++        let shape = Shape()
++        let slices = [Self.thin(shape, cpu: Self.cpuX86_64), Self.thin(Shape(bigEndian: true), cpu: Self.cpuArm64), Self.thin(Shape(is64: false), cpu: Self.cpuI386), Self.thin(Shape(is64: false, bigEndian: true), cpu: Self.cpuArm)]
++        try check(Self.fat(slices, cpus: [Self.cpuX86_64, Self.cpuArm64, Self.cpuI386, Self.cpuArm], is64: is64), count: 4, shape: shape)
++    }
++
++    @Test(arguments: [false, true])
++    func hiddenArm64Slice(is64: Bool) throws {
++        let shape = Shape()
++        let slices = [Self.thin(shape, cpu: Self.cpuX86_64), Self.thin(shape, cpu: Self.cpuArm64)]
++        // nfat_arch is 1, the arm64 entry follows it and is found through the gap before the first slice.
++        try check(Self.fat(slices, cpus: [Self.cpuX86_64, Self.cpuArm64], is64: is64, hidden: 1), count: 2, shape: shape)
++        // A hidden entry that is not arm64 stays hidden.
++        try check(Self.fat(slices, cpus: [Self.cpuX86_64, Self.cpuI386], is64: is64, hidden: 1), count: 1, shape: shape)
++    }
++
++    @Test
++    func malformed() throws {
++        var bad = Self.thin(Shape(), cpu: Self.cpuArm64)
++        bad[16] = 0xff; bad[17] = 0xff  // ncmds larger than the table can hold
++        #expect(throws: (any Error).self) { try MachO(reader: BinaryReader(data: ByteString(bad))).slicesIncludingLinkage() }
++    }
++}
++#endif

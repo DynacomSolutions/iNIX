@@ -1,0 +1,182 @@
+Xcode 26.0
+Build version 17A324
+ProductVersion:		26.0
++ xcrun -sdk macosx metal -c Shader.metal -o ../out/r1/shader-macosx.air
+rc=0
++ xcrun -sdk macosx metallib ../out/r1/shader-macosx.air -o ../out/r1/shader-macosx.metallib
+rc=0
++ xcrun -sdk iphoneos metal -c Shader.metal -o ../out/r1/shader-iphoneos.air
+rc=0
++ xcrun -sdk iphoneos metallib ../out/r1/shader-iphoneos.air -o ../out/r1/shader-iphoneos.metallib
+rc=0
++ xcrun -sdk macosx metal -std=metal3.0 -c Shader.metal -o ../out/r1/shader-macosx-metal3.air
+rc=0
++ xcrun momc Fixture.xcdatamodeld ../out/r1/Fixture.momd
+Fixture 2.xcdatamodel: note: Model Fixture 2 version checksum: h/uQw6PcIAuNg+v+YAAdNloTB6PP7Cd7JzeX9vwJ0Dc=
+Fixture.xcdatamodel: note: Model Fixture version checksum: x7LYeqsqh79E+gNnNE60vb5JZkuu2HBCoqjgWJyWpgg=
+rc=0
++ xcrun momc --sdkroot /Applications/Xcode_26.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk --iphoneos-deployment-target 17.0 Fixture.xcdatamodeld ../out/r1/FixtureIOS.momd
+Fixture 2.xcdatamodel: note: Model Fixture 2 version checksum: h/uQw6PcIAuNg+v+YAAdNloTB6PP7Cd7JzeX9vwJ0Dc=
+Fixture.xcdatamodel: note: Model Fixture version checksum: x7LYeqsqh79E+gNnNE60vb5JZkuu2HBCoqjgWJyWpgg=
+rc=0
++ xcrun coremlc compile Tiny.mlmodel ../out/r1
+out/r1/Tiny.mlmodelc/coremldata.bin
+out/r1/Tiny.mlmodelc/model.espresso.shape
+out/r1/Tiny.mlmodelc/model.espresso.weights
+out/r1/Tiny.mlmodelc/model.espresso.net
+out/r1/Tiny.mlmodelc/model/coremldata.bin
+out/r1/Tiny.mlmodelc/neural_network_optionals/coremldata.bin
+rc=0
++ xcrun -sdk macosx metal -c Shader.metal -o ../out/r2/shader-macosx.air
+rc=0
++ xcrun -sdk macosx metallib ../out/r2/shader-macosx.air -o ../out/r2/shader-macosx.metallib
+rc=0
++ xcrun -sdk iphoneos metal -c Shader.metal -o ../out/r2/shader-iphoneos.air
+rc=0
++ xcrun -sdk iphoneos metallib ../out/r2/shader-iphoneos.air -o ../out/r2/shader-iphoneos.metallib
+rc=0
++ xcrun -sdk macosx metal -std=metal3.0 -c Shader.metal -o ../out/r2/shader-macosx-metal3.air
+rc=0
++ xcrun momc Fixture.xcdatamodeld ../out/r2/Fixture.momd
+Fixture 2.xcdatamodel: note: Model Fixture 2 version checksum: h/uQw6PcIAuNg+v+YAAdNloTB6PP7Cd7JzeX9vwJ0Dc=
+Fixture.xcdatamodel: note: Model Fixture version checksum: x7LYeqsqh79E+gNnNE60vb5JZkuu2HBCoqjgWJyWpgg=
+rc=0
++ xcrun momc --sdkroot /Applications/Xcode_26.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk --iphoneos-deployment-target 17.0 Fixture.xcdatamodeld ../out/r2/FixtureIOS.momd
+Fixture 2.xcdatamodel: note: Model Fixture 2 version checksum: h/uQw6PcIAuNg+v+YAAdNloTB6PP7Cd7JzeX9vwJ0Dc=
+Fixture.xcdatamodel: note: Model Fixture version checksum: x7LYeqsqh79E+gNnNE60vb5JZkuu2HBCoqjgWJyWpgg=
+rc=0
++ xcrun coremlc compile Tiny.mlmodel ../out/r2
+out/r2/Tiny.mlmodelc/coremldata.bin
+out/r2/Tiny.mlmodelc/model.espresso.weights
+out/r2/Tiny.mlmodelc/model.espresso.shape
+out/r2/Tiny.mlmodelc/model.espresso.net
+out/r2/Tiny.mlmodelc/model/coremldata.bin
+out/r2/Tiny.mlmodelc/neural_network_optionals/coremldata.bin
+rc=0
++ xcrun swift infer.swift ../out/r1/Fixture.momd/Fixture.mom ../out/r1/Fixture.momd/Fixture 2.mom ../out/r1/inferred.cdm
+entityMappings ["IEM_Copy_Author", "IEM_Transform_Book"]
+rc=0
++ xcrun mapc
+mapc error - usage: mapc source_path output_path [--mapc-no-warnings] [--print-result]
+ source - path of source Core Data Mapping Model (.xcmappingmodel)
+ destination - destination path of output cdm file
+rc=1
++ xcrun metal --version
+Apple metal version 32023.830 (metalfe-32023.830.2)
+Target: air64-apple-darwin25.0.0
+Thread model: posix
+InstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.JC1VP6/Metal.xctoolchain/usr/metal/current/bin
+rc=0
++ xcrun metallib --version
+AIR-LLD 32023.830 (metalfe-32023.830.2) (compatible with legacy metallib linker)
+rc=0
++ xcrun momc --help
+usage: momc --sdkroot=<path> [--appletvos-deployment-target] [--driverkit-deployment-target] [--iphoneos-deployment-target] [--macosx-deployment-target] [--watchos-deployment-target] [--xros-deployment-target] [--action <compile|generate>] [--module <module>] [--swift-version <swift_version>][--print-diagnostic-categories] [--no-warnings] [--no-inverse-relationship-warnings] [--no-max-property-count-warnings] [--no-delete-rule-warnings] [--dump-models] [--dry-run] source destination
+rc=1
++ xcrun coremlc --help
+usage: coremlc <command> <inputdocument> <outputpath> [options ...]
+
+Examples:
+
+   coremlc compile /path/to/model.{mlmodel,mlpackage} /desired/path/to/output/directory
+       Compiles the specified .mlmodel or .mlpackage to a binary format and places the results in the output directory.
+
+   coremlc generate /path/to/model.{mlmodel,mlpackage} /desired/path/to/output/source
+       Generates source code for an interface to the .mlmodel or .mlpackage and places the results in the specified output directory.
+
+   coremlc upgrade /path/to/model.mlmodel /desired/path/to/output/directory
+       Upgrades the specified .mlmodel to a model package format and places the results in the output directory.
+
+Commands:
+   --help
+      This help.
+
+   --disable-warnings
+      Disable Warnings.
+
+   compile <model.{mlmodel,mlpackage}> </desired/path/to/output/directory>
+      Create a compiled asset from a CoreML .mlmodel or .mlpackage with the following options:
+      --container <cloud> : no files will be written to output directory. this is relevant when the model is being deployed via cloud.
+      --package-metadata-json <YES|NO> : should code generation incorporate model metadata in the output directory (default YES).
+      --platform <macOS|iOS|watchOS|tvOS|macCatalyst|visionOS> : check mlmodel version compatability for this platform.
+      --deployment-target xx.yy.zz : check mlmodel version compatability for this version.
+      --encrypt <path/to/model_key_file> : encrypt compiled model with given key.
+      --create-archive </desired/path/to/archive/directory> : archive compiled model using zip(1).
+      --output-partial-info-plist </desired/path/to/partial_plist> : (internal).
+      --add-mlprogram-if-eligible <'enable'/'disable'/'force'> : Enable/Disable/Force the compiler to upgrade eligible
+                                          compiled models to ML Program. If set to 'force',
+                                          compilation will fail if the ML Program upgrade fails.
+
+   generate <model.{mlmodel,mlpackage}> </desired/path/to/output/directory>
+      Generate source code interface for supplied CoreML .mlmodel or .mlpackage with the following options:
+      --outputpath </desired/path/to/output/directory> : where to place the generated interface files.
+      --language <Swift|Objective-C> : interface language.
+      --swift-version x.y : generated interface requires Swift version x.y (swift only).
+      --public-access : classes and members get public access specifier (swift only).
+      --globalmodule : generate objc compatible model classes (swift only).
+      --sdkroot : filename base for System/Library/CoreServices/SystemVersion.plist (internal, swift only). Requires --platform.
+      --platform <macos|ios|watchos|tvos|maccatalyst> : check mlmodel version compatability for this platform.
+      --deployment-target xx.yy.zz : check mlmodel version compatability for this version.
+      --container <bundle-resources|swift-package> : code generation variants (internal).
+      --no-documentation : suppress inline documentation.
+      --dry-run : don't write generated code to output directory.
+
+   metadata
+      Display information about a CoreML .mlmodel or .mlpackage file.
+
+   version
+      Display the current version of this tool.
+
+   variant
+      Display information about the variant of the compiler used with a CoreML .mlmodel or .mlpackage.
+
+   upgrade <model.mlmodel> </desired/path/to/output/directory>
+      Upgrades the specified .mlmodel to a model package format and places the results in the output directory
+
+rc=0
++ diff -r r1 r2
+Only in r1: inferred.cdm
+rc=1
+2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895  ./r1/Fixture.momd/Fixture 2.mom
+6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a  ./r1/Fixture.momd/Fixture 2.omo
+61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92  ./r1/Fixture.momd/Fixture.mom
+0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f  ./r1/Fixture.momd/VersionInfo.plist
+2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895  ./r1/FixtureIOS.momd/Fixture 2.mom
+6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a  ./r1/FixtureIOS.momd/Fixture 2.omo
+61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92  ./r1/FixtureIOS.momd/Fixture.mom
+0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f  ./r1/FixtureIOS.momd/VersionInfo.plist
+b567b395bb4e25abafaf44d324262b647d3c7a3c5706b445fe21ffc9bb9090a6  ./r1/Tiny.mlmodelc/analytics/coremldata.bin
+e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435  ./r1/Tiny.mlmodelc/coremldata.bin
+e06931838b3781aabbab11e8a7298d9a3962e8bbf78085bec8f80a51d5dfb50d  ./r1/Tiny.mlmodelc/metadata.json
+e1fe6f765af96d4c87b57b769fb6e8cb3efdb940f052376cccc654b07e763fcf  ./r1/Tiny.mlmodelc/model.espresso.net
+5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5  ./r1/Tiny.mlmodelc/model.espresso.shape
+a5453b54b83b126eeb86e43346944a6822ffb1e559b7e70bdfce26aebd12ac7c  ./r1/Tiny.mlmodelc/model.espresso.weights
+f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b  ./r1/Tiny.mlmodelc/model/coremldata.bin
+2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb  ./r1/Tiny.mlmodelc/neural_network_optionals/coremldata.bin
+42e9158be5bd5436e0d3bf05f509d4da02c55904ede15b230238850d38d2b945  ./r1/inferred.cdm
+895c4eb1bd9799cd1d7e93e32d754d5524ef5a7a1d0336a40cefcbbad92c9eb3  ./r1/shader-iphoneos.air
+64c243b0439d8b2c5be5ce34e95f2b21206d743c0115037796c526024d37ccb2  ./r1/shader-iphoneos.metallib
+afec614c54b44d3965d3604d3be8390777509d3fa91edfdf02ac72baf37ec73f  ./r1/shader-macosx-metal3.air
+4b405872d7cc540c01518df9abf81757a5ff0f3d2591e3dfe21ce8cfa078c6d9  ./r1/shader-macosx.air
+e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b  ./r1/shader-macosx.metallib
+2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895  ./r2/Fixture.momd/Fixture 2.mom
+6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a  ./r2/Fixture.momd/Fixture 2.omo
+61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92  ./r2/Fixture.momd/Fixture.mom
+0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f  ./r2/Fixture.momd/VersionInfo.plist
+2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895  ./r2/FixtureIOS.momd/Fixture 2.mom
+6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a  ./r2/FixtureIOS.momd/Fixture 2.omo
+61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92  ./r2/FixtureIOS.momd/Fixture.mom
+0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f  ./r2/FixtureIOS.momd/VersionInfo.plist
+b567b395bb4e25abafaf44d324262b647d3c7a3c5706b445fe21ffc9bb9090a6  ./r2/Tiny.mlmodelc/analytics/coremldata.bin
+e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435  ./r2/Tiny.mlmodelc/coremldata.bin
+e06931838b3781aabbab11e8a7298d9a3962e8bbf78085bec8f80a51d5dfb50d  ./r2/Tiny.mlmodelc/metadata.json
+e1fe6f765af96d4c87b57b769fb6e8cb3efdb940f052376cccc654b07e763fcf  ./r2/Tiny.mlmodelc/model.espresso.net
+5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5  ./r2/Tiny.mlmodelc/model.espresso.shape
+a5453b54b83b126eeb86e43346944a6822ffb1e559b7e70bdfce26aebd12ac7c  ./r2/Tiny.mlmodelc/model.espresso.weights
+f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b  ./r2/Tiny.mlmodelc/model/coremldata.bin
+2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb  ./r2/Tiny.mlmodelc/neural_network_optionals/coremldata.bin
+895c4eb1bd9799cd1d7e93e32d754d5524ef5a7a1d0336a40cefcbbad92c9eb3  ./r2/shader-iphoneos.air
+64c243b0439d8b2c5be5ce34e95f2b21206d743c0115037796c526024d37ccb2  ./r2/shader-iphoneos.metallib
+afec614c54b44d3965d3604d3be8390777509d3fa91edfdf02ac72baf37ec73f  ./r2/shader-macosx-metal3.air
+4b405872d7cc540c01518df9abf81757a5ff0f3d2591e3dfe21ce8cfa078c6d9  ./r2/shader-macosx.air
+e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b  ./r2/shader-macosx.metallib

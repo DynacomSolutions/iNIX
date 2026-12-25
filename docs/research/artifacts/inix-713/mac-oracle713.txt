@@ -1,0 +1,116 @@
+10.INIX-713: excerpt of Mac oracle run 42156559555 (xctest-oracle.yml, runner xcode27, ref inix-713, script scripts/darwinuser/oracle713.sh).
+Our own client program oracle713/sbext.c calls the extension API as WebKit's open-source SandboxSPI.h declares it; then the Catalyst lab app
+runs for 5 s with the unified log streamed. Observed only. Lines are cut at 300 characters; the full log is in the run.
+
+=== INIX-713 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Darwin mac-vm-apple-xcode27-runner-jbbck-cb2132eb 25.5.0 Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE arm64
+=== INIX-713 BUILD
+built
+=== INIX-713 SBEXT /tmp/inix-713.9Rhhst/dir
+APP_SANDBOX_READ "com.apple.app-sandbox.read" APP_SANDBOX_READ_WRITE "com.apple.app-sandbox.read-write"
+issue_file(com.apple.app-sandbox.read, /tmp/inix-713.9Rhhst/dir, 0): length 203
+  token e720cb421c618122599f619ec18f1f0dc64c78ed41099df1a5089f177343a354;00;00000000;00000000;00000000;000000000000001a;com.apple.app-sandbox.read;01;01000018;00000000000273b4;01;/private/tmp/inix-713.9rhhst/dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:26] [7:2] [8:8] [9:16] [10:2] [11:32] (12 fields; separator ';')
+issue_file(com.apple.app-sandbox.read-write, /tmp/inix-713.9Rhhst/dir, 0): length 209
+  token 830f9aa854c60bc1ce74ecdcdbccca2baf5979b0cfe8b8d8e3832a782619915c;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;00000000000273b4;01;/private/tmp/inix-713.9rhhst/dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:32] [7:2] [8:8] [9:16] [10:2] [11:32] (12 fields; separator ';')
+issue_file(com.apple.sandbox.container, /tmp/inix-713.9Rhhst/dir, 0): length 204
+  token dfc7ec8110ab019c99fdde26f1be5a7c9d8229a2d9b74bf7e1385d81d94d70fd;00;00000000;00000000;00000000;000000000000001b;com.apple.sandbox.container;01;01000018;00000000000273b4;01;/private/tmp/inix-713.9rhhst/dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:27] [7:2] [8:8] [9:16] [10:2] [11:32] (12 fields; separator ';')
+issue_file again (read-write): length 209
+  token 830f9aa854c60bc1ce74ecdcdbccca2baf5979b0cfe8b8d8e3832a782619915c;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;00000000000273b4;01;/private/tmp/inix-713.9rhhst/dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:32] [7:2] [8:8] [9:16] [10:2] [11:32] (12 fields; separator ';')
+same as first: yes
+issue_file nonexistent path: NULL errno 2 (No such file or directory)
+issue_file relative path: NULL errno 2 (No such file or directory)
+issue_file flags 0x1: length 7
+  token invalid
+  fields [0:7] (1 fields; separator ';')
+issue_file flags 0x2: NULL errno 1 (Operation not permitted)
+issue_file flags 0x4: NULL errno 45 (Operation not supported)
+own audit token pid 1728 pidversion 3922
+issue_file_to_process(container, self): length 204
+  token d165b478833545d0cc84ac32771f819f041cd73e2bf2508ece89f0bf7effbcc3;00;00030000;000006c0;00000f52;000000000000001b;com.apple.sandbox.container;01;01000018;00000000000273b4;01;/private/tmp/inix-713.9rhhst/dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:27] [7:2] [8:8] [9:16] [10:2] [11:32] (12 fields; separator ';')
+consume to_process token: 0 errno 0 (-)
+  release 0: 0 errno 0
+consume issued com.apple.app-sandbox.read: 0 errno 0 (-)
+  release 0: 0 errno 0
+consume issued com.apple.app-sandbox.read-write: 0 errno 0 (-)
+  release 0: 0 errno 0
+consume issued com.apple.sandbox.container: 0 errno 0 (-)
+  release 0: 0 errno 0
+consume same token a second time: 0 errno 0 (-)
+  release 0: 0 errno 0
+consume first character changed: -1 errno 22 (Invalid argument)
+consume last character changed: -1 errno 22 (Invalid argument)
+consume cut in half: -1 errno 22 (Invalid argument)
+consume empty string: -1 errno 22 (Invalid argument)
+consume garbage: -1 errno 22 (Invalid argument)
+release unknown handle: 0 errno 0
+=== INIX-713 SBEXT /tmp
+issue_file(com.apple.app-sandbox.read, /tmp, 0): length 183
+  token 76d72cce1a19edb55b6149fa0e6588d1ade1627935609a232f5af6566e3f2011;00;00000000;00000000;00000000;000000000000001a;com.apple.app-sandbox.read;01;01000018;0000000000016f27;01;/private/tmp
+issue_file(com.apple.app-sandbox.read-write, /tmp, 0): length 189
+  token ed9340222e998cfaf837da6d0157e47cb2c9265d2ca629fe5267d6b60fde90b4;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;0000000000016f27;01;/private/tmp
+issue_file(com.apple.sandbox.container, /tmp, 0): length 184
+  token feb3721b88e5aa797510771a1fa6fb9500db8e200d490849a0a6d2328e0ea9b7;00;00000000;00000000;00000000;000000000000001b;com.apple.sandbox.container;01;01000018;0000000000016f27;01;/private/tmp
+  token ed9340222e998cfaf837da6d0157e47cb2c9265d2ca629fe5267d6b60fde90b4;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;0000000000016f27;01;/private/tmp
+  token invalid
+  token 1858c90fad220ff975fd79db7d3765b2fe620dcd39185836f7e84e6b7c12a2d8;00;00030000;000006c9;00000f64;000000000000001b;com.apple.sandbox.container;01;01000018;0000000000016f27;01;/private/tmp
+consume issued com.apple.app-sandbox.read: 0 errno 0 (-)
+consume issued com.apple.app-sandbox.read-write: 0 errno 0 (-)
+consume issued com.apple.sandbox.container: 0 errno 0 (-)
+=== INIX-713 SBEXT home
+issue_file(com.apple.app-sandbox.read, <mac-home>/inix713dir, 0): length 194
+  token 14fc175d1b4ea702ff2e6509204693728e5153bc03d16e1e9353009e99c3cc81;00;00000000;00000000;00000000;000000000000001a;com.apple.app-sandbox.read;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:26] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+issue_file(com.apple.app-sandbox.read-write, <mac-home>/inix713dir, 0): length 200
+  token b83207708fdb54272bcde689869279087d2c42388292a06ab0e9decd4b98d830;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:32] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+issue_file(com.apple.sandbox.container, <mac-home>/inix713dir, 0): length 195
+  token 505ffeb5c8f133b6a2b7d75e1afa6ca7dd4d20b7bf0755ae6256ad369f98daf6;00;00000000;00000000;00000000;000000000000001b;com.apple.sandbox.container;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:27] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+  token b83207708fdb54272bcde689869279087d2c42388292a06ab0e9decd4b98d830;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:32] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+  token invalid
+  fields [0:7] (1 fields; separator ';')
+  token b83207708fdb54272bcde689869279087d2c42388292a06ab0e9decd4b98d830;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:32] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+  token 764f50414c38bda2104c9897e54b6ee192c892b6235a59ec1d46005c5dc37320;00;00030000;000006cd;00000f6c;000000000000001b;com.apple.sandbox.container;01;01000018;00000000000273bf;01;/users/admin/inix713dir
+  fields [0:64] [1:2] [2:8] [3:8] [4:8] [5:16] [6:27] [7:2] [8:8] [9:16] [10:2] [11:23] (12 fields; separator ';')
+consume to_process token: 0 errno 0 (-)
+consume issued com.apple.app-sandbox.read: 0 errno 0 (-)
+consume issued com.apple.app-sandbox.read-write: 0 errno 0 (-)
+consume issued com.apple.sandbox.container: 0 errno 0 (-)
+consume same token a second time: 0 errno 0 (-)
+consume first character changed: -1 errno 22 (Invalid argument)
+consume last character changed: -1 errno 22 (Invalid argument)
+consume cut in half: -1 errno 22 (Invalid argument)
+consume empty string: -1 errno 22 (Invalid argument)
+consume garbage: -1 errno 22 (Invalid argument)
+=== INIX-713 CATALYST /tmp/inix-713.9Rhhst/catalyst/IOSLab.app/Contents/MacOS/IOSLab
+alive after 5 s
+scripts/darwinuser/oracle713.sh: line 32:  1780 Terminated: 15          "$exe" > "$W/cat.out" 2>&1
+exit 143
+--- log lines that name an extension or the container (    3854 lines in all)
+2026-11-05 20:26:19.503 A  IOSLab[1780:266f] (libsystem_secinit.dylib) AppSandbox
+--- (selected) the sandbox request, the container's extension, then LaunchServices: lsd's modify client and launchservicesd's check-in
+2026-11-05 20:26:19.504 I  secinitd[374:1bf9] IOSLab[1780]: AppSandbox request
+2026-11-05 20:26:19.527 Db secinitd[374:2500] [com.apple.launchservices:db] LS DB needs to be mapped into process 374 for session <private> (existing DB @ 0x0).
+2026-11-05 20:26:19.604 Db secinitd[374:1bf9] (AppSandbox) compiled sandbox profile size: 25747
+2026-11-05 20:26:19.608 Db secinitd[374:1bf9] (AppSandbox) container updated
+2026-11-05 20:26:19.608 Df secinitd[374:1bf9] IOSLab[1780]: AppSandbox request successful
+2026-11-05 20:26:19.616 Db IOSLab[1780:266f] [com.apple.launchservices:db] LS DB needs to be mapped into process 1780 for session <private> (existing DB @ 0x0).
+2026-11-05 20:26:19.622 Db IOSLab[1780:266f] [com.apple.containermanager:sandbox] container_object_sandbox_extension_activate(container, true)
+2026-11-05 20:26:19.622 Db IOSLab[1780:266f] [com.apple.containermanager:sandbox] container_object_sandbox_extension_activate(container, true): no sandbox token in container
+2026-11-05 20:26:19.624 Db IOSLab[1780:266f] [com.apple.launchservices:error] Launch Services constructed an error at -[_LSDModifyClient registerItemInfo:alias:diskImageAlias:bundleURL:installationPlist:completionHandler:]:441, translating to OSStatus -10819: Error Domain=NSOSStatusErrorDomain Code=
+2026-11-05 20:26:19.624 I  IOSLab[1780:266f] [com.apple.launchservices:default] failure to find bundle record for our audit token: Error Domain=NSOSStatusErrorDomain Code=-10819 UserInfo={_LSLine=180, _LSFunction=<private>, _LSFile=<private>, _LSErrorMessage=<private>}
+2026-11-05 20:26:19.626 Db IOSLab[1780:266f] [com.apple.launchservices:cas] Creating an xpc connection to launchservicesd, serviceName=com.apple.coreservices.launchservicesd
+2026-11-05 20:26:19.627 Db IOSLab[1780:266f] [com.apple.launchservices:cas] kLSXPCInitializeConnection: reply = {serverversion=277872640U, session=100002, success=true, }
+2026-11-05 20:26:19.652 I  IOSLab[1780:266f] [com.apple.launchservices:cas] LSApplicationCheckIn(), app being registered is:"/private/tmp/inix-713.9Rhhst/catalyst/IOSLab.app/Contents/MacOS/IOSLab"
+2026-11-05 20:26:19.668 Db IOSLab[1780:2675] [com.apple.launchservices:db] LS DB needs to be mapped into process 1780 for session <private> (existing DB @ 0x0).
+=== INIX-713 END

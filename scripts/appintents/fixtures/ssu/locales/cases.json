@@ -1,0 +1,665 @@
+{
+ "catalogs": {
+  "loc": {
+   "catalogs": "loc",
+   "region": "en",
+   "versions": [
+    "de.lproj/nlu.appintents/e28d229ebbab5697b55eb1e08848afb6.version",
+    "en.lproj/nlu.appintents/969fc23464379b65d16a4f11daa7bf73.version",
+    "fr.lproj/nlu.appintents/d5074c7e03aa67ca4172c461041c82c1.version",
+    "ja.lproj/nlu.appintents/33aee60c783dfabac22d179ce9dcdd91.version"
+   ]
+  },
+  "locde": {
+   "catalogs": "loc",
+   "region": "de",
+   "versions": [
+    "de.lproj/nlu.appintents/fadf02ba32479415105f92b0e6895473.version",
+    "en.lproj/nlu.appintents/fafeec680f127a2043fee453a1b2a3a0.version",
+    "fr.lproj/nlu.appintents/1c0d92067f2477374bb5ed716b0618f7.version",
+    "ja.lproj/nlu.appintents/d1d6aa85ccca353d1ff97c2b61c55986.version"
+   ]
+  },
+  "locgb": {
+   "catalogs": "loc",
+   "region": "en-GB",
+   "versions": [
+    "Metadata.appintents/nlu/b6587edc483c3459f221b63a59e535ca.version",
+    "de.lproj/nlu.appintents/fadf02ba32479415105f92b0e6895473.version",
+    "en.lproj/nlu.appintents/fafeec680f127a2043fee453a1b2a3a0.version",
+    "fr.lproj/nlu.appintents/1c0d92067f2477374bb5ed716b0618f7.version",
+    "ja.lproj/nlu.appintents/d1d6aa85ccca353d1ff97c2b61c55986.version"
+   ]
+  },
+  "part": {
+   "catalogs": "part",
+   "region": "en",
+   "versions": [
+    "de.lproj/nlu.appintents/fadf02ba32479415105f92b0e6895473.version",
+    "en.lproj/nlu.appintents/fafeec680f127a2043fee453a1b2a3a0.version",
+    "fr.lproj/nlu.appintents/25774b0541e090f05928455128a2903c.version",
+    "ja.lproj/nlu.appintents/224fe4171cd15224c110a4cb31deb225.version"
+   ]
+  },
+  "partde": {
+   "catalogs": "part",
+   "region": "de",
+   "versions": [
+    "de.lproj/nlu.appintents/e28d229ebbab5697b55eb1e08848afb6.version",
+    "en.lproj/nlu.appintents/969fc23464379b65d16a4f11daa7bf73.version",
+    "fr.lproj/nlu.appintents/55b20283f0d3d22a543dd7376319d0a0.version",
+    "ja.lproj/nlu.appintents/169c4680f80a4dbdf6ff1d26e74524a6.version"
+   ]
+  },
+  "reg": {
+   "catalogs": "reg",
+   "region": "en",
+   "versions": [
+    "Metadata.appintents/nlu/969fc23464379b65d16a4f11daa7bf73.version",
+    "en-GB.lproj/nlu.appintents/d8377fa0d02c1c639322e56ed583f8c3.version",
+    "fr-CA.lproj/nlu.appintents/d77f4293f37ff4d429e9abd53755c3d9.version",
+    "pt-BR.lproj/nlu.appintents/532ff67e7da33668fb87c1ff187b05f6.version",
+    "zh-Hans.lproj/nlu.appintents/67353c3edaa76d12a9b372f61e326ac3.version"
+   ]
+  },
+  "regde": {
+   "catalogs": "reg",
+   "region": "de",
+   "versions": [
+    "Metadata.appintents/nlu/13f7a79ed640d66b45af43d69765893f.version",
+    "en-GB.lproj/nlu.appintents/324998b9cfa821740ad8ba4dde64d395.version",
+    "fr-CA.lproj/nlu.appintents/f9f02a0f229942d8a520970e695280f7.version",
+    "pt-BR.lproj/nlu.appintents/37c8cf7c9538ba7ec1d80696009973d2.version",
+    "zh-Hans.lproj/nlu.appintents/3b44678e039f9adf66aaf046575598e3.version"
+   ]
+  },
+  "regpt": {
+   "catalogs": "reg",
+   "region": "pt-BR",
+   "versions": [
+    "en-GB.lproj/nlu.appintents/324998b9cfa821740ad8ba4dde64d395.version",
+    "fr-CA.lproj/nlu.appintents/f9f02a0f229942d8a520970e695280f7.version",
+    "pt-BR.lproj/nlu.appintents/37c8cf7c9538ba7ec1d80696009973d2.version",
+    "zh-Hans.lproj/nlu.appintents/3b44678e039f9adf66aaf046575598e3.version"
+   ]
+  }
+ },
+ "single": {
+  "ar": {
+   "negatives": "ar",
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "6b1aac3dd15d7a6ad4716e28493ada58"
+  },
+  "ar-AE": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "c66932a8ab264e66bf7de2bd58318e16"
+  },
+  "ar-EG": {
+   "negatives": "ar",
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "cab1031dacf1e47f3e29005ffee831eb"
+  },
+  "ar-SA": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "c71a468af6dbcd5f53ec07771237e510"
+  },
+  "ar_EG": {
+   "negatives": "ar",
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "bb54fef901c4b3221d95e261e0c6dbe5"
+  },
+  "ar_SA": {
+   "negatives": "ar",
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "84bb5a86b5314af1d77c9727e0b0d605"
+  },
+  "da": {
+   "negatives": "da",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "da",
+   "version": "5d9ddcecbb53f3c2180c5937edfb61cc"
+  },
+  "da-DK": {
+   "negatives": "da",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "da",
+   "version": "4b759d5b35ff43394043a16565b13ae4"
+  },
+  "de": {
+   "negatives": "de",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "de",
+   "version": "13f7a79ed640d66b45af43d69765893f"
+  },
+  "de-AT": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "ea029f7f2b3de6ad9d24a785fbd39a41"
+  },
+  "de-DE": {
+   "negatives": "de",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "de",
+   "version": "1e5aed53057cdf86df3e77a85e8b49ef"
+  },
+  "de_AT": {
+   "negatives": "de",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "de",
+   "version": "066b97d2d98d900b1083b4605380fb8a"
+  },
+  "de_CH": {
+   "negatives": "de",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "de",
+   "version": "0d64b307684c2562c7272bcceab7b816"
+  },
+  "de_DE": {
+   "negatives": "de",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "de",
+   "version": "fcc612eddd9c587697cc1a488fe10331"
+  },
+  "en": {
+   "negatives": "en",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "en",
+   "version": "969fc23464379b65d16a4f11daa7bf73"
+  },
+  "en-AU": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "10105cee43781db2b3868e838e5f9769"
+  },
+  "en-GB": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "85d5d0e84f9f39055997e4b7c6484ef7"
+  },
+  "en-IN": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "6f8adc212b067f3a0e1573191261f844"
+  },
+  "en-Latn-US": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "67f19940cff3bd54f9f512597dfc81d3"
+  },
+  "en-US": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "bdad48a0d7a889fb47f6a9c4f5c9989f"
+  },
+  "en-us": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "65c778efc12198d5f58304cca9de5c0b"
+  },
+  "en_AU": {
+   "negatives": "en",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "en",
+   "version": "36f04c6fe96b4d57e286f92f65cd6ee7"
+  },
+  "en_GB": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "059aab98db2e6f84c60d11f2436d32d4"
+  },
+  "en_IN": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "cdad938d5c3147e64a4a2dbaff937770"
+  },
+  "en_US": {
+   "negatives": "en",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "en",
+   "version": "99b8f40fb16356a71111c31dd08bc015"
+  },
+  "es": {
+   "negatives": "es",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "es",
+   "version": "a73937f88d86b3fc97cafecd1fcf8e48"
+  },
+  "es-419": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "93a80409777bd2ac3ea08ab9d1fc67f6"
+  },
+  "es-ES": {
+   "negatives": "es",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "es",
+   "version": "96e64eefc1791faefcc5bdd9ca910eef"
+  },
+  "es-MX": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "914d26656f55e7c8149761f360b53854"
+  },
+  "es_419": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "c8b296553331bd152ffa6426ed110f2f"
+  },
+  "es_ES": {
+   "negatives": "es",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "es",
+   "version": "7317b47e7ba438c3711328b1d24a75b7"
+  },
+  "es_MX": {
+   "negatives": "es",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "es",
+   "version": "980ca99351c29069a6c5e6fa20e406e8"
+  },
+  "fi": {
+   "negatives": "fi",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "fi",
+   "version": "1e5a58f527d17f19e06bd7ca74e28c55"
+  },
+  "fi-FI": {
+   "negatives": "fi",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "fi",
+   "version": "d1918b8dcc3c772ac4b83aa015146582"
+  },
+  "fr": {
+   "negatives": "fr",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "fr",
+   "version": "6e0f93fb4e995ee385e005a600ad89e0"
+  },
+  "fr-CA": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "83afaa8aa30e98be94d06e4b984948d1"
+  },
+  "fr-FR": {
+   "negatives": "fr",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "fr",
+   "version": "3cea47cd17a14264ea83055ec5816d80"
+  },
+  "fr_CA": {
+   "negatives": "fr",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "fr",
+   "version": "40718a80a2cc990a3eac21098d91ab7d"
+  },
+  "fr_FR": {
+   "negatives": "fr",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "fr",
+   "version": "5e71db0d472fde9f152c8a845b4f1f2a"
+  },
+  "he": {
+   "negatives": "he",
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "bfb80d11f4a0d2c2afcdde8e8ff0dd45"
+  },
+  "he-IL": {
+   "negatives": "he",
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "d8452ed99c58839b8ccfaa286b8dc8bd"
+  },
+  "he_IL": {
+   "negatives": "he",
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "a4e3f841a9ff2679043b6e731a1ae83e"
+  },
+  "it": {
+   "negatives": "it",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "it",
+   "version": "f145f31bd38772aca0fcf8b0301dbabd"
+  },
+  "it-IT": {
+   "negatives": "it",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "it",
+   "version": "431349dd9fcdb615ff104a8a1e5f3d74"
+  },
+  "it_CH": {
+   "negatives": "it",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "it",
+   "version": "e61079739fc10605850618e4a3a73fa0"
+  },
+  "iw": {
+   "negatives": "he",
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "e8647b1fe91b1bea998ffa6e70f6824a"
+  },
+  "ja": {
+   "negatives": "ja",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ja",
+   "version": "abfa1b85d671cf1e9452ab1d9d444a99"
+  },
+  "ja-JP": {
+   "negatives": "ja",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ja",
+   "version": "59b8cfa98fa9c6d62d173047b616f4f7"
+  },
+  "ja_JP": {
+   "negatives": "ja",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "ja",
+   "version": "0820d8bb29f37e2e79d7131f33281b1b"
+  },
+  "ko": {
+   "negatives": "ko",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "ko",
+   "version": "9126edb4b825c18c4eaf4b819afe4ee8"
+  },
+  "ko-KR": {
+   "negatives": "ko",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "ko",
+   "version": "c34a2a3b52807c5337610ea0d4b85562"
+  },
+  "ko_KR": {
+   "negatives": "ko",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ko",
+   "version": "d42358c7015d604e2b62042f9e9230c6"
+  },
+  "ms": {
+   "negatives": "ms",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "ms",
+   "version": "97b9ff6c81bc5495e4eb2a0a958e5b8f"
+  },
+  "ms-MY": {
+   "negatives": "ms",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ms",
+   "version": "36792c41abc86cd7263037c054b3cacf"
+  },
+  "ms_SG": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "04398715c4aad7cdc576caf8caa1f18f"
+  },
+  "nb": {
+   "negatives": "nb",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "nb",
+   "version": "09afdac148612ae2637d6f45e8e33b17"
+  },
+  "nb-NO": {
+   "negatives": "nb",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "nb",
+   "version": "896a614e948f4aca60dc7c29cd3404e8"
+  },
+  "nb_NO": {
+   "negatives": "nb",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "nb",
+   "version": "25402c9a48c0b767210d61c8ce38e5b0"
+  },
+  "nl": {
+   "negatives": "nl",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "nl",
+   "version": "5368bee5185637c96fee99f04d7559dd"
+  },
+  "nl-BE": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "071f313e072b3f13af07ce944800c524"
+  },
+  "nl-NL": {
+   "negatives": "nl",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "nl",
+   "version": "58226f33476a2b3ce076f631d6ad405d"
+  },
+  "nl_BE": {
+   "negatives": "nl",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "nl",
+   "version": "730344518953cd04c47055771d6ee9e9"
+  },
+  "no": {
+   "negatives": "nb",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "nb",
+   "version": "44fab8e37731186783f0486aa24576a0"
+  },
+  "pt": {
+   "negatives": "pt",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "pt",
+   "version": "7eac4c9bf46d887a015ce8094f297832"
+  },
+  "pt-BR": {
+   "negatives": "pt",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "pt",
+   "version": "bcd21d35b21cc8987cc5d926c8de1c88"
+  },
+  "pt-PT": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "7bdf0ca4440afa9b7ecd4e3fde9805a7"
+  },
+  "pt_AO": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "7ba1051f5e61aedf3bfabd1c98dcae2f"
+  },
+  "pt_BR": {
+   "negatives": "pt",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "pt",
+   "version": "576843f6dc647dd8fcc64cc573cea654"
+  },
+  "pt_PT": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "d3049dad90d4d96a3269e57fc4814ab9"
+  },
+  "ru": {
+   "negatives": "ru",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "ru",
+   "version": "791e53f8698e965eeee1781924693ff8"
+  },
+  "ru-RU": {
+   "negatives": "ru",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ru",
+   "version": "6ecbfb37e027a88176b02f3e9390ad3d"
+  },
+  "ru_RU": {
+   "negatives": "ru",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "ru",
+   "version": "2875e4f1bac48831e96276ccd25582e4"
+  },
+  "sv": {
+   "negatives": "sv",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "sv",
+   "version": "e7fc185dc048c504235e2100d30bd0c2"
+  },
+  "sv-SE": {
+   "negatives": "sv",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "sv",
+   "version": "899b22775125aa2d2e335368223cdeb9"
+  },
+  "sv_FI": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "49a3eddc8ffd24e59e3fbb58f9314855"
+  },
+  "sw": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "368afc7b2af7fd9e7ceb80596e140f05"
+  },
+  "th": {
+   "negatives": "th",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "th",
+   "version": "403c539b123290d52745e67599f91adb"
+  },
+  "th-TH": {
+   "negatives": "th",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "th",
+   "version": "1bc7d6c012e4d1dbb713f38769f219f4"
+  },
+  "tr": {
+   "negatives": "tr",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "tr",
+   "version": "1552a2a4f840b32380faf654a36c6ebb"
+  },
+  "tr-TR": {
+   "negatives": "tr",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "tr",
+   "version": "d7d832fa818f7c514538a1f147637469"
+  },
+  "yue": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "8d60c605bb754988539cc50d5dd34e00"
+  },
+  "yue_CN": {
+   "negatives": "yue_CN",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "yue_CN",
+   "version": "03db3f73fe6530213c8bfa7281b259f2"
+  },
+  "zh-CN": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "3d4575b5bfb4d5c23402f896f97defca"
+  },
+  "zh-HK": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "c8e77eb346e9a8e5b09eb2ea2288cab4"
+  },
+  "zh-Hans": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "e0bb50fc0bd91ebdf793770a7191846f"
+  },
+  "zh-Hans-CN": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "de6efa78d19a79fc3aa5468149dadc02"
+  },
+  "zh-Hans-HK": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "8c3a79000b7b2b1827afec6e35b121fa"
+  },
+  "zh-Hant": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "0675ea81a0cc127af43cbb8418fd93f4"
+  },
+  "zh-Hant-TW": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "b1a3016ad6a987e269e3044c2ea020ed"
+  },
+  "zh-TW": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "0ba733f8610aceb4eb69719b9f3988e4"
+  },
+  "zh_CN": {
+   "negatives": "zh_CN",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "zh_CN",
+   "version": "d4b2fd768670e57c867b3b5455e35f8f"
+  },
+  "zh_CN_x": {
+   "negatives": null,
+   "order": "NoteKind,NoteEntity",
+   "prefix": null,
+   "version": "b037a34020e923e4bb264e7a8450f5f3"
+  },
+  "zh_HK": {
+   "negatives": "zh_HK",
+   "order": "NoteKind,NoteEntity",
+   "prefix": "zh_HK",
+   "version": "74c0286b1eb02b1a04a9af64ff696483"
+  },
+  "zh_Hans": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "c6dbfa8993bc56a2c9899b04ecbf2fbb"
+  },
+  "zh_Hant_TW": {
+   "negatives": null,
+   "order": "NoteEntity,NoteKind",
+   "prefix": null,
+   "version": "2360928c935b1166a98cf8b894cdf3ac"
+  },
+  "zh_TW": {
+   "negatives": "zh_TW",
+   "order": "NoteEntity,NoteKind",
+   "prefix": "zh_TW",
+   "version": "bf5962a23adfc6b3a1841884b5cc5098"
+  }
+ }
+}

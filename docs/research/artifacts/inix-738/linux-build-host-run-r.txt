@@ -1,0 +1,21 @@
+# run r (<ci-node>, 2026-11-14): RBLaunch -> runningboardd RBSLaunchRequest -> lshost job submit spawns RBSProbe; 0x2c8 attrs left unanswered (LSHOST_JOB_NOATTRS=1)
+uk.co.dynacom.inix.rblaunch: 2442093
+rblaunch: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rblaunch: execute ok handle [app<uk.co.dynacom.inix.rbsprobe((null))>:2443820] error none
+lshost: job UIKitApplication:uk.co.dynacom.inix.rbsprobe[705d][rb-legacy]: spawned SCRATCH/app/RBSProbe.app/RBSProbe pid 2443820
+lshost: job routine 0x400003e8 answered
+rbsprobe: started
+rbsprobe: bundle uk.co.dynacom.inix.rbsprobe
+rbs: dlopen ok
+rbs: classes handle yes identifier yes
+rbs: currentProcess [app<uk.co.dynacom.inix.rbsprobe((null))>:2443820]
+rbs: identifier 2443820
+rbs: handleForIdentifier [app<uk.co.dynacom.inix.rbsprobe((null))>:2443820] error none
+rbs: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rbs: bundle identifier uk.co.dynacom.inix.rbsprobe
+rbs: pid is self yes
+rbs: currentState <RBSProcessState| task:running-suspended debug:none terminationResistance:None cpuRole:None rbAssertions:[ 	<RBSProcessAssertionInfo| type:2 reason:0 name:"Domain" domain:"com.apple.underlying:defaultUnderlyingAppAssertion" expl:"RB Underlying Assertion"> 	]>
+rbs: taskState 3
+rbs: endowmentNamespaces (nil)
+rbs: done
+lshost: job UIKitApplication:uk.co.dynacom.inix.rbsprobe[705d][rb-legacy] pid 2443820 exited status 0x0

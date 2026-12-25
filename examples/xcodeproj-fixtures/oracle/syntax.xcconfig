@@ -1,0 +1,15 @@
+URL = https://example.com/path // trailing comment
+Q = "a b" c
+SEMI = v;
+EMPTY =
+LOW = $(TARGET_NAME:lower)
+UP = $(TARGET_NAME:upper)
+ID = $(PRODUCT_NAME:identifier)
+UNDEF = $(NOT_DEFINED_ANYWHERE)
+NEST = $(LOW)-x
+BRACE = ${LOW}-y
+INH_FIRST = $(inherited) only
+INH_BRACE = pre
+INH_BRACE = ${inherited} post
+   SPACED   =   value with   spaces   
+lower_case.name-1 = odd

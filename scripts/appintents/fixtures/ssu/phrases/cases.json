@@ -1,0 +1,190 @@
+{
+ "errors": {
+  "Multi": "Multiple parameters detected in phrase. A single phrase can only use a single parameter.",
+  "NoAppName": "Invalid Utterance. Every App Shortcut utterance should have one '${applicationName}' in it.",
+  "RepeatParam": "Multiple parameters detected in phrase. A single phrase can only use a single parameter.",
+  "StringParam": "Invalid parameter type. AppEntity and AppEnum are the only allowed types for text"
+ },
+ "expected": {
+  "entitySynonyms": {
+   "NoteEntity": [
+    {
+     "alternatives": [],
+     "key": "Memo"
+    },
+    {
+     "alternatives": [],
+     "key": "Jotting"
+    }
+   ]
+  },
+  "enums": {
+   "NoteKind": {
+    "cases": {
+     "checklist": {
+      "subtitle": {
+       "alternatives": [],
+       "key": "Items"
+      },
+      "synonyms": [
+       {
+        "alternatives": [],
+        "key": "Todo list"
+       }
+      ],
+      "title": {
+       "alternatives": [],
+       "key": "Checklist"
+      }
+     },
+     "drawing": {
+      "title": {
+       "alternatives": [],
+       "key": "Drawing"
+      }
+     },
+     "text": {
+      "synonyms": [
+       {
+        "alternatives": [],
+        "key": "Plain"
+       },
+       {
+        "alternatives": [],
+        "key": "Prose"
+       }
+      ],
+      "title": {
+       "alternatives": [],
+       "key": "Text"
+      }
+     }
+    },
+    "displayTypeName": {
+     "alternatives": [],
+     "key": "Note Kind"
+    },
+    "synonyms": [
+     {
+      "alternatives": [],
+      "key": "Note Type"
+     },
+     {
+      "alternatives": [],
+      "key": "Note Style"
+     }
+    ]
+   }
+  },
+  "negativePhrases": [
+   {
+    "phrase": {
+     "alternatives": [],
+     "key": "Never open ${applicationName}"
+    }
+   },
+   {
+    "phrase": {
+     "alternatives": [],
+     "key": "Stop ${applicationName}"
+    }
+   }
+  ]
+ },
+ "variants": {
+  "dup": {
+   "catalogs": "",
+   "region": "en",
+   "src": "DupIntent",
+   "versions": [
+    "Metadata.appintents/nlu/3512c562e2ce4ba9b6837a4da9f30e54.version"
+   ]
+  },
+  "mix": {
+   "catalogs": "",
+   "region": "en",
+   "src": "MixedParams",
+   "versions": [
+    "Metadata.appintents/nlu/3a67dab417f8b33a866a75b4e7c687be.version"
+   ]
+  },
+  "neg": {
+   "catalogs": "",
+   "region": "en",
+   "src": "Negative",
+   "versions": [
+    "Metadata.appintents/nlu/0211a9550c32147c047a892478627882.version"
+   ]
+  },
+  "negcat": {
+   "catalogs": "neg",
+   "region": "en",
+   "src": "Negative",
+   "versions": [
+    "de.lproj/nlu.appintents/c84932567e939033d67b808d1ffbb5be.version",
+    "en.lproj/nlu.appintents/0211a9550c32147c047a892478627882.version",
+    "fr.lproj/nlu.appintents/8d34b364ce03b8ff0c1d957b2d2d6802.version",
+    "ja.lproj/nlu.appintents/d3e90c07dd429878f92ddcf1aee236f2.version"
+   ]
+  },
+  "negde": {
+   "catalogs": "neg",
+   "region": "de",
+   "src": "Negative",
+   "versions": [
+    "de.lproj/nlu.appintents/c84932567e939033d67b808d1ffbb5be.version",
+    "en.lproj/nlu.appintents/0211a9550c32147c047a892478627882.version",
+    "fr.lproj/nlu.appintents/8d34b364ce03b8ff0c1d957b2d2d6802.version",
+    "ja.lproj/nlu.appintents/d3e90c07dd429878f92ddcf1aee236f2.version"
+   ]
+  },
+  "opt": {
+   "catalogs": "",
+   "region": "en",
+   "src": "Optional",
+   "versions": [
+    "Metadata.appintents/nlu/554721a9acbfa8d39c5c87f34938edfd.version"
+   ]
+  },
+  "optenum": {
+   "catalogs": "",
+   "region": "en",
+   "src": "OptionalEnum",
+   "versions": [
+    "Metadata.appintents/nlu/10d16c8546804eaeae0aac0b5d51128d.version"
+   ]
+  },
+  "optph": {
+   "catalogs": "",
+   "region": "en",
+   "src": "OptionalPhrase",
+   "versions": [
+    "Metadata.appintents/nlu/557b938e3fdec3b0a35b1521387cdcbe.version"
+   ]
+  },
+  "sets": {
+   "catalogs": "",
+   "region": "en",
+   "src": "PhraseSets",
+   "versions": [
+    "Metadata.appintents/nlu/e8f4c9dffe69d5c8670449337a4e889d.version"
+   ]
+  },
+  "syn": {
+   "catalogs": "",
+   "region": "en",
+   "src": "Synonyms",
+   "versions": [
+    "Metadata.appintents/nlu/09dec868a4350a2a41adb1da7100ba54.version"
+   ]
+  },
+  "two": {
+   "catalogs": "",
+   "region": "en",
+   "src": "TwoNames",
+   "versions": [
+    "Metadata.appintents/nlu/91bc4fa401a94002167c765bcad87d4b.version"
+   ]
+  }
+ }
+}

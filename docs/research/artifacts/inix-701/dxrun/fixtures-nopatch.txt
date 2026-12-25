@@ -1,0 +1,57 @@
+=== inix-429/lld/swb-s1_print rc=0
+  out hi
+  dxtrap: 621 Darwin svc, 22061 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/swb-s2_final rc=138
+  out dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out dxrun: pointer authentication failure (ESR 0x72000002, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== inix-429/lld/swb-s3_vtable rc=138
+  out dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out dxrun: pointer authentication failure (ESR 0x72000002, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== inix-429/lld/swb-s4_witness rc=0
+  out 4
+  dxtrap: 618 Darwin svc, 22650 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/swb-s5_closure rc=138
+  out dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1000007ac, fault address 0x1000007ac, insn 0xd73f0911
+  out dxrun: pointer authentication failure (ESR 0x72000000, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== inix-429/lld/swb-s6_objc rc=138
+  out dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out dxrun: pointer authentication failure (ESR 0x72000002, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== inix-448/lld/fixed-objc_closure rc=0
+  out inix448 [9] square obj obj m.Obj
+  dxtrap: 622 Darwin svc, 23075 mrs fixed after, 31 mrs replaced at a block end
+=== inix-448/lld/fixed-part_objc rc=0
+  out inix448 objc obj obj m.Obj
+  dxtrap: 616 Darwin svc, 22668 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-part_subclass rc=0
+  out inix448 subclass 9 square
+  dxtrap: 619 Darwin svc, 22736 mrs fixed after, 30 mrs replaced at a block end
+=== inix-448/lld/fixed-part_witness rc=0
+  out inix448 witness [4]
+  dxtrap: 623 Darwin svc, 22935 mrs fixed after, 30 mrs replaced at a block end
+=== inix-448/lld/fixed-s2_final rc=0
+  out 3
+  dxtrap: 620 Darwin svc, 22568 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-s3_vtable rc=0
+  out 2
+  dxtrap: 621 Darwin svc, 22706 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-s4_witness rc=0
+  out 4
+  dxtrap: 621 Darwin svc, 22622 mrs fixed after, 28 mrs replaced at a block end
+=== inix-448/lld/fixed-s5_closure rc=0
+  out 6
+  dxtrap: 619 Darwin svc, 22589 mrs fixed after, 28 mrs replaced at a block end
+=== inix-448/lld/fixed-s6_objc rc=0
+  out obj
+  dxtrap: 629 Darwin svc, 22613 mrs fixed after, 29 mrs replaced at a block end
+=== inix-429/lld/exe-macos11 rc=0
+  out <ts> pac two 29
+  dxtrap: 665 Darwin svc, 22806 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/exe-macos14 rc=0
+  out <ts> pac two 29
+  dxtrap: 669 Darwin svc, 22855 mrs fixed after, 28 mrs replaced at a block end
+=== inix-206/apple/pac-macos.exe rc=0
+  out <ts> pac two 29
+  dxtrap: 660 Darwin svc, 22867 mrs fixed after, 28 mrs replaced at a block end
+=== inix-206/apple/pacsw-macos.exe rc=138
+  out dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out dxrun: pointer authentication failure (ESR 0x72000002, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS

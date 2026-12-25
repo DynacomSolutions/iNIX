@@ -1,0 +1,2 @@
++ arch -arm64 ibtool --errors --warnings --notices --compile c-arm/Empty.storyboardc Empty.storyboard --target-device tv --minimum-deployment-target 17.0
+exit=255

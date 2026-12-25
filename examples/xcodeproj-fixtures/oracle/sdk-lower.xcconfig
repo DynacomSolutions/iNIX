@@ -1,0 +1,5 @@
+// INIX-099: each layer table is SDK-bound on its own
+Y[sdk=iphone*] = lo-wild
+Y[sdk=iphonesimulator] = lo-exact
+Z[sdk=iphoneos26.0] = lo-ver
+Z = lo-plain

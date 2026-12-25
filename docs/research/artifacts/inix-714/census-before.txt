@@ -1,0 +1,63 @@
+CoreRE: translated 71 (kernel 54, vertex 10, fragment 7), refused 763, failed libraries 0
+MPSImage: translated 426 (kernel 426, vertex 0, fragment 0), refused 1411, failed libraries 0
+total: translated 497, refused 2174, failed libraries 0, libraries 2
+ 1228  sample with offset, bias, level or gradient arguments  {'CoreRE': 1, 'MPSImage': 1227}
+  228  unsupported constant 'addrspacecast'  {'CoreRE': 151, 'MPSImage': 77}
+   55  argument kind air.viewport_array_index  {'CoreRE': 55}
+   18  unknown type token 'align'  {'CoreRE': 18}
+   17  call air.gather_texture_Nd.vNfN  {'CoreRE': 2, 'MPSImage': 15}
+   16  constexpr sampler state NxNbffNaN: address, filter or mip field not measured yet  {'CoreRE': 16}
+   16  texel type ('vec', N, ('int', N)) of air.sample_texture_Nd.s.vNiN  {'MPSImage': 16}
+   15  constexpr sampler state NxNbffNadb: address, filter or mip field not measured yet  {'CoreRE': 15}
+   15  argument kind air.amplification_id  {'CoreRE': 15}
+   14  unsupported constant 'fNxBNENDND'  {'MPSImage': 14}
+   13  unknown type token 'nonnull'  {'CoreRE': 13}
+   11  unsupported constant 'fNxN'  {'CoreRE': 10, 'MPSImage': 1}
+   11  constexpr sampler state NxNbffN: address, filter or mip field not measured yet  {'CoreRE': 9, 'MPSImage': 2}
+    9  call air.is_function_constant_defined  {'CoreRE': 9}
+    8  stitchable function realitykit::surface::api::uvN not found  {'CoreRE': 8}
+    8  stitchable result void  {'CoreRE': 8}
+    8  stitchable function realitykit::geometry_modifier::api::uvN not found  {'CoreRE': 8}
+    8  stitchable function realitykit::geometry_modifier::api::set_uvN not found  {'CoreRE': 8}
+    6  stitchable function realitykit::surface_private::api::custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  stitchable function realitykit::geometry_modifier_private::api::custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  stitchable result ptr addrspace(N)  {'CoreRE': 6}
+    6  unsupported constant 'fNxNFNFFFFF'  {'MPSImage': 6}
+    6  unsupported constant 'fNxFFNFFFFF'  {'MPSImage': 6}
+    6  cannot lex at '-inf), %x ]'  {'MPSImage': 6}
+    6  cannot lex at '+inf), %x ]'  {'MPSImage': 6}
+    5  stitchable function realitykit::surface_private::api::tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    5  texel type ('vec', N, ('int', N))  {'CoreRE': 3, 'MPSImage': 2}
+    5  unsupported constant 'fNxNCNDNA'  {'CoreRE': 5}
+    5  stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    5  stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    5  unsupported constant 'fNxNBN'  {'MPSImage': 5}
+    5  texel type ('vec', N, ('int', N)) of air.read_texture_Nd.iN.s.vNiN  {'MPSImage': 5}
+    4  stitchable function realitykit::surface_private::api::custom_attribute_half_N not found  {'CoreRE': 4}
+    4  unsupported constant 'fNxNCNFDB'  {'CoreRE': 4}
+    4  stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_N not found  {'CoreRE': 4}
+    4  stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_N not found  {'CoreRE': 4}
+    3  unsupported constant 'fNxNCNAC'  {'CoreRE': 3}
+    3  stitchable function realitykit::surface_private::api::tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  call air.gather_texture_Nd_array.vNfN  {'CoreRE': 2, 'MPSImage': 1}
+    3  texel type ('vec', N, ('int', N)) of air.read_texture_Nd.iN.u.vNiN  {'CoreRE': 3}
+    3  unsupported constant 'fNxNDN'  {'CoreRE': 3}
+    3  unsupported constant 'fNxNENAAAAB'  {'CoreRE': 3}
+    3  unsupported constant 'fNxNEDN'  {'CoreRE': 3}
+    3  call air.get_width_texture_cube  {'CoreRE': 3}
+    3  stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  unsupported constant 'fNxNDNBN'  {'CoreRE': 3}
+    3  stitchable result %x::DeformerVertexData.N"  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromFloatN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUCharN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromCharN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUCharNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromCharNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUShortN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromShortN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUShortNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromShortNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromHalfN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromIntN not found  {'CoreRE': 3}

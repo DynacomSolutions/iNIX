@@ -1,0 +1,776 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-078",
+  "created_utc": "2026-10-17T13:22:01Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "ce133f9541f4beb10c1c793a65c100b0f5723428",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM, Swift Build)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "swift-build 6.4.1 rebuilt with patches 0001-0004",
+      "version": "swiftlang/swift-package-manager f0065c5a + swiftlang/swift-build 495f7280 + patches 0001, 0002, 0004",
+      "sha256": "6792e7be121d347ac27f9af65406fd8dc4fdc59b7c1ea7d7f9f6a396bc687b98"
+    },
+    {
+      "name": "viraptor/actool",
+      "version": "2.2.4 (e7a65f308dea3aa25cf885d2ae33a0caec4448bb)",
+      "sha256": "31a23dbeefdfcbe5a714f14a0e0b29bfd673dbcfb4de71439f45eb100c8c2d49"
+    },
+    {
+      "name": "rcodesign",
+      "version": "apple-codesign 0.29.0",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, bundle used read-only",
+        "retrieved_utc": "2026-10-17T13:22:01Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swiftpm-resources",
+      "kind": "fixture",
+      "sha256": "7599efa1bb41cfe563b63bc68af405c4a7a2a8eaa93f65adcfd919b00db278ba",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/swiftpm-resources (git index listing hash)",
+        "retrieved_utc": "2026-10-17T13:22:01Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "viraptor-actool-source",
+      "kind": "source",
+      "sha256": "6776319dd638ff0301eb20e6f321f8cb3f42c0ba25b325c7c9d66e5190c666ab",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/viraptor/actool v2.2.4 commit e7a65f3 (sha256 is of the commit id), cargo build --release",
+        "retrieved_utc": "2026-10-17T13:22:01Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "rcodesign-0.29.0",
+      "kind": "dependency",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "apple-codesign 0.29.0 x86_64-unknown-linux-musl release binary (MPL-2.0), checked against the published .sha256",
+        "retrieved_utc": "2026-10-17T13:22:01Z",
+        "authenticated": false,
+        "archive_sha256": "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002"
+      }
+    },
+    {
+      "id": "swift-build-source-6.4.1",
+      "kind": "source",
+      "sha256": "60ca969f37e3e521c7ca10543ed9396ce74fcba5c3c23d078ed7bf652c3b3c91",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-build tag swift-6.4.1-RELEASE (sha256 is of the commit id)",
+        "retrieved_utc": "2026-10-17T13:22:01Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "build-ios",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "b677f3072141b96626d36460ce0228b1b960a87490e458dedaac83cea1f07df3",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-sim",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-sim",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "ea6cefe0027e8270d4e4cf7ea9a27198028be7cc1c954b3f73595ade25ac0107",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-neg-dataset",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-neg-dataset",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "6c6259a09e531071d1f33fe6174ee3fc2b8ba42d74dfa6f9adf5fb25c8420903",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-neg-pdf",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-neg-pdf",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "8a04935e3b240c8ba70fbddef76c5840678598b895ba316f0272a9e3ed3887ee",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-neg-storyboard",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-neg-storyboard",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "d2658fe534d009ff9b0a0340a3afd44f7817d46e9d81d3a1044269298fdd9f33",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-neg-xcstrings",
+      "argv": [
+        "$DATA/scratch/inix-078/swift-build-0004",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-078/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-neg-xcstrings",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "4a677f95a7d4c817959b55a64e18e7f63de624768bb7f70170d42f203108bf24",
+      "log_sanitised": true
+    },
+    {
+      "id": "assert-ios",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/e2e_assert.py",
+        "--log",
+        "logs/ios.log",
+        "--bundle",
+        "b-ios/.../swiftpm-resources_ResApp.bundle"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "08dc532bdc5b5505cb0a7c146e5ac0ae4a541b9059cf54bb7802254241ea4949",
+      "log_sanitised": true
+    },
+    {
+      "id": "assert-sim",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/e2e_assert.py",
+        "--log",
+        "logs/sim.log",
+        "--bundle",
+        "b-sim/.../swiftpm-resources_ResApp.bundle"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "08dc532bdc5b5505cb0a7c146e5ac0ae4a541b9059cf54bb7802254241ea4949",
+      "log_sanitised": true
+    },
+    {
+      "id": "sign-adhoc",
+      "argv": [
+        "codesign",
+        "--force",
+        "--sign",
+        "-",
+        "--timestamp=none",
+        "--generate-entitlement-der",
+        "ResApp"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "53175b652d38bf4789feb3b656db4ee8b52cdd35d740abde11aedfeaf4c67198",
+      "log_sanitised": true
+    },
+    {
+      "id": "sign-refused",
+      "argv": [
+        "codesign",
+        "--force",
+        "--sign",
+        "Apple Development: Nobody",
+        "ResApp"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "9ab4a37e9914e653b753826be7d114d92aa005b3c15ac06657c784430e569b9f",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-ios-without-0004",
+      "argv": [
+        "swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "6c21f759c3b10458731c3b67f5614ebda0137ea89b73ff69d6fe014d83e4ef54",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-native-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--product",
+        "ResApp",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-native-ios",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "d9e0c4d49e984b67025be19719ab358bb3ff94c4d3b0382d24324821a5d20d74",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-native-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--product",
+        "Plain",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-native-mac",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "c5d9b0f59b9a9c062534afdd43e7a5d67f35fa261ff004934dd154d07f11de8b",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-native-mac-nocodesign",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--product",
+        "Plain",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-078/b-native-mac-nocodesign",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "84a3667b8cb7eec41be03a2f451c68a8bf638ee085dfa5f3d660a4f71773d454",
+      "log_sanitised": true
+    },
+    {
+      "id": "macho-ios",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/verify_macho.py",
+        "$DATA/scratch/inix-078/b-ios/out/Products/Debug-iphoneos/ResApp",
+        "--objdump",
+        "llvm-objdump",
+        "--platform",
+        "ios",
+        "--minos",
+        "17.0"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "0d24021352a2da33a60f4de65d5d6561a46161ce836171c2d4c9372bc1690b31",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-standins",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "8858e08f6e8742465d04d739228381a06669e711905bae696437b690d29fc40f",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-developer-dir",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:01Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bundle-ios-Assets.car",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/Assets.car",
+      "sha256": "c2b324e37d45d01615015d01945df107c203ac3818605681290d714ddadb2af1"
+    },
+    {
+      "id": "bundle-ios-BadgeView.nib",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/BadgeView.nib",
+      "sha256": "bf8379f4dc20a7efce774d25b3bbbdf4eda3f634187fdd4869d3bc2ecbe21430"
+    },
+    {
+      "id": "bundle-ios-Info.plist",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/Info.plist",
+      "sha256": "55aa563925b7ee58262b217209926cd642b9d3263cd8ff900a4f8036cb2e29bf"
+    },
+    {
+      "id": "bundle-ios-ar.lproj/Localizable.strings",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/ar.lproj/Localizable.strings",
+      "sha256": "091b0937f6d58ce671e5246d88014885ee3bf23992d3191bcb706679ca9c9b18"
+    },
+    {
+      "id": "bundle-ios-ar.lproj/Localizable.stringsdict",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/ar.lproj/Localizable.stringsdict",
+      "sha256": "55b2f17b4bb6bea49f0aefbf73159ff33c6c44cb374d0a9593b7015e26406dab"
+    },
+    {
+      "id": "bundle-ios-en.lproj/Localizable.strings",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/en.lproj/Localizable.strings",
+      "sha256": "41c3d4f747fa35673954f2ceb2131b7f832c6b147a1f50ba388541f1525fa2f2"
+    },
+    {
+      "id": "bundle-ios-en.lproj/Localizable.stringsdict",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/en.lproj/Localizable.stringsdict",
+      "sha256": "8176908aee08429f9a3bfb1ebb74de2029d01ee6497954ccb5abb3f3eac2e80d"
+    },
+    {
+      "id": "bundle-ios-fr.lproj/Localizable.strings",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/fr.lproj/Localizable.strings",
+      "sha256": "15de528c09e8bb8d5529f624f987a0795ee093c58d1f215c5d5a8168a675878f"
+    },
+    {
+      "id": "bundle-ios-fr.lproj/Localizable.stringsdict",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/fr.lproj/Localizable.stringsdict",
+      "sha256": "50692cc42e00f747aad31e9bf9756333453f1624c2400e20a8674340d4281459"
+    },
+    {
+      "id": "bundle-ios-ja.lproj/Localizable.strings",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/ja.lproj/Localizable.strings",
+      "sha256": "bb89c99ed4e0afc6bcc3af3c56f361b1a3a003bcd94342bad11c7d7edb75f5d7"
+    },
+    {
+      "id": "bundle-ios-ja.lproj/Localizable.stringsdict",
+      "path": "b-ios/Debug-iphoneos/swiftpm-resources_ResApp.bundle/ja.lproj/Localizable.stringsdict",
+      "sha256": "8cdc4be43d6d9bac483cfbd1892ec5fcd19617a1790be0557fa286bc6c78381b"
+    },
+    {
+      "id": "bundle-sim-Assets.car",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/Assets.car",
+      "sha256": "c2b324e37d45d01615015d01945df107c203ac3818605681290d714ddadb2af1"
+    },
+    {
+      "id": "bundle-sim-BadgeView.nib",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/BadgeView.nib",
+      "sha256": "bf8379f4dc20a7efce774d25b3bbbdf4eda3f634187fdd4869d3bc2ecbe21430"
+    },
+    {
+      "id": "bundle-sim-Info.plist",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/Info.plist",
+      "sha256": "9763322e3d14a926032eb085e62d3a2bf246e49540d0ba452975bea5b3a39279"
+    },
+    {
+      "id": "bundle-sim-ar.lproj/Localizable.strings",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/ar.lproj/Localizable.strings",
+      "sha256": "091b0937f6d58ce671e5246d88014885ee3bf23992d3191bcb706679ca9c9b18"
+    },
+    {
+      "id": "bundle-sim-ar.lproj/Localizable.stringsdict",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/ar.lproj/Localizable.stringsdict",
+      "sha256": "a63ebc957241bf703af27b73ce8d8e84140465411a1c936c59012583284f569f"
+    },
+    {
+      "id": "bundle-sim-en.lproj/Localizable.strings",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/en.lproj/Localizable.strings",
+      "sha256": "34441dd9f2ae457d8410e6651278e05030d9c5a361043b9c907d19f397591f31"
+    },
+    {
+      "id": "bundle-sim-en.lproj/Localizable.stringsdict",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/en.lproj/Localizable.stringsdict",
+      "sha256": "a6a8e2353ea9c1278cb06e5e9a4bf7b580274d6fd97b36eaa11390c1a21d15a0"
+    },
+    {
+      "id": "bundle-sim-fr.lproj/Localizable.strings",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/fr.lproj/Localizable.strings",
+      "sha256": "15de528c09e8bb8d5529f624f987a0795ee093c58d1f215c5d5a8168a675878f"
+    },
+    {
+      "id": "bundle-sim-fr.lproj/Localizable.stringsdict",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/fr.lproj/Localizable.stringsdict",
+      "sha256": "3f9a7cdcaafe01362f7895259a370505125f1667ff6924c875b7fe3c312fe23e"
+    },
+    {
+      "id": "bundle-sim-ja.lproj/Localizable.strings",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/ja.lproj/Localizable.strings",
+      "sha256": "bb89c99ed4e0afc6bcc3af3c56f361b1a3a003bcd94342bad11c7d7edb75f5d7"
+    },
+    {
+      "id": "bundle-sim-ja.lproj/Localizable.stringsdict",
+      "path": "b-sim/Debug-iphonesimulator/swiftpm-resources_ResApp.bundle/ja.lproj/Localizable.stringsdict",
+      "sha256": "552077b760c2ba45c8405f198c1c2aaf35ffcb626be292ab0bb0e66dcb986f61"
+    },
+    {
+      "id": "exe-ios",
+      "path": "b-ios/out/Products/Debug-iphoneos/ResApp",
+      "sha256": "bb998d4cdffef3355d62af72f68b29dc8ab7dc636fb1ca3822295c14ac0dead7"
+    },
+    {
+      "id": "exe-native-mac-signed",
+      "path": "b-native-mac/arm64-apple-macosx/debug/Plain",
+      "sha256": "31945df5852b471f95f64ed9c3259046aad1682731dca49f9d2b7da2b4b01361"
+    },
+    {
+      "id": "exe-ios-adhoc-signed",
+      "path": "sign/ResApp",
+      "sha256": "0d9054bc34bcac9147f58b5327851891629416ccf7e14864e6f9743b04fdaa10"
+    },
+    {
+      "id": "src-0001-SWBCore-give-synthesized-Apple-Swift-SDKs-a-Mach-O-B.patch",
+      "path": "scripts/swiftbuild/patches/0001-SWBCore-give-synthesized-Apple-Swift-SDKs-a-Mach-O-B.patch",
+      "sha256": "9552cd6d9d71efaafceb5b3a9fcd6f61b947a7db6202e70a5591b281d01d13d4"
+    },
+    {
+      "id": "src-0002-SWBCore-use-macos-as-the-LLVM-triple-system-for-synt.patch",
+      "path": "scripts/swiftbuild/patches/0002-SWBCore-use-macos-as-the-LLVM-triple-system-for-synt.patch",
+      "sha256": "f39b3abca0548b6c8fe94bdd6dc55805b6c222a426684ff5c78482a3b042f511"
+    },
+    {
+      "id": "src-0003-swiftpm-build-against-local-swift-build.patch",
+      "path": "scripts/swiftbuild/patches/0003-swiftpm-build-against-local-swift-build.patch",
+      "sha256": "09cb85d0b3012cae29e79f8d51c6aea7745aba529fcadaba5ba73945248878ef"
+    },
+    {
+      "id": "src-0004-SWBCore-detect-text-encoding-of-input-files-on-Linux.patch",
+      "path": "scripts/swiftbuild/patches/0004-SWBCore-detect-text-encoding-of-input-files-on-Linux.patch",
+      "sha256": "0c1f64094a02032ac078d44b8724fe9895cf1fdf955176fc0a9ad0a5371667c9"
+    },
+    {
+      "id": "src-actool.py",
+      "path": "scripts/swiftbuild/standins/actool.py",
+      "sha256": "287aa6b99059ee1df3b2b046c43236fe892481633aadeb72036b6bea170bf716"
+    },
+    {
+      "id": "src-codesign.py",
+      "path": "scripts/swiftbuild/standins/codesign.py",
+      "sha256": "7091713ea360f2257c50212e33d9edfc246a8c1db6188cca08e007335b531878"
+    },
+    {
+      "id": "src-common.py",
+      "path": "scripts/swiftbuild/standins/common.py",
+      "sha256": "70117c1f1c28ba333b79f7b9b542f6eaf82b2c9a04c2a0927bea53106c2ba121"
+    },
+    {
+      "id": "src-e2e_assert.py",
+      "path": "scripts/swiftbuild/standins/e2e_assert.py",
+      "sha256": "97c41b869fdd3f4c0d1a3a4a5db471389f7185c0c84a166d95c2d3e918211197"
+    },
+    {
+      "id": "src-ibtool.py",
+      "path": "scripts/swiftbuild/standins/ibtool.py",
+      "sha256": "4a994523294bc139103ffe4a8efd7ae2f51f2ddb8b2bfd317eeacce12fa5e3a3"
+    },
+    {
+      "id": "src-selftest.py",
+      "path": "scripts/swiftbuild/standins/selftest.py",
+      "sha256": "f0356f885d84daf01ac004e4e0628e9f28c95ff6d21c9a7649bd74c5f9790540"
+    },
+    {
+      "id": "src-xcstringstool.py",
+      "path": "scripts/swiftbuild/standins/xcstringstool.py",
+      "sha256": "9d62f40539efd444a1628885ec808495a3e451de1d809c8edb8e41cad51bf1f9"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "build investigation"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim"
+      ],
+      "output_ids": [
+        "exe-ios"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "macho-ios"
+      ],
+      "output_ids": [
+        "exe-ios"
+      ]
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim",
+        "assert-ios",
+        "assert-sim"
+      ],
+      "output_ids": [
+        "bundle-ios-Assets.car",
+        "bundle-ios-BadgeView.nib",
+        "bundle-ios-Info.plist",
+        "bundle-ios-ar.lproj/Localizable.strings",
+        "bundle-ios-ar.lproj/Localizable.stringsdict",
+        "bundle-ios-en.lproj/Localizable.strings",
+        "bundle-ios-en.lproj/Localizable.stringsdict",
+        "bundle-ios-fr.lproj/Localizable.strings",
+        "bundle-ios-fr.lproj/Localizable.stringsdict",
+        "bundle-ios-ja.lproj/Localizable.strings",
+        "bundle-ios-ja.lproj/Localizable.stringsdict",
+        "bundle-sim-Assets.car",
+        "bundle-sim-BadgeView.nib",
+        "bundle-sim-Info.plist",
+        "bundle-sim-ar.lproj/Localizable.strings",
+        "bundle-sim-ar.lproj/Localizable.stringsdict",
+        "bundle-sim-en.lproj/Localizable.strings",
+        "bundle-sim-en.lproj/Localizable.stringsdict",
+        "bundle-sim-fr.lproj/Localizable.strings",
+        "bundle-sim-fr.lproj/Localizable.stringsdict",
+        "bundle-sim-ja.lproj/Localizable.strings",
+        "bundle-sim-ja.lproj/Localizable.stringsdict"
+      ],
+      "reason": "supported subset only: images, colours, legacy iOS app icon (actool); xcstrings (xcstringstool); one iOS XIB shape (ibtool). Runtime loading of the outputs is unverified"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "a resource bundle and a bare executable; no .app is assembled"
+    },
+    "signing": {
+      "status": "pass",
+      "command_ids": [
+        "sign-adhoc",
+        "build-native-mac"
+      ],
+      "output_ids": [
+        "exe-ios-adhoc-signed",
+        "exe-native-mac-signed"
+      ],
+      "reason": "ad hoc signatures by rcodesign on bare executables only (SwiftPM native backend debug entitlements step for a macOS target, and a direct call). Swift Build's own CodeSign step uses the absolute path /usr/bin/codesign and is not intercepted"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-unsupported-asset-type",
+      "stage": "resource_processing",
+      "description": "a .dataset in the catalogue",
+      "command_id": "build-neg-dataset",
+      "expected_failure": "error: unsupported asset type '.dataset'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unsupported-vector",
+      "stage": "resource_processing",
+      "description": "a PDF image set in the catalogue",
+      "command_id": "build-neg-pdf",
+      "expected_failure": "unsupported image set variant in Vector-PDF.imageset: image format",
+      "result": "pass"
+    },
+    {
+      "id": "neg-storyboard",
+      "stage": "resource_processing",
+      "description": "a storyboard resource",
+      "command_id": "build-neg-storyboard",
+      "expected_failure": "storyboards (--compilation-directory, --link, .storyboard) are not supported",
+      "result": "pass"
+    },
+    {
+      "id": "neg-xcstrings-version",
+      "stage": "resource_processing",
+      "description": "a string catalogue with version 9.9",
+      "command_id": "build-neg-xcstrings",
+      "expected_failure": "unsupported catalogue version",
+      "result": "pass"
+    },
+    {
+      "id": "neg-codesign-identity",
+      "stage": "signing",
+      "description": "codesign with a non-ad-hoc identity",
+      "command_id": "sign-refused",
+      "expected_failure": "only the ad-hoc identity",
+      "result": "pass"
+    },
+    {
+      "id": "neg-copystrings-linux",
+      "stage": "resource_processing",
+      "description": "Swift Build without patch 0004 (builtin-copyStrings on xcstringstool output)",
+      "command_id": "build-ios-without-0004",
+      "expected_failure": "no --inputencoding specified and could not detect encoding from input file",
+      "result": "pass"
+    },
+    {
+      "id": "neg-native-mac-no-codesign",
+      "stage": "signing",
+      "description": "SwiftPM native backend, macOS debug, no codesign on PATH",
+      "command_id": "build-native-mac-nocodesign",
+      "expected_failure": "unable to spawn",
+      "result": "pass"
+    },
+    {
+      "id": "neg-native-backend",
+      "stage": "resource_processing",
+      "description": "SwiftPM native backend spawns none of the tools (resources copied raw, no generated symbols)",
+      "command_id": "build-native-ios",
+      "expected_failure": "type 'LocalizedStringResource' has no member 'localizable'",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Swift Build (patches 0001, 0002 and 0004) builds examples/swiftpm-resources for iOS device and simulator with real Linux actool (viraptor), xcstringstool (l10n.py) and ibtool (xib2nib.py) stand-ins on DEVELOPER_DIR/usr/bin; the bundle holds Assets.car, binary .strings/.stringsdict and a .nib that match the standalone tool output. Unsupported asset kinds, storyboards and bad catalogues fail the build with explicit diagnostics. Partial: narrow subset, approximate symbol files, codesign unreachable from Swift Build, nothing executed."
+  }
+}

@@ -1,0 +1,114 @@
+=== codesign -dv $TMP/signed/lld-pac-ios.exe rc=1
+  out $TMP/signed/lld-pac-ios.exe: code object is not signed at all
+=== codesign -s - -f $TMP/signed/lld-pac-ios.exe rc=0
+=== codesign --verify --strict --verbose=2 $TMP/signed/lld-pac-ios.exe rc=0
+  out $TMP/signed/lld-pac-ios.exe: valid on disk
+  out $TMP/signed/lld-pac-ios.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/lld-pac-iossim.exe rc=0
+  out Executable=$TMP/signed/lld-pac-iossim.exe
+  out Identifier=pac-iossim.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/lld-pac-iossim.exe rc=0
+  out $TMP/signed/lld-pac-iossim.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/lld-pac-iossim.exe rc=0
+  out $TMP/signed/lld-pac-iossim.exe: valid on disk
+  out $TMP/signed/lld-pac-iossim.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/lld-pac-macos.exe rc=0
+  out Executable=$TMP/signed/lld-pac-macos.exe
+  out Identifier=pac-macos.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/lld-pac-macos.exe rc=0
+  out $TMP/signed/lld-pac-macos.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/lld-pac-macos.exe rc=0
+  out $TMP/signed/lld-pac-macos.exe: valid on disk
+  out $TMP/signed/lld-pac-macos.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/lld-pacsw-ios.exe rc=1
+  out $TMP/signed/lld-pacsw-ios.exe: code object is not signed at all
+=== codesign -s - -f $TMP/signed/lld-pacsw-ios.exe rc=0
+=== codesign --verify --strict --verbose=2 $TMP/signed/lld-pacsw-ios.exe rc=0
+  out $TMP/signed/lld-pacsw-ios.exe: valid on disk
+  out $TMP/signed/lld-pacsw-ios.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/lld-pacsw-macos.exe rc=0
+  out Executable=$TMP/signed/lld-pacsw-macos.exe
+  out Identifier=pacsw-macos.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=712 flags=0x20002(adhoc,linker-signed) hashes=19+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/lld-pacsw-macos.exe rc=0
+  out $TMP/signed/lld-pacsw-macos.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/lld-pacsw-macos.exe rc=0
+  out $TMP/signed/lld-pacsw-macos.exe: valid on disk
+  out $TMP/signed/lld-pacsw-macos.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/apple-pac-ios.exe rc=1
+  out $TMP/signed/apple-pac-ios.exe: code object is not signed at all
+=== codesign -s - -f $TMP/signed/apple-pac-ios.exe rc=0
+=== codesign --verify --strict --verbose=2 $TMP/signed/apple-pac-ios.exe rc=0
+  out $TMP/signed/apple-pac-ios.exe: valid on disk
+  out $TMP/signed/apple-pac-ios.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/apple-pac-iossim.exe rc=0
+  out Executable=$TMP/signed/apple-pac-iossim.exe
+  out Identifier=pac-iossim.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=519 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/apple-pac-iossim.exe rc=0
+  out $TMP/signed/apple-pac-iossim.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/apple-pac-iossim.exe rc=0
+  out $TMP/signed/apple-pac-iossim.exe: valid on disk
+  out $TMP/signed/apple-pac-iossim.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/apple-pac-macos.exe rc=0
+  out Executable=$TMP/signed/apple-pac-macos.exe
+  out Identifier=pac-macos.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=518 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/apple-pac-macos.exe rc=0
+  out $TMP/signed/apple-pac-macos.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/apple-pac-macos.exe rc=0
+  out $TMP/signed/apple-pac-macos.exe: valid on disk
+  out $TMP/signed/apple-pac-macos.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/apple-pacsw-ios.exe rc=1
+  out $TMP/signed/apple-pacsw-ios.exe: code object is not signed at all
+=== codesign -s - -f $TMP/signed/apple-pacsw-ios.exe rc=0
+=== codesign --verify --strict --verbose=2 $TMP/signed/apple-pacsw-ios.exe rc=0
+  out $TMP/signed/apple-pacsw-ios.exe: valid on disk
+  out $TMP/signed/apple-pacsw-ios.exe: satisfies its Designated Requirement
+=== codesign -dv $TMP/signed/apple-pacsw-macos.exe rc=0
+  out Executable=$TMP/signed/apple-pacsw-macos.exe
+  out Identifier=pacsw-macos.exe
+  out Format=Mach-O thin (arm64e)
+  out CodeDirectory v=20400 size=584 flags=0x20002(adhoc,linker-signed) hashes=15+0 location=embedded
+  out Signature=adhoc
+  out Info.plist=not bound
+  out TeamIdentifier=not set
+  out Sealed Resources=none
+  out Internal requirements=none
+=== codesign -s - -f $TMP/signed/apple-pacsw-macos.exe rc=0
+  out $TMP/signed/apple-pacsw-macos.exe: replacing existing signature
+=== codesign --verify --strict --verbose=2 $TMP/signed/apple-pacsw-macos.exe rc=0
+  out $TMP/signed/apple-pacsw-macos.exe: valid on disk
+  out $TMP/signed/apple-pacsw-macos.exe: satisfies its Designated Requirement

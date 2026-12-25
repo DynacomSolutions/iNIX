@@ -1,0 +1,59 @@
+===== DB830 BEGIN =====
+== runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+macos 26.5
+== 14:03:42.708 kickstart -k com.apple.CoreSimulator.bridge: rc 0
+== bridge pid 2406
+== 14:04:05.718 open: com.apple.Preferences: 2641
+== stream lines    70368
+== BEFORE 2026-11-14 14:03:43.923 Db runningboardd[2117:2d5b] [com.apple.runningboard:monitor] Decrementing suppression state to 0 for osservice<com.apple.usernotificationsd>
+== BEFORE 2026-11-14 14:03:43.923 Db runningboardd[2117:2d5b] [com.apple.runningboard:monitor] END suppressing state updates for osservice<com.apple.usernotificationsd>
+== BEFORE 2026-11-14 14:03:43.984 Df runningboardd[2117:2d5b] [com.apple.libxpc.OSLaunchdJob:all] 439044FE-112B-43A3-987F-2D3D98AA1FB4 monitor: got an update with info exited, exit reason namespace=2 code=9
+== 2026-11-14 14:03:43.984 Df runningboardd[2117:2d5b] [com.apple.runningboard:ttl] [osservice<com.apple.CoreSimulator.bridge>:2145] termination reported by launchd (2, 9, 9)
+== 2026-11-14 14:03:43.984 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] Removing process: [osservice<com.apple.CoreSimulator.bridge>:2145]
+== 2026-11-14 14:03:43.985 I  runningboardd[2117:2d5b] [com.apple.runningboard:job] Cleaning out [osservice<com.apple.CoreSimulator.bridge>:2145] from job manager
+== 2026-11-14 14:03:43.985 Df runningboardd[2117:2d5b] [com.apple.runningboard:general] removeJobWithInstance called for identity without existing job [osservice<com.apple.CoreSimulator.bridge>:2145]
+== 2026-11-14 14:03:43.985 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] Removing assertions for terminated process: [osservice<com.apple.CoreSimulator.bridge>:2145]
+== 2026-11-14 14:03:43.985 I  runningboardd[2117:2d5b] [com.apple.runningboard:process] Ended tracking state for process identity osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:43.985 Df runningboardd[2117:2cd5] [com.apple.runningboard:process] Notifying connection [osservice<com.apple.SpringBoard>:2114] that process [osservice<com.apple.CoreSimulator.bridge>:2145] exited with context <RBSProcessExitContext| specific, status:<RBSProcessExitStatus| domain:signal(2) code:SIGKILL(9)>>
+== 2026-11-14 14:03:43.985 Db runningboardd[2117:2cd7] [com.apple.runningboard:monitor] Sending state update for osservice<com.apple.CoreSimulator.bridge>: <RBSProcessState| task:none debug:none terminationResistance:None cpuRole:None>
+== 2026-11-14 14:03:43.985 Db runningboardd[2117:2cd7] [com.apple.runningboard:monitor] BEGIN suppressing state updates for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:43.985 Db runningboardd[2117:2cd7] [com.apple.runningboard:monitor] Incrementing suppression state to 1 for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:44.089 Db runningboardd[2117:2cd5] [com.apple.runningboard:monitor] Decrementing suppression state to 0 for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:44.089 Db runningboardd[2117:2cd5] [com.apple.runningboard:monitor] END suppressing state updates for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:47.608 I  runningboardd[2117:2d5b] [com.apple.runningboard:general] no additional launch properties found for com.apple.CoreSimulator.bridge
+== 2026-11-14 14:03:47.608 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] _resolveProcessWithIdentifier pid 2406 euid 501 auid 501
+== 2026-11-14 14:03:47.608 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] Resolved pid 2406 to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.608 Df runningboardd[2117:2d5b] [com.apple.runningboard:general] Full encoding handle [osservice<com.apple.CoreSimulator.bridge>:2406], with data 57c71cde00000966, and pid 2406
+== 2026-11-14 14:03:47.608 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] is not RunningBoard jetsam managed.
+== 2026-11-14 14:03:47.609 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] This process will not be managed.
+== 2026-11-14 14:03:47.609 Db runningboardd[2117:2d5b] [com.apple.runningboard:connection] [osservice<com.apple.SpringBoard>:2114] query resolved to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.609 Df runningboardd[2117:2d59] [com.apple.runningboard:ttl] Executing launch request for osservice<com.apple.CoreSimulator.bridge> (FBProcess) from requestor: [osservice<com.apple.SpringBoard>:2114]
+== 2026-11-14 14:03:47.609 I  runningboardd[2117:2d59] [com.apple.runningboard:process] osservice<com.apple.CoreSimulator.bridge> is already running as (null) which doesn't match requiredExistingProcess of 2406
+== 2026-11-14 14:03:47.609 I  runningboardd[2117:2d59] [com.apple.runningboard:general] no additional launch properties found for com.apple.CoreSimulator.bridge
+== 2026-11-14 14:03:47.609 Df runningboardd[2117:2d59] [com.apple.runningboard:process] _resolveProcessWithIdentifier pid 2406 euid 501 auid 501
+== 2026-11-14 14:03:47.609 Df runningboardd[2117:2d59] [com.apple.runningboard:process] Resolved pid 2406 to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.610 Df runningboardd[2117:2d59] [com.apple.runningboard:general] Full encoding handle [osservice<com.apple.CoreSimulator.bridge>:2406], with data 5496dab600000966, and pid 2406
+== 2026-11-14 14:03:47.610 Df runningboardd[2117:2d59] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] is not RunningBoard jetsam managed.
+== 2026-11-14 14:03:47.610 Df runningboardd[2117:2d59] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] This process will not be managed.
+== 2026-11-14 14:03:47.610 Db runningboardd[2117:2d59] [com.apple.runningboard:connection] [osservice<com.apple.SpringBoard>:2114] query resolved to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.610 I  runningboardd[2117:2d59] [com.apple.runningboard:general] no additional launch properties found for com.apple.CoreSimulator.bridge
+== 2026-11-14 14:03:47.610 Df runningboardd[2117:2d59] [com.apple.runningboard:process] _resolveProcessWithIdentifier pid 2406 euid 501 auid 501
+== 2026-11-14 14:03:47.610 Df runningboardd[2117:2d59] [com.apple.runningboard:process] Resolved pid 2406 to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d59] [com.apple.runningboard:general] Full encoding handle [osservice<com.apple.CoreSimulator.bridge>:2406], with data 521ef61600000966, and pid 2406
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d59] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] is not RunningBoard jetsam managed.
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d59] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] This process will not be managed.
+== 2026-11-14 14:03:47.611 I  runningboardd[2117:2d5b] [com.apple.runningboard:general] no additional launch properties found for com.apple.CoreSimulator.bridge
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] _resolveProcessWithIdentifier pid 2406 euid 501 auid 501
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] Resolved pid 2406 to [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:general] Full encoding handle [osservice<com.apple.CoreSimulator.bridge>:2406], with data 400ea1eb00000966, and pid 2406
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] is not RunningBoard jetsam managed.
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:process] [osservice<com.apple.CoreSimulator.bridge>:2406] This process will not be managed.
+== 2026-11-14 14:03:47.611 Df runningboardd[2117:2d5b] [com.apple.runningboard:ttl] Now tracking process: [osservice<com.apple.CoreSimulator.bridge>:2406]
+== 2026-11-14 14:03:47.612 Db runningboardd[2117:2cd5] [com.apple.runningboard:monitor] Sending state update for osservice<com.apple.CoreSimulator.bridge>: <RBSProcessState| task:running debug:none terminationResistance:None cpuRole:None>
+== 2026-11-14 14:03:47.612 Db runningboardd[2117:2cd5] [com.apple.runningboard:monitor] BEGIN suppressing state updates for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:47.612 Db runningboardd[2117:2cd5] [com.apple.runningboard:monitor] Incrementing suppression state to 1 for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:47.612 Df runningboardd[2117:2d5b] [com.apple.runningboard:general] [osservice<com.apple.CoreSimulator.bridge>:2406] reported to RB as running
+== 2026-11-14 14:03:47.717 Db runningboardd[2117:2d5b] [com.apple.runningboard:monitor] Decrementing suppression state to 0 for osservice<com.apple.CoreSimulator.bridge>
+== 2026-11-14 14:03:47.717 Db runningboardd[2117:2d5b] [com.apple.runningboard:monitor] END suppressing state updates for osservice<com.apple.CoreSimulator.bridge>
+== 47 lines name the bridge
+===== DB830 END =====

@@ -1,0 +1,135 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.example.ssuprobe
+    intents:
+    - metadata:
+        name: OpenNotesIntent_0
+        title: Open notes
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中打开备忘录
+          - 在${+applicationName}中显示我的备忘录
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Abrir notas em ${+applicationName}'
+          - '{${+prefix} }Mostrar minhas notas em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Open the notes in ${+applicationName}
+          - Show my notes in ${+applicationName}
+        - locale: fr-CA
+          utterances:
+          - Ouvre les notes dans ${+applicationName}
+          - Affiche mes notes dans ${+applicationName}
+    - metadata:
+        name: ShowNoteIntent_1
+        title: Show note
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中显示${NoteEntity}
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Mostrar ${NoteEntity} em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Show ${NoteEntity} in ${+applicationName}
+        - locale: fr-CA
+          utterances:
+          - Affiche ${NoteEntity} dans ${+applicationName}
+    - metadata:
+        name: NewNoteIntent_2
+        title: New note
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances:
+          - 在${+applicationName}中创建${NoteKind}备忘录
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }Criar uma nota ${NoteKind} em ${+applicationName}'
+        - locale: en-GB
+          utterances:
+          - Create a ${NoteKind} note in ${+applicationName}
+        - locale: fr-CA
+          utterances:
+          - Crée une note ${NoteKind} dans ${+applicationName}
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: zh-Hans
+          utterances: []
+        - locale: pt-BR
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+        - locale: en-GB
+          utterances: []
+        - locale: fr-CA
+          utterances: []
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - SSU 探针
+  - locale: pt-BR
+    synomyms:
+    - Sonda SSU
+  - locale: en-GB
+    synomyms:
+    - SSU Probe
+  - locale: fr-CA
+    synomyms:
+    - Sonde SSU
+- name: NoteKind
+  type: ssu/parameter
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - 文本
+    - 清单
+  - locale: pt-BR
+    synomyms:
+    - Texto
+    - Lista de verificação
+  - locale: en-GB
+    synomyms:
+    - Text
+    - Checklist
+  - locale: fr-CA
+    synomyms:
+    - Texte
+    - Liste de vérification
+- name: NoteEntity
+  type: ssu/parameter
+  definitions:
+  - locale: zh-Hans
+    synomyms:
+    - 备忘录
+  - locale: pt-BR
+    synomyms:
+    - Nota
+  - locale: en-GB
+    synomyms:
+    - Note
+  - locale: fr-CA
+    synomyms:
+    - Note
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: pt-BR
+    synomyms:
+      $ref: ssu://Resources/prefix/pt.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: pt-BR
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/pt.yaml

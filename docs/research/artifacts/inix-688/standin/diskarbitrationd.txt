@@ -1,0 +1,65 @@
+# 10.INIX-688: diskarbitrationd and configd as lshost jobs under dxrun (2026-11-06). Lines from lshost and dxrun, objc lines dropped.
+## da1: diskarbitrationd alone, as root
+lshost: spawned /usr/libexec/diskarbitrationd pid 1279298
+lshost: msg id 0x400000cf size 224 name "com.apple.logd" from pid 1279298 ver 2148762946
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.system.notification_center" from pid 1279298 ver 2148762946
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.SystemConfiguration.configd" from pid 1279298 ver 2148762946
+lshost: unknown "com.apple.SystemConfiguration.configd" (0x400000cf)
+lshost: msg id 0x400000ce size 196 name "com.apple.DiskArbitration.diskarbitrationd" from pid 1279298 ver 2148762946
+lshost: check-in "com.apple.DiskArbitration.diskarbitrationd"
+lshost: msg id 0x400000cf size 248 name "com.apple.SystemConfiguration.configd" from pid 1279298 ver 2148762946
+lshost: unknown "com.apple.SystemConfiguration.configd" (0x400000cf)
+lshost: service pid 1279298 exited status 0x4600
+## da2: configd (plist: no arguments) and diskarbitrationd, both root
+lshost: spawned /usr/libexec/configd pid 1336838
+lshost: spawned /usr/libexec/diskarbitrationd pid 1338076
+lshost: msg id 0x400000cf size 224 name "com.apple.logd" from pid 1338076 ver 2148821724
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.system.notification_center" from pid 1338076 ver 2148821724
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.SystemConfiguration.configd" from pid 1338076 ver 2148821724
+lshost: look-up "com.apple.SystemConfiguration.configd"
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x80146adc x1=0x700c143b4 x2=0x7f7442e7c820 x3=0xfffffffffffffff7
+*** configd (daemon) failed to start, received signal=6
+lshost: service pid 1336838 exited status 0x4600
+lshost: service pid 1338076 exited status 0x85
+## da3: configd -d and diskarbitrationd, both root
+lshost: spawned /usr/libexec/configd pid 1460074
+lshost: spawned /usr/libexec/diskarbitrationd pid 1461237
+lshost: msg id 0x400000ce size 192 name "com.apple.SystemConfiguration.configd" from pid 1460074 ver 2148943722
+lshost: check-in "com.apple.SystemConfiguration.configd"
+lshost: msg id 0x400000cf size 224 name "com.apple.logd" from pid 1460074 ver 2148943722
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000ce size 200 name "com.apple.SystemConfiguration.configd.watchdog" from pid 1460074 ver 2148943722
+lshost: check-in "com.apple.SystemConfiguration.configd.watchdog"
+lshost: msg id 0x400000cf size 248 name "com.apple.system.notification_center" from pid 1460074 ver 2148943722
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x400000cf size 224 name "com.apple.logd" from pid 1461237 ver 2148944885
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.system.notification_center" from pid 1461237 ver 2148944885
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x400000cf size 248 name "com.apple.SystemConfiguration.configd" from pid 1461237 ver 2148944885
+lshost: look-up "com.apple.SystemConfiguration.configd"
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x80164bf5 x1=0x701010374 x2=0x7f943e67b7f0 x3=0xfffffffffffffff7
+  x4=0x0 x5=0x0 x6=0x74 x7=0xc90
+  x8=0x1 x9=0xfffffffffffff x10=0xfffffffffffffff x11=0xfffffffffffff
+lshost: service pid 1461237 exited status 0x85
+## da4: configd -d (root) and diskarbitrationd not root
+diskarbitrationd: permission denied.
+lshost: service pid 1528151 exited status 0x4d00
+## the trap's return addresses minus 4, by simsym.py (symbol tables only)
+0x1801d1dd8 libxpc.dylib`__xpc_interface_routine+0x240
+0x1801d4504 libxpc.dylib`_bootstrap_look_up3+0x110
+0x1801d43c8 libxpc.dylib`_bootstrap_look_up2+0x2c
+0x181a26db4 SystemConfiguration`___SCDynamicStoreServerPort+0xa4
+0x181a26cd4 SystemConfiguration`___updateServerPort_block_invoke+0x8c
+0x181a26c00 SystemConfiguration`_updateServerPort+0xb8
+0x181a25e54 SystemConfiguration`___SCDynamicStoreAddSession+0x8c
+0x181a2514c SystemConfiguration`___SCDynamicStoreNormalize+0xe8
+0x181a282b8 SystemConfiguration`___SCDynamicStoreCopyValueCommon+0x54
+0x181a3941c SystemConfiguration`_SCDynamicStoreCopyConsoleUser+0x80
+0x18020d86c libxpc.dylib`__xpc_interface_routine.cold.2+0x1c

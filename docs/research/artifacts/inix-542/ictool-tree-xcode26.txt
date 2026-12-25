@@ -1,0 +1,189 @@
+=====RUN fillonly-blue tree rc=0 png=252774
+--- stderr (5235 bytes)
+(renderer
+  (root-texture (size 1024 1024)
+    (layer
+      (contents
+        (draw-layer
+          (clip (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+            (corner-radius "266.24") (rect "0 0 1024 1024"))
+          (layer non-normal-blend
+            (contents
+              (draw (CTM [1 0; 0 1; 0 0]) (rect "0 0 1024 1024")
+                (start-point "0 102.4") (end-point "0 921.6")
+                (color-space "display-p3")
+                (axial-gradient "rgb(0.185791, 0.3479, 0.60791) rgb(0.185791, 0.3479, 0.60791)"))
+              (draw-layer/detached (blend plus_lighter) (CTM [1 0; 0 1; 0 0])
+                (layer
+                  (contents
+                    (draw (alpha 0.0800171)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (color "rgb(1, 1, 1)")))))
+              (draw-layer/detached (CTM [1 0; 0 1; 0 0])
+                (layer
+                  (contents
+                    (draw (alpha 0.600098)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (center "512 512") (angle "-2.35619")
+                      (conic-gradient "rgb(1.09961, 1.09961, 1.09961) rgba(1.09961, 1.09961, 1.09961, 0.970703) rgba(1.09961, 1.09961, 1.09961, 0.884277) rgba(1.09961, 1.09961, 1.09961, 0.743652) rgba(1.09961, 1.09961, 1.09961, 0.554688) rgba(1.09961, 1.09961, 1.09961, 0.324463) rgba(1.09961, 1.09961, 1.09961, 0.0617981) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0.0617981) rgba(1.09961, 1.09961, 1.09961, 0.324463) rgba(1.09961, 1.09961, 1.09961, 0.554688) rgba(1.09961, 1.09961, 1.09961, 0.743652) rgba(1.09961, 1.09961, 1.09961, 0.884277) rgba(1.09961, 1.09961, 1.09961, 0.970703) rgb(1.09961, 1.09961, 1.09961)"))
+                    (draw (alpha 0.399902)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (center "512 512") (angle "0.785398")
+                      (conic-gradient "rgb(1.09961, 1.09961, 1.09961) rgba(1.09961, 1.09961, 1.09961, 0.93457) rgba(1.09961, 1.09961, 1.09961, 0.740234) rgba(1.09961, 1.09961, 1.09961, 0.424561) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0.424561) rgba(1.09961, 1.09961, 1.09961, 0.740234) rgba(1.09961, 1.09961, 1.09961, 0.93457) rgb(1.09961, 1.09961, 1.09961)"))))))))))))
+
+--- stdout (5 bytes)
+{
+
+}
+
+=====RUN sq-base tree rc=0 png=1164726
+--- stderr (8575 bytes)
+(renderer
+  (root-texture (size 1024 1024)
+    (layer
+      (contents
+        (draw (CTM [1 0; 0 1; 0 0]) (rect "256 256 512 512")
+          (image "placeholder(1, 512, 512, 1)")
+          (image-transform "matrix(512, 0; 0, 512; 256, 256)")
+          (interpolation "cubic-level") (uncached "true"))))))
+(renderer
+  (root-texture (size 1026 1026)
+    (layer
+      (contents
+        (draw-layer
+          (layer ignored-by-needs-bg
+            (contents
+              (draw-layer
+                (custom-filter #:type layer #:shader clampToEdges
+                  (border inf inf))
+                (layer ignored-by-needs-bg
+                  (contents
+                    (draw
+                      (clip-item
+                        (draw (CTM [1 0; 0 1; 1 1]) (rect "256 256 512 512")
+                          (image "placeholder(1, 512, 512, 1)")
+                          (image-transform "matrix(512, 0; 0, 512; 256, 256)")
+                          (interpolation "cubic-level") (uncached "true")))
+                      (CTM [1 0; 0 1; 1 1]) (rect "256 256 512 512")
+                      (color "rgb(0, 0, 0)"))))))
+            (filters
+              (distance (format 1) (edges 3) (distance 204.8 -204.8)))))))))
+(renderer
+  (root-texture (size 1024 1024)
+    (layer
+      (contents
+        (draw-layer
+          (layer ignored-by-needs-bg filter-scale (scale 0.46875)
+            (contents
+              (draw (CTM [0.46875 0; 0 0.46875; 0 0]) (rect "16 16 1024 1024")
+                (image "placeholder(2, 1024, 1024, 1)")
+                (image-transform "matrix(1024, 0; 0, 1024; 16, 16)")))
+            (filters
+              (blur
+                (radius 10.5 10.5))
+              (color-matrix
+                (alpha-multiply
+                  (color [0 0 0 1]))))))))))
+(renderer
+  (root-texture (size 1024 1024)
+    (layer
+      (contents
+        (draw-layer
+          (clip (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+            (corner-radius "266.24") (rect "0 0 1024 1024"))
+          (layer non-normal-blend
+            (contents
+              (draw (CTM [1 0; 0 1; 0 0]) (rect "0 0 1024 1024")
+                (start-point "0 102.4") (end-point "0 921.6")
+                (color-space "display-p3")
+                (axial-gradient "rgb(0.185791, 0.3479, 0.60791) rgb(0.185791, 0.3479, 0.60791)"))
+              (draw (alpha 0.0499878) (blend plus_darker) (CTM [1 0; 0 1; 0 0])
+                (rect "0 0 1024 1024")
+                (image "placeholder(385684697, 1024, 1024, 1)")
+                (image-transform "scale(1024)") (tint-color "rgb(0, 0, 0)"))
+              (draw
+                (clip-item
+                  (draw (CTM [1 0; 0 1; -1 -1]) (rect "1 1 1024 1024")
+                    (shader "simplifiedShapeAwareGradientMask(25.8, 0.5 1, 0.61 0.6, -409.6, 0.5, 256 256 512 512, image(placeholder(18446744072139680885, 1026, 1026, 1)))")))
+                (CTM [1 0; 0 1; 0 0]) (rect "0 0 1024 1024")
+                (image "placeholder(2, 1024, 1024, 1)")
+                (image-transform "scale(1024)"))
+              (draw (alpha 0.0299988) (blend plus_lighter)
+                (CTM [1 0; 0 1; -1 -1]) (rect "1 1 1024 1024")
+                (shader "glow(-42.38, 0, rgb(1, 1, 1), -409.6, 0.5, image(placeholder(18446744072139680885, 1026, 1026, 1)))"))
+              (draw (alpha 0.0800171) (blend plus_lighter)
+                (CTM [1 0; 0 1; -1 -1]) (rect "1 1 1024 1024")
+                (shader "glassHighlight(12, 8, -1.01, -1, 1, 1 -6.12323e-17, rgb(1, 1, 1), -409.6, 0.5, image(placeholder(18446744072139680885, 1026, 1026, 1)))"))
+              (draw (alpha 0.300049) (blend plus_lighter)
+                (CTM [1 0; 0 1; -1 -1]) (rect "1 1 1024 1024")
+                (shader "glassHighlight(12, 8, -0.309017, 0, 1, -0.707107 -0.707107, rgb(1, 1, 1), -409.6, 0.5, image(placeholder(18446744072139680885, 1026, 1026, 1)))"))
+              (draw-layer/detached (blend plus_lighter) (CTM [1 0; 0 1; 0 0])
+                (layer
+                  (contents
+                    (draw (alpha 0.0800171)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (color "rgb(1, 1, 1)")))))
+              (draw-layer/detached (CTM [1 0; 0 1; 0 0])
+                (layer
+                  (contents
+                    (draw (alpha 0.600098)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (center "512 512") (angle "-2.35619")
+                      (conic-gradient "rgb(1.09961, 1.09961, 1.09961) rgba(1.09961, 1.09961, 1.09961, 0.970703) rgba(1.09961, 1.09961, 1.09961, 0.884277) rgba(1.09961, 1.09961, 1.09961, 0.743652) rgba(1.09961, 1.09961, 1.09961, 0.554688) rgba(1.09961, 1.09961, 1.09961, 0.324463) rgba(1.09961, 1.09961, 1.09961, 0.0617981) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0.0617981) rgba(1.09961, 1.09961, 1.09961, 0.324463) rgba(1.09961, 1.09961, 1.09961, 0.554688) rgba(1.09961, 1.09961, 1.09961, 0.743652) rgba(1.09961, 1.09961, 1.09961, 0.884277) rgba(1.09961, 1.09961, 1.09961, 0.970703) rgb(1.09961, 1.09961, 1.09961)"))
+                    (draw (alpha 0.399902)
+                      (clip-layer inverse
+                        (layer
+                          (contents
+                            (draw (CTM [1 0; 0 1; 0 0])
+                              (corner-style "continuous")
+                              (corner-radius "266.24") (rect "0 0 1024 1024")
+                              (inner-distance "22") (color "rgb(1, 1, 1)")))))
+                      (CTM [1 0; 0 1; 0 0]) (corner-style "continuous")
+                      (corner-radius "266.24") (stroked-rect "0 0 1024 1024")
+                      (line-width "44") (center "512 512") (angle "0.785398")
+                      (conic-gradient "rgb(1.09961, 1.09961, 1.09961) rgba(1.09961, 1.09961, 1.09961, 0.93457) rgba(1.09961, 1.09961, 1.09961, 0.740234) rgba(1.09961, 1.09961, 1.09961, 0.424561) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0) rgba(1.09961, 1.09961, 1.09961, 0.424561) rgba(1.09961, 1.09961, 1.09961, 0.740234) rgba(1.09961, 1.09961, 1.09961, 0.93457) rgb(1.09961, 1.09961, 1.09961)"))))))))))))
+
+--- stdout (5 bytes)
+{
+
+}

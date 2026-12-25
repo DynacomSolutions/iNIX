@@ -1,0 +1,184 @@
+{
+ "schema_version": "syscaps-coverage-v1",
+ "package": "examples/system-caps",
+ "inventory": "docs/research/inix-003-api-inventory.csv",
+ "builds": {
+  "iphoneos": "iOS",
+  "iphonesimulator": "iOS",
+  "macosx": "macOS",
+  "appletvos": "tvOS",
+  "watchos": "watchOS",
+  "xros": "visionOS"
+ },
+ "capabilities": [
+  {
+   "id": "notifications",
+   "csv_id": "usernotifications",
+   "symbols": [
+    {
+     "name": "NotifyProbe",
+     "file": "Notifications.swift"
+    },
+    {
+     "name": "PushProbe",
+     "file": "Push.swift"
+    },
+    {
+     "name": "NotificationService",
+     "file": "../NotificationService/NotificationService.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "APNs delivery needs an APNs key and a device token; the extension runs only when a push arrives"
+  },
+  {
+   "id": "background",
+   "csv_id": "backgroundtasks",
+   "symbols": [
+    {
+     "name": "BackgroundProbe",
+     "file": "Background.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "unavailable",
+    "tvOS": "cross-compiled",
+    "watchOS": "unavailable",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "The system decides when tasks run; needs a device"
+  },
+  {
+   "id": "app-intents",
+   "csv_id": "appintents",
+   "symbols": [
+    {
+     "name": "OpenNoteIntent",
+     "file": "Intents.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "Metadata.appintents is produced by an Apple build tool that does not run on Linux; Shortcuts and Siri discovery need a device"
+  },
+  {
+   "id": "storekit",
+   "csv_id": "storekit",
+   "symbols": [
+    {
+     "name": "StoreProbe",
+     "file": "Store.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "Purchases need the StoreKit test session or a sandbox account"
+  },
+  {
+   "id": "cloudkit",
+   "csv_id": "cloudkit",
+   "symbols": [
+    {
+     "name": "CloudProbe",
+     "file": "Cloud.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "Needs an iCloud account and a provisioned container"
+  },
+  {
+   "id": "universal-links",
+   "csv_id": "universal-links",
+   "symbols": [
+    {
+     "name": "LinkProbe",
+     "file": "Links.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "Needs the apple-app-site-association file hosted over HTTPS and a device"
+  },
+  {
+   "id": "app-groups",
+   "csv_id": "app-groups",
+   "symbols": [
+    {
+     "name": "GroupProbe",
+     "file": "Groups.swift"
+    }
+   ],
+   "platforms": {
+    "iOS": "cross-compiled",
+    "macOS": "cross-compiled",
+    "tvOS": "cross-compiled",
+    "watchOS": "cross-compiled",
+    "visionOS": "cross-compiled"
+   },
+   "needs_apple": [
+    "entitlement provisioning",
+    "runtime",
+    "service"
+   ],
+   "note": "Needs the group in the provisioning profile; macOS 27 denies other teams' containers by default"
+  }
+ ]
+}

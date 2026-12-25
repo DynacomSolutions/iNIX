@@ -1,0 +1,336 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-087",
+  "created_utc": "2026-10-17T06:56:30Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "5f82829900b9e3fda1d3b5302f1609ccf58c3f49",
+    "dirty": true
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM native backend)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "fix_clang_headers.py",
+      "version": "INIX-087",
+      "sha256": "5a4e54ed6bb54e0ff799536126c39270945b70544993815a0350940970fa3801"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0-original",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, read-only use",
+        "retrieved_utc": "2026-10-17T06:56:30Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-6.4.1-clang-21-resource-headers",
+      "kind": "toolchain",
+      "sha256": "99d625c5cc96c0144972416883927b0aa07f15beecae547b5e2ceffa9f675a3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "swift.org Swift 6.4.1 Ubuntu 24.04 toolchain usr/lib/clang/21/include (tree hash over regular files)",
+        "retrieved_utc": "2026-10-17T06:56:30Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "xcode-26-clang-17-resource-headers",
+      "kind": "toolchain",
+      "sha256": "ec08a30c8525207ba3ed251e5b2863926d5593a1df2e3388f2fae37724650e56",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Xcode 26.0 stand-in disk image, usr/lib/clang/17/include, read by hfstar into scratch (negative experiment only)",
+        "retrieved_utc": "2026-10-17T06:56:30Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "clang-imports-package",
+      "kind": "fixture",
+      "sha256": "0f4e627a81cab1887728013610f7326e9fe6b72957edbac0789b19c6ba4bfb0d",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scratch package importing AVFoundation, CoreLocation, UIKit or AppKit",
+        "retrieved_utc": "2026-10-17T06:56:30Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "fixed-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$SCRATCH/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "0af48f798610ebb5d578a3e742a5d790bb83960974529a32462b9d5c9b589fdc",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-sim",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$SCRATCH/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "9d2b20e1d5b0814d5e75013d73de41e0b63fd629c79be50cba31561c457236e2",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$SCRATCH/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "b0b2bc4c9dfd1d8b470bc72495806084909260651ee5a5296dd12d9b49e87585",
+      "log_sanitised": true
+    },
+    {
+      "id": "fixed-mac-rel",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$SCRATCH/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "release"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "e6137edaf37ae764cdc951358e5ad1c25f7d1947c022b4a6e1adf8e240894725",
+      "log_sanitised": true
+    },
+    {
+      "id": "orig-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$HOME/.swiftpm/swift-sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "a4249adb60652cc3c41a916351bc6e5ca52ebd9aa578cf76d382b5dff320f388",
+      "log_sanitised": true
+    },
+    {
+      "id": "orig-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$HOME/.swiftpm/swift-sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "145a4129768fd0054ccf39253539df4555cf65e12f902e13679d8fae06ed5c18",
+      "log_sanitised": true
+    },
+    {
+      "id": "x17-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$SCRATCH/sdks17",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:30Z",
+      "log_sha256": "3a0ee261e73d880fa574cd1defda25f476e4979d22e5b9594838a579f1c19f31",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-fixed-ios",
+      "path": "b-fixed-ios/arm64-apple-ios/debug/ClangImports",
+      "sha256": "a9031ea317914d72c8ec8bd9ae915784e4a0b06c7eeebf53c165bce103eb7180"
+    },
+    {
+      "id": "bin-fixed-sim",
+      "path": "b-fixed-sim/arm64-apple-ios-simulator/debug/ClangImports",
+      "sha256": "dd4b1ab9964eb72787a562972901c5a5627aa2ac04af62af376ceb9c92a6b9b7"
+    },
+    {
+      "id": "bin-fixed-mac-rel",
+      "path": "b-fixed-mac-rel/arm64-apple-macosx/release/ClangImports",
+      "sha256": "0a7312a9c8587ebd9970af20436fcea55e4ac4f1b15cf8fecff2cac3f7604147"
+    },
+    {
+      "id": "headers-clang21",
+      "path": "sdks/darwin.artifactbundle/.../usr/lib/clang/21/include",
+      "sha256": "99d625c5cc96c0144972416883927b0aa07f15beecae547b5e2ceffa9f675a3e"
+    },
+    {
+      "id": "headers-clang17",
+      "path": "clang17/inc",
+      "sha256": "ec08a30c8525207ba3ed251e5b2863926d5593a1df2e3388f2fae37724650e56"
+    },
+    {
+      "id": "pkg-sources",
+      "path": "pkg/Sources/ClangImports/main.swift",
+      "sha256": "0f4e627a81cab1887728013610f7326e9fe6b72957edbac0789b19c6ba4bfb0d"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "build investigation"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "fixed-ios",
+        "fixed-sim",
+        "fixed-mac-rel"
+      ],
+      "output_ids": [
+        "bin-fixed-ios",
+        "bin-fixed-sim",
+        "bin-fixed-mac-rel"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "fixed-ios",
+        "fixed-sim",
+        "fixed-mac-rel"
+      ],
+      "output_ids": [
+        "bin-fixed-ios",
+        "bin-fixed-sim",
+        "bin-fixed-mac-rel"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no resources in the probe package"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bare executables only"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "macOS debug link needs codesign (fixed-mac); release avoids it"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-original-ios",
+      "stage": "compile",
+      "description": "original bundle, iOS, import AVFoundation and CoreLocation",
+      "command_id": "orig-ios",
+      "expected_failure": "'stdbool.h' file not found; _c_standard_library_obsolete requires feature found_incompatible_headers__check_search_paths",
+      "result": "pass"
+    },
+    {
+      "id": "neg-original-macos",
+      "stage": "compile",
+      "description": "original bundle, macOS, same imports",
+      "command_id": "orig-mac",
+      "expected_failure": "_c_standard_library_obsolete requires feature found_incompatible_headers__check_search_paths",
+      "result": "pass"
+    },
+    {
+      "id": "neg-clang17-headers",
+      "stage": "compile",
+      "description": "Xcode 26 clang 17 headers in place of clang 21 (swiftc 6.4.1 embeds clang 21)",
+      "command_id": "x17-ios",
+      "expected_failure": "arm_neon.h: incompatible constant for this __builtin_neon function",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "Adding the Swift 6.4.1 toolchain's clang 21 resource headers as usr/lib/clang/21/include and pointing usr/lib/swift/clang at them lets Swift import AVFoundation, CoreLocation, UIKit (iOS device and simulator) and AppKit (macOS release) through native SwiftPM with no -Xcc flag. The original bundle fails with stdbool.h not found, and Xcode 26 clang 17 headers fail in arm_neon.h under swiftc's clang 21. Compile and link only; nothing was run."
+  }
+}

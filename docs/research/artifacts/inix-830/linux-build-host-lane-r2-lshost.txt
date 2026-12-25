@@ -1,0 +1,23 @@
+===== OSS830 BEGIN =====
+== linux sim-launch rc 0
+== osprobe
+osp: start
+osp: self pid 3149363 classes handle yes identifier yes properties yes pipe yes
+osp: dev.inix.osprobe830.mach currentProcess [anon<osprobe>:3149363]
+osp: dev.inix.osprobe830.mach handle [anon<osprobe>:3149363] error none
+osp: dev.inix.osprobe830.mach identity anon<osprobe>
+osp: dev.inix.osprobe830.mach properties (nil) error Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error"
+osp: dev.inix.osprobe830.mach wire 0x2c8 rc 5 reply (none)
+osp: done
+osp: check-in dev.inix.osprobe830.checkin kr 0x0
+osp: start
+osp: self pid 3150430 classes handle yes identifier yes properties yes pipe yes
+osp: dev.inix.osprobe830.checkin currentProcess [anon<osprobe>:3150430]
+osp: dev.inix.osprobe830.checkin handle [anon<osprobe>:3150430] error none
+osp: dev.inix.osprobe830.checkin identity anon<osprobe>
+osp: dev.inix.osprobe830.checkin properties (nil) error Error Domain=NSPOSIXErrorDomain Code=5 "Input/output error"
+osp: dev.inix.osprobe830.checkin wire 0x2c8 rc 5 reply (none)
+osp: done
+== lshost
+crashes 0
+===== OSS830 END =====

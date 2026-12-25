@@ -1,0 +1,1187 @@
+{
+ "front": "gen",
+ "files": [
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/BlendingShaders.metal",
+   "status": "refused",
+   "reason": "line 85: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/CLAHE.metal",
+   "status": "refused",
+   "reason": "line 88: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/ColorConversionShaders.metal",
+   "status": "refused",
+   "reason": "line 89: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/Halftone.metal",
+   "status": "refused",
+   "reason": "line 88: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/HighPassSkinSmoothing.metal",
+   "status": "refused",
+   "reason": "line 87: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/LensBlur.metal",
+   "status": "refused",
+   "reason": "line 88: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/Shaders.metal",
+   "status": "refused",
+   "reason": "line 87: templates are not supported (at 'template')"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "MetalPetalExamples/Shared/Shaders.metal",
+   "status": "refused",
+   "reason": "line 88: templates are not supported (at 'template')"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AdaptiveThreshold.metal",
+   "status": "refused",
+   "reason": "builtin step (line 30)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AddBlend.metal",
+   "status": "refused",
+   "reason": "statement if (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AlphaBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BlendShaderTypes.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BrightnessAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BulgeDistortion.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/CGAColorspace.metal",
+   "status": "refused",
+   "reason": "rule 'instcombine.fdiv_const' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ChromaKey.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ChromaKeyBlend.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorBlend.metal",
+   "status": "refused",
+   "reason": "builtin setlum (line 51)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorBurnBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorDodgeBlend.metal",
+   "status": "refused",
+   "reason": "rule 'builtin.math.clamp' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorInversion.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorLocalBinaryPattern.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 28)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorMatrixFilter.metal",
+   "status": "refused",
+   "reason": "matrices"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorSwizzle.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColourFASTFeatureDetection.metal",
+   "status": "refused",
+   "reason": "rule 'entry.vertex' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ContrastAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Convolution3x3.metal",
+   "status": "refused",
+   "reason": "matrices"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Crosshatch.metal",
+   "status": "refused",
+   "reason": "statement if (line 58)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DarkenBlend.metal",
+   "status": "refused",
+   "reason": "the output for this source has not been compared byte-for-byte with Xcode 26.0 and 27.0"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DifferenceBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DissolveBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DivideBlend.metal",
+   "status": "refused",
+   "reason": "statement if (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ExclusionBlend.metal",
+   "status": "refused",
+   "reason": "the output for this source has not been compared byte-for-byte with Xcode 26.0 and 27.0"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ExposureAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/FalseColor.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/GammaAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/GlassSphere.metal",
+   "status": "refused",
+   "reason": "builtin distance (line 58)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HalfTone.metal",
+   "status": "refused",
+   "reason": "builtin mod (line 53)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HardLightBlend.metal",
+   "status": "refused",
+   "reason": "statement if (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Haze.metal",
+   "status": "refused",
+   "reason": "the output for this source has not been compared byte-for-byte with Xcode 26.0 and 27.0"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HighlightAndShadowTint.metal",
+   "status": "refused",
+   "reason": "the output for this source has not been compared byte-for-byte with Xcode 26.0 and 27.0"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HighlightsAndShadows.metal",
+   "status": "refused",
+   "reason": "rule 'builtin.math.clamp' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HueAdjustment.metal",
+   "status": "refused",
+   "reason": "rule 'builtin.math.atan2' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HueBlend.metal",
+   "status": "refused",
+   "reason": "builtin setlum (line 53)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/KuwaharaFilter.metal",
+   "status": "refused",
+   "reason": "statement for (line 59)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/KuwaharaRadius3Filter.metal",
+   "status": "refused",
+   "reason": "rule 'instcombine.fdiv_const' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Laplacian.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 28)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LevelsAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LightenBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LinearBurnBlend.metal",
+   "status": "refused",
+   "reason": "rule 'builtin.math.clamp' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LocalBinaryPattern.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 28)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LookupFilter.metal",
+   "status": "refused",
+   "reason": "rule 'instcombine.fdiv_const' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Luminance.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminanceRangeReduction.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminanceThreshold.metal",
+   "status": "refused",
+   "reason": "builtin step (line 37)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminosityBlend.metal",
+   "status": "refused",
+   "reason": "builtin setlum (line 51)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MedianFilter.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MonochromeFilter.metal",
+   "status": "refused",
+   "reason": "expression select"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MotionBlur.metal",
+   "status": "refused",
+   "reason": "rule 'entry.vertex' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MultiplyBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/NearbyTexelSampling.metal",
+   "status": "refused",
+   "reason": "rule 'entry.vertex' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/NormalBlend.metal",
+   "status": "refused",
+   "reason": "builtin step (line 50)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/OpacityAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/OverlayBlend.metal",
+   "status": "refused",
+   "reason": "statement if (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Passthrough.metal",
+   "status": "refused",
+   "reason": "rule 'entry.vertex' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PinchDistortion.metal",
+   "status": "refused",
+   "reason": "builtin distance (line 55)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Pixellate.metal",
+   "status": "refused",
+   "reason": "builtin mod (line 53)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PolarPixellate.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PolkaDot.metal",
+   "status": "refused",
+   "reason": "builtin mod (line 54)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Posterize.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PrewittEdgeDetection.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/RGBAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SaturationAdjustment.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SaturationBlend.metal",
+   "status": "refused",
+   "reason": "builtin setlum (line 51)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ScreenBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Sharpen.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Sketch.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SobelEdgeDetection.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SoftLightBlend.metal",
+   "status": "refused",
+   "reason": "builtin step (line 32)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Solarize.metal",
+   "status": "refused",
+   "reason": "builtin step (line 34)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SourceOverBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SphereRefraction.metal",
+   "status": "refused",
+   "reason": "builtin distance (line 55)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/StretchDistortion.metal",
+   "status": "refused",
+   "reason": "rule 'load.vector_member_no_tbaa' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SubtractBlend.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SwirlDistortion.metal",
+   "status": "refused",
+   "reason": "builtin distance (line 34)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ThresholdSketch.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ThresholdSobelEdgeDetection.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 33)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/TiltShift.metal",
+   "status": "refused",
+   "reason": "builtin smoothstep (line 39)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ToonFilter.metal",
+   "status": "refused",
+   "reason": "sampler with parameters (line 34)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Vibrance.metal",
+   "status": "refused",
+   "reason": "rule 'instcombine.fdiv_const' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Vignette.metal",
+   "status": "refused",
+   "reason": "builtin distance (line 37)"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/WhiteBalance.metal",
+   "status": "refused",
+   "reason": "matrices"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ZoomBlur.metal",
+   "status": "refused",
+   "reason": "rule 'instcombine.fdiv_const' has not been verified against the Mac oracle"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/YUVToRGBConversion.metal",
+   "status": "refused",
+   "reason": "matrices"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Blur/VariableGaussianBlur.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Generation/LightGrid.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Generation/Sinebow.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/AnimatedGradientFill.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Bubble.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Checkerboard.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/CircleWaveTransformation.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/ColorPlanes.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Emboss.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/GradientFill.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Infrared.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Interlace.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/InvertAlpha.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Passthrough.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/RainbowNoise.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Recolor.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/RelativeWave.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Shimmer.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/SimpleLoupe.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/WarpingLoupe.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Water.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Wave.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/WhiteNoise.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Circle.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/CircleWave.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Crosswarp.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Diamond.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/DiamondWave.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Genie.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Pixellate.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Radial.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Swirl.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Wind.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Apple Samples/Tessellation/Shader.metal",
+   "status": "refused",
+   "reason": "line 18: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Drawing in 2D/Shader.metal",
+   "status": "refused",
+   "reason": "no kernel, vertex or fragment function"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Drawing in 3D/Shader.metal",
+   "status": "refused",
+   "reason": "line 17: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Lighting/Shader.metal",
+   "status": "refused",
+   "reason": "line 24: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Texturing/Shader.metal",
+   "status": "refused",
+   "reason": "line 28: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Shader Exam/Page 1/FirstPass.metal",
+   "status": "refused",
+   "reason": "line 26: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Shader Exam/Page 1/SecondPass.metal",
+   "status": "refused",
+   "reason": "line 18: expected ';' (at '{')"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Terminal/GrayScale/GrayScale.metal",
+   "status": "refused",
+   "reason": "parameter gid of type ('vec', 2, ('uint',))"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Terminal/Inspector/Empty.metal",
+   "status": "compiled",
+   "reason": ""
+  },
+  {
+   "project": "Forge",
+   "path": "Examples/MNIST/MNIST/Shaders.metal",
+   "status": "refused",
+   "reason": "parameter gid of type ('vec', 2, ('uint',))"
+  },
+  {
+   "project": "Forge",
+   "path": "Examples/MobileNets/MobileNets/Shaders.metal",
+   "status": "refused",
+   "reason": "parameter gid of type ('vec', 2, ('uint',))"
+  },
+  {
+   "project": "Forge",
+   "path": "Forge/Forge/Shaders.metal",
+   "status": "refused",
+   "reason": "line 25: enum/class is not supported (at 'enum')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/argsort.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/binbcast.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/conv.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_aux.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_common.metal",
+   "status": "refused",
+   "reason": "line 18: templates are not supported (at 'template')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_f16.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_f32.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q4_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q4_1.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q5_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q5_1.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q8_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_tensor.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_common.metal",
+   "status": "refused",
+   "reason": "line 16: templates are not supported (at 'template')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_f16.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_f32.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_1.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_1.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q8_0.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/gated_delta_net.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/misc.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/mul_mm.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/mul_mv_mma.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/norm.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/pool.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/quantize.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/reduce.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/rope.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/softmax.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/solve_tri.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/ssm.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/tri.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/unary.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/upscale.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/wkv.metal",
+   "status": "refused",
+   "reason": "line 1335: expected ';' (at 'bits')"
+  },
+  {
+   "project": "mlx",
+   "path": "examples/cmake_extension/axpby/axpby.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "examples/metal_extension/silu_and_mul.metal",
+   "status": "refused",
+   "reason": "line 29: unexpected token in an expression (at '>')"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/arange.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/arg_reduce.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/binary.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/binary_two.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/conv.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/copy.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/cross_entropy.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/dot.metal",
+   "status": "refused",
+   "reason": "unterminated call of macro instantiate_metal_math_funcs"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/fence.metal",
+   "status": "refused",
+   "reason": "line 11: expected ')' (at '(')"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/fft.metal",
+   "status": "refused",
+   "reason": "line 46: templates are not supported (at 'template')"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "AppleTVOS-Game.metal",
+   "status": "refused",
+   "reason": "#include \"ShaderTypes.h\" not found"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "MacOSX-Game.metal",
+   "status": "refused",
+   "reason": "#include \"ShaderTypes.h\" not found"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "iPhoneOS-Augmented_Reality_App.metal",
+   "status": "refused",
+   "reason": "#include \"ShaderTypes.h\" not found"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "iPhoneOS-Game.metal",
+   "status": "refused",
+   "reason": "#include \"ShaderTypes.h\" not found"
+  }
+ ],
+ "summary": {
+  "refused": 169,
+  "compiled": 23
+ },
+ "reasons": {
+  "other: line N: templates are not supported (at 'template')": 11,
+  "other: builtin step (line N)": 5,
+  "other: statement if (line N)": 5,
+  "fragment body matches no shape": 35,
+  "other: rule 'load.vector_member_no_tbaa' has not been verified against the Ma": 6,
+  "other: rule 'instcombine.fdiv_const' has not been verified against the Mac or": 5,
+  "other: builtin setlum (line N)": 4,
+  "other: rule 'builtin.math.clamp' has not been verified against the Mac oracle": 3,
+  "other: sampler with parameters (line N)": 11,
+  "other: matrices": 4,
+  "other: rule 'entry.vertex' has not been verified against the Mac oracle": 4,
+  "other: the output for this source has not been compared byte-for-byte with Xc": 4,
+  "other: builtin distance (line N)": 5,
+  "other: builtin mod (line N)": 3,
+  "other: rule 'builtin.math.atanN' has not been verified against the Mac oracle": 1,
+  "other: statement for (line N)": 1,
+  "other: expression select": 1,
+  "other: builtin smoothstep (line N)": 1,
+  "syntax": 42,
+  "other: parameter gid of type ('vec', N, ('uint',))": 3,
+  "other: line N: enum/class is not supported (at 'enum')": 1,
+  "other: unterminated call of macro instantiate_metal_math_funcs": 9,
+  "expression syntax": 1,
+  "other: #include \"ShaderTypes.h\" not found": 4
+ }
+}

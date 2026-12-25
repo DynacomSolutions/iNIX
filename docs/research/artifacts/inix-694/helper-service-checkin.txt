@@ -1,0 +1,27 @@
+# 10.INIX-694: com.apple.MobileInstallationHelperService (XPC service, ServiceType System) started by the launchd stand-in with XPC_SERVICE_NAME set.
+# Its last bootstrap request is routine 0x400002ce, a ?cpx dictionary {self: true, type: 6}; without launchd's answer libxpc aborts.
+## the request (lshost hexdump)
+lshost: msg id 0x400002ce size 80 name "" from pid 413462 ver 413462
+  0000: 12 11 00 00 50 00 00 00 03 10 00 00 03 0b 00 00  ....P...........
+  0010: 00 00 00 00 ce 02 00 40 3f 63 70 78 05 00 00 00  .......@?cpx....
+  0020: 00 f0 00 00 28 00 00 00 02 00 00 00 73 65 6c 66  ....(.......self
+  0030: 00 00 00 00 00 20 00 00 01 00 00 00 74 79 70 65  ..... ......type
+  0040: 00 00 00 00 00 40 00 00 06 00 00 00 00 00 00 00  .....@..........
+## answered with an empty success reply (LSHOST_ROUTINE_ERR=0x2ce=0), OS_ACTIVITY_DT_MODE=YES
+2026-11-06 04:20:57.386330+0700 com.apple.MobileInstallationHelperSe[429479:429479] [unspecified] _container_query_get_result_at_index: error = 2→(51) XPC_INVALID_REPLY;
+2026-11-06 04:20:57.387754+0700 com.apple.MobileInstallationHelperSe[429479:429479] [unspecified] container_system_group_path_for_identifier: error = ((container_error_t)51) XPC_INVALID_REPLY
+2026-11-06 04:20:57.391161+0700 com.apple.MobileInstallationHelperSe[429479:429479] 0x7f58cff69e00 -[MIGlobalConfiguration helperLogDirectory]: Failed to retrieve system group container: 51
+2026-11-06 04:20:57.397799+0700 com.apple.MobileInstallationHelperSe[429479:429479] 0x7f58cff69e00 -[MIGlobalConfiguration helperLogDirectory]: Failed to create helper log directory at "(null)": Error Domain=NSPOSIXErrorDomain Code=14 "Bad address" U
+2026-11-06 04:20:57.399666+0700 com.apple.MobileInstallationHelperSe[429479:429479] 0x7f58cff69e00 failed to register for com.apple.MobileSystemServices.Logging.com.apple.MobileInstallationHelperService notification
+2026-11-06 04:20:57.414349+0700 com.apple.MobileInstallationHelperSe[429479:429479] [User Defaults] Could not resolve UID for user "mobile".
+2026-11-06 04:20:57.419009+0700 com.apple.MobileInstallationHelperSe[429479:429479] [User Defaults] Could not resolve UID for user "mobile".
+lshost: routine 0x400002ce answered with error 0
+An XPC Service cannot be run directly.
+dxrun: abort_with_payload ns=7 code=0x8 reason=An XPC service cannot be launched directly
+qemu: uncaught target signal 6 (Aborted) - core dumped
+lshost: service pid 429479 exited status 0x86
+## answered with error 3
+lshost: msg id 0x400002ce size 80 name "" from pid 433724 ver 433724
+lshost: routine 0x400002ce answered with error 3
+An XPC Service cannot be run directly.
+dxrun: abort_with_payload ns=7 code=0x8 reason=An XPC service cannot be launched directly

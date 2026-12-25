@@ -1,0 +1,738 @@
+# Xcode 26.0 reference: scripts/xctest/runner_reference.sh on mac-vm-apple, workflow run 39680240474
+=== INIX-186 HOST
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+Xcode 26.0
+Build version 17A324
+udid C4B8F2B5-84C6-42D6-B266-98407377AFC4
+=== INIX-186 BUILD
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest
+
+CodeSign $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app (in target 'LaunchUITests' from project 'Ref')
+    cd $RUNNER_WORK/iNIX/iNIX/examples/xctest-runner-ref
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app
+$RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest (in target 'LaunchUITests' from project 'Ref')
+    cd $RUNNER_WORK/iNIX/iNIX/examples/xctest-runner-ref
+    builtin-RegisterExecutionPolicyException $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest
+
+Touch $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest (in target 'LaunchUITests' from project 'Ref')
+    cd $RUNNER_WORK/iNIX/iNIX/examples/xctest-runner-ref
+    /usr/bin/touch -c $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'UIProbe' from project 'Ref')
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'LaunchUITests' from project 'Ref')
+** TEST BUILD SUCCEEDED **
+
+=== INIX-186 LAYOUT
+.
+./Debug-iphonesimulator
+./Debug-iphonesimulator/LaunchUITests-Runner.app
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/Testing
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/XCTAutomationSupport
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/XCTest
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/XCTestCore
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/XCTestSupport
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/XCUIAutomation
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/XCUnit
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/LaunchUITests-Runner
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PkgInfo
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources/DWARF
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources/DWARF/LaunchUITests
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources/Relocations
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources/Relocations/aarch64
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest.dSYM/Contents/Resources/Relocations/aarch64/LaunchUITests.yml
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/LaunchUITests
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests-Runner.app/_CodeSignature
+./Debug-iphonesimulator/LaunchUITests-Runner.app/_CodeSignature/CodeResources
+./Debug-iphonesimulator/LaunchUITests.swiftmodule
+./Debug-iphonesimulator/LaunchUITests.swiftmodule/Project
+./Debug-iphonesimulator/LaunchUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+./Debug-iphonesimulator/LaunchUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+./Debug-iphonesimulator/LaunchUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+./Debug-iphonesimulator/LaunchUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+./Debug-iphonesimulator/UIProbe.app
+./Debug-iphonesimulator/UIProbe.app.dSYM
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Info.plist
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources/DWARF
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources/DWARF/UIProbe
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources/Relocations
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources/Relocations/aarch64
+./Debug-iphonesimulator/UIProbe.app.dSYM/Contents/Resources/Relocations/aarch64/UIProbe.yml
+./Debug-iphonesimulator/UIProbe.app/Info.plist
+./Debug-iphonesimulator/UIProbe.app/PkgInfo
+./Debug-iphonesimulator/UIProbe.app/UIProbe
+./Debug-iphonesimulator/UIProbe.app/_CodeSignature
+./Debug-iphonesimulator/UIProbe.app/_CodeSignature/CodeResources
+./Debug-iphonesimulator/UIProbe.swiftmodule
+./Debug-iphonesimulator/UIProbe.swiftmodule/Project
+./Debug-iphonesimulator/UIProbe.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+./Debug-iphonesimulator/UIProbe.swiftmodule/arm64-apple-ios-simulator.abi.json
+./Debug-iphonesimulator/UIProbe.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+./Debug-iphonesimulator/UIProbe.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+./UIProbe_iphonesimulator26.0-arm64.xctestrun
+=== INIX-186 RUNNER-INFO
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>23A344014</string>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>LaunchUITests-Runner</string>
+	<key>CFBundleIdentifier</key>
+	<string>uk.co.dynacom.inix.uiprobe.LaunchUITests.xctrunner</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>LaunchUITests-Runner</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>iPhoneSimulator</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>23A293</string>
+	<key>DTPlatformName</key>
+	<string>iphonesimulator</string>
+	<key>DTPlatformVersion</key>
+	<string>26.0</string>
+	<key>DTSDKBuild</key>
+	<string>23A293</string>
+	<key>DTSDKName</key>
+	<string>iphonesimulator26.0.internal</string>
+	<key>DTXcode</key>
+	<string>2600</string>
+	<key>DTXcodeBuild</key>
+	<string>UNKNOWN</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>13.0</string>
+	<key>NFCReaderUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSHomeKitUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSSensorKitPrivacyPolicyURL</key>
+	<string>https:\/\/www.apple.com/legal/privacy/en-ww/</string>
+	<key>NSSensorKitUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSSensorKitUsageDetail</key>
+	<dict>
+		<key>SRSensorUsageAmbientLightSensor</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageAmbientLightSensor</string>
+		</dict>
+		<key>SRSensorUsageDeviceUsage</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageDeviceUsage</string>
+		</dict>
+		<key>SRSensorUsageECG</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageECG</string>
+		</dict>
+		<key>SRSensorUsageElevation</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageElevation</string>
+		</dict>
+		<key>SRSensorUsageFacialMetrics</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageFacialMetrics</string>
+		</dict>
+		<key>SRSensorUsageFallStatistics</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageFallStatistics</string>
+		</dict>
+		<key>SRSensorUsageHeartRate</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageHeartRate</string>
+		</dict>
+		<key>SRSensorUsageKeyboardMetrics</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageKeyboardMetrics</string>
+		</dict>
+		<key>SRSensorUsageMessageUsage</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageMessageUsage</string>
+		</dict>
+		<key>SRSensorUsageMotion</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageMotion</string>
+			<key>Required</key>
+			<true/>
+		</dict>
+		<key>SRSensorUsageMotionAlarms</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageMotionAlarms</string>
+		</dict>
+		<key>SRSensorUsageOdometer</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageOdometer</string>
+		</dict>
+		<key>SRSensorUsageOnWristDetailedState</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorIdentifierOnWristDetailedState</string>
+		</dict>
+		<key>SRSensorUsagePedometer</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsagePedometer</string>
+		</dict>
+		<key>SRSensorUsagePhoneUsage</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsagePhoneUsage</string>
+		</dict>
+		<key>SRSensorUsageSpeechMetrics</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageSpeechMetrics</string>
+		</dict>
+		<key>SRSensorUsageStrideCalibration</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageStrideCalibration</string>
+		</dict>
+		<key>SRSensorUsageVisits</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageVisits</string>
+		</dict>
+		<key>SRSensorUsageWristDetection</key>
+		<dict>
+			<key>Description</key>
+			<string>DESCRIPTION_SRSensorUsageWristDetection</string>
+		</dict>
+	</dict>
+	<key>NSSiriUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>NSVideoSubscriberAccountUsageDescription</key>
+	<string>Access is necessary for automated testing.</string>
+	<key>SBIsLaunchableDuringSetup</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>_XCTRunnerAppDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>continuous</string>
+	</array>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>
+=== INIX-186 XCTEST-INFO
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>25A354</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>LaunchUITests</string>
+	<key>CFBundleIdentifier</key>
+	<string>uk.co.dynacom.inix.uiprobe.LaunchUITests</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>LaunchUITests</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>iPhoneSimulator</string>
+	</array>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>23A339</string>
+	<key>DTPlatformName</key>
+	<string>iphonesimulator</string>
+	<key>DTPlatformVersion</key>
+	<string>26.0</string>
+	<key>DTSDKBuild</key>
+	<string>23A339</string>
+	<key>DTSDKName</key>
+	<string>iphonesimulator26.0</string>
+	<key>DTXcode</key>
+	<string>2600</string>
+	<key>DTXcodeBuild</key>
+	<string>17A324</string>
+	<key>MinimumOSVersion</key>
+	<string>17.0</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>XCTContainsUITests</key>
+	<true/>
+</dict>
+</plist>
+=== INIX-186 APP-INFO
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>25A354</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>UIProbe</string>
+	<key>CFBundleIdentifier</key>
+	<string>uk.co.dynacom.inix.uiprobe</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>UIProbe</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>iPhoneSimulator</string>
+	</array>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>23A339</string>
+	<key>DTPlatformName</key>
+	<string>iphonesimulator</string>
+	<key>DTPlatformVersion</key>
+	<string>26.0</string>
+	<key>DTSDKBuild</key>
+	<string>23A339</string>
+	<key>DTSDKName</key>
+	<string>iphonesimulator26.0</string>
+	<key>DTXcode</key>
+	<string>2600</string>
+	<key>DTXcodeBuild</key>
+	<string>17A324</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>17.0</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UILaunchScreen</key>
+		<dict/>
+	</dict>
+</dict>
+</plist>
+=== INIX-186 XCTESTRUN
+file UIProbe_iphonesimulator26.0-arm64.xctestrun
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LaunchUITests</key>
+	<dict>
+		<key>BlueprintName</key>
+		<string>LaunchUITests</string>
+		<key>BlueprintProviderName</key>
+		<string>Ref</string>
+		<key>BlueprintProviderRelativePath</key>
+		<string>Ref.xcodeproj</string>
+		<key>BundleIdentifiersForCrashReportEmphasis</key>
+		<array>
+			<string>uk.co.dynacom.inix.uiprobe</string>
+			<string>uk.co.dynacom.inix.uiprobe.LaunchUITests</string>
+		</array>
+		<key>CommandLineArguments</key>
+		<array/>
+		<key>DefaultTestExecutionTimeAllowance</key>
+		<integer>600</integer>
+		<key>DependentProductPaths</key>
+		<array>
+			<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app</string>
+			<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest</string>
+			<string>__TESTROOT__/Debug-iphonesimulator/UIProbe.app</string>
+		</array>
+		<key>DiagnosticCollectionPolicy</key>
+		<integer>1</integer>
+		<key>EnvironmentVariables</key>
+		<dict>
+			<key>APP_DISTRIBUTOR_ID_OVERRIDE</key>
+			<string>com.apple.AppStore</string>
+			<key>DYLD_INSERT_LIBRARIES</key>
+			<string>/usr/lib/libRPAC.dylib</string>
+			<key>OS_ACTIVITY_DT_MODE</key>
+			<string>YES</string>
+			<key>PERFC_ENABLE_EXTENDED_DIAGNOSTIC_FORMAT</key>
+			<string>1</string>
+			<key>PERFC_ENABLE_PROFILE_MODE</key>
+			<string>1</string>
+			<key>PERFC_RESET_INSERT_LIBRARIES</key>
+			<string>1</string>
+			<key>PERFC_SUPPRESS_SYSTEM_REPORTS</key>
+			<string>1</string>
+			<key>SQLITE_ENABLE_THREAD_ASSERTIONS</key>
+			<string>1</string>
+			<key>TERM</key>
+			<string>dumb</string>
+		</dict>
+		<key>IsUITestBundle</key>
+		<true/>
+		<key>IsXCTRunnerHostedTestBundle</key>
+		<true/>
+		<key>PreferredScreenCaptureFormat</key>
+		<string>screenRecording</string>
+		<key>ProductModuleName</key>
+		<string>LaunchUITests</string>
+		<key>RunOrder</key>
+		<integer>0</integer>
+		<key>SystemAttachmentLifetime</key>
+		<string>deleteOnSuccess</string>
+		<key>TestBundlePath</key>
+		<string>__TESTHOST__/PlugIns/LaunchUITests.xctest</string>
+		<key>TestHostBundleIdentifier</key>
+		<string>uk.co.dynacom.inix.uiprobe.LaunchUITests.xctrunner</string>
+		<key>TestHostPath</key>
+		<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app</string>
+		<key>TestLanguage</key>
+		<string></string>
+		<key>TestRegion</key>
+		<string></string>
+		<key>TestTimeoutsEnabled</key>
+		<false/>
+		<key>TestingEnvironmentVariables</key>
+		<dict>
+			<key>DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator:__PLATFORMS__/iPhoneSimulator.platform/Developer/Library/Frameworks</string>
+			<key>DYLD_INSERT_LIBRARIES</key>
+			<string>__SIMRUNTIMEROOT__/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib</string>
+			<key>DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator:__PLATFORMS__/iPhoneSimulator.platform/Developer/usr/lib</string>
+			<key>PERFC_SUPPRESS_SYSTEM_REPORTS</key>
+			<string>1</string>
+			<key>XCODE_SCHEME_NAME</key>
+			<string>UIProbe</string>
+			<key>__XCODE_BUILT_PRODUCTS_DIR_PATHS</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+		</dict>
+		<key>ToolchainsSettingValue</key>
+		<array/>
+		<key>UITargetAppCommandLineArguments</key>
+		<array/>
+		<key>UITargetAppEnvironmentVariables</key>
+		<dict>
+			<key>APP_DISTRIBUTOR_ID_OVERRIDE</key>
+			<string>com.apple.AppStore</string>
+			<key>DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>XCODE_SCHEME_NAME</key>
+			<string>UIProbe</string>
+			<key>__XCODE_BUILT_PRODUCTS_DIR_PATHS</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+		</dict>
+		<key>UITargetAppPath</key>
+		<string>__TESTROOT__/Debug-iphonesimulator/UIProbe.app</string>
+		<key>UITargetAppPerformanceAntipatternCheckerEnabled</key>
+		<true/>
+		<key>UserAttachmentLifetime</key>
+		<string>deleteOnSuccess</string>
+	</dict>
+	<key>__xctestrun_metadata__</key>
+	<dict>
+		<key>ContainerInfo</key>
+		<dict>
+			<key>ContainerName</key>
+			<string>Ref</string>
+			<key>SchemeName</key>
+			<string>UIProbe</string>
+		</dict>
+		<key>FormatVersion</key>
+		<integer>1</integer>
+	</dict>
+</dict>
+</plist>
+=== INIX-186 MACHO
+--- $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/LaunchUITests-Runner
+Architectures in the fat file: $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/LaunchUITests-Runner are: arm64 
+ platform 7
+    minos 14.0
+         path @executable_path/Frameworks (offset 12)
+         path /System/Developer/Library/Frameworks (offset 12)
+         path /System/Developer/usr/lib (offset 12)
+         path /Developer/Library/Frameworks (offset 12)
+         path /Developer/usr/lib (offset 12)
+	@rpath/XCTest.framework/XCTest (compatibility version 0.0.0, current version 24256.0.0)
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 9079.2.105, weak)
+	/System/Library/PrivateFrameworks/AssertionServices.framework/AssertionServices (compatibility version 1.0.0, current version 1008.0.1)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 4035.0.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation (compatibility version 150.0.0, current version 4035.0.0)
+Identifier=uk.co.dynacom.inix.uiprobe.LaunchUITests.xctrunner
+Format=app bundle with Mach-O universal (arm64)
+Signature=adhoc
+TeamIdentifier=not set
+--- $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/LaunchUITests
+Non-fat file: $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/LaunchUITests is architecture: arm64
+ platform 7
+    minos 17.0
+         path /usr/lib/swift (offset 12)
+         path @loader_path/Frameworks (offset 12)
+	@rpath/XCTest.framework/XCTest (compatibility version 0.0.0, current version 24256.0.0)
+	@rpath/libXCTestSwiftSupport.dylib (compatibility version 1.0.0, current version 24256.0.0)
+	/System/Library/Frameworks/Foundation.framework/Foundation (compatibility version 300.0.0, current version 4040.1.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 9088.1.113, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 2.2.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 347.0.12, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 56.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 370.63.0, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 8.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 950.0.0, weak)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 878.2.0, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 105.0.14, weak)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1076.0.0, weak)
+Identifier=uk.co.dynacom.inix.uiprobe.LaunchUITests
+Format=bundle with Mach-O thin (arm64)
+Signature=adhoc
+TeamIdentifier=not set
+--- runner dir
+total 256
+drwxr-xr-x   8 admin  staff     256 Oct 21 21:41 .
+drwxr-xr-x@  7 admin  staff     224 Oct 21 21:41 ..
+drwxr-xr-x  10 admin  staff     320 Oct 21 21:41 Frameworks
+-rw-r--r--   1 admin  staff    8352 Oct 21 21:41 Info.plist
+-rwxr-xr-x   1 admin  staff  112960 Oct 21 21:41 LaunchUITests-Runner
+-rw-r--r--   1 admin  staff       8 Oct 21 21:41 PkgInfo
+drwxr-xr-x   4 admin  staff     128 Oct 21 21:41 PlugIns
+drwxr-xr-x   3 admin  staff      96 Oct 21 21:41 _CodeSignature
+total 3760
+drwxr-xr-x  10 admin  staff      320 Oct 21 21:41 .
+drwxr-xr-x   8 admin  staff      256 Oct 21 21:41 ..
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 Testing.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCTAutomationSupport.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCTest.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCTestCore.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCTestSupport.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCUIAutomation.framework
+drwxr-xr-x   6 admin  staff      192 Oct 21 21:41 XCUnit.framework
+-rwxr-xr-x   1 admin  staff  1923456 Oct 21 21:41 libXCTestSwiftSupport.dylib
+ls: $RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/Frameworks: No such file or directory
+$RUNNER_WORK/_temp/inix186ref/dd/Build/Products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest:
+total 176
+drwxr-xr-x  5 admin  staff    160 Oct 21 21:41 .
+drwxr-xr-x  4 admin  staff    128 Oct 21 21:41 ..
+-rw-r--r--  1 admin  staff    720 Oct 21 21:41 Info.plist
+-rwxr-xr-x  1 admin  staff  83296 Oct 21 21:41 LaunchUITests
+drwxr-xr-x  3 admin  staff     96 Oct 21 21:41 _CodeSignature
+=== INIX-186 TEST
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-10-21 21:42:22.334.
+Test Suite 'LaunchUITests.xctest' started at 2026-10-21 21:42:22.334.
+Test Suite 'LaunchUITests' started at 2026-10-21 21:42:22.334.
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' started.
+    t =     0.00s Start Test at 2026-10-21 21:42:22.337
+    t =     0.59s Set Up
+    t =     0.60s Open uk.co.dynacom.inix.uiprobe
+    t =     0.60s     Launch uk.co.dynacom.inix.uiprobe
+    t =     2.49s         Setting up automation session
+    t =     3.19s         Wait for uk.co.dynacom.inix.uiprobe to idle
+    t =     4.25s Terminate uk.co.dynacom.inix.uiprobe:2169
+    t =     5.31s Tear Down
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (5.392 seconds).
+Test Suite 'LaunchUITests' passed at 2026-10-21 21:42:27.728.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.392 (5.393) seconds
+Test Suite 'LaunchUITests.xctest' passed at 2026-10-21 21:42:27.728.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.392 (5.394) seconds
+Test Suite 'All tests' passed at 2026-10-21 21:42:27.729.
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.392 (5.395) seconds
+2026-10-21 21:42:28.027 xcodebuild[2022:13228] [MT] IDETestOperationsObserverDebug: 20.545 elapsed -- Testing started completed.
+2026-10-21 21:42:28.027 xcodebuild[2022:13228] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-21 21:42:28.027 xcodebuild[2022:13228] [MT] IDETestOperationsObserverDebug: 20.545 sec, +20.545 sec -- end
+
+Test session results, code coverage, and logs:
+	$HOME/Library/Developer/Xcode/DerivedData/Ref-fsrwrwjrtptfsgbfmpfqktntoory/Logs/Test/Test-UIProbe-2026.10.21_21-42-04-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+exit 0
+=== INIX-186 END

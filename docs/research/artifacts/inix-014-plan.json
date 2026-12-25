@@ -1,0 +1,691 @@
+{
+ "container": "Fixture.xcworkspace",
+ "packages": [
+  {
+   "disposition": "direct",
+   "kind": "local",
+   "maps_to": "SwiftPM local package",
+   "path": "Packages/LocalKit"
+  }
+ ],
+ "projects": [
+  {
+   "configurations": [
+    "Debug",
+    "Release"
+   ],
+   "name": "App",
+   "packages": [
+    {
+     "disposition": "direct",
+     "kind": "local",
+     "maps_to": "SwiftPM local package",
+     "path": "Packages/LocalKit"
+    }
+   ],
+   "path": "App.xcodeproj",
+   "schemes": [
+    {
+     "build_entries": [
+      {
+       "for": [
+        "testing",
+        "running",
+        "profiling",
+        "archiving",
+        "analyzing"
+       ],
+       "target": "Core"
+      },
+      {
+       "for": [
+        "testing",
+        "running",
+        "profiling",
+        "archiving",
+        "analyzing"
+       ],
+       "target": "App"
+      }
+     ],
+     "configurations": {
+      "AnalyzeAction": "Debug",
+      "ArchiveAction": "Release",
+      "LaunchAction": "Debug",
+      "ProfileAction": "Release",
+      "TestAction": "Debug"
+     },
+     "launch_arguments": [
+      "--verbose"
+     ],
+     "launch_environment": {
+      "FIXTURE_MODE": "scheme"
+     },
+     "name": "App",
+     "post_actions": [
+      {
+       "script": "echo post-build",
+       "stage": "post",
+       "title": "Post-build"
+      }
+     ],
+     "pre_actions": [
+      {
+       "script": "echo pre-build $CONFIGURATION",
+       "stage": "pre",
+       "title": "Pre-build"
+      }
+     ],
+     "shared": true
+    }
+   ],
+   "targets": [
+    {
+     "configurations": [
+      "Debug",
+      "Release"
+     ],
+     "dependencies": [
+      "Core"
+     ],
+     "disposition": "mapped",
+     "id": "A00000000000000000000020",
+     "name": "App",
+     "package_products": [
+      "LocalKit"
+     ],
+     "phases": [
+      {
+       "always_out_of_date": false,
+       "disposition": "needs_migration",
+       "files": [],
+       "id": "E00000000000000000000001",
+       "input_file_lists": [],
+       "input_paths": [
+        "$(SRCROOT)/Resources/hello.txt"
+       ],
+       "kind": "PBXShellScriptBuildPhase",
+       "name": "Generate",
+       "output_file_lists": [],
+       "output_paths": [
+        "$(DERIVED_FILE_DIR)/generated.txt"
+       ],
+       "reason": "arbitrary shell relying on Xcode build-setting environment (SRCROOT, DERIVED_FILE_DIR, SCRIPT_INPUT_FILE_n); re-express as a manifest step with declared inputs/outputs",
+       "script": "\"$SRCROOT/Scripts/gen.sh\"\n",
+       "shell": "/bin/sh"
+      },
+      {
+       "disposition": "direct",
+       "files": [
+        "App/main.swift"
+       ],
+       "id": "E00000000000000000000002",
+       "kind": "PBXSourcesBuildPhase",
+       "maps_to": "swiftc/clang compile step",
+       "name": null
+      },
+      {
+       "disposition": "direct",
+       "files": [
+        "${BUILT_PRODUCTS_DIR}/Core.framework",
+        "package:LocalKit"
+       ],
+       "id": "E00000000000000000000003",
+       "kind": "PBXFrameworksBuildPhase",
+       "maps_to": "link inputs; package: entries go to SwiftPM",
+       "name": null
+      },
+      {
+       "disposition": "direct",
+       "files": [
+        "Resources/hello.txt"
+       ],
+       "id": "E00000000000000000000004",
+       "kind": "PBXResourcesBuildPhase",
+       "maps_to": "verbatim copy into bundle resources",
+       "name": null
+      },
+      {
+       "attributes": [],
+       "destination": "Resources",
+       "disposition": "direct",
+       "dst_path": "cfg",
+       "files": [
+        "Resources/config.json"
+       ],
+       "id": "E00000000000000000000005",
+       "kind": "PBXCopyFilesBuildPhase",
+       "maps_to": "copy into Resources",
+       "name": "CopyFiles"
+      },
+      {
+       "attributes": [
+        "CodeSignOnCopy",
+        "RemoveHeadersOnCopy"
+       ],
+       "destination": "Frameworks",
+       "disposition": "needs_migration",
+       "dst_path": "",
+       "files": [
+        "${BUILT_PRODUCTS_DIR}/Core.framework"
+       ],
+       "id": "E00000000000000000000006",
+       "kind": "PBXCopyFilesBuildPhase",
+       "name": "Embed Frameworks",
+       "reason": "copy is direct, CodeSignOnCopy needs the signing stage (INIX-021 onward)"
+      }
+     ],
+     "product_type": "com.apple.product-type.application",
+     "resolved": {
+      "Debug": {
+       "iphoneos": {
+        "deferred_conditions": [],
+        "issues": [],
+        "per_arch": {},
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "iPhone Developer",
+         "CONFIGURATION": "Debug",
+         "GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "1.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+         "PLATFORM_NAME": "iphoneos",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+         "PRODUCT_NAME": "App",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphoneos",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "App"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "App",
+         "-swift-version",
+         "6",
+         "-Onone",
+         "-DCOMMON",
+         "-DBASE",
+         "-DDEBUG",
+         "-c",
+         "App/main.swift"
+        ]
+       },
+       "iphonesimulator": {
+        "deferred_conditions": [
+         {
+          "conditions": {
+           "arch": "x86_64"
+          },
+          "setting": "EXCLUDED_ARCHS",
+          "value": "x86_64"
+         }
+        ],
+        "issues": [],
+        "per_arch": {
+         "x86_64": {
+          "EXCLUDED_ARCHS": "x86_64"
+         }
+        },
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "-",
+         "CONFIGURATION": "Debug",
+         "GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "1.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+         "PLATFORM_NAME": "iphonesimulator",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+         "PRODUCT_NAME": "App",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphonesimulator",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "App"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0-simulator",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "App",
+         "-swift-version",
+         "6",
+         "-Onone",
+         "-DCOMMON",
+         "-DBASE",
+         "-DSIMULATOR",
+         "-DDEBUG",
+         "-c",
+         "App/main.swift"
+        ]
+       }
+      },
+      "Release": {
+       "iphoneos": {
+        "deferred_conditions": [],
+        "issues": [],
+        "per_arch": {},
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "iPhone Developer",
+         "CONFIGURATION": "Release",
+         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "1.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+         "PLATFORM_NAME": "iphoneos",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+         "PRODUCT_NAME": "App",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphoneos",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-O",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "App"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "App",
+         "-swift-version",
+         "6",
+         "-O",
+         "-DCOMMON",
+         "-DBASE",
+         "-DRELEASE",
+         "-c",
+         "App/main.swift"
+        ]
+       },
+       "iphonesimulator": {
+        "deferred_conditions": [
+         {
+          "conditions": {
+           "arch": "x86_64"
+          },
+          "setting": "EXCLUDED_ARCHS",
+          "value": "x86_64"
+         }
+        ],
+        "issues": [],
+        "per_arch": {
+         "x86_64": {
+          "EXCLUDED_ARCHS": "x86_64"
+         }
+        },
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "-",
+         "CONFIGURATION": "Release",
+         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "1.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+         "PLATFORM_NAME": "iphonesimulator",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.app",
+         "PRODUCT_NAME": "App",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphonesimulator",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-O",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "App"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0-simulator",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "App",
+         "-swift-version",
+         "6",
+         "-O",
+         "-DCOMMON",
+         "-DBASE",
+         "-DSIMULATOR",
+         "-DRELEASE",
+         "-c",
+         "App/main.swift"
+        ]
+       }
+      }
+     }
+    },
+    {
+     "configurations": [
+      "Debug",
+      "Release"
+     ],
+     "dependencies": [],
+     "disposition": "mapped",
+     "id": "A00000000000000000000021",
+     "name": "Core",
+     "package_products": [],
+     "phases": [
+      {
+       "disposition": "direct",
+       "files": [
+        "Core/Core.swift"
+       ],
+       "id": "E00000000000000000000012",
+       "kind": "PBXSourcesBuildPhase",
+       "maps_to": "swiftc/clang compile step",
+       "name": null
+      },
+      {
+       "disposition": "direct",
+       "files": [],
+       "id": "E00000000000000000000013",
+       "kind": "PBXFrameworksBuildPhase",
+       "maps_to": "link inputs; package: entries go to SwiftPM",
+       "name": null
+      }
+     ],
+     "product_type": "com.apple.product-type.framework",
+     "resolved": {
+      "Debug": {
+       "iphoneos": {
+        "deferred_conditions": [],
+        "issues": [],
+        "per_arch": {},
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "iPhone Developer",
+         "CONFIGURATION": "Debug",
+         "GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "2.0",
+         "OTHER_LDFLAGS": "-ObjC",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DDEBUG",
+         "PLATFORM_NAME": "iphoneos",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+         "PRODUCT_NAME": "Core",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphoneos",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "Core"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "Core",
+         "-swift-version",
+         "6",
+         "-Onone",
+         "-DCOMMON",
+         "-DBASE",
+         "-DDEBUG",
+         "-parse-as-library",
+         "-emit-module",
+         "-c",
+         "Core/Core.swift"
+        ]
+       },
+       "iphonesimulator": {
+        "deferred_conditions": [
+         {
+          "conditions": {
+           "arch": "x86_64"
+          },
+          "setting": "EXCLUDED_ARCHS",
+          "value": "x86_64"
+         }
+        ],
+        "issues": [],
+        "per_arch": {
+         "x86_64": {
+          "EXCLUDED_ARCHS": "x86_64"
+         }
+        },
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "-",
+         "CONFIGURATION": "Debug",
+         "GCC_PREPROCESSOR_DEFINITIONS": "DEBUG=1",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "2.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DDEBUG",
+         "PLATFORM_NAME": "iphonesimulator",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+         "PRODUCT_NAME": "Core",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphonesimulator",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-Onone",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "Core"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0-simulator",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "Core",
+         "-swift-version",
+         "6",
+         "-Onone",
+         "-DCOMMON",
+         "-DBASE",
+         "-DSIMULATOR",
+         "-DDEBUG",
+         "-parse-as-library",
+         "-emit-module",
+         "-c",
+         "Core/Core.swift"
+        ]
+       }
+      },
+      "Release": {
+       "iphoneos": {
+        "deferred_conditions": [],
+        "issues": [],
+        "per_arch": {},
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "iPhone Developer",
+         "CONFIGURATION": "Release",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "2.0",
+         "OTHER_LDFLAGS": "-ObjC",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DRELEASE",
+         "PLATFORM_NAME": "iphoneos",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+         "PRODUCT_NAME": "Core",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphoneos",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-O",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "Core"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "Core",
+         "-swift-version",
+         "6",
+         "-O",
+         "-DCOMMON",
+         "-DBASE",
+         "-DRELEASE",
+         "-parse-as-library",
+         "-emit-module",
+         "-c",
+         "Core/Core.swift"
+        ]
+       },
+       "iphonesimulator": {
+        "deferred_conditions": [
+         {
+          "conditions": {
+           "arch": "x86_64"
+          },
+          "setting": "EXCLUDED_ARCHS",
+          "value": "x86_64"
+         }
+        ],
+        "issues": [],
+        "per_arch": {
+         "x86_64": {
+          "EXCLUDED_ARCHS": "x86_64"
+         }
+        },
+        "settings": {
+         "BUNDLE_PREFIX": "com.example",
+         "CODE_SIGN_IDENTITY": "-",
+         "CONFIGURATION": "Release",
+         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+         "MARKETING_VERSION": "2.0",
+         "OTHER_SWIFT_FLAGS": "-DCOMMON -DBASE -DSIMULATOR -DRELEASE",
+         "PLATFORM_NAME": "iphonesimulator",
+         "PRODUCT_BUNDLE_IDENTIFIER": "com.example.core",
+         "PRODUCT_NAME": "Core",
+         "PROJECT_NAME": "App",
+         "SDKROOT": "iphoneos",
+         "SDK_NAME": "iphonesimulator",
+         "SRCROOT": ".",
+         "SWIFT_OPTIMIZATION_LEVEL": "-O",
+         "SWIFT_VERSION": "6.0",
+         "TARGET_NAME": "Core"
+        },
+        "swiftc": [
+         "swiftc",
+         "-target",
+         "arm64-apple-ios17.0-simulator",
+         "-sdk",
+         "$SDKROOT",
+         "-module-name",
+         "Core",
+         "-swift-version",
+         "6",
+         "-O",
+         "-DCOMMON",
+         "-DBASE",
+         "-DSIMULATOR",
+         "-DRELEASE",
+         "-parse-as-library",
+         "-emit-module",
+         "-c",
+         "Core/Core.swift"
+        ]
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "schema": "xcodeproj-plan-v1",
+ "semantics_unverified": [
+  "setting resolution follows swiftlang/swift-build SWBMacro (INIX-082): layers project xcconfig < project pbxproj < target xcconfig < target pbxproj, the last matching assignment wins, a conditional never beats a later unconditional, $(inherited) reads the next matching assignment below; no real xcodebuild output was available",
+  "[sdk=] conditions bind the SDK condition values given with --sdk or --sdk-version (versioned name first, then fallback names), one value per setting per layer as in swift-build (INIX-099); without them only the bare base SDK name is used; [arch=] is resolved per ARCHS entry or literal arch in per_arch",
+  "built-in settings (DERIVED_FILE_DIR, BUILT_PRODUCTS_DIR, platform defaults) are not modelled; they stay unresolved"
+ ],
+ "unsupported": [
+  {
+   "disposition": "needs_migration",
+   "kind": "phase",
+   "reason": "arbitrary shell relying on Xcode build-setting environment (SRCROOT, DERIVED_FILE_DIR, SCRIPT_INPUT_FILE_n); re-express as a manifest step with declared inputs/outputs",
+   "where": "App/App/Generate"
+  },
+  {
+   "disposition": "needs_migration",
+   "kind": "phase",
+   "reason": "copy is direct, CodeSignOnCopy needs the signing stage (INIX-021 onward)",
+   "where": "App/App/Embed Frameworks"
+  },
+  {
+   "detail": {
+    "file": "Base.xcconfig",
+    "include": "Local.xcconfig",
+    "kind": "optional_include_missing"
+   },
+   "kind": "optional_include_missing",
+   "where": "App/App"
+  },
+  {
+   "detail": {
+    "conditions": {
+     "arch": "x86_64"
+    },
+    "kind": "deferred_condition",
+    "setting": "EXCLUDED_ARCHS",
+    "value": "x86_64"
+   },
+   "kind": "deferred_condition",
+   "where": "App/App"
+  },
+  {
+   "detail": {
+    "file": "Base.xcconfig",
+    "include": "Local.xcconfig",
+    "kind": "optional_include_missing"
+   },
+   "kind": "optional_include_missing",
+   "where": "App/Core"
+  },
+  {
+   "detail": {
+    "conditions": {
+     "arch": "x86_64"
+    },
+    "kind": "deferred_condition",
+    "setting": "EXCLUDED_ARCHS",
+    "value": "x86_64"
+   },
+   "kind": "deferred_condition",
+   "where": "App/Core"
+  },
+  {
+   "disposition": "needs_migration",
+   "kind": "scheme_action",
+   "reason": "pre action 'Pre-build' runs a shell script outside the target graph",
+   "where": "scheme App"
+  },
+  {
+   "disposition": "needs_migration",
+   "kind": "scheme_action",
+   "reason": "post action 'Post-build' runs a shell script outside the target graph",
+   "where": "scheme App"
+  }
+ ]
+}

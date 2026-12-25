@@ -1,0 +1,187 @@
+name: Release
+run-name: Release iNix CLI v${{ inputs.version }} by @${{ github.actor }}
+on: 
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Semantic version number without a leading v'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # mo-v3vqcw: a release is made only from main, only with a new version, and only after every test of this run passed.
+  build:
+    name: Build iNix CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # 10.INIX-893: no run in history. Conservative value for a CLI build.
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      sums: ${{ steps.assets.outputs.sums }}
+    steps:
+      - name: Require main
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "a release runs from main, not from $GITHUB_REF" >&2; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Require a new version
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          sh scripts/release/new-version.sh "$VERSION"
+          case ${VERSION%%+*} in *-*) echo prerelease=true ;; *) echo prerelease=false ;; esac >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Build and package the release assets
+        id: assets
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          sh scripts/release/build-cli.sh "$VERSION" "$RUNNER_TEMP/cli-out"
+          sums=$(sha256sum < "$RUNNER_TEMP/cli-out/SHA256SUMS")
+          echo "sums=${sums%% *}" >> "$GITHUB_OUTPUT"
+      - name: Install the built CLI with its own installer
+        run: python3 -I scripts/release/check_assets.py "$RUNNER_TEMP/cli-out"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli-release
+          path: ${{ runner.temp }}/cli-out
+          if-no-files-found: error
+
+  verify:
+    name: Public CI
+    uses: ./.github/workflows/ci.yml
+
+  # The image is pushed before the release, because the CLI of this version runs ghcr.io/dynacomsolutions/inix:VERSION. build.sh pushes only what passed its smoke test.
+  image:
+    name: Build, test and push the image
+    needs: [build, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 330 # two Swift packages and QEMU from source on 4 processors; no run in history
+    permissions:
+      contents: read
+      packages: write # ghcr.io
+      id-token: write # attest-build-provenance
+      attestations: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    env:
+      IMAGE: ghcr.io/dynacomsolutions/inix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The image tag of a released version never changes: this job can run again after the release, and then it must stop here.
+      - name: Require a new version again
+        env:
+          VERSION: ${{ inputs.version }}
+        run: sh scripts/release/new-version.sh "$VERSION"
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet && df -h /
+      - name: Start BuildKit
+        run: docker buildx create --name inix --driver docker-container --driver-opt image=moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c --bootstrap
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+        run: sh scripts/release/registry-login.sh ghcr.io "$GITHUB_ACTOR" "$RUNNER_TEMP/registry"
+      - name: Build, test and push
+        id: push
+        env:
+          VERSION: ${{ inputs.version }}
+          CI_BUILDKIT_ADDR: docker-container://buildx_buildkit_inix0
+          DOCKER_CONFIG: ${{ runner.temp }}/registry
+          INIX_VERSION: ${{ inputs.version }}
+          INIX_COMMIT: ${{ github.sha }}
+        run: |
+          tag=${VERSION%%+*}  # as DefaultImage in internal/container/runner.go: an image tag cannot hold a plus sign
+          out=$(INIX_BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) sh scripts/image/build.sh --push "$IMAGE:$tag")
+          printf '%s\n' "$out"
+          echo "digest=$(printf '%s\n' "$out" | sed -n 's/^digest //p')" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+
+  publish:
+    name: Publish the release
+    needs: [build, verify, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the tag and the release
+      id-token: write # attest-build-provenance
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cli-release
+          path: cli-out
+      # Every job of this run can replace the artefact, so SHA256SUMS must be the file that the build job made: its digest comes as a job output.
+      - name: Check the assets
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          [ "$(ls -A cli-out | wc -l)" -eq 4 ] || { ls -A cli-out >&2; echo "the artefact does not hold four files" >&2; exit 1; }
+          cd cli-out && printf '%s  SHA256SUMS\n' "$SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
+      - name: Require a new version again, because the tests took a long time
+        env:
+          VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh scripts/release/new-version.sh "$VERSION" && python3 -I scripts/release/no-release.py "$VERSION"
+      - name: Is this the newest full release?
+        id: newest
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          newest=$(python3 -I scripts/release/newest.py "$VERSION")
+          echo "newest=$newest" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: cli-out/*
+      - uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
+        with:
+          token: ${{ github.token }}
+          tag_name: v${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ needs.build.outputs.prerelease == 'true' }}
+          make_latest: ${{ steps.newest.outputs.newest == 'true' }}
+          name: iNix CLI v${{ inputs.version }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          overwrite_files: false
+          files: |
+            cli-out/inix-linux-amd64.tar.gz
+            cli-out/inix-darwin-arm64.tar.gz
+            cli-out/install.sh
+            cli-out/SHA256SUMS
+
+  # Last, so that `latest` never names the image of a release that was not made. It asks for the newest release itself, because the job can run again later.
+  latest:
+    name: Move the image tag latest
+    needs: [build, image, publish]
+    if: needs.build.outputs.prerelease != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write # ghcr.io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag the pushed image
+        env:
+          VERSION: ${{ inputs.version }}
+          TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+          DOCKER_CONFIG: ${{ runner.temp }}/registry
+        run: |
+          newest=$(python3 -I scripts/release/newest.py "$VERSION")
+          [ "$newest" = true ] || { echo "a newer release exists, so the tag latest stays where it is"; exit 0; }
+          sh scripts/release/registry-login.sh ghcr.io "$GITHUB_ACTOR" "$DOCKER_CONFIG"
+          docker buildx imagetools create -t ghcr.io/dynacomsolutions/inix:latest "ghcr.io/dynacomsolutions/inix@$DIGEST"

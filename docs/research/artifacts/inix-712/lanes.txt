@@ -1,0 +1,31 @@
+# 10.INIX-712: lanes rerun on <ci-node> after the type-9 files were fetched again (roots.txt). Each lane ran in a systemd-run IOWeight=10 scope
+# with a timeout, at most two at a time. "nomgr" = dxrun built from main 68d91312 with 10.INIX-692's event-manager split in
+# dx_kq_take_events (kevent.c) taken out; "main" = dxrun built from main 68d91312 as it is.
+#
+# lane                      root                      committed                          after, nomgr                         after, main
+darwinuser-mac678-xctest    inix-678/root             pass                               pass                                 pass
+pair675                     inix-674/root             61 EQ, 4 refused                   61 EQ, 4 refused, ok                 61 EQ, 4 refused, ok
+wv674 watchos               inix-674/root             22 EQ, 3 refused                   22 EQ, 3 refused, ok                 xctest-unittests DIFF (exit 251), 1 differ
+wv674 xros                  inix-674/root             22 EQ, 3 refused                   22 EQ, 3 refused, ok                 xctest-unittests DIFF (exit 251), 1 differ
+tvos673                     inix-699/root             19 EQ                              19 EQ, ok                            (not run)
+live693                     inix-693/root             13 EQ, 1 gap, 3 refused, 0 DIFF    13 EQ, 1 gap, 3 refused, 0 DIFF      17 missing (lsd SIGTRAP)
+live697                     inix-697/root             15 EQ, 4 refused, 0 DIFF           15 EQ, 4 refused, 0 DIFF             19 missing (lsd SIGTRAP)
+live698                     inix-698/root             18 EQ, 1 refused, 0 DIFF           18 EQ, 1 refused, 0 DIFF             19 missing (lsd SIGTRAP)
+mac688 jobs maclab          inix-711/root             EQ (alive 40 s, SIGTERM)           EQ (alive 40 s, 0xf)                 refused: lsd died (0x85), app 0x8b
+mac688 jobs catalyst        inix-711/root             refused (SIGTRAP 5.5-6 s)          refused (SIGTRAP 0x85, 3.5 s)        refused
+lldb705                     inix-709/troot            24/24                              24/24                                0/24 (lldb core dump)
+pac703 tools                inix-703/troot            220/220                            220/220                              220/220
+pac703 probe                inix-703/troot            1 exact, 2 known                   1 exact, 2 known (2 of 3 runs; one   1 exact, 2 known (3 of 3 runs)
+                                                                                         run: ldraa FAIL, 0 exact)
+pac703 lanes                inix-703/troot            127 / 0 / 0 / 1                    127 / 0 / 0 / 1, same output         (not run)
+reality692                  inix-692/root             2 EQ, 0 DIFF                       0 EQ: load timed out (run.sh 200 s)  2 EQ, 0 DIFF
+metal-dxrun710 gate         inix-692/root             53/53; render 2 refused            (not run)                            53 same, 0 different; render 2 refused
+                            (run710.sh, Mac capture /var/tmp/inix-710/mac27; main after #836)
+#
+# mac688 jobs maclab on inix-711/root (fixed in 711), DXRUN_TASKTOKENS=1, 40 s window, one after another:
+#   x1 dxrun of 711 (built before #830 reached its branch)  pass, app 0xf, no service died
+#   x2 x4 x6 nomgr                                           pass, app 0xf, no service died
+#   j-maclab x3 x5 x7 main                                   lsd ends on SIGTRAP (0x85) in all 4; the app then ends 0x8b (2 of 4) or lives to SIGTERM (2 of 4)
+# With main's dxrun, lsd stops on a brk after its look-ups of coreservicesd and diskarbitrationd, before it checks in com.apple.lsd.*,
+# at the same address in every run (dxrun's own fault line). Under nomgr, and with 711's dxrun, lsd checks in its services as in the
+# committed 707 run.

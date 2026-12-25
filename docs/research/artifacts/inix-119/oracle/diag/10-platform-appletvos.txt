@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-platform-appletvos/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --platform appletvos
+exit=255

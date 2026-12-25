@@ -1,0 +1,625 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-169",
+  "created_utc": "2026-10-17T19:41:31Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "62e3029eca03e62d024e7578a539af5a222c02b9",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "wine",
+      "version": "wine-11.19",
+      "sha256": "1aa6d8522e162c49edff6077eafd25b888a7c011288f30d3ba93f30ad8ebc9b8"
+    },
+    {
+      "name": "metal.exe",
+      "version": "Apple metal version 32023.850 (metalfe-custom-windows)",
+      "sha256": "7afb30781d4084451332d34908ab198f3cb84931239a84a060fa15a02b6d8a76"
+    },
+    {
+      "name": "metallib.exe",
+      "version": "AIR-LLD 32023.850",
+      "sha256": "cba58ef1c94c7865e21539516bec968a99532ab0e899e96b4e5441a208e4bbf1"
+    },
+    {
+      "name": "swbuild",
+      "version": "Swift Build 6.4.1 with the 3.INIX-077, 0004 and 0005 patches",
+      "sha256": "bd74ed2fd4594f98259527859b89eb88874d41ab86da858235fd55cb3baed02d"
+    },
+    {
+      "name": "swift-build",
+      "version": "SwiftPM 6.4.1 with the 3.INIX-078 patches",
+      "sha256": "6792e7be121d347ac27f9af65406fd8dc4fdc59b7c1ea7d7f9f6a396bc687b98"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "metal-developer-tools-windows-6.2",
+      "kind": "toolchain",
+      "sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Apple Metal Developer Tools 6.2 for Windows, downloaded by the owner with an Apple sign-in; Authenticode-signed by Apple Inc., checked by scripts/metal-wine/authenticode.py in this run and again by the pipeline before it unpacks",
+        "retrieved_utc": "2026-10-17T16:25:00Z",
+        "authenticated": true,
+        "archive_sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e"
+      }
+    },
+    {
+      "id": "wine-kron4ek-11.19-amd64",
+      "kind": "toolchain",
+      "sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://github.com/Kron4ek/Wine-Builds/releases/download/11.19/wine-11.19-amd64.tar.xz (4.INIX-168; sha256 equals the digest GitHub reports for the release asset; the build is not signed)",
+        "retrieved_utc": "2026-10-17T16:20:00Z",
+        "authenticated": false,
+        "archive_sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e"
+      }
+    },
+    {
+      "id": "metal-pipeline-sources",
+      "kind": "fixture",
+      "sha256": "c81ea6850697cacd26743d97865034da9307f7647b3d43d21879764d630975f1",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/metal-pipeline, the media-hw probe's Probe.metal and the two labs' Lab.metal (hash of path:sha256 lines, in that order)",
+        "retrieved_utc": "2026-10-17T19:41:33Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "authenticode",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/authenticode.py",
+        "$INSTALLER_DIR/Metal_Developer_Tools6.2Windows.exe",
+        "$SCRATCH/ev/sig"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:19Z",
+      "log_sha256": "1ad8aeb03d8f35dba53ae210f5a57e07878621d282fc35b908f17ea259cc792d",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-standin",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/standin_selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:20Z",
+      "log_sha256": "16d3b3ebef622e934e0cee1aad2cff45efe4f674ad0edf1e38944c4e0a641321",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-assert",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/pipeline_assert.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:21Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-pipeline",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/pipeline.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:21Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-pif",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/standins/metal_pif.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:21Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-devdir",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:21Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-media-hw",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/media-hw/selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:21Z",
+      "log_sha256": "de5713e33104beab4bb0db70647f1c3cc33c132b4a40539e3f1caede53a57868",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-ios-lab",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ios-lab/selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:22Z",
+      "log_sha256": "9154189d6f12089b96533bd4b63236f06a5f76a32cc586f30eeb5dd318fb264d",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-macos-lab",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/macos-lab/selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:25Z",
+      "log_sha256": "384ee3eee0619c515f919a9347ce0493277ff0e50e5b900b8718f24fa75e0092",
+      "log_sanitised": true
+    },
+    {
+      "id": "e2e-metal",
+      "argv": [
+        "bash",
+        "scripts/swiftbuild/standins/e2e_metal.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:17:26Z",
+      "log_sha256": "30df0431ebb81ff478d28a3d89a4c1f5d03a1d68ac182b8dbc6b445296fcb61d",
+      "log_sanitised": true
+    },
+    {
+      "id": "harness-media-hw",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/media-hw/run.py",
+        "--downloads",
+        "$DOWNLOADS",
+        "--work",
+        "$SCRATCH/ev/h-media-hw",
+        "--repo",
+        "$REPO",
+        "--out",
+        "$SCRATCH/ev/media-hw.json",
+        "--schema",
+        "$REPO/schemas/evidence-v1.schema.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:24:10Z",
+      "log_sha256": "7873e1645c2459b820abf3826b65210700185557694ad967c5d2bf5e0cd4735c",
+      "log_sanitised": true
+    },
+    {
+      "id": "harness-ios-lab",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/ios-lab/run.py",
+        "--downloads",
+        "$DOWNLOADS",
+        "--work",
+        "$SCRATCH/ev/h-ios-lab",
+        "--repo",
+        "$REPO",
+        "--out",
+        "$SCRATCH/ev/ios-lab.json",
+        "--schema",
+        "$REPO/schemas/evidence-v1.schema.json",
+        "--viraptor-actool",
+        "$VIRAPTOR_ACTOOL"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:29:51Z",
+      "log_sha256": "960cb6c3468b5bd195054ea8280ab12234077556bffa5458b70b349d00d11c78",
+      "log_sanitised": true
+    },
+    {
+      "id": "harness-macos-lab",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/macos-lab/run.py",
+        "--downloads",
+        "$DOWNLOADS",
+        "--work",
+        "$SCRATCH/ev/h-macos-lab",
+        "--repo",
+        "$REPO",
+        "--out",
+        "$SCRATCH/ev/macos-lab.json",
+        "--schema",
+        "$REPO/schemas/evidence-v1.schema.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:35:25Z",
+      "log_sha256": "1980edae7e47f5b4753aa31e21c7e711c85394b570943140a256067e115e7af6",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-probe-ios",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-media-hw/res/ios.metallib",
+        "$REPO/docs/research/artifacts/inix-169/probe-ios.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-probe-iossimulator",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-media-hw/res/iossimulator.metallib",
+        "$REPO/docs/research/artifacts/inix-169/probe-iossimulator.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-probe-macos",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-media-hw/res/macos.metallib",
+        "$REPO/docs/research/artifacts/inix-169/probe-macos.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-ioslab-ios",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-ios-lab/out/default-iphoneos.metallib",
+        "$REPO/docs/research/artifacts/inix-169/ioslab/default-iphoneos.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-ioslab-iossimulator",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-ios-lab/out/default-iphonesimulator.metallib",
+        "$REPO/docs/research/artifacts/inix-169/ioslab/default-iphonesimulator.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "reproduce-maclab-macos",
+      "argv": [
+        "cmp",
+        "$SCRATCH/ev/h-macos-lab/out/default.metallib",
+        "$REPO/docs/research/artifacts/inix-169/maclab/default.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T19:41:31Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "e2e-ios-metallib",
+      "path": "(generated) swift build ios app: MetalApp.app/default.metallib",
+      "sha256": "8229202121b2375520ddd2a4fafa69d7f12ab4a802cef9d4dbf5017016ae7de6"
+    },
+    {
+      "id": "e2e-sim-metallib",
+      "path": "(generated) swift build sim app: MetalApp.app/default.metallib",
+      "sha256": "89431ebb5815a9537fb6aa9acd5e731f5b7591c97682a6697aadc228c74866d8"
+    },
+    {
+      "id": "e2e-mac-metallib",
+      "path": "(generated) swift build mac app: MetalApp.app/Contents/Resources/default.metallib",
+      "sha256": "4f0e92a391c8ea8c03d48af708f30ac6f8c8bdadc307595dd9377c998fe0f5fa"
+    },
+    {
+      "id": "e2e-spm-metallib",
+      "path": "(generated) SwiftPM resource bundle: default.metallib",
+      "sha256": "8229202121b2375520ddd2a4fafa69d7f12ab4a802cef9d4dbf5017016ae7de6"
+    },
+    {
+      "id": "authenticode-report",
+      "path": "(generated) Authenticode check report of the installer",
+      "sha256": "1ad8aeb03d8f35dba53ae210f5a57e07878621d282fc35b908f17ea259cc792d"
+    },
+    {
+      "id": "e2e-direct-ios-metallib",
+      "path": "(generated) direct route ios: default.metallib",
+      "sha256": "8229202121b2375520ddd2a4fafa69d7f12ab4a802cef9d4dbf5017016ae7de6"
+    },
+    {
+      "id": "e2e-direct-iossimulator-metallib",
+      "path": "(generated) direct route iossimulator: default.metallib",
+      "sha256": "89431ebb5815a9537fb6aa9acd5e731f5b7591c97682a6697aadc228c74866d8"
+    },
+    {
+      "id": "e2e-direct-macos-metallib",
+      "path": "(generated) direct route macos: default.metallib",
+      "sha256": "4f0e92a391c8ea8c03d48af708f30ac6f8c8bdadc307595dd9377c998fe0f5fa"
+    },
+    {
+      "id": "e2e-direct-tvos-metallib",
+      "path": "(generated) direct route tvos: default.metallib",
+      "sha256": "168608f84bceb446184a596107c7c1349e3ec46a9ff198e73091c7221399f19f"
+    },
+    {
+      "id": "e2e-direct-visionos-metallib",
+      "path": "(generated) direct route visionos: default.metallib",
+      "sha256": "2cf3375bbb002a80fbbf7638a8ff7c2050426c66ad3b7368411ec7752584bb52"
+    },
+    {
+      "id": "artifact-ioslab-default-iphoneos",
+      "path": "docs/research/artifacts/inix-169/ioslab/default-iphoneos.metallib",
+      "sha256": "8381891f5ff995d372e8fca3cb65b51c232759f98f560c24e3910e6841d0bf1a"
+    },
+    {
+      "id": "artifact-ioslab-default-iphonesimulator",
+      "path": "docs/research/artifacts/inix-169/ioslab/default-iphonesimulator.metallib",
+      "sha256": "84dd9eaffd4ef8a5b137e85ea22c74e2089d647df2d0ddebd7883ad4473a413d"
+    },
+    {
+      "id": "artifact-ioslab-macos-27.0",
+      "path": "docs/research/artifacts/inix-169/ioslab/macos-27.0.metallib",
+      "sha256": "a142fbd604d046920bd4679298a118b67697a2480625cee82fc048fd784b2029"
+    },
+    {
+      "id": "artifact-maclab-default",
+      "path": "docs/research/artifacts/inix-169/maclab/default.metallib",
+      "sha256": "6f10982d14d0be984f60db7e917330316033feb93f273a77b46a83088f539815"
+    },
+    {
+      "id": "artifact-probe-ios",
+      "path": "docs/research/artifacts/inix-169/probe-ios.metallib",
+      "sha256": "94017100a753e3e736d8dd7ae30d5ab2998863620c2d18811bc75e7d39c66f2c"
+    },
+    {
+      "id": "artifact-probe-iossimulator",
+      "path": "docs/research/artifacts/inix-169/probe-iossimulator.metallib",
+      "sha256": "65ebeb2ec7bb1bb3b1efc9e6ffea06978812bb0b876833708997339a9b6f230e"
+    },
+    {
+      "id": "artifact-probe-macos",
+      "path": "docs/research/artifacts/inix-169/probe-macos.metallib",
+      "sha256": "6c6ffe74c5f6718cd8e258e92589f1b95bda97d49053ff0855b49abc14a26e25"
+    },
+    {
+      "id": "harness-media-hw-evidence",
+      "path": "(generated) media-hw harness evidence record (not committed)",
+      "sha256": "86c15bd9b0819ad6d6774ab438b2098297120109af0a80431ff99f92677a7b5b"
+    },
+    {
+      "id": "harness-ios-lab-evidence",
+      "path": "(generated) ios-lab harness evidence record (not committed)",
+      "sha256": "4f6b6675e32ee79d0dfa364870cd1be1622fc721aa6e76972fc7d8a0bdcde66a"
+    },
+    {
+      "id": "harness-macos-lab-evidence",
+      "path": "(generated) macos-lab harness evidence record (not committed)",
+      "sha256": "765bd405650d227929d207ac17b58871f3ac9ed412d9bf29e832c78fc490f41c"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "authenticode"
+      ],
+      "output_ids": [
+        "authenticode-report"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-metal"
+      ],
+      "output_ids": [
+        "e2e-ios-metallib",
+        "e2e-sim-metallib",
+        "e2e-mac-metallib",
+        "e2e-spm-metallib",
+        "e2e-direct-ios-metallib",
+        "e2e-direct-iossimulator-metallib",
+        "e2e-direct-macos-metallib",
+        "e2e-direct-tvos-metallib",
+        "e2e-direct-visionos-metallib"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-metal"
+      ],
+      "output_ids": [
+        "e2e-ios-metallib",
+        "e2e-sim-metallib",
+        "e2e-mac-metallib",
+        "e2e-spm-metallib",
+        "e2e-direct-ios-metallib",
+        "e2e-direct-iossimulator-metallib",
+        "e2e-direct-macos-metallib",
+        "e2e-direct-tvos-metallib",
+        "e2e-direct-visionos-metallib"
+      ]
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-metal",
+        "harness-media-hw",
+        "harness-ios-lab",
+        "harness-macos-lab",
+        "reproduce-probe-ios",
+        "reproduce-probe-iossimulator",
+        "reproduce-probe-macos",
+        "reproduce-ioslab-ios",
+        "reproduce-ioslab-iossimulator",
+        "reproduce-maclab-macos"
+      ],
+      "output_ids": [
+        "artifact-ioslab-default-iphoneos",
+        "artifact-ioslab-default-iphonesimulator",
+        "artifact-ioslab-macos-27.0",
+        "artifact-maclab-default",
+        "artifact-probe-ios",
+        "artifact-probe-iossimulator",
+        "artifact-probe-macos"
+      ]
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "harness-media-hw",
+        "harness-ios-lab",
+        "harness-macos-lab"
+      ],
+      "output_ids": [
+        "harness-media-hw-evidence",
+        "harness-ios-lab-evidence",
+        "harness-macos-lab-evidence"
+      ]
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the pipeline signs nothing; the macOS lab harness signs ad hoc as in 6.INIX-032"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; nothing loaded a generated metallib (4.INIX-126)"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-swiftbuild-syntax",
+      "stage": "compile",
+      "description": "a shader syntax error fails the Swift Build app build with Apple's diagnostic and writes no default.metallib",
+      "command_id": "e2e-metal",
+      "expected_failure": "Broken.metal:4:12: error: expected expression",
+      "result": "pass"
+    },
+    {
+      "id": "neg-swiftpm-syntax",
+      "stage": "compile",
+      "description": "the same syntax error fails the SwiftPM (Swift Build backend) package build",
+      "command_id": "e2e-metal",
+      "expected_failure": "Broken.metal:4:12: error: expected expression",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-wine",
+      "stage": "compile",
+      "description": "a DEVELOPER_DIR whose stand-in has no Wine fails the build with a clear message",
+      "command_id": "e2e-metal",
+      "expected_failure": "metal: error: wine not found: install it or set INIX_WINE",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-installer",
+      "stage": "compile",
+      "description": "no Apple installer in the configured directory fails the build with a clear message",
+      "command_id": "e2e-metal",
+      "expected_failure": "installer not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-wrong-installer",
+      "stage": "compile",
+      "description": "an installer whose SHA-256 is not pinned is refused",
+      "command_id": "e2e-metal",
+      "expected_failure": "hash not pinned",
+      "result": "pass"
+    },
+    {
+      "id": "neg-direct-syntax",
+      "stage": "compile",
+      "description": "the direct route (harnesses) fails the same syntax error with Apple's diagnostic and writes no library",
+      "command_id": "e2e-metal",
+      "expected_failure": "Broken.metal:4:12: error: expected expression",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-standin",
+      "stage": "compile",
+      "description": "a DEVELOPER_DIR without the metal stand-in fails the SwiftPM build and does not fall back to another route",
+      "command_id": "e2e-metal",
+      "expected_failure": "unable to spawn process 'metal' (No such file or directory)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-selftest-offline",
+      "stage": "compile",
+      "description": "the offline self-test refuses an unpinned hash, a failed Authenticode check, a missing Wine, 7-Zip or unshare, a failed unpack and a syntax error",
+      "command_id": "selftest-standin",
+      "expected_failure": "metal: error:",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Swift Build (an app target, iOS, iOS simulator and macOS) and SwiftPM (the Swift Build backend) compile .metal sources into default.metallib through the metal stand-in in the 3.INIX-078 DEVELOPER_DIR, which runs Apple's metal.exe 32023.850 under Wine 11.19 with no network; the function list, target OS, version, AIR triple and function hashes are asserted. The 5.INIX-026 Metal probe, the iOS lab and the macOS lab were rebuilt with a real shader (their harnesses reproduced the committed libraries byte for byte). 8 negative tests pass: a shader syntax error fails with Apple's diagnostic, and a missing Wine, installer or stand-in is a clear error with no fallback. tvOS and visionOS libraries are built by the direct route only (no Swift Build bundle exists for them); the macOS app build ends at Swift Build's lsregister step; nothing was loaded by Metal on Apple hardware."
+  }
+}

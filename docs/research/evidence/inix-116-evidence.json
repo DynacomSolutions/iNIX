@@ -1,0 +1,3798 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-116",
+ "created_utc": "2026-10-17T16:11:56Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "eb2946e0b8b5a364295114c049a29083aac288b2",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-21-swift-6.4.1",
+   "version": "clang version 21.0.0 (https://github.com/swiftlang/llvm-project.git 51091bd668a61591b761afe08e2776476e20ff1c)",
+   "sha256": "ae41074b85114da41a923b27bf513a43546f1b1d917b159c234a22d836ea5558"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "llvm-nm-23.1.3",
+   "version": "llvm-nm, compatible with GNU nm",
+   "sha256": "1bee3bca090b14aba1be2d6da75fd947d32ff2cb277c75cb60e28ebe16eaafc6"
+  },
+  {
+   "name": "llvm-objdump-23.1.3",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "llvm-lipo-23.1.3",
+   "version": "llvm-lipo",
+   "sha256": "0fd1466ada349353d68fc5845fbb356ffd45f9b0209621a82708a7ce5e9c0c4e"
+  },
+  {
+   "name": "cmake",
+   "version": "cmake version 4.4.2",
+   "sha256": "1eee767bcd099767a9109e3e286861f81b17bbff754735cfc798d1823ad88429"
+  },
+  {
+   "name": "ninja",
+   "version": "1.13.2",
+   "sha256": "386e7381e7664302b9add6890de5f09a37513bb8c1d034210ac757332898f5ab"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) AppleTVOS.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "9e368705116336255b32e6d15734745d1f8ad00e1372e5c45f1896401dd555a5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) AppleTVSimulator.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) MacOSX.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) WatchOS.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) WatchSimulator.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) iPhoneOS.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) iPhoneSimulator.sdk from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swiftlang-llvm-project-6.4.1",
+   "kind": "source",
+   "sha256": "c210b3dbbf5127fd157b3a203d04618fd213c1b6736a7496abb7ca18a48776f8",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "github.com/swiftlang tag swift-6.4.1-RELEASE commit 51091bd668a61591b761afe08e2776476e20ff1c (sha256 is of the commit id; shallow clone, commit verified by the build scripts)",
+    "retrieved_utc": "2026-10-17T16:11:55Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swiftlang-swift-6.4.1",
+   "kind": "source",
+   "sha256": "b1553282d8257a0a2153afa49e70f2bbc773c8c2900345cefff99a8ba06025de",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "github.com/swiftlang tag swift-6.4.1-RELEASE commit 6e2c19458fdccc3257f9abdad2cfeacf27c6c1a4 (sha256 is of the commit id; shallow clone, commit verified by the build scripts)",
+    "retrieved_utc": "2026-10-17T16:11:55Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "inix-090-fixtures",
+   "kind": "fixture",
+   "sha256": "b2b69f1e6879dc2b4725111fb3293c3d9c3e7d2a8ae277084608c457d5df12ca",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/compilerrt/src in this repository",
+    "retrieved_utc": "2026-10-17T16:11:55Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "overlay-res",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/make_compat_sdk.py",
+    "--compat-root",
+    "$DATA/scratch/inix-116/install",
+    "--overlay-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "--clang-version",
+    "21"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "fe6eda6497db2cc697ed5a964f2fcbe51783711adcbf9a6dbac9385a032eeb94",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos7-arm64_32-c-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64_32-apple-watchos7.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos7-arm64_32-c/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-dev-c-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-dev-c/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-sim-c-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-sim-c/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-dev-c-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-dev-c/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos7-arm64_32-c-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64_32-apple-watchos7.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos7-arm64_32-c/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-sim-c-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-sim-c/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-dev-c-link-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-dev-c/avail-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "202e5258bd1b4a7ac07b7523ad9d6ad82591d118c77e98cd72b6b36263c392ad",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-sim-c-link-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-sim-c/avail-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "5554d02909db2ae6250cc5ea30dbc878b065315836ecfa48fba0caa47717bec7",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos7-arm64_32-c-link-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64_32-apple-watchos7.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos7-arm64_32-c/avail-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "54c747d00e267a1f3ff1f1c23c57820ce745c546e55f2239d677f5c2d777e673",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos26-arm64-c-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos26-arm64-c/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos26-arm64-c-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos26-arm64-c/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos26-arm64-c-link-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos26-arm64-c/avail-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:10:57Z",
+   "log_sha256": "b2b3348b126717b725331c8a0c03abd98aa991d83444f9d41bca6d3de959b15a",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos10-sim-c-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos10-sim-c/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:57Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos10-sim-c-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos10-sim-c/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:57Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos10-sim-c-link-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/avail.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos10-sim-c/avail-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:10:57Z",
+   "log_sha256": "49cff87ce609fc1cd732db51d171840d6ae888f6c2f517e31a25c5aef69521a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos26-arm64-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos26-arm64-swift/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-dev-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-dev-swift/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-sim-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-sim-swift/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos10-sim-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos10-sim-swift/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-tvos13-dev-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos13.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-tvos13-dev/app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:57Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos10-sim-swift-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos10-sim-swift/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-dev-swift-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-dev-swift/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos26-arm64-swift-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos26-arm64-swift/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-tvos15-sim-swift-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-tvos15-sim-swift/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos7-arm64_32-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos7.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-c",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos7-arm64_32-swift/avail.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:10:56Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "avail-watchos7-arm64_32-swift-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos7.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/avail-watchos7-arm64_32-swift/avail"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-watchos7-arm64_32-link",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos7.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-watchos7-arm64_32/app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-tvos13-dev-link-nolibs",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos13.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-tvos13-dev/app-nolibs"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:45Z",
+   "log_sha256": "1eb5e963f48b075dfc4dc8771abf72fde9b287ec4520b2353170cf848dc3fc6a",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-tvos13-dev-link-none",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos13.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-runtime-compatibility-version",
+    "none",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-tvos13-dev/app-none"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:47Z",
+   "log_sha256": "ea4c67bef730a9d0cb33f92dbef9086b56d7090966deb9267861b0e5e68f755b",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "83f136ec41f97452dcb1c3967f6d96052e6111630fb590e20affc3ec851462ac",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "4c631979857fd8ab617be878fa078be3031f62498cd4dad03f8ab5b5733a7718",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "0e0f759f8db394c50b8aef8d02c5fd2136ee5b10d0c7fbcf41c6f7bcffbc99bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-ubsan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-ubsan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "304230d359df801f3676200b61f64c41b26f048975f54b17d6e9bcb1b5fa1559",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-ubsan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-ubsan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "b7971e45293534f73eefbd2d3674002d1f3f9070ffe41e8666ff43123db34c3f",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-ubsan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-ubsan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "8b820a6423044661304701a90695a1b51fa6b55077a0fd9ba779d181b8403cc4",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-c-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=address",
+    "-g",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/c-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-c-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=address",
+    "-g",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/c-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-c-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=address",
+    "-g",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/c-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-c-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-fsanitize=address",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/c-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "7c6135ec260e249adc5bb9ea2ad366babcb9df30eb03801c997057a8778692c4",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-c-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-fsanitize=address",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/c-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "20123388b8b42adc8e7f0829344cf606c9a3465c91f4399275685a1fc9c40b83",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-c-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-fsanitize=address",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/c-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "b701d2a42ec3ba74930753b432e83e292dcca6935b1376f92122dc032f3db51c",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-c-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=undefined",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/c-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-c-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=undefined",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/c-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-c-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=undefined",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/c-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-watchos7-arm64_32-link-nolibs",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos7.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-watchos7-arm64_32/app-nolibs"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:47Z",
+   "log_sha256": "c4872214bb46b3f378072b2e1b9333f5a99685be9cbb8c1ef688b2a9583bfb59",
+   "log_sanitised": true
+  },
+  {
+   "id": "back-watchos7-arm64_32-link-none",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos7.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-runtime-compatibility-version",
+    "none",
+    "$REPO/scripts/compilerrt/src/backdeploy.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/back-watchos7-arm64_32/app-none"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "92c0e1abd28739b0f5d3287df8f7a36807d44afd8909a23187e69203ab92aa78",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-swift-profile-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/swift-prof-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "339984ed5db0d63b97eebd15ecf5e1f5e472711566bd667c746424625a9c63ce",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-swift-profile-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/swift-prof-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "4b59d79ea87b9c46d05ec4d9235fb2e3d6d9f5a229dce06fd0c5977e391904ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos26-arm64-c-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fprofile-instr-generate",
+    "-fcoverage-mapping",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos26-arm64/c-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-swift-profile-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos15.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/swift-prof-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:49Z",
+   "log_sha256": "f8e8673842330d1ce0fa673ab2ea21134295068cf59acc877f4a194d31a10f8b",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-dev-c-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fprofile-instr-generate",
+    "-fcoverage-mapping",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-dev/c-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-tvos15-sim-c-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-tvos15.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVSimulator.platform/Developer/SDKs/AppleTVSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fprofile-instr-generate",
+    "-fcoverage-mapping",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-tvos15-sim/c-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=address",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "85459ab4ada88ba1e5863f1378e4175b4311983ec3d8ccb857454f3a76a028db",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-ubsan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-sanitize=undefined",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-ubsan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "edc19fc2dabff83ec789427f24dbba16006fea671b8fde6213a10ca340d7e9cd",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-c-asan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=address",
+    "-g",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/c-asan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-c-asan-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-fsanitize=address",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/c-asan-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "1cb0810f55684afe6547b6274f50c9f176a7d2684d9a27e6e2bcc169d7f01df6",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-c-ubsan",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fsanitize=undefined",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/c-ubsan"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-swift-profile-nort",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res0",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/inix-116/prove/mc",
+    "-language-mode",
+    "6",
+    "-use-ld=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-Xclang-linker",
+    "-mlinker-version=1000",
+    "-Xclang-linker",
+    "-isysroot",
+    "-Xclang-linker",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-Xclang-linker",
+    "-resource-dir",
+    "-Xclang-linker",
+    "$DATA/scratch/inix-116/prove/res0/clang",
+    "-profile-generate",
+    "-profile-coverage-mapping",
+    "$REPO/scripts/compilerrt/src/avail.swift",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/swift-prof-nort"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T16:11:53Z",
+   "log_sha256": "d552b2c0dd132093ebc26f00d248809dc3213abae93f41db24d7027bcffde013",
+   "log_sanitised": true
+  },
+  {
+   "id": "san-watchos10-sim-c-profile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang",
+    "--target=arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-resource-dir",
+    "$DATA/scratch/inix-116/prove/res/clang",
+    "-fprofile-instr-generate",
+    "-fcoverage-mapping",
+    "$REPO/scripts/compilerrt/src/main.c",
+    "-o",
+    "$DATA/scratch/inix-116/prove/san-watchos10-sim/c-prof"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T16:11:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "avail-watchos7-arm64_32-c-exe",
+   "path": "avail-watchos7-arm64_32-c/avail",
+   "sha256": "8fff8f094953c1e786e57cca6cfe96bb896bc4d5105a82057780cbdc64d442d2"
+  },
+  {
+   "id": "avail-tvos15-dev-c-exe",
+   "path": "avail-tvos15-dev-c/avail",
+   "sha256": "1bfb75bf7de5d6aa818360da180a13f5934f93ef5754f0ee319df68157c0b3c9"
+  },
+  {
+   "id": "avail-tvos15-sim-c-exe",
+   "path": "avail-tvos15-sim-c/avail",
+   "sha256": "8cdda6f606b930b702f0ff5deaf3fa2a4116d71f8a48829ded8aae406af1087b"
+  },
+  {
+   "id": "avail-watchos26-arm64-c-exe",
+   "path": "avail-watchos26-arm64-c/avail",
+   "sha256": "14781d4332ded40da4531e9e2e808d8365bb5dcb7f1172a290dfde245f7c09ac"
+  },
+  {
+   "id": "avail-watchos10-sim-c-exe",
+   "path": "avail-watchos10-sim-c/avail",
+   "sha256": "6eb77a279d978c10c6226ce83b62c9fa73b38f2fcf7f8409e90d52135e0d4ee0"
+  },
+  {
+   "id": "back-tvos13-dev-exe",
+   "path": "back-tvos13-dev/app",
+   "sha256": "0f408122fd98a6e2996429492ccb7e579448b9a7f976b23f12db22b80d68d05f"
+  },
+  {
+   "id": "avail-tvos15-dev-swift-exe",
+   "path": "avail-tvos15-dev-swift/avail",
+   "sha256": "24ea2be04fa15aebc9555545ded788f113cecbe01de8bc5e4e0492cbe86b6ecc"
+  },
+  {
+   "id": "avail-watchos10-sim-swift-exe",
+   "path": "avail-watchos10-sim-swift/avail",
+   "sha256": "5b4d56e573d5e3f11299794405f8eec1609dd0648773d1cd4460d49349103ad0"
+  },
+  {
+   "id": "avail-watchos26-arm64-swift-exe",
+   "path": "avail-watchos26-arm64-swift/avail",
+   "sha256": "6ea9b67199c00b04c5d8e4310765f73a5530fee8bbbd0bb1e2d10eddb2382dd7"
+  },
+  {
+   "id": "avail-tvos15-sim-swift-exe",
+   "path": "avail-tvos15-sim-swift/avail",
+   "sha256": "e1a76c4d95c3b6a24fa73f3d7bc29cd80e4cee1ce14d9db1048800f8ac46b0b5"
+  },
+  {
+   "id": "avail-watchos7-arm64_32-swift-exe",
+   "path": "avail-watchos7-arm64_32-swift/avail",
+   "sha256": "0122886e0a4979914ac6c40244401ce5965a213d8eb87090f27d30a60b7c4259"
+  },
+  {
+   "id": "back-watchos7-arm64_32-exe",
+   "path": "back-watchos7-arm64_32/app",
+   "sha256": "92426b022c1fbed95128878fbc6c49412400cc41a7b632bad02778346a53f0b1"
+  },
+  {
+   "id": "san-tvos15-dev-swift-asan",
+   "path": "san-tvos15-dev/swift-asan",
+   "sha256": "d83fda13d3ed43409f5dd191440415496a31f0f1784886d6d6e815657367a559"
+  },
+  {
+   "id": "san-tvos15-sim-swift-asan",
+   "path": "san-tvos15-sim/swift-asan",
+   "sha256": "4e8b86760028ea512eb3393e085bedaa6531083d966be1e0b9dddb5d2f117d7c"
+  },
+  {
+   "id": "san-watchos26-arm64-swift-asan",
+   "path": "san-watchos26-arm64/swift-asan",
+   "sha256": "fb4416976b716277e2e498a0f152b3a152f87ae7d3023a29487cdfaf65e70fdd"
+  },
+  {
+   "id": "san-tvos15-sim-swift-ubsan",
+   "path": "san-tvos15-sim/swift-ubsan",
+   "sha256": "c4fbfdcc6129db5e541bfd4a7ca2327be3b29581382b03fd2ceabcb546a76537"
+  },
+  {
+   "id": "san-tvos15-dev-swift-ubsan",
+   "path": "san-tvos15-dev/swift-ubsan",
+   "sha256": "c5583653c5a8cdca8e42277c3aa417db8ccdfc578bb559a5e7d025c0cd62f8da"
+  },
+  {
+   "id": "san-watchos26-arm64-swift-ubsan",
+   "path": "san-watchos26-arm64/swift-ubsan",
+   "sha256": "a9b398a816432fb10acb2b0eb97d146f6d072884553222b7ba77fad716086e98"
+  },
+  {
+   "id": "san-tvos15-dev-swift-profile",
+   "path": "san-tvos15-dev/swift-prof",
+   "sha256": "a4f2738219ec5535b7245730ea78d870a946273da794c39c5dd298c5ff699211"
+  },
+  {
+   "id": "san-tvos15-sim-swift-profile",
+   "path": "san-tvos15-sim/swift-prof",
+   "sha256": "7387f039182a27294a25c1379a8dadf845ce63bb2fa81e026163c0423b33e90b"
+  },
+  {
+   "id": "san-watchos26-arm64-swift-profile",
+   "path": "san-watchos26-arm64/swift-prof",
+   "sha256": "eb6c1cab9e758d8e0bb442bd3ad257d79dc2d8b382767dacfc736ab4aac37939"
+  },
+  {
+   "id": "san-watchos10-sim-swift-asan",
+   "path": "san-watchos10-sim/swift-asan",
+   "sha256": "91a392a3c4b571481deb1e3e1dca58e8b0580b056741461d64933f816b265f17"
+  },
+  {
+   "id": "san-watchos10-sim-swift-ubsan",
+   "path": "san-watchos10-sim/swift-ubsan",
+   "sha256": "1602214f2b24dc6dabbaa734b40701b95085cc2b9096af54932b4e9fbbf980d7"
+  },
+  {
+   "id": "san-watchos10-sim-swift-profile",
+   "path": "san-watchos10-sim/swift-prof",
+   "sha256": "541684545e9d0295ec6c96c747e0da73c5dabe6d1894b8bff8ef07482aa41987"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-share-asan_ignorelist.txt",
+   "path": "install/usr/lib/clang/21/share/asan_ignorelist.txt",
+   "sha256": "f0180e94133315446c6e45287e1801e70ea94de1905a237c974627a732ebeadc"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-share-cfi_ignorelist.txt",
+   "path": "install/usr/lib/clang/21/share/cfi_ignorelist.txt",
+   "sha256": "be8abf240e598b5ede59c02f52901c965746476f0dc5eaabdddb0455bfdeb3b1"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_ios.a",
+   "sha256": "49a91492ce9060d3907f76c2011bd6bc526b729292ef862d1a7052e3328d6409"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_iossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_iossim.a",
+   "sha256": "0a9a69d1bb8ef260198696c910debb5a6c606f61a61182a60d945d715cbd9a3c"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_osx.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_osx.a",
+   "sha256": "705c12c3cea94f5c6daf1121e836e5f378154d022c8306167167d0ea32ff835b"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_tvos.a",
+   "sha256": "bf63ea403a32e7fa3231083ee78c31d919e94d86aa7b95f9e465d136771d2be1"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_tvossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_tvossim.a",
+   "sha256": "0c617058f73eab50ecc5417d0729dc88daa77a9b3e772a516886d2430e61b445"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_watchos.a",
+   "sha256": "a5e33d95c5411b049e0fa8a122dd80929a1914fcf944525e8a8e5f8495e8eb1e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_abi_watchossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_abi_watchossim.a",
+   "sha256": "20e74b8d3452298320c24f3a5c297f58b1345c3c73ee759266fc697707146227"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_ios_dynamic.dylib",
+   "sha256": "88d03ac4e21126046c8d6e72732f84b7b47cdf869594488e1ea024031a860b1f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_iossim_dynamic.dylib",
+   "sha256": "cefd4498029bc1ea24eb2de7377ace620cd6e68d7476d76a41eebd0e08313141"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_osx_dynamic.dylib",
+   "sha256": "c4b98a45c66e690b800e2ef4f7ac574ada0162055654f35c9b7b9cb5b1846ed0"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_tvos_dynamic.dylib",
+   "sha256": "c556324c2bbdc2b4ce7035433d7c6fd891f8de070497feffd088b398de86353e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_tvossim_dynamic.dylib",
+   "sha256": "d1787570c3edf6dbd80808e5379edf0fa5f70e59946437ed4518e04468ac9fb9"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_watchos_dynamic.dylib",
+   "sha256": "2d3aebf0fbea25eccefe06e3d8509ed38da61b691e9eb59322bee29d99375ad4"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.asan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.asan_watchossim_dynamic.dylib",
+   "sha256": "0db3d1e0a244f17fe7723ffb503ac71e1f58f21df40bd7e7e4b80cc0c9cf70f4"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.cc_kext.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.cc_kext.a",
+   "sha256": "019f6475942ff982bf45158f4fe47b136097e30fe0f77473d67d3e0c3847fe2c"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.cc_kext_ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.cc_kext_ios.a",
+   "sha256": "cbc29da49190489c0826181493b4469608e1f44b6d6dd693cce3281a3dac2873"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.cc_kext_tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.cc_kext_tvos.a",
+   "sha256": "35846c67e8e609d2833b94142fec90119623f7c92b58b3d26aa706b37bfe0cf7"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.cc_kext_watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.cc_kext_watchos.a",
+   "sha256": "71749438c80931a10a63eb830fc1ad359331606f046103c9805f418c35b8d28b"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.cc_kext_xros.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.cc_kext_xros.a",
+   "sha256": "d9a65af75cfcb24777f0949620b103a7f920cce27954b4a49409501296cd5cdf"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ios.a",
+   "sha256": "dee5d022e8782b5db74827e07428320eb6d78a55d129ca1ed0573db150ac56bf"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.iossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.iossim.a",
+   "sha256": "009d5f3c661a7304632337253004388af1859d95803bd44dd03600a00d01504e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_ios_dynamic.dylib",
+   "sha256": "5173b569cf161e0ec7ebfac6f77196c72bb08a3985e66309a6470724ef34f64a"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_iossim_dynamic.dylib",
+   "sha256": "7dd209835d78a08de48bfb3dab730b4c21d118536825ae5c8da7a75799680cb6"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_osx_dynamic.dylib",
+   "sha256": "4b7441f23fb3e5962d4e57280352c64f76825a676a2c3999243d516b3b724ff4"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_tvos_dynamic.dylib",
+   "sha256": "d1eea7e6ed6738f219f7d340d1f36bcc27a91fbe77de912e312e2c1f4d0f4c69"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_tvossim_dynamic.dylib",
+   "sha256": "92c769d47cfa6693d1b28087742ee44c841914874a94cacf449789d747c3f93c"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_watchos_dynamic.dylib",
+   "sha256": "68bcf6c27cc5ce96cc517aa374d43d887e6344723042b5cea114a5916dad7eaf"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.lsan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.lsan_watchossim_dynamic.dylib",
+   "sha256": "d5050fa2f19eb98a3ff9ed47e042a9f5d1ff3dd71d562cf275dbb613346fdddd"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.osx.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.osx.a",
+   "sha256": "5fd5addfad601592514fd9fb0b9ef050e99b1c63a99acdad5ce4239b98b6d89e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_ios.a",
+   "sha256": "cbbd412b69b4cbded65a160a01fd65cd7b5146c91fc27bb634b73a3b6eeefded"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_iossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_iossim.a",
+   "sha256": "156e83638f3a93e040107e9a7695b30d5a7d7318181d2321b89c899fccfffe72"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_osx.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_osx.a",
+   "sha256": "52aaf8403b5d8b4edb7f14192fc79d07f366cc6962bea59bab91ddd3417e5963"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_tvos.a",
+   "sha256": "80e2736f83fed3aa684a95bc8e91bc6978a8c7e0128b276341607a41c55e85f4"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_tvossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_tvossim.a",
+   "sha256": "7fd99e914f07e140af14f918629878a1ca16b211a2d042e9ed6162a13e613251"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_watchos.a",
+   "sha256": "8f1065a649c200d7dd9e460c6f32f3b982eefdde4466b22c87fae96de702effc"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.profile_watchossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_watchossim.a",
+   "sha256": "0845a60569b5b3ec964a2da6095fff51387cbc11e759432e558db41c17bf7fd5"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_ios_dynamic.dylib",
+   "sha256": "8444d51293eb2ce2eaac24c205c1516771dc7dedd6de0c89e2600a7db0118af1"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_iossim_dynamic.dylib",
+   "sha256": "ef702afd3d1ccbac2e0610e166f05fbe1fbd252a98865a6f48e97bf7f2f3bfbb"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_osx_dynamic.dylib",
+   "sha256": "c5875db1d3eeca09ad5c0227da90e786628a2c13c7d70834a8ef9d5d122e7a4e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_tvos_dynamic.dylib",
+   "sha256": "9834aaf2bf06c5bb7e6ddf6e6f5b3456ce2d6654eeea138438483acf8be40f41"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_tvossim_dynamic.dylib",
+   "sha256": "235f7cca7e5a771cad3d0114b2f76024284ffa3414909acc39c450ed8810303a"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_watchos_dynamic.dylib",
+   "sha256": "22460f6fa5a4566336d22e6e32494c62bfc14890795f638fb4376bf69a5654d9"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.rtsan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.rtsan_watchossim_dynamic.dylib",
+   "sha256": "230d3a185aea08ff2d5d619d8a4fc5e82a05e49feba7e177aeb192087c4fa160"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_ios.a",
+   "sha256": "540332c72c789819d1e84644ab49b70df5cf78579b9daf54409b9f777eac9e89"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_iossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_iossim.a",
+   "sha256": "a5b262afe54a0d77299a7ef064401732b66016858b5eb45d84467b9e2e75bef0"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_osx.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_osx.a",
+   "sha256": "1cb0656b2e56bf1cbe0c44cb9a4367ecf16f975076cd2f9c1f739326f8d43135"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_tvos.a",
+   "sha256": "b35eea35c7c094fc3cd3daa37662436aeb55440c6e739307e94cff1fdf98998d"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_tvossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_tvossim.a",
+   "sha256": "5bc14a457a90bbe10e0aefa6ffe2e02ce2ed03c5560cd70bc37a76e68331c984"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_watchos.a",
+   "sha256": "3a244f4684742856b1c9417d381e4a3036f919ba6367c10e81e96cb9abaaaa46"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_client_watchossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_client_watchossim.a",
+   "sha256": "81914c84d6d83831f6a3f348a9d9f06bb17d6d43b3f4428ad4d1ce162ab3acac"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_ios_dynamic.dylib",
+   "sha256": "1769993d5cfdfb13ba1efbbd7ddcc0b410eb2869cb13d892e3973608ba9297e2"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_iossim_dynamic.dylib",
+   "sha256": "82f0abcebd59c2358de816670be191fb57483c93597efc67671b94e3b850d33f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_osx_dynamic.dylib",
+   "sha256": "e0ea973b2f4cffc3ff612c407608483261bed9e0f4162d553b536789c3003237"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_tvos_dynamic.dylib",
+   "sha256": "5af3b1b6ab26a308873e2654c098938027336fadb23639f0899dee139d4a9596"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_tvossim_dynamic.dylib",
+   "sha256": "f30f57c5acf83ec8f8aa912e1135e60ac21feb94fb9745e5903dc04ef3fecf24"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_watchos_dynamic.dylib",
+   "sha256": "ff339e3e78af798807058cabc11786f674d8daa52495b85ec7d77c5e64e9a99e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.stats_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.stats_watchossim_dynamic.dylib",
+   "sha256": "5e44447461a533d74cac0988c4033f0498e0440769f6858dfe4dcea8ea593e26"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_ios_dynamic.dylib",
+   "sha256": "84ebeb60b9757ac2f2550434e74a9aa7b61bc8e2a05d3e45d4040fea5174697e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_iossim_dynamic.dylib",
+   "sha256": "0bd87c73b184cd28ece26367cc5be57b2ea4e8c994a5225065a2b6fc11629126"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_osx_dynamic.dylib",
+   "sha256": "3acc8f601a206e9e79cc7e9c92df45ad1694fa5eaaac329a01e9bc3c2dc1f8e2"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_tvos_dynamic.dylib",
+   "sha256": "a74f846ee5d6f93921f6c386e079b5ddb6e340d65eebc2a8999edc555ea7598b"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_tvossim_dynamic.dylib",
+   "sha256": "c0ee0b71773c258cd02303ce69dccffa8ebe72728b2f4eecce22dfeeb9daa13f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_watchos_dynamic.dylib",
+   "sha256": "9061cb61bee049f6cc9ca0471353a62c73d191f806d0e6ac2867916b140723b9"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tsan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tsan_watchossim_dynamic.dylib",
+   "sha256": "ec78d150c8b1f325a97e211fe958cdfc4d7dd83279f58527418268b68ec35085"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tvos.a",
+   "sha256": "8785d3f03244ad0d06fc17ce9856956489f3472786917a80b0a12de33c727c23"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tvossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tvossim.a",
+   "sha256": "643d0b0bfb839736cfbc7543a590e1926f1c404114964e7509fab188be6566c5"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_ios_dynamic.dylib",
+   "sha256": "cd41d0a6927553878fb5845cf92eea5cbd5f0735cbef3fa66bddc6a286910603"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_iossim_dynamic.dylib",
+   "sha256": "cbca737cdb85d9d296ae96c932f0ea588e5b27fd85c390420d0b16866fb354d8"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_osx_dynamic.dylib",
+   "sha256": "992b20cf20898d6cd36f32b97760c252d5b00f2dbb9a1351d976321bfb04984f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_tvos_dynamic.dylib",
+   "sha256": "18861ef1de57bba35be53fa7129d4a84419e11a560ad0edf474ac9672e676ba7"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_tvossim_dynamic.dylib",
+   "sha256": "497c8e38ab691dc9cea5be8114de25372c54052de23330969501de2a9f9d9649"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_watchos_dynamic.dylib",
+   "sha256": "2aa635c9bc22bb391734282a5655a0fb27c36c466d74201e867fdda8b5237d41"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.tysan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.tysan_watchossim_dynamic.dylib",
+   "sha256": "479c98be13b421058f7859dd6780720b773346303b9be51756ce48e404439f88"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_ios_dynamic.dylib",
+   "sha256": "c7ba35f8c34270912c74caa272fad2549273b127e104c1f7af662576ff2fc405"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_iossim_dynamic.dylib",
+   "sha256": "9de5257757da9cb5c26f7142b7eccc25ff34893f9b9b559b83985919533a463c"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_ios.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_ios.a",
+   "sha256": "295786ff777e58067da05d382af5aa9bc3623cfb7a8d3c2ae233ab820f6bb5d1"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_ios_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_ios_dynamic.dylib",
+   "sha256": "d38337cc1e9342ef62366c579efcc73356b1df3f13628a3f4464406e80931d11"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_iossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_iossim.a",
+   "sha256": "894608998dc23c563785a2ae7769cdef539ae3ded0b93641a472fd82ab1be75f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_iossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_iossim_dynamic.dylib",
+   "sha256": "9a0762051750691a42c49a4810a17dd6dd4d77a608b6a735666bfae277101587"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_osx.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_osx.a",
+   "sha256": "cdaeb8638ea1cce081384515688cb29a2489a28f9432fab19851023c922a7228"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_osx_dynamic.dylib",
+   "sha256": "4c66617d132100e7608a7e92f5d395ba81f302635dc994010100f5822ce59ae7"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_tvos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_tvos.a",
+   "sha256": "8932a549d0f99f38bcce83812563078e9ca24dbfac14a9f321c3b3c55a86db55"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_tvos_dynamic.dylib",
+   "sha256": "b14679bec36a989184cfdd3dc90295b3a66d2cce54d6332812524e9a5e450de3"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_tvossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_tvossim.a",
+   "sha256": "2a56c775d93a860ee8d51f0710bdd357e35ef501c4c3f6f24989b24dc24a5c07"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_tvossim_dynamic.dylib",
+   "sha256": "646b1dfdd85a101a0c0ace6cdabb7f52ae8f45cf3b8d0de9d3dfc1cc3ed129e2"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_watchos.a",
+   "sha256": "72c61f6ed714dcd511f2d8bccddf01b6533631886839ce07004c794b88cae2c3"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_watchos_dynamic.dylib",
+   "sha256": "25a478d6b0be7d308feacff59bf2b2870dca91b44ab2c0a191c6a13590fc5c1f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_watchossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_watchossim.a",
+   "sha256": "3207b06e81600831eb4bf3a93eacf0c3257131f30914011daa13c652aa96626c"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_minimal_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_minimal_watchossim_dynamic.dylib",
+   "sha256": "9319adba885a0ad036e1fe614bbb10536e8757666dc763e1f65c410dc2567237"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_osx_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_osx_dynamic.dylib",
+   "sha256": "478526a31db3596ea2778b92b46ee91f01a520b893fcafa45d25864f83769bb1"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_tvos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_tvos_dynamic.dylib",
+   "sha256": "5b2c3f07627fd0505e33b7c3b24f0b0c517b6478dbd1a2739dfd95466952c2bd"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_tvossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_tvossim_dynamic.dylib",
+   "sha256": "04ce009a511200a6b6d9bce5bb80a1d1fd50944720cc23ded74e670fa705fd31"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_watchos_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_watchos_dynamic.dylib",
+   "sha256": "f29392f290b27679203f61f966fba80b16db6410d76fad32e0c15a65bb38af2d"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.ubsan_watchossim_dynamic.dylib",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.ubsan_watchossim_dynamic.dylib",
+   "sha256": "5b33f6fa573990915fdfcae736096f5620084224e0f9b5e7959555f306fea085"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.watchos.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.watchos.a",
+   "sha256": "9df857c278d13393925f9fecad3759b2ebbf1df986c4a4bc0bd2bba7449e65f0"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.watchossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.watchossim.a",
+   "sha256": "2746ef00b5a9bada4df7e40410ceefb4898316270675527cd99fedfcd9ba3488"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.xros.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.xros.a",
+   "sha256": "98b08c57109d87725727f74782d97729d94b3e2496b8e986554f4df6e00a30b5"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-lib-darwin-libclang_rt.xrossim.a",
+   "path": "install/usr/lib/clang/21/lib/darwin/libclang_rt.xrossim.a",
+   "sha256": "45ab8787ad686a88f2161ff70293024a0c03cf96f20d94cdc85aa00efdb8c3b2"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-profile-InstrProfData.inc",
+   "path": "install/usr/lib/clang/21/include/profile/InstrProfData.inc",
+   "sha256": "37a627d226dfb3067c9fd971788cdbb92800f74001d4964c44c4bd389bf2e17a"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-profile-instr_prof_interface.h",
+   "path": "install/usr/lib/clang/21/include/profile/instr_prof_interface.h",
+   "sha256": "e799e4872db5104692980bd2a7349d383d1dfeee9fe02eb3e5ede302dc23c7e0"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-allocator_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/allocator_interface.h",
+   "sha256": "94be5aa9568359b0a1e331836221d05713d6810c28c6ed688d2aea6f3861348d"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-asan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/asan_interface.h",
+   "sha256": "a0845c4541636053d42ad6f7aafcba588f0ce054eb172c16faa1b7888f8b5f69"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-common_interface_defs.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/common_interface_defs.h",
+   "sha256": "c9b7f630c91170a6f5557cbc8752ee724fcf905dbd4eaa0734a7b2e78d8fa037"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-coverage_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/coverage_interface.h",
+   "sha256": "6313ecc71c8958568bb0bbf35a78933e55f3e2404f7090fad13834e9a79cccc7"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-dfsan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/dfsan_interface.h",
+   "sha256": "213c5f6712e5a44c1d7472769fcef9c4c60d78d910ecea0257560424f5b86e7d"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-hwasan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/hwasan_interface.h",
+   "sha256": "04fa77448fb0ac24b70332c7eca1f0d6dcd1e2b21d64ae3ad65a2f3153d23a6e"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-linux_syscall_hooks.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/linux_syscall_hooks.h",
+   "sha256": "e5907ab5bfec70c2343f957db38b609b297a7663a16bb4727ea5d86dfb65bd5b"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-lsan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/lsan_interface.h",
+   "sha256": "d61859dd521fd4953fb2786e04ce29f1301f5a0194a01528410912ad841a381d"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-msan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/msan_interface.h",
+   "sha256": "a89c18345406364c6bcd7cebf8ce26e57e0f1307bf55b8e6244a53690a8ce1ca"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-netbsd_syscall_hooks.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/netbsd_syscall_hooks.h",
+   "sha256": "6b85d7ebed660f83ff11a8e50137fd0a6810085d54c2ff0f80f7afb5ef557a40"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-rtsan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/rtsan_interface.h",
+   "sha256": "d86bcd545bb0e6c33cd17cd2b2c937620166143b61f93b40adaf3812621ce39f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-scudo_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/scudo_interface.h",
+   "sha256": "2bed39576da4d1afb98e8f75f54151c665d1014a153a51b82ecc03fd1389cf1f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-tsan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/tsan_interface.h",
+   "sha256": "f91dbdf74ce69e8b8ae227c5e169a35025b24e0db6dfa31cff33b643bf7d9968"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-tsan_interface_atomic.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/tsan_interface_atomic.h",
+   "sha256": "1d9069134ddb89a573221b9d80cbf3fdeedfd3b9949ba8457f7189d22ae99483"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-sanitizer-ubsan_interface.h",
+   "path": "install/usr/lib/clang/21/include/sanitizer/ubsan_interface.h",
+   "sha256": "669b7c494061ea50c20e5e9e51ab5710eb8052c8c0e27911141b1fb72dd0561f"
+  },
+  {
+   "id": "lib-install-usr-lib-clang-21-include-fuzzer-FuzzedDataProvider.h",
+   "path": "install/usr/lib/clang/21/include/fuzzer/FuzzedDataProvider.h",
+   "sha256": "895dc2aafb7ab1583c13d18b86e661960f24d87f4f48e54f98fa84aac410aa86"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibility50.a",
+   "sha256": "1d1b65c0ae5e71b8c44cd0501128d32fda52bf4708ee4fe01c47197132bd32d4"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibility51.a",
+   "sha256": "c812eaca78f884ae728e226288561e9459818cd24a10725892e51f2d12d38523"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibility56.a",
+   "sha256": "aefc9a80d7b2b4faddc17d5cf70767f895f135b8a6106da6f03335529c594bcd"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibilityConcurrency.a",
+   "sha256": "41b8f8db4e328777557ec2685ed90b1302222abf70c72a4b15107ec30daf929f"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "44176fe16fdda5fdf82d777c79fe064cdff89c36c24fd0ecb1a59188d20c5072"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/appletvos/libswiftCompatibilityPacks.a",
+   "sha256": "f4fc1caa5306e721d2e762d506c70a55603dda84d4383f109a2fce55fd82b414"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibility50.a",
+   "sha256": "93ea1029b769afb46c8f74ceac5873551424bc52fb1bcf60ffb739ca78f56977"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibility51.a",
+   "sha256": "7652ccd8ef2526bed1c71e3fc2eb7a28a504a4f8e468891dae32a744a29bb5c6"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibility56.a",
+   "sha256": "06fa0fd34e94e58eccef4b080ccdca3d337b1dda2ee23eda1d5c33630e97cbc9"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibilityConcurrency.a",
+   "sha256": "49692bbee02ccc07f5cbff36377a22f060a9e0105afd8c44dd3123478802e6ad"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "473c18021df9ff9b19b7cbab6a0e10abfd2c934b4818659bda0b7ad4e12afad7"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchos-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/watchos/libswiftCompatibilityPacks.a",
+   "sha256": "c2d77dbfba5a77cebbf08c1a8a0b79ee9a90b67412d6b182308f09f4be47d311"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibility50.a",
+   "sha256": "50772bb0cf07110d66a8c7ea3e87245d4dad0345119e540ff24b3d89c8aa0768"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibility51.a",
+   "sha256": "9c72338a9e7dcd0ccb2c1d39464a5ee5d3a01d423e9b553607a9e75e80bc87c8"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibility56.a",
+   "sha256": "32b7e82e04c319898b53e39021330c889b6662a4daa6fa5131a19279404f5812"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibilityConcurrency.a",
+   "sha256": "62db762cc6abfcfed1e7da4946afd7d41f525a43378ead840a4d21d19315f6a7"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "7f83af6288c5228516ac3e780b7576653acf8dd06afb230e7416acbd8b76f056"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/iphoneos/libswiftCompatibilityPacks.a",
+   "sha256": "19bfb06134e30e54df9490d1bdc16cd402ab465bb7547aabab45ba6a838b7162"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibility50.a",
+   "sha256": "bd0152268b4e954791561fced3f7c66e3aab1bf412287891d82639493c707925"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibility51.a",
+   "sha256": "300f6e77ede17dd300d6454ccb1c067c7a9891a1521598a712c7a730f96dad1e"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibility56.a",
+   "sha256": "3d1b59db498cb89d81b7bfcc9d0c00dcaf09fedca0e5a3e4f6e74b42dd12026d"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibilityConcurrency.a",
+   "sha256": "bb89389475ca96696b928fdd3981c8044aecee54a0638d45f64ca64075a3310c"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "97ff06c8ffdf572edc3f107ba90c502a8194d315828c668a729505158f0990b3"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/iphonesimulator/libswiftCompatibilityPacks.a",
+   "sha256": "6e93f563abaff615802fdd9a3dcda21c2af9d1dfea340dae312df0e3ad9452f1"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibility50.a",
+   "sha256": "2a0215f15245458d6bf74e7448206a35783aa3766c5f8fcaf8c6c41db01e72c7"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibility51.a",
+   "sha256": "f5bcc770101d05ec39064cc75dce3c2be74053fcd323a3cf58c9599b407bf113"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibility56.a",
+   "sha256": "f32b5b769ac0ed4ad937d4e51abaccb5a30720dfac7a53341ff1d07ebc82bd8a"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibilityConcurrency.a",
+   "sha256": "c144fc4aee31733ad5927bc3aa4f8e4d398d4ec0d5cabda1f33f69ad609fa875"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "b72c0582270a2d6f357238af9697af114ed59294aa562e8de7c4efe5dffa8df8"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/xrsimulator/libswiftCompatibilityPacks.a",
+   "sha256": "83135dd5d6184c55d41818797b3721e88ab55a39a0c3c6469acf8b35e6f9bb00"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibility50.a",
+   "sha256": "c6d43b69e5f5c2c8abc08ab2c03029026db7edf0f8156d9626113841b7e3b686"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibility51.a",
+   "sha256": "65ef776d3bea1e4096058b40e1e75c8b5032d15b209f748fa08cf348e5f53087"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibility56.a",
+   "sha256": "8d529c5c48576bdf450af5736f0d0e907b199fd43d71b8393e9611add03033e7"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibilityConcurrency.a",
+   "sha256": "5df7eba141700c95ac5cae4eb0e2945e246afbc01ee8f11a82f5627647e58698"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "7cd2c071e94950ec4a9210da394c5b2d8d20daa016b169777688502721a2fa4b"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/watchsimulator/libswiftCompatibilityPacks.a",
+   "sha256": "d7209c6e6e6045bbcc049e2519be452055b45a89bfd601c97816bec3c06fb020"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibility50.a",
+   "sha256": "706a0126c118ff50b2955e2c1843ca3ed0c537a3f27fc2038d94e1dabc1c3b7e"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibility51.a",
+   "sha256": "71b16400a8dc619bb6da845485b2acba6993f1d2c897e48acb60c0af924b8fbc"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibility56.a",
+   "sha256": "68d51e9fde27c87536a02f9513820ebfb55d3002cf58c65a0375e40a21367d24"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibilityConcurrency.a",
+   "sha256": "e5ad1d7a448f68c85473e6f973e6cdaa1f78ac6bb13cc836a2089b1e34907520"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "40987dba7e1b7c8c670fda2bea9980ac22ebc6dee6d950eca607faec683bc509"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-macosx-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/macosx/libswiftCompatibilityPacks.a",
+   "sha256": "3416fa47e831ec4bdd2bce9a133433237bb9e9f55cb5b713a6158d382af165dd"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibility50.a",
+   "sha256": "56727ac40b4f7ea3bcfcc970fa64e4a73fdb6b94bc4b416ba1f119593b583074"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibility51.a",
+   "sha256": "d010ca1844a76bd8a4d391fec29bcfbaf9ff22a256c20fb2b2df72fece83e491"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibility56.a",
+   "sha256": "7ebfef65caed5df208ee0d0661892e1c1f7c6414e113cb8981c19e6dc39f55b5"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibilityConcurrency.a",
+   "sha256": "06af2a57cb26255504a31431c3f24b0ecc8569df3d73e0ac0f33873d0575a5a7"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "a803a0616195078f3377bab2a9d61c9790a37bb101cd95d706878875da323304"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-xros-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/xros/libswiftCompatibilityPacks.a",
+   "sha256": "2fedd92a2abbe900a75922a4eb3e79608df03a74dbf6416d866d2823977f473d"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility50.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibility50.a",
+   "sha256": "11574ce412405d33611dbab74c17dbca186362e329b3efd9c466e720bfa13224"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility51.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibility51.a",
+   "sha256": "7bd2939673b5d53f28ea4363084dfcb2fc7981f5b24fe01bc64e249863ebe642"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility56.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibility56.a",
+   "sha256": "6a835e702a60e70f68dbf6778c9d53d0246b29b1e39b5a0eb279786a728aa1b3"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityConcurrency.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibilityConcurrency.a",
+   "sha256": "4c35c73c6a9c5f0c3b398c0586bb079d05ad7e3a983555cf2cb9efc5b763a2c8"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityDynamicReplacements.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibilityDynamicReplacements.a",
+   "sha256": "d25111f65a34fa7f2ddec16c463fa845c2f9a2ada31b4912252efef7331e4f8e"
+  },
+  {
+   "id": "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityPacks.a",
+   "path": "install/usr/lib/swift/appletvsimulator/libswiftCompatibilityPacks.a",
+   "sha256": "c12d0ab7a1f55ad09f268d0e163d7077133b819e0f481c5d90489dc52b598b93"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "this investigation builds; no source-only claim is made"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "avail-watchos7-arm64_32-c-compile",
+    "avail-tvos15-dev-c-compile",
+    "avail-tvos15-sim-c-compile",
+    "avail-tvos15-dev-c-link",
+    "avail-watchos7-arm64_32-c-link",
+    "avail-tvos15-sim-c-link",
+    "avail-watchos26-arm64-c-compile",
+    "avail-watchos26-arm64-c-link",
+    "avail-watchos10-sim-c-compile",
+    "avail-watchos10-sim-c-link",
+    "avail-watchos26-arm64-swift-compile",
+    "avail-tvos15-dev-swift-compile",
+    "avail-tvos15-sim-swift-compile",
+    "avail-watchos10-sim-swift-compile",
+    "avail-watchos10-sim-swift-link",
+    "avail-tvos15-dev-swift-link",
+    "avail-watchos26-arm64-swift-link",
+    "avail-tvos15-sim-swift-link",
+    "avail-watchos7-arm64_32-swift-compile",
+    "avail-watchos7-arm64_32-swift-link",
+    "back-tvos13-dev-link",
+    "back-watchos7-arm64_32-link",
+    "back-tvos13-dev-link-none",
+    "back-watchos7-arm64_32-link-none"
+   ],
+   "output_ids": [
+    "avail-watchos7-arm64_32-c-exe",
+    "avail-tvos15-dev-c-exe",
+    "avail-tvos15-sim-c-exe",
+    "avail-watchos26-arm64-c-exe",
+    "avail-watchos10-sim-c-exe",
+    "back-tvos13-dev-exe",
+    "avail-tvos15-dev-swift-exe",
+    "avail-watchos10-sim-swift-exe",
+    "avail-watchos26-arm64-swift-exe",
+    "avail-tvos15-sim-swift-exe",
+    "avail-watchos7-arm64_32-swift-exe",
+    "back-watchos7-arm64_32-exe",
+    "san-tvos15-dev-swift-asan",
+    "san-tvos15-sim-swift-asan",
+    "san-watchos26-arm64-swift-asan",
+    "san-tvos15-sim-swift-ubsan",
+    "san-tvos15-dev-swift-ubsan",
+    "san-watchos26-arm64-swift-ubsan",
+    "san-tvos15-dev-swift-profile",
+    "san-tvos15-sim-swift-profile",
+    "san-watchos26-arm64-swift-profile",
+    "san-watchos10-sim-swift-asan",
+    "san-watchos10-sim-swift-ubsan",
+    "san-watchos10-sim-swift-profile",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityPacks.a"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "avail-watchos7-arm64_32-c-compile",
+    "avail-tvos15-dev-c-compile",
+    "avail-tvos15-sim-c-compile",
+    "avail-tvos15-dev-c-link",
+    "avail-watchos7-arm64_32-c-link",
+    "avail-tvos15-sim-c-link",
+    "avail-watchos26-arm64-c-compile",
+    "avail-watchos26-arm64-c-link",
+    "avail-watchos10-sim-c-compile",
+    "avail-watchos10-sim-c-link",
+    "avail-watchos26-arm64-swift-compile",
+    "avail-tvos15-dev-swift-compile",
+    "avail-tvos15-sim-swift-compile",
+    "avail-watchos10-sim-swift-compile",
+    "avail-watchos10-sim-swift-link",
+    "avail-tvos15-dev-swift-link",
+    "avail-watchos26-arm64-swift-link",
+    "avail-tvos15-sim-swift-link",
+    "avail-watchos7-arm64_32-swift-compile",
+    "avail-watchos7-arm64_32-swift-link",
+    "back-tvos13-dev-link",
+    "back-watchos7-arm64_32-link",
+    "back-tvos13-dev-link-none",
+    "back-watchos7-arm64_32-link-none",
+    "san-tvos15-dev-swift-asan",
+    "san-tvos15-sim-swift-asan",
+    "san-watchos26-arm64-swift-asan",
+    "san-tvos15-sim-swift-ubsan",
+    "san-tvos15-dev-swift-ubsan",
+    "san-watchos26-arm64-swift-ubsan",
+    "san-tvos15-sim-c-asan",
+    "san-tvos15-dev-c-asan",
+    "san-watchos26-arm64-c-asan",
+    "san-tvos15-dev-c-ubsan",
+    "san-tvos15-sim-c-ubsan",
+    "san-watchos26-arm64-c-ubsan",
+    "san-tvos15-sim-swift-profile",
+    "san-tvos15-dev-swift-profile",
+    "san-watchos26-arm64-swift-profile",
+    "san-watchos26-arm64-c-profile",
+    "san-tvos15-dev-c-profile",
+    "san-tvos15-sim-c-profile",
+    "san-watchos10-sim-swift-asan",
+    "san-watchos10-sim-swift-ubsan",
+    "san-watchos10-sim-c-asan",
+    "san-watchos10-sim-c-ubsan",
+    "san-watchos10-sim-swift-profile",
+    "san-watchos10-sim-c-profile"
+   ],
+   "output_ids": [
+    "avail-watchos7-arm64_32-c-exe",
+    "avail-tvos15-dev-c-exe",
+    "avail-tvos15-sim-c-exe",
+    "avail-watchos26-arm64-c-exe",
+    "avail-watchos10-sim-c-exe",
+    "back-tvos13-dev-exe",
+    "avail-tvos15-dev-swift-exe",
+    "avail-watchos10-sim-swift-exe",
+    "avail-watchos26-arm64-swift-exe",
+    "avail-tvos15-sim-swift-exe",
+    "avail-watchos7-arm64_32-swift-exe",
+    "back-watchos7-arm64_32-exe",
+    "san-tvos15-dev-swift-asan",
+    "san-tvos15-sim-swift-asan",
+    "san-watchos26-arm64-swift-asan",
+    "san-tvos15-sim-swift-ubsan",
+    "san-tvos15-dev-swift-ubsan",
+    "san-watchos26-arm64-swift-ubsan",
+    "san-tvos15-dev-swift-profile",
+    "san-tvos15-sim-swift-profile",
+    "san-watchos26-arm64-swift-profile",
+    "san-watchos10-sim-swift-asan",
+    "san-watchos10-sim-swift-ubsan",
+    "san-watchos10-sim-swift-profile",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-appletvos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-watchos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-iphoneos-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-iphonesimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-xrsimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-watchsimulator-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-macosx-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-xros-libswiftCompatibilityPacks.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility50.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility51.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibility56.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityConcurrency.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityDynamicReplacements.a",
+    "lib-install-usr-lib-swift-appletvsimulator-libswiftCompatibilityPacks.a"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources; command-line fixtures"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bare executables"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "only the linker's ad-hoc signature appears; nothing is signed with an identity"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device, simulator or hardware host; nothing was executed, so the sanitizer, coverage and back-deployment runtimes are unverified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-avail-tvos15-dev-c",
+   "stage": "link",
+   "description": "tvos15-dev-c: the same #available code linked without Darwin compiler-rt must fail",
+   "command_id": "avail-tvos15-dev-c-link-nort",
+   "expected_failure": "undefined symbol: __isPlatformVersionAtLeast",
+   "result": "pass"
+  },
+  {
+   "id": "neg-avail-tvos15-sim-c",
+   "stage": "link",
+   "description": "tvos15-sim-c: the same #available code linked without Darwin compiler-rt must fail",
+   "command_id": "avail-tvos15-sim-c-link-nort",
+   "expected_failure": "undefined symbol: __isPlatformVersionAtLeast",
+   "result": "pass"
+  },
+  {
+   "id": "neg-avail-watchos10-sim-c",
+   "stage": "link",
+   "description": "watchos10-sim-c: the same #available code linked without Darwin compiler-rt must fail",
+   "command_id": "avail-watchos10-sim-c-link-nort",
+   "expected_failure": "undefined symbol: __isPlatformVersionAtLeast",
+   "result": "pass"
+  },
+  {
+   "id": "neg-avail-watchos26-arm64-c",
+   "stage": "link",
+   "description": "watchos26-arm64-c: the same #available code linked without Darwin compiler-rt must fail",
+   "command_id": "avail-watchos26-arm64-c-link-nort",
+   "expected_failure": "undefined symbol: __isPlatformVersionAtLeast",
+   "result": "pass"
+  },
+  {
+   "id": "neg-avail-watchos7-arm64_32-c",
+   "stage": "link",
+   "description": "watchos7-arm64_32-c: the same #available code linked without Darwin compiler-rt must fail",
+   "command_id": "avail-watchos7-arm64_32-c-link-nort",
+   "expected_failure": "undefined symbol: __isPlatformVersionAtLeast",
+   "result": "pass"
+  },
+  {
+   "id": "neg-back-tvos13-dev",
+   "stage": "link",
+   "description": "tvos13-dev: default runtime compatibility without the libswiftCompatibility libraries must fail",
+   "command_id": "back-tvos13-dev-link-nolibs",
+   "expected_failure": "undefined symbol: _swift_FORCE_LOAD_$_swiftCompatibility",
+   "result": "pass"
+  },
+  {
+   "id": "neg-back-watchos7-arm64_32",
+   "stage": "link",
+   "description": "watchos7-arm64_32: default runtime compatibility without the libswiftCompatibility libraries must fail",
+   "command_id": "back-watchos7-arm64_32-link-nolibs",
+   "expected_failure": "undefined symbol: _swift_FORCE_LOAD_$_swiftCompatibility",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-dev-c-asan",
+   "stage": "link",
+   "description": "tvos15-dev: clang -fsanitize=address without the runtime must fail",
+   "command_id": "san-tvos15-dev-c-asan-nort",
+   "expected_failure": "libclang_rt.asan_tvos_dynamic.dylib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-dev-swift-asan",
+   "stage": "link",
+   "description": "tvos15-dev: swiftc -sanitize=address without the sanitizer runtime must be refused",
+   "command_id": "san-tvos15-dev-swift-asan-nort",
+   "expected_failure": "unsupported option '-sanitize=address' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-dev-swift-profile",
+   "stage": "link",
+   "description": "tvos15-dev: swiftc -profile-generate without libclang_rt.profile must fail",
+   "command_id": "san-tvos15-dev-swift-profile-nort",
+   "expected_failure": "libclang_rt.profile_tvos.a",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-dev-swift-ubsan",
+   "stage": "link",
+   "description": "tvos15-dev: swiftc -sanitize=undefined without the sanitizer runtime must be refused",
+   "command_id": "san-tvos15-dev-swift-ubsan-nort",
+   "expected_failure": "unsupported option '-sanitize=undefined' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-sim-c-asan",
+   "stage": "link",
+   "description": "tvos15-sim: clang -fsanitize=address without the runtime must fail",
+   "command_id": "san-tvos15-sim-c-asan-nort",
+   "expected_failure": "libclang_rt.asan_tvossim_dynamic.dylib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-sim-swift-asan",
+   "stage": "link",
+   "description": "tvos15-sim: swiftc -sanitize=address without the sanitizer runtime must be refused",
+   "command_id": "san-tvos15-sim-swift-asan-nort",
+   "expected_failure": "unsupported option '-sanitize=address' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-sim-swift-profile",
+   "stage": "link",
+   "description": "tvos15-sim: swiftc -profile-generate without libclang_rt.profile must fail",
+   "command_id": "san-tvos15-sim-swift-profile-nort",
+   "expected_failure": "libclang_rt.profile_tvossim.a",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-tvos15-sim-swift-ubsan",
+   "stage": "link",
+   "description": "tvos15-sim: swiftc -sanitize=undefined without the sanitizer runtime must be refused",
+   "command_id": "san-tvos15-sim-swift-ubsan-nort",
+   "expected_failure": "unsupported option '-sanitize=undefined' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos10-sim-c-asan",
+   "stage": "link",
+   "description": "watchos10-sim: clang -fsanitize=address without the runtime must fail",
+   "command_id": "san-watchos10-sim-c-asan-nort",
+   "expected_failure": "libclang_rt.asan_watchossim_dynamic.dylib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos10-sim-swift-asan",
+   "stage": "link",
+   "description": "watchos10-sim: swiftc -sanitize=address without the sanitizer runtime must be refused",
+   "command_id": "san-watchos10-sim-swift-asan-nort",
+   "expected_failure": "unsupported option '-sanitize=address' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos10-sim-swift-profile",
+   "stage": "link",
+   "description": "watchos10-sim: swiftc -profile-generate without libclang_rt.profile must fail",
+   "command_id": "san-watchos10-sim-swift-profile-nort",
+   "expected_failure": "libclang_rt.profile_watchossim.a",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos10-sim-swift-ubsan",
+   "stage": "link",
+   "description": "watchos10-sim: swiftc -sanitize=undefined without the sanitizer runtime must be refused",
+   "command_id": "san-watchos10-sim-swift-ubsan-nort",
+   "expected_failure": "unsupported option '-sanitize=undefined' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos26-arm64-c-asan",
+   "stage": "link",
+   "description": "watchos26-arm64: clang -fsanitize=address without the runtime must fail",
+   "command_id": "san-watchos26-arm64-c-asan-nort",
+   "expected_failure": "libclang_rt.asan_watchos_dynamic.dylib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos26-arm64-swift-asan",
+   "stage": "link",
+   "description": "watchos26-arm64: swiftc -sanitize=address without the sanitizer runtime must be refused",
+   "command_id": "san-watchos26-arm64-swift-asan-nort",
+   "expected_failure": "unsupported option '-sanitize=address' for target",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos26-arm64-swift-profile",
+   "stage": "link",
+   "description": "watchos26-arm64: swiftc -profile-generate without libclang_rt.profile must fail",
+   "command_id": "san-watchos26-arm64-swift-profile-nort",
+   "expected_failure": "libclang_rt.profile_watchos.a",
+   "result": "pass"
+  },
+  {
+   "id": "neg-san-watchos26-arm64-swift-ubsan",
+   "stage": "link",
+   "description": "watchos26-arm64: swiftc -sanitize=undefined without the sanitizer runtime must be refused",
+   "command_id": "san-watchos26-arm64-swift-ubsan-nort",
+   "expected_failure": "unsupported option '-sanitize=undefined' for target",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "16/16 link cells pass (availability, back-deployment, sanitizers and profiling); failing: none. Negative tests as expected: 23/23. Built from swiftlang tag swift-6.4.1-RELEASE against the Xcode 27.0 SDKs. Nothing was executed on Apple hardware: runtime behaviour of the sanitizers, coverage and back-deployment libraries is unverified."
+ }
+}

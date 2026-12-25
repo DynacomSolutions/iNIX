@@ -1,0 +1,839 @@
+===== ORACLE947 BEGIN =====
+
+== HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 27.0
+Build version 27A266a
+csrutil: System Integrity Protection status: enabled.
+sudo -n: yes
+tool dtrace: /usr/sbin/dtrace
+tool dtruss: /usr/bin/dtruss
+tool fs_usage: /usr/bin/fs_usage
+tool lsmp: /usr/bin/lsmp
+tool sc_usage: /usr/bin/sc_usage
+tool sample: /usr/bin/sample
+tool ktrace: /usr/bin/ktrace
+tool lsof: /usr/sbin/lsof
+tool nettop: /usr/bin/nettop
+tool scutil: /usr/sbin/scutil
+-- ifconfig (names and inet lines)
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+gif0: flags=8010<POINTOPOINT,MULTICAST> mtu 1280
+stf0: flags=0<> mtu 1280
+anpi0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	status: inactive
+en1: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	status: inactive
+en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 192.168.64.5 netmask 0xffffff00 broadcast 192.168.64.255
+	status: active
+utun0: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1380
+utun1: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1500
+utun2: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 2000
+utun3: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1000
+utun99: flags=8051<UP,POINTOPOINT,RUNNING,MULTICAST> mtu 1280
+	inet 192.0.2.8 --> 192.0.2.8 netmask 0xffffffff
+-- route -n get default
+   route to: default
+destination: default
+       mask: default
+    gateway: 192.168.64.1
+  interface: en0
+      flags: <UP,GATEWAY,DONE,STATIC,PRCLONING,GLOBAL>
+ recvpipe  sendpipe  ssthresh  rtt,msec    rttvar  hopcount      mtu     expire
+       0         0         0         0         0         0      1500         0 
+-- netstat -rn (inet)
+Routing tables
+
+Internet:
+Destination        Gateway            Flags               Netif Expire
+default            192.168.64.1       UGScg                 en0       
+100.64/10          utun99             USc                utun99       
+100.100.100.100/32 utun99             USc                utun99       
+192.0.2.8      192.0.2.8      UH                 utun99       
+127                127.0.0.1          UCS                   lo0       
+127.0.0.1          127.0.0.1          UH                    lo0       
+169.254            link#6             UCS                   en0      !
+192.168.64         link#6             UCS                   en0      !
+-- scutil --nwi
+Network information
+
+IPv4 network interface information
+     en0 : flags      : 0x7 (IPv4,IPv6,DNS)
+           address    : 192.168.64.5
+           reach      : 0x00000002 (Reachable)
+
+   REACH : flags 0x00000002 (Reachable)
+
+IPv6 network interface information
+     en0 : flags      : 0x7 (IPv4,IPv6,DNS)
+           address    : fd2e:3f3b:a929:2d6a:14b0:354d:8818:5a5c
+           reach      : 0x00000002 (Reachable)
+
+   REACH : flags 0x00000002 (Reachable)
+
+Network interfaces: en0
+-- scutil --dns (head)
+DNS configuration
+
+resolver #1
+  search domain[0] : localdomain
+  nameserver[0] : fe80::603e:5fff:fe43:4164%en0
+  nameserver[1] : 192.168.64.1
+  if_index : 6 (en0)
+  flags    : Request A records, Request AAAA records
+  reach    : 0x00020002 (Reachable,Directly Reachable Address)
+
+resolver #2
+  domain   : local
+  options  : mdns
+  timeout  : 5
+
+== BUILD (watchOS simulator, arm64)
+pathprobe947: built
+
+== UNPACK
+artefact sha256 51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c
+probe id pn-network-watch-sim
+
+== DEVICE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+udid 3FDA1205-1B8E-4743-A4E1-FCBDE052E95B
+boot rc 0
+bootstatus rc 0
+-- launchctl list (network related)
+-	0	com.apple.cfnetwork.cfnetworkagent
+2199	0	com.apple.notifyd
+-	0	com.apple.migrationpluginwrapper
+2203	0	com.apple.configd_sim
+-- device processes (host ps)
+ 2199 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/notifyd
+ 2203 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/configd_sim -d
+ 2406 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Applications/SafetyMonitorApp.app/PlugIns/SafetyMonitorSuggestionWidgetExtension.appex/SafetyMonitorSuggestionWidgetExtension -BSServic
+ 2415 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Applications/NanoMusicRecognition.app/PlugIns/NanoMusicRecognitionWidget.appex/NanoMusicRecognitionWidget -BSServiceDomains {"XPCServic
+-- scutil --nwi (device)
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+-- scutil --dns (device, head)
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+-- notifyutil (device)
+com.apple.system.SystemConfiguration.nwi: com.apple.system.SystemConfiguration.nwi 0 
+com.apple.system.networkd.settings: com.apple.system.networkd.settings 0 
+com.apple.system.config.network_change: com.apple.system.config.network_change 0 
+com.apple.system.SystemConfiguration.dns_configuration: com.apple.system.SystemConfiguration.dns_configuration 0 
+-- device ifconfig
+
+== BUILD the inserted libraries (variants, smoke-tested on the clean probe)
+msglog947.dylib: built, smoke exit 0
+netlog group SOCK (set: SOCK): built, smoke exit 0, log lines 10
+netlog group IF (set: SOCK IF): built, smoke exit 0, log lines 9
+netlog group NOTIFY (set: SOCK IF NOTIFY): built, smoke exit 0, log lines 22
+netlog group XPC (set: SOCK IF NOTIFY XPC): built, smoke exit 0, log lines 22
+netlog group NECP (set: SOCK IF NOTIFY XPC NECP): built, smoke exit 0, log lines 22
+netlog group SYSCTL (set: SOCK IF NOTIFY XPC NECP SYSCTL): built, smoke exit 0, log lines 31
+netlog group VARIADIC (set: SOCK IF NOTIFY XPC NECP SYSCTL VARIADIC): built, smoke exit 0, log lines 287
+netlog group ROUTE (set: SOCK IF NOTIFY XPC NECP SYSCTL VARIADIC ROUTE): built, smoke exit 0, log lines 406
+netlog variant used:  SOCK IF NOTIFY XPC NECP SYSCTL VARIADIC ROUTE
+both libraries: smoke exit 0
+
+== CLEAN: the probe, 3 runs (no trace)
+run 1 exit 0
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+  out: true false false
+run 2 exit 0
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+  out: true false false
+run 3 exit 0
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: offline or denied POSIXErrorCode(rawValue: 50): Network is down
+  out: Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+  out: true false false
+
+== CLEAN: the path probe (8 s)
+[default] update 1: status=satisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[default]   monitor-line: true false false
+[default]   interface en0 type=wired index=6
+[default]   interfaces: 1
+[default]   gateways: 0
+[default]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[default]   description: satisfied (Path is satisfied), interface: en0
+[wifi] update 1: status=unsatisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[wifi]   monitor-line: false false false
+[wifi]   interface en0 type=wired index=6
+[wifi]   interfaces: 1
+[wifi]   gateways: 0
+[wifi]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[wifi]   description: unsatisfied (Interface type wifi is required by parameters), interface: en0
+[other] update 1: status=satisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[other]   monitor-line: true false false
+[other]   interface en0 type=wired index=6
+[other]   interfaces: 1
+[other]   gateways: 0
+[other]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[other]   description: satisfied (Path is satisfied), interface: en0
+done
+
+== DEBUGENV: the probe with debug variables
+exit 0
+-- stdout
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+true false false
+-- stderr, lines that are not a loaded image
+2026-11-27 10:09:18.409276-0800 Probe[2944:14944] [connection] nw_endpoint_flow_failed_with_error [C1 example.invalid:443 waiting parent-flow (unsatisfied (Interface type wifi is required by parameters), interface: en0)] already failing, returning
+-- images loaded (network and config related)
+<23598261-D126-30EF-963E-8329BC5DA577> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/system/libsystem_dnssd.dylib
+<4C1F42BC-33A3-3ECF-9179-F617FFA71A43> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/Network.framework/Network
+<4C4C44A3-5555-3144-A1CF-B24C534D181C> $W/p/probes/pn-network-watch-sim/Probe.app/Probe
+<6AA4C00F-129C-36E2-ACA9-56812BBE1814> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/SystemConfiguration.framework/SystemConfiguration
+<8AD9488D-F3FA-31E6-BD41-1B784DC1EB88> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/CFNetwork.framework/CFNetwork
+<8CBCC886-6E0B-3E62-BD0A-C1F1AE470610> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/system/libsystem_networkextension.dylib
+<A4AEA7EE-F96E-33D8-9800-EB7C13567D4F> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/system/libsystem_notify.dylib
+<B5AD1D5A-59E9-32D4-B9D5-E59A0C8DA8BE> /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/system/libunwind.dylib
+
+== TRACE start (sudo -n: yes)
+dtrace check: dtrace: system integrity protection is on, some features will not be available dtrace-ok 
+
+== INSTR: the probe with msglog947 and netlog947 inserted
+inserted: $W/msglog947.dylib:$W/netlog947.dylib
+exit 0
+-- stdout
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+true false false
+-- stderr
+
+== INSTR: the path probe (8 s) with lsmp, sample and lsof of the running process
+path probe pid 3040
+exit 0
+-- stdout
+[default] update 1: status=satisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[default]   monitor-line: true false false
+[default]   interface en0 type=wired index=6
+[default]   interfaces: 1
+[default]   gateways: 0
+[default]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[default]   description: satisfied (Path is satisfied), interface: en0
+[wifi] update 1: status=unsatisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[wifi]   monitor-line: false false false
+[wifi]   interface en0 type=wired index=6
+[wifi]   interfaces: 1
+[wifi]   gateways: 0
+[wifi]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[wifi]   description: unsatisfied (Interface type wifi is required by parameters), interface: en0
+[other] update 1: status=satisfied reason=0 expensive=0 constrained=0 ipv4=0 ipv6=0 dns=0
+[other]   monitor-line: true false false
+[other]   interface en0 type=wired index=6
+[other]   interfaces: 1
+[other]   gateways: 0
+[other]   uses: other=0 wifi=0 cellular=0 wired=1 loopback=0
+[other]   description: satisfied (Path is satisfied), interface: en0
+done
+-- stderr
+-- lsof -p (sockets and files of the path probe)
+pathprobe 3040 admin  txt    REG               1,24      71216              159238 $W/pathprobe947
+pathprobe 3040 admin  txt    REG               1,24      70896              168831 $W/netlog947.dylib
+pathprobe 3040 admin  txt    REG               1,24    2374000 1152921500312573277 /usr/lib/dyld
+pathprobe 3040 admin  txt    REG               1,24      70928              168786 $W/msglog947.dylib
+pathprobe 3040 admin  txt    REG               1,24     514992 1152921500312573441 /usr/lib/system/libsystem_platform.dylib
+pathprobe 3040 admin  txt    REG                1,7     701840             1574450 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/dyld_sim
+pathprobe 3040 admin  txt    REG               1,24     494064 1152921500312573443 /usr/lib/system/libsystem_pthread.dylib
+pathprobe 3040 admin  txt    REG               1,24    1349008 1152921500312573439 /usr/lib/system/libsystem_kernel.dylib
+pathprobe 3040 admin  txt    REG                1,7 2040791040             1948853 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/d
+pathprobe 3040 admin  txt    REG                1,7 1099792384             1948852 /Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/d
+pathprobe 3040 admin    0r   CHR                3,2        0t0                 343 /dev/null
+pathprobe 3040 admin    1w   REG               1,24       1090              172533 $W/pp.o
+pathprobe 3040 admin    2w   REG               1,24          0              172534 $W/pp.e
+pathprobe 3040 admin    3w   REG               1,24      25640              172531 $W/pp.msglog
+pathprobe 3040 admin    4w   REG               1,24      32287              172532 $W/pp.netlog
+pathprobe 3040 admin    6u  unix 0x93f436431e54ddd9        0t0                     ->0x40b58211ff43c2ac
+-- lsmp -p -v (Mach ports of the path probe)
+Process (3040) : pathprobe947
+  name      ipc-object    rights     flags   boost  reqs  recv  send sonce oref  qlimit  msgcount  context            identifier  type
+---------   ----------  ----------  -------- -----  ---- ----- ----- ----- ----  ------  --------  ------------------ ----------- ------------
+0x00000103  0x7334768f  send        --------        ---            2                                                  0x00000000  THREAD-CONTROL (0x3d57)
+0x00000203  0x08e6b643  send        --------        ---            4                                                  0x00000000  TASK-CONTROL SELF (3040) pathprobe947
+0x00000303  0x7710f024  recv        --------     0  ---      1               N        5         0  0x0000000000000000 
+0x00000403  0x8626df90  recv        --------     0  ---      1               N        5         0  0x0000000000000000 
+0x0000050f  0x8a504bc9  recv        --------     0  ---      1               N        5         0  0x0000000000000000 
+0x00000603  0x5f923a29  recv        --------     0  ---      1               N        5         0  0x0000000000000000 
+0x0000070b  0x2a240503  send        --------        ---            4                                                  0x00000000  UNKNOWN
+0x00000803  0x88fbde05  send        --------        ---            1                                                  0x00000000  CLOCK
+0x00000903  0xadea4a05  send        --------        ---            1                                                  0x00000000  SEMAPHORE
+0x00000a03  0xea3e5832  send        --------        ---            1                                                  0x00000000  TASK-NAME SELF (3040) pathprobe947
+0x00000b03  0xdf7b314d  recv,send   ---GS---     0  ---      1     2         Y        5         0  0x0000000000000000 
+0x00000c03  0x73e049f9  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00000d03  0xd908f0bd  recv,send   ---GS---     0  ---      1     1         Y        5         0  0x0000000000000000 
+                  +     send        --------        ---            1         <-                                       0x00027623  (2161) logd
+0x00000e13  0xd9acd85a  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00000f03  0xe21af042  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00001003  0x8a6ba8c6  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00001103  0xf27a34a0  recv        ---GS---     0  ---      1               Y        6         0  0x0000000000000000 
+                  +     send        --------        ---            1         <-                                       0x00002cfb  (2214) diagnosticd
+0x00001203  0x08858dd4  send        --------        ---            1                                                  0x00000000  THREAD-CONTROL (0x3d57)
+0x00001903  0x28f35b09  recv        --------     0  ---      1               Y       16         0  0x0000000000000000 
+                  +     send        --------        D--            1         <-                                       0x0001edff  (2199) notifyd
+0x00001a03  0x318b7a3c  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00001b03  0x49dd77ab  send        --------        ---            1                                                  0x00000000  THREAD-CONTROL (0x3d57)
+0x00001c03  0x2a255c83  send        --------        ---            1                                                  0x00000000  UNKNOWN
+0x00001d03  0xb4596d3a  send        --------        ---            1                                                  0x00000000  VOUCHER
+            Voucher: 0x0
+
+0x00001e03  0x22f9fb06  send        --------        ---            1                                                  0x00000000  HOST
+0x00001f03  0x116e82c9  recv,send   --------     0  ---      1     1         Y        5         0  0x0000000000000000 
+
+total     = 25
+SEND      = 19
+RECEIVE   = 9
+SEND_ONCE = 0
+PORT_SET  = 0
+DEAD_NAME = 0
+DNREQUEST = 0
+VOUCHERS  = 1
+    exc_port_object    receiver_task    flavor  <behaviors>           mask   
+    0xc024d1ee         (-1) Unknown       0x001  <MACH + UNKNOWN>          RESOURCE  
+
+Thread_KObject  Thread-ID     Port Description.
+
+
+
+
+-- sample omitted (the path probe sleeps in main; the monitor runs on dispatch threads)
+== TRACE stop
+scripts/darwinuser/oracle947.sh: line 182:  2958 Terminated: 15          perl -e 'alarm shift; exec @ARGV' "$s" "$@" > "$W/$n" 2>&1
+
+== RESULT: bootstrap look-ups of the probe (msglog)
+msglog: look-up2 "com.apple.logd" flags 0x8 -> kr 0 port 0x1d03
+msglog: look-up2 "com.apple.system.notification_center" flags 0x8 -> kr 0 port 0xe07
+msglog: look-up "com.apple.SystemConfiguration.configd_sim" -> kr 0 port 0x2803
+
+== RESULT: bootstrap look-ups of the path probe (msglog)
+msglog: look-up2 "com.apple.logd" flags 0x8 -> kr 0 port 0xc03
+msglog: look-up2 "com.apple.system.notification_center" flags 0x8 -> kr 0 port 0xe13
+
+== RESULT: Mach messages of the probe (header only: direction, id, ports, size)
+msglog: send id 1073742626 bits 0x80131513 remote 0x70b local 0xa03 voucher 0x1e03 t 176597702000 bytes 5140
+msglog: recv id 536870912 bits 0x1200 remote 0x0 local 0xa03 voucher 0x0 t 176597817833 bytes 44
+msglog: send id 1073742031 bits 0x131513 remote 0x70b local 0xa03 voucher 0x1e03 t 176599587500 bytes 192
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0xa03 voucher 0x0 t 176599658541 bytes 116
+msglog: send id 11600 bits 0x80000013 remote 0x1d03 local 0x0 voucher 0x0 t 176599718875 bytes 112
+msglog: send id 11602 bits 0x13 remote 0xf03 local 0x0 voucher 0x0 t 176599754958 bytes 36
+msglog: send id 1073742031 bits 0x131513 remote 0x70b local 0xa03 voucher 0x1e03 t 176599873291 bytes 216
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0xa03 voucher 0x0 t 176599943833 bytes 116
+msglog: send id 1023 bits 0x131513 remote 0xe07 local 0xa03 voucher 0x1e03 t 176599971416 bytes 24
+msglog: recv id 1123 bits 0x1200 remote 0x0 local 0xa03 voucher 0x0 t 176600005125 bytes 48
+msglog: send id 1011 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176600013958 bytes 84
+msglog: send id 1002 bits 0x131513 remote 0xe07 local 0xa03 voucher 0x1e03 t 176600034541 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0xa03 voucher 0x0 t 176600139333 bytes 44
+msglog: send id 11603 bits 0x1513 remote 0x1d03 local 0xa03 voucher 0x0 t 176600234541 bytes 24
+msglog: recv id 11703 bits 0x80001200 remote 0x0 local 0xa03 voucher 0x0 t 176600298416 bytes 56
+msglog: send id 1025 bits 0x131513 remote 0xe07 local 0x1503 voucher 0x1e03 t 176600748208 bytes 24
+msglog: recv id 1125 bits 0x80001200 remote 0x0 local 0x1503 voucher 0x0 t 176600797833 bytes 52
+cut: stdout: Broken pipe
+msglog: send id 1026 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176600822833 bytes 84
+msglog: send id 1002 bits 0x131513 remote 0xe07 local 0x1503 voucher 0x1e03 t 176600849041 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0x1503 voucher 0x0 t 176600886833 bytes 44
+msglog: send id 1016 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176600914583 bytes 36
+msglog: send id 1026 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176600968458 bytes 80
+msglog: recv id 11702 bits 0x1100 remote 0x0 local 0xd03 voucher 0x0 t 176601120041 bytes 52
+msglog: send id 1073742628 bits 0x131513 remote 0x70b local 0x1503 voucher 0x1e03 t 176601153708 bytes 172
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0x1503 voucher 0x0 t 176601215958 bytes 116
+msglog: send id 1011 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176601394250 bytes 72
+msglog: send id 1002 bits 0x131513 remote 0xe07 local 0x1503 voucher 0x1e03 t 176601421625 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0x1503 voucher 0x0 t 176601452125 bytes 44
+msglog: send id 1999646836 bits 0x80000013 remote 0x1303 local 0x0 voucher 0x0 t 176601485125 bytes 52
+msglog: send id 1011 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176601570666 bytes 80
+msglog: send id 1018 bits 0x131513 remote 0xe07 local 0x1503 voucher 0x1e03 t 176601607458 bytes 36
+msglog: recv id 1118 bits 0x1200 remote 0x0 local 0x1503 voucher 0x0 t 176601668291 bytes 56
+msglog: send id 1016 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176601780375 bytes 36
+msglog: send id 1026 bits 0x130013 remote 0xe07 local 0x0 voucher 0x1e03 t 176604107916 bytes 88
+msglog: send id 1073742031 bits 0x131513 remote 0x70b local 0x2303 voucher 0x1e03 t 176608690041 bytes 220
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0x2303 voucher 0x0 t 176608883625 bytes 116
+msglog: send id 20000 bits 0x80131513 remote 0x2803 local 0x2303 voucher 0x1e03 t 176608961375 bytes 76
+msglog: recv id 20100 bits 0x80001200 remote 0x0 local 0x2303 voucher 0x0 t 176609215708 bytes 52
+msglog: send id 20010 bits 0x80131513 remote 0x2703 local 0x2303 voucher 0x1e03 t 176609473958 bytes 56
+msglog: recv id 20110 bits 0x80001200 remote 0x0 local 0x2303 voucher 0x0 t 176609803958 bytes 64
+msglog: send id 11602 bits 0x13 remote 0x1003 local 0x0 voucher 0x0 t 176614714333 bytes 36
+msglog: send id 78 bits 0x13 remote 0x1603 local 0x0 voucher 0x0 t 176616994041 bytes 24
+msglog: recv id 78 bits 0x1100 remote 0x0 local 0x1603 voucher 0x0 t 176617983083 bytes 24
+
+== RESULT: Mach messages of the path probe (header only)
+msglog: send id 1073742626 bits 0x80131513 remote 0x70b local 0x1f03 voucher 0x1d03 t 176868403000 bytes 5100
+msglog: recv id 536870912 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176868551041 bytes 44
+msglog: send id 1073742031 bits 0x131513 remote 0x70b local 0x1f03 voucher 0x1d03 t 176871019958 bytes 192
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0x1f03 voucher 0x0 t 176871094958 bytes 116
+msglog: send id 11600 bits 0x80000013 remote 0xc03 local 0x0 voucher 0x0 t 176871147916 bytes 112
+msglog: send id 11602 bits 0x13 remote 0x1c03 local 0x0 voucher 0x0 t 176871184500 bytes 36
+msglog: send id 1073742031 bits 0x131513 remote 0x70b local 0x1f03 voucher 0x1d03 t 176871321291 bytes 216
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0x1f03 voucher 0x0 t 176871444666 bytes 116
+msglog: send id 1023 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176871461041 bytes 24
+msglog: recv id 1123 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176871508625 bytes 48
+msglog: send id 1011 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176871521791 bytes 84
+msglog: send id 1002 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176871545916 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176871609083 bytes 44
+msglog: send id 11603 bits 0x1513 remote 0xc03 local 0x1f03 voucher 0x0 t 176871659125 bytes 24
+msglog: recv id 11703 bits 0x80001200 remote 0x0 local 0x1f03 voucher 0x0 t 176872339708 bytes 56
+msglog: recv id 11702 bits 0x1100 remote 0x0 local 0xd03 voucher 0x0 t 176872523333 bytes 52
+msglog: send id 1073742628 bits 0x131513 remote 0x70b local 0x1f03 voucher 0x1d03 t 176872549375 bytes 172
+msglog: recv id 536870912 bits 0x80001200 remote 0x0 local 0x1f03 voucher 0x0 t 176872619750 bytes 116
+msglog: send id 1011 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176872789000 bytes 72
+msglog: send id 1002 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176872818583 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176872853875 bytes 44
+msglog: send id 1999646836 bits 0x80000013 remote 0x1a03 local 0x0 voucher 0x0 t 176872872250 bytes 52
+msglog: send id 1011 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176872977500 bytes 80
+msglog: send id 1018 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176873002458 bytes 36
+msglog: recv id 1118 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176873031791 bytes 56
+msglog: send id 1016 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176873192791 bytes 36
+msglog: send id 1025 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176873289291 bytes 24
+msglog: recv id 1125 bits 0x80001200 remote 0x0 local 0x1f03 voucher 0x0 t 176873346666 bytes 52
+msglog: send id 1026 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176873396166 bytes 80
+msglog: send id 1026 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176873495083 bytes 88
+msglog: send id 1026 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176874124000 bytes 84
+msglog: send id 1002 bits 0x131513 remote 0xe13 local 0x1f03 voucher 0x1d03 t 176874144041 bytes 36
+msglog: recv id 1102 bits 0x1200 remote 0x0 local 0x1f03 voucher 0x0 t 176874182791 bytes 44
+msglog: send id 1016 bits 0x130013 remote 0xe13 local 0x0 voucher 0x1d03 t 176874205750 bytes 36
+
+== RESULT: Mach message bodies of the probe, first 160 bytes (for decoding with xpcwire.py)
+== RESULT: calls of the probe (netlog)
+netlog: 176598139000 init pid 3020
+netlog: 176598339541 sysctl(1.14.1.3020, old buf, new NULL) -> 0 errno 0 oldlen 648 -> 648
+netlog: 176599488041 open("$W/p/probes/pn-network-watch-sim/Probe.app", 0x0) -> 5 errno 0
+netlog: 176599509125 open("$W/p/probes/pn-network-watch-sim/Probe.app/Info.plist", 0x0) -> 5 errno 0
+netlog: 176599557791 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 5 errno 0
+netlog: 176599774916 sysctl(1.14.1.3020, old buf, new NULL) -> 0 errno 0 oldlen 648 -> 648
+netlog: 176599823625 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 5 errno 0
+netlog: 176599858750 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 5 errno 0
+netlog: 176600030583 notify_register_check("com.apple.system.logging.prefschanged") -> status 0 token 2
+netlog: 176600153916 notify_check(token 2 "com.apple.system.logging.prefschanged") -> status 0 changed 1
+netlog: 176600322541 sysctl(1.65, old buf, new NULL) -> 0 errno 0 oldlen 16 -> 6
+netlog: 176600331875 socket(domain 1, type 2, proto 0) -> 5 errno 0
+netlog: 176600346958 connect(fd 5, unix "/private/var/tmp/com.apple.CoreSimulator.SimDevice.3FDA1205-1B8E-4743-A4E1-FCBDE052E95B/syslogsock") -> 0 errno 0
+netlog: 176600538708 dlopen("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation", 0x10) -> ok
+netlog: 176600842083 notify_register_dispatch("com.apple.system.logging.prefschanged") -> status 0 token 4
+netlog: 176600901208 notify_check(token 2 "com.apple.system.logging.prefschanged") -> status 0 changed 0
+netlog: 176600907833 notify_cancel(token 2 "com.apple.system.logging.prefschanged")
+netlog: 176600994916 notify_register_dispatch("com.apple.system.networkd.settings") -> status 0 token 6
+netlog: 176601031125 open("/Library/Preferences/com.apple.networkd.plist", 0x0) -> 6 errno 0
+netlog: 176601413625 notify_register_check("com.apple.system.timezone") -> status 0 token 7
+netlog: 176601465166 notify_check(token 7 "com.apple.system.timezone") -> status 0 changed 1
+netlog: 176601598000 notify_register_check("com.apple.system.networkd.settings") -> status 0 token 8
+netlog: 176601680250 notify_get_state(token 8 "com.apple.system.networkd.settings") -> status 0 state 0x0
+netlog: 176601702750 open("/Library/Preferences/com.apple.networkd.plist", 0x0) -> 6 errno 0
+netlog: 176601773791 notify_cancel(token 8 "com.apple.system.networkd.settings")
+netlog: 176604121833 notify_register_dispatch("com.apple.system.SystemConfiguration.nwi") -> status 0 token 10
+netlog: 176604134291 socket(domain 17, type 3, proto 17) -> 6 errno 0
+netlog: 176604137750 ioctl(fd 6, req 0x8004667e) -> 0 errno 0
+netlog: 176604139666 write(route fd 6, 128 bytes)
+netlog: 176604142583   route request +0: 80000511000000000708000011000000cc0b0000000000000000000000000000
+netlog: 176604145458   route request +32: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176604148041   route request +64: 0000000000000000000000000000000000000000000000000000000010020000
+netlog: 176604150583   route request +96: 0000000000000000000000001412000000000000000000000000000000000000
+netlog: 176604161791 read(route fd 6, buflen 316) -> 164
+netlog: 176604164750   route reply +0: a4000504060000004308014037000000cc0b0000000000000000000000000000
+netlog: 176604167291   route reply +32: 0000000000000000dc0500000000000000000000000000000000000000000000
+netlog: 176604169791   route reply +64: 0000000000000000000000000000000000000000000000000000000010020000
+netlog: 176604172208   route reply +96: 00000000000000000000000010020000c0a84001060000000000000000000000
+netlog: 176604174750   route reply +128: 1412060006030600656e30ae96bcb016cf00000010020000c0a8400500000000
+netlog: 176604176291   route reply +160: 00000000
+netlog: 176604197333 sysctl(4.17.0.0.3.0, old NULL, new NULL) -> 0 errno 0 oldlen 0 -> 2472
+netlog: 176604204958 sysctl(4.17.0.0.3.0, old buf, new NULL) -> 0 errno 0 oldlen 4944 -> 2472
+netlog: 176604210625   NET_RT_IFLIST reply +0: 8400050e10000000498000000100000018000000040000000040000000000000
+netlog: 176604216083   NET_RT_IFLIST reply +32: 000000004c020000000000004c020000000000000000000000bc010000bc0100
+netlog: 176604218666   NET_RT_IFLIST reply +64: c20000000000000000000000000000000000000000000000a3c6096b00000000
+netlog: 176604221208   NET_RT_IFLIST reply +96: 00000000ff009002000000000000000014120100180300006c6f300000000000
+netlog: 176604224625   NET_RT_IFLIST reply +128: 000000003c00050ca400000001000000010000000000000005020000ff000000
+netlog: 176604227416   NET_RT_IFLIST reply +160: 100200007f0000010000000000000000100200007f0000010000000000000000
+netlog: 176604230750   NET_RT_IFLIST reply +192: 6800050ca40000000100000001000000000000001c1e000000000000ffffffff
+netlog: 176604237166   NET_RT_IFLIST reply +224: ffffffffffffffffffffffff000000001c1e0000000000000000000000000000
+netlog: 176604240000   NET_RT_IFLIST reply +256: 0000000000000001000000001c1e000000000000000000000000000000000000
+netlog: 176604242541   NET_RT_IFLIST reply +288: 00000001000000005000050ca40000000001000001000000000000001c1e0000
+netlog: 176604245000   NET_RT_IFLIST reply +320: 00000000ffffffffffffffff0000000000000000000000001c1e000000000000
+netlog: 176604247458   NET_RT_IFLIST reply +352: fe80000100000000000000000000000100000000000000008400050e10000000
+netlog: 176604253041   NET_RT_IFLIST reply +384: 1080000002000000370000000000000000050000000000000000000000000000
+netlog: 176604259208   NET_RT_IFLIST reply +416: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176604262041   NET_RT_IFLIST reply +448: 00000000000000000000000000000000a3c6096b000000000000000000000000
+netlog: 176604264875   NET_RT_IFLIST reply +480: 000000000000000014120200370400006769663000000000000000008400050e
+netlog: 176604267791   NET_RT_IFLIST reply +512: 1000000000000000030000003900000000000000000500000000000000000000
+netlog: 176604270958 notify_register_dispatch("com.apple.system.SystemConfiguration.nwi") -> status 0 token 11
+netlog: 176604279333   NET_RT_IFLIST reply +768: f401d3008400050e100000006388000005000000060000060e000000dc050000
+netlog: 176604286583 ioctl(fd 6, req 0x8004667e) -> 0 errno 0
+netlog: 176604294333 write(route fd 6, 128 bytes)
+netlog: 176604299375   route request +0: 80000511000000000708000011000000cc0b0000010000000000000000000000
+netlog: 176604303208   NET_RT_IFLIST reply +928: dc050000000000000000000081220600000000002d7700000000000000000000
+netlog: 176604313958   NET_RT_IFLIST reply +960: 00fcbe2200983700650000000000000000000000000000000000000000000000
+netlog: 176604318166   NET_RT_IFLIST reply +992: 53c7096b00000000000000006600700000000000000000001412060006030600
+netlog: 176604327583   route reply +32: 0000000000000000dc0500000000000000000000000000000000000000000000
+netlog: 176604340625   NET_RT_IFLIST reply +1248: 8400050e10000000518000000700000001000000000000006405000000000000
+netlog: 176604349625   NET_RT_IFLIST reply +1280: 0000000000000000000000000300000000000000000000000000000000000000
+netlog: 176604355666   NET_RT_IFLIST reply +1312: 000000000000000000000000000000000000000000000000afc6096b00000000
+netlog: 176604359875   NET_RT_IFLIST reply +1344: 0000000000000000000000000000000014120700010500007574756e30000000
+netlog: 176604363166   NET_RT_IFLIST reply +1376: 000000005000050ca40000000001000007000000000000001c1e000000000000
+netlog: 176604366000   NET_RT_IFLIST reply +1408: ffffffffffffffff0000000000000000000000001c1e000000000000fe800007
+netlog: 176604368875   NET_RT_IFLIST reply +1440: 00000000fbaa312863c0530a00000000000000008400050e1000000051800000
+netlog: 176604371583   NET_RT_IFLIST reply +1472: 080000000100000000000000dc05000000000000000000000000000000000000
+netlog: 176604374958   NET_RT_IFLIST reply +1504: 0100000000000000000000000000000000000000000000000000000000000000
+netlog: 176604377583   NET_RT_IFLIST reply +1536: 000000000000000000000000afc6096b00000000000000000000000000000000
+netlog: 176604380125   NET_RT_IFLIST reply +1568: 0000000014120800010500007574756e31000000000000005000050ca4000000
+netlog: 176604382833   NET_RT_IFLIST reply +1600: 0001000008000000000000001c1e000000000000ffffffffffffffff00000000
+netlog: 176604387166   NET_RT_IFLIST reply +1632: 00000000000000001c1e000000000000fe8000080000000072e4ac937c417b89
+netlog: 176604389875   NET_RT_IFLIST reply +1664: 00000000000000008400050e1000000051800000090000000100000000000000
+netlog: 176604392208   NET_RT_IFLIST reply +1696: d007000000000000000000000000000000000000040000000000000000000000
+netlog: 176604394666   NET_RT_IFLIST reply +1728: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176604397333   NET_RT_IFLIST reply +1760: b5c6096b00000000000000000000000000000000000000001412090001050000
+netlog: 176604382875 socket(domain 2, type 2, proto 0) -> 6 errno 0
+netlog: 176604419208 ioctl(fd 6, req 0xc0206933) -> 0 errno 0
+netlog: 176604430375   ifreq name "en0"
+netlog: 176604434500   ifreq after +0: 656e3000000000000000000000000000dc050000000000000000000000000000
+netlog: 176604399708   NET_RT_IFLIST reply +1792: 7574756e32000000000000005000050ca4000000000100000900000000000000
+netlog: 176604448916   NET_RT_IFLIST reply +1824: 1c1e000000000000ffffffffffffffff0000000000000000000000001c1e0000
+netlog: 176604452541   NET_RT_IFLIST reply +1856: 00000000fe80000900000000db5bfd5799225cf700000000000000008400050e
+netlog: 176604459750   NET_RT_IFLIST reply +1888: 10000000518000000a0000000100000000000000e80300000000000000000000
+netlog: 176604462500   NET_RT_IFLIST reply +1920: 0000000000000000020000000000000000000000000000000000000000000000
+netlog: 176604465166   NET_RT_IFLIST reply +1952: 0000000000000000000000000000000000000000b7c6096b0000000000000000
+netlog: 176604467791   NET_RT_IFLIST reply +1984: 00000000000000000000000014120a00010500007574756e3300000000000000
+netlog: 176604471375   NET_RT_IFLIST reply +2016: 5000050ca4000000000100000a000000000000001c1e000000000000ffffffff
+netlog: 176604474083   NET_RT_IFLIST reply +2048: ffffffff0000000000000000000000001c1e000000000000fe80000a00000000
+netlog: 176604477791   NET_RT_IFLIST reply +2080: ce810b1cbd2c069e00000000000000008400050e10000000518000000b000000
+netlog: 176604438916 ioctl(fd 6, req 0xc02069a0) -> 0 errno 0
+netlog: 176604493958   ifreq name "en0"
+netlog: 176604498625   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604484541   NET_RT_IFLIST reply +2112: 0100000000000000000500000000000000000000000000000000000003000000
+netlog: 176604507333   NET_RT_IFLIST reply +2144: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176604503875 ioctl(fd 6, req 0xc02069cc) -> 0 errno 0
+netlog: 176604513125   ifreq name "en0"
+netlog: 176604515875   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604518958 ioctl(fd 6, req 0xc02069da) -> 0 errno 0
+netlog: 176604510541   NET_RT_IFLIST reply +2176: 0000000000000000ddc6096b0000000000000000000000000000000000000000
+netlog: 176604524666   NET_RT_IFLIST reply +2208: 14120b00010600007574756e39390000000000003c00050ca400000001000000
+netlog: 176604527875   NET_RT_IFLIST reply +2240: 0b0000000000000008020000ffffffff100200006474b5080000000000000000
+netlog: 176604520666   ifreq name "en0"
+netlog: 176604534291   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604530541   NET_RT_IFLIST reply +2272: 100200006474b50800000000000000005000050ca4000000000100000b000000
+netlog: 176604539750   NET_RT_IFLIST reply +2304: 000000001c1e000000000000ffffffffffffffff000000000000000000000000
+netlog: 176604542416   NET_RT_IFLIST reply +2336: 1c1e000000000000fe80000b0000000098a367affdab52190000000000000000
+netlog: 176604545208   NET_RT_IFLIST reply +2368: 6800050ca4000000010000000b000000000000001c1e000000000000ffffffff
+netlog: 176604537208 ioctl(fd 6, req 0xc0206911) -> 0 errno 0
+netlog: 176604550041   ifreq name "en0"
+netlog: 176604556250   ifreq after +0: 656e300000000000000000000000000063880000000000000000000000000000
+netlog: 176604547791   NET_RT_IFLIST reply +2400: ffffffffffffffffffffffff000000001c1e000000000000fd7a115ca1e00000
+netlog: 176604561583   NET_RT_IFLIST reply +2432: 000000002636b509000000001c1e000000000000fd7a115ca1e0000000000000
+netlog: 176604563375   NET_RT_IFLIST reply +2464: 2636b50900000000
+netlog: 176604558916 ioctl(fd 6, req 0xc020698a) -> 0 errno 0
+netlog: 176604571291   ifreq name "en0"
+netlog: 176604573666 ioctl(fd 7, req 0xc0206933) -> 0 errno 0
+netlog: 176604576625   ifreq name "en0"
+netlog: 176604580541   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604583916 ioctl(fd 7, req 0xc02069cc) -> 0 errno 0
+netlog: 176604586708   ifreq name "en0"
+netlog: 176604589333   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604591625 ioctl(fd 7, req 0xc02069da) -> 0 errno 0
+netlog: 176604593166   ifreq name "en0"
+netlog: 176604595708   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604597916 ioctl(fd 7, req 0xc0206911) -> 0 errno 0
+netlog: 176604599541   ifreq name "en0"
+netlog: 176604608666   ifreq after +0: 656e300000000000000000000000000063880000000000000000000000000000
+netlog: 176604612333 ioctl(fd 7, req 0xc020698a) -> 0 errno 0
+netlog: 176604614375   ifreq name "en0"
+netlog: 176604617583   ifreq after +0: 656e300000000000000000000000000064000000000000000000000000000000
+netlog: 176604625375 ioctl(fd 7, req 0xc02069ad) -> 0 errno 0
+netlog: 176604627583   ifreq name "en0"
+netlog: 176604630625   ifreq after +0: 656e300000000000000000000000000002000000000000000000000000000000
+netlog: 176604645500 ioctl(fd 7, req 0xc020699d) -> 0 errno 0
+netlog: 176604647875   ifreq name "en0"
+netlog: 176604651083   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176604710416 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 6 errno 0
+netlog: 176604715458 read(route fd 6, buflen 4) -> 4
+netlog: 176604723000   route reply +0: cffaedfe
+netlog: 176604726000 read(route fd 6, buflen 4) -> 4
+netlog: 176604728166   route reply +0: cffaedfe
+netlog: 176604733958 read(route fd 6, buflen 32) -> 32
+netlog: 176604736791   route reply +0: cffaedfe0c00000100000000020000001c000000f00b00008580210000000000
+netlog: 176604740125 read(route fd 6, buflen 3056) -> 3056
+netlog: 176604755000   route reply +0: 19000000480000005f5f504147455a45524f0000000000000000000000000000
+netlog: 176604761166   route reply +32: 0000000001000000000000000000000000000000000000000000000000000000
+netlog: 176604764916   route reply +64: 000000000000000019000000f80400005f5f5445585400000000000000000000
+netlog: 176604769416   route reply +96: 0000000001000000008000000000000000000000000000000080000000000000
+netlog: 176604778583   route reply +128: 05000000050000000f000000000000005f5f7465787400000000000000000000
+netlog: 176604786750   route reply +160: 5f5f5445585400000000000000000000300c000001000000e028000000000000
+netlog: 176604791625   route reply +192: 300c000002000000000000000000000000040080000000000000000000000000
+netlog: 176604796250   route reply +224: 5f5f73747562730000000000000000005f5f5445585400000000000000000000
+netlog: 176604800583   route reply +256: 1035000001000000800400000000000010350000020000000000000000000000
+netlog: 176604805041   route reply +288: 08040080790000000c000000000000005f5f7377696674355f74797065726566
+netlog: 176604809458   route reply +320: 5f5f544558540000000000000000000090390000010000003100000000000000
+netlog: 176604812125   route reply +352: 9039000001000000000000000000000000000000000000000000000000000000
+netlog: 176604817833   route reply +384: 5f5f63737472696e67000000000000005f5f5445585400000000000000000000
+netlog: 176604822333   route reply +416: d0390000010000005200000000000000d0390000040000000000000000000000
+netlog: 176604833541   route reply +448: 020000000000000000000000000000005f5f7377696674355f63617074757265
+netlog: 176604837166   route reply +480: 5f5f5445585400000000000000000000243a0000010000003000000000000000
+netlog: 176604901708 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 6 errno 0
+netlog: 176604909500 read(route fd 6, buflen 4) -> 4
+netlog: 176604912583   route reply +0: cffaedfe
+netlog: 176604916000 read(route fd 6, buflen 4) -> 4
+netlog: 176604918250   route reply +0: cffaedfe
+netlog: 176604921583 read(route fd 6, buflen 32) -> 32
+netlog: 176604928666   route reply +0: cffaedfe0c00000100000000020000001c000000f00b00008580210000000000
+netlog: 176604934250 read(route fd 6, buflen 3056) -> 3056
+netlog: 176604938625   route reply +0: 19000000480000005f5f504147455a45524f0000000000000000000000000000
+netlog: 176604984000   route reply +32: 0000000001000000000000000000000000000000000000000000000000000000
+netlog: 176604992291   route reply +64: 000000000000000019000000f80400005f5f5445585400000000000000000000
+netlog: 176604995833   route reply +96: 0000000001000000008000000000000000000000000000000080000000000000
+netlog: 176605002166   route reply +128: 05000000050000000f000000000000005f5f7465787400000000000000000000
+netlog: 176605010666   route reply +160: 5f5f5445585400000000000000000000300c000001000000e028000000000000
+netlog: 176605019083   route reply +192: 300c000002000000000000000000000000040080000000000000000000000000
+netlog: 176605028750   route reply +224: 5f5f73747562730000000000000000005f5f5445585400000000000000000000
+netlog: 176605035041   route reply +256: 1035000001000000800400000000000010350000020000000000000000000000
+netlog: 176605055541   route reply +288: 08040080790000000c000000000000005f5f7377696674355f74797065726566
+netlog: 176605065583   route reply +320: 5f5f544558540000000000000000000090390000010000003100000000000000
+netlog: 176605072625   route reply +352: 9039000001000000000000000000000000000000000000000000000000000000
+netlog: 176605078708   route reply +384: 5f5f63737472696e67000000000000005f5f5445585400000000000000000000
+netlog: 176605085583   route reply +416: d0390000010000005200000000000000d0390000040000000000000000000000
+netlog: 176605091583   route reply +448: 020000000000000000000000000000005f5f7377696674355f63617074757265
+netlog: 176605094125   route reply +480: 5f5f5445585400000000000000000000243a0000010000003000000000000000
+netlog: 176605145500 open("$W/p/probes/pn-network-watch-sim/Probe.app/Probe", 0x0) -> 6 errno 0
+netlog: 176605151166 read(route fd 6, buflen 4) -> 4
+netlog: 176605153416   route reply +0: cffaedfe
+netlog: 176605156583 read(route fd 6, buflen 4) -> 4
+netlog: 176605158583   route reply +0: cffaedfe
+netlog: 176605161125 read(route fd 6, buflen 32) -> 32
+netlog: 176605164291   route reply +0: cffaedfe0c00000100000000020000001c000000f00b00008580210000000000
+netlog: 176605166625 read(route fd 6, buflen 3056) -> 3056
+netlog: 176605169500   route reply +0: 19000000480000005f5f504147455a45524f0000000000000000000000000000
+netlog: 176605172208   route reply +32: 0000000001000000000000000000000000000000000000000000000000000000
+netlog: 176605175000   route reply +64: 000000000000000019000000f80400005f5f5445585400000000000000000000
+netlog: 176605177583   route reply +96: 0000000001000000008000000000000000000000000000000080000000000000
+netlog: 176605180125   route reply +128: 05000000050000000f000000000000005f5f7465787400000000000000000000
+netlog: 176605182708   route reply +160: 5f5f5445585400000000000000000000300c000001000000e028000000000000
+netlog: 176605185208   route reply +192: 300c000002000000000000000000000000040080000000000000000000000000
+netlog: 176605188041   route reply +224: 5f5f73747562730000000000000000005f5f5445585400000000000000000000
+netlog: 176605192000   route reply +256: 1035000001000000800400000000000010350000020000000000000000000000
+netlog: 176605194750   route reply +288: 08040080790000000c000000000000005f5f7377696674355f74797065726566
+netlog: 176605197333   route reply +320: 5f5f544558540000000000000000000090390000010000003100000000000000
+netlog: 176605200833   route reply +352: 9039000001000000000000000000000000000000000000000000000000000000
+netlog: 176605203833   route reply +384: 5f5f63737472696e67000000000000005f5f5445585400000000000000000000
+netlog: 176605206791   route reply +416: d0390000010000005200000000000000d0390000040000000000000000000000
+netlog: 176605209458   route reply +448: 020000000000000000000000000000005f5f7377696674355f63617074757265
+netlog: 176605212000   route reply +480: 5f5f5445585400000000000000000000243a0000010000003000000000000000
+netlog: 176605337333 socket(domain 1, type 1, proto 0) -> 6 errno 0
+... (478 lines, first 400 shown)
+
+== RESULT: calls of the path probe (netlog)
+netlog: 176868935750 init pid 3040
+netlog: 176869159166 sysctl(1.14.1.3040, old buf, new NULL) -> 0 errno 0 oldlen 648 -> 648
+netlog: 176870606500 open("/Library/Preferences/com.apple.networkd.plist", 0x0) -> 5 errno 0
+netlog: 176870953041 open("$W", 0x0) -> 6 errno 0
+netlog: 176870961125 open("$W/Info.plist", 0x0) -> -1 errno 2
+netlog: 176870979708 open("$W/pathprobe947", 0x0) -> 6 errno 0
+netlog: 176871257333 sysctl(1.14.1.3040, old buf, new NULL) -> 0 errno 0 oldlen 648 -> 648
+netlog: 176871289958 open("$W/pathprobe947", 0x0) -> 6 errno 0
+netlog: 176871311833 open("$W/pathprobe947", 0x0) -> 6 errno 0
+netlog: 176871540166 notify_register_check("com.apple.system.logging.prefschanged") -> status 0 token 2
+netlog: 176871619416 notify_check(token 2 "com.apple.system.logging.prefschanged") -> status 0 changed 1
+netlog: 176872373333 sysctl(1.65, old buf, new NULL) -> 0 errno 0 oldlen 16 -> 6
+netlog: 176872385708 socket(domain 1, type 2, proto 0) -> 6 errno 0
+netlog: 176872401833 connect(fd 6, unix "/private/var/tmp/com.apple.CoreSimulator.SimDevice.3FDA1205-1B8E-4743-A4E1-FCBDE052E95B/syslogsock") -> 0 errno 0
+netlog: 176872814583 notify_register_check("com.apple.system.timezone") -> status 0 token 3
+netlog: 176872860833 notify_check(token 3 "com.apple.system.timezone") -> status 0 changed 1
+netlog: 176872996916 notify_register_check("com.apple.system.networkd.settings") -> status 0 token 4
+netlog: 176873047375 notify_get_state(token 4 "com.apple.system.networkd.settings") -> status 0 state 0x0
+netlog: 176873073541 open("/Library/Preferences/com.apple.networkd.plist", 0x0) -> 5 errno 0
+netlog: 176873188083 notify_cancel(token 4 "com.apple.system.networkd.settings")
+netlog: 176873434083 notify_register_dispatch("com.apple.system.networkd.settings") -> status 0 token 6
+netlog: 176873518416 notify_register_dispatch("com.apple.system.SystemConfiguration.nwi") -> status 0 token 8
+netlog: 176873534375 socket(domain 17, type 3, proto 17) -> 5 errno 0
+netlog: 176873538708 ioctl(fd 5, req 0x8004667e) -> 0 errno 0
+netlog: 176873540875 write(route fd 5, 128 bytes)
+netlog: 176873544333   route request +0: 80000511000000000708000011000000e00b0000000000000000000000000000
+netlog: 176873547375   route request +32: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873550000   route request +64: 0000000000000000000000000000000000000000000000000000000010020000
+netlog: 176873552583   route request +96: 0000000000000000000000001412000000000000000000000000000000000000
+netlog: 176873564041 read(route fd 5, buflen 316) -> 164
+netlog: 176873567458   route reply +0: a4000504060000004308014037000000e00b0000000000000000000000000000
+netlog: 176873570416   route reply +32: 0000000000000000dc0500000000000000000000000000000000000000000000
+netlog: 176873577916   route reply +64: 0000000000000000000000000000000000000000000000000000000010020000
+netlog: 176873580750   route reply +96: 00000000000000000000000010020000c0a84001060000000000000000000000
+netlog: 176873583375   route reply +128: 1412060006030600656e30ae96bcb016cf00000010020000c0a8400500000000
+netlog: 176873585083   route reply +160: 00000000
+netlog: 176873628708 sysctl(4.17.0.0.3.0, old NULL, new NULL) -> 0 errno 0 oldlen 0 -> 2472
+netlog: 176873639541 sysctl(4.17.0.0.3.0, old buf, new NULL) -> 0 errno 0 oldlen 4944 -> 2472
+netlog: 176873643125   NET_RT_IFLIST reply +0: 8400050e10000000498000000100000018000000040000000040000000000000
+netlog: 176873645875   NET_RT_IFLIST reply +32: 000000004c020000000000004c020000000000000000000000bc010000bc0100
+netlog: 176873648500   NET_RT_IFLIST reply +64: c20000000000000000000000000000000000000000000000a3c6096b00000000
+netlog: 176873651125   NET_RT_IFLIST reply +96: 00000000ff009002000000000000000014120100180300006c6f300000000000
+netlog: 176873653666   NET_RT_IFLIST reply +128: 000000003c00050ca400000001000000010000000000000005020000ff000000
+netlog: 176873656250   NET_RT_IFLIST reply +160: 100200007f0000010000000000000000100200007f0000010000000000000000
+netlog: 176873658833   NET_RT_IFLIST reply +192: 6800050ca40000000100000001000000000000001c1e000000000000ffffffff
+netlog: 176873661875   NET_RT_IFLIST reply +224: ffffffffffffffffffffffff000000001c1e0000000000000000000000000000
+netlog: 176873665208   NET_RT_IFLIST reply +256: 0000000000000001000000001c1e000000000000000000000000000000000000
+netlog: 176873668333   NET_RT_IFLIST reply +288: 00000001000000005000050ca40000000001000001000000000000001c1e0000
+netlog: 176873671541   NET_RT_IFLIST reply +320: 00000000ffffffffffffffff0000000000000000000000001c1e000000000000
+netlog: 176873674875   NET_RT_IFLIST reply +352: fe80000100000000000000000000000100000000000000008400050e10000000
+netlog: 176873678125   NET_RT_IFLIST reply +384: 1080000002000000370000000000000000050000000000000000000000000000
+netlog: 176873681291   NET_RT_IFLIST reply +416: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873684666   NET_RT_IFLIST reply +448: 00000000000000000000000000000000a3c6096b000000000000000000000000
+netlog: 176873688000   NET_RT_IFLIST reply +480: 000000000000000014120200370400006769663000000000000000008400050e
+netlog: 176873691500   NET_RT_IFLIST reply +512: 1000000000000000030000003900000000000000000500000000000000000000
+netlog: 176873694666   NET_RT_IFLIST reply +544: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873698000   NET_RT_IFLIST reply +576: 0000000000000000000000000000000000000000a3c6096b0000000000000000
+netlog: 176873701125   NET_RT_IFLIST reply +608: 0000000000000000000000001412030039040000737466300000000000000000
+netlog: 176873704333   NET_RT_IFLIST reply +640: 8400050e100000006388000004000000060000060e000000dc05000000000000
+netlog: 176873707333   NET_RT_IFLIST reply +672: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873709875   NET_RT_IFLIST reply +704: 000000000000000000000000000000000000000000000000a3c6096b00000000
+netlog: 176873712416   NET_RT_IFLIST reply +736: 000000000000000000000000000000001412040006050600616e7069300a0b30
+netlog: 176873714958   NET_RT_IFLIST reply +768: f401d3008400050e100000006388000005000000060000060e000000dc050000
+netlog: 176873717458   NET_RT_IFLIST reply +800: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873720375   NET_RT_IFLIST reply +832: 00000000000000000000000000000000000000000000000000000000a8c6096b
+netlog: 176873723208   NET_RT_IFLIST reply +864: 00000000000000000000000000000000000000001412050006030600656e310a
+netlog: 176873725666   NET_RT_IFLIST reply +896: 0b30f401b30000008400050e100000006388000006000000060000060e000000
+netlog: 176873728208   NET_RT_IFLIST reply +928: dc05000000000000000000008b22060000000000387700000000000000000000
+netlog: 176873730666   NET_RT_IFLIST reply +960: 0018bf2200a03700650000000000000000000000000000000000000000000000
+netlog: 176873737708   NET_RT_IFLIST reply +992: 54c7096b00000000000000006600700000000000000000001412060006030600
+netlog: 176873741166   NET_RT_IFLIST reply +1024: 656e30ae96bcb016cf0000004c00050c24000000000100000600000000000000
+netlog: 176873744333   NET_RT_IFLIST reply +1056: 1c1e000000000000ffffffffffffffff0000000000000000000000001c1e0000
+netlog: 176873747625   NET_RT_IFLIST reply +1088: 00000000fe8000060000000008e5742619e8afdc000000004c00050c24000000
+netlog: 176873750958   NET_RT_IFLIST reply +1120: 0001000006000000000000001c1e000000000000ffffffffffffffff00000000
+netlog: 176873754041   NET_RT_IFLIST reply +1152: 00000000000000001c1e000000000000fd2e3f3ba9292d6a14b0354d88185a5c
+netlog: 176873757458   NET_RT_IFLIST reply +1184: 000000003c00050ca400000001010000060000000000000007020000ffffff00
+netlog: 176873760625   NET_RT_IFLIST reply +1216: 10020000c0a84005000000000000000010020000c0a840ff0000000000000000
+netlog: 176873763833   NET_RT_IFLIST reply +1248: 8400050e10000000518000000700000001000000000000006405000000000000
+netlog: 176873767166   NET_RT_IFLIST reply +1280: 0000000000000000000000000300000000000000000000000000000000000000
+netlog: 176873770458   NET_RT_IFLIST reply +1312: 000000000000000000000000000000000000000000000000afc6096b00000000
+netlog: 176873773250   NET_RT_IFLIST reply +1344: 0000000000000000000000000000000014120700010500007574756e30000000
+netlog: 176873776000   NET_RT_IFLIST reply +1376: 000000005000050ca40000000001000007000000000000001c1e000000000000
+netlog: 176873778541   NET_RT_IFLIST reply +1408: ffffffffffffffff0000000000000000000000001c1e000000000000fe800007
+netlog: 176873781166   NET_RT_IFLIST reply +1440: 00000000fbaa312863c0530a00000000000000008400050e1000000051800000
+netlog: 176873783666   NET_RT_IFLIST reply +1472: 080000000100000000000000dc05000000000000000000000000000000000000
+netlog: 176873786125   NET_RT_IFLIST reply +1504: 0100000000000000000000000000000000000000000000000000000000000000
+netlog: 176873788583   NET_RT_IFLIST reply +1536: 000000000000000000000000afc6096b00000000000000000000000000000000
+netlog: 176873791125   NET_RT_IFLIST reply +1568: 0000000014120800010500007574756e31000000000000005000050ca4000000
+netlog: 176873793666   NET_RT_IFLIST reply +1600: 0001000008000000000000001c1e000000000000ffffffffffffffff00000000
+netlog: 176873796416   NET_RT_IFLIST reply +1632: 00000000000000001c1e000000000000fe8000080000000072e4ac937c417b89
+netlog: 176873799791   NET_RT_IFLIST reply +1664: 00000000000000008400050e1000000051800000090000000100000000000000
+netlog: 176873802916   NET_RT_IFLIST reply +1696: d007000000000000000000000000000000000000040000000000000000000000
+netlog: 176873806291   NET_RT_IFLIST reply +1728: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873809541   NET_RT_IFLIST reply +1760: b5c6096b00000000000000000000000000000000000000001412090001050000
+netlog: 176873812708   NET_RT_IFLIST reply +1792: 7574756e32000000000000005000050ca4000000000100000900000000000000
+netlog: 176873815875   NET_RT_IFLIST reply +1824: 1c1e000000000000ffffffffffffffff0000000000000000000000001c1e0000
+netlog: 176873819083   NET_RT_IFLIST reply +1856: 00000000fe80000900000000db5bfd5799225cf700000000000000008400050e
+netlog: 176873822208   NET_RT_IFLIST reply +1888: 10000000518000000a0000000100000000000000e80300000000000000000000
+netlog: 176873825291   NET_RT_IFLIST reply +1920: 0000000000000000020000000000000000000000000000000000000000000000
+netlog: 176873828625   NET_RT_IFLIST reply +1952: 0000000000000000000000000000000000000000b7c6096b0000000000000000
+netlog: 176873831875   NET_RT_IFLIST reply +1984: 00000000000000000000000014120a00010500007574756e3300000000000000
+netlog: 176873834458   NET_RT_IFLIST reply +2016: 5000050ca4000000000100000a000000000000001c1e000000000000ffffffff
+netlog: 176873836958   NET_RT_IFLIST reply +2048: ffffffff0000000000000000000000001c1e000000000000fe80000a00000000
+netlog: 176873839500   NET_RT_IFLIST reply +2080: ce810b1cbd2c069e00000000000000008400050e10000000518000000b000000
+netlog: 176873841958   NET_RT_IFLIST reply +2112: 0100000000000000000500000000000000000000000000000000000003000000
+netlog: 176873846375   NET_RT_IFLIST reply +2144: 0000000000000000000000000000000000000000000000000000000000000000
+netlog: 176873848916   NET_RT_IFLIST reply +2176: 0000000000000000ddc6096b0000000000000000000000000000000000000000
+netlog: 176873851500   NET_RT_IFLIST reply +2208: 14120b00010600007574756e39390000000000003c00050ca400000001000000
+netlog: 176873854000   NET_RT_IFLIST reply +2240: 0b0000000000000008020000ffffffff100200006474b5080000000000000000
+netlog: 176873857125   NET_RT_IFLIST reply +2272: 100200006474b50800000000000000005000050ca4000000000100000b000000
+netlog: 176873860375   NET_RT_IFLIST reply +2304: 000000001c1e000000000000ffffffffffffffff000000000000000000000000
+netlog: 176873863583   NET_RT_IFLIST reply +2336: 1c1e000000000000fe80000b0000000098a367affdab52190000000000000000
+netlog: 176873866958   NET_RT_IFLIST reply +2368: 6800050ca4000000010000000b000000000000001c1e000000000000ffffffff
+netlog: 176873870125   NET_RT_IFLIST reply +2400: ffffffffffffffffffffffff000000001c1e000000000000fd7a115ca1e00000
+netlog: 176873873291   NET_RT_IFLIST reply +2432: 000000002636b509000000001c1e000000000000fd7a115ca1e0000000000000
+netlog: 176873875500   NET_RT_IFLIST reply +2464: 2636b50900000000
+netlog: 176873901291 socket(domain 2, type 2, proto 0) -> 5 errno 0
+netlog: 176873912500 ioctl(fd 5, req 0xc0206933) -> 0 errno 0
+netlog: 176873914750   ifreq name "en0"
+netlog: 176873918083   ifreq after +0: 656e3000000000000000000000000000dc050000000000000000000000000000
+netlog: 176873921750 ioctl(fd 5, req 0xc02069a0) -> 0 errno 0
+netlog: 176873924041   ifreq name "en0"
+netlog: 176873927250   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176873930500 ioctl(fd 5, req 0xc02069cc) -> 0 errno 0
+netlog: 176873932500   ifreq name "en0"
+netlog: 176873936208   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176873938916 ioctl(fd 5, req 0xc02069da) -> 0 errno 0
+netlog: 176873940416   ifreq name "en0"
+netlog: 176873942875   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176873945041 ioctl(fd 5, req 0xc0206911) -> 0 errno 0
+netlog: 176873946500   ifreq name "en0"
+netlog: 176873949000   ifreq after +0: 656e300000000000000000000000000063880000000000000000000000000000
+netlog: 176873951166 ioctl(fd 5, req 0xc020698a) -> 0 errno 0
+netlog: 176873952625   ifreq name "en0"
+netlog: 176873955083   ifreq after +0: 656e300000000000000000000000000064000000000000000000000000000000
+netlog: 176873957541 ioctl(fd 5, req 0xc02069ad) -> 0 errno 0
+netlog: 176873959041   ifreq name "en0"
+netlog: 176873961500   ifreq after +0: 656e300000000000000000000000000002000000000000000000000000000000
+netlog: 176873963666 ioctl(fd 5, req 0xc020699d) -> 0 errno 0
+netlog: 176873965083   ifreq name "en0"
+netlog: 176873967583   ifreq after +0: 656e300000000000000000000000000000000000000000000000000000000000
+netlog: 176874037166 open("$W/pathprobe947", 0x0) -> 5 errno 0
+netlog: 176874040958 read(route fd 5, buflen 4) -> 4
+netlog: 176874042708   route reply +0: cffaedfe
+netlog: 176874045083 read(route fd 5, buflen 4) -> 4
+netlog: 176874046791   route reply +0: cffaedfe
+netlog: 176874048958 read(route fd 5, buflen 32) -> 32
+netlog: 176874051666   route reply +0: cffaedfe0c000001000000000200000015000000280700008500200000000000
+netlog: 176874053750 read(route fd 5, buflen 1832) -> 1832
+netlog: 176874056458   route reply +0: 19000000480000005f5f504147455a45524f0000000000000000000000000000
+netlog: 176874059125   route reply +32: 0000000001000000000000000000000000000000000000000000000000000000
+netlog: 176874061708   route reply +64: 000000000000000019000000780200005f5f5445585400000000000000000000
+netlog: 176874064291   route reply +96: 0000000001000000004000000000000000000000000000000040000000000000
+netlog: 176874066833   route reply +128: 050000000500000007000000000000005f5f7465787400000000000000000000
+netlog: 176874069416   route reply +160: 5f5f54455854000000000000000000008007000001000000cc05000000000000
+netlog: 176874074291   route reply +192: 8007000002000000000000000000000000040080000000000000000000000000
+netlog: 176874076791   route reply +224: 5f5f73747562730000000000000000005f5f5445585400000000000000000000
+netlog: 176874079291   route reply +256: 4c0d000001000000b0010000000000004c0d0000020000000000000000000000
+netlog: 176874081791   route reply +288: 08040080000000000c000000000000005f5f6f626a635f737475627300000000
+netlog: 176874084250   route reply +320: 5f5f5445585400000000000000000000000f0000010000004000000000000000
+netlog: 176874086958   route reply +352: 000f000005000000000000000000000000040080000000000000000000000000
+netlog: 176874090125   route reply +384: 5f5f6763635f6578636570745f7461625f5f5445585400000000000000000000
+netlog: 176874093375   route reply +416: 400f0000010000003c00000000000000400f0000020000000000000000000000
+netlog: 176874096416   route reply +448: 000000000000000000000000000000005f5f63737472696e6700000000000000
+netlog: 176874099541   route reply +480: 5f5f54455854000000000000000000007c0f0000010000000c02000000000000
+netlog: 176874140916 notify_register_dispatch("com.apple.system.logging.prefschanged") -> status 0 token 10
+netlog: 176874197291 notify_check(token 2 "com.apple.system.logging.prefschanged") -> status 0 changed 0
+netlog: 176874201916 notify_cancel(token 2 "com.apple.system.logging.prefschanged")
+netlog: 176874538958 socket(domain 17, type 3, proto 17) -> 5 errno 0
+netlog: 176874546916 ioctl(fd 5, req 0x8004667e) -> 0 errno 0
+netlog: 176874549208 write(route fd 5, 128 bytes)
+netlog: 176874566666 read(route fd 5, buflen 316) -> 164
+netlog: 176874592125 sysctl(4.17.0.0.3.0, old NULL, new NULL) -> 0 errno 0 oldlen 0 -> 2472
+netlog: 176874600041 sysctl(4.17.0.0.3.0, old buf, new NULL) -> 0 errno 0 oldlen 4944 -> 2472
+netlog: 176874608833 socket(domain 2, type 2, proto 0) -> 5 errno 0
+netlog: 176874615416 ioctl(fd 5, req 0xc0206933) -> 0 errno 0
+netlog: 176874624166 ioctl(fd 5, req 0xc02069a0) -> 0 errno 0
+netlog: 176874631791 ioctl(fd 5, req 0xc02069cc) -> 0 errno 0
+netlog: 176874643625 ioctl(fd 5, req 0xc02069da) -> 0 errno 0
+netlog: 176874653625 ioctl(fd 5, req 0xc0206911) -> 0 errno 0
+netlog: 176874661125 ioctl(fd 5, req 0xc020698a) -> 0 errno 0
+netlog: 176874672708 ioctl(fd 5, req 0xc02069ad) -> 0 errno 0
+netlog: 176874680541 ioctl(fd 5, req 0xc020699d) -> 0 errno 0
+netlog: 176874836708 socket(domain 17, type 3, proto 17) -> 5 errno 0
+netlog: 176874840291 ioctl(fd 5, req 0x8004667e) -> 0 errno 0
+netlog: 176874842458 write(route fd 5, 128 bytes)
+netlog: 176874860791 read(route fd 5, buflen 316) -> 164
+netlog: 176874885500 sysctl(4.17.0.0.3.0, old NULL, new NULL) -> 0 errno 0 oldlen 0 -> 2472
+netlog: 176874894416 sysctl(4.17.0.0.3.0, old buf, new NULL) -> 0 errno 0 oldlen 4944 -> 2472
+netlog: 176874900958 socket(domain 2, type 2, proto 0) -> 5 errno 0
+netlog: 176874904500 ioctl(fd 5, req 0xc0206933) -> 0 errno 0
+netlog: 176874911333 ioctl(fd 5, req 0xc02069a0) -> 0 errno 0
+netlog: 176874917250 ioctl(fd 5, req 0xc02069cc) -> 0 errno 0
+netlog: 176874926750 ioctl(fd 5, req 0xc02069da) -> 0 errno 0
+netlog: 176874932666 ioctl(fd 5, req 0xc0206911) -> 0 errno 0
+netlog: 176874938583 ioctl(fd 5, req 0xc020698a) -> 0 errno 0
+netlog: 176874944833 ioctl(fd 5, req 0xc02069ad) -> 0 errno 0
+netlog: 176874954583 ioctl(fd 5, req 0xc020699d) -> 0 errno 0
+
+== RESULT: fs_usage network, lines of the probes (file 1 lines)
+ktrace_start: Resource busy
+
+== (fs_usage pathname omitted: only dyld and FeatureFlags paths)
+== (RESULT: host log stream (lines of the probes and network daemons) omitted: large and not needed)
+== (RESULT: device log stream omitted: large and not needed)
+===== ORACLE947 END =====
+

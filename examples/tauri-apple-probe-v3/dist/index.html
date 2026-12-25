@@ -1,0 +1,5 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>tauri-apple-probe</title></head>
+<body><h1>tauri-apple-probe</h1><p id="v"></p>
+<script>window.__TAURI__ && window.__TAURI__.core.invoke("probe").then(v => document.getElementById("v").textContent = v)</script>
+</body></html>

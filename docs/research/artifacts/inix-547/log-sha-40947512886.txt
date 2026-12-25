@@ -1,0 +1,202 @@
+Current runner version: '2.338.0'
+Using custom Actions results URL: 'https://<cache-host>/'
+Runner name: 'mac-vm-apple-runner-8hpxx'
+Runner group name: 'apple-builders'
+Machine name: 'mac-vm-apple-runner-8hpxx-fb73a87d'
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Complete job name: XCTest bundles on macOS and simulator
+##[group]Run actions/checkout@v4
+with:
+  ref: inix-547
+  repository: DynacomSolutions/iNIX
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: DynacomSolutions/iNIX
+##[group]Getting Git version info
+Working directory is '<runner-workspace>'
+[command]/usr/bin/git version
+git version 2.50.1 (Apple Git-155)
+##[endgroup]
+Temporarily overriding HOME='$TMP/a4c21f03-331f-4968-b5cb-bc7665127c69' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+Deleting the contents of '<runner-workspace>'
+##[group]Initializing the repository
+[command]/usr/bin/git init <runner-workspace>
+Initialized empty Git repository in <runner-workspace>/.git/
+[command]/usr/bin/git remote add origin https://github.com/DynacomSolutions/iNIX
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/inix-547*:refs/remotes/origin/inix-547* +refs/tags/inix-547*:refs/tags/inix-547*
+From https://github.com/DynacomSolutions/iNIX
+ * [new branch]      inix-547   -> origin/inix-547
+##[endgroup]
+##[group]Determining the checkout info
+[command]/usr/bin/git branch --list --remote origin/inix-547
+  origin/inix-547
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B inix-547 refs/remotes/origin/inix-547
+Updating files:  72% (9559/13101)
+Updating files:  73% (9564/13101)
+Updating files:  74% (9695/13101)
+Updating files:  75% (9826/13101)
+Updating files:  76% (9957/13101)
+Updating files:  77% (10088/13101)
+Updating files:  78% (10219/13101)
+Updating files:  79% (10350/13101)
+Updating files:  80% (10481/13101)
+Updating files:  81% (10612/13101)
+Updating files:  82% (10743/13101)
+Updating files:  83% (10874/13101)
+Updating files:  84% (11005/13101)
+Updating files:  85% (11136/13101)
+Updating files:  86% (11267/13101)
+Updating files:  87% (11398/13101)
+Updating files:  88% (11529/13101)
+Updating files:  89% (11660/13101)
+Updating files:  90% (11791/13101)
+Updating files:  91% (11922/13101)
+Updating files:  92% (12053/13101)
+Updating files:  93% (12184/13101)
+Updating files:  94% (12315/13101)
+Updating files:  95% (12446/13101)
+Updating files:  96% (12577/13101)
+Updating files:  97% (12708/13101)
+Updating files:  98% (12839/13101)
+Updating files:  99% (12970/13101)
+Updating files: 100% (13101/13101)
+Updating files: 100% (13101/13101), done.
+Switched to a new branch 'inix-547'
+branch 'inix-547' set up to track 'origin/inix-547'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+81b88d382f4a15a249dab446c043d66dfbc8d85c
+##[group]Run bash "$SCRIPT"
+^[[36;1mbash "$SCRIPT"^[[0m
+shell: /bin/bash -e {0}
+env:
+  SCRIPT: scripts/metal-wine/oracle547_sha.sh
+##[endgroup]
+Xcode 26.0
+Build version 17A324
+Beginning asset download...
+Downloading... (66 kB of 704.6 MB downloaded)
+Downloading... (70.6 MB of 704.6 MB downloaded)
+Downloading... (141.1 MB of 704.6 MB downloaded)
+Downloading... (211.6 MB of 704.6 MB downloaded)
+Downloading... (282.1 MB of 704.6 MB downloaded)
+Downloading... (387.9 MB of 704.6 MB downloaded)
+Downloading... (458.8 MB of 704.6 MB downloaded)
+Downloading... (529.3 MB of 704.6 MB downloaded)
+Downloading... (591.5 MB of 704.6 MB downloaded)
+Downloading... (635.2 MB of 704.6 MB downloaded)
+Downloading... (670.8 MB of 704.6 MB downloaded)
+Downloaded asset to: /System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/4ab058bc1c53034b8c0a9baca6fba2d2b78bb965.asset/AssetData/Restore/022-17211-415.dmg
+Done downloading: Metal Toolchain 17A324.
+-rwxr-xr-x  1 admin  staff  34128 Oct 29 13:17 /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.t53N9sRIhO/shalog.dylib
+air-lld: /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.iwuM8W/Metal.xctoolchain/usr/bin/../metal/current/bin/air-lld
+rt: /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.iwuM8W/Metal.xctoolchain/usr/bin/../metal/32023/lib/clang/32023.830/lib/darwin/libmetal_rt_osx.a
+Executable=/private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.iwuM8W/Metal.xctoolchain/usr/metal/32023/bin/air-lld
+Identifier=com.apple.air-lld
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=148341 flags=0x0(none) hashes=4630+2 location=embedded
+VersionPlatform=1
+VersionMin=917504
+VersionSDK=1703936
+Hash type=sha256 size=32
+CandidateCDHash sha256=5dabde60bb26da8e2d90e501816ce0abc5bf8edb
+CandidateCDHashFull sha256=5dabde60bb26da8e2d90e501816ce0abc5bf8edb32c0ca943d5b2af6d52c8372
+Hash choices=sha256
+CMSDigest=5dabde60bb26da8e2d90e501816ce0abc5bf8edb32c0ca943d5b2af6d52c8372
+shader a: log 23257 bytes, library 12900, same as the driver's: yes
+=====BEGIN-FILE shader-a.shalog 31528acaf05bfc4df0963c5605b61212fc19acb64981ed8502772a9ac18d74ba 23257=====
+(base64 omitted)
+=====END-FILE shader-a.shalog=====
+=====BEGIN-FILE shader-a-driver.metallib 48ea4ec75ae7f0a4d3e4eace3ad65ad896265f94d9b2349167d94814d31f6d58 12900=====
+(base64 omitted)
+=====END-FILE shader-a-driver.metallib=====
+=====BEGIN-FILE shader-ref-driver.metallib 48ea4ec75ae7f0a4d3e4eace3ad65ad896265f94d9b2349167d94814d31f6d58 12900=====
+(base64 omitted)
+=====END-FILE shader-ref-driver.metallib=====
+=====BEGIN-FILE shader.air 66d3b51091ab5ba3708c9085acb9d19ed0baaddf50d8b6c9983281e9b7a8bcc5 5936=====
+(base64 omitted)
+=====END-FILE shader.air=====
+compute a: log 16121 bytes, library 8952, same as the driver's: yes
+=====BEGIN-FILE compute-a.shalog aad7a5c93d85c2d8cb71aba98c791e01e8d0a5fe471ac654e262b59b69b7ca5b 16121=====
+(base64 omitted)
+=====END-FILE compute-a.shalog=====
+=====BEGIN-FILE compute-a-driver.metallib f10fe263ae5180322fc6e81f719e9ab74e587be1ddad50988a2a59f5393fa5fb 8952=====
+(base64 omitted)
+=====END-FILE compute-a-driver.metallib=====
+=====BEGIN-FILE compute-ref-driver.metallib f10fe263ae5180322fc6e81f719e9ab74e587be1ddad50988a2a59f5393fa5fb 8952=====
+(base64 omitted)
+=====END-FILE compute-ref-driver.metallib=====
+=====BEGIN-FILE compute.air 8038cba58d9d534889a83978beddfe3205ded47c8756cad00a746180e0e4ac23 4864=====
+(base64 omitted)
+=====END-FILE compute.air=====
+lab a: log 14477 bytes, library 7976, same as the driver's: yes
+=====BEGIN-FILE lab-a.shalog 23b011f605799f116b43ffaecac730a70754cb64c3fb0dcf6c0d11086752414a 14477=====
+(base64 omitted)
+=====END-FILE lab-a.shalog=====
+=====BEGIN-FILE lab-a-driver.metallib c21725b030315a466ddf409a91020a6985d6755b8bf3eb85a571a986b916fd0e 7976=====
+(base64 omitted)
+=====END-FILE lab-a-driver.metallib=====
+=====BEGIN-FILE lab-ref-driver.metallib c21725b030315a466ddf409a91020a6985d6755b8bf3eb85a571a986b916fd0e 7976=====
+(base64 omitted)
+=====END-FILE lab-ref-driver.metallib=====
+=====BEGIN-FILE lab.air 8e72d76fb36185a35978a67e28a90e9e4f650f4ba2bec853e462721bc0ad0627 4480=====
+(base64 omitted)
+=====END-FILE lab.air=====
+=== INIX-547 SHA END
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.50.1 (Apple Git-155)
+Temporarily overriding HOME='$TMP/84b92690-8505-4687-bdb5-8e76fd0f1652' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

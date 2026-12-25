@@ -1,0 +1,9 @@
+{
+  "scope": "Finite Objective-C APIs called by the minimal GUI app canaries. This is not broad Apple API coverage.",
+  "targets": [
+    {"target": "iOS arm64 device", "sdk": "iPhoneOS", "frameworks": ["UIKit", "Foundation"], "apis": ["UIApplicationMain", "UIApplicationDelegate", "UIWindow", "UIViewController", "UILabel", "UIScreen.mainScreen", "NSStringFromClass"]},
+    {"target": "tvOS arm64 device", "sdk": "AppleTVOS", "frameworks": ["UIKit", "Foundation"], "apis": ["UIApplicationMain", "UIApplicationDelegate", "UIWindow", "UIViewController", "UILabel", "UIScreen.mainScreen", "NSStringFromClass"]},
+    {"target": "macOS arm64 and x86_64", "sdk": "MacOSX", "frameworks": ["AppKit", "Foundation"], "apis": ["NSApplication.sharedApplication", "NSWindow", "NSTextField.labelWithString", "NSApplication.run"]}
+  ],
+  "not_covered": ["simulators", "Swift compiler and SwiftUI", "asset/storyboard compilation", "entitlements", "provisioning", "device installation", "runtime behavior", "current-release-only APIs"]
+}

@@ -1,0 +1,174 @@
+{
+ "schema_version": "evidence-v1",
+ "created_utc": "2026-10-29T06:30:00Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "12398af2d567d7cd2dcaaab59c82d46e1fdc23e8",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "ext-run-bundle",
+   "kind": "fixture",
+   "sha256": "12320a61f1fd2b6d7650fc7eeeb561166c19f8c015a3e55eac37a5bc676442ce",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/ext-run/ext-run.tar.gz (scripts/ext-run/build.py) with the TVLab and MacLab artefacts of examples/runtime-artefacts, ad hoc re-signed on the VM",
+    "retrieved_utc": "2026-10-29T06:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "oracle515-xcode27",
+   "argv": [
+    "scripts/ext-run/oracle.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T22:41:47Z",
+   "log_sha256": "f298884e2273bed09cbd9014266a06f8ba647512c2f4a3a6d3b72adfe00765e7",
+   "log_sanitised": true
+  },
+  {
+   "id": "oracle515-xcode26",
+   "argv": [
+    "scripts/ext-run/oracle.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T23:03:27Z",
+   "log_sha256": "adf37585692948e803612c641239965742b6f7a3ea58d78a312623167b823ffb",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "log-xcode27",
+   "path": "docs/research/artifacts/inix-515-xcode27.txt",
+   "sha256": "f298884e2273bed09cbd9014266a06f8ba647512c2f4a3a6d3b72adfe00765e7"
+  },
+  {
+   "id": "log-xcode26",
+   "path": "docs/research/artifacts/inix-515-xcode26.txt",
+   "sha256": "adf37585692948e803612c641239965742b6f7a3ea58d78a312623167b823ffb"
+  }
+ ],
+ "negative_tests": [],
+ "coverage": [],
+ "investigation_id": "INIX-515",
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "built and packaged by the rows that own the extension (6.INIX-031, 6.INIX-032, 8.INIX-286); this row only runs it"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no physical Apple device; the simulator and macOS VM run is recorded under oracles as reference only. Plain xctest, hostless, on extension code; not xcodebuild test-without-building and not Swift Testing."
+  }
+ },
+ "oracles": [
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40782481466",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/ext-run/oracle.sh",
+     "version": "tvOS 27.0 / 26.0 simulators and macOS 26.5"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-515-xcode27.txt",
+     "sha256": "f298884e2273bed09cbd9014266a06f8ba647512c2f4a3a6d3b72adfe00765e7"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40783729141",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/ext-run/oracle.sh",
+     "version": "tvOS 27.0 / 26.0 simulators and macOS 26.5"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-515-xcode26.txt",
+     "sha256": "adf37585692948e803612c641239965742b6f7a3ea58d78a312623167b823ffb"
+    }
+   ]
+  }
+ ],
+ "conclusion": {
+  "result": "pass",
+  "statement": "Linux-built XCTest bundles executed: TopShelfTests 'Executed 1 test, with 0 failures' via simctl spawn xctest on the tvOS 27.0 and 26.0 simulators; MacTests 'Executed 2 tests, with 0 failures' via xcrun xctest on macOS 26.5 (plug-in LabPlugIn.bundle loads and answers; XPC service and login item bundle ids and executables). Gap: Plain xctest, hostless, on extension code; not xcodebuild test-without-building and not Swift Testing. Runs 40782481466 (Xcode 27) and 40783729141 (Xcode 26), logs docs/research/artifacts/inix-515-xcode27.txt and docs/research/artifacts/inix-515-xcode26.txt. Reproduce: gh workflow run xctest-oracle.yml -f script=scripts/ext-run/oracle.sh -f runner=xcode27."
+ }
+}

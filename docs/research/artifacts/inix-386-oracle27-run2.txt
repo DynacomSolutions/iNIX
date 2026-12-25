@@ -1,0 +1,82 @@
+=== INIX-386B XCTEST HELP
+Usage: xctest [-XCTest <TestClassOne/testMethodA>(,...)] <path to test bundle>
+
+Failure: No test bundle found at path `-h`.
+
+Displaying process arguments and environment for debugging purposes:
+$RUNNER_TEMP/inix386b/b/macos/UIProbe.app/Contents/PlugIns/SwiftTests.xctest: replacing existing signature
+=== INIX-386B SWIFTTESTING MACOS
+--- xctest --testing-library swift-testing
+    "KUBERNETES_PORT_443_TCP_PROTO" = tcp;
+exit 1
+--- xctest -XCTest None --testing-library swift-testing
+'None' is a deprecated scope option; falling back to 'All' behavior.
+
+Test Suite 'All tests' started at 2026-10-28 01:03:14.729.
+Test Suite 'All tests' passed at 2026-10-28 01:03:14.730.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+exit 0
+--- xctest --testing-library swift-testing -XCTest None
+'None' is a deprecated scope option; falling back to 'All' behavior.
+
+Test Suite 'All tests' started at 2026-10-28 01:03:14.787.
+Test Suite 'All tests' passed at 2026-10-28 01:03:14.788.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+exit 0
+--- swift-testing via swiftpm-testing-helper / swift test absent; nm of the test discovery section
+  sectname __swift5_typeref
+  sectname __swift5_fieldmd
+  sectname __swift5_types
+  sectname __swift5_tests
+=== INIX-386B SIM
+udid 53063B0C-E072-45BB-BBBC-950CDEE7EF9C
+bootstatus exit 0
+$RUNNER_TEMP/inix386b/b/iossimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386b/b/iossimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386b/b/iossimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386b/b/iossimulator/UIProbe.app: replacing existing signature
+--- SwiftTests: simctl spawn xctest --testing-library swift-testing
+exit 1
+=== INIX-386B VOICEOVER
+$RUNNER_TEMP/inix386b/p/UITests.xctestrun
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/Testing.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTAutomationSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTest.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestCore.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUIAutomation.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUnit.framework: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UITests-Runner.app: replacing existing signature
+$RUNNER_TEMP/inix386b/p/Debug-iphonesimulator/UIProbe.app: replacing existing signature
+xcodebuild exit 65
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix386b/p/UITests.xctestrun -destination id=53063B0C-E072-45BB-BBBC-950CDEE7EF9C
+2026-10-28 01:04:25.450496-0700 UITests-Runner[2374:13067] [Default] Running tests...
+objc[2374]: Class UIAccessibilityLoaderWebShared is implemented in both /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106a1c398) and /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/S
+Test Suite 'All tests' started at 2026-10-28 01:04:34.646.
+Test Suite 'UITests.xctest' started at 2026-10-28 01:04:34.647.
+Test Suite 'UITests' started at 2026-10-28 01:04:34.647.
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+2026-10-28 01:04:37.390 xcodebuild[2325:12636] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-10-28 01:04:37.391 xcodebuild[2325:12636] [MT] IDELaunchParametersSnapshot: no debugger version
+<unknown>:0: error: -[UITests.UITests testVoiceOverNavigation] : failed: caught error: "Error Domain=com.apple.xcode.xctest.accessibilityAudit Code=-51 "Invalid XCUIApplication." UserInfo={NSLocalizedDescription=Invalid XCUIApplication.}"
+Test Case '-[UITests.UITests testVoiceOverNavigation]' failed (28.164 seconds).
+Test Suite 'UITests' failed at 2026-10-28 01:05:02.814.
+	 Executed 1 test, with 1 failure (1 unexpected) in 28.164 (28.167) seconds
+Test Suite 'UITests.xctest' failed at 2026-10-28 01:05:02.815.
+	 Executed 1 test, with 1 failure (1 unexpected) in 28.164 (28.168) seconds
+Test Suite 'All tests' failed at 2026-10-28 01:05:02.815.
+	 Executed 1 test, with 1 failure (1 unexpected) in 28.164 (28.169) seconds
+2026-10-28 01:15:03.422 xcodebuild[2325:13662]  IDETestOperationsObserverDebug: Failure collecting diagnostics from simulator: Timed out after 600.0 seconds while waiting for a response from the invoked process
+2026-10-28 01:15:03.488 xcodebuild[2325:12636] [MT] IDETestOperationsObserverDebug: 648.897 elapsed -- Testing started completed.
+2026-10-28 01:15:03.488 xcodebuild[2325:12636] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-28 01:15:03.488 xcodebuild[2325:12636] [MT] IDETestOperationsObserverDebug: 648.898 sec, +648.898 sec -- end
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/Ref-brynbdnuwdnxbaashukkhnauqvly/Logs/Test/Test-UIProbe-2026.10.28_01-04-14--0700.xcresult
+Failing tests:
+	UITests.testVoiceOverNavigation()
+** TEST EXECUTE FAILED **
+Testing started
+=== INIX-386B END

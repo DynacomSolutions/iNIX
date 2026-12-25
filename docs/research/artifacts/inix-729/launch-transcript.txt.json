@@ -1,0 +1,126 @@
+{
+ "kind": "catalyst-trustd",
+ "artefact": "IOSLab.app",
+ "bundle_id": "uk.co.dynacom.inix.ioslab",
+ "window_s": 5,
+ "entitlements": "as signed",
+ "stand_in": "lshost + machbroker: Apple's daemons from the Darwin root as launchd jobs, from their plists",
+ "alive_after_s": 5,
+ "term_exit": "0xf",
+ "jobs": [
+  {
+   "program": "/usr/libexec/secinitd",
+   "plist": "/System/Library/LaunchAgents/com.apple.secinitd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd",
+   "plist": "/System/Library/LaunchAgents/com.apple.containermanagerd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/containermanagerd_system",
+   "plist": "/System/Library/LaunchDaemons/com.apple.containermanagerd.system.plist",
+   "as_root": true,
+   "mach_services": 2
+  },
+  {
+   "program": "/System/Library/CoreServices/coreservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/dirhelper",
+   "plist": "/System/Library/LaunchDaemons/com.apple.bsd.dirhelper.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/System/Library/CoreServices/launchservicesd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.coreservices.launchservicesd.plist",
+   "as_root": true,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/lsd",
+   "plist": "/System/Library/LaunchAgents/com.apple.lsd.plist",
+   "as_root": false,
+   "mach_services": 11
+  },
+  {
+   "program": "/usr/libexec/trustd",
+   "plist": "/System/Library/LaunchDaemons/com.apple.trustd.plist",
+   "as_root": false,
+   "mach_services": 1
+  },
+  {
+   "program": "/usr/libexec/trustd",
+   "plist": "/System/Library/LaunchAgents/com.apple.trustd.agent.plist",
+   "as_root": false,
+   "mach_services": 1
+  }
+ ],
+ "checked_in": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.containermanagerd",
+  "com.apple.containermanagerd.system",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.lsd.advertisingidentifiers",
+  "com.apple.lsd.mapdb",
+  "com.apple.lsd.modifydb",
+  "com.apple.lsd.open",
+  "com.apple.lsd.trustedsignatures",
+  "com.apple.secinitd",
+  "com.apple.trustd",
+  "com.apple.trustd.agent"
+ ],
+ "looked_up_and_served": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.bsd.dirhelper",
+  "com.apple.containermanagerd",
+  "com.apple.lsd.mapdb",
+  "com.apple.lsd.modifydb",
+  "com.apple.secinitd",
+  "com.apple.trustd.agent"
+ ],
+ "unknown_names": [
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.SecurityServer",
+  "com.apple.analyticsd",
+  "com.apple.containermanagerd",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.logd",
+  "com.apple.lsd.dissemination",
+  "com.apple.mobile.keybagd.UserManager.xpc",
+  "com.apple.mobile.usermanagerd.xpc",
+  "com.apple.mobileasset.autoasset",
+  "com.apple.securityd.xpc",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.system.opendirectoryd.membership",
+  "com.apple.trustdFileHelper",
+  "com.apple.xpc.activity.unmanaged"
+ ],
+ "service_exits": [],
+ "app_pid": 1764914,
+ "app_exit_status": "0xf",
+ "abort_reasons": [],
+ "abort_backtraces": [],
+ "abort_frames": [],
+ "lifecycle": "pass",
+ "blocked_on": "",
+ "output_tail": [
+  "lshost: look-up \"com.apple.CoreServices.coreservicesd\"",
+  "lshost: msg id 0x40000324 size 168 name \"com.apple.lsd.mapdb\" from pid 1764914 ver 1764914",
+  "lshost: look-up \"com.apple.lsd.mapdb\"",
+  "lshost: msg id 0x40000324 size 172 name \"com.apple.lsd.modifydb\" from pid 1764914 ver 1764914",
+  "lshost: look-up \"com.apple.lsd.modifydb\"",
+  "lshost: msg id 0x40000324 size 172 name \"com.apple.analyticsd\" from pid 1756725 ver 1756725",
+  "lshost: unknown \"com.apple.analyticsd\" (0x40000324)",
+  "lshost: pid 1764914 exited status 0xf"
+ ]
+}

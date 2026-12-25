@@ -1,0 +1,82 @@
+=== INIX-771 HOST
+Linux x86_64
+=== INIX-771 UNPACK
+artefact sha256 51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c
+probe pn-network
+=== INIX-771 CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-771 CREATE
+--- create
+56779A18-4489-4095-9D20-C76764CCF0A8
+--- create stderr
+--- create exit 0
+udid 56779A18-4489-4095-9D20-C76764CCF0A8
+=== INIX-771 BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-771 (56779A18-4489-4095-9D20-C76764CCF0A8).
+[2026-11-27 18:28:23 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:01.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+=== INIX-771 SPAWN
+--- spawn-pn-network#1
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#1 stderr
+--- spawn-pn-network#1 exit 0
+--- spawn-pn-network#2
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#2 stderr
+--- spawn-pn-network#2 exit 0
+--- spawn-pn-network#3
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#3 stderr
+--- spawn-pn-network#3 exit 0
+--- spawn-pn-network#4
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#4 stderr
+--- spawn-pn-network#4 exit 0
+--- spawn-pn-network#5
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#5 stderr
+--- spawn-pn-network#5 exit 0
+--- spawn-pn-network#6
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#6 stderr
+--- spawn-pn-network#6 exit 0
+--- spawn-pn-network#7
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#7 stderr
+--- spawn-pn-network#7 exit 0
+--- spawn-pn-network#8
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#8 stderr
+--- spawn-pn-network#8 exit 0
+--- spawn-pn-network#9
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#9 stderr
+--- spawn-pn-network#9 exit 0
+--- spawn-pn-network#10
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#10 stderr
+--- spawn-pn-network#10 exit 0
+--- spawn-pn-network#11
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#11 stderr
+--- spawn-pn-network#11 exit 0
+--- spawn-pn-network#12
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- spawn-pn-network#12 stderr
+--- spawn-pn-network#12 exit 0
+=== INIX-771 SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-771 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-771 END

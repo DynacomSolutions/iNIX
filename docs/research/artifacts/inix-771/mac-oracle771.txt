@@ -1,0 +1,273 @@
+##[group]Run bash "$SCRIPT"
+^[[36;1mbash "$SCRIPT"^[[0m
+shell: /bin/bash -e {0}
+env:
+  SCRIPT: scripts/darwinuser/oracle771.sh
+##[endgroup]
+== Runtimes ==
+iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+visionOS 27.0 (27.0 - 24M362) - com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+=== INIX-771 HOST
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+=== INIX-771 UNPACK
+artefact sha256 51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c
+probe mh-avfoundation
+probe mh-corebluetooth
+probe mh-coregraphics
+probe mh-corelocation
+probe mh-coreml
+probe mh-coremotion
+probe pn-coredata
+probe pn-cryptokit
+probe pn-filemanager
+probe pn-keychain
+probe pn-network
+probe pn-sqlite
+probe pn-swiftdata
+probe pn-urlsession
+probe ws-system-stat
+probe ws-uikit-nstexttable
+probe xs-app-groups
+probe xs-storekit
+probe xs-universal-links
+=== INIX-771 CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+=== INIX-771 CREATE
+--- create
+C20D3F67-AE79-4F12-AFC3-5E19C8298F7D
+--- create stderr
+--- create exit 0
+udid C20D3F67-AE79-4F12-AFC3-5E19C8298F7D
+=== INIX-771 BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-771 (C20D3F67-AE79-4F12-AFC3-5E19C8298F7D).
+[2026-11-25 11:34:10 +0000] Status=2, isTerminal=NO, Elapsed=00:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-25 11:34:10 +0000] Status=2, isTerminal=NO, Elapsed=00:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-25 11:34:10 +0000] Status=2, isTerminal=NO, Elapsed=00:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-25 11:34:11 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-25 11:34:12 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:02 seconds
+
+[2026-11-25 11:34:14 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-25 11:34:15 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-25 11:34:15 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:05 seconds
+
+[2026-11-25 11:34:16 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-11-25 11:34:17 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-11-25 11:34:18 +0000] Status=2, isTerminal=NO, Elapsed=00:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-11-25 11:34:20 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-11-25 11:34:21 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-25 11:34:21 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:11 seconds
+
+[2026-11-25 11:34:22 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:12 seconds
+
+[2026-11-25 11:34:24 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.PassbookDataMigrator (PassbookDataMigrator.migrator)
+		Migration Elapsed:00:13 seconds
+
+[2026-11-25 11:34:24 +0000] Status=4, isTerminal=NO, Elapsed=00:17.
+	Waiting on System App
+
+[2026-11-25 11:34:26 +0000] Status=4, isTerminal=NO, Elapsed=00:18.
+	Waiting on System App
+
+[2026-11-25 11:34:27 +0000] Status=4, isTerminal=NO, Elapsed=00:19.
+	Waiting on System App
+
+[2026-11-25 11:34:28 +0000] Status=4, isTerminal=NO, Elapsed=00:20.
+	Waiting on System App
+
+[2026-11-25 11:34:29 +0000] Status=4, isTerminal=NO, Elapsed=00:21.
+	Waiting on System App
+
+[2026-11-25 11:34:30 +0000] Status=4, isTerminal=NO, Elapsed=00:22.
+	Waiting on System App
+
+[2026-11-25 11:34:31 +0000] Status=4, isTerminal=NO, Elapsed=00:23.
+	Waiting on System App
+
+[2026-11-25 11:34:31 +0000] Status=4, isTerminal=NO, Elapsed=00:24.
+	Waiting on System App
+
+[2026-11-25 11:34:33 +0000] Status=4, isTerminal=NO, Elapsed=00:25.
+	Waiting on System App
+
+[2026-11-25 11:34:34 +0000] Status=4, isTerminal=NO, Elapsed=00:26.
+	Waiting on System App
+
+[2026-11-25 11:34:34 +0000] Status=4, isTerminal=NO, Elapsed=00:27.
+	Waiting on System App
+
+[2026-11-25 11:34:35 +0000] Status=4, isTerminal=NO, Elapsed=00:28.
+	Waiting on System App
+
+[2026-11-25 11:34:36 +0000] Status=4, isTerminal=NO, Elapsed=00:29.
+	Waiting on System App
+
+[2026-11-25 11:34:37 +0000] Status=4, isTerminal=NO, Elapsed=00:30.
+	Waiting on System App
+
+[2026-11-25 11:34:38 +0000] Status=4, isTerminal=NO, Elapsed=00:31.
+	Waiting on System App
+
+[2026-11-25 11:34:39 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:32.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+=== INIX-771 SPAWN
+--- spawn-mh-avfoundation
+--- spawn-mh-avfoundation stderr
+Child process terminated with signal 6: Abort trap
+--- spawn-mh-avfoundation exit 134
+--- spawn-mh-corebluetooth
+--- spawn-mh-corebluetooth stderr
+--- spawn-mh-corebluetooth exit 0
+--- spawn-mh-coregraphics
+--- spawn-mh-coregraphics stderr
+--- spawn-mh-coregraphics exit 0
+--- spawn-mh-corelocation
+--- spawn-mh-corelocation stderr
+--- spawn-mh-corelocation exit 0
+--- spawn-mh-coreml
+--- spawn-mh-coreml stderr
+--- spawn-mh-coreml exit 0
+--- spawn-mh-coremotion
+--- spawn-mh-coremotion stderr
+--- spawn-mh-coremotion exit 0
+--- spawn-pn-coredata
+0 true
+--- spawn-pn-coredata stderr
+--- spawn-pn-coredata exit 0
+--- spawn-pn-cryptokit
+239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5 true
+true true
+true
+true
+--- spawn-pn-cryptokit stderr
+--- spawn-pn-cryptokit exit 0
+--- spawn-pn-filemanager
+Optional(2026-11-25 11:34:51 +0000) Optional(50611851264)
+file://<mac-home>/Library/Developer/CoreSimulator/Devices/C20D3F67-AE79-4F12-AFC3-5E19C8298F7D/data/Library/Application%20Support/probe.bin
+--- spawn-pn-filemanager stderr
+--- spawn-pn-filemanager exit 0
+--- spawn-pn-keychain
+signed without keychain-access-groups
+false false false 0
+--- spawn-pn-keychain stderr
+--- spawn-pn-keychain exit 0
+--- spawn-pn-network
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+true false false
+--- spawn-pn-network stderr
+--- spawn-pn-network exit 0
+--- spawn-pn-sqlite
+true false false false
+--- spawn-pn-sqlite stderr
+--- spawn-pn-sqlite exit 0
+--- spawn-pn-swiftdata
+1
+--- spawn-pn-swiftdata stderr
+--- spawn-pn-swiftdata exit 0
+--- spawn-pn-urlsession
+url error -1003 false false
+--- spawn-pn-urlsession stderr
+--- spawn-pn-urlsession exit 0
+--- spawn-ws-system-stat
+704 [.ownerReadWriteExecute, .groupReadExecute, .otherReadExecute] true false 0
+704 DeviceID(rawValue: 16777237)
+--- spawn-ws-system-stat stderr
+--- spawn-ws-system-stat exit 0
+--- spawn-ws-uikit-nstexttable
+2 4
+--- spawn-ws-uikit-nstexttable stderr
+--- spawn-ws-uikit-nstexttable exit 0
+--- spawn-xs-app-groups
+nil
+--- spawn-xs-app-groups stderr
+--- spawn-xs-app-groups exit 0
+--- spawn-xs-storekit
+0 []
+--- spawn-xs-storekit stderr
+--- spawn-xs-storekit exit 0
+--- spawn-xs-universal-links
+Optional("note") Optional("settings")
+--- spawn-xs-universal-links stderr
+--- spawn-xs-universal-links exit 0
+=== INIX-771 SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-771 DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-771 END

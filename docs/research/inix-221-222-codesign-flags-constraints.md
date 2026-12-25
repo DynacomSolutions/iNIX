@@ -1,0 +1,30 @@
+# INIX-221 and INIX-222: restrict, linker-signed, constraints and requirement text in the codesign stand-in
+
+Rows 3.INIX-221 and 3.INIX-222. Date 2026-10-19. Result: **partial. The Linux `codesign` stand-in (`scripts/swiftbuild/standins/codesign.py`) writes `restrict` and `linker-signed`, maps the four constraint options and compiles a small subset of requirement text. Nothing ran on Apple hardware; no signature was checked by macOS or by Apple's `codesign`.** Inputs: rcodesign 0.29.0, Swift Build option list of `docs/research/inix-187-188-codesign-options.md`.
+
+## 1. restrict and linker-signed (3.INIX-221)
+
+rcodesign 0.29.0 fails on `--code-signature-flags restrict` (`unknown code signature flag: restrict`) and accepts `linker-signed` without writing the bit. Decision: set the bits after signing (the row's first option) instead of patching the signer.
+
+`cdflags.py` finds `LC_CODE_SIGNATURE` in each slice (thin, or universal with 32- or 64-bit offsets; rcodesign 0.29.0 itself reads only the 32-bit form, so the 64-bit path is tested on slices signed thin and wrapped), walks the embedded SuperBlob and ORs `0x800` (restrict) and `0x20000` (linker-signed) into the flags of every CodeDirectory (slot 0 and the alternates 0x1000 to 0x1004). This is safe for an ad-hoc signature: it has no CMS signature, and no other blob hashes the CodeDirectory flags (the special slots hash their own blobs; a parent bundle seals nested code through CodeResources, which the stand-in has finished before it patches). A bundle gets the bits on its main executable, like the other flags. `rcodesign print-signature-info` reads them back as `ADHOC | RESTRICT | LINKER_SIGNED`, and `codesign_assert.py --flags` accepts the names `restrict` and `linker-signed`.
+
+Re-signing (checked with rcodesign 0.29.0): it keeps `restrict` of an existing signature and drops `linker-signed`. The stand-in therefore treats `restrict` like the other inherited flags (a re-sign without `--options` or `--preserve-metadata=flags` fails), and `--preserve-metadata=flags` now carries both bits instead of failing.
+
+## 2. Launch and library constraints (3.INIX-222)
+
+`--launch-constraint-self|parent|responsible F` and `--library-constraint F` map to `--launch-constraints-self-file`, `--launch-constraints-parent-file`, `--launch-constraints-responsible-file` and `--library-constraints-file`. They write the DER slots 8, 9, 10 and 11 (`DER Launch Constraints on Self (8)`, `... on Parent (9)`, `... on Responsible Process (10)`, `... on Loaded Libraries (11)`); only the slots asked for appear. The input may be an XML or binary plist; the stand-in hands rcodesign XML. rcodesign wraps the dictionary as `{ccat, comp, reqs: <input>, vers}`; whether Apple accepts the keys is checked since 3.INIX-300 (`constraints.py`, `docs/research/inix-300-constraint-schema.md`). rcodesign keeps the constraint slots of an existing signature, so a re-sign must pass each constraint again, else the stand-in fails. `--deep` with a constraint fails, like the other per-bundle settings. `codesign_assert.py --constraints LIST` asserts that exactly the listed slots exist and that each given plist's keys (plus the wrapper keys) are inside.
+
+## 3. Requirement text
+
+Decision: compile a subset, fail on the rest. `reqtext.py` turns the text that Swift Build passes (`=designated => ...`, `=...`, or a text file given to `-r`) into a compiled single-requirement blob (`0xfade0c00`, kind 1). Supported: `identifier`, `anchor apple`, `anchor apple generic`, `cdhash H"..."`, `true`, `false`, `and`, `or`, `!`, parentheses. The encodings match Security's `requirement.h` opcodes; `anchor apple generic` gives the well-known `fade0c00 00000010 00000001 0000000f`, and rcodesign decodes the others back to the same expression (`(identifier "t.f") and (anchor apple);`). Everything else (`certificate`, `info`, `entitlement`, `platform`, named and host/guest/library forms) fails with `not in the supported subset`; no encoding is guessed. A compiled file (single or set with a designated entry) is still passed through.
+
+## 4. Results
+
+- `python3 -I scripts/swiftbuild/standins/selftest166.py` offline: argument mapping, constraint options, requirement text, the loud failures, reqtext encodings. With `INIX_RCODESIGN`: each flag written and read back (restrict, linker-signed, restrict with library, a bundle, a universal file with both slices patched, a fat plug-in bundle), re-sign and preserve cases, constraint slots with their keys, requirement text and a text file.
+- The `neg-standin-bad-options` negative of `scripts/macos-lab/run.py` uses `bogus` now. The lab was re-run on this change (`run.py`, ALL OK, `neg-standin-bad-options` pass); that run found that `make_developer_dir.py` must install `cdflags.py` and `reqtext.py` next to `codesign.py`. A second run after merging main (which added the plug-in DER blob stand-in of 3.INIX-292) rebuilt `swbuild` and got as far as the plug-in CodeSign task, which found that rcodesign repacks the slices of a fat `MH_BUNDLE`, so the stand-in now finds them again after signing (regression case in `selftest166.py`). The first rerun could not finish because the Apple Metal installer was gone from the host (4.INIX-384). The lab scripts now accept a verified unpacked cache without the installer, and the full lab was rerun on main plus that change on 2026-10-21: `INIX_METAL_CACHE=<verified cache>` (INIX_METAL_INSTALLER unset), rcodesign 0.29.0, Wine 11.19, `python3 -I scripts/macos-lab/run.py --downloads DIR --work DIR --repo REPO --out evidence.json --schema schemas/evidence-v1.schema.json` under `systemd-run --user --scope`, result `ALL OK`, exit 0, every `neg-*` case pass.
+
+## 5. Not done
+
+- `certificate`, `info`, `entitlement` and `anchor <hash>` clauses compile in reqtext.py (3.INIX-299, byte-checked against `csreq -b`). Other clauses (platform, named requirements, timestamps): compile with Apple's `csreq -b` elsewhere and pass the file.
+- Constraint contents: done in 3.INIX-300, except entitlement queries.
+- `scripts/signing/suite.py` still lists these as a gap in the INIX-040 evidence; the evidence was not regenerated.

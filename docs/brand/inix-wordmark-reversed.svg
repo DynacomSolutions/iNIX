@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-18 226 1332 522" role="img" aria-label="iNIX">
+  <title>iNIX</title>
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0525a"/><stop offset="1" stop-color="#cc2b31"/></linearGradient>
+    <linearGradient id="blue" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8fd4"/><stop offset="1" stop-color="#2d65a8"/></linearGradient>
+  </defs>
+  <polygon points="56,226 130,300 56,374 -18,300" fill="url(#red)"/>
+  <polygon points="0,420 112,420 112,748 0,748" fill="#eaf0fb"/>
+  <polygon points="202,226 314,226 314,748 202,748" fill="#eaf0fb"/>
+  <polygon points="490,226 602,226 602,748 490,748" fill="#eaf0fb"/>
+  <polygon points="202,226 320,226 602,748 484,748" fill="#eaf0fb"/>
+  <polygon points="692,226 804,226 804,748 692,748" fill="#eaf0fb"/>
+  <mask id="cutw" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><rect x="-2000" y="-2000" width="6000" height="6000" fill="#fff"/><polygon points="894,226 1012,226 1314,748 1196,748" fill="#000" stroke="#000" stroke-width="44" stroke-linejoin="miter"/></mask>
+  <polygon points="1196,226 1314,226 1012,748 894,748" fill="url(#blue)" mask="url(#cutw)"/>
+  <polygon points="894,226 1012,226 1314,748 1196,748" fill="#eaf0fb"/>
+</svg>

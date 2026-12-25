@@ -1,0 +1,151 @@
+# name|input|TextureConverter options (4.INIX-545b lab, mode texture-lab-curves)
+lab-curves-gin-srgb|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_in=sRGB
+lab-curves-gin-22|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_in=2.2
+lab-curves-gout-srgb|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=sRGB
+lab-curves-gout-22|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_out=2.2
+lab-curves-gin-gout-srgb|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1 --gamma_in=sRGB --gamma_out=sRGB
+lab-curves-none|curves.exr|--mode=convert --compression_format=RGBA32 --max_mipmaps=1
+lab-gm-grid256-gin|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm1-grid256-gin|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm-grid256-gout|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm1-grid256-gout|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm-grid256-gin22|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm1-grid256-gin22|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm-grid256-gout22|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm1-grid256-gout22|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm-grid256-both|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm1-grid256-both|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm-grid256-premul|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply
+lab-gm1-grid256-premul|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply
+lab-gm-grid256-premul-gin|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm1-grid256-premul-gin|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm-grid256-ext32|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32
+lab-gm1-grid256-ext32|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32
+lab-gm-grid256-ext32-box|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm1-grid256-ext32-box|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm-grid256-ext32-tri|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm1-grid256-ext32-tri|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm-grid256-ext50|grid256.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=50
+lab-gm1-grid256-ext50|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=50
+lab-gm-noiseA64-gin|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm1-noiseA64-gin|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm-noiseA64-gout|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm1-noiseA64-gout|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm-noiseA64-gin22|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm1-noiseA64-gin22|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm-noiseA64-gout22|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm1-noiseA64-gout22|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm-noiseA64-both|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm1-noiseA64-both|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm-noiseA64-premul|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply
+lab-gm1-noiseA64-premul|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply
+lab-gm-noiseA64-premul-gin|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm1-noiseA64-premul-gin|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm-noiseA64-ext32|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32
+lab-gm1-noiseA64-ext32|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32
+lab-gm-noiseA64-ext32-box|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm1-noiseA64-ext32-box|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm-noiseA64-ext32-tri|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm1-noiseA64-ext32-tri|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm-noiseA64-ext50|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=50
+lab-gm1-noiseA64-ext50|noiseA64.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=50
+lab-gm-pot128-gin|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm1-pot128-gin|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB
+lab-gm-pot128-gout|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm1-pot128-gout|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=sRGB
+lab-gm-pot128-gin22|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm1-pot128-gin22|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=2.2
+lab-gm-pot128-gout22|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm1-pot128-gout22|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_out=2.2
+lab-gm-pot128-both|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm1-pot128-both|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB
+lab-gm-pot128-premul|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply
+lab-gm1-pot128-premul|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply
+lab-gm-pot128-premul-gin|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm1-pot128-premul-gin|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-gm-pot128-ext32|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32
+lab-gm1-pot128-ext32|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32
+lab-gm-pot128-ext32-box|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm1-pot128-ext32-box|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Box
+lab-gm-pot128-ext32-tri|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm1-pot128-ext32-tri|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=32 --resize_filter=Triangle
+lab-gm-pot128-ext50|pot128.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --max_extent=50
+lab-gm1-pot128-ext50|pot128.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve --max_extent=50
+lab-a-BC7ISPC-Fastest|noiseA64.png|--compression_format=BC7 --compressor=ISPC --alpha_mode=Preserve --compression_quality=Fastest
+lab-a-BC1-Fastest|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --compression_quality=Fastest
+lab-a-BC7ISPC-Normal|noiseA64.png|--compression_format=BC7 --compressor=ISPC --alpha_mode=Preserve --compression_quality=Normal
+lab-a-BC1-Normal|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --compression_quality=Normal
+lab-a-BC7ISPC-Production|noiseA64.png|--compression_format=BC7 --compressor=ISPC --alpha_mode=Preserve --compression_quality=Production
+lab-a-BC1-Production|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --compression_quality=Production
+lab-a-BC7ISPC-Highest|noiseA64.png|--compression_format=BC7 --compressor=ISPC --alpha_mode=Preserve --compression_quality=Highest
+lab-a-BC1-Highest|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --compression_quality=Highest
+lab-a-BC1-ref|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --alpha_reference=0.25
+lab-a-BC1-mip1|noiseA64.png|--compression_format=BC1 --alpha_mode=Preserve --max_mipmaps=1
+lab-a-BC1-premul|noiseA64.png|--compression_format=BC1 --alpha_mode=Premultiply
+lab-a-BC7-premul|noiseA64.png|--compression_format=BC7 --alpha_mode=Premultiply
+lab-srgb7-BC7-both|smooth64.png|--compression_format=BC7 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-BC7-fmt|smooth64.png|--compression_format=BC7 --srgb_format
+lab-srgb7-BC7-gin|smooth64.png|--compression_format=BC7 --gamma_in=sRGB
+lab-srgb7-BC7-gout|smooth64.png|--compression_format=BC7 --gamma_out=sRGB
+lab-srgb7-BC7-both1|smooth64.png|--compression_format=BC7 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC7-ramp|ramp256.png|--compression_format=BC7 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC1-both|smooth64.png|--compression_format=BC1 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-BC1-fmt|smooth64.png|--compression_format=BC1 --srgb_format
+lab-srgb7-BC1-gin|smooth64.png|--compression_format=BC1 --gamma_in=sRGB
+lab-srgb7-BC1-gout|smooth64.png|--compression_format=BC1 --gamma_out=sRGB
+lab-srgb7-BC1-both1|smooth64.png|--compression_format=BC1 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC1-ramp|ramp256.png|--compression_format=BC1 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC3-both|smooth64.png|--compression_format=BC3 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-BC3-fmt|smooth64.png|--compression_format=BC3 --srgb_format
+lab-srgb7-BC3-gin|smooth64.png|--compression_format=BC3 --gamma_in=sRGB
+lab-srgb7-BC3-gout|smooth64.png|--compression_format=BC3 --gamma_out=sRGB
+lab-srgb7-BC3-both1|smooth64.png|--compression_format=BC3 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC3-ramp|ramp256.png|--compression_format=BC3 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC4-both|smooth64.png|--compression_format=BC4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-BC4-fmt|smooth64.png|--compression_format=BC4 --srgb_format
+lab-srgb7-BC4-gin|smooth64.png|--compression_format=BC4 --gamma_in=sRGB
+lab-srgb7-BC4-gout|smooth64.png|--compression_format=BC4 --gamma_out=sRGB
+lab-srgb7-BC4-both1|smooth64.png|--compression_format=BC4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC4-ramp|ramp256.png|--compression_format=BC4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC5-both|smooth64.png|--compression_format=BC5 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-BC5-fmt|smooth64.png|--compression_format=BC5 --srgb_format
+lab-srgb7-BC5-gin|smooth64.png|--compression_format=BC5 --gamma_in=sRGB
+lab-srgb7-BC5-gout|smooth64.png|--compression_format=BC5 --gamma_out=sRGB
+lab-srgb7-BC5-both1|smooth64.png|--compression_format=BC5 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-BC5-ramp|ramp256.png|--compression_format=BC5 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-ASTC4x4-both|smooth64.png|--compression_format=ASTC4x4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-srgb7-ASTC4x4-fmt|smooth64.png|--compression_format=ASTC4x4 --srgb_format
+lab-srgb7-ASTC4x4-gin|smooth64.png|--compression_format=ASTC4x4 --gamma_in=sRGB
+lab-srgb7-ASTC4x4-gout|smooth64.png|--compression_format=ASTC4x4 --gamma_out=sRGB
+lab-srgb7-ASTC4x4-both1|smooth64.png|--compression_format=ASTC4x4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-srgb7-ASTC4x4-ramp|ramp256.png|--compression_format=ASTC4x4 --gamma_in=sRGB --gamma_out=sRGB --srgb_format --max_mipmaps=1
+lab-nm-BC5|smooth64.png|--compression_format=BC5 --normal_map
+lab-nm1-BC5|smooth64.png|--compression_format=BC5 --normal_map --max_mipmaps=1
+lab-nmn-BC5|noise64.png|--compression_format=BC5 --normal_map --max_mipmaps=1
+lab-nm-BC1|smooth64.png|--compression_format=BC1 --normal_map
+lab-nm1-BC1|smooth64.png|--compression_format=BC1 --normal_map --max_mipmaps=1
+lab-nmn-BC1|noise64.png|--compression_format=BC1 --normal_map --max_mipmaps=1
+lab-nm-BC7|smooth64.png|--compression_format=BC7 --normal_map
+lab-nm1-BC7|smooth64.png|--compression_format=BC7 --normal_map --max_mipmaps=1
+lab-nmn-BC7|noise64.png|--compression_format=BC7 --normal_map --max_mipmaps=1
+lab-nm-BC3|smooth64.png|--compression_format=BC3 --normal_map
+lab-nm1-BC3|smooth64.png|--compression_format=BC3 --normal_map --max_mipmaps=1
+lab-nmn-BC3|noise64.png|--compression_format=BC3 --normal_map --max_mipmaps=1
+lab-nm-ramp|ramp256.png|--compression_format=BC5 --normal_map --max_mipmaps=1
+lab-nm-conv|smooth64.png|--mode=convert --compression_format=RGBA8 --normal_map --max_mipmaps=1
+lab-nm-conv-mips|smooth64.png|--mode=convert --compression_format=RGBA8 --normal_map
+lab-rgbm-smooth64-BC7|smooth64.png|--compression_format=BC7 --rgbm_encoding
+lab-rgbm-smooth64-BC3|smooth64.png|--compression_format=BC3 --rgbm_encoding
+lab-rgbm-smooth64-conv|smooth64.png|--mode=convert --compression_format=RGBA8 --rgbm_encoding --max_mipmaps=1
+lab-rgbm-noiseA64-BC7|noiseA64.png|--compression_format=BC7 --rgbm_encoding
+lab-rgbm-noiseA64-BC3|noiseA64.png|--compression_format=BC3 --rgbm_encoding
+lab-rgbm-noiseA64-conv|noiseA64.png|--mode=convert --compression_format=RGBA8 --rgbm_encoding --max_mipmaps=1
+lab-rgbm-sky-BC7|sky.exr|--compression_format=BC7 --rgbm_encoding
+lab-rgbm-sky-conv|sky.exr|--mode=convert --compression_format=RGBA8 --rgbm_encoding --max_mipmaps=1
+lab-rgbm-ramp-conv|ramp.exr|--mode=convert --compression_format=RGBA8 --rgbm_encoding --max_mipmaps=1
+lab-hg-sky-gin-bc6|sky.exr|--compression_format=BC6U --gamma_in=sRGB
+lab-hg-sky-gin-mips|sky.exr|--mode=convert --compression_format=RGBA32 --gamma_in=sRGB
+lab-hg-sky-gout-bc6|sky.exr|--compression_format=BC6U --gamma_out=sRGB
+lab-hg-sky-gout-mips|sky.exr|--mode=convert --compression_format=RGBA32 --gamma_out=sRGB
+lab-hg-sky-gout22-bc6|sky.exr|--compression_format=BC6U --gamma_out=2.2
+lab-hg-sky-gout22-mips|sky.exr|--mode=convert --compression_format=RGBA32 --gamma_out=2.2

@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-target-tvos-15/Main.storyboardc $REPO/examples/ib-fixtures/tvos/Main.storyboard --minimum-deployment-target 15.0 --target-device tv
+exit=255

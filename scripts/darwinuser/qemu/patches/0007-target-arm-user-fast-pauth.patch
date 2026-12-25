@@ -1,0 +1,117 @@
+--- a/target/arm/tcg/pauth_helper.c
++++ b/target/arm/tcg/pauth_helper.c
+@@ -312,24 +312,49 @@
+     return qemu_xxhash64_4(data, modifier, key.lo, key.hi);
+ }
+ 
+-static uint64_t pauth_computepac(CPUARMState *env, uint64_t data,
+-                                 uint64_t modifier, ARMPACKey key)
++static inline uint64_t pauth_computepac(CPUARMState *env, uint64_t data,
++                                        uint64_t modifier, ARMPACKey key)
+ {
+-    if (cpu_isar_feature(aa64_pauth_qarma5, env_archcpu(env))) {
++    if (unlikely(cpu_isar_feature(aa64_pauth_qarma5, env_archcpu(env)))) {
+         return pauth_computepac_architected(data, modifier, key, false);
+-    } else if (cpu_isar_feature(aa64_pauth_qarma3, env_archcpu(env))) {
++    } else if (unlikely(cpu_isar_feature(aa64_pauth_qarma3, env_archcpu(env)))) {
+         return pauth_computepac_architected(data, modifier, key, true);
+     } else {
+         return pauth_computepac_impdef(data, modifier, key);
+     }
+ }
+ 
++static inline ARMVAParameters pauth_va_parameters(CPUARMState *env,
++                                                  uint64_t ptr, bool data)
++{
++#ifdef CONFIG_USER_ONLY
++    /*
++     * linux-user initializes TCR_EL1 to 5 | (1ULL << 37) (T0SZ=5, TG0=4K,
++     * TBI0=1, TBID0=0, DS=0, MTX0=0) and never changes it. For lower-half
++     * user pointers (bit 55 == 0), TG0=4K with DS=0 always clamps T0SZ=5
++     * to min_tsz=16 (48-bit VA). Upper-half pointers (bit 55 == 1, e.g.
++     * corrupted pointers) fall back to aa64_va_parameters() for exact
++     * TG1/LVA sanitization semantics.
++     */
++    if (likely(env->cp15.tcr_el[1] == (5 | (1ULL << 37)) &&
++               !extract64(ptr, 55, 1))) {
++        return (ARMVAParameters) {
++            .tsz = 16,
++            .select = 0,
++            .tbi = true,
++            .mtx = false,
++        };
++    }
++#endif
++    ARMMMUIdx mmu_idx = arm_stage1_mmu_idx(env);
++    return aa64_va_parameters(env, ptr, mmu_idx, data, false);
++}
++
+ static uint64_t pauth_addpac(CPUARMState *env, uint64_t ptr, uint64_t modifier,
+                              ARMPACKey *key, bool data)
+ {
+     ARMCPU *cpu = env_archcpu(env);
+-    ARMMMUIdx mmu_idx = arm_stage1_mmu_idx(env);
+-    ARMVAParameters param = aa64_va_parameters(env, ptr, mmu_idx, data, false);
++    ARMVAParameters param = pauth_va_parameters(env, ptr, data);
+     ARMPauthFeature pauth_feature = cpu_isar_feature(pauth_feature, cpu);
+     uint64_t pac, ext_ptr, ext, test;
+     int bot_bit, top_bit;
+@@ -422,8 +447,7 @@
+                            uintptr_t ra, bool is_combined)
+ {
+     ARMCPU *cpu = env_archcpu(env);
+-    ARMMMUIdx mmu_idx = arm_stage1_mmu_idx(env);
+-    ARMVAParameters param = aa64_va_parameters(env, ptr, mmu_idx, data, false);
++    ARMVAParameters param = pauth_va_parameters(env, ptr, data);
+     ARMPauthFeature pauth_feature = cpu_isar_feature(pauth_feature, cpu);
+     int bot_bit, top_bit;
+     uint64_t pac, orig_ptr, cmp_mask;
+@@ -465,20 +489,26 @@
+ 
+ static uint64_t pauth_strip(CPUARMState *env, uint64_t ptr, bool data)
+ {
+-    ARMMMUIdx mmu_idx = arm_stage1_mmu_idx(env);
+-    ARMVAParameters param = aa64_va_parameters(env, ptr, mmu_idx, data, false);
++    ARMVAParameters param = pauth_va_parameters(env, ptr, data);
+ 
+     return pauth_original_ptr(ptr, param);
+ }
+ 
++#ifndef CONFIG_USER_ONLY
+ static G_NORETURN
+ void pauth_trap(CPUARMState *env, int target_el, uintptr_t ra)
+ {
+     raise_exception_ra(env, EXCP_UDEF, syn_pactrap(), target_el, ra);
+ }
++#endif
+ 
+-static void pauth_check_trap(CPUARMState *env, int el, uintptr_t ra)
++static inline void pauth_check_trap(CPUARMState *env, int el, uintptr_t ra)
+ {
++#ifdef CONFIG_USER_ONLY
++    (void)env;
++    (void)el;
++    (void)ra;
++#else
+     if (el < 2 && arm_is_el2_enabled(env)) {
+         uint64_t hcr = arm_hcr_el2_eff(env);
+         bool trap = !(hcr & HCR_API);
+@@ -496,11 +526,17 @@
+             pauth_trap(env, 3, ra);
+         }
+     }
++#endif
+ }
+ 
+-static bool pauth_key_enabled(CPUARMState *env, int el, uint32_t bit)
++static inline bool pauth_key_enabled(CPUARMState *env, int el, uint32_t bit)
+ {
++#ifdef CONFIG_USER_ONLY
++    (void)el;
++    return (env->cp15.sctlr_el[1] & bit) != 0;
++#else
+     return (arm_sctlr(env, el) & bit) != 0;
++#endif
+ }
+ 
+ uint64_t HELPER(pacia)(CPUARMState *env, uint64_t x, uint64_t y)

@@ -1,0 +1,600 @@
+=====INIX-298-RESULTS-BEGIN=====
+
+== host ==
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+arm64
+Xcode 26.0
+Build version 17A324
+exit: 0
+
+##### BUNDLE ios-adhoc-restricted
+
+== ios-adhoc-restricted verify deep strict ==
+ios-adhoc-restricted/IOSExt.app: valid on disk
+ios-adhoc-restricted/IOSExt.app: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [Frameworks/Lab.framework] .framework verify ==
+ios-adhoc-restricted/IOSExt.app/Frameworks/Lab.framework: valid on disk
+ios-adhoc-restricted/IOSExt.app/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [Frameworks/Lab.framework] .framework display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1298 flags=0x20802(adhoc,restrict,linker-signed) hashes=34+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=27fe884a380895961056ae22f13987098770879f
+CandidateCDHashFull sha256=27fe884a380895961056ae22f13987098770879fd2b7c471785788d056a17476
+Hash choices=sha256
+CMSDigest=27fe884a380895961056ae22f13987098770879fd2b7c471785788d056a17476
+CMSDigestType=2
+CDHash=27fe884a380895961056ae22f13987098770879f
+Signature=adhoc
+Info.plist entries=4
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/AppIntentsExt.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/AppIntentsExt.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/AppIntentsExt.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/AppIntentsExt.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/AppIntentsExt.appex/AppIntentsExt
+Identifier=uk.co.dynacom.inix.iosext.appintentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1408 flags=0x20802(adhoc,restrict,linker-signed) hashes=33+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=1e43ef679fd0ded94a20b9b554c70ccb2b0d8232
+CandidateCDHashFull sha256=1e43ef679fd0ded94a20b9b554c70ccb2b0d82329c81f6fb3a219a376e107a00
+Hash choices=sha256
+CMSDigest=1e43ef679fd0ded94a20b9b554c70ccb2b0d82329c81f6fb3a219a376e107a00
+CMSDigestType=2
+CDHash=1e43ef679fd0ded94a20b9b554c70ccb2b0d8232
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/IntentsExt.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/IntentsExt.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/IntentsExt.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/IntentsExt.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/IntentsExt.appex/IntentsExt
+Identifier=uk.co.dynacom.inix.iosext.intentsext
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1277 flags=0x20802(adhoc,restrict,linker-signed) hashes=29+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=4eb601df2690d453fcdb8f0ebcd5fd9c8a9a0812
+CandidateCDHashFull sha256=4eb601df2690d453fcdb8f0ebcd5fd9c8a9a08126420eec67098c80389d95275
+Hash choices=sha256
+CMSDigest=4eb601df2690d453fcdb8f0ebcd5fd9c8a9a08126420eec67098c80389d95275
+CMSDigestType=2
+CDHash=4eb601df2690d453fcdb8f0ebcd5fd9c8a9a0812
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/NotificationContent.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationContent.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationContent.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/NotificationContent.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationContent.appex/NotificationContent
+Identifier=uk.co.dynacom.inix.iosext.notificationcontent
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x20802(adhoc,restrict,linker-signed) hashes=30+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=011bf331ec2348cd2f2d7225a921acf0d4f27806
+CandidateCDHashFull sha256=011bf331ec2348cd2f2d7225a921acf0d4f27806c041af3f6ef356493346d631
+Hash choices=sha256
+CMSDigest=011bf331ec2348cd2f2d7225a921acf0d4f27806c041af3f6ef356493346d631
+CMSDigestType=2
+CDHash=011bf331ec2348cd2f2d7225a921acf0d4f27806
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/NotificationService.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationService.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationService.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/NotificationService.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/NotificationService.appex/NotificationService
+Identifier=uk.co.dynacom.inix.iosext.notificationservice
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1318 flags=0x20802(adhoc,restrict,linker-signed) hashes=30+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=c13b6b28875884674cb1160a584639cd4b8d21bf
+CandidateCDHashFull sha256=c13b6b28875884674cb1160a584639cd4b8d21bf41cda2409da83d9cc822ca97
+Hash choices=sha256
+CMSDigest=c13b6b28875884674cb1160a584639cd4b8d21bf41cda2409da83d9cc822ca97
+CMSDigestType=2
+CDHash=c13b6b28875884674cb1160a584639cd4b8d21bf
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/Share.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/Share.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/Share.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/Share.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/Share.appex/Share
+Identifier=uk.co.dynacom.inix.iosext.share
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1304 flags=0x20802(adhoc,restrict,linker-signed) hashes=30+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=445efdc16c2f2a321cb42afc3c81000ca2ee770a
+CandidateCDHashFull sha256=445efdc16c2f2a321cb42afc3c81000ca2ee770a759997e1b4357029ed3b42b7
+Hash choices=sha256
+CMSDigest=445efdc16c2f2a321cb42afc3c81000ca2ee770a759997e1b4357029ed3b42b7
+CMSDigestType=2
+CDHash=445efdc16c2f2a321cb42afc3c81000ca2ee770a
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/Widget.appex] .appex verify ==
+ios-adhoc-restricted/IOSExt.app/PlugIns/Widget.appex: valid on disk
+ios-adhoc-restricted/IOSExt.app/PlugIns/Widget.appex: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [PlugIns/Widget.appex] .appex display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/PlugIns/Widget.appex/Widget
+Identifier=uk.co.dynacom.inix.iosext.widget
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1497 flags=0x20802(adhoc,restrict,linker-signed) hashes=36+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=662e66f3ac2cda018c94ba72a66f54198d8c23b2
+CandidateCDHashFull sha256=662e66f3ac2cda018c94ba72a66f54198d8c23b24cd2fb52cb226ae09ab83998
+Hash choices=sha256
+CMSDigest=662e66f3ac2cda018c94ba72a66f54198d8c23b24cd2fb52cb226ae09ab83998
+CMSDigestType=2
+CDHash=662e66f3ac2cda018c94ba72a66f54198d8c23b2
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== ios-adhoc-restricted item [] .app verify ==
+ios-adhoc-restricted/IOSExt.app: valid on disk
+ios-adhoc-restricted/IOSExt.app: satisfies its Designated Requirement
+exit: 0
+
+== ios-adhoc-restricted item [] .app display ==
+Executable=$TMP/ios-adhoc-restricted/IOSExt.app/IOSExt
+Identifier=uk.co.dynacom.inix.iosext
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1554 flags=0x20802(adhoc,restrict,linker-signed) hashes=34+11 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=125ac32593937f03c315f6b4534242bdee77a1a8
+CandidateCDHashFull sha256=125ac32593937f03c315f6b4534242bdee77a1a819f76ac381be6530188ec99c
+Hash choices=sha256
+CMSDigest=125ac32593937f03c315f6b4534242bdee77a1a819f76ac381be6530188ec99c
+CMSDigestType=2
+Launch Constraints:
+	Has Self Launch Constraints
+Library Load Constraints:
+	Has Library Load Constraints
+CDHash=125ac32593937f03c315f6b4534242bdee77a1a8
+Signature=adhoc
+Info.plist entries=18
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=23
+Internal requirements count=0 size=12
+exit: 0
+
+##### BUNDLE macos-adhoc-restricted
+
+== macos-adhoc-restricted verify deep strict ==
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper
+macos-adhoc-restricted/MacLab.app: valid on disk
+macos-adhoc-restricted/MacLab.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Library/LoginItems/LabLoginItem.app] .app verify ==
+macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: valid on disk
+macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Library/LoginItems/LabLoginItem.app] .app display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem
+Identifier=uk.co.dynacom.inix.macoslab.loginitem
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=870 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=16+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=08201667a87f9f72f0255f85880a413a8295e080
+CandidateCDHashFull sha256=08201667a87f9f72f0255f85880a413a8295e0807a41ab4cb0548c20b49bec21
+Hash choices=sha256
+CMSDigest=08201667a87f9f72f0255f85880a413a8295e0807a41ab4cb0548c20b49bec21
+CMSDigestType=2
+CDHash=08201667a87f9f72f0255f85880a413a8295e080
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Frameworks/Lab.framework] .framework verify ==
+macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework: valid on disk
+macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Frameworks/Lab.framework] .framework display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=3418 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=100+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=793aefdc8392c84a0f7a175ab1ad25309bd060f3
+CandidateCDHashFull sha256=793aefdc8392c84a0f7a175ab1ad25309bd060f36b081b51809c5341e931488d
+Hash choices=sha256
+CMSDigest=793aefdc8392c84a0f7a175ab1ad25309bd060f36b081b51809c5341e931488d
+CMSDigestType=2
+CDHash=793aefdc8392c84a0f7a175ab1ad25309bd060f3
+Signature=adhoc
+Info.plist entries=5
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=2
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Helpers/lab-helper] bare verify ==
+macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper: valid on disk
+macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/Helpers/lab-helper] bare display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper
+Identifier=lab-helper
+Format=Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=811 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=15+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=8000ffe6daca8aaf56202a5d0363e5d96dee9d7b
+CandidateCDHashFull sha256=8000ffe6daca8aaf56202a5d0363e5d96dee9d7bfe239054a7263b1a78a59765
+Hash choices=sha256
+CMSDigest=8000ffe6daca8aaf56202a5d0363e5d96dee9d7bfe239054a7263b1a78a59765
+CMSDigestType=2
+CDHash=8000ffe6daca8aaf56202a5d0363e5d96dee9d7b
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources=none
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc-restricted item [Contents/PlugIns/LabPlugIn.bundle] .bundle verify ==
+macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: valid on disk
+macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/PlugIns/LabPlugIn.bundle] .bundle display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn
+Identifier=uk.co.dynacom.inix.macoslab.plugin
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=643 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=13+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=92f1e8f0088d44746679a9508aa347a245f2dac7
+CandidateCDHashFull sha256=92f1e8f0088d44746679a9508aa347a245f2dac78b689bea15cb16da1601291d
+Hash choices=sha256
+CMSDigest=92f1e8f0088d44746679a9508aa347a245f2dac78b689bea15cb16da1601291d
+CMSDigestType=2
+CDHash=92f1e8f0088d44746679a9508aa347a245f2dac7
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc-restricted item [Contents/XPCServices/LabXPCService.xpc] .xpc verify ==
+macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc: valid on disk
+macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [Contents/XPCServices/LabXPCService.xpc] .xpc display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService
+Identifier=uk.co.dynacom.inix.macoslab.xpc
+Format=bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=832 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=15+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=2b764c0fd4de140fed95fab9d3d64d96ad540a69
+CandidateCDHashFull sha256=2b764c0fd4de140fed95fab9d3d64d96ad540a6951bf56c732650cfc36dc6914
+Hash choices=sha256
+CMSDigest=2b764c0fd4de140fed95fab9d3d64d96ad540a6951bf56c732650cfc36dc6914
+CMSDigestType=2
+CDHash=2b764c0fd4de140fed95fab9d3d64d96ad540a69
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== macos-adhoc-restricted item [] .app verify ==
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/PlugIns/LabPlugIn.bundle
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/XPCServices/LabXPCService.xpc
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Frameworks/Lab.framework/Versions/Current/.
+--prepared:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper
+--validated:$TMP/macos-adhoc-restricted/MacLab.app/Contents/Helpers/lab-helper
+macos-adhoc-restricted/MacLab.app: valid on disk
+macos-adhoc-restricted/MacLab.app: satisfies its Designated Requirement
+exit: 0
+
+== macos-adhoc-restricted item [] .app display ==
+Executable=$TMP/macos-adhoc-restricted/MacLab.app/Contents/MacOS/MacLab
+Identifier=uk.co.dynacom.inix.macoslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=3676 flags=0x30802(adhoc,restrict,runtime,linker-signed) hashes=100+11 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=32e31ac824c95c0083e6ec5829a72e2c91124157
+CandidateCDHashFull sha256=32e31ac824c95c0083e6ec5829a72e2c91124157eb954f8798019e44bf6ce4c7
+Hash choices=sha256
+CMSDigest=32e31ac824c95c0083e6ec5829a72e2c91124157eb954f8798019e44bf6ce4c7
+CMSDigestType=2
+Launch Constraints:
+	Has Self Launch Constraints
+Library Load Constraints:
+	Has Library Load Constraints
+CDHash=32e31ac824c95c0083e6ec5829a72e2c91124157
+Signature=adhoc
+Info.plist entries=26
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=8
+Internal requirements count=0 size=12
+exit: 0
+
+##### BUNDLE tvos-adhoc-restricted
+
+== tvos-adhoc-restricted verify deep strict ==
+tvos-adhoc-restricted/TVLab.app: valid on disk
+tvos-adhoc-restricted/TVLab.app: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc-restricted item [PlugIns/TopShelf.appex] .appex verify ==
+tvos-adhoc-restricted/TVLab.app/PlugIns/TopShelf.appex: valid on disk
+tvos-adhoc-restricted/TVLab.app/PlugIns/TopShelf.appex: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc-restricted item [PlugIns/TopShelf.appex] .appex display ==
+Executable=$TMP/tvos-adhoc-restricted/TVLab.app/PlugIns/TopShelf.appex/TopShelf
+Identifier=uk.co.dynacom.inix.tvoslab.topshelf
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2652 flags=0x20802(adhoc,restrict,linker-signed) hashes=72+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=4a311f5e6b6cb49729e4fd465f9f3442a5aad7fd
+CandidateCDHashFull sha256=4a311f5e6b6cb49729e4fd465f9f3442a5aad7fd60b6102905202328654e7e01
+Hash choices=sha256
+CMSDigest=4a311f5e6b6cb49729e4fd465f9f3442a5aad7fd60b6102905202328654e7e01
+CMSDigestType=2
+CDHash=4a311f5e6b6cb49729e4fd465f9f3442a5aad7fd
+Signature=adhoc
+Info.plist entries=16
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== tvos-adhoc-restricted item [] .app verify ==
+tvos-adhoc-restricted/TVLab.app: valid on disk
+tvos-adhoc-restricted/TVLab.app: satisfies its Designated Requirement
+exit: 0
+
+== tvos-adhoc-restricted item [] .app display ==
+Executable=$TMP/tvos-adhoc-restricted/TVLab.app/TVLab
+Identifier=uk.co.dynacom.inix.tvoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=5043 flags=0x20802(adhoc,restrict,linker-signed) hashes=143+11 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=f4e8bd0e332e698f2033964f80538faf3743cc3d
+CandidateCDHashFull sha256=f4e8bd0e332e698f2033964f80538faf3743cc3db4e4d9e7898f5c46365bdc0a
+Hash choices=sha256
+CMSDigest=f4e8bd0e332e698f2033964f80538faf3743cc3db4e4d9e7898f5c46365bdc0a
+CMSDigestType=2
+Launch Constraints:
+	Has Self Launch Constraints
+Library Load Constraints:
+	Has Library Load Constraints
+CDHash=f4e8bd0e332e698f2033964f80538faf3743cc3d
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=5
+Internal requirements count=0 size=12
+exit: 0
+
+##### BUNDLE visionos-adhoc-restricted
+
+== visionos-adhoc-restricted verify deep strict ==
+visionos-adhoc-restricted/VisionLab.app: valid on disk
+visionos-adhoc-restricted/VisionLab.app: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc-restricted item [Frameworks/Lab.framework] .framework verify ==
+visionos-adhoc-restricted/VisionLab.app/Frameworks/Lab.framework: valid on disk
+visionos-adhoc-restricted/VisionLab.app/Frameworks/Lab.framework: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc-restricted item [Frameworks/Lab.framework] .framework display ==
+Executable=$TMP/visionos-adhoc-restricted/VisionLab.app/Frameworks/Lab.framework/Lab
+Identifier=org.example.lab.framework
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4466 flags=0x20802(adhoc,restrict,linker-signed) hashes=133+3 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=1dda359d2eaff92ae25173adc49f1e060ca513a8
+CandidateCDHashFull sha256=1dda359d2eaff92ae25173adc49f1e060ca513a8b18d3a6ecaca91c96f62402c
+Hash choices=sha256
+CMSDigest=1dda359d2eaff92ae25173adc49f1e060ca513a8b18d3a6ecaca91c96f62402c
+CMSDigestType=2
+CDHash=1dda359d2eaff92ae25173adc49f1e060ca513a8
+Signature=adhoc
+Info.plist entries=4
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== visionos-adhoc-restricted item [] .app verify ==
+visionos-adhoc-restricted/VisionLab.app: valid on disk
+visionos-adhoc-restricted/VisionLab.app: satisfies its Designated Requirement
+exit: 0
+
+== visionos-adhoc-restricted item [] .app display ==
+Executable=$TMP/visionos-adhoc-restricted/VisionLab.app/VisionLab
+Identifier=uk.co.dynacom.inix.visionoslab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=4727 flags=0x20802(adhoc,restrict,linker-signed) hashes=133+11 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=32fdca916e14beff6311cf497834be8439c203ce
+CandidateCDHashFull sha256=32fdca916e14beff6311cf497834be8439c203ce21bb7be124b5e7dba7802679
+Hash choices=sha256
+CMSDigest=32fdca916e14beff6311cf497834be8439c203ce21bb7be124b5e7dba7802679
+CMSDigestType=2
+Launch Constraints:
+	Has Self Launch Constraints
+Library Load Constraints:
+	Has Library Load Constraints
+CDHash=32fdca916e14beff6311cf497834be8439c203ce
+Signature=adhoc
+Info.plist entries=20
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=5
+Internal requirements count=0 size=12
+exit: 0
+
+##### BUNDLE watchos-adhoc-restricted
+
+== watchos-adhoc-restricted verify deep strict ==
+watchos-adhoc-restricted/WatchLabCompanion.app: valid on disk
+watchos-adhoc-restricted/WatchLabCompanion.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc-restricted item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex verify ==
+watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex: valid on disk
+watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc-restricted item [Watch/WatchLab.app/PlugIns/Complication.appex] .appex display ==
+Executable=$TMP/watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app/PlugIns/Complication.appex/Complication
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp.complication
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2989 flags=0x20802(adhoc,restrict,linker-signed) hashes=82+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha1=deca1b4979cd93882efe81912fe12fad733089e6
+CandidateCDHashFull sha1=deca1b4979cd93882efe81912fe12fad733089e6
+CandidateCDHash sha256=4a27f6a845a62e366af4caa2c5cf57c67cc0dbbf
+CandidateCDHashFull sha256=4a27f6a845a62e366af4caa2c5cf57c67cc0dbbf689f3093b507ca6fda40e450
+Hash choices=sha1,sha256
+CMSDigest=8ab4a8b64cf7289277890967393b4ab5aed1cfb7f5dae6f6748c58d47ca3ca5c
+CMSDigestType=2
+CDHash=4a27f6a845a62e366af4caa2c5cf57c67cc0dbbf
+Signature=adhoc
+Info.plist entries=15
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=0
+Internal requirements count=0 size=12
+exit: 0
+
+== watchos-adhoc-restricted item [Watch/WatchLab.app] .app verify ==
+watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app: valid on disk
+watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc-restricted item [Watch/WatchLab.app] .app display ==
+Executable=$TMP/watchos-adhoc-restricted/WatchLabCompanion.app/Watch/WatchLab.app/WatchLab
+Identifier=uk.co.dynacom.inix.watchlab.watchkitapp
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=3808 flags=0x20802(adhoc,restrict,linker-signed) hashes=108+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha1=5b39499e9a1c12be26fa980d85358b42ac4b3043
+CandidateCDHashFull sha1=5b39499e9a1c12be26fa980d85358b42ac4b3043
+CandidateCDHash sha256=ff2c50477a544bf6334a15871d35afe3a25eeacf
+CandidateCDHashFull sha256=ff2c50477a544bf6334a15871d35afe3a25eeacf455e433ed33f4df6e2db5ea8
+Hash choices=sha1,sha256
+CMSDigest=51ba186ee5a3606ccffdca2f42d1a0aa0abb71793b270a19120afe9d1d2266ca
+CMSDigestType=2
+CDHash=ff2c50477a544bf6334a15871d35afe3a25eeacf
+Signature=adhoc
+Info.plist entries=21
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=4
+Internal requirements count=0 size=12
+exit: 0
+
+== watchos-adhoc-restricted item [] .app verify ==
+watchos-adhoc-restricted/WatchLabCompanion.app: valid on disk
+watchos-adhoc-restricted/WatchLabCompanion.app: satisfies its Designated Requirement
+exit: 0
+
+== watchos-adhoc-restricted item [] .app display ==
+Executable=$TMP/watchos-adhoc-restricted/WatchLabCompanion.app/WatchLabCompanion
+Identifier=uk.co.dynacom.inix.watchlab
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2868 flags=0x20802(adhoc,restrict,linker-signed) hashes=75+11 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=0bb0facaab6c8bc68588fa0db8cf75bf230c8bcf
+CandidateCDHashFull sha256=0bb0facaab6c8bc68588fa0db8cf75bf230c8bcf29d5e3bd7beff00ae4493c4c
+Hash choices=sha256
+CMSDigest=0bb0facaab6c8bc68588fa0db8cf75bf230c8bcf29d5e3bd7beff00ae4493c4c
+CMSDigestType=2
+Launch Constraints:
+	Has Self Launch Constraints
+Library Load Constraints:
+	Has Library Load Constraints
+CDHash=0bb0facaab6c8bc68588fa0db8cf75bf230c8bcf
+Signature=adhoc
+Info.plist entries=14
+TeamIdentifier=not set
+Sealed Resources version=2 rules=10 files=8
+Internal requirements count=0 size=12
+exit: 0
+=====INIX-298-RESULTS-END=====

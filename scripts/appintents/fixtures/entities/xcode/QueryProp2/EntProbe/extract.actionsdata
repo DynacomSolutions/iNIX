@@ -1,0 +1,544 @@
+{
+ "actions": {
+  "GadgetIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.GadgetIntent",
+   "identifier": "GadgetIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe12GadgetIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe12GadgetIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 2,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "gadget",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Gadget"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "GadgetEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "widget",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Widget"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "WidgetEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Gadget"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "GadgetEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.GadgetQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Gadget"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.GadgetEntity",
+   "mangledTypeName": "8EntProbe12GadgetEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "label",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Label"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 0
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "note",
+     "isOptional": true,
+     "title": {
+      "alternatives": [],
+      "key": "Note"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 0
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "weight",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Weight"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 7
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "link",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Link"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 11
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "level",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Level"
+     },
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "Level"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "rank",
+     "isOptional": true,
+     "title": {
+      "alternatives": [],
+      "key": "Rank"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 2
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "GadgetEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "WidgetEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.WidgetQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Widget"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.WidgetEntity",
+   "mangledTypeName": "8EntProbe12WidgetEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "size",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Size"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 2
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "WidgetEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Low"
+      }
+     },
+     "identifier": "low"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "High"
+      }
+     },
+     "identifier": "high"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Level"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.Level",
+   "identifier": "Level",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe5LevelO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "GadgetQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 14,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "GadgetEntity",
+   "fullyQualifiedIdentifier": "EntProbe.GadgetQuery",
+   "identifier": "GadgetQuery",
+   "mangledTypeName": "8EntProbe11GadgetQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 0,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 0
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 1,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 0
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 7,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 0
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 8,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 0
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Label"
+     },
+     "propertyIdentifier": "label"
+    },
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 5,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 7
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 3,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 7
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 9,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 7
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Weight"
+     },
+     "propertyIdentifier": "weight"
+    },
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 0,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "linkEnumeration": {
+         "wrapper": {
+          "identifier": "Level"
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Level"
+     },
+     "propertyIdentifier": "level"
+    },
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 0,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 2
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Rank"
+     },
+     "propertyIdentifier": "rank"
+    }
+   ],
+   "queryType": "GadgetQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "GadgetEntity"
+     }
+    }
+   },
+   "sortingOptions": [
+    {
+     "entityType": "GadgetEntity",
+     "propertyIdentifier": "weight",
+     "title": {
+      "alternatives": [],
+      "key": ""
+     }
+    }
+   ],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "WidgetQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 11,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "WidgetEntity",
+   "fullyQualifiedIdentifier": "EntProbe.WidgetQuery",
+   "identifier": "WidgetQuery",
+   "mangledTypeName": "8EntProbe11WidgetQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 0,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "primitive": {
+         "wrapper": {
+          "typeIdentifier": 2
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Size"
+     },
+     "propertyIdentifier": "size"
+    }
+   ],
+   "queryType": "WidgetQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "WidgetEntity"
+     }
+    }
+   },
+   "sortingOptions": [
+    {
+     "entityType": "WidgetEntity",
+     "propertyIdentifier": "size",
+     "title": {
+      "alternatives": [],
+      "key": ""
+     }
+    }
+   ],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

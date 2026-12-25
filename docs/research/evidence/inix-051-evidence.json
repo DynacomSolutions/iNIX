@@ -1,0 +1,811 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-051",
+ "created_utc": "2026-10-17T17:49:19Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "dirty": false,
+  "revision": "c5b7b54ba258c48c72a441517dcb2816ed3e492b"
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  }
+ ],
+ "inputs": [],
+ "commands": [
+  {
+   "id": "coverage-validate",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/coverage/validate.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:29Z",
+   "log_sha256": "05b94fad54acb21ef7a58e13fbbe4d627dcafa024b4d5aa16d4af62cc44d7d5f",
+   "log_sanitised": true
+  },
+  {
+   "id": "coverage-validate-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/coverage/validate.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:29Z",
+   "log_sha256": "0c39f42409a3e20b8b71960ae6ecf159fb7ca761d3c624f935bedfe1b72f469e",
+   "log_sanitised": true
+  },
+  {
+   "id": "l10n-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:31Z",
+   "log_sha256": "f629576c2c30935a14a0cba38411065fc7a7624c3de93395a32c94cfcf4a04d7",
+   "log_sanitised": true
+  },
+  {
+   "id": "ui-probes-validate_keys",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ui-probes/validate_keys.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:31Z",
+   "log_sha256": "31f3b1465435b549cc94769c32d6c86f51c059bfe464ecbed0698916906e52ea",
+   "log_sanitised": true
+  },
+  {
+   "id": "ui-probes-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ui-probes/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:31Z",
+   "log_sha256": "d9d734ee1c2de67b748aeef1c4126433aa438ad8375ca953916f12b1df11414d",
+   "log_sanitised": true
+  },
+  {
+   "id": "media-hw-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/media-hw/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:31Z",
+   "log_sha256": "b7a264d2ceef26ec784c50cffca5fd9420642405473adeeab13c23df7c654e04",
+   "log_sanitised": true
+  },
+  {
+   "id": "persist-net-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/persist-net/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:32Z",
+   "log_sha256": "70afe214ebd675924e68a24594bdde141f8f8a5615b8542d5b46ec73d72e6983",
+   "log_sanitised": true
+  },
+  {
+   "id": "assets-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/assets/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:32Z",
+   "log_sha256": "767d27b99646e6aa732cc615a1fac59f5258d9f71e22ed8a2f56e14efb7f9ccd",
+   "log_sanitised": true
+  },
+  {
+   "id": "assets-make_fixtures-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/assets/make_fixtures.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:48Z",
+   "log_sha256": "ed21739fe6f87b9437392d17c0e9d0c1baf72815553086ba3d4a2367a1b2776a",
+   "log_sanitised": true
+  },
+  {
+   "id": "assets-parity141",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/assets/parity141.py",
+    "--fixtures",
+    "examples/asset-fixtures",
+    "--oracle",
+    "examples/asset-oracle",
+    "--work",
+    "{tmp}/parity141",
+    "--out",
+    "{tmp}/parity141.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:49Z",
+   "log_sha256": "1b236f3caa4a405c554f93187642d1399fb987c5fedade3220a3d127325f472f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ib-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ib/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:56Z",
+   "log_sha256": "1dd80abe30224fc2c3c1f2d59a1cbc051708b727635f9c6e419ffdff51fd1e03",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletools-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/appletools/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:57Z",
+   "log_sha256": "0c4e262bfecdbe7ad7ad28579698603712440a559a6d9a3d9c38d34e90601c33",
+   "log_sanitised": true
+  },
+  {
+   "id": "metal-wine-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/metal-wine/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:57Z",
+   "log_sha256": "2a6c8007b93ac6742f0330940abee6b9e774eba907f5677e3dc629790b57ee6a",
+   "log_sanitised": true
+  },
+  {
+   "id": "xcodeproj-ingest-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/xcodeproj-ingest/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:59Z",
+   "log_sha256": "a8709c3d88c06d964176b8a17ad15ebda5372eb03772460a7951d79656db0151",
+   "log_sanitised": true
+  },
+  {
+   "id": "xcodeproj-ingest-compare_xcodebuild-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/xcodeproj-ingest/compare_xcodebuild.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:48:59Z",
+   "log_sha256": "c91d85f59935081770c78391fd73425e42810afdad2b81ead30d81a4f498ee3b",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-make_developer_dir-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/make_developer_dir.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:00Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-standins-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/standins/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:00Z",
+   "log_sha256": "ef527ac95e994442dcb4b16ea2968baa4e818833bd66c41017fd7efd1b782159",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-app_pif-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/standins/app_pif.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-make_swift_sdk-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/make_swift_sdk.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-sdk_floor-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/sdk_floor.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-make_compat_sdk-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/swiftbuild/make_compat_sdk.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "compilerrt-build_swift_compat-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/compilerrt/build_swift_compat.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "compilerrt-prove-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/compilerrt/prove.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "macro-plugin-load-make_macro_bundle-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macro-plugin-load/make_macro_bundle.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "offline-rebuild-compare-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/offline-rebuild/compare.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "f547a2c038bbb314259f764f76ba8dcfc9f4aaa975f5bf894a6c8eddc3094154",
+   "log_sanitised": true
+  },
+  {
+   "id": "offline-rebuild-scan_strace-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/offline-rebuild/scan_strace.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "4f0d6e6c67a37eb94ea70643ff6ddbc0a818b1e5186b1b6791f3d9831e36a9ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "offline-rebuild-inputs-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/offline-rebuild/inputs.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "875cf924062b067d0c78a02906a40933db9aacc74c7455c7c6058513189d8050",
+   "log_sanitised": true
+  },
+  {
+   "id": "binary-deps-make_xcframework-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/binary-deps/make_xcframework.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:05Z",
+   "log_sha256": "360529772eb2eac7407184c2332cfd50db7dc024d4bf9701cc4266294d0c5d47",
+   "log_sanitised": true
+  },
+  {
+   "id": "bundle-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:06Z",
+   "log_sha256": "942380e83bb687cc2eb8a5155b5922902ea3d58f6c0d15e67113d941c05b64fb",
+   "log_sanitised": true
+  },
+  {
+   "id": "api-canaries-gate-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/api-canaries/gate.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:06Z",
+   "log_sha256": "0854acf09e157cc17dba083b54f01143925d52b68c58de0f10e325094ef02cff",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-lab-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watchos-lab/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:07Z",
+   "log_sha256": "ad0c85044778dd2cb2bc6c40390481a36d41d95ece3b8947a94bf8529bdd819f",
+   "log_sanitised": true
+  },
+  {
+   "id": "lib-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lib/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:10Z",
+   "log_sha256": "4fae3270bc9111c125b4905f86e84d5d5f3d9fd146083006e4e7a6d7a19691e7",
+   "log_sanitised": true
+  },
+  {
+   "id": "bundle-selftest124",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/selftest124.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:10Z",
+   "log_sha256": "2b90f20ce69ad44c672ace818227b25eced1ce779ada386aea0ecc6d2db99b8f",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-cli-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-cli/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:10Z",
+   "log_sha256": "623429d5205e21487fb61eedf01be0d30fb242b2d65db12aadb780b25af19f85",
+   "log_sanitised": true
+  },
+  {
+   "id": "visionos-lab-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/visionos-lab/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:10Z",
+   "log_sha256": "8cf683948d388218e3b7b491725e96510dc239b80a32a7ff56ff20de33623a7c",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:10Z",
+   "log_sha256": "6505ab63efbde658ebf36eeb633b87e666430eba29a1ca51c6942ac46106f195",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-lab-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/tvos-lab/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:12Z",
+   "log_sha256": "9c7e11af733fbe00b8cf1f7bd2c4aae6f9a08490354484450177acee8928c29a",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:12Z",
+   "log_sha256": "ba28fa78e8fbc234eb016237de20d3cc4195f9393da980f3624bc32f23892082",
+   "log_sanitised": true
+  },
+  {
+   "id": "signing-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:12Z",
+   "log_sha256": "eac586491096491254f0713bbc4dee3065d84898a21f7a5ef307f4ec3c7b6a55",
+   "log_sanitised": true
+  },
+  {
+   "id": "signing-adhoc-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/adhoc.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:17Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "system-caps-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/system-caps/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:17Z",
+   "log_sha256": "d24a89b739a5fb912d1ffbc39a7f313b087768ffb28d93143f119d3874d5beaa",
+   "log_sanitised": true
+  },
+  {
+   "id": "probes-unittest",
+   "argv": [
+    "python3",
+    "-I",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_*.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "698d16d7b93c4bd9707d3cfacda6fb1e0fea99ed0cda6e69bedc42772940540a",
+   "log_sanitised": true
+  },
+  {
+   "id": "current-api-probes-unittest",
+   "argv": [
+    "python3",
+    "-I",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_*.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "80144f3bf12d071a1497821467ab02765712cb11da3f547a5e2b5cf79f938e9a",
+   "log_sanitised": true
+  },
+  {
+   "id": "swift-probes-unittest",
+   "argv": [
+    "python3",
+    "-I",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_*.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "637ad693971420b70a01476cd5d51065ecc3c7af270c41cfe91899ec8c2db4bd",
+   "log_sanitised": true
+  },
+  {
+   "id": "app-probes-unittest",
+   "argv": [
+    "python3",
+    "-I",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_*.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "cfbf420dfa812dd11816971275feeff5daaf6cdb0fc605949e0a40a76d19da92",
+   "log_sanitised": true
+  },
+  {
+   "id": "sdk-probes-unittest",
+   "argv": [
+    "python3",
+    "-I",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    ".",
+    "-p",
+    "test_*.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "322e9bec5d6bbde47d6476008f309469c1e42048ed96320a3bae52af8811e27a",
+   "log_sanitised": true
+  },
+  {
+   "id": "runner-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T17:49:18Z",
+   "log_sha256": "7d6e59f8673aa9d613fb65b59f052e4a62e14e978cfb3fcd48a8c0cc80f26333",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "results",
+   "path": "docs/research/artifacts/inix-051-results.json",
+   "sha256": "b83a9527ab472a1178f68aaf9d8ec10aee0dde8a50c79f2f69742b841038a399"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "coverage-validate",
+    "coverage-validate-selftest",
+    "l10n-selftest",
+    "ui-probes-validate_keys",
+    "ui-probes-selftest",
+    "media-hw-selftest",
+    "persist-net-selftest",
+    "assets-selftest",
+    "assets-make_fixtures-selftest",
+    "assets-parity141",
+    "ib-selftest",
+    "appletools-selftest",
+    "metal-wine-selftest",
+    "xcodeproj-ingest-selftest",
+    "xcodeproj-ingest-compare_xcodebuild-selftest",
+    "swiftbuild-make_developer_dir-selftest",
+    "swiftbuild-standins-selftest",
+    "swiftbuild-app_pif-selftest",
+    "swiftbuild-make_swift_sdk-selftest",
+    "swiftbuild-sdk_floor-selftest",
+    "swiftbuild-make_compat_sdk-selftest",
+    "compilerrt-build_swift_compat-selftest",
+    "compilerrt-prove-selftest",
+    "macro-plugin-load-make_macro_bundle-selftest",
+    "offline-rebuild-compare-selftest",
+    "offline-rebuild-scan_strace-selftest",
+    "offline-rebuild-inputs-selftest",
+    "binary-deps-make_xcframework-selftest",
+    "bundle-selftest",
+    "api-canaries-gate-selftest",
+    "watchos-lab-selftest",
+    "lib-selftest",
+    "bundle-selftest124",
+    "macos-cli-selftest",
+    "visionos-lab-selftest",
+    "ios-lab-selftest",
+    "tvos-lab-selftest",
+    "macos-lab-selftest",
+    "signing-selftest",
+    "signing-adhoc-selftest",
+    "system-caps-selftest",
+    "probes-unittest",
+    "current-api-probes-unittest",
+    "swift-probes-unittest",
+    "app-probes-unittest",
+    "sdk-probes-unittest",
+    "runner-selftest"
+   ],
+   "output_ids": [
+    "results"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is executed on an Apple platform."
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runner executes existing harnesses and builds nothing itself."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-failing-harness",
+   "stage": "source_inspection",
+   "description": "a failing harness fails the run and names the cell",
+   "command_id": "runner-selftest",
+   "expected_failure": "FAIL cell",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-harness",
+   "stage": "source_inspection",
+   "description": "a manifest cell whose harness file is absent is an error",
+   "command_id": "runner-selftest",
+   "expected_failure": "missing harness",
+   "result": "pass"
+  },
+  {
+   "id": "neg-skip-is-explicit",
+   "stage": "source_inspection",
+   "description": "a cell without its toolchain is skipped with a reason, and --strict fails it",
+   "command_id": "runner-selftest",
+   "expected_failure": "skipped",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tampered-result",
+   "stage": "source_inspection",
+   "description": "a results file edited after writing is rejected by the collector",
+   "command_id": "runner-selftest",
+   "expected_failure": "digest mismatch",
+   "result": "pass"
+  },
+  {
+   "id": "neg-inconsistent-result",
+   "stage": "source_inspection",
+   "description": "an edited file with a recomputed digest but a pass cell with a non-zero exit is rejected",
+   "command_id": "runner-selftest",
+   "expected_failure": "exit code",
+   "result": "pass"
+  },
+  {
+   "id": "neg-log-tamper",
+   "stage": "source_inspection",
+   "description": "a cell log that no longer matches output_sha256 is rejected",
+   "command_id": "runner-selftest",
+   "expected_failure": "log hash",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "47 offline cells pass, 0 fail, 10 skipped (mode all). Toolchain cells are listed in the manifest and skip with a reason when the SDK or tool is absent; none was run here. Negatives as expected: 6/6."
+ }
+}

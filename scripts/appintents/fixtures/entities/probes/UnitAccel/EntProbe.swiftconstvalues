@@ -1,0 +1,889 @@
+[
+  {
+    "typeName": "EntProbe.AccelEntity",
+    "mangledTypeName": "8EntProbe11AccelEntityV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+    "line": 5,
+    "conformances": [
+      "AppIntents.AppEntity",
+      "AppIntents.AppValue",
+      "AppIntents.DisplayRepresentable",
+      "Swift.Identifiable",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents.TypeDisplayRepresentable",
+      "AppIntents._IntentValue",
+      "Swift.Sendable",
+      "AppIntents.InstanceDisplayRepresentable",
+      "Swift.SendableMetatype",
+      "Foundation.CustomLocalizedStringResourceConvertible"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppEntity",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.AppValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Identifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.TypeDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._IntentValue",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.InstanceDisplayRepresentable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Foundation.CustomLocalizedStringResourceConvertible",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "DefaultQuery",
+        "substitutedTypeName": "EntProbe.AccelQuery",
+        "substitutedMangledTypeName": "8EntProbe10AccelQueryV"
+      },
+      {
+        "typeAliasName": "ID",
+        "substitutedTypeName": "Swift.String",
+        "substitutedMangledTypeName": "SS"
+      },
+      {
+        "typeAliasName": "ValueType",
+        "substitutedTypeName": "EntProbe.AccelEntity",
+        "substitutedMangledTypeName": "8EntProbe11AccelEntityV"
+      },
+      {
+        "typeAliasName": "UnwrappedType",
+        "substitutedTypeName": "EntProbe.AccelEntity",
+        "substitutedMangledTypeName": "8EntProbe11AccelEntityV"
+      },
+      {
+        "typeAliasName": "Specification",
+        "substitutedTypeName": "AppIntents.EmptyResolverSpecification<EntProbe.AccelEntity>",
+        "substitutedMangledTypeName": "10AppIntents26EmptyResolverSpecificationVy8EntProbe11AccelEntityVG"
+      }
+    ],
+    "properties": [
+      {
+        "label": "id",
+        "type": "Swift.String",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 8,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "_accel",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Accel"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_maybe",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe"
+            }
+          ]
+        }
+      },
+      {
+        "label": "typeDisplayRepresentation",
+        "type": "AppIntents.TypeDisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "Accel"
+      },
+      {
+        "label": "defaultQuery",
+        "type": "EntProbe.AccelQuery",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "EntProbe.AccelQuery",
+          "arguments": []
+        }
+      },
+      {
+        "label": "accel",
+        "type": "Foundation.Measurement<Foundation.UnitAcceleration>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Accel"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+            "line": 9,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Accel"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$accel",
+        "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 9,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "maybe",
+        "type": "Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.EntityProperty",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+            "line": 10,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Maybe"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$maybe",
+        "type": "AppIntents.EntityProperty<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 10,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "displayRepresentation",
+        "type": "AppIntents.DisplayRepresentation",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.DisplayRepresentation",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "InterpolatedStringLiteral",
+              "value": {
+                "segments": [
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  },
+                  {
+                    "valueKind": "Runtime"
+                  },
+                  {
+                    "valueKind": "RawLiteral",
+                    "value": ""
+                  }
+                ]
+              }
+            },
+            {
+              "label": "subtitle",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "image",
+              "type": "Swift.Optional<AppIntents.DisplayRepresentation.Image>",
+              "valueKind": "NilLiteral"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.AccelQuery",
+    "mangledTypeName": "8EntProbe10AccelQueryV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+    "line": 14,
+    "conformances": [
+      "AppIntents.EntityPropertyQuery",
+      "AppIntents.EntityQuery",
+      "AppIntents.DynamicOptionsProvider",
+      "AppIntents.PersistentlyIdentifiable",
+      "Swift.Sendable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.EntityPropertyQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.EntityQuery",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.DynamicOptionsProvider",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "ComparatorMappingType",
+        "substitutedTypeName": "Foundation.NSPredicate",
+        "substitutedMangledTypeName": "So11NSPredicateC"
+      },
+      {
+        "typeAliasName": "Entity",
+        "substitutedTypeName": "EntProbe.AccelEntity",
+        "substitutedMangledTypeName": "8EntProbe11AccelEntityV"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.AccelEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe11AccelEntityVG"
+      },
+      {
+        "typeAliasName": "Result",
+        "substitutedTypeName": "Swift.Array<EntProbe.AccelEntity>",
+        "substitutedMangledTypeName": "Say8EntProbe11AccelEntityVG"
+      },
+      {
+        "typeAliasName": "DefaultValue",
+        "substitutedTypeName": "EntProbe.AccelEntity",
+        "substitutedMangledTypeName": "8EntProbe11AccelEntityV"
+      }
+    ],
+    "properties": [
+      {
+        "label": "properties",
+        "type": "AppIntents.EntityQueryProperties<EntProbe.AccelEntity, Foundation.NSPredicate>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 16,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQueryProperties<EntProbe.AccelEntity, Foundation.NSPredicate>",
+          "arguments": [
+            {
+              "label": "properties",
+              "type": "() -> Swift.Array<AppIntents.EntityQueryPropertyDeclaration<EntProbe.AccelEntity, Foundation.NSPredicate>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQueryProperty<EntProbe.AccelEntity, EntProbe.AccelEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.NSPredicate>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.AccelEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$accel",
+                              "rootType": "EntProbe.AccelEntity",
+                              "components": [
+                                {
+                                  "label": "$accel",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "label": "comparators",
+                            "type": "() -> Swift.Array<AppIntents.AnyEntityQueryComparator<EntProbe.AccelEntity, EntProbe.AccelEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.NSPredicate>>",
+                            "valueKind": "Builder",
+                            "value": {
+                              "type": "",
+                              "members": [
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.EqualToComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitAcceleration>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.GreaterThanComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitAcceleration>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "kind": "buildExpression",
+                                  "element": {
+                                    "valueKind": "InitCall",
+                                    "value": {
+                                      "type": "AppIntents.IsBetweenComparator<AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.NSPredicate>",
+                                      "arguments": [
+                                        {
+                                          "label": "mappingTransform",
+                                          "type": "(Foundation.Measurement<Foundation.UnitAcceleration>, Foundation.Measurement<Foundation.UnitAcceleration>) -> Foundation.NSPredicate",
+                                          "valueKind": "Runtime"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "label": "sortingOptions",
+        "type": "AppIntents.EntityQuerySortingOptions<EntProbe.AccelEntity>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 23,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.EntityQuerySortingOptions<EntProbe.AccelEntity>",
+          "arguments": [
+            {
+              "label": "content",
+              "type": "() -> Swift.Array<AppIntents.EntityQuerySortableByProperty<EntProbe.AccelEntity>>",
+              "valueKind": "Builder",
+              "value": {
+                "type": "",
+                "members": [
+                  {
+                    "kind": "buildExpression",
+                    "element": {
+                      "valueKind": "InitCall",
+                      "value": {
+                        "type": "AppIntents.EntityQuerySortableByProperty<EntProbe.AccelEntity>",
+                        "arguments": [
+                          {
+                            "label": "",
+                            "type": "Swift.KeyPath<EntProbe.AccelEntity, AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+                            "valueKind": "KeyPath",
+                            "value": {
+                              "path": "$accel",
+                              "rootType": "EntProbe.AccelEntity",
+                              "components": [
+                                {
+                                  "label": "$accel",
+                                  "type": "AppIntents.EntityProperty<Foundation.Measurement<Foundation.UnitAcceleration>>"
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "typeName": "EntProbe.AccelIntent",
+    "mangledTypeName": "8EntProbe11AccelIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+    "line": 28,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe11AccelIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe05AccelC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_accel",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 30,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Accel"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>.Acceleration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_maybe",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 31,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>.Acceleration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 29,
+        "valueKind": "RawLiteral",
+        "value": "Accel"
+      },
+      {
+        "label": "accel",
+        "type": "Foundation.Measurement<Foundation.UnitAcceleration>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 30,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Accel"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>.Acceleration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+            "line": 30,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Accel"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$accel",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 30,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "maybe",
+        "type": "Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 31,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Maybe"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>.Acceleration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+            "line": 31,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Maybe"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$maybe",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitAcceleration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitAccel/App/Probe.swift",
+        "line": 31,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

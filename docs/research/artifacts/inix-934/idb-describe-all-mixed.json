@@ -1,0 +1,2647 @@
+[
+ {
+  "AXFrame": "{{0, 0}, {402, 874}}",
+  "AXLabel": "ScreenProbe",
+  "AXUniqueId": null,
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 874,
+   "width": 402,
+   "x": 0,
+   "y": 0
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXApplication",
+  "role_description": "application",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "None"
+  ],
+  "type": "Application"
+ },
+ {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{20, 160}, {100, 40}}",
+  "AXLabel": "Tap",
+  "AXUniqueId": "probe.button",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 40,
+   "width": 100,
+   "x": 20,
+   "y": 160
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{20, 210}, {63, 28}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.switch",
+  "AXValue": "1",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 28,
+   "width": 63,
+   "x": 20,
+   "y": 210
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "Button"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{20, 250}, {200, 30}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.slider",
+  "AXValue": 0.5,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 250
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{20, 290}, {200, 34}}",
+  "AXLabel": null,
+  "AXUniqueId": "probe.field",
+  "AXValue": "Name",
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 34,
+   "width": 200,
+   "x": 20,
+   "y": 290
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "TextOperationsAvailable"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{10, 335}, {60, 10}}",
+  "AXLabel": "T20000000000400",
+  "AXUniqueId": "probe.trait.20000000000400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "SearchField"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{74, 335}, {60, 10}}",
+  "AXLabel": "T20000001000000",
+  "AXUniqueId": "probe.trait.20000001000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "SecureTextField"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{138, 335}, {60, 10}}",
+  "AXLabel": "T20000000000008",
+  "AXUniqueId": "probe.trait.20000000000008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "Selected"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{202, 335}, {60, 10}}",
+  "AXLabel": "T20000008000000",
+  "AXUniqueId": "probe.trait.20000008000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "back button",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "BackButton"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{266, 335}, {60, 10}}",
+  "AXLabel": "T20000000000100",
+  "AXUniqueId": "probe.trait.20000000000100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Toggle"
+  ],
+  "type": "CheckBox"
+ },
+ {
+  "AXFrame": "{{330, 335}, {60, 10}}",
+  "AXLabel": "T401",
+  "AXUniqueId": "probe.trait.401",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button",
+   "SearchField"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 347}, {60, 10}}",
+  "AXLabel": "T1000001",
+  "AXUniqueId": "probe.trait.1000001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button",
+   "SecureTextField"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 347}, {60, 10}}",
+  "AXLabel": "T9",
+  "AXUniqueId": "probe.trait.9",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button",
+   "Selected"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 347}, {60, 10}}",
+  "AXLabel": "T8000001",
+  "AXUniqueId": "probe.trait.8000001",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Button",
+   "BackButton"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 347}, {60, 10}}",
+  "AXLabel": "T101",
+  "AXUniqueId": "probe.trait.101",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Button"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 347}, {60, 10}}",
+  "AXLabel": "T420",
+  "AXUniqueId": "probe.trait.420",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "SearchField",
+   "Scrollable",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 347}, {60, 10}}",
+  "AXLabel": "T1000020",
+  "AXUniqueId": "probe.trait.1000020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 347
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "SecureTextField",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 359}, {60, 10}}",
+  "AXLabel": "T28",
+  "AXUniqueId": "probe.trait.28",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Selected",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 359}, {60, 10}}",
+  "AXLabel": "T8000020",
+  "AXUniqueId": "probe.trait.8000020",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "BackButton",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 359}, {60, 10}}",
+  "AXLabel": "T120",
+  "AXUniqueId": "probe.trait.120",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{202, 359}, {60, 10}}",
+  "AXLabel": "T400400",
+  "AXUniqueId": "probe.trait.400400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "LaunchIcon",
+   "SearchField"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{266, 359}, {60, 10}}",
+  "AXLabel": "T1400000",
+  "AXUniqueId": "probe.trait.1400000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "LaunchIcon",
+   "SecureTextField"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{330, 359}, {60, 10}}",
+  "AXLabel": "T400008",
+  "AXUniqueId": "probe.trait.400008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "LaunchIcon",
+   "Selected"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{10, 371}, {60, 10}}",
+  "AXLabel": "T8400000",
+  "AXUniqueId": "probe.trait.8400000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "LaunchIcon",
+   "BackButton"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{74, 371}, {60, 10}}",
+  "AXLabel": "T400100",
+  "AXUniqueId": "probe.trait.400100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "LaunchIcon"
+  ],
+  "type": "Button"
+ },
+ {
+  "AXFrame": "{{138, 371}, {60, 10}}",
+  "AXLabel": "T402",
+  "AXUniqueId": "probe.trait.402",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Link",
+   "Scrollable",
+   "SearchField"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{202, 371}, {60, 10}}",
+  "AXLabel": "T1000002",
+  "AXUniqueId": "probe.trait.1000002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Link",
+   "Scrollable",
+   "SecureTextField"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{266, 371}, {60, 10}}",
+  "AXLabel": "Ta",
+  "AXUniqueId": "probe.trait.a",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Link",
+   "Scrollable",
+   "Selected"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{330, 371}, {60, 10}}",
+  "AXLabel": "T8000002",
+  "AXUniqueId": "probe.trait.8000002",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 371
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXLink",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Link",
+   "Scrollable",
+   "BackButton"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{10, 383}, {60, 10}}",
+  "AXLabel": "T102",
+  "AXUniqueId": "probe.trait.102",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXLink",
+  "role_description": "link",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Link",
+   "NotEnabled",
+   "Scrollable"
+  ],
+  "type": "Link"
+ },
+ {
+  "AXFrame": "{{74, 383}, {60, 10}}",
+  "AXLabel": "T404",
+  "AXUniqueId": "probe.trait.404",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "SearchField"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{138, 383}, {60, 10}}",
+  "AXLabel": "T1000004",
+  "AXUniqueId": "probe.trait.1000004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "SecureTextField"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{202, 383}, {60, 10}}",
+  "AXLabel": "Tc",
+  "AXUniqueId": "probe.trait.c",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "Selected"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{266, 383}, {60, 10}}",
+  "AXLabel": "T8000004",
+  "AXUniqueId": "probe.trait.8000004",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Image",
+   "BackButton"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{330, 383}, {60, 10}}",
+  "AXLabel": "T104",
+  "AXUniqueId": "probe.trait.104",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 383
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Image"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{10, 395}, {60, 10}}",
+  "AXLabel": "T1000000400",
+  "AXUniqueId": "probe.trait.1000000400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "SearchField"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{74, 395}, {60, 10}}",
+  "AXLabel": "T1001000000",
+  "AXUniqueId": "probe.trait.1001000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "SecureTextField"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{138, 395}, {60, 10}}",
+  "AXLabel": "T1000000008",
+  "AXUniqueId": "probe.trait.1000000008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "Selected"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{202, 395}, {60, 10}}",
+  "AXLabel": "T1008000000",
+  "AXUniqueId": "probe.trait.1008000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "back button",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Map",
+   "BackButton"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{266, 395}, {60, 10}}",
+  "AXLabel": "T1000000100",
+  "AXUniqueId": "probe.trait.1000000100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Map"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{330, 395}, {60, 10}}",
+  "AXLabel": "T440",
+  "AXUniqueId": "probe.trait.440",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText",
+   "SearchField"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{10, 407}, {60, 10}}",
+  "AXLabel": "T1000040",
+  "AXUniqueId": "probe.trait.1000040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText",
+   "SecureTextField"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{74, 407}, {60, 10}}",
+  "AXLabel": "T48",
+  "AXUniqueId": "probe.trait.48",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText",
+   "Selected"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{138, 407}, {60, 10}}",
+  "AXLabel": "T8000040",
+  "AXUniqueId": "probe.trait.8000040",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText",
+   "BackButton"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{202, 407}, {60, 10}}",
+  "AXLabel": "T140",
+  "AXUniqueId": "probe.trait.140",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "StaticText",
+   "NotEnabled"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{266, 407}, {60, 10}}",
+  "AXLabel": "T2000000400",
+  "AXUniqueId": "probe.trait.2000000400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextOperationsAvailable",
+   "SearchField"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{330, 407}, {60, 10}}",
+  "AXLabel": "T2001000000",
+  "AXUniqueId": "probe.trait.2001000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 407
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "SecureTextField",
+   "TextOperationsAvailable"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{10, 419}, {60, 10}}",
+  "AXLabel": "T2000000008",
+  "AXUniqueId": "probe.trait.2000000008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Selected",
+   "TextOperationsAvailable"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{74, 419}, {60, 10}}",
+  "AXLabel": "T2008000000",
+  "AXUniqueId": "probe.trait.2008000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "BackButton",
+   "TextOperationsAvailable"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{138, 419}, {60, 10}}",
+  "AXLabel": "T2000000100",
+  "AXUniqueId": "probe.trait.2000000100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "TextOperationsAvailable"
+  ],
+  "type": "StaticText"
+ },
+ {
+  "AXFrame": "{{202, 419}, {60, 10}}",
+  "AXLabel": "T1400",
+  "AXUniqueId": "probe.trait.1400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable",
+   "SearchField"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{266, 419}, {60, 10}}",
+  "AXLabel": "T1001000",
+  "AXUniqueId": "probe.trait.1001000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable",
+   "SecureTextField"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{330, 419}, {60, 10}}",
+  "AXLabel": "T1008",
+  "AXUniqueId": "probe.trait.1008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 419
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable",
+   "Selected"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{10, 431}, {60, 10}}",
+  "AXLabel": "T8001000",
+  "AXUniqueId": "probe.trait.8001000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "Scrollable",
+   "BackButton"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{74, 431}, {60, 10}}",
+  "AXLabel": "T1100",
+  "AXUniqueId": "probe.trait.1100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXSlider",
+  "role_description": "slider",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Adjustable",
+   "NotEnabled",
+   "Scrollable"
+  ],
+  "type": "Slider"
+ },
+ {
+  "AXFrame": "{{138, 431}, {60, 10}}",
+  "AXLabel": "T10400",
+  "AXUniqueId": "probe.trait.10400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Header",
+   "SearchField"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{202, 431}, {60, 10}}",
+  "AXLabel": "T1010000",
+  "AXUniqueId": "probe.trait.1010000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Header",
+   "SecureTextField"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{266, 431}, {60, 10}}",
+  "AXLabel": "T10008",
+  "AXUniqueId": "probe.trait.10008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Selected",
+   "Header"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{330, 431}, {60, 10}}",
+  "AXLabel": "T8010000",
+  "AXUniqueId": "probe.trait.8010000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 431
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXHeading",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Header",
+   "BackButton"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{10, 443}, {60, 10}}",
+  "AXLabel": "T10100",
+  "AXUniqueId": "probe.trait.10100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXHeading",
+  "role_description": "heading",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Header"
+  ],
+  "type": "Heading"
+ },
+ {
+  "AXFrame": "{{74, 443}, {60, 10}}",
+  "AXLabel": "T40400",
+  "AXUniqueId": "probe.trait.40400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "search text field",
+  "subrole": "AXSearchField",
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "SearchField"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{138, 443}, {60, 10}}",
+  "AXLabel": "T1040000",
+  "AXUniqueId": "probe.trait.1040000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "secure text field",
+  "subrole": "AXSecureTextField",
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "SecureTextField"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{202, 443}, {60, 10}}",
+  "AXLabel": "T40008",
+  "AXUniqueId": "probe.trait.40008",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "Selected"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{266, 443}, {60, 10}}",
+  "AXLabel": "T8040000",
+  "AXUniqueId": "probe.trait.8040000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "Scrollable",
+   "BackButton"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{330, 443}, {60, 10}}",
+  "AXLabel": "T40100",
+  "AXUniqueId": "probe.trait.40100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 443
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextField",
+  "role_description": "text field",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "TextEntry",
+   "NotEnabled",
+   "Scrollable"
+  ],
+  "type": "TextField"
+ },
+ {
+  "AXFrame": "{{10, 455}, {60, 10}}",
+  "AXLabel": "T100400",
+  "AXUniqueId": "probe.trait.100400",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "RadioButton",
+   "Scrollable",
+   "SearchField"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 455}, {60, 10}}",
+  "AXLabel": "T1100000",
+  "AXUniqueId": "probe.trait.1100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "SecureTextField",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{138, 455}, {60, 10}}",
+  "AXLabel": "T100008",
+  "AXUniqueId": "probe.trait.100008",
+  "AXValue": 1,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Selected",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 455}, {60, 10}}",
+  "AXLabel": "T8100000",
+  "AXUniqueId": "probe.trait.8100000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "back button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "BackButton",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 455}, {60, 10}}",
+  "AXLabel": "T100100",
+  "AXUniqueId": "probe.trait.100100",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{330, 455}, {60, 10}}",
+  "AXLabel": "T10000400",
+  "AXUniqueId": "probe.trait.10000400",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "SearchField"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{10, 467}, {60, 10}}",
+  "AXLabel": "T11000000",
+  "AXUniqueId": "probe.trait.11000000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "SecureTextField"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{74, 467}, {60, 10}}",
+  "AXLabel": "T10000008",
+  "AXUniqueId": "probe.trait.10000008",
+  "AXValue": 1,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "Selected"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{138, 467}, {60, 10}}",
+  "AXLabel": "T18000000",
+  "AXUniqueId": "probe.trait.18000000",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "back button",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TabButton",
+   "BackButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{202, 467}, {60, 10}}",
+  "AXLabel": "T10000100",
+  "AXUniqueId": "probe.trait.10000100",
+  "AXValue": 0,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "tab",
+  "subrole": "AXTabButton",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "TabButton"
+  ],
+  "type": "RadioButton"
+ },
+ {
+  "AXFrame": "{{266, 467}, {60, 10}}",
+  "AXLabel": "T10000000000",
+  "AXUniqueId": "probe.trait.10000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXPopUpButton",
+  "role_description": "pop up button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "PopupButton"
+  ],
+  "type": "PopUpButton"
+ },
+ {
+  "AXFrame": "{{330, 467}, {60, 10}}",
+  "AXLabel": "T20000000000",
+  "AXUniqueId": "probe.trait.20000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 467
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "AllowsNativeSliding"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{10, 479}, {60, 10}}",
+  "AXLabel": "T40000000000",
+  "AXUniqueId": "probe.trait.40000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "MathEquation"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{74, 479}, {60, 10}}",
+  "AXLabel": "T80000000000",
+  "AXUniqueId": "probe.trait.80000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "ContainedByTable"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{138, 479}, {60, 10}}",
+  "AXLabel": "T100000000000",
+  "AXUniqueId": "probe.trait.100000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "ContainedByList"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{202, 479}, {60, 10}}",
+  "AXLabel": "T200000000000",
+  "AXUniqueId": "probe.trait.200000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TouchContainer"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{266, 479}, {60, 10}}",
+  "AXLabel": "T400000000000",
+  "AXUniqueId": "probe.trait.400000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "SupportsZoom"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{330, 479}, {60, 10}}",
+  "AXLabel": "T800000000000",
+  "AXUniqueId": "probe.trait.800000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXTextArea",
+  "role_description": "text entry area",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "TextArea"
+  ],
+  "type": "TextArea"
+ },
+ {
+  "AXFrame": "{{10, 491}, {60, 10}}",
+  "AXLabel": "T1000000000000",
+  "AXUniqueId": "probe.trait.1000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "BookContent"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{74, 491}, {60, 10}}",
+  "AXLabel": "T2000000000000",
+  "AXUniqueId": "probe.trait.2000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "ContainedByLandmark"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{138, 491}, {60, 10}}",
+  "AXLabel": "T4000000000000",
+  "AXUniqueId": "probe.trait.4000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "FolderIcon"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{202, 491}, {60, 10}}",
+  "AXLabel": "T8000000000000",
+  "AXUniqueId": "probe.trait.8000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "ReadOnly"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{266, 491}, {60, 10}}",
+  "AXLabel": "T10000000000000",
+  "AXUniqueId": "probe.trait.10000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "MenuItem"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{330, 491}, {60, 10}}",
+  "AXLabel": "T40000000000000",
+  "AXUniqueId": "probe.trait.40000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 491
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "IgnoreItemChooser"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{10, 503}, {60, 10}}",
+  "AXLabel": "T80000000000000",
+  "AXUniqueId": "probe.trait.80000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "SupportsTrackingDetail"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{74, 503}, {60, 10}}",
+  "AXLabel": "T100000000000000",
+  "AXUniqueId": "probe.trait.100000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Alert"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{138, 503}, {60, 10}}",
+  "AXLabel": "T200000000000000",
+  "AXUniqueId": "probe.trait.200000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "ContainedByFieldset"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{202, 503}, {60, 10}}",
+  "AXLabel": "T400000000000000",
+  "AXUniqueId": "probe.trait.400000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 202,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "AllowsLayoutChangeInStatusBar"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{266, 503}, {60, 10}}",
+  "AXLabel": "T800000000000000",
+  "AXUniqueId": "probe.trait.800000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Unknown"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{330, 503}, {60, 10}}",
+  "AXLabel": "T1000000000000000",
+  "AXUniqueId": "probe.trait.1000000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 330,
+   "y": 503
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Unknown"
+  ],
+  "type": "Image"
+ },
+ {
+  "AXFrame": "{{10, 515}, {60, 10}}",
+  "AXLabel": "T2000000000000000",
+  "AXUniqueId": "probe.trait.2000000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 515
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Unknown"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{74, 515}, {60, 10}}",
+  "AXLabel": "T4000000000000000",
+  "AXUniqueId": "probe.trait.4000000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 515
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Unknown"
+  ],
+  "type": "GenericElement"
+ },
+ {
+  "AXFrame": "{{138, 515}, {60, 10}}",
+  "AXLabel": "T8000000000000000",
+  "AXUniqueId": "probe.trait.8000000000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 515
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Unknown"
+  ],
+  "type": "GenericElement"
+ }
+]

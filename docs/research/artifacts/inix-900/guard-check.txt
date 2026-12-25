@@ -1,0 +1,8 @@
+== guarded dxrun, root, DXTRAP: /bin/echo hi
+dxrun: fatal: DXRUN_NOPATCH needs a root whose shared cache is as Apple shipped it (mkroot.py extract only), but <root>/root/System/Library/dyld was patched (mkroot.py patch, unpac, prebind, jitperm): its programs would crash in dyld. Use an extract-only root (docs/research/inix-900-nopatch-lldb705.md)
+rc=127
+== guarded dxrun, nroot, DXTRAP: /bin/echo hi
+hi
+rc=0
+== patch mode, root: /bin/echo hi
+hi

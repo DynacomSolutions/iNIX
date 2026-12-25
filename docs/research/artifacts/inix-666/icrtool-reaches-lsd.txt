@@ -1,0 +1,8 @@
+# icrtool export under lshost+lsd+broker: reaches LaunchServices and looks up com.apple.lsd.mapdb,
+# but .icon still fails to open because the db has no com.apple.iconcomposer.icon type (see client-db-empty.txt).
+
+rc=1 secs=56 png=no (exit 255)
+
+
+# lookups seen by lshost:
+      3 lshost: look-up "com.apple.lsd.mapdb"

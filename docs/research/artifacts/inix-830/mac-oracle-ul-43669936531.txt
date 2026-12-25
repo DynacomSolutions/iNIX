@@ -1,0 +1,24 @@
+===== UL830 BEGIN =====
+== macos 26.5
+== Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE
+== macOS host:
+ulock830: case 1 value names no port: -105 (want -105) ok
+ulock830: case 2 value names a receive right: -105 (want -105) ok
+ulock830: case 3 owner MACH_PORT_DEAD: -60 (want -60) ok
+ulock830: case 4 value changed: 0 (want 0) ok
+ulock830: case 5 owner a live thread: -60 (want -60) ok
+ulock830: case 6 os_unfair_lock handed over (waited >= 100 ms): 1 (want 1) ok
+ulock830: case 7 owner thread has exited: -105 (want -105) ok
+ulock830: ok
+== rc 0
+== iOS simulator (com.apple.CoreSimulator.SimRuntime.iOS-27-0):
+ulock830: case 1 value names no port: -105 (want -105) ok
+ulock830: case 2 value names a receive right: -105 (want -105) ok
+ulock830: case 3 owner MACH_PORT_DEAD: -60 (want -60) ok
+ulock830: case 4 value changed: 0 (want 0) ok
+ulock830: case 5 owner a live thread: -60 (want -60) ok
+ulock830: case 6 os_unfair_lock handed over (waited >= 100 ms): 1 (want 1) ok
+ulock830: case 7 owner thread has exited: -105 (want -105) ok
+ulock830: ok
+== rc 0
+===== UL830 END =====

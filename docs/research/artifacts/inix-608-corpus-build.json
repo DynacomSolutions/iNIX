@@ -1,0 +1,354 @@
+{
+ "schema": "xcodeproj-corpus-build-608-v1",
+ "before": {
+  "head": "inix-608 at 859abb97 (4.INIX-574's branch with main), corpus setup as on main (no macro bundle, no platform Library)",
+  "swbuild": "toolchains/swift-build-patched/swbuild sha256 97b310e7 (patches 0001 0002 0004-0017)",
+  "built": 3,
+  "rows": 26
+ },
+ "after": {
+  "head": "inix-608 at 375ab64f, with make_macro_bundle.py (in-repo AppleMacrosPlugin) and make_developer_dir.py --platform-library",
+  "swbuild": "the same",
+  "built": 5,
+  "rows": 26
+ },
+ "results": [
+  {
+   "project": "Alamofire",
+   "xcodeproj": "Example/iOS Example.xcodeproj",
+   "target": "iOS Example",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Alamofire.xcworkspace"
+  },
+  {
+   "project": "Alamofire",
+   "xcodeproj": "watchOS Example/watchOS Example.xcodeproj",
+   "target": "watchOS Example WatchKit App",
+   "status": "failed",
+   "stop": "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 6.0, but the range of supported deployment target versions is 9.0 to 27.0.x.",
+   "triple": "arm64-apple-watchos-simulator",
+   "workspace": "Alamofire.xcworkspace"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Charts.xcworkspace"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS-Swift",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Charts.xcworkspace"
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj",
+   "target": "ChartsDemo-macOS",
+   "status": "failed",
+   "stop": "The macOS deployment target 'MACOSX_DEPLOYMENT_TARGET' is set to 10.13, but the range of supported deployment target versions is 12.0 to 27.0.x.",
+   "triple": "arm64-apple-macosx",
+   "workspace": "Charts.xcworkspace"
+  },
+  {
+   "project": "Eureka",
+   "xcodeproj": "Example.xcodeproj",
+   "target": "Example",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Eureka.xcworkspace"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-Demo",
+   "status": "failed",
+   "stop": "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: a collection view controller has reference output on tvOS with a collection view only (CollectionGrid, 4.INIX-551)",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Kingfisher.xcworkspace"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-tvOS-Demo",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-tvos-simulator",
+   "workspace": "Kingfisher.xcworkspace",
+   "before": {
+    "status": "failed",
+    "stop": "unable to resolve module dependency: 'Kingfisher'"
+   }
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-macOS-Demo",
+   "status": "failed",
+   "stop": "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS XIB documents are supported",
+   "triple": "arm64-apple-macosx",
+   "workspace": "Kingfisher.xcworkspace"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-watchOS-Demo",
+   "status": "failed",
+   "stop": "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only iOS and tvOS storyboards are supported",
+   "triple": "arm64-apple-watchos-simulator",
+   "workspace": "Kingfisher.xcworkspace",
+   "before": {
+    "status": "failed",
+    "stop": "unable to resolve module dependency: 'Kingfisher'"
+   }
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example (Multiplatform)",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "Lottie.xcworkspace",
+   "binary_artifacts": [
+    "https___github_com_calda_SwiftFormat_nightly_releases_download_2025_12_20_SwiftFormat_artifactbundle_zip",
+    "https___github_com_realm_SwiftLint_releases_download_0_55_1_SwiftLintBinary_macos_artifactbundle_zip"
+   ]
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/SizeTest/SizeTest.xcodeproj",
+   "target": "SizeTest",
+   "status": "failed",
+   "stop": "SwiftPM did not write a PIF: error: Invalid manifest (compiled with: [\"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc\", \"-vfsoverlay\", \"/tmp/TemporaryDirectory.SZdSvT/vfs.yaml\", \"-L\", \"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swi",
+   "triple": "arm64-apple-ios-simulator",
+   "before": {
+    "status": "failed",
+    "stop": "SwiftPM did not write a PIF: error: Invalid manifest (compiled with: [\"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc\", \"-vfsoverlay\", \"/tmp/TemporaryDirectory.8st5iS/vfs.yaml\", \"-L\", \"$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swi"
+   }
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/test-carthage/CarthageTest.xcodeproj",
+   "target": null,
+   "status": "refused",
+   "stop": "generated input not available: Carthage/Build/Lottie.xcframework is built by `carthage build --use-xcframeworks` (Rakefile task test:carthage), which runs xcodebuild on the Lottie scheme through Carthage; there is no Carthage on Linux",
+   "triple": null
+  },
+  {
+   "project": "Maccy",
+   "xcodeproj": "Maccy.xcodeproj",
+   "target": "Maccy",
+   "status": "failed",
+   "stop": "initializer requirement 'init(backingData:)' can only be satisfied by a 'required' initializer in non-final class 'HistoryItemContent'",
+   "triple": "arm64-apple-macosx",
+   "binary_artifacts": [
+    "https___github_com_sparkle_project_Sparkle_releases_download_2_10_0_Sparkle_for_Swift_Package_Manager_zip"
+   ],
+   "before": {
+    "status": "failed",
+    "stop": "unsupported app icon for platform macosx: only the legacy iOS .appiconset is supported"
+   },
+   "note": "rerun after 375ab64f (maccar.py and icnsmac.py copied into the developer directory); the full after run stopped at `ModuleNotFoundError: No module named 'maccar'`"
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire",
+   "status": "failed",
+   "stop": "unsupported catalogue version '1.2'",
+   "triple": "arm64-apple-macosx",
+   "generated_inputs": [
+    {
+     "path": "Modules/Secrets/Sources/Secrets/SecretKey.swift",
+     "sha256": "ab995367c586e3c2a84694827c0e1634f22acf2a22d830e7e1b6c21d9469cd13",
+     "run": [
+      "./buildscripts/updateSecrets.sh"
+     ],
+     "documented": ".github/workflows/ci.yml step 'Generate Secrets Sources' (PROJECT_DIR=$GITHUB_WORKSPACE ./buildscripts/updateSecrets.sh, no secrets in the environment); CLAUDE.md: API keys are managed through buildscripts/updateSecrets.sh"
+    }
+   ],
+   "binary_artifacts": [
+    "https___github_com_sparkle_project_Sparkle_releases_download_2_9_5_Sparkle_for_Swift_Package_Manager_zip"
+   ]
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire-iOS",
+   "status": "failed",
+   "stop": "unsupported image set variant in accountBazQux.imageset: image format 'bazqux-any.pdf' (PDF and SVG vectors are not supported: actool rasterises them with CoreGraphics at each scale, which is not reproduced)",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Modules/Secrets/Sources/Secrets/SecretKey.swift",
+     "sha256": "ab995367c586e3c2a84694827c0e1634f22acf2a22d830e7e1b6c21d9469cd13",
+     "run": [
+      "./buildscripts/updateSecrets.sh"
+     ],
+     "documented": ".github/workflows/ci.yml step 'Generate Secrets Sources' (PROJECT_DIR=$GITHUB_WORKSPACE ./buildscripts/updateSecrets.sh, no secrets in the environment); CLAUDE.md: API keys are managed through buildscripts/updateSecrets.sh"
+    }
+   ],
+   "binary_artifacts": [
+    "https___github_com_sparkle_project_Sparkle_releases_download_2_9_5_Sparkle_for_Swift_Package_Manager_zip"
+   ],
+   "before": {
+    "status": "failed",
+    "stop": "signing $W/before/NetNewsWire__NetNewsWire.xcodeproj/NetNewsWire-iOS/dd/Products/Debug-iphonesimulator/libActivityLog.dylib as a Mach-O binary"
+   }
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeTestsHost",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-ios-simulator",
+   "before": {
+    "status": "failed",
+    "stop": "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')"
+   }
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeDemo",
+   "status": "failed",
+   "stop": "Property missing a default value (from macro 'Entry ')",
+   "triple": "arm64-apple-ios-simulator",
+   "before": {
+    "status": "failed",
+    "stop": "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')"
+   }
+  },
+  {
+   "project": null,
+   "xcodeproj": null,
+   "target": null,
+   "status": "refused",
+   "stop": "ingest: a file the project needs is not there: $W/src/ReactiveSwift/Carthage/Checkouts/xcconfigs/Base/Configurations/Debug.xcconfig",
+   "triple": null
+  },
+  {
+   "project": "SnapKit",
+   "xcodeproj": "Example-iOS/Example-iOS.xcodeproj",
+   "target": "Example-iOS",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "Stats",
+   "status": "failed",
+   "stop": "unsupported input 'Stats.icon' (only .xcassets directories; .xcstickers and .icon are not supported)",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "LaunchAtLogin",
+   "status": "built",
+   "stop": "",
+   "triple": "arm64-apple-macosx"
+  },
+  {
+   "project": "SwiftyJSON",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example",
+   "status": "failed",
+   "stop": "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 8.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+   "triple": "arm64-apple-ios-simulator",
+   "workspace": "SwiftyJSON.xcworkspace"
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Wikipedia",
+   "status": "failed",
+   "stop": "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <stackView>",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "binary_artifacts": [
+    "https___github_com_rive_app_rive_ios_releases_download_6_28_0_RiveRuntime_xcframework_zip"
+   ],
+   "before": {
+    "status": "failed",
+    "stop": "unable to create tasks to copy stub binary: can't determine architectures of binary: $W/dev/Platforms/iPhoneSimulator.platform/Library/Application Support/MessagesApplicationExtensionStub/MessagesApplicationExtensionStub: Cannot open file handle for file at path: $W/dev/Platforms/iPhoneSimulator.platform/Library/Application Support/MessagesApplicationExtensionStub/Mes"
+   }
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Alpha",
+   "status": "failed",
+   "stop": "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <scrollView>",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "binary_artifacts": [
+    "https___github_com_rive_app_rive_ios_releases_download_6_28_0_RiveRuntime_xcframework_zip"
+   ],
+   "before": {
+    "status": "failed",
+    "stop": "Could not determine generated file paths for Core Data code generation: The command `(cd $W/src/wikipedia-ios/WMFData && env -i 'AI_AGENT=claude-code_2-1-303_agent' 'AI_PROFILE_SWITCHER_SESSION=agent-pool' 'AI_PROFILE_SWITCHER_TOOL=claude' 'ANDROID_HOME=<user-home>/Library/Android/sdk' 'BUN_INSTALL=<user-home>/.bun' 'CLAUDECODE=1' 'CLAUDE_CODE_CHILD_SESSION=1' 'CLAUDE_CODE_ENTRYPO"
+   }
+  },
+  {
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj",
+   "target": "Experimental",
+   "status": "failed",
+   "stop": "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <scrollView>",
+   "triple": "arm64-apple-ios-simulator",
+   "generated_inputs": [
+    {
+     "path": "Configurations/OpenSourceDebug.xcconfig",
+     "sha256": "d23e49a0f119887a806fc7e181499cb606d628a03bdf12d4f8cd1d866db22cf4",
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ],
+   "binary_artifacts": [
+    "https___github_com_rive_app_rive_ios_releases_download_6_28_0_RiveRuntime_xcframework_zip"
+   ],
+   "before": {
+    "status": "failed",
+    "stop": "Could not determine generated file paths for Core Data code generation: The command `(cd $W/src/wikipedia-ios/WMFData && env -i 'AI_AGENT=claude-code_2-1-303_agent' 'AI_PROFILE_SWITCHER_SESSION=agent-pool' 'AI_PROFILE_SWITCHER_TOOL=claude' 'ANDROID_HOME=<user-home>/Library/Android/sdk' 'BUN_INSTALL=<user-home>/.bun' 'CLAUDECODE=1' 'CLAUDE_CODE_CHILD_SESSION=1' 'CLAUDE_CODE_ENTRYPO"
+   }
+  }
+ ],
+ "note": "`before` is given only where the status or the first stop changed. The first stop is the first error Swift Build reported; with parallel tasks a target can report a different first error between runs (NetNewsWire-iOS: app icon, signing or PDF image sets)."
+}

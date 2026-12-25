@@ -1,0 +1,124 @@
+diff --git a/llvm/include/llvm/Object/MachOUniversalWriter.h b/llvm/include/llvm/Object/MachOUniversalWriter.h
+index 094c82d1f..a3176b3d7 100644
+--- a/llvm/include/llvm/Object/MachOUniversalWriter.h
++++ b/llvm/include/llvm/Object/MachOUniversalWriter.h
+@@ -103,11 +103,12 @@ enum class FatHeaderType { FatHeader, Fat64Header };
+ 
+ LLVM_ABI Error
+ writeUniversalBinary(ArrayRef<Slice> Slices, StringRef OutputFileName,
+-                     FatHeaderType FatHeader = FatHeaderType::FatHeader);
++                     FatHeaderType FatHeader = FatHeaderType::FatHeader,
++                     bool HideARM64 = false);
+ 
+ LLVM_ABI Error writeUniversalBinaryToStream(
+     ArrayRef<Slice> Slices, raw_ostream &Out,
+-    FatHeaderType FatHeader = FatHeaderType::FatHeader);
++    FatHeaderType FatHeader = FatHeaderType::FatHeader, bool HideARM64 = false);
+ 
+ } // end namespace object
+ 
+diff --git a/llvm/lib/Object/MachOUniversalWriter.cpp b/llvm/lib/Object/MachOUniversalWriter.cpp
+index 17940495c..c2e85363f 100644
+--- a/llvm/lib/Object/MachOUniversalWriter.cpp
++++ b/llvm/lib/Object/MachOUniversalWriter.cpp
+@@ -330,9 +330,20 @@ static Error writeUniversalArchsToStream(MachO::fat_header FatHeader,
+ 
+ Error object::writeUniversalBinaryToStream(ArrayRef<Slice> Slices,
+                                            raw_ostream &Out,
+-                                           FatHeaderType HeaderType) {
++                                           FatHeaderType HeaderType,
++                                           bool HideARM64) {
+   MachO::fat_header FatHeader;
+   FatHeader.nfat_arch = Slices.size();
++  if (HideARM64) {
++    // Slices are sorted with arm64 last, so the hidden entry is the final one:
++    // it stays in the table but is not counted in nfat_arch.
++    if (Slices.size() < 2 ||
++        Slices.back().getCPUType() != MachO::CPU_TYPE_ARM64)
++      return createStringError(std::errc::invalid_argument,
++                               "-hideARM64 needs an arm64 slice and at least "
++                               "one other slice");
++    --FatHeader.nfat_arch;
++  }
+ 
+   switch (HeaderType) {
+   case FatHeaderType::Fat64Header:
+@@ -351,7 +362,7 @@ Error object::writeUniversalBinaryToStream(ArrayRef<Slice> Slices,
+ 
+ Error object::writeUniversalBinary(ArrayRef<Slice> Slices,
+                                    StringRef OutputFileName,
+-                                   FatHeaderType HeaderType) {
++                                   FatHeaderType HeaderType, bool HideARM64) {
+   const bool IsExecutable = any_of(Slices, [](Slice S) {
+     return sys::fs::can_execute(S.getBinary()->getFileName());
+   });
+@@ -363,7 +374,7 @@ Error object::writeUniversalBinary(ArrayRef<Slice> Slices,
+   if (!Temp)
+     return Temp.takeError();
+   raw_fd_ostream Out(Temp->FD, false);
+-  if (Error E = writeUniversalBinaryToStream(Slices, Out, HeaderType)) {
++  if (Error E = writeUniversalBinaryToStream(Slices, Out, HeaderType, HideARM64)) {
+     if (Error DiscardError = Temp->discard())
+       return joinErrors(std::move(E), std::move(DiscardError));
+     return E;
+diff --git a/llvm/tools/llvm-lipo/LipoOpts.td b/llvm/tools/llvm-lipo/LipoOpts.td
+index 426f43346..792ad364e 100644
+--- a/llvm/tools/llvm-lipo/LipoOpts.td
++++ b/llvm/tools/llvm-lipo/LipoOpts.td
+@@ -66,3 +66,6 @@ def o : JoinedOrSeparate<["-"], "o">, Alias<output>;
+ 
+ def fat64 : Option<["-", "--"], "fat64", KIND_FLAG>,
+             HelpText<"Use 64 bits Universal Mach-O format">;
++
++def hideARM64 : Option<["-", "--"], "hideARM64", KIND_FLAG>,
++                HelpText<"With -create, do not count the arm64 slice in nfat_arch (the slice stays in the table)">;
+diff --git a/llvm/tools/llvm-lipo/llvm-lipo.cpp b/llvm/tools/llvm-lipo/llvm-lipo.cpp
+index 66ac0eecb..f8d2a8c6d 100644
+--- a/llvm/tools/llvm-lipo/llvm-lipo.cpp
++++ b/llvm/tools/llvm-lipo/llvm-lipo.cpp
+@@ -119,6 +119,7 @@ struct Config {
+   std::string OutputFile;
+   LipoAction ActionToPerform;
+   bool UseFat64;
++  bool HideARM64;
+ };
+ 
+ static Slice createSliceFromArchive(LLVMContext &LLVMCtx, const Archive &A) {
+@@ -227,6 +228,7 @@ static Config parseLipoOptions(ArrayRef<const char *> ArgsArr) {
+   }
+ 
+   C.UseFat64 = InputArgs.hasArg(LIPO_fat64);
++  C.HideARM64 = InputArgs.hasArg(LIPO_hideARM64);
+ 
+   SmallVector<opt::Arg *, 1> ActionArgs(InputArgs.filtered(LIPO_action_group));
+   if (ActionArgs.empty())
+@@ -639,7 +641,8 @@ buildSlices(LLVMContext &LLVMCtx, ArrayRef<OwningBinary<Binary>> InputBinaries,
+ createUniversalBinary(LLVMContext &LLVMCtx,
+                       ArrayRef<OwningBinary<Binary>> InputBinaries,
+                       const StringMap<const uint32_t> &Alignments,
+-                      StringRef OutputFileName, FatHeaderType HeaderType) {
++                      StringRef OutputFileName, FatHeaderType HeaderType,
++                      bool HideARM64) {
+   assert(InputBinaries.size() >= 1 && "Incorrect number of input binaries");
+   assert(!OutputFileName.empty() && "Create expects a single output file");
+ 
+@@ -651,7 +654,8 @@ createUniversalBinary(LLVMContext &LLVMCtx,
+   checkUnusedAlignments(Slices, Alignments);
+ 
+   llvm::stable_sort(Slices);
+-  if (Error E = writeUniversalBinary(Slices, OutputFileName, HeaderType))
++  if (Error E = writeUniversalBinary(Slices, OutputFileName, HeaderType,
++                                  HideARM64))
+     reportError(std::move(E));
+ 
+   exit(EXIT_SUCCESS);
+@@ -842,7 +846,8 @@ int llvm_lipo_main(int argc, char **argv, const llvm::ToolContext &) {
+   case LipoAction::CreateUniversal:
+     createUniversalBinary(
+         LLVMCtx, InputBinaries, C.SegmentAlignments, C.OutputFile,
+-        C.UseFat64 ? FatHeaderType::Fat64Header : FatHeaderType::FatHeader);
++        C.UseFat64 ? FatHeaderType::Fat64Header : FatHeaderType::FatHeader,
++        C.HideARM64);
+     break;
+   case LipoAction::ReplaceArch:
+     replaceSlices(LLVMCtx, InputBinaries, C.SegmentAlignments, C.OutputFile,

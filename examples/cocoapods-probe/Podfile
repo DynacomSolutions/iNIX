@@ -1,0 +1,8 @@
+# 10.INIX-794: one declared pod (a local :path pod, so `pod install` needs no spec repo and no source download)
+platform :ios, '16.0'
+install! 'cocoapods', :integrate_targets => true
+
+target 'PodProbe' do
+  use_frameworks! :linkage => :static
+  pod 'ProbeKit', :path => 'ProbeKit'
+end

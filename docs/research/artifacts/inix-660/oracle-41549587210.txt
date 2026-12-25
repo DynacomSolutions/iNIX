@@ -1,0 +1,548 @@
+=== INIX-660 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+udid EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+bootstatus exit 0
+=== INIX-660 PROCESSES
+    1     0     0 /sbin/launchd
+  153     1     0 /usr/libexec/corebrightnessd --launchd
+  321     1     0 /System/Library/CoreServices/TimeMachine/backupd-helper -launchd
+  337     1     0 /usr/libexec/biometrickitd --launchd
+  437     1   501 /System/Library/CoreServices/AirPlayUIAgent.app/Contents/MacOS/AirPlayUIAgent --launchd
+ 1106     1   213 /System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/Resources/usbmuxd -launchd
+ 1243     1   501 /System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDeviceDiscoveryAgent --launchd
+ 1411     1     0 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+ 1905     1   501 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+ 1983     1   501 launchd_sim <mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/launchd_bootstrap.plist
+launchd_sim pid 1983
+--- pid 1983
+<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/launchd_bootstrap.plist
+OSLogRateLimit=64
+XPC_SERVICE_NAME=com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+PATH=/Volumes/Xcode/Runtimes/iOS
+XPC_FLAGS=0x0
+LOGNAME=admin
+USER=admin
+HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data
+SHELL=/bin/zsh
+TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/tmp/
+__CF_USER_TEXT_ENCODING=0x1F5:0:0
+XPC_SIMULATOR_HOLDING_TANK_FD_HACK=5
+XPC_SIMULATOR_HOLDING_TANK_HACK=1992
+SIMULATOR_VERSION_INFO=CoreSimulator
+SIMULATOR_UDID=EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+SIMULATOR_MAINSCREEN_SCALE=3.000000
+SIMULATOR_EXTENDED_DISPLAY_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application
+SIMULATOR_DEVICE_NAME=inix-660
+SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/simulatoraudio/audiosettings.plist
+SIMULATOR_ARCHS=arm64
+SIMULATOR_RUNTIME_VERSION=27.0
+SIMULATOR_PRODUCT_CLASS=V57
+SIMULATOR_MODEL_IDENTIFIER=iPhone18,3
+SIMULATOR_MAINSCREEN_WIDTH=1206
+SIMULATOR_MAINSCREEN_PITCH=460.000000
+SIMULATOR_LEGACY_ASSET_SUFFIX=iphone
+SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone
+SIMULATOR_BOOT_TIME=1793664928
+IPHONE_TVOUT_EXTENDED_PROPERTIES=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application
+IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data
+DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS
+CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data
+SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_HOST_HOME=<mac-home>
+DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/com.apple.coresimulator.audio.plist
+DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS
+SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/memory_warning_simulation
+SIMULATOR_MAINSCREEN_HEIGHT=2622
+SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS
+DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS
+XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data
+--- pid 1
+/sbin/launchd
+=== INIX-660 HOST LAUNCHD JOB
+--- gui/501/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+Bad request.
+Could not find service "com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88" in domain for user gui: 501
+--- user/501/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+user/501/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88 = {
+	active count = 2
+	path = (submitted by com.apple.CoreS[1905])
+	type = Submitted
+	state = running
+
+	program = /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/simulator-trampoline
+	arguments = {
+		simulator-trampoline
+		/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin/launchd_sim_trampoline
+		/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin/launchd_sim
+		<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/launchd_bootstrap.plist
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		XPC_SERVICE_NAME => com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+	}
+
+	domain = user/501
+	asid = 100016
+	minimum runtime = 10
+	base minimum runtime = 10
+	exit timeout = 33
+	runs = 1
+	pid = 1983
+	immediate reason = ipc (mach)
+	forks = 141
+	execs = 3
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	endpoints = {
+		"com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88" = {
+			port = 0xc4e03
+			active = 1
+			managed = 1
+			reset = 1
+			hide = 0
+			watching = 0
+		}
+	}
+
+	resource coalition = {
+		ID = 1413
+		type = resource
+		state = active
+		active count = 1
+		name = com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+	}
+
+	jetsam coalition = {
+		ID = 1414
+		type = jetsam
+		state = active
+		active count = 1
+		name = com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+	}
+
+	spawn type = interactive (4)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	submitted job. ignore execute allowed
+	jetsam thread limit = 32
+	cpumon = default
+	exponential throttling grace limit = 10
+
+	properties = legacy timer behavior | launch only once | exponential throttling
+}
+--- system/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+Bad request.
+Could not find service "com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88" in domain for system
+-	0	com.apple.CoreSimulator.SimLaunchHost-x86
+1983	0	com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+1912	0	com.apple.CoreSimulator.SimulatorTrampoline
+1905	-9	com.apple.CoreSimulator.CoreSimulatorService
+1292	0	com.apple.CoreSimulator.SimLaunchHost-arm64
+=== INIX-660 BOOTSTRAP PLIST
+--- <mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/launchd_bootstrap.plist
+{
+  "AbortOnUnknownIPC" => true
+  "Bootstrap" => {
+    "BinaryOrderPreference" => "arm64"
+    "CheckedAllocationsPosixSpawnFlagsGlobal" => false
+    "Child" => {
+      "DYLD_ROOT_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "DYLD_SHARED_CACHE_DIR" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld"
+      "IPHONE_SHARED_RESOURCES_DIRECTORY" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "IPHONE_SIMULATOR_ROOT" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "IPHONE_TVOUT_EXTENDED_PROPERTIES" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application Support/Simulator/extended_display.plist"
+      "LS_ENABLE_BUNDLE_LOCALIZATION_CACHING" => "1"
+      "PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin"
+      "SIMULATOR_ARCHS" => "arm64"
+      "SIMULATOR_AUDIO_DEVICES_PLIST_PATH" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/com.apple.coresimulator.audio.plist"
+      "SIMULATOR_AUDIO_SETTINGS_PATH" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/simulatoraudio/audiosettings.plist"
+      "SIMULATOR_BOOT_TIME" => "1793664928"
+      "SIMULATOR_CAPABILITIES" => "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype/Contents/Resources/capabilities.plist"
+      "SIMULATOR_DEVICE_NAME" => "inix-660"
+      "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application Support/Simulator/extended_display.plist"
+      "SIMULATOR_FRAMEBUFFER_FRAMEWORK" => "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer"
+      "SIMULATOR_HID_SYSTEM_MANAGER" => "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework"
+      "SIMULATOR_HOST_HOME" => "<mac-home>"
+      "SIMULATOR_LEGACY_ASSET_SUFFIX" => "iphone"
+      "SIMULATOR_LOG_ROOT" => "<mac-home>/Library/Logs/CoreSimulator/EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+      "SIMULATOR_MAINSCREEN_HEIGHT" => "2622"
+      "SIMULATOR_MAINSCREEN_PITCH" => "460.000000"
+      "SIMULATOR_MAINSCREEN_SCALE" => "3.000000"
+      "SIMULATOR_MAINSCREEN_WIDTH" => "1206"
+      "SIMULATOR_MEMORY_WARNINGS" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/memory_warning_simulation"
+      "SIMULATOR_MODEL_IDENTIFIER" => "iPhone18,3"
+      "SIMULATOR_PRODUCT_CLASS" => "V57"
+      "SIMULATOR_ROOT" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "SIMULATOR_RUNTIME_BUILD_VERSION" => "24A434"
+      "SIMULATOR_RUNTIME_VERSION" => "27.0"
+      "SIMULATOR_SHARED_RESOURCES_DIRECTORY" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "SIMULATOR_UDID" => "EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+      "SIMULATOR_VERSION_INFO" => "CoreSimulator 1171.7 - Device: inix-660 (EFAEB20C-0A33-4A14-AA33-C9C77734BB88) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17"
+      "XPC_SIMULATOR_LAUNCHD_NAME" => "com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+    }
+    "ChildDefaults" => {
+      "CFFIXED_USER_HOME" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "DYLD_FALLBACK_FRAMEWORK_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks"
+      "DYLD_FALLBACK_LIBRARY_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib"
+      "HOME" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "TMPDIR" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/tmp/"
+    }
+    "Paths" => [
+      0 => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons"
+      1 => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchAngels"
+      2 => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/LaunchDaemons"
+      3 => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/LaunchDaemons"
+    ]
+    "Self" => {
+      "CFFIXED_USER_HOME" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "DYLD_FALLBACK_FRAMEWORK_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks"
+      "DYLD_FALLBACK_LIBRARY_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib"
+      "DYLD_ROOT_PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "DYLD_SHARED_CACHE_DIR" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld"
+      "HOME" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "IPHONE_SHARED_RESOURCES_DIRECTORY" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "IPHONE_SIMULATOR_ROOT" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "IPHONE_TVOUT_EXTENDED_PROPERTIES" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application Support/Simulator/extended_display.plist"
+      "LS_ENABLE_BUNDLE_LOCALIZATION_CACHING" => "1"
+      "PATH" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin"
+      "SIMULATOR_ARCHS" => "arm64"
+      "SIMULATOR_AUDIO_DEVICES_PLIST_PATH" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/com.apple.coresimulator.audio.plist"
+      "SIMULATOR_AUDIO_SETTINGS_PATH" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/simulatoraudio/audiosettings.plist"
+      "SIMULATOR_BOOT_TIME" => "1793664928"
+      "SIMULATOR_CAPABILITIES" => "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17.simdevicetype/Contents/Resources/capabilities.plist"
+      "SIMULATOR_DEVICE_NAME" => "inix-660"
+      "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/Library/Application Support/Simulator/extended_display.plist"
+      "SIMULATOR_FRAMEBUFFER_FRAMEWORK" => "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer"
+      "SIMULATOR_HID_SYSTEM_MANAGER" => "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework"
+      "SIMULATOR_HOST_HOME" => "<mac-home>"
+      "SIMULATOR_LEGACY_ASSET_SUFFIX" => "iphone"
+      "SIMULATOR_LOG_ROOT" => "<mac-home>/Library/Logs/CoreSimulator/EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+      "SIMULATOR_MAINSCREEN_HEIGHT" => "2622"
+      "SIMULATOR_MAINSCREEN_PITCH" => "460.000000"
+      "SIMULATOR_MAINSCREEN_SCALE" => "3.000000"
+      "SIMULATOR_MAINSCREEN_WIDTH" => "1206"
+      "SIMULATOR_MEMORY_WARNINGS" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/var/run/memory_warning_simulation"
+      "SIMULATOR_MODEL_IDENTIFIER" => "iPhone18,3"
+      "SIMULATOR_PRODUCT_CLASS" => "V57"
+      "SIMULATOR_ROOT" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+      "SIMULATOR_RUNTIME_BUILD_VERSION" => "24A434"
+      "SIMULATOR_RUNTIME_VERSION" => "27.0"
+      "SIMULATOR_SHARED_RESOURCES_DIRECTORY" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data"
+      "SIMULATOR_UDID" => "EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+      "SIMULATOR_VERSION_INFO" => "CoreSimulator 1171.7 - Device: inix-660 (EFAEB20C-0A33-4A14-AA33-C9C77734BB88) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17"
+      "TMPDIR" => "<mac-home>/Library/Developer/CoreSimulator/Devices/EFAEB20C-0A33-4A14-AA33-C9C77734BB88/data/tmp/"
+      "XPC_SIMULATOR_LAUNCHD_NAME" => "com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88"
+    }
+    "SimulatorRuntimeRoot" => "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot"
+  }
+  "CrashOnSIGTERMTimeout" => true
+  "ExtensionWatchdog" => 0
+  "LogServiceLifecycle" => true
+  "LogToFlatFile" => true
+  "RequireDomainBinding" => true
+  "SIGTERMTimeout" => 3
+  "UseGuardMalloc" => false
+}
+/private/var/tmp/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88
+=== INIX-660 LAUNCHD LOG
+--- /private/var/tmp/com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88/launchd.log
+2026-11-02 16:15:28.916540 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (config)
+2026-11-02 16:15:28.926214 <Notice>: hello, launchd UUID: C45095EE-DBEE-3ECC-BA8F-21A5C34C63CE
+2026-11-02 16:15:28.926354 <Error>: assertion failed: 25F71 24A434: launchd_sim + 64312 [C45095EE-DBEE-3ECC-BA8F-21A5C34C63CE]: 0x11
+2026-11-02 16:15:28.928017 (system) <Notice>: entering ondemand mode
+2026-11-02 16:15:28.928038 (system) <Notice>: entering bootstrap mode
+2026-11-02 16:15:28.928413 (system) <Notice>: created
+2026-11-02 16:15:28.928559 <Notice>: launchd logging initialized. name: com.apple.CoreSimulator.SimDevice.EFAEB20C-0A33-4A14-AA33-C9C77734BB88 pid: 1983
+2026-11-02 16:15:28.928763 <Notice>: boot-mode committed: (null)
+2026-11-02 16:15:28.928793 (user/501) <Notice>: entering ondemand mode
+2026-11-02 16:15:28.928797 (user/501) <Notice>: created
+2026-11-02 16:15:28.928798 (user/501) <Notice>: entering bootstrap mode
+2026-11-02 16:15:28.933885 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.accessibility.axassetsd
+2026-11-02 16:15:28.934046 (com.apple.accessibility.axAuditDaemon.deviceservice) <Error>: Unknown key for plist importer (key: _DirtyJetsamPriority type: string)
+2026-11-02 16:15:28.934050 (com.apple.accessibility.axAuditDaemon.deviceservice) <Error>: Unknown key for plist importer (key: LimitLoadToDeveloperMode type: bool)
+2026-11-02 16:15:28.934055 (com.apple.accessibility.axAuditDaemon.deviceservice) <Error>: Unknown key for plist importer (key: JetsamMemoryLimit type: int64)
+2026-11-02 16:15:28.934060 (com.apple.accessibility.axAuditDaemon.deviceservice) <Error>: Unknown key for plist importer (key: AllowByProxy type: bool)
+2026-11-02 16:15:28.935947 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.amsaccountsd
+2026-11-02 16:15:28.936946 (com.apple.announced) <Error>: Unknown key for plist importer (key: AppIntents type: dictionary)
+2026-11-02 16:15:28.937200 (com.apple.ap.adprivacyd) <Error>: Invalid type for plist importer (key: StartInterval type: double), accepted types: [integer]
+2026-11-02 16:15:28.937549 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.accountsd
+2026-11-02 16:15:28.938620 (com.apple.appstorecomponentsd) <Error>: Unknown key for plist importer (key: AppIntents type: dictionary)
+2026-11-02 16:15:28.939049 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.941111 <Notice>: Last log repeated 6 times
+2026-11-02 16:15:28.941100 (com.apple.assistant_service) <Error>: Unknown key for plist importer (key: AppIntents type: dictionary)
+2026-11-02 16:15:28.941352 (com.apple.assistantd) <Error>: Unknown key for plist importer (key: KeepAlive  type: bool)
+2026-11-02 16:15:28.941405 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.assistantd
+2026-11-02 16:15:28.941953 (com.apple.AuthenticationServicesCore.AuthenticationServicesAgent) <Error>: Unknown key for plist importer (key: EnabledPressureExit type: bool)
+2026-11-02 16:15:28.945128 (com.apple.backboardd) <Error>: Unknown key for plist importer (key: HighPriorityIO type: bool)
+2026-11-02 16:15:28.945138 (user/501/com.apple.backboardd) <Warning>: (lint): _PanicOnCrash key: InternalOnly not enabled in the current environment
+2026-11-02 16:15:28.945142 (com.apple.backboardd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+2026-11-02 16:15:28.945153 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.backboardd
+2026-11-02 16:15:28.945273 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.biomed
+2026-11-02 16:15:28.945374 (user/501/com.apple.bird) <Notice>: draining messages from com.apple.bird.token
+2026-11-02 16:15:28.945380 (user/501/com.apple.bird) <Notice>: draining messages from com.apple.bird.push
+2026-11-02 16:15:28.945381 (user/501/com.apple.bird) <Notice>: draining messages from com.apple.bird.cache-delete
+2026-11-02 16:15:28.945382 (user/501/com.apple.bird) <Notice>: draining messages from com.apple.bird
+2026-11-02 16:15:28.945397 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.945516 (user/501/com.apple.calaccessd) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+2026-11-02 16:15:28.945646 (com.apple.certui.relay) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+2026-11-02 16:15:28.946601 (com.apple.commandandcontrol) <Error>: Unknown key for plist importer (key: NSHandsTrackingUsageDescription type: string)
+2026-11-02 16:15:28.946606 (com.apple.commandandcontrol) <Error>: Unknown key for plist importer (key: NSWorldSensingUsageDescription type: string)
+2026-11-02 16:15:28.947052 (com.apple.configd_sim) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+2026-11-02 16:15:28.947060 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.configd_sim
+2026-11-02 16:15:28.948572 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.948626 (user/501/com.apple.corespeechd) <Error>: Invalid type for event (event/type): Name/string
+2026-11-02 16:15:28.949307 (user/501/com.apple.coresymbolicationd) <Warning>: (lint): Service specifies LimitLoadFromHardware which does not make sense for this launchd instance
+2026-11-02 16:15:28.949488 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.dasd
+2026-11-02 16:15:28.950809 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.951644 <Notice>: Last log repeated 2 times
+2026-11-02 16:15:28.951629 (com.apple.distnoted.xpc.daemon) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+2026-11-02 16:15:28.951638 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.distnoted.xpc.daemon
+2026-11-02 16:15:28.951882 (user/501/com.apple.donotdisturbd) <Error>: (lint): Invalid type for a LaunchEvent stream, should be a dictionary (stream/type): com.apple.alarm/bool
+2026-11-02 16:15:28.952313 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.952951 <Notice>: Last log repeated 2 times
+2026-11-02 16:15:28.952925 (user/501/com.apple.email.maild) <Error>: (lint): Invalid type for a LaunchEvent stream, should be a dictionary (stream/type): com.apple.alarm/bool
+2026-11-02 16:15:28.953209 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.953647 (com.apple.familycircled) <Error>: Unknown key for plist importer (key: EnvironmentalVariables type: dictionary)
+2026-11-02 16:15:28.953985 (com.apple.familynotification) <Error>: Unknown key for plist importer (key: EnvironmentalVariables type: dictionary)
+2026-11-02 16:15:28.954594 (com.apple.FileCoordination) <Error>: Unknown key for plist importer (key: TransactionTimeLimitEnabled type: bool)
+2026-11-02 16:15:28.956253 (user/501/com.apple.fileindexerd) <Error>: (lint): EnablePressuredExit is not compatible with KeepAlive=true. Ignoring EnablePressuredExit.
+2026-11-02 16:15:28.956273 (com.apple.fileindexerd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+2026-11-02 16:15:28.956278 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.fileindexerd
+2026-11-02 16:15:28.956738 (com.apple.followupd) <Error>: Unknown key for plist importer (key: TransactionTimeLimitTimeoutDelta type: int64)
+2026-11-02 16:15:28.958480 (com.apple.geod) <Error>: Invalid type for plist importer (key: StartInterval type: double), accepted types: [integer]
+2026-11-02 16:15:28.958622 (com.apple.gputoolsserviced) <Error>: Unknown key for plist importer (key: LimitLoadToDeveloperMode type: bool)
+2026-11-02 16:15:28.958628 (com.apple.gputoolsserviced) <Error>: Unknown key for plist importer (key: Group type: string)
+2026-11-02 16:15:28.958818 (com.apple.GSSCred) <Error>: Unknown key for plist importer (key: RunLoopType type: string)
+2026-11-02 16:15:28.959748 (com.apple.healthd) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+2026-11-02 16:15:28.959757 (com.apple.healthd) <Error>: Unknown key for plist importer (key: CFBundleAllowMixedLocalizations type: bool)
+2026-11-02 16:15:28.959758 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.959763 (user/501/com.apple.healthd) <Error>: (lint): Invalid type for a LaunchEvent stream, should be a dictionary (stream/type): com.apple.alarm/bool
+2026-11-02 16:15:28.959780 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.healthd
+2026-11-02 16:15:28.959802 (user/501/com.apple.healtheventsd) <Error>: (lint): Invalid type for a LaunchEvent stream, should be a dictionary (stream/type): com.apple.alarm/bool
+2026-11-02 16:15:28.960055 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.960065 (com.apple.homed) <Error>: Unknown key for plist importer (key: AppIntents type: dictionary)
+2026-11-02 16:15:28.960218 (fixup-mobile-tmp) <Error>: launchd has not fixed mobile/tmp (service)
+2026-11-02 16:15:28.961434 <Notice>: Last log repeated 1 times
+2026-11-02 16:15:28.961432 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.identityservicesd
+2026-11-02 16:15:28.961447 (com.apple.ids_simd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+2026-11-02 16:15:28.961450 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.ids_simd
+...
+2026-11-02 16:16:00.209262 (user/501/com.apple.appstored [2295]) <Notice>: Successfully spawned appstored[2295] because xpc event
+2026-11-02 16:16:00.263299 (user/501/com.apple.featureaccessd) <Notice>: internal event: WILL_SPAWN, code = 0
+2026-11-02 16:16:00.263304 (user/501/com.apple.featureaccessd) <Notice>: service state: spawn scheduled
+2026-11-02 16:16:00.263304 (user/501/com.apple.featureaccessd) <Notice>: service state: spawning
+2026-11-02 16:16:00.263314 (user/501/com.apple.featureaccessd) <Notice>: launching: xpc event
+2026-11-02 16:16:00.264732 (user/501/com.apple.featureaccessd [2298]) <Notice>: xpcproxy_sim spawned with pid 2298
+2026-11-02 16:16:00.264738 (user/501/com.apple.featureaccessd [2298]) <Notice>: internal event: SPAWNED, code = 0
+2026-11-02 16:16:00.264740 (user/501/com.apple.featureaccessd [2298]) <Notice>: service state: xpcproxy
+2026-11-02 16:16:00.264753 (user/501/com.apple.featureaccessd [2298]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+2026-11-02 16:16:00.342211 (user/501/com.apple.carkitd) <Notice>: internal event: WILL_SPAWN, code = 0
+2026-11-02 16:16:00.342214 (user/501/com.apple.carkitd) <Notice>: service state: spawn scheduled
+2026-11-02 16:16:00.342214 (user/501/com.apple.carkitd) <Notice>: service state: spawning
+2026-11-02 16:16:00.342241 (user/501/com.apple.carkitd) <Notice>: launching: ipc (mach)
+2026-11-02 16:16:00.343511 (user/501/com.apple.carkitd [2299]) <Notice>: xpcproxy_sim spawned with pid 2299
+2026-11-02 16:16:00.343518 (user/501/com.apple.carkitd [2299]) <Notice>: internal event: SPAWNED, code = 0
+2026-11-02 16:16:00.343520 (user/501/com.apple.carkitd [2299]) <Notice>: service state: xpcproxy
+2026-11-02 16:16:00.343553 (user/501/com.apple.carkitd [2299]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+2026-11-02 16:16:00.343558 (pid/2184/com.apple.Batteries.BatteriesWidget.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2297]) <Notice>: service state: running
+2026-11-02 16:16:00.343560 (pid/2184/com.apple.Batteries.BatteriesWidget.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2297]) <Notice>: internal event: INIT, code = 0
+2026-11-02 16:16:00.343561 (pid/2184/com.apple.Batteries.BatteriesWidget.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2297]) <Notice>: job state = running
+2026-11-02 16:16:00.343583 (pid/2184/com.apple.Batteries.BatteriesWidget.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2297]) <Notice>: Successfully spawned BatteriesWidgetExtension[2297] because launch job demand
+2026-11-02 16:16:00.343593 (user/501) <Warning>: failed lookup: name = com.apple.bluetooth.xpc, requestor = sharingd[2020], error = 3: No such process
+2026-11-02 16:16:00.354433 (pid/2285 [linkd]) <Notice>: uncorking exec source upfront
+2026-11-02 16:16:00.354437 (pid/2285 [linkd]) <Notice>: created
+2026-11-02 16:16:00.361369 (pid/1997 [SpringBoard]) <Notice>: uncorking domain
+2026-11-02 16:16:00.371434 (com.apple.PassbookStub.PassbookWidgets) <Warning>: Unknown key for Boolean: EnableTransactions
+2026-11-02 16:16:00.371445 (com.apple.PassbookStub.PassbookWidgets) <Warning>: setting launch watchdog timeout to 0 secs from overlay
+2026-11-02 16:16:00.371445 (com.apple.PassbookStub.PassbookWidgets) <Warning>: Unknown key for Boolean: EnablePressuredExit
+2026-11-02 16:16:00.371454 (pid/2184/com.apple.PassbookStub.PassbookWidgets) <Notice>: draining messages from com.apple.PassbookStub.PassbookWidgets.xpc-session
+2026-11-02 16:16:00.371657 (pid/2184/com.apple.PassbookStub.PassbookWidgets) <Notice>: initialized endpoint after lookup
+2026-11-02 16:16:00.371754 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055) <Notice>: internal event: WILL_SPAWN, code = 0
+2026-11-02 16:16:00.371755 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055) <Notice>: service state: spawn scheduled
+2026-11-02 16:16:00.371756 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055) <Notice>: service state: spawning
+2026-11-02 16:16:00.371765 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055) <Notice>: launching: launch job demand
+2026-11-02 16:16:00.373119 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2300]) <Notice>: xpcproxy_sim spawned with pid 2300
+2026-11-02 16:16:00.373124 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2300]) <Notice>: internal event: SPAWNED, code = 0
+2026-11-02 16:16:00.373125 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2300]) <Notice>: service state: xpcproxy
+2026-11-02 16:16:00.373134 (pid/2184/com.apple.PassbookStub.PassbookWidgets.D2F91F2D-A45A-4414-BE73-56FA4D506055 [2300]) <Notice>: internal event: SOURCE_ATTACH, code = 0
+2026-11-02 16:16:00.394254 (user/501) <Warning>: failed lookup: name = com.apple.accessibility.AXSpringBoardServer, flags = 0x1, requestor = AccessibilityUI[2150], error = 3: No such process
+2026-11-02 16:16:00.424272 <Notice>: Flushed 26 logs [limit: 20]
+=== INIX-660 MACH PORTS
+--- lsmp 1983
+sudo: to: command not found
+--- procinfo 1983
+sudo: to: command not found
+--- lsmp 1
+sudo: to: command not found
+--- procinfo 1
+sudo: to: command not found
+=== INIX-660 INSIDE
+system = {
+	type = system
+	handle = 0
+	active count = 137
+	service count = 7
+	active service count = 6
+	maximum allowed shutdown time = 30 s
+	service stats = {
+	}
+	trial factors = {
+		reload count = 0
+		memory = 0/0
+		active config locked = 0
+	}
+	creator = launchd_sim[1983]
+	creator euid = 501
+	session = System
+	security context = {
+		uid unset
+		session uid = -101
+	}
+
+	bringup time = 123 ms
+	death port = 0x2b03
+	subdomains = {
+		pid/2503
+		pid/2498
+		pid/2497
+		pid/2496
+		pid/2495
+		pid/2494
+		pid/2493
+		pid/2492
+		pid/2490
+		pid/2486
+		pid/2457
+		pid/2488
+		pid/2423
+		pid/2421
+		pid/2419
+		pid/2367
+		pid/2293
+		pid/2260
+		pid/2193
+		pid/2286
+		pid/2287
+		pid/2280
+		pid/2187
+		pid/2212
+		pid/2020
+		pid/2002
+		pid/2026
+		pid/2220
+		pid/2233
+		pid/2232
+		pid/2004
+		pid/2018
+		pid/2005
+		pid/2188
+		pid/2003
+		pid/2006
+		pid/2184
+		pid/2071
+		pid/1997
+		pid/2155
+		pid/2153
+		pid/2154
+		pid/2120
+		pid/2111
+		pid/2028
+		pid/2019
+		user/501
+	}
+
+	services = {
+		    2048      - 	com.apple.logd_helper
+		    2058      - 	com.apple.diagnosticd
+		    1999      - 	com.apple.logd
+		    2068      - 	com.apple.containermanagerd.system
+		    2035      - 	com.apple.deviceconfigurationd
+PID	Status	Label
+-	0	com.apple.progressd
+-	0	com.apple.CoreAuthentication.daemon
+-	0	com.apple.cloudphotod
+2261	0	com.apple.modelcatalogd
+2204	0	com.apple.homed
+2207	0	com.apple.dataaccess.dataaccessd
+-	0	com.apple.DragUI.druid
+-	0	com.apple.knowledgeconstructiond
+2522	0	com.apple.fitnesscoachingd
+-	0	com.apple.bird
+-	0	com.apple.PhotosViewService
+2013	0	com.apple.biomed
+-	0	com.apple.tcc.AuthorizationPromptService
+2072	0	com.apple.nsurlsessiond
+-	0	com.apple.devicecheckd
+2412	0	com.apple.activityawardsd
+2301	0	com.apple.SafariBookmarksSyncAgent
+2206	0	com.apple.intelligenceplatformd
+2283	0	com.apple.ind
+2120	0	com.apple.iconservices.iconservicesagent
+2533	0	com.apple.diagnosticextensionsd
+2016	0	com.apple.syslogd
+1997	0	com.apple.SpringBoard
+2190	0	com.apple.localizationswitcherd
+-	0	com.apple.commandandcontrol
+-	0	com.apple.messagesescrowd
+-	0	com.apple.certui.relay
+-	0	com.apple.NeighborhoodActivityConduitService
+-	0	com.apple.filederivatived
+-	0	com.apple.appleaccounttransparencyd
+2021	0	com.apple.ManagedSettingsAgent
+-	0	com.apple.datamigrator
+2153	0	com.apple.securityd
+-	0	com.apple.cfnetwork.cfnetworkagent
+-	0	com.apple.campo
+-	0	com.apple.tipsd
+-	0	com.apple.MapKit.SnapshotService
+1998	0	com.apple.UserEventAgent-System
+-	0	com.apple.stickersd
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+Process spawn via launchd failed.
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+=== INIX-660 UNIFIED LOG
+Timestamp               Ty Process[PID:TID]
+=== INIX-660 END
+﻿2026-11-03T00:16:22.4135060Z Post job cleanup.
+[command]/usr/bin/git version
+git version 2.54.0 (Apple Git-157)
+Temporarily overriding HOME='<runner-temp>/04b21245-60fb-467a-afb0-017861b49f65' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+﻿2026-11-03T00:16:23.7670760Z Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

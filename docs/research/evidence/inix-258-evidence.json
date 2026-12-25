@@ -1,0 +1,330 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-258",
+ "created_utc": "2026-10-28T09:00:00Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "8178b17ac29f44bb564b2109bce96b0344dd37f8",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  },
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "ioslab-simulator-27",
+   "kind": "fixture",
+   "sha256": "10b3c3614d57a4ccf32c07fc52eb99b57578798fe3bb1cda4eb6fb1c2073ee6f",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "iOS simulator arm64 lab built on Linux by scripts/ios-lab/run.py against the Xcode 27.0 SDKs (10.INIX-433 work2 build, deployment target 27.0, MinimumOSVersion 27.0); unsigned bundle packed by scripts/runner/pack_artefact.py, nothing patched",
+    "retrieved_utc": "2026-10-28T09:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "tvlab-simulator-27",
+   "kind": "fixture",
+   "sha256": "5a2c467a482e7ab4ebc4efd8a533824eaf191cc4b33299e7a55982852e2d730a",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "tvOS simulator arm64 lab built on Linux by scripts/tvos-lab/run.py against the Xcode 27.0 SDKs (deployment target 27.0, MinimumOSVersion 27.0); packed by pack_artefact.py, nothing patched",
+    "retrieved_utc": "2026-10-28T09:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchlab-simulator",
+   "kind": "fixture",
+   "sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "watchOS standalone simulator lab, deployment target 10.0 on the 27.0 SDK, unchanged from 10.INIX-259 (already unpatched)",
+    "retrieved_utc": "2026-10-28T09:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchvisionprobes-sim",
+   "kind": "fixture",
+   "sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "shared watchOS and visionOS probes built for 26.0 (10.INIX-396); not rebuilt, run on the watchOS 27.0 simulator",
+    "retrieved_utc": "2026-10-28T09:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "ios27-sim-lifecycle-api",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "ios27-sim-lifecycle-api",
+    "(on the [apple-builder, apple-xcode27] runner via .github/workflows/runtime-sim.yml, runner=xcode27)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T08:21:16Z",
+   "log_sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos27-sim-lifecycle-api",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "tvos27-sim-lifecycle-api",
+    "(on the [apple-builder, apple-xcode27] runner via .github/workflows/runtime-sim.yml, runner=xcode27)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T08:21:16Z",
+   "log_sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos27-sim-lifecycle-api",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "watchos27-sim-lifecycle-api",
+    "(on the [apple-builder, apple-xcode27] runner via .github/workflows/runtime-sim.yml, runner=xcode27)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T08:21:16Z",
+   "log_sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-sim-probes",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/run.py",
+    "run",
+    "--mode",
+    "all",
+    "--only",
+    "watchos-sim-probes",
+    "(on the [apple-builder, apple-xcode27] runner via .github/workflows/runtime-sim.yml, runner=xcode27)"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-28T08:21:16Z",
+   "log_sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d",
+   "log_sanitised": true
+  },
+  {
+   "id": "xctest-27",
+   "argv": [
+    "bash",
+    "scripts/xctest/runner_oracle.sh",
+    "&&",
+    "bash",
+    "scripts/xctest/oracle_run.sh",
+    "(runtime-sim.yml, xctest=true)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T08:24:34Z",
+   "log_sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d",
+   "log_sanitised": true
+  },
+  {
+   "id": "runtime-class-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/selftest_runtime.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-28T09:00:00Z",
+   "log_sha256": "79c9917941f641615dc7bc4a0826a58144908c99991298eb76019b2a77cac58b",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "manifest",
+   "path": "scripts/runner/manifest.json",
+   "sha256": "f5af0e2fc40683eb15840d0bb1bafb43ad6220955a0f83ed6e755b8bb7f449b1"
+  },
+  {
+   "id": "sim-results",
+   "path": "docs/research/artifacts/inix-258-sim-results.json",
+   "sha256": "635ca30f09d6e748c33c6999dc23922ecff5ef6b8b20a95aae02c6eed3a2428d"
+  },
+  {
+   "id": "artefact-ioslab-simulator-27",
+   "path": "examples/runtime-artefacts/IOSLab-iphonesimulator-arm64-min27.zip",
+   "sha256": "10b3c3614d57a4ccf32c07fc52eb99b57578798fe3bb1cda4eb6fb1c2073ee6f"
+  },
+  {
+   "id": "artefact-tvlab-simulator-27",
+   "path": "examples/runtime-artefacts/TVLab-appletvsimulator-arm64-min27.zip",
+   "sha256": "5a2c467a482e7ab4ebc4efd8a533824eaf191cc4b33299e7a55982852e2d730a"
+  },
+  {
+   "id": "artefact-watchlab-simulator",
+   "path": "examples/runtime-artefacts/WatchLab-watchsimulator-arm64.zip",
+   "sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0"
+  },
+  {
+   "id": "artefact-watchvisionprobes-sim",
+   "path": "examples/runtime-artefacts/WatchVisionProbes-sim.zip",
+   "sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The runtime cells re-sign the unpacked copy ad hoc on the VM (signing only); real signing is 8.INIX-040."
+  },
+  "runtime": {
+   "status": "pass",
+   "command_ids": [
+    "ios27-sim-lifecycle-api",
+    "tvos27-sim-lifecycle-api",
+    "watchos27-sim-lifecycle-api",
+    "watchos-sim-probes"
+   ],
+   "output_ids": [
+    "sim-results"
+   ],
+   "reason": "Lifecycle (launch, stay alive 5 s, terminate, uninstall) and API (installed bundle identifier) pass on the iOS 27.0, tvOS 27.0 and watchOS 27.0 simulators of an Xcode 27.0 / macOS 26.5 runner with artefacts whose MinimumOSVersion is 27.0 (iOS, tvOS) or 10.0 (watchOS), nothing patched. Run 40652298765 and the repeat 40657526030. See docs/research/inix-258-ios27-runtime.md.",
+   "executor": {
+    "kind": "apple-hardware-host",
+    "artefact_output_ids": [
+     "sim-results"
+    ]
+   }
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Out of scope."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-hung-command-times-out",
+   "stage": "source_inspection",
+   "description": "a hung simctl call fails the cell after its timeout instead of stalling the shared runner",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "no result after 1s",
+   "result": "pass"
+  },
+  {
+   "id": "neg-runtime-artefact-pack-deterministic",
+   "stage": "source_inspection",
+   "description": "pack_artefact output is byte-identical across runs and keeps the mode bits",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "system-stat",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The iOS, tvOS and watchOS simulator cells ran on the 27.0 runtimes of the Xcode 27.0 runner (macOS 26.5) with unpatched Linux-built artefacts (iOS and tvOS MinimumOSVersion 27.0): lifecycle and API pass for all three (run 40657526030; the first run 40652298765 passed iOS and failed tvOS and watchOS only on parsing the pid after a CoreSimulator warning line, fixed in runtime.py). The Linux-assembled XCUITest runner with the Xcode 27 XCTRunner template passed on the iOS 27.0 simulator (1 test, 0 failures), and the XCTest bundles ran (UnitTests 3 passed, Swift Testing 0 XCTest cases, UITests 1 skipped for XCUIVoiceOverService). The watchOS system-stat probe passes on the 27.0 runtime, so that capability matrix cell moved to pass. visionOS is parked (10.INIX-485); UI and hardware assertions and physical devices are not run."
+ }
+}

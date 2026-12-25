@@ -1,0 +1,2235 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-518",
+ "created_utc": "2026-10-29T01:21:54Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0b155c554079bbdaa017ce28bf15e0ae8347c2ed",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) image, MacOSX SDK 27.0, extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7 (tag 27.1; INIX-006 section 7, 5.INIX-518); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-29T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.1",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) image, iPhoneOS SDK 27.1, extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7 (tag 27.1; INIX-006 section 7, 5.INIX-518); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-29T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) image, AppleTVOS SDK 27.0, extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7 (tag 27.1; INIX-006 section 7, 5.INIX-518); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-29T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) image, WatchOS SDK 27.0, extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7 (tag 27.1; INIX-006 section 7, 5.INIX-518); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-29T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) image, XROS SDK 27.0, extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode@sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7 (tag 27.1; INIX-006 section 7, 5.INIX-518); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-29T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-26.0",
+   "kind": "sdk",
+   "sha256": "7a2223423d955944a74542b8a72fda83cf970fa30749ba305fa904451f3a16c1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 26.0-era SDK extracted from the mac-node image <registry>/macos-vz/xcode-disk@sha256:1055cd5082cc6aa8f9247e93b109148bba7af9ed7ccaf293ab8d0a9d9adc6dc5 (INIX-006); used only for the old-SDK negatives; sha256 is of its SDKSettings.json, not the tree",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-26.0",
+   "kind": "sdk",
+   "sha256": "16b81c3bcf4f1a2be17fce91e41621faddaa3295911bc9e15d90640f62d80031",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 26.0-era SDK extracted from the mac-node image <registry>/macos-vz/xcode-disk@sha256:1055cd5082cc6aa8f9247e93b109148bba7af9ed7ccaf293ab8d0a9d9adc6dc5 (INIX-006); used only for the old-SDK negatives; sha256 is of its SDKSettings.json, not the tree",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvos-sdk-26.0",
+   "kind": "sdk",
+   "sha256": "7550c6300dc8e730ce40178e255c37073a44a7d1f9d4fd895789616d6e14bfc5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 26.0-era SDK extracted from the mac-node image <registry>/macos-vz/xcode-disk@sha256:1055cd5082cc6aa8f9247e93b109148bba7af9ed7ccaf293ab8d0a9d9adc6dc5 (INIX-006); used only for the old-SDK negatives; sha256 is of its SDKSettings.json, not the tree",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-26.0",
+   "kind": "sdk",
+   "sha256": "576f6a7fc9a8e1db70ef12f90d4c8905ab94ff0d261865256330d7a0a3049f00",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 26.0-era SDK extracted from the mac-node image <registry>/macos-vz/xcode-disk@sha256:1055cd5082cc6aa8f9247e93b109148bba7af9ed7ccaf293ab8d0a9d9adc6dc5 (INIX-006); used only for the old-SDK negatives; sha256 is of its SDKSettings.json, not the tree",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-26.0",
+   "kind": "sdk",
+   "sha256": "4e49b637534ec8cb9f3ae4205df003004d464677c92a48d01b5c2b8c76abf035",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 26.0-era SDK extracted from the mac-node image <registry>/macos-vz/xcode-disk@sha256:1055cd5082cc6aa8f9247e93b109148bba7af9ed7ccaf293ab8d0a9d9adc6dc5 (INIX-006); used only for the old-SDK negatives; sha256 is of its SDKSettings.json, not the tree",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "api-canaries-sources",
+   "kind": "source",
+   "sha256": "443919668ba86693bb98805ba0bb8ceb0ec1d0a42f7bf92c5af8772339497afe",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/api-canaries (concatenated file hashes)",
+    "retrieved_utc": "2026-10-29T01:21:54Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "macos-27-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/macos-canaries-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:16:35Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/macos-canaries-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-shim-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/macos-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/macos-canaries-swift.o",
+    "$WORK/out/macos-canaries-objc.o",
+    "$WORK/out/macos-shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "AppKit",
+    "-o",
+    "$WORK/out/macos-canaries"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-gate-floor-27.0",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/macos-canaries",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.0",
+    "--results",
+    "$WORK/results/macos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:09Z",
+   "log_sha256": "3dec1ef1b0ef59610ac832c72f54af4d564c887b1afe21d044ac67aa2b20bfda",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-gate-manifest-floor",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/macos-canaries",
+    "--platform",
+    "macos",
+    "--results",
+    "$WORK/results/macos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:09Z",
+   "log_sha256": "f0a544069a2c5369bdbed2b92f342171472ec5cb30fe5533c98c5a7a58f97ba4",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-gate-floor-27.9",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/macos-canaries",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.9",
+    "--results",
+    "$WORK/results/macos-27.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:09Z",
+   "log_sha256": "51704a19dbfb2855a956d3ca711c0fbd7fe32a47c52418b2aaa0bd9e7062ac02",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-26-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos26",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos26",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/macos-26-swift.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:10Z",
+   "log_sha256": "c39a9a628fc53d28b27de029eff18aa7aabc675d03ac3e027b3f9212fe216964",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-26-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/macos-26-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:39Z",
+   "log_sha256": "4edf902f8ec3a2ba609af40447ca38fc86416e898e4d9be568b649e624f61d8f",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-26-baseline-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk",
+    "-fobjc-arc",
+    "-x",
+    "c",
+    "-c",
+    "$REPO/examples/api-canaries/src/baseline.c",
+    "-o",
+    "$WORK/out/macos-26-baseline.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-26-baseline-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/macos-26-baseline.o",
+    "-L$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/macos-26-baseline"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-26-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/macos-26-baseline",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "5a087f173cb29853125770126abf13738b266f0ecfca9cd526480603fe1f581d",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-unguarded-swift",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.swift",
+    "-o",
+    "$WORK/out/macos-bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "fff7da63b0e76bbe032d4b0559c335713624fba1dde209130ea7236493b86fb8",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-27-unguarded-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-fobjc-arc",
+    "-Werror=unguarded-availability-new",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.m",
+    "-o",
+    "$WORK/out/macos-bad-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "5abcb9dfb09704d873a4e45e33facca9659cc26c96b1720ea490c11c3b4a1df1",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/ios-canaries-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:17:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/ios-canaries-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-shim-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/ios-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/ios-canaries-swift.o",
+    "$WORK/out/ios-canaries-objc.o",
+    "$WORK/out/ios-shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/ios-canaries"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:12Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-gate-floor-27.0",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/ios-canaries",
+    "--platform",
+    "ios",
+    "--floor",
+    "27.0",
+    "--results",
+    "$WORK/results/ios-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:13Z",
+   "log_sha256": "bf84cc288c21c9e2e8526e6e4f70b5bac5c7b77543735a04d2ea65b796d184de",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-gate-manifest-floor",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/ios-canaries",
+    "--platform",
+    "ios",
+    "--results",
+    "$WORK/results/ios-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:13Z",
+   "log_sha256": "a7838277617c4d19f3985201d90bb310e29f27cd4b1de440c2923adfd47ac532",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-gate-floor-27.9",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/ios-canaries",
+    "--platform",
+    "ios",
+    "--floor",
+    "27.9",
+    "--results",
+    "$WORK/results/ios-27.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:13Z",
+   "log_sha256": "821aa88dd24f523e64d75413581bf93640a0a0817ff932011c92296e440ce349",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-26-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios26",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios26",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/ios-26-swift.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:13Z",
+   "log_sha256": "c39a9a628fc53d28b27de029eff18aa7aabc675d03ac3e027b3f9212fe216964",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-26-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/ios-26-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:42Z",
+   "log_sha256": "39454563067b585b1340ed3a901b5bb82d7c66f9c2a8cffc08ea825945712702",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-26-baseline-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk",
+    "-fobjc-arc",
+    "-x",
+    "c",
+    "-c",
+    "$REPO/examples/api-canaries/src/baseline.c",
+    "-o",
+    "$WORK/out/ios-26-baseline.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-26-baseline-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/ios-26-baseline.o",
+    "-L$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/ios-26-baseline"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-26-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/ios-26-baseline",
+    "--platform",
+    "ios",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:43Z",
+   "log_sha256": "5da644c9b7615b6c48f27090de482f174b0697b3a68a73b619d0cf3eda3d494b",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-unguarded-swift",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.swift",
+    "-o",
+    "$WORK/out/ios-bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:43Z",
+   "log_sha256": "aab37a066e059c54f0bcecee89ba95b8de7f9855ba89013001e4755b07b32d94",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-27-unguarded-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-Werror=unguarded-availability-new",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.m",
+    "-o",
+    "$WORK/out/ios-bad-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:18:43Z",
+   "log_sha256": "5a8881389c39d4716f826ffeeb4a1ae26958256660ae7fdfe738c5add80025cc",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/tvos-canaries-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:18:44Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/tvos-canaries-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:15Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-shim-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/tvos-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:15Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/tvos-canaries-swift.o",
+    "$WORK/out/tvos-canaries-objc.o",
+    "$WORK/out/tvos-shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/tvos-canaries"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:15Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-gate-floor-27.0",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/tvos-canaries",
+    "--platform",
+    "tvos",
+    "--floor",
+    "27.0",
+    "--results",
+    "$WORK/results/tvos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:16Z",
+   "log_sha256": "05653ceea302a9d2f6b50ca16aab1bf2f890937918913fc25feed78114d36534",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-gate-manifest-floor",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/tvos-canaries",
+    "--platform",
+    "tvos",
+    "--results",
+    "$WORK/results/tvos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:16Z",
+   "log_sha256": "ef1d47cf758d43eee3416dbc14af594342482e5b75b5b03a3dc8482593d72d61",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-gate-floor-27.9",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/tvos-canaries",
+    "--platform",
+    "tvos",
+    "--floor",
+    "27.9",
+    "--results",
+    "$WORK/results/tvos-27.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:16Z",
+   "log_sha256": "d5c66ee4f4ddd066c9e63a6c617cb27f6d24395d3610da7f482a26f27732012f",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-26-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos26",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos26",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/tvos-26-swift.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:16Z",
+   "log_sha256": "c39a9a628fc53d28b27de029eff18aa7aabc675d03ac3e027b3f9212fe216964",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-26-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/tvos-26-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "39454563067b585b1340ed3a901b5bb82d7c66f9c2a8cffc08ea825945712702",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-26-baseline-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk",
+    "-fobjc-arc",
+    "-x",
+    "c",
+    "-c",
+    "$REPO/examples/api-canaries/src/baseline.c",
+    "-o",
+    "$WORK/out/tvos-26-baseline.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-26-baseline-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/tvos-26-baseline.o",
+    "-L$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/AppleTVOS.platform/Developer/SDKs/AppleTVOS26.0.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/tvos-26-baseline"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-26-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/tvos-26-baseline",
+    "--platform",
+    "tvos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "30e53b7776278401298f2354ad423ac448161a4feb1eac2b7438fd124ac8477b",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-unguarded-swift",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-tvos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-tvos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.swift",
+    "-o",
+    "$WORK/out/tvos-bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "b8fe32b51a338de691601a8ef6bde6add95683da767da1c079986776e263ad66",
+   "log_sanitised": true
+  },
+  {
+   "id": "tvos-27-unguarded-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-fobjc-arc",
+    "-Werror=unguarded-availability-new",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.m",
+    "-o",
+    "$WORK/out/tvos-bad-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:19:45Z",
+   "log_sha256": "f24a3e35ef95fa4c856c08dd56fcf38fc21c1668a81a680ebeafcec900dc5490",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-watchos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-watchos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/watchos-canaries-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:19:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/watchos-canaries-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:18Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-shim-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/watchos-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:18Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watchos-canaries-swift.o",
+    "$WORK/out/watchos-canaries-objc.o",
+    "$WORK/out/watchos-shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/watchos-canaries"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:18Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-gate-floor-27.0",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/watchos-canaries",
+    "--platform",
+    "watchos",
+    "--floor",
+    "27.0",
+    "--results",
+    "$WORK/results/watchos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:18Z",
+   "log_sha256": "4ee7d0988428e92290dcee5ff89d9c6518c978fdf02250fe63b3c44f39d8a269",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-gate-manifest-floor",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/watchos-canaries",
+    "--platform",
+    "watchos",
+    "--results",
+    "$WORK/results/watchos-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:19Z",
+   "log_sha256": "e3e7f3de10a1df0385b5354ba9200acdb5440b5b38cfd0218653e52eec2c9f54",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-gate-floor-27.9",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/watchos-canaries",
+    "--platform",
+    "watchos",
+    "--floor",
+    "27.9",
+    "--results",
+    "$WORK/results/watchos-27.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:19Z",
+   "log_sha256": "119186ef398a731b6ec497d783795d40279e0fc1ca1b1fa54d0efaebd729b2d9",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-26-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-watchos26",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-watchos26",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/watchos-26-swift.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:19Z",
+   "log_sha256": "c39a9a628fc53d28b27de029eff18aa7aabc675d03ac3e027b3f9212fe216964",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-26-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/watchos-26-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:48Z",
+   "log_sha256": "39454563067b585b1340ed3a901b5bb82d7c66f9c2a8cffc08ea825945712702",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-26-baseline-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk",
+    "-fobjc-arc",
+    "-x",
+    "c",
+    "-c",
+    "$REPO/examples/api-canaries/src/baseline.c",
+    "-o",
+    "$WORK/out/watchos-26-baseline.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-26-baseline-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watchos-26-baseline.o",
+    "-L$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/WatchOS.platform/Developer/SDKs/WatchOS26.0.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/watchos-26-baseline"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-26-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/watchos-26-baseline",
+    "--platform",
+    "watchos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "8332b3aa0e754d0817b53c323541a062962e1a4a226bec1b5839a9aacd4122a4",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-unguarded-swift",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-watchos27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-watchos27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.swift",
+    "-o",
+    "$WORK/out/watchos-bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "53d0276a462b08e69fd1765aa78f6104f719db569de0a3184a21e27329bdc358",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-27-unguarded-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-Werror=unguarded-availability-new",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.m",
+    "-o",
+    "$WORK/out/watchos-bad-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "31c68f04c858d44bb4eace1b4b24eb25e6f2ddffada78f8e894c80bf96475b19",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-xros27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-xros27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/xros-canaries-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:20:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/xros-canaries-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-shim-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/xros-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/xros-canaries-swift.o",
+    "$WORK/out/xros-canaries-objc.o",
+    "$WORK/out/xros-shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/xros-canaries"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-gate-floor-27.0",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/xros-canaries",
+    "--platform",
+    "xros",
+    "--floor",
+    "27.0",
+    "--results",
+    "$WORK/results/xros-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:23Z",
+   "log_sha256": "871d0312b71cdca3114005b609d3b230d646270ef2ce981fac1e90f91e21c61e",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-gate-manifest-floor",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/xros-canaries",
+    "--platform",
+    "xros",
+    "--results",
+    "$WORK/results/xros-27.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:23Z",
+   "log_sha256": "cb45af5fceccbf2dc10b5ec3fa4997d3b3b67af29afd3d1f657a768060d60cb9",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-gate-floor-27.9",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/xros-canaries",
+    "--platform",
+    "xros",
+    "--floor",
+    "27.9",
+    "--results",
+    "$WORK/results/xros-27.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:23Z",
+   "log_sha256": "afb036dbb0ce0c15b3b7d645f22fb216cc5dcc8ed9ae796305c7a9e9e9b010be",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-26-swift-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-sdk",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS26.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-xros26",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-xros26",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/xros-26-swift.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:23Z",
+   "log_sha256": "c39a9a628fc53d28b27de029eff18aa7aabc675d03ac3e027b3f9212fe216964",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-26-objc-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS26.0.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/xros-26-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:52Z",
+   "log_sha256": "39454563067b585b1340ed3a901b5bb82d7c66f9c2a8cffc08ea825945712702",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-26-baseline-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS26.0.sdk",
+    "-fobjc-arc",
+    "-x",
+    "c",
+    "-c",
+    "$REPO/examples/api-canaries/src/baseline.c",
+    "-o",
+    "$WORK/out/xros-26-baseline.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:53Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-26-baseline-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS26.0.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/xros-26-baseline.o",
+    "-L$DATA/downloads/xcode-disk-26/sdk-hfstar/Xcode.app/Contents/Developer/Platforms/XROS.platform/Developer/SDKs/XROS26.0.sdk/usr/lib/swift",
+    "-o",
+    "$WORK/out/xros-26-baseline"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T01:21:53Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-26-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/xros-26-baseline",
+    "--platform",
+    "xros",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:53Z",
+   "log_sha256": "ffd2f4d4f0d21a5ca5082e444fe5bdf5616d8738c4c0a432cf2ce1d0f939182b",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-unguarded-swift",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-xros27",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-xros27",
+    "-parse-as-library",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.swift",
+    "-o",
+    "$WORK/out/xros-bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:53Z",
+   "log_sha256": "004ba60b153dfd1d104dec4e790e0e62d2d337cbb8215f2d4e08c1d5f162bfbc",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-27-unguarded-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-fobjc-arc",
+    "-Werror=unguarded-availability-new",
+    "-c",
+    "$REPO/examples/api-canaries/src/bad_unguarded.m",
+    "-o",
+    "$WORK/out/xros-bad-objc.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T01:21:53Z",
+   "log_sha256": "83d19136498935a14a0aa0206638637bbfa059221d9a9dc25141a6b3c4777132",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "macos-canaries-27",
+   "path": "out/macos-canaries",
+   "sha256": "7a25b0a494e6c8f6840f905c9fdc9356ddb377e9d12e92041f7bdeb5654534d2"
+  },
+  {
+   "id": "macos-baseline-26",
+   "path": "out/macos-26-baseline",
+   "sha256": "4cedfa5146c8cb932b551904d19a7ee83c4fc66aa9ef6ca3ad18fb17cc084c58"
+  },
+  {
+   "id": "ios-canaries-27",
+   "path": "out/ios-canaries",
+   "sha256": "07d6bfffd6eafed924dc850ad76037a90b8b394650839d8da8f0d2018daeb97e"
+  },
+  {
+   "id": "ios-baseline-26",
+   "path": "out/ios-26-baseline",
+   "sha256": "0d355bc93f7cbbd47f43e123f7656263267f9ccd3f0bda02e82be4056eb4383d"
+  },
+  {
+   "id": "tvos-canaries-27",
+   "path": "out/tvos-canaries",
+   "sha256": "76bf96cc62dc42930ac32f3362bd17747b484893f1514603498908cffb67dac2"
+  },
+  {
+   "id": "tvos-baseline-26",
+   "path": "out/tvos-26-baseline",
+   "sha256": "f8712a26743297f02bb0560b3b2beb1fe7aeff0afbe101a9bc775820f9536327"
+  },
+  {
+   "id": "watchos-canaries-27",
+   "path": "out/watchos-canaries",
+   "sha256": "0c1aa63d93b26dd15c2e3860d296f405e2d63fddf0981713b04b35c4332e0ffb"
+  },
+  {
+   "id": "watchos-baseline-26",
+   "path": "out/watchos-26-baseline",
+   "sha256": "079f27a837c8cddfa9bdd64667ce1ac358d2b251b1ced25f23b397fa81832daf"
+  },
+  {
+   "id": "xros-canaries-27",
+   "path": "out/xros-canaries",
+   "sha256": "ed8eed5a3c46c9ba8814075822885e785ec71c5fe25ee3a6700cc8edb7cc9358"
+  },
+  {
+   "id": "xros-baseline-26",
+   "path": "out/xros-26-baseline",
+   "sha256": "0e359c40aba75be8e166cbc9ec45775268c0e394051d06df7ad2bfcc62e4b986"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "this investigation builds; availability text is recorded from SDK files but no source-only claim is made"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "macos-27-swift-compile",
+    "macos-27-objc-compile",
+    "macos-27-shim-compile",
+    "ios-27-swift-compile",
+    "ios-27-objc-compile",
+    "ios-27-shim-compile",
+    "tvos-27-swift-compile",
+    "tvos-27-objc-compile",
+    "tvos-27-shim-compile",
+    "watchos-27-swift-compile",
+    "watchos-27-objc-compile",
+    "watchos-27-shim-compile",
+    "xros-27-swift-compile",
+    "xros-27-objc-compile",
+    "xros-27-shim-compile"
+   ],
+   "output_ids": [
+    "macos-canaries-27",
+    "macos-baseline-26",
+    "ios-canaries-27",
+    "ios-baseline-26",
+    "tvos-canaries-27",
+    "tvos-baseline-26",
+    "watchos-canaries-27",
+    "watchos-baseline-26",
+    "xros-canaries-27",
+    "xros-baseline-26"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "macos-27-link",
+    "macos-27-gate-floor-27.0",
+    "macos-27-gate-manifest-floor",
+    "ios-27-link",
+    "ios-27-gate-floor-27.0",
+    "ios-27-gate-manifest-floor",
+    "tvos-27-link",
+    "tvos-27-gate-floor-27.0",
+    "tvos-27-gate-manifest-floor",
+    "watchos-27-link",
+    "watchos-27-gate-floor-27.0",
+    "watchos-27-gate-manifest-floor",
+    "xros-27-link",
+    "xros-27-gate-floor-27.0",
+    "xros-27-gate-manifest-floor"
+   ],
+   "output_ids": [
+    "macos-canaries-27",
+    "macos-baseline-26",
+    "ios-canaries-27",
+    "ios-baseline-26",
+    "tvos-canaries-27",
+    "tvos-baseline-26",
+    "watchos-canaries-27",
+    "watchos-baseline-26",
+    "xros-canaries-27",
+    "xros-baseline-26"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "executables only; no resources"
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no .app bundle assembled"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing attempted; linker output is unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host; no canary was executed, so availability guards are untested at runtime"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-macos-27-gate-floor-27.9",
+   "stage": "link",
+   "description": "macOS: gate at floor 27.9 on the stable build must fail",
+   "command_id": "macos-27-gate-floor-27.9",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-sdk26-swift",
+   "stage": "compile",
+   "description": "macOS: swift canary against the Xcode 26.0 SDK must fail",
+   "command_id": "macos-26-swift-compile",
+   "expected_failure": "cannot find type 'System::Stat' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-sdk26-objc",
+   "stage": "compile",
+   "description": "macOS: objc canary against the Xcode 26.0 SDK must fail",
+   "command_id": "macos-26-objc-compile",
+   "expected_failure": "use of undeclared identifier 'NSTextBlockValueTypeAbsolute'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-sdk26-gate",
+   "stage": "link",
+   "description": "macOS: gate on a Mach-O built with the Xcode 26.0 SDK must fail (SDK below floor, canaries missing)",
+   "command_id": "macos-26-gate",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-unguarded-swift",
+   "stage": "compile",
+   "description": "macOS: unguarded 27 API with deployment target 14.0 must fail ('only available')",
+   "command_id": "macos-27-unguarded-swift",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-unguarded-objc",
+   "stage": "compile",
+   "description": "macOS: unguarded 27 API with deployment target 14.0 must fail ('only available')",
+   "command_id": "macos-27-unguarded-objc",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-27-gate-floor-27.9",
+   "stage": "link",
+   "description": "iOS: gate at floor 27.9 on the stable build must fail",
+   "command_id": "ios-27-gate-floor-27.9",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-sdk26-swift",
+   "stage": "compile",
+   "description": "iOS: swift canary against the Xcode 26.0 SDK must fail",
+   "command_id": "ios-26-swift-compile",
+   "expected_failure": "cannot find type 'System::Stat' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-sdk26-objc",
+   "stage": "compile",
+   "description": "iOS: objc canary against the Xcode 26.0 SDK must fail",
+   "command_id": "ios-26-objc-compile",
+   "expected_failure": "use of undeclared identifier 'NSTextBlock'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-sdk26-gate",
+   "stage": "link",
+   "description": "iOS: gate on a Mach-O built with the Xcode 26.0 SDK must fail (SDK below floor, canaries missing)",
+   "command_id": "ios-26-gate",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-unguarded-swift",
+   "stage": "compile",
+   "description": "iOS: unguarded 27 API with deployment target 17.0 must fail ('only available')",
+   "command_id": "ios-27-unguarded-swift",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-unguarded-objc",
+   "stage": "compile",
+   "description": "iOS: unguarded 27 API with deployment target 17.0 must fail ('only available')",
+   "command_id": "ios-27-unguarded-objc",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-27-gate-floor-27.9",
+   "stage": "link",
+   "description": "tvOS: gate at floor 27.9 on the stable build must fail",
+   "command_id": "tvos-27-gate-floor-27.9",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-sdk26-swift",
+   "stage": "compile",
+   "description": "tvOS: swift canary against the Xcode 26.0 SDK must fail",
+   "command_id": "tvos-26-swift-compile",
+   "expected_failure": "cannot find type 'System::Stat' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-sdk26-objc",
+   "stage": "compile",
+   "description": "tvOS: objc canary against the Xcode 26.0 SDK must fail",
+   "command_id": "tvos-26-objc-compile",
+   "expected_failure": "use of undeclared identifier 'NSTextBlock'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-sdk26-gate",
+   "stage": "link",
+   "description": "tvOS: gate on a Mach-O built with the Xcode 26.0 SDK must fail (SDK below floor, canaries missing)",
+   "command_id": "tvos-26-gate",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-unguarded-swift",
+   "stage": "compile",
+   "description": "tvOS: unguarded 27 API with deployment target 17.0 must fail ('only available')",
+   "command_id": "tvos-27-unguarded-swift",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-unguarded-objc",
+   "stage": "compile",
+   "description": "tvOS: unguarded 27 API with deployment target 17.0 must fail ('only available')",
+   "command_id": "tvos-27-unguarded-objc",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-27-gate-floor-27.9",
+   "stage": "link",
+   "description": "watchOS: gate at floor 27.9 on the stable build must fail",
+   "command_id": "watchos-27-gate-floor-27.9",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-sdk26-swift",
+   "stage": "compile",
+   "description": "watchOS: swift canary against the Xcode 26.0 SDK must fail",
+   "command_id": "watchos-26-swift-compile",
+   "expected_failure": "cannot find type 'System::Stat' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-sdk26-objc",
+   "stage": "compile",
+   "description": "watchOS: objc canary against the Xcode 26.0 SDK must fail",
+   "command_id": "watchos-26-objc-compile",
+   "expected_failure": "use of undeclared identifier 'NSTextBlock'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-sdk26-gate",
+   "stage": "link",
+   "description": "watchOS: gate on a Mach-O built with the Xcode 26.0 SDK must fail (SDK below floor, canaries missing)",
+   "command_id": "watchos-26-gate",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-unguarded-swift",
+   "stage": "compile",
+   "description": "watchOS: unguarded 27 API with deployment target 10.0 must fail ('only available')",
+   "command_id": "watchos-27-unguarded-swift",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-unguarded-objc",
+   "stage": "compile",
+   "description": "watchOS: unguarded 27 API with deployment target 10.0 must fail ('only available')",
+   "command_id": "watchos-27-unguarded-objc",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-27-gate-floor-27.9",
+   "stage": "link",
+   "description": "visionOS: gate at floor 27.9 on the stable build must fail",
+   "command_id": "xros-27-gate-floor-27.9",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-sdk26-swift",
+   "stage": "compile",
+   "description": "visionOS: swift canary against the Xcode 26.0 SDK must fail",
+   "command_id": "xros-26-swift-compile",
+   "expected_failure": "cannot find type 'System::Stat' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-sdk26-objc",
+   "stage": "compile",
+   "description": "visionOS: objc canary against the Xcode 26.0 SDK must fail",
+   "command_id": "xros-26-objc-compile",
+   "expected_failure": "use of undeclared identifier 'NSTextBlock'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-sdk26-gate",
+   "stage": "link",
+   "description": "visionOS: gate on a Mach-O built with the Xcode 26.0 SDK must fail (SDK below floor, canaries missing)",
+   "command_id": "xros-26-gate",
+   "expected_failure": "below the",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-unguarded-swift",
+   "stage": "compile",
+   "description": "visionOS: unguarded 27 API with deployment target 1.0 must fail ('only available')",
+   "command_id": "xros-27-unguarded-swift",
+   "expected_failure": "only available",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xros-unguarded-objc",
+   "stage": "compile",
+   "description": "visionOS: unguarded 27 API with deployment target 1.0 must fail ('only available')",
+   "command_id": "xros-27-unguarded-objc",
+   "expected_failure": "only available",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "assertion": "compile",
+   "csv_id": "system-stat",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "system-stat",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "system-stat",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "system-stat",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "system-stat",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "system-stat",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "system-stat",
+   "platform": "visionOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "system-stat",
+   "platform": "visionOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "system-stat",
+   "platform": "watchOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "system-stat",
+   "platform": "watchOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit-nstexttable",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit-nstexttable",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit-nstexttable",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit-nstexttable",
+   "platform": "macOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit-nstexttable",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit-nstexttable",
+   "platform": "tvOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit-nstexttable",
+   "platform": "visionOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit-nstexttable",
+   "platform": "visionOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "compile",
+   "csv_id": "uikit-nstexttable",
+   "platform": "watchOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "uikit-nstexttable",
+   "platform": "watchOS",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Four canaries (System.Stat, -[NSTextBlock setWidth:type:forLayer:rectEdge:], Swift 6.4 module selectors, anyAppleOS availability) per platform {'macos': {'27': {'canaries_build': True, 'gate_floor_27.0': True, 'sdk': '27.0'}, '26': {'swift': True, 'objc': True}}, 'ios': {'27': {'canaries_build': True, 'gate_floor_27.0': True, 'sdk': '27.1'}, '26': {'swift': True, 'objc': True}}, 'tvos': {'27': {'canaries_build': True, 'gate_floor_27.0': True, 'sdk': '27.0'}, '26': {'swift': True, 'objc': True}}, 'watchos': {'27': {'canaries_build': True, 'gate_floor_27.0': True, 'sdk': '27.0'}, '26': {'swift': True, 'objc': True}}, 'xros': {'27': {'canaries_build': True, 'gate_floor_27.0': True, 'sdk': '27.0'}, '26': {'swift': True, 'objc': True}}}. Stable SDKs (Xcode 27.1 image: iOS, tvOS, watchOS and visionOS 27.1, macOS 27.0): compile, link and the gate at floor 27.0 and at the matrix floor expected to pass, the gate at floor 27.9 to fail; Xcode 26.0 SDKs: compile expected to fail and the canary-free Mach-O must fail the gate. Nothing was executed."
+ }
+}

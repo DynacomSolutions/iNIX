@@ -1,0 +1,14 @@
+#!/bin/sh
+# 10.INIX-781: SWIFT_RS_CLANG for swift-rs (Tauri's iOS plugins) on Linux. swift-rs runs `$SWIFT_RS_CLANG --print-search-dirs` (else
+# /usr/bin/clang, which a Linux runner does not have) and adds "<libraries: =>/lib/darwin" to the link search path for -lclang_rt.<os>.
+# Apple's clang gives its resource folder there; here that is the folder over Xcode's clang runtimes (INIX_CLANG_RT_DARWIN, the setup
+# action sets it). Every other call goes to iNIX's clang (INIX_CLANG, else the PATH's clang).
+set -eu
+case " $* " in *" --print-search-dirs "*)
+  rt=${INIX_CLANG_RT_DARWIN:-}
+  [ -n "$rt" ] && [ -d "$rt" ] || { echo "swift-rs-clang (iNIX): INIX_CLANG_RT_DARWIN is not set or not a folder (the setup action's tauri component with xcodeproj sets it)" >&2; exit 2; }
+  res=$(cd "$rt/../.." && pwd)
+  printf 'programs: =%s\nlibraries: =%s\n' "$(dirname "${INIX_CLANG:-$(command -v clang || echo /usr/bin/clang)}")" "$res"
+  exit 0 ;;
+esac
+exec "${INIX_CLANG:-clang}" "$@"

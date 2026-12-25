@@ -1,0 +1,33 @@
+{
+  "comment": "One entry per metal.exe plus metallib.exe run. src is relative to the repository root. oracle names a file in docs/research/artifacts/inix-021/oracle that the same flags produced on macOS (Xcode 26.0).",
+  "cases": [
+    {"id": "fixture-macos", "src": "examples/appletools-fixtures/Shader.metal", "args": ["-mmacosx-version-min=26.0"], "oracle": "shader-macosx", "functions": [["add_arrays", "kernel"]]},
+    {"id": "fixture-ios", "src": "examples/appletools-fixtures/Shader.metal", "args": ["-miphoneos-version-min=26.0"], "oracle": "shader-iphoneos", "functions": [["add_arrays", "kernel"]]},
+    {"id": "fixture-macos-metal3", "src": "examples/appletools-fixtures/Shader.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal3.0"], "oracle": "shader-macosx-metal3", "link": false},
+    {"id": "compute-macos-m30", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=14.0", "-std=metal3.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-macos-m31", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=14.0", "-std=metal3.1"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-macos-m32", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=15.0", "-std=metal3.2"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-macos-m40", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal4.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-ios", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-miphoneos-version-min=26.0", "-std=metal4.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-ios-simulator", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-target", "air64-apple-ios26.0-simulator", "-std=metal4.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-tvos", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mtvos-version-min=26.0", "-std=metal4.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "compute-visionos", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-target", "air64-apple-xros26.0", "-std=metal4.0"], "functions": [["add_arrays", "kernel"], ["reduce_sum", "kernel"]]},
+    {"id": "render-macos", "src": "examples/metal-wine-corpus/render.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal4.0"], "functions": [["vtx", "vertex"], ["frag", "fragment"]]},
+    {"id": "render-ios-m31", "src": "examples/metal-wine-corpus/render.metal", "args": ["-miphoneos-version-min=17.4", "-std=metal3.1"], "functions": [["vtx", "vertex"], ["frag", "fragment"]]},
+    {"id": "render-tvos", "src": "examples/metal-wine-corpus/render.metal", "args": ["-mtvos-version-min=26.0", "-std=metal4.0"], "functions": [["vtx", "vertex"], ["frag", "fragment"]]},
+    {"id": "render-visionos", "src": "examples/metal-wine-corpus/render.metal", "args": ["-target", "air64-apple-xros26.0", "-std=metal4.0"], "functions": [["vtx", "vertex"], ["frag", "fragment"]]},
+    {"id": "argbuf-macos", "src": "examples/metal-wine-corpus/argbuf.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal4.0"], "functions": [["use_args", "kernel"]]},
+    {"id": "argbuf-ios-m30", "src": "examples/metal-wine-corpus/argbuf.metal", "args": ["-miphoneos-version-min=16.0", "-std=metal3.0"], "functions": [["use_args", "kernel"]]},
+    {"id": "fconst-macos", "src": "examples/metal-wine-corpus/fconst.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal4.0"], "functions": [["scaled", "kernel"]]},
+    {"id": "fconst-tvos", "src": "examples/metal-wine-corpus/fconst.metal", "args": ["-mtvos-version-min=26.0", "-std=metal4.0"], "functions": [["scaled", "kernel"]]},
+    {"id": "mesh-macos-m30", "src": "examples/metal-wine-corpus/mesh.metal", "args": ["-mmacosx-version-min=13.0", "-std=metal3.0"], "functions": [["mesh_frag", "fragment"], ["tri_mesh", "mesh"]]},
+    {"id": "mesh-ios-m31", "src": "examples/metal-wine-corpus/mesh.metal", "args": ["-miphoneos-version-min=17.0", "-std=metal3.1"], "functions": [["mesh_frag", "fragment"], ["tri_mesh", "mesh"]]},
+    {"id": "mesh-visionos", "src": "examples/metal-wine-corpus/mesh.metal", "args": ["-target", "air64-apple-xros26.0", "-std=metal4.0"], "functions": [["mesh_frag", "fragment"], ["tri_mesh", "mesh"]]},
+    {"id": "neg-syntax-error", "src": "examples/metal-wine-corpus/bad_syntax.metal", "args": ["-mmacosx-version-min=26.0"], "expect": "fail"},
+    {"id": "neg-wrong-target-linux", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-target", "x86_64-pc-linux-gnu", "-std=metal4.0"], "expect": "fail"},
+    {"id": "neg-unknown-os", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-target", "air64-apple-nosuchos26.0"], "expect": "fail"},
+    {"id": "neg-unknown-std", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=26.0", "-std=metal9.9"], "expect": "fail"},
+    {"id": "neg-cxx-std", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=26.0", "-std=c++17"], "expect": "fail"},
+    {"id": "neg-metallib-garbage", "src": "examples/metal-wine-corpus/compute.metal", "args": ["-mmacosx-version-min=26.0"], "expect": "fail", "garbage_air": true}
+  ]
+}

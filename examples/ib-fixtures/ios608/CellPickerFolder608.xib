@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="15505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_1" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15509"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" id="PK9-ce-001" customClass="PickerFolderCell" customModule="IBFixtures" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="414" height="44"/>
+            <autoresizingMask key="autoresizingMask"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="PK9-ce-001" id="PK9-cv-001">
+                <rect key="frame" x="0.0" y="0.0" width="383" height="44"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" translatesAutoresizingMaskIntoConstraints="NO" id="PK9-im-001" userLabel="Picker Icon">
+                        <rect key="frame" x="50" y="11" width="22" height="22"/>
+                        <constraints>
+                            <constraint firstAttribute="width" constant="22" id="PK9-c1-001"/>
+                            <constraint firstAttribute="height" constant="22" id="PK9-c2-001"/>
+                        </constraints>
+                    </imageView>
+                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Picker" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PK9-lb-001" userLabel="Picker Label">
+                        <rect key="frame" x="80" y="14" width="48" height="16"/>
+                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                        <nil key="textColor"/>
+                        <nil key="highlightedColor"/>
+                    </label>
+                </subviews>
+                <constraints>
+                    <constraint firstItem="PK9-lb-001" firstAttribute="leading" secondItem="PK9-im-001" secondAttribute="trailing" constant="8" symbolic="YES" id="PK9-c3-001"/>
+                    <constraint firstItem="PK9-lb-001" firstAttribute="top" secondItem="PK9-cv-001" secondAttribute="top" constant="14" id="PK9-c4-001"/>
+                    <constraint firstItem="PK9-im-001" firstAttribute="leading" secondItem="PK9-cv-001" secondAttribute="leading" constant="50" id="PK9-c5-001"/>
+                    <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="PK9-lb-001" secondAttribute="trailing" constant="8" id="PK9-c6-001"/>
+                    <constraint firstItem="PK9-im-001" firstAttribute="centerY" secondItem="PK9-cv-001" secondAttribute="centerY" id="PK9-c7-001"/>
+                    <constraint firstAttribute="bottom" secondItem="PK9-lb-001" secondAttribute="bottom" constant="14" id="PK9-c8-001"/>
+                </constraints>
+            </tableViewCellContentView>
+            <inset key="separatorInset" minX="80" minY="0.0" maxX="0.0" maxY="0.0"/>
+            <connections>
+                <outlet property="icon" destination="PK9-im-001" id="PK9-o1-001"/>
+                <outlet property="label" destination="PK9-lb-001" id="PK9-o2-001"/>
+            </connections>
+            <point key="canvasLocation" x="7" y="-9"/>
+        </tableViewCell>
+    </objects>
+</document>

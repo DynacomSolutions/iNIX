@@ -1,0 +1,4 @@
+qemu <data-dir>/toolchains/qemu-11.1.3-inix/bin/qemu-aarch64 (qemu-aarch64 version 11.1.3) -cpu neoverse-n2,pauth-impdef=on: rc=0
+qemu <data-dir>/toolchains/qemu-11.1.3-inix/bin/qemu-aarch64 (qemu-aarch64 version 11.1.3) -cpu cortex-a57: rc=1
+qemu /usr/bin/qemu-aarch64 (qemu-aarch64 version 11.1.3) -cpu neoverse-n2,pauth-impdef=on: rc=1
+qemu /usr/bin/qemu-aarch64 (qemu-aarch64 version 11.1.3) -cpu cortex-a57: rc=1

@@ -1,0 +1,562 @@
+{
+ "row": "8.INIX-267",
+ "run_install": "https://github.com/DynacomSolutions/iNIX/actions/runs/39904957215",
+ "note": "simulators, not devices; visionOS launch not met on the VM (SurfBoard), the stock Preferences app fails the same way",
+ "install_launch": {
+  "host": "26.0",
+  "xcode": "Xcode 26.0 Build version 17A324",
+  "kinds": {
+   "watch": {
+    "runtime": "watchOS 26.0",
+    "cases": [
+     {
+      "case": "watchos-only",
+      "kind": "watch",
+      "ipa": "WatchLab-watchsimulator.ipa",
+      "steps": {
+       "codesign_verify_app": {
+        "exit": 0,
+        "output": "d_w60n8rdr0wtm0000gn/T/inix267-fyyriplj/Payload/WatchLab.app: valid on disk\n$TMP satisfies its Designated Requirement"
+       },
+       "codesign_verify_nested:PlugIns/Complication.appex": {
+        "exit": 0,
+        "output": "ab.app/PlugIns/Complication.appex: valid on disk\n$TMP satisfies its Designated Requirement"
+       },
+       "install": {
+        "exit": 0,
+        "output": ""
+       },
+       "listed_after_install": true,
+       "container": {
+        "exit": 0,
+        "path_found": true
+       },
+       "launch": {
+        "exit": 0,
+        "output": "uk.co.dynacom.inix.watchlab.standalone: 1727",
+        "alive_after_3s": true
+       },
+       "uninstall": {
+        "exit": 0,
+        "gone": true
+       }
+      },
+      "bundle_id": "uk.co.dynacom.inix.watchlab.standalone",
+      "info": {
+       "MinimumOSVersion": "10.0",
+       "DTPlatformName": "watchsimulator",
+       "UIDeviceFamily": [
+        4
+       ],
+       "WKApplication": true,
+       "WKWatchOnly": true,
+       "WKCompanionAppBundleIdentifier": null,
+       "WKRunsIndependentlyOfCompanionApp": null,
+       "UIRequiredDeviceCapabilities": null
+      },
+      "codesign_display": "Executable=/private$TMP\nIdentifier=uk.co.dynacom.inix.watchlab.standalone\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=1119 flags=0x2(adhoc) hashes=28+3 location=embedded\nSignature=adhoc\nInfo.plist entries=21\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=4\nInternal requirements count=0 size=12",
+      "logs": {
+       "count": 501,
+       "head": [
+        "2026-10-23 05:23:43.777 A  installd[1459:2468] (CoreFoundation) Loading Preferences From System CFPrefsD",
+        "2026-10-23 05:23:43.994 Df installd[1459:2468] (MobileSystemServices) 0x102d2de40 main: Reboot detected",
+        "2026-10-23 05:23:43.994 Df installd[1459:2468] (MobileSystemServices) 0x102d2de40 MIIsBuildUpgrade: Did not find last build info; we must be upgrading from pre-8.0 or this is an erase install.",
+        "2026-10-23 05:23:43.997 Df installd[1459:2468] (MobileSystemServices) 0x102d2de40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/watchOS_23R353/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.0.simruntime/Con",
+        "2026-10-23 05:23:43.997 Df installd[1459:2468] (MobileSystemServices) 0x102d2de40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/watchOS_23R353/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.0.simruntime/Con",
+        "2026-10-23 05:23:43.997 Df installd[1459:2468] (MobileSystemServices) 0x102d2de40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/watchOS_23R353/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.0.simruntime/Con"
+       ],
+       "tail": [
+        "\t\t\t]> inheritanceManager:<RBClientInheritanceManager| >><RBConnectionClient| 1723 name:xpcservice<uk.co.dynacom.inix.watchlab.standalone.complication([osservice<com.apple.chronod>:1463])>{vt hash: 252186835}[uuid:50F8C05C-E1A5-447A-AE8C-D44DEFB212E3] entitleme",
+        "\t\t\t]> inheritanceManager:<RBClientInheritanceManager| >><RBConnectionClient| 1727 name:app<uk.co.dynacom.inix.watchlab.standalone((null))> entitlements:<RBEntitlements| [",
+        "2026-10-23 05:24:16.383 Df log[1791:0] [com.apple.log:] log run noninteractively, parent: 1326 (launchd_sim), args: 'log' 'show' '--last' '3m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"uk.co.dynacom.inix.watchlab.standalone\" OR process == \"inst"
+       ]
+      }
+     }
+    ],
+    "device_type": "Apple Watch Series 10 (46mm)",
+    "boot": {
+     "exit": 0,
+     "attempts": 1
+    },
+    "control_stock_app": {
+     "bundle": "com.apple.NanoSettings",
+     "exit": 0,
+     "output": "com.apple.NanoSettings: 1698"
+    }
+   },
+   "vision": {
+    "runtime": "visionOS 26.0",
+    "cases": [
+     {
+      "case": "visionos",
+      "kind": "vision",
+      "ipa": "VisionLab-xrsimulator.ipa",
+      "steps": {
+       "codesign_verify_app": {
+        "exit": 0,
+        "output": "w60n8rdr0wtm0000gn/T/inix267-61a9rd5z/Payload/VisionLab.app: valid on disk\n$TMP satisfies its Designated Requirement"
+       },
+       "install": {
+        "exit": 0,
+        "output": ""
+       },
+       "listed_after_install": true,
+       "container": {
+        "exit": 0,
+        "path_found": true
+       },
+       "launch": {
+        "exit": 124,
+        "output": "timed out after 90s: xcrun simctl launch 17FBF712-8207-40B7-B3D6-7258538C84C4 uk.co.dynacom.inix.visionoslab",
+        "alive_after_3s": false,
+        "spawn": {
+         "exit": 124,
+         "output": "timed out after 30s: xcrun simctl spawn 17FBF712-8207-40B7-B3D6-7258538C84C4 $TMP"
+        }
+       },
+       "uninstall": {
+        "exit": 124,
+        "gone": true
+       }
+      },
+      "bundle_id": "uk.co.dynacom.inix.visionoslab",
+      "info": {
+       "MinimumOSVersion": "26.0",
+       "DTPlatformName": "xrsimulator",
+       "UIDeviceFamily": [
+        7
+       ],
+       "WKApplication": null,
+       "WKWatchOnly": null,
+       "WKCompanionAppBundleIdentifier": null,
+       "WKRunsIndependentlyOfCompanionApp": null,
+       "UIRequiredDeviceCapabilities": [
+        "arm64"
+       ]
+      },
+      "codesign_display": "Executable=/private$TMP\nIdentifier=uk.co.dynacom.inix.visionoslab\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20400 size=1271 flags=0x2(adhoc) hashes=33+3 location=embedded\nSignature=adhoc\nInfo.plist entries=20\nTeamIdentifier=not set\nSealed Resources version=2 rules=10 files=3\nInternal requirements count=0 size=12",
+      "logs": {
+       "count": 408,
+       "head": [
+        "2026-10-23 05:24:59.549 A  installd[2168:3943] (CoreFoundation) Loading Preferences From User Session CFPrefsD",
+        "2026-10-23 05:25:00.508 Df installd[2168:3943] (MobileSystemServices) 0x102905e40 main: Reboot detected",
+        "2026-10-23 05:25:00.509 Df installd[2168:3943] (MobileSystemServices) 0x102905e40 MIIsBuildUpgrade: Did not find last build info; we must be upgrading from pre-8.0 or this is an erase install.",
+        "2026-10-23 05:25:00.523 Df installd[2168:3943] (MobileSystemServices) 0x102905e40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/",
+        "2026-10-23 05:25:00.527 Df installd[2168:3943] (MobileSystemServices) 0x102905e40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/",
+        "2026-10-23 05:25:00.534 Df installd[2168:3943] (MobileSystemServices) 0x102905e40 MICreateCFBundle: 310: Info.plist missing at /Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime/Contents/"
+       ],
+       "tail": [
+        "2026-10-23 05:25:38.492 Df appstored[2260:3f8a] [com.apple.appinstallation:TransactionLog] uk.co.dynacom.inix.visionoslab/Unknown Persona:5:8:3:1:applicationsDidInstall <LSApplicationProxy: 0x60000370cd80> uk.co.dynacom.inix.visionoslab file://$TMP",
+        "2026-10-23 05:25:55.712 Df appleaccountd[2140:38f5] [com.apple.appleaccount:daemon] Dataclass App Install Observer - Ignoring [\"uk.co.dynacom.inix.visionoslab\"]",
+        "2026-10-23 05:27:40.652 Df log[3322:0] [com.apple.log:] log run noninteractively, parent: 1857 (launchd_sim), args: 'log' 'show' '--last' '3m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"uk.co.dynacom.inix.visionoslab\" OR process == \"installd\" OR"
+       ]
+      }
+     }
+    ],
+    "device_type": "Apple Vision Pro",
+    "boot": {
+     "exit": 0,
+     "attempts": 1
+    },
+    "control_stock_app": {
+     "bundle": "com.apple.Preferences",
+     "exit": 5,
+     "output": "apple.Preferences.\nThe system shell (SurfBoard:2027) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to open \"com.apple.Preferences\" failed. The system shell (SurfBoard:2027) probably crashed.\n\tThe system shell (SurfBoard:2027) probably crashed."
+    }
+   }
+  },
+  "summary": {
+   "watchos-only": "met",
+   "visionos": "not met"
+  }
+ },
+ "pair": {
+  "host": "26.0",
+  "xcode": "Xcode 26.0 Build version 17A324",
+  "ios_runtime": "iOS 26.0",
+  "watchos_runtime": "watchOS 26.0",
+  "cases": [
+   {
+    "case": "pair-real-noents",
+    "steps": {
+     "codesign_phone": {
+      "exit": 0,
+      "output": "tm0000gn/T/inix179-dtax3wki/Payload/CompanionPhone.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "codesign_watch": {
+      "exit": 0,
+      "output": ".app/Watch/CompanionWatch.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "install_phone": {
+      "exit": 0,
+      "output": ""
+     },
+     "watch_app_on_paired_watch_after_phone_install": {
+      "present": false,
+      "waited_s": 45
+     },
+     "install_watch_directly": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch_phone": {
+      "exit": 0,
+      "output": "dev.inix.throwaway: 7092",
+      "alive_after_3s": true
+     },
+     "launch_watch": {
+      "exit": 0,
+      "output": "dev.inix.throwaway.watchkitapp: 7102",
+      "alive_after_3s": true
+     }
+    },
+    "phone": "dev.inix.throwaway",
+    "watch": "dev.inix.throwaway.watchkitapp",
+    "watch_keys": {
+     "WKApplication": true,
+     "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+     "WKRunsIndependentlyOfCompanionApp": null,
+     "WKWatchOnly": null
+    },
+    "wc_log": {
+     "phone": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+      "(Foundation) INIX-WC received channel=context id=watch seq=11",
+      "(Foundation) INIX-WC received channel=context id=watch seq=15",
+      "(Foundation) INIX-WC received channel=context id=watch seq=19",
+      "(Foundation) INIX-WC received channel=context id=watch seq=23",
+      "(Foundation) INIX-WC received channel=context id=watch seq=3",
+      "(Foundation) INIX-WC received channel=context id=watch seq=7",
+      "(Foundation) INIX-WC received channel=message id=watch seq=1",
+      "(Foundation) INIX-WC received channel=message id=watch seq=13",
+      "(Foundation) INIX-WC received channel=message id=watch seq=17",
+      "(Foundation) INIX-WC received channel=message id=watch seq=21",
+      "(Foundation) INIX-WC received channel=message id=watch seq=5",
+      "(Foundation) INIX-WC received channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=context id=phone seq=11",
+      "(Foundation) INIX-WC send channel=context id=phone seq=15",
+      "(Foundation) INIX-WC send channel=context id=phone seq=19",
+      "(Foundation) INIX-WC send channel=context id=phone seq=23",
+      "(Foundation) INIX-WC send channel=context id=phone seq=3",
+      "(Foundation) INIX-WC send channel=context id=phone seq=7",
+      "(Foundation) INIX-WC send channel=file id=phone seq=12",
+      "(Foundation) INIX-WC send channel=file id=phone seq=16",
+      "(Foundation) INIX-WC send channel=file id=phone seq=20",
+      "(Foundation) INIX-WC send channel=file id=phone seq=24",
+      "(Foundation) INIX-WC send channel=file id=phone seq=4",
+      "(Foundation) INIX-WC send channel=file id=phone seq=8",
+      "(Foundation) INIX-WC send channel=message id=phone seq=1",
+      "(Foundation) INIX-WC send channel=message id=phone seq=13",
+      "(Foundation) INIX-WC send channel=message id=phone seq=17",
+      "(Foundation) INIX-WC send channel=message id=phone seq=21",
+      "(Foundation) INIX-WC send channel=message id=phone seq=5",
+      "(Foundation) INIX-WC send channel=message id=phone seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5542 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ],
+     "watch": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC send channel=context id=watch seq=11",
+      "(Foundation) INIX-WC send channel=context id=watch seq=15",
+      "(Foundation) INIX-WC send channel=context id=watch seq=19",
+      "(Foundation) INIX-WC send channel=context id=watch seq=23",
+      "(Foundation) INIX-WC send channel=context id=watch seq=3",
+      "(Foundation) INIX-WC send channel=context id=watch seq=7",
+      "(Foundation) INIX-WC send channel=file id=watch seq=12",
+      "(Foundation) INIX-WC send channel=file id=watch seq=16",
+      "(Foundation) INIX-WC send channel=file id=watch seq=20",
+      "(Foundation) INIX-WC send channel=file id=watch seq=24",
+      "(Foundation) INIX-WC send channel=file id=watch seq=4",
+      "(Foundation) INIX-WC send channel=file id=watch seq=8",
+      "(Foundation) INIX-WC send channel=message id=watch seq=1",
+      "(Foundation) INIX-WC send channel=message id=watch seq=13",
+      "(Foundation) INIX-WC send channel=message id=watch seq=17",
+      "(Foundation) INIX-WC send channel=message id=watch seq=21",
+      "(Foundation) INIX-WC send channel=message id=watch seq=5",
+      "(Foundation) INIX-WC send channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5908 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ]
+    }
+   },
+   {
+    "case": "pair-standin-independent",
+    "steps": {
+     "codesign_phone": {
+      "exit": 0,
+      "output": "tm0000gn/T/inix179-ml0i3tql/Payload/CompanionPhone.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "codesign_watch": {
+      "exit": 0,
+      "output": ".app/Watch/CompanionWatch.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "install_phone": {
+      "exit": 0,
+      "output": ""
+     },
+     "watch_app_on_paired_watch_after_phone_install": {
+      "present": false,
+      "waited_s": 47
+     },
+     "install_watch_directly": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch_phone": {
+      "exit": 0,
+      "output": "dev.inix.throwaway: 7802",
+      "alive_after_3s": true
+     },
+     "launch_watch": {
+      "exit": 0,
+      "output": "dev.inix.throwaway.watchkitapp: 7887",
+      "alive_after_3s": true
+     }
+    },
+    "phone": "dev.inix.throwaway",
+    "watch": "dev.inix.throwaway.watchkitapp",
+    "watch_keys": {
+     "WKApplication": true,
+     "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+     "WKRunsIndependentlyOfCompanionApp": true,
+     "WKWatchOnly": null
+    },
+    "wc_log": {
+     "phone": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=watch seq=11",
+      "(Foundation) INIX-WC received channel=context id=watch seq=15",
+      "(Foundation) INIX-WC received channel=context id=watch seq=19",
+      "(Foundation) INIX-WC received channel=context id=watch seq=23",
+      "(Foundation) INIX-WC received channel=context id=watch seq=3",
+      "(Foundation) INIX-WC received channel=context id=watch seq=7",
+      "(Foundation) INIX-WC received channel=message id=watch seq=1",
+      "(Foundation) INIX-WC received channel=message id=watch seq=13",
+      "(Foundation) INIX-WC received channel=message id=watch seq=17",
+      "(Foundation) INIX-WC received channel=message id=watch seq=21",
+      "(Foundation) INIX-WC received channel=message id=watch seq=5",
+      "(Foundation) INIX-WC received channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=context id=phone seq=11",
+      "(Foundation) INIX-WC send channel=context id=phone seq=15",
+      "(Foundation) INIX-WC send channel=context id=phone seq=19",
+      "(Foundation) INIX-WC send channel=context id=phone seq=23",
+      "(Foundation) INIX-WC send channel=context id=phone seq=3",
+      "(Foundation) INIX-WC send channel=context id=phone seq=7",
+      "(Foundation) INIX-WC send channel=file id=phone seq=12",
+      "(Foundation) INIX-WC send channel=file id=phone seq=16",
+      "(Foundation) INIX-WC send channel=file id=phone seq=20",
+      "(Foundation) INIX-WC send channel=file id=phone seq=24",
+      "(Foundation) INIX-WC send channel=file id=phone seq=4",
+      "(Foundation) INIX-WC send channel=file id=phone seq=8",
+      "(Foundation) INIX-WC send channel=message id=phone seq=1",
+      "(Foundation) INIX-WC send channel=message id=phone seq=13",
+      "(Foundation) INIX-WC send channel=message id=phone seq=17",
+      "(Foundation) INIX-WC send channel=message id=phone seq=21",
+      "(Foundation) INIX-WC send channel=message id=phone seq=5",
+      "(Foundation) INIX-WC send channel=message id=phone seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5542 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ],
+     "watch": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC activation state=2 reachable=1 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=phone seq=11",
+      "(Foundation) INIX-WC received channel=context id=phone seq=15",
+      "(Foundation) INIX-WC received channel=context id=phone seq=19",
+      "(Foundation) INIX-WC received channel=context id=phone seq=23",
+      "(Foundation) INIX-WC received channel=context id=phone seq=7",
+      "(Foundation) INIX-WC received channel=message id=phone seq=13",
+      "(Foundation) INIX-WC received channel=message id=phone seq=17",
+      "(Foundation) INIX-WC received channel=message id=phone seq=21",
+      "(Foundation) INIX-WC received channel=message id=phone seq=5",
+      "(Foundation) INIX-WC received channel=message id=phone seq=9",
+      "(Foundation) INIX-WC send channel=context id=watch seq=11",
+      "(Foundation) INIX-WC send channel=context id=watch seq=15",
+      "(Foundation) INIX-WC send channel=context id=watch seq=19",
+      "(Foundation) INIX-WC send channel=context id=watch seq=23",
+      "(Foundation) INIX-WC send channel=context id=watch seq=3",
+      "(Foundation) INIX-WC send channel=context id=watch seq=7",
+      "(Foundation) INIX-WC send channel=file id=watch seq=12",
+      "(Foundation) INIX-WC send channel=file id=watch seq=16",
+      "(Foundation) INIX-WC send channel=file id=watch seq=20",
+      "(Foundation) INIX-WC send channel=file id=watch seq=24",
+      "(Foundation) INIX-WC send channel=file id=watch seq=4",
+      "(Foundation) INIX-WC send channel=file id=watch seq=8",
+      "(Foundation) INIX-WC send channel=message id=watch seq=1",
+      "(Foundation) INIX-WC send channel=message id=watch seq=13",
+      "(Foundation) INIX-WC send channel=message id=watch seq=17",
+      "(Foundation) INIX-WC send channel=message id=watch seq=21",
+      "(Foundation) INIX-WC send channel=message id=watch seq=5",
+      "(Foundation) INIX-WC send channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5908 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ]
+    }
+   },
+   {
+    "case": "pair-standin",
+    "steps": {
+     "codesign_phone": {
+      "exit": 0,
+      "output": "tm0000gn/T/inix179-fnm182qf/Payload/CompanionPhone.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "codesign_watch": {
+      "exit": 0,
+      "output": ".app/Watch/CompanionWatch.app: valid on disk\n$TMP satisfies its Designated Requirement"
+     },
+     "install_phone": {
+      "exit": 0,
+      "output": ""
+     },
+     "watch_app_on_paired_watch_after_phone_install": {
+      "present": false,
+      "waited_s": 47
+     },
+     "install_watch_directly": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch_phone": {
+      "exit": 0,
+      "output": "dev.inix.throwaway: 8561",
+      "alive_after_3s": true
+     },
+     "launch_watch": {
+      "exit": 0,
+      "output": "dev.inix.throwaway.watchkitapp: 8569",
+      "alive_after_3s": true
+     }
+    },
+    "phone": "dev.inix.throwaway",
+    "watch": "dev.inix.throwaway.watchkitapp",
+    "watch_keys": {
+     "WKApplication": true,
+     "WKCompanionAppBundleIdentifier": "dev.inix.throwaway",
+     "WKRunsIndependentlyOfCompanionApp": null,
+     "WKWatchOnly": null
+    },
+    "wc_log": {
+     "phone": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+      "(Foundation) INIX-WC reachable=0",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=watch seq=11",
+      "(Foundation) INIX-WC received channel=context id=watch seq=15",
+      "(Foundation) INIX-WC received channel=context id=watch seq=19",
+      "(Foundation) INIX-WC received channel=context id=watch seq=23",
+      "(Foundation) INIX-WC received channel=context id=watch seq=3",
+      "(Foundation) INIX-WC received channel=context id=watch seq=7",
+      "(Foundation) INIX-WC received channel=message id=watch seq=1",
+      "(Foundation) INIX-WC received channel=message id=watch seq=13",
+      "(Foundation) INIX-WC received channel=message id=watch seq=17",
+      "(Foundation) INIX-WC received channel=message id=watch seq=21",
+      "(Foundation) INIX-WC received channel=message id=watch seq=5",
+      "(Foundation) INIX-WC received channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=context id=phone seq=11",
+      "(Foundation) INIX-WC send channel=context id=phone seq=15",
+      "(Foundation) INIX-WC send channel=context id=phone seq=19",
+      "(Foundation) INIX-WC send channel=context id=phone seq=23",
+      "(Foundation) INIX-WC send channel=context id=phone seq=3",
+      "(Foundation) INIX-WC send channel=context id=phone seq=7",
+      "(Foundation) INIX-WC send channel=file id=phone seq=12",
+      "(Foundation) INIX-WC send channel=file id=phone seq=16",
+      "(Foundation) INIX-WC send channel=file id=phone seq=20",
+      "(Foundation) INIX-WC send channel=file id=phone seq=24",
+      "(Foundation) INIX-WC send channel=file id=phone seq=4",
+      "(Foundation) INIX-WC send channel=file id=phone seq=8",
+      "(Foundation) INIX-WC send channel=message id=phone seq=1",
+      "(Foundation) INIX-WC send channel=message id=phone seq=13",
+      "(Foundation) INIX-WC send channel=message id=phone seq=17",
+      "(Foundation) INIX-WC send channel=message id=phone seq=21",
+      "(Foundation) INIX-WC send channel=message id=phone seq=5",
+      "(Foundation) INIX-WC send channel=message id=phone seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=phone seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5542 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ],
+     "watch": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC activation state=2 reachable=1 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=phone seq=11",
+      "(Foundation) INIX-WC received channel=context id=phone seq=15",
+      "(Foundation) INIX-WC received channel=context id=phone seq=19",
+      "(Foundation) INIX-WC received channel=context id=phone seq=23",
+      "(Foundation) INIX-WC received channel=context id=phone seq=3",
+      "(Foundation) INIX-WC received channel=context id=phone seq=7",
+      "(Foundation) INIX-WC received channel=message id=phone seq=1",
+      "(Foundation) INIX-WC received channel=message id=phone seq=13",
+      "(Foundation) INIX-WC received channel=message id=phone seq=17",
+      "(Foundation) INIX-WC received channel=message id=phone seq=21",
+      "(Foundation) INIX-WC received channel=message id=phone seq=5",
+      "(Foundation) INIX-WC received channel=message id=phone seq=9",
+      "(Foundation) INIX-WC send channel=context id=watch seq=11",
+      "(Foundation) INIX-WC send channel=context id=watch seq=15",
+      "(Foundation) INIX-WC send channel=context id=watch seq=19",
+      "(Foundation) INIX-WC send channel=context id=watch seq=23",
+      "(Foundation) INIX-WC send channel=context id=watch seq=3",
+      "(Foundation) INIX-WC send channel=context id=watch seq=7",
+      "(Foundation) INIX-WC send channel=file id=watch seq=12",
+      "(Foundation) INIX-WC send channel=file id=watch seq=16",
+      "(Foundation) INIX-WC send channel=file id=watch seq=20",
+      "(Foundation) INIX-WC send channel=file id=watch seq=24",
+      "(Foundation) INIX-WC send channel=file id=watch seq=4",
+      "(Foundation) INIX-WC send channel=file id=watch seq=8",
+      "(Foundation) INIX-WC send channel=message id=watch seq=1",
+      "(Foundation) INIX-WC send channel=message id=watch seq=13",
+      "(Foundation) INIX-WC send channel=message id=watch seq=17",
+      "(Foundation) INIX-WC send channel=message id=watch seq=21",
+      "(Foundation) INIX-WC send channel=message id=watch seq=5",
+      "(Foundation) INIX-WC send channel=message id=watch seq=9",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=10",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=14",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=18",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=2",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=22",
+      "(Foundation) INIX-WC send channel=userInfo id=watch seq=6",
+      "[com.apple.log:] log run noninteractively, parent: 5908 (launchd_sim), args: 'log' 'show' '--last' '4m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"INIX-WC\"'"
+     ]
+    }
+   }
+  ],
+  "watch_device": "Apple Watch Series 11 (46mm)",
+  "boot_phone": 0,
+  "boot_watch": 0,
+  "control": {
+   "bundle": "uk.co.dynacom.inix.ioslab",
+   "install": 0,
+   "launch": 0,
+   "output": "uk.co.dynacom.inix.ioslab: 6648"
+  }
+ }
+}

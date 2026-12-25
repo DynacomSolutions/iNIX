@@ -1,0 +1,227 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-053",
+ "created_utc": "2026-10-18T01:50:11Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "35ca2347e2e0161c8725e650374d0327ae062261",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "ioslab-simulator-min26",
+   "kind": "fixture",
+   "sha256": "ec83a0ac18aed3acb4f991d4a83dcfacc814598b6b02ceeb7a2a75d3456660aa",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/ios-ipados-lab built for the iOS simulator on Linux by scripts/ios-lab (6.INIX-029); Info.plist MinimumOSVersion and the LC_BUILD_VERSION minos field patched from 27.0 to 26.0 so the iOS 26.0 simulator accepts it; no recompilation",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "runtime-class-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/selftest_runtime.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T01:50:10Z",
+   "log_sha256": "79c9917941f641615dc7bc4a0826a58144908c99991298eb76019b2a77cac58b",
+   "log_sanitised": true
+  },
+  {
+   "id": "runner-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T01:50:10Z",
+   "log_sha256": "7d6e59f8673aa9d613fb65b59f052e4a62e14e978cfb3fcd48a8c0cc80f26333",
+   "log_sanitised": true
+  },
+  {
+   "id": "shared-core-swift-test",
+   "argv": [
+    "swift",
+    "test",
+    "--package-path",
+    "examples/shared-core",
+    "--scratch-path",
+    "{work}/shared-core-build"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T01:40:40Z",
+   "log_sha256": "d4a66c604cffc58eca5b6f57544231440e84f265d3cd002a98f9b72cdad2cdfe",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-lifecycle-api",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/runner/runtime.py",
+    "simctl",
+    "--artefact",
+    "examples/runtime-artefacts/IOSLab-iphonesimulator-arm64-min26.zip",
+    "--sha256",
+    "ec83a0ac18aed3acb4f991d4a83dcfacc814598b6b02ceeb7a2a75d3456660aa",
+    "--bundle-id",
+    "uk.co.dynacom.inix.ioslab",
+    "--asserts",
+    "lifecycle,api"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T01:48:19Z",
+   "log_sha256": "1d56c20bbe68cefd859f31d1eab3eb75ff1819b3744950a2fcfe2d97947d878a",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "manifest",
+   "path": "scripts/runner/manifest.json",
+   "sha256": "51c989e264c16a340e256aa94864361498d71ce2cf6ca6cb26b5ae23f9ee860d"
+  },
+  {
+   "id": "sim-results",
+   "path": "docs/research/artifacts/inix-053-sim-results.json",
+   "sha256": "195d10d23c51086cde1c2914cb5935223c88b8a9de3e6b2670ba5f5ff14adb57"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "runtime-class-selftest",
+    "runner-selftest",
+    "shared-core-swift-test"
+   ],
+   "output_ids": [
+    "manifest"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is built; the runtime class refuses to build."
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is built."
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is built."
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The artefact was packaged by 6.INIX-029."
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "The VM re-signs the unpacked copy ad hoc; real signing is 8.INIX-040."
+  },
+  "runtime": {
+   "status": "pass",
+   "command_ids": [
+    "ios-sim-lifecycle-api"
+   ],
+   "output_ids": [
+    "sim-results"
+   ],
+   "reason": "Lifecycle (launch, terminate, uninstall) and API (installed bundle identifier) assertions only, on the iOS 26.0 simulator, iPhone 17, hosted macOS 26.0 VM. UI and hardware assertions, iOS 27 and physical devices were not run.",
+   "executor": {
+    "kind": "apple-hardware-host",
+    "artefact_output_ids": [
+     "sim-results"
+    ]
+   }
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Out of scope."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-runtime-rebuild-rejected",
+   "stage": "source_inspection",
+   "description": "an apple-runtime cell whose command would rebuild (xcodebuild, swiftc, a build script, --build) is rejected at manifest load",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "would rebuild the application",
+   "result": "pass"
+  },
+  {
+   "id": "neg-artefact-hash-mismatch",
+   "stage": "source_inspection",
+   "description": "a declared artefact sha256 that differs from the file fails the cell, with no Apple host needed",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "artefact sha256 mismatch",
+   "result": "pass"
+  },
+  {
+   "id": "neg-runtime-record-incomplete",
+   "stage": "source_inspection",
+   "description": "a runtime record without OS version, device model, the declared artefact hash or a passing declared assertion is rejected, and the collector rejects an apple-runtime pass without them",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "without OS version",
+   "result": "pass"
+  },
+  {
+   "id": "neg-portable-with-runtime",
+   "stage": "source_inspection",
+   "description": "a portable cell carrying a runtime block is rejected",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "portable cell has a runtime block",
+   "result": "pass"
+  },
+  {
+   "id": "neg-runtime-offline-kind",
+   "stage": "source_inspection",
+   "description": "an apple-runtime cell of kind offline is rejected",
+   "command_id": "runtime-class-selftest",
+   "expected_failure": "must be kind toolchain",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "The runner now has portable and apple-runtime classes; the apple-runtime cell ios-sim-lifecycle-api passed lifecycle and API assertions on the iOS 26.0 simulator (iPhone 17) of a macOS 26.0 VM, recording OS, model and artefact hash. UI, hardware, iOS 27, physical devices and other platforms are not run (10.INIX-257, 10.INIX-258, 10.INIX-259). Negatives as expected: 5/5."
+ }
+}

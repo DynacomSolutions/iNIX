@@ -1,0 +1,96 @@
+identifier "com.example.app"
+certificate leaf[subject.CN] = "Apple Development: x (ABC)"
+certificate leaf[subject.OU] = ABCDE12345
+certificate leaf[subject.CN] = "a\"b\\c"
+certificate 1[subject.CN] = "x"
+certificate 2[subject.CN] = "x"
+certificate root[subject.CN] = "x"
+certificate leaf[subject.CN] exists
+certificate leaf[subject.CN] absent
+certificate leaf[subject.CN] = "x*"
+certificate leaf[subject.CN] = "*x"
+certificate leaf[subject.CN] = "*x*"
+certificate leaf[subject.CN] = "*"
+certificate leaf[subject.CN] < "m"
+certificate leaf[subject.CN] > "m"
+certificate leaf[subject.CN] <= "m"
+certificate leaf[subject.CN] >= "m"
+certificate leaf[subject.CN] != "m"
+certificate leaf[subject.CN] ~ "m"
+certificate leaf[subject.CN] = H"00"
+certificate leaf[field.1.2.840.113635.100.6.1.13] exists
+certificate 1[field.1.2.840.113635.100.6.2.6] exists
+certificate leaf[field.1.2.840.113635.100.6.1.13] = "x"
+certificate leaf[field.2.5.4.3] exists
+certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */
+certificate leaf[subject.C] = "US"
+certificate leaf[email] = "a@b"
+certificate leaf[timestamp.1.2.3] < timestamp "2020-01-01T00:00:00Z"
+info[CFBundleIdentifier] = "com.example"
+info["CFBundleIdentifier"] = "com.example"
+info[CFBundleVersion] exists
+info[CFBundleVersion] absent
+info[CFBundleVersion] = 1
+info[CFBundleVersion] = "1*"
+info[CFBundleVersion] < "5"
+info[A] = "b" and info[C] = "d"
+entitlement["com.apple.security.app-sandbox"] exists
+entitlement[com.apple.security.app-sandbox] exists
+entitlement["com.apple.security.app-sandbox"] = true
+entitlement["com.apple.security.app-sandbox"] = "yes"
+entitlement["com.apple.x"] absent
+entitlement["com.apple.x"] = "a*"
+entitlement["com.apple.x"] < "z"
+!entitlement["com.apple.x"] exists
+anchor H"000102030405060708090a0b0c0d0e0f10111213"
+anchor = H"000102030405060708090a0b0c0d0e0f10111213"
+anchor leaf H"000102030405060708090a0b0c0d0e0f10111213"
+certificate leaf = H"000102030405060708090a0b0c0d0e0f10111213"
+certificate 1 = H"000102030405060708090a0b0c0d0e0f10111213"
+certificate root = H"000102030405060708090a0b0c0d0e0f10111213"
+certificate anchor = H"000102030405060708090a0b0c0d0e0f10111213"
+anchor H"0001"
+anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */
+anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[subject.OU] = "TEAM123456"
+identifier "x" and anchor apple generic and certificate leaf[subject.OU] = "T" and info[A] = "b" or entitlement[e] exists
+cdhash H"000102030405060708090a0b0c0d0e0f10111213"
+anchor apple
+anchor apple generic
+certificate leaf[subject.O] = "o"
+certificate leaf[subject.L] = "o"
+certificate leaf[subject.ST] = "o"
+certificate leaf[subject.D] = "o"
+certificate leaf[subject.SN] = "o"
+certificate leaf[subject.STREET] = "o"
+certificate leaf[subject.UID] = "o"
+certificate leaf[subject.DC] = "o"
+certificate leaf[subject.emailAddress] = "o"
+certificate leaf[subject.cn] = "o"
+certificate leaf[subject.XX] = "o"
+certificate leaf[issuer.CN] = "o"
+certificate leaf[foo] = "o"
+certificate leaf[subject.CN]="o"
+info[A]="b"
+info[A] = ""
+info[Foo-Bar] exists
+info[Foo.Bar] exists
+info["Foo.Bar"] = "x"
+info[A] = foo.bar
+info[A] = foo-bar
+info[A] = true
+entitlement[e.f] exists
+entitlement["a"] = "x"
+certificate leaf[field.1.2.840.113635.100.6.1.13.99999] exists
+certificate leaf[field.1.2] exists
+certificate leaf[field.1] exists
+certificate leaf[field.abc] exists
+certificate leaf[field.2.999.3] exists
+certificate leaf[field.1.2.840.113635.100.6.1.13]
+certificate 0[subject.CN] = "x"
+certificate 99999[subject.CN] = "x"
+certificate -1[subject.CN] = "x"
+certificate leaf [subject.CN] = "x"
+certificate leaf[ subject.CN ] = "x"
+anchor[subject.CN] = "x"
+certificate leaf[subject.CN] = "x" and anchor apple
+(certificate leaf[subject.CN] = "x")

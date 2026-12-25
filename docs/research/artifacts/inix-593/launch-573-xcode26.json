@@ -1,0 +1,138 @@
+{
+ "cases": [
+  {
+   "case": "ios_lab",
+   "install_exit": 16,
+   "install_output": "-8C8B-33D8BFEAB765$TMP/IOSLab.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201ciOS Lab\u201d Requires a Newer Version of iOS\n\tYou need to update this iPhone to iOS 27.0 to install this app.",
+   "kind": "ios"
+  },
+  {
+   "case": "ios_lab:ios",
+   "expect": "refuse",
+   "install_exit": 16,
+   "install_output": "-8C8B-33D8BFEAB765$TMP/IOSLab.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201ciOS Lab\u201d Requires a Newer Version of iOS\n\tYou need to update this iPhone to iOS 27.0 to install this app.",
+   "kind": "ios"
+  },
+  {
+   "case": "ios_extensions",
+   "install_exit": 16,
+   "install_output": "D-8C8B-33D8BFEAB765$TMP/IOSExt.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201cIOSExt\u201d Requires a Newer Version of iOS\n\tYou need to update this iPhone to iOS 27.0 to install this app.",
+   "kind": "ios"
+  },
+  {
+   "case": "ios_extensions:ios",
+   "expect": "refuse",
+   "install_exit": 16,
+   "install_output": "D-8C8B-33D8BFEAB765$TMP/IOSExt.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201cIOSExt\u201d Requires a Newer Version of iOS\n\tYou need to update this iPhone to iOS 27.0 to install this app.",
+   "kind": "ios"
+  },
+  {
+   "alive": true,
+   "case": "watch_companion|ios",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.companion: 3407"
+  },
+  {
+   "alive": true,
+   "case": "ui_probes",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.uiprobe: 3489"
+  },
+  {
+   "alive": false,
+   "case": "persist_net",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 1,
+   "output": "t.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"uk.co.dynacom.inix.persistnet\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace).",
+   "spawn_exit": 163,
+   "spawn_output": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=163):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=163):\n\tSecurity policy issue"
+  },
+  {
+   "alive": false,
+   "case": "media_hw_probes",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "ios",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.mhw.coregraphics: 3725"
+  },
+  {
+   "case": "tvos_lab",
+   "install_exit": 16,
+   "install_output": "D-2C77E235D345$TMP/TVLab.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201ctvOS Lab\u201d Requires a Newer Version of tvOS\n\tYou need to update this Apple TV to tvOS 27.0 to install this app.",
+   "kind": "tvos"
+  },
+  {
+   "case": "tvos_lab:tvos",
+   "expect": "refuse",
+   "install_exit": 16,
+   "install_output": "D-2C77E235D345$TMP/TVLab.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201ctvOS Lab\u201d Requires a Newer Version of tvOS\n\tYou need to update this Apple TV to tvOS 27.0 to install this app.",
+   "kind": "tvos"
+  },
+  {
+   "alive": true,
+   "case": "watch_companion|watch",
+   "install_exit": 0,
+   "install_output": "",
+   "kind": "watch",
+   "launch_exit": 0,
+   "output": "uk.co.dynacom.inix.companion.watchkitapp: 4449"
+  },
+  {
+   "alive": false,
+   "case": "macos_lab:mac",
+   "kind": "mac",
+   "launch_exit": -6,
+   "signal": "SIGABRT",
+   "stderr": "eKit' (no such file), '/System/Volumes/Preboot/Cryptexes/OS/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit' (no such file), '/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit' (no such file, not in dyld cache)\n"
+  },
+  {
+   "alive": true,
+   "case": "ui_probes:mac",
+   "kind": "mac",
+   "launch_exit": 0
+  },
+  {
+   "alive": false,
+   "amfi_log": [
+    "2026-10-30 10:34:20.122 E  taskgated-helper[3630:471c] [com.apple.ManagedClient:ProvisioningProfiles] Disallowing uk.co.dynacom.inix.persistnet because no eligible provisioning profiles found",
+    "2026-10-30 10:34:20.122 Df amfid[102:4717] $TMP/Probe.app/Contents/MacOS/Probe not valid: Error Domain=AppleMobileFileIntegrityError Code=-413 \"No matching profile found\" UserInfo={NSURL=file",
+    "2026-10-30 10:34:20.122 Df kernel[0:68a8] (AppleMobileFileIntegrity) AMFI: bailing out because of restricted entitlements."
+   ],
+   "case": "persist_net:mac",
+   "kind": "mac",
+   "launch_exit": -9,
+   "signal": "SIGKILL"
+  },
+  {
+   "alive": false,
+   "amfi_log": [
+    "2026-10-30 10:34:20.122 Df kernel[0:68a8] (AppleMobileFileIntegrity) AMFI: bailing out because of restricted entitlements."
+   ],
+   "case": "media_hw_probes:mac",
+   "kind": "mac",
+   "launch_exit": 0
+  },
+  {
+   "case": "visionos_lab:vision",
+   "kind": "vision",
+   "refused": "visionOS has no simulator that launches an app (the visionOS simulator answers SurfBoard crashed, 10.INIX-396); the device build is refused without a launch"
+  }
+ ],
+ "host": "26.5",
+ "runtimes": {
+  "ios": "iOS 26.0",
+  "tvos": "tvOS 26.0",
+  "watch": "watchOS 26.0"
+ },
+ "source": "run 41098822407 (11.INIX-573, PR #594)",
+ "xcode": "Xcode 26.0 Build version 17A324"
+}

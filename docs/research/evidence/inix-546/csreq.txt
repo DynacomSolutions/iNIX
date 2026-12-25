@@ -1,0 +1,97 @@
+ok   1 identifier "com.example.app" same as Xcode 26
+ok   2 certificate leaf[subject.CN] = "Apple Development: x (ABC)" same as Xcode 26
+ok   3 certificate leaf[subject.OU] = ABCDE12345 same as Xcode 26
+ok   4 certificate leaf[subject.CN] = "a\"b\\c" same as Xcode 26
+ok   5 certificate 1[subject.CN] = "x" same as Xcode 26
+ok   6 certificate 2[subject.CN] = "x" same as Xcode 26
+ok   7 certificate root[subject.CN] = "x" same as Xcode 26
+ok   8 certificate leaf[subject.CN] exists same as Xcode 26
+ok   9 certificate leaf[subject.CN] absent same as Xcode 26
+ok   10 certificate leaf[subject.CN] = "x*" same as Xcode 26
+ok   11 certificate leaf[subject.CN] = "*x" same as Xcode 26
+ok   12 certificate leaf[subject.CN] = "*x*" same as Xcode 26
+ok   13 certificate leaf[subject.CN] = "*" same as Xcode 26
+ok   14 certificate leaf[subject.CN] < "m" same as Xcode 26
+ok   15 certificate leaf[subject.CN] > "m" same as Xcode 26
+ok   16 certificate leaf[subject.CN] <= "m" same as Xcode 26
+ok   17 certificate leaf[subject.CN] >= "m" same as Xcode 26
+ok   18 certificate leaf[subject.CN] != "m" same as Xcode 26
+ok   19 certificate leaf[subject.CN] ~ "m" same as Xcode 26
+ok   20 certificate leaf[subject.CN] = H"00" same as Xcode 26
+ok   21 certificate leaf[field.1.2.840.113635.100.6.1.13] exists same as Xcode 26
+ok   22 certificate 1[field.1.2.840.113635.100.6.2.6] exists same as Xcode 26
+ok   23 certificate leaf[field.1.2.840.113635.100.6.1.13] = "x" same as Xcode 26
+ok   24 certificate leaf[field.2.5.4.3] exists same as Xcode 26
+ok   25 certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ same as Xcode 26
+ok   26 certificate leaf[subject.C] = "US" same as Xcode 26
+ok   27 certificate leaf[email] = "a@b" same as Xcode 26
+ok   28 certificate leaf[timestamp.1.2.3] < timestamp "2020-01-01T00:00:00Z" same as Xcode 26  [refused on purpose: timestamp comparison (opCertFieldDate) not implemented]
+ok   29 info[CFBundleIdentifier] = "com.example" same as Xcode 26
+ok   30 info["CFBundleIdentifier"] = "com.example" same as Xcode 26
+ok   31 info[CFBundleVersion] exists same as Xcode 26
+ok   32 info[CFBundleVersion] absent same as Xcode 26
+ok   33 info[CFBundleVersion] = 1 same as Xcode 26
+ok   34 info[CFBundleVersion] = "1*" same as Xcode 26
+ok   35 info[CFBundleVersion] < "5" same as Xcode 26
+ok   36 info[A] = "b" and info[C] = "d" same as Xcode 26
+ok   37 entitlement["com.apple.security.app-sandbox"] exists same as Xcode 26
+ok   38 entitlement[com.apple.security.app-sandbox] exists same as Xcode 26
+ok   39 entitlement["com.apple.security.app-sandbox"] = true same as Xcode 26
+ok   40 entitlement["com.apple.security.app-sandbox"] = "yes" same as Xcode 26
+ok   41 entitlement["com.apple.x"] absent same as Xcode 26
+ok   42 entitlement["com.apple.x"] = "a*" same as Xcode 26
+ok   43 entitlement["com.apple.x"] < "z" same as Xcode 26
+ok   44 !entitlement["com.apple.x"] exists same as Xcode 26
+ok   45 anchor H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   46 anchor = H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   47 anchor leaf H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   48 certificate leaf = H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   49 certificate 1 = H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   50 certificate root = H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   51 certificate anchor = H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   52 anchor H"0001" same as Xcode 26
+ok   53 anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ same as Xcode 26
+ok   54 anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[subject.OU] = "TEAM123456" same as Xcode 26
+ok   55 identifier "x" and anchor apple generic and certificate leaf[subject.OU] = "T" and info[A] = "b" or entitlement[e] exists same as Xcode 26
+ok   56 cdhash H"000102030405060708090a0b0c0d0e0f10111213" same as Xcode 26
+ok   57 anchor apple same as Xcode 26
+ok   58 anchor apple generic same as Xcode 26
+ok   59 certificate leaf[subject.O] = "o" same as Xcode 26
+ok   60 certificate leaf[subject.L] = "o" same as Xcode 26
+ok   61 certificate leaf[subject.ST] = "o" same as Xcode 26
+ok   62 certificate leaf[subject.D] = "o" same as Xcode 26
+ok   63 certificate leaf[subject.SN] = "o" same as Xcode 26
+ok   64 certificate leaf[subject.STREET] = "o" same as Xcode 26
+ok   65 certificate leaf[subject.UID] = "o" same as Xcode 26
+ok   66 certificate leaf[subject.DC] = "o" same as Xcode 26
+ok   67 certificate leaf[subject.emailAddress] = "o" same as Xcode 26
+ok   68 certificate leaf[subject.cn] = "o" same as Xcode 26
+ok   69 certificate leaf[subject.XX] = "o" same as Xcode 26
+ok   70 certificate leaf[issuer.CN] = "o" same as Xcode 26
+ok   71 certificate leaf[foo] = "o" same as Xcode 26
+ok   72 certificate leaf[subject.CN]="o" same as Xcode 26
+ok   73 info[A]="b" same as Xcode 26
+ok   74 info[A] = "" same as Xcode 26
+ok   75 info[Foo-Bar] exists same as Xcode 26
+ok   76 info[Foo.Bar] exists same as Xcode 26
+ok   77 info["Foo.Bar"] = "x" same as Xcode 26
+ok   78 info[A] = foo.bar same as Xcode 26
+ok   79 info[A] = foo-bar same as Xcode 26
+ok   80 info[A] = true same as Xcode 26
+ok   81 entitlement[e.f] exists same as Xcode 26
+ok   82 entitlement["a"] = "x" same as Xcode 26
+ok   83 certificate leaf[field.1.2.840.113635.100.6.1.13.99999] exists same as Xcode 26
+ok   84 certificate leaf[field.1.2] exists same as Xcode 26
+ok   85 certificate leaf[field.1] exists same as Xcode 26  [refused on purpose: csreq emits an empty OID for a one-arc or non-numeric field; refused as malformed]
+ok   86 certificate leaf[field.abc] exists same as Xcode 26  [refused on purpose: csreq emits an empty OID for a one-arc or non-numeric field; refused as malformed]
+ok   87 certificate leaf[field.2.999.3] exists same as Xcode 26
+ok   88 certificate leaf[field.1.2.840.113635.100.6.1.13] same as Xcode 26
+ok   89 certificate 0[subject.CN] = "x" same as Xcode 26
+ok   90 certificate 99999[subject.CN] = "x" same as Xcode 26
+ok   91 certificate -1[subject.CN] = "x" same as Xcode 26
+ok   92 certificate leaf [subject.CN] = "x" same as Xcode 26
+ok   93 certificate leaf[ subject.CN ] = "x" same as Xcode 26
+ok   94 anchor[subject.CN] = "x" same as Xcode 26
+ok   95 certificate leaf[subject.CN] = "x" and anchor apple same as Xcode 26
+ok   96 (certificate leaf[subject.CN] = "x") same as Xcode 26
+csreq: 96 cases, 0 differences

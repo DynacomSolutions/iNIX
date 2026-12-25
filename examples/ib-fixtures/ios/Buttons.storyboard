@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="BTN-ab">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="BTN-sc">
+            <objects>
+                <viewController id="BTN-ab" customClass="ButtonsViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="BTN-vw">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b1">
+                                <rect key="frame" x="20" y="80" width="120" height="35"/>
+                            <state key="normal" title="Button"/>
+                            <buttonConfiguration key="configuration" style="plain" title="Plain"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b2">
+                                <rect key="frame" x="20" y="130" width="120" height="35"/>
+                            <state key="normal" title="Button"/>
+                            <buttonConfiguration key="configuration" style="tinted" title="Tinted"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b3">
+                                <rect key="frame" x="20" y="180" width="120" height="35"/>
+                            <state key="normal" title="Button"/>
+                            <buttonConfiguration key="configuration" style="gray" title="Gray"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b4">
+                                <rect key="frame" x="20" y="230" width="120" height="35"/>
+                            <state key="normal" title="Legacy"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="roundedRect" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b5">
+                                <rect key="frame" x="20" y="280" width="120" height="35"/>
+                            <state key="normal" title="Rounded"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="custom" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b6">
+                                <rect key="frame" x="20" y="330" width="120" height="35"/>
+                            <state key="normal" title="Custom"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="infoLight" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b7">
+                                <rect key="frame" x="20" y="380" width="22" height="35"/>
+                            <state key="normal" title="Info"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="contactAdd" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b8">
+                                <rect key="frame" x="20" y="430" width="22" height="35"/>
+                            <state key="normal" title="Add"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="detailDisclosure" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BTN-b9">
+                                <rect key="frame" x="20" y="480" width="22" height="35"/>
+                            <state key="normal" title="Detail"/>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="BTN-sa"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="BTN-b1" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c1"/>
+                            <constraint firstItem="BTN-b2" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c2"/>
+                            <constraint firstItem="BTN-b3" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c3"/>
+                            <constraint firstItem="BTN-b4" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c4"/>
+                            <constraint firstItem="BTN-b5" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c5"/>
+                            <constraint firstItem="BTN-b6" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c6"/>
+                            <constraint firstItem="BTN-b7" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c7"/>
+                            <constraint firstItem="BTN-b8" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c8"/>
+                            <constraint firstItem="BTN-b9" firstAttribute="leading" secondItem="BTN-sa" secondAttribute="leading" constant="20" id="BTN-c9"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="BTN-fr" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0" y="0"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

@@ -1,0 +1,93 @@
+<p align="center"><img src="docs/brand/inix-icon.svg" width="128" height="128" alt="iNIX icon"></p>
+
+<h1 align="center">iNIX</h1>
+
+<p align="center">Build, run, test, sign, notarise, and distribute Apple apps on Linux without macOS runners.</p>
+
+## Overview
+
+iNIX runs Apple build, test, and distribution pipelines on Linux CI runners.
+It targets `arm64` for iOS, iPadOS, and macOS in consumer CI workflows.
+It also maintains Linux CI runtime coverage for tvOS, watchOS, and visionOS 27.0 simulators.
+
+## Quick Start
+
+You need a Linux host (`amd64`), and a Mac with Xcode to take the Apple SDKs from. iNIX contains no Apple files. The Apple licence terms for your copy of Xcode apply to them.
+
+1. Install the CLI on Linux (`amd64`) or macOS (`arm64`). The installer checks the SHA-256 of the download.
+
+   ```sh
+   curl -fsSL --proto '=https' https://github.com/DynacomSolutions/iNIX/releases/latest/download/install.sh | sh
+   ```
+
+2. Copy the SDKs, the Darwin root and the simulator runtime from your Mac into `~/.inix`. The Mac needs the CLI too.
+
+   ```sh
+   inix pull user@my-mac
+   ```
+
+   With no SSH access, run `inix pack` on the Mac, copy the archive, and run `inix pull ARCHIVE`. `--components sdks` takes only the SDKs, which are enough for builds.
+
+3. Check the result.
+
+   ```sh
+   inix doctor
+   ```
+
+4. Run a command in the iNIX container image. It has the compilers and the iNIX tools. Docker or Podman must be installed. Your project is mounted at `/workspace`, and `~/.inix` is mounted read-only.
+
+   ```sh
+   inix run -- inix doctor
+   ```
+
+Each release has build attestations. To check one: `gh attestation verify inix-linux-amd64.tar.gz --repo DynacomSolutions/iNIX`.
+
+`inix --help` lists every command. [SECURITY.md](SECURITY.md) says what iNIX does not isolate. Build only projects that you trust.
+
+## Capability Matrix
+
+### 1. Consumer CI Action (`.github/actions/setup` and `inix-xcodebuild`)
+
+The full action reads prebuilt inputs from a private registry of Dynacom Solutions, so it works only in that organisation. With a root from `inix pull` (input `root`), the components `swift` and `dxrun` work without a registry.
+
+| Area | Supported capabilities |
+| --- | --- |
+| Apple builds | iOS, iPadOS, and macOS `arm64` builds via SwiftPM, Cargo, Clang, and `inix-xcodebuild`. Optional `arm64e` and `arm64e.x1` slices for iOS device links. |
+| iOS simulator unit tests | Standalone XCTest and Swift Testing bundles via `sim-xctest`. App-hosted unit tests via `inix-xcodebuild test`. |
+| SpringBoard app launch and screenshots | Full-scene iOS simulator launch via `sim-launch --springboard`. Pixel-verified screenshots via `--screenshot`, `--io-screenshots`, and `simctl io screenshot`. |
+| CocoaPods | `pod install` and workspace builds via `inix-xcodebuild -workspace` for local `:path` pods. |
+| Tauri macOS and iOS | macOS `.app` builds, updater archives, and signed `.ipa` export via `cargo tauri ios build --export-method app-store-connect`. |
+| macOS runtime and WebView | `dxrun` macOS CLI execution, `launchd` agents via `launchctl`, `WKWebView` page specs and snapshots, Tauri `.app`/`.dmg` launch gated with `--require webview`, and `spctl --assess`. |
+
+### 2. Reusable Distribution Workflow (`.github/workflows/apple-distribute.yml`)
+
+| Area | Supported capabilities |
+| --- | --- |
+| macOS release | Developer ID signing, pure HFS+ `.dmg` packaging with Finder layout, notarisation, stapling, and offline Gatekeeper (`spctl`) verification via `release-macos`, `notarise`, and `verify`. |
+| iOS export and upload | Unsigned `.xcarchive` to signed `.ipa` export (`export`) and App Store Connect / TestFlight upload (`upload`). |
+| Upload boundary | App Store uploads stop at App Store Connect processing. Full App Review submission is not run yet. |
+
+### 3. iNIX CI-Verified Capabilities Not Yet Exposed via `inix-xcodebuild`
+
+| Area | CI-verified route |
+| --- | --- |
+| XCUITest and VoiceOver | iOS and tvOS (PineBoard) XCUITest via `scripts/darwinuser/xcuitest_run.py` and `sim-launch --xcuitest` (`xcuitest787-ios`, `xcuitest787-tvos`), plus VoiceOver XCUITest (`vo789`). |
+| Interactive simulator lanes | Live touch input (`siminput`), ShareSheet (`simaccept466-share`), and Mobile Safari (`simaccept466-safari`). |
+| Extended simulator runtimes | tvOS, watchOS, and visionOS 27.0 simulator runtimes (`simrt`, `vmrtsim`). |
+| Metal on Linux | AIR-to-SPIR-V shader translation and Vulkan/Lavapipe execution (`metal-linux.yml`), plus QuartzCore `default.metallib` and Lavapipe GPU blur in `backboardd` (`simgpu793`). |
+
+## Current Limits
+
+- `inix-xcodebuild test` runs unit tests only. XCUITest runs through `scripts/darwinuser/xcuitest_run.py`.
+- `inix-xcodebuild` supports `build` only for macOS destinations. macOS `test` and `archive` are not supported yet.
+- The consumer `setup` action exposes iOS, iPadOS, and macOS SDKs only. It does not bundle the Metal compiler yet.
+- Core ML runtime behaviour is unverified.
+- Public CocoaPods trunk repositories are untested. Only local `:path` pods are tested.
+- `OpenAppleMacrosServer` covers `SwiftUIMacros`, `FoundationModelsMacros`, and `PreviewsMacros` only. `SwiftData`, `TipKit`, `AppIntents`, and `#Predicate` are not covered in the consumer bundle yet.
+- App Store Review submission is unverified. Uploads stop at App Store Connect processing.
+
+## Documentation
+
+- [Consumer CI guide](docs/consumer-ci.md)
+- [Reusable Apple distribution workflow](.github/workflows/apple-distribute.yml)
+- [Platform and API capability matrix (INIX-038)](docs/research/inix-038-capability-matrix.md)

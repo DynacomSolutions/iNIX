@@ -1,0 +1,208 @@
+{
+ "host": {
+  "darling": null,
+  "dev_kvm": true,
+  "qemu-aarch64": "/usr/bin/qemu-aarch64",
+  "qemu-system-aarch64": "/usr/bin/qemu-system-aarch64"
+ },
+ "platforms": {
+  "AppleTVSimulator": {
+   "launchd_sim_trampoline_archs": [
+    "arm64",
+    "arm64e"
+   ],
+   "libSystem_tbd_targets": [
+    "x86_64-tvos-simulator",
+    "arm64-tvos-simulator"
+   ],
+   "platform_dev_scan": {
+    "arch_sets": {
+     "arm64+x86_64": 18
+    },
+    "macho_files": 18,
+    "service_name_hits": []
+   },
+   "sdk_present": true,
+   "sdk_scan": {
+    "arch_sets": {
+     "arm64+arm64e": 1,
+     "arm64+x86_64": 2,
+     "metal-air+metal-air": 1
+    },
+    "macho_files": 4,
+    "service_name_hits": [
+     "sbin/launchd_sim_trampoline"
+    ]
+   },
+   "trampoline_imports": [
+    "_bootstrap_check_in",
+    "_bootstrap_check_in2",
+    "_bootstrap_look_up2",
+    "_bootstrap_port",
+    "_mach_msg",
+    "_mach_msg_destroy",
+    "_voucher_mach_msg_set",
+    "_xpc_create_from_plist",
+    "_xpc_dictionary_apply_f",
+    "_xpc_dictionary_get_string",
+    "_xpc_dictionary_get_value",
+    "_xpc_get_type",
+    "_xpc_pipe_try_receive",
+    "_xpc_release",
+    "_xpc_string_get_string_ptr",
+    "_xpc_type_dictionary",
+    "_xpc_type_string"
+   ]
+  },
+  "WatchSimulator": {
+   "launchd_sim_trampoline_archs": [
+    "arm64"
+   ],
+   "libSystem_tbd_targets": [
+    "i386-watchos-simulator",
+    "x86_64-watchos-simulator",
+    "arm64-watchos-simulator"
+   ],
+   "platform_dev_scan": {
+    "arch_sets": {
+     "arm64+x86_64": 18
+    },
+    "macho_files": 18,
+    "service_name_hits": []
+   },
+   "sdk_present": true,
+   "sdk_scan": {
+    "arch_sets": {
+     "arm64": 1,
+     "arm64+x86_64": 3
+    },
+    "macho_files": 4,
+    "service_name_hits": [
+     "sbin/launchd_sim_trampoline"
+    ]
+   },
+   "trampoline_imports": [
+    "_bootstrap_check_in",
+    "_bootstrap_check_in2",
+    "_bootstrap_look_up2",
+    "_bootstrap_port",
+    "_mach_msg",
+    "_mach_msg_destroy",
+    "_voucher_mach_msg_set",
+    "_xpc_create_from_plist",
+    "_xpc_dictionary_apply_f",
+    "_xpc_dictionary_get_string",
+    "_xpc_dictionary_get_value",
+    "_xpc_get_type",
+    "_xpc_pipe_try_receive",
+    "_xpc_release",
+    "_xpc_string_get_string_ptr",
+    "_xpc_type_dictionary",
+    "_xpc_type_string"
+   ]
+  },
+  "XRSimulator": {
+   "launchd_sim_trampoline_archs": [
+    "arm64",
+    "arm64e"
+   ],
+   "libSystem_tbd_targets": [
+    "x86_64-xros-simulator",
+    "arm64-xros-simulator"
+   ],
+   "platform_dev_scan": {
+    "arch_sets": {
+     "arm64+x86_64": 19
+    },
+    "macho_files": 19,
+    "service_name_hits": []
+   },
+   "sdk_present": true,
+   "sdk_scan": {
+    "arch_sets": {
+     "arm64+arm64e": 1,
+     "arm64+x86_64": 2,
+     "metal-air+metal-air": 1
+    },
+    "macho_files": 4,
+    "service_name_hits": [
+     "sbin/launchd_sim_trampoline"
+    ]
+   },
+   "trampoline_imports": [
+    "_bootstrap_check_in",
+    "_bootstrap_check_in2",
+    "_bootstrap_look_up2",
+    "_bootstrap_port",
+    "_mach_msg",
+    "_mach_msg_destroy",
+    "_voucher_mach_msg_set",
+    "_xpc_create_from_plist",
+    "_xpc_dictionary_apply_f",
+    "_xpc_dictionary_get_string",
+    "_xpc_dictionary_get_value",
+    "_xpc_get_type",
+    "_xpc_pipe_try_receive",
+    "_xpc_release",
+    "_xpc_string_get_string_ptr",
+    "_xpc_type_dictionary",
+    "_xpc_type_string"
+   ]
+  },
+  "iPhoneSimulator": {
+   "launchd_sim_trampoline_archs": [
+    "arm64",
+    "arm64e"
+   ],
+   "libSystem_tbd_targets": [
+    "x86_64-ios-simulator",
+    "arm64-ios-simulator"
+   ],
+   "platform_dev_scan": {
+    "arch_sets": {
+     "arm64+x86_64": 19
+    },
+    "macho_files": 19,
+    "service_name_hits": []
+   },
+   "sdk_present": true,
+   "sdk_scan": {
+    "arch_sets": {
+     "arm64+arm64e": 1,
+     "arm64+x86_64": 2,
+     "metal-air+metal-air": 1
+    },
+    "macho_files": 4,
+    "service_name_hits": [
+     "sbin/launchd_sim_trampoline"
+    ]
+   },
+   "trampoline_imports": [
+    "_bootstrap_check_in",
+    "_bootstrap_check_in2",
+    "_bootstrap_look_up2",
+    "_bootstrap_port",
+    "_mach_msg",
+    "_mach_msg_destroy",
+    "_voucher_mach_msg_set",
+    "_xpc_create_from_plist",
+    "_xpc_dictionary_apply_f",
+    "_xpc_dictionary_get_string",
+    "_xpc_dictionary_get_value",
+    "_xpc_get_type",
+    "_xpc_pipe_try_receive",
+    "_xpc_release",
+    "_xpc_string_get_string_ptr",
+    "_xpc_type_dictionary",
+    "_xpc_type_string"
+   ]
+  }
+ },
+ "schema": "inix-054-v1",
+ "sdk_source": "xcode-27-cirrus (Xcode 27.0 SDKs)",
+ "verdict": {
+  "runtime_images_on_disk": false,
+  "x86_64_in_sdk_tbd_stubs": true,
+  "x86_64_slice_in_any_service_binary": false
+ }
+}

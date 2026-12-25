@@ -1,0 +1,412 @@
+===== RBS738 BEGIN =====
+== runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+macos 26.5
+== probe
+rbsprobe: started
+rbsprobe: bundle uk.co.dynacom.inix.rbsprobe
+rbs: dlopen ok
+rbs: classes handle yes identifier yes
+rbs: currentProcess [app<uk.co.dynacom.inix.rbsprobe((null))>:2301]
+rbs: identifier 2301
+rbs: handleForIdentifier [app<uk.co.dynacom.inix.rbsprobe((null))>:2301] error none
+rbs: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rbs: bundle identifier uk.co.dynacom.inix.rbsprobe
+rbs: pid is self yes
+rbs: currentState <RBSProcessState| task:running-active debug:none terminationResistance:Interactive cpuRole:UserInteractiveFocal endowmentNamespace:[ 	com.apple.frontboard.visibility 	] endowmentInfo:[ 	<RBSProcessEndowmentInfo| namespace:com.apple.frontboard.visibility env:(null)  0> tags:[ 	SupportsBackgroundAudio 	] rbAssertions:[ 	<RBSProcessAssertionInfo| type:2 reason:10000 name:"Domain" domain:"com.apple.frontboard:SuspendableLPRunReason-Resume,com.apple.frontboard:SuspendableJetsamLimit-ActiveUI,com.apple.frontboard:SuspendableRole-Utility,com.apple.frontboard:Visibility,com.apple.frontboard:SuspendableRole-UIFocal,com.apple.frontboard:SuspendableRole-Utility,com.apple.frontboard:SuspendableJetsamPriority-Foreground,com.apple.frontboard:SuspendableBootstrapping,com.apple.pagein-prefetching:LaunchPrefetch" expl:"FBApplicationProcess">, 	<RBSProcessAssertionInfo| type:2 reason:0 name:"Domain" domain:"com.apple.underlying:defaultUnderlyingAppAssertion" expl:"RB Underlying Assertion">, 	<RBSProcessAssertionInfo| type:2 reason:10000 name:"Domain" domain:"com.apple.frontboard:SuspendableLPRunReason-Resume,com.apple.frontboard:SuspendableJetsamLimit-ActiveUI,com.apple.frontboard:SuspendableRole-Utility,com.apple.frontboard:Visibility,com.apple.frontboard:SuspendableRole-UIFocal,com.apple.frontboard:SuspendableRole-Utility,com.apple.frontboard:SuspendableJetsamPriority-Foreground" expl:"FBWorkspace (FV-Focal[100])"> 	]>
+rbs: taskState 4
+rbs: endowmentNamespaces {(     "com.apple.frontboard.visibility" )}
+osl: classes job yes properties yes
+osl: job (nil)
+osl: ivar _plist @"NSObject<OS_xpc_object>"
+osl: ivar _domain @"OSLaunchdDomain"
+osl: ivar _monitor_source @"NSObject<OS_dispatch_source>"
+osl: ivar _monitor_handler @?
+osl: ivar _monitor_queue @"NSObject<OS_dispatch_queue>"
+osl: ivar _handle @"NSUUID"
+osl: managed error Error Domain=OSLaunchdErrorDomain Code=144 "Requestor lacks required entitlement" UserInfo={NSLocalizedFailureReason=Requestor lacks required entitlement}
+osl: managed (nil)
+osl: properties <LASSProperties4RB: 0x1020190e0> error none
+osl: prop label UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy]
+osl: prop instance (nil)
+osl: prop program <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Bundle/Application/CFBB591C-2B1E-4114-A572-AA91871C64F0/RBSProbe.app/RBSProbe
+osl: prop processType 256
+osl: prop keepAlive 0
+osl: prop runAtLoad 0
+osl: prop enableTransactions 0
+osl: prop enablePressuredExit 0
+osl: prop serviceType 4
+osl: prop path (nil)
+osl: prop hostPID 0
+osl: prop requestedJetsamPriority 0
+osl: prop additionalProperties <OS_xpc_dictionary: <dictionary: 0x102018d80> { count = 1, transaction: 0, voucher = 0x0, contents = 	"RunningBoard" => <dictionary: 0x1020187e0> { count = 3, transaction: 0, voucher = 0x0, contents = 		"Managed" => <bool: 0x222423a70>: true 		"RunningBoardLaunchedIdentity" => <dictionary: 0x1020180c0> { count = 2, transaction: 0, voucher = 0x0, contents = 			"TYPE" => <int64: 0xab8adc492aa35957>: 2 			"EAI" => <string: 0x102010720> { string cache = 0x0, length = 27, contents = "uk.co.dynacom.inix.rbsprobe" } 		} 		"RunningBoardLaunched" => <bool: 0x222423a70>: true 	} }>
+osl: prop endpoints <OS_xpc_array: <array: 0x1020101e0> { count = 0, capacity = 0, contents = }>
+osl: prop xpcBundle 0
+rbs: done
+== launchctl list (app and runningboardd lines)
+PID	Status	Label
+1799	0	com.apple.runningboardd
+2301	0	UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy]
+== app job label: UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy]
+== launchctl print app job
+user/501/UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy] = {
+	active count = 1
+	path = (submitted by runningboardd.1799)
+	type = Submitted
+	managed_by = com.apple.runningboard
+	state = running
+	bundle id = uk.co.dynacom.inix.rbsprobe
+
+	program = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Bundle/Application/CFBB591C-2B1E-4114-A572-AA91871C64F0/RBSProbe.app/RBSProbe
+	arguments = {
+		<mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Bundle/Application/CFBB591C-2B1E-4114-A572-AA91871C64F0/RBSProbe.app/RBSProbe
+		20
+	}
+
+	stdout path = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/launch_console-2279-1
+	stderr path = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/launch_console-2279-2
+	global environment = {
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/syslogsock
+		SIMULATOR_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		IPHONE_SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		LS_ENABLE_BUNDLE_LOCALIZATION_CACHING => 1
+		SIMULATOR_HID_SYSTEM_MANAGER => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+		SIMULATOR_MAINSCREEN_HEIGHT => 2622
+		SIMULATOR_MEMORY_WARNINGS => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/memory_warning_simulation
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/com.apple.coresimulator.audio.plist
+		SIMULATOR_LOG_ROOT => <mac-home>/Library/Logs/CoreSimulator/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_RUNTIME_BUILD_VERSION => 24A434
+		DYLD_ROOT_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+		SIMULATOR_HOST_HOME => <mac-home>
+		SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		IPHONE_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_BOOT_TIME => 1794644575
+		SIMULATOR_CAPABILITIES => /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+		SIMULATOR_FRAMEBUFFER_FRAMEWORK => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+		SIMULATOR_LEGACY_ASSET_SUFFIX => iphone
+		SIMULATOR_MAINSCREEN_PITCH => 460.000000
+		SIMULATOR_MAINSCREEN_WIDTH => 1206
+		SIMULATOR_MODEL_IDENTIFIER => iPhone18,1
+		SIMULATOR_PRODUCT_CLASS => V53
+		SIMULATOR_RUNTIME_VERSION => 27.0
+		SIMULATOR_ARCHS => arm64
+		SIMULATOR_AUDIO_SETTINGS_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/simulatoraudio/audiosettings.plist
+		SIMULATOR_DEVICE_NAME => rbs738
+		SIMULATOR_EXTENDED_DISPLAY_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_MAINSCREEN_SCALE => 3.000000
+		SIMULATOR_UDID => FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_VERSION_INFO => CoreSimulator 1171.7 - Device: rbs738 (FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+	}
+
+	inherited environment = {
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.aZBiweEN73/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.KJzIjFxSm1/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.YreZBxeuiD/com.apple.webinspectord_sim.socket
+	}
+
+	default environment = {
+		DYLD_FALLBACK_FRAMEWORK_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		DYLD_FALLBACK_LIBRARY_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/
+	}
+
+	environment = {
+		_DYLD_CLOSURE_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175/tmp
+		XPC_SERVICE_NAME => UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy]
+	}
+
+	domain = user/501
+	minimum runtime = 2147483647
+	base minimum runtime = 2147483647
+	exit timeout = 1
+	runs = 1
+	pid = 2301
+	immediate reason = launch job demand
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	spawn reason filter = launch job demand
+	last exit code = (never exited)
+
+	spawn type = app (1)
+	spawn role = ui focal (1)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+
+	cpumon = default
+	exponential throttling grace limit = 10
+	job state = running
+	sanitizer flags = 0x0
+
+	properties = partial import | dataless file mode | app | nano allocator | exponential throttling | ps telemetry page-in
+}
+Warning: Please switch to user/foreground/UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy] service identifier (rdar://78126471)
+user/501/UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy] = {
+	active count = 1
+	path = (submitted by runningboardd.1799)
+	type = Submitted
+	managed_by = com.apple.runningboard
+	state = running
+	bundle id = uk.co.dynacom.inix.rbsprobe
+
+	program = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Bundle/Application/CFBB591C-2B1E-4114-A572-AA91871C64F0/RBSProbe.app/RBSProbe
+	arguments = {
+		<mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Bundle/Application/CFBB591C-2B1E-4114-A572-AA91871C64F0/RBSProbe.app/RBSProbe
+		20
+	}
+
+	stdout path = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/launch_console-2279-1
+	stderr path = <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/launch_console-2279-2
+	global environment = {
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/syslogsock
+		SIMULATOR_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		IPHONE_SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		LS_ENABLE_BUNDLE_LOCALIZATION_CACHING => 1
+		SIMULATOR_HID_SYSTEM_MANAGER => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+		SIMULATOR_MAINSCREEN_HEIGHT => 2622
+		SIMULATOR_MEMORY_WARNINGS => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/memory_warning_simulation
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/com.apple.coresimulator.audio.plist
+		SIMULATOR_LOG_ROOT => <mac-home>/Library/Logs/CoreSimulator/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_RUNTIME_BUILD_VERSION => 24A434
+		DYLD_ROOT_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+		SIMULATOR_HOST_HOME => <mac-home>
+		SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		IPHONE_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_BOOT_TIME => 1794644575
+		SIMULATOR_CAPABILITIES => /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+		SIMULATOR_FRAMEBUFFER_FRAMEWORK => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+		SIMULATOR_LEGACY_ASSET_SUFFIX => iphone
+		SIMULATOR_MAINSCREEN_PITCH => 460.000000
+		SIMULATOR_MAINSCREEN_WIDTH => 1206
+		SIMULATOR_MODEL_IDENTIFIER => iPhone18,1
+		SIMULATOR_PRODUCT_CLASS => V53
+		SIMULATOR_RUNTIME_VERSION => 27.0
+		SIMULATOR_ARCHS => arm64
+		SIMULATOR_AUDIO_SETTINGS_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/simulatoraudio/audiosettings.plist
+		SIMULATOR_DEVICE_NAME => rbs738
+		SIMULATOR_EXTENDED_DISPLAY_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_MAINSCREEN_SCALE => 3.000000
+		SIMULATOR_UDID => FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_VERSION_INFO => CoreSimulator 1171.7 - Device: rbs738 (FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+	}
+
+	inherited environment = {
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.aZBiweEN73/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.KJzIjFxSm1/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.YreZBxeuiD/com.apple.webinspectord_sim.socket
+	}
+
+	default environment = {
+		DYLD_FALLBACK_FRAMEWORK_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		DYLD_FALLBACK_LIBRARY_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/
+	}
+
+	environment = {
+		_DYLD_CLOSURE_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Containers/Data/Application/F732E597-C04F-4C8D-8A46-636B0CA8D175/tmp
+		XPC_SERVICE_NAME => UIKitApplication:uk.co.dynacom.inix.rbsprobe[ca32][rb-legacy]
+	}
+
+	domain = user/501
+	minimum runtime = 2147483647
+	base minimum runtime = 2147483647
+	exit timeout = 1
+	runs = 1
+	pid = 2301
+	immediate reason = launch job demand
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	spawn reason filter = launch job demand
+	last exit code = (never exited)
+
+	spawn type = app (1)
+	spawn role = ui focal (1)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+
+	cpumon = default
+	exponential throttling grace limit = 10
+	job state = running
+	sanitizer flags = 0x0
+
+	properties = partial import | dataless file mode | app | nano allocator | exponential throttling | ps telemetry page-in
+}
+== launchctl print runningboardd
+Warning: Please switch to user/foreground/com.apple.runningboardd service identifier (rdar://78126471)
+user/501/com.apple.runningboardd = {
+	active count = 3
+	path = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.runningboardd.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/runningboardd
+	global environment = {
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/syslogsock
+		SIMULATOR_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		IPHONE_SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		LS_ENABLE_BUNDLE_LOCALIZATION_CACHING => 1
+		SIMULATOR_HID_SYSTEM_MANAGER => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+		SIMULATOR_MAINSCREEN_HEIGHT => 2622
+		SIMULATOR_MEMORY_WARNINGS => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/memory_warning_simulation
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/com.apple.coresimulator.audio.plist
+		SIMULATOR_LOG_ROOT => <mac-home>/Library/Logs/CoreSimulator/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_RUNTIME_BUILD_VERSION => 24A434
+		DYLD_ROOT_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+		SIMULATOR_HOST_HOME => <mac-home>
+		SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		IPHONE_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_BOOT_TIME => 1794644575
+		SIMULATOR_CAPABILITIES => /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+		SIMULATOR_FRAMEBUFFER_FRAMEWORK => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+		SIMULATOR_LEGACY_ASSET_SUFFIX => iphone
+		SIMULATOR_MAINSCREEN_PITCH => 460.000000
+		SIMULATOR_MAINSCREEN_WIDTH => 1206
+		SIMULATOR_MODEL_IDENTIFIER => iPhone18,1
+		SIMULATOR_PRODUCT_CLASS => V53
+		SIMULATOR_RUNTIME_VERSION => 27.0
+		SIMULATOR_ARCHS => arm64
+		SIMULATOR_AUDIO_SETTINGS_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/var/run/simulatoraudio/audiosettings.plist
+		SIMULATOR_DEVICE_NAME => rbs738
+		SIMULATOR_EXTENDED_DISPLAY_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_MAINSCREEN_SCALE => 3.000000
+		SIMULATOR_UDID => FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB
+		SIMULATOR_VERSION_INFO => CoreSimulator 1171.7 - Device: rbs738 (FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB) - Runtime: iOS 27.0 (24A434) - DeviceType: iPhone 17 Pro
+	}
+
+	inherited environment = {
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.aZBiweEN73/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.KJzIjFxSm1/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.YreZBxeuiD/com.apple.webinspectord_sim.socket
+	}
+
+	default environment = {
+		DYLD_FALLBACK_FRAMEWORK_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+		CFFIXED_USER_HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		DYLD_FALLBACK_LIBRARY_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+		HOME => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data
+		TMPDIR => <mac-home>/Library/Developer/CoreSimulator/Devices/FDBF4587-A1F3-4A50-BFBE-E279D72BC0DB/data/tmp/
+	}
+
+	environment = {
+		XPC_SERVICE_NAME => com.apple.runningboardd
+	}
+
+	domain = user/501
+	minimum runtime = 1
+	base minimum runtime = 1
+	exit timeout = 3
+	runs = 1
+	pid = 1799
+	immediate reason = speculative
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	endpoints = {
+		"com.apple.runningboard.watchdog" = {
+			port = 0x7e0b
+			active = 0
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+		"com.apple.runningboard" = {
+			port = 0x7d03
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+		"com.apple.runningboard.resource_notify" = {
+			port = 0x5d03
+			active = 1
+			managed = 1
+			reset = 0
+			hide = 0
+			watching = 0
+			host-side = 0
+		}
+	}
+
+	spawn type = adaptive (6)
+	binary order preference = {
+		arm64
+		x86_64
+	}
+
+	cpumon = default
+	exponential throttling grace limit = 10
+	job state = running
+	sanitizer flags = 0x0
+
+	properties = keepalive | runatload | supports transactions | exponential throttling | tle system
+}
+== runningboardd plist
+{
+  "EnablePressuredExit" => false
+  "KeepAlive" => true
+  "Label" => "com.apple.runningboardd"
+  "MachServices" => {
+    "com.apple.runningboard" => true
+    "com.apple.runningboard.resource_notify" => true
+    "com.apple.runningboard.watchdog" => true
+  }
+  "POSIXSpawnType" => "Adaptive"
+  "Program" => "/usr/libexec/runningboardd"
+  "RunAtLoad" => true
+  "ThrottleInterval" => 1
+}
+== entitlements System/Library/CoreServices/SpringBoard.app
+== entitlements usr/libexec/runningboardd
+== entitlements usr/libexec/backboardd
+== launch rc 0
+===== RBS738 END =====

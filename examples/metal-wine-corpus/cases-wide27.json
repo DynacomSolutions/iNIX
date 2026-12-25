@@ -1,0 +1,383 @@
+{
+ "comment": "4.INIX-525: the 27 wide kernels at deployment target 27.0, to compare with docs/research/artifacts/inix-519/oracle-xcode27/appletools/wide/metal (Xcode 27.0 xcrun metal). Xcode 27.0 on its macOS 26.5 host writes macosx26.0.0 for macOS (the host OS) and ios27.0.0 for iOS (the SDK), so macOS cases use 26.0.",
+ "cases": [
+  {
+   "id": "add_chars-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_chars.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_chars-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_chars.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_const-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_const.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_const-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_const.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_float4s-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_float4s.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_float4s-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_float4s.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_halves-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_halves.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_halves-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_halves.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_ints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_ints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_ints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_ints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_shorts-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_shorts.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_shorts-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_shorts.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_uchars-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_uchars.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_uchars-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_uchars.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_uints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_uints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_uints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_uints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "add_ushorts-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/add_ushorts.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "add_ushorts-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/add_ushorts.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "copy_texture-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/copy_texture.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "copy_texture-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/copy_texture.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "div_arrays-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/div_arrays.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "div_arrays-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/div_arrays.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "div_halves-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/div_halves.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "div_halves-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/div_halves.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "div_ints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/div_ints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "div_ints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/div_ints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "div_uints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/div_uints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "div_uints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/div_uints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_arrays-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_arrays.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_arrays-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_arrays.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_halves-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_halves.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_halves-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_halves.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_ints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_ints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_ints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_ints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_shorts-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_shorts.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_shorts-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_shorts.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_swapped-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_swapped.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_swapped-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_swapped.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "mul_uints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/mul_uints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "mul_uints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/mul_uints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "scale_floats-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/scale_floats.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "scale_floats-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/scale_floats.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "scale_ints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/scale_ints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "scale_ints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/scale_ints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "sub_arrays-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/sub_arrays.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "sub_arrays-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/sub_arrays.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "sub_ints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/sub_ints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "sub_ints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/sub_ints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "sub_shorts-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/sub_shorts.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "sub_shorts-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/sub_shorts.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "sub_swapped-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/sub_swapped.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "sub_swapped-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/sub_swapped.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  },
+  {
+   "id": "sub_uints-macosx",
+   "src": "examples/appletools-wide-fixtures/metal/sub_uints.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ]
+  },
+  {
+   "id": "sub_uints-iphoneos",
+   "src": "examples/appletools-wide-fixtures/metal/sub_uints.metal",
+   "args": [
+    "-miphoneos-version-min=27.0"
+   ]
+  }
+ ]
+}

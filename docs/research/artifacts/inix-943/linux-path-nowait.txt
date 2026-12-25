@@ -1,0 +1,10 @@
+--- run 1
+other satisfied ["en0:wiredEthernet"] notAvailable false
+wired satisfied ["en0:wiredEthernet"] notAvailable false
+any satisfied ["en0:wiredEthernet"] notAvailable false
+loop satisfied ["en0:wiredEthernet"] notAvailable false
+conn-1.1.1.1 preparing
+conn-1.1.1.1 waiting(POSIXErrorCode(rawValue: 51): Network is unreachable)
+conn-loop preparing
+done
+--- exit 0

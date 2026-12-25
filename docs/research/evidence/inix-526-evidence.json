@@ -1,0 +1,1420 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-526",
+ "created_utc": "2026-10-29T11:52:17Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "58bba5367f550d44e96389b32aac2e01dd3bfb00",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "rcodesign",
+   "version": "apple-codesign 0.29.0",
+   "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "catalyst-lab-sources",
+   "kind": "source",
+   "sha256": "728426792f7281710a79b9311a0ccbf8e265c8da4b9105d058245a1ffc23ac81",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "git index listing of examples/ios-ipados-lab, examples/shared-core, scripts/catalyst-lab",
+    "retrieved_utc": "2026-10-29T11:52:18Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "nib-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ib/xib2nib.py",
+    "$REPO/examples/ios-ipados-lab/Resources/BadgeView.xib",
+    "$WORK/out/BadgeView.nib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:42:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "xcstrings",
+    "$REPO/examples/ios-ipados-lab/Resources/Localizable.xcstrings",
+    "$WORK/out/lproj",
+    "--encoding",
+    "xml16"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:42:08Z",
+   "log_sha256": "c39fe210079aa96996dfdb5cf1f37d6a71a5224b54cb35c13dfeff3f2167f612",
+   "log_sanitised": true
+  },
+  {
+   "id": "actool-maccatalyst",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$WORK/out/Assets.xcassets",
+    "--compile",
+    "$WORK/out/car",
+    "--platform",
+    "macosx",
+    "--ui-framework-family",
+    "uikit",
+    "--minimum-deployment-target",
+    "27.0",
+    "--app-icon",
+    "AppIcon",
+    "--target-device",
+    "ipad",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/out/car/partial.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:42:08Z",
+   "log_sha256": "1038d823186a8a692ad8b922df1018b80bf19b0b338c70e7a9bb36a3c17718c8",
+   "log_sanitised": true
+  },
+  {
+   "id": "metal-maccatalyst",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/metal-wine/pipeline.py",
+    "--os",
+    "maccatalyst",
+    "--version",
+    "27.0",
+    "--out",
+    "$WORK/out/default.metallib",
+    "--work",
+    "$WORK/metal",
+    "--wine",
+    "$DATA/toolchains/wine-11.19-amd64/bin/wine",
+    "--metal-cache",
+    "$DATA/toolchains/metal-wine-cache",
+    "--p7zip",
+    "$DOWNLOADS/7zip-26.04/7zz",
+    "$REPO/examples/ios-ipados-lab/Resources/Lab.metal"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:42:11Z",
+   "log_sha256": "bada86f3e6908a1b120e4a6c295800eed2c6da437705f85d479e315cdf4928eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "arm64-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-arm64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/arm64/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/arm64-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:42:14Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "arm64-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-arm64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/arm64",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift",
+    "-o",
+    "$WORK/out/arm64-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:43:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "arm64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/arm64-lab.o",
+    "$WORK/out/arm64-sharecore.o",
+    "-F$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-Wl,-rpath,@executable_path/../Frameworks",
+    "-Wl,-fixup_chains",
+    "-o",
+    "$WORK/out/arm64/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:43:57Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "x86_64-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/x86_64/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/x86_64-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:43:57Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "x86_64-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-x86_64",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "IOSLab",
+    "-I",
+    "$WORK/out/x86_64",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/App.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Documents.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/Permissions.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/RootView.swift",
+    "$REPO/examples/ios-ipados-lab/Sources/IOSLab/UIKitScreen.swift",
+    "-o",
+    "$WORK/out/x86_64-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:44:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "x86_64-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-ios27.0-macabi",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/x86_64-lab.o",
+    "$WORK/out/x86_64-sharecore.o",
+    "-F$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "AVFoundation",
+    "-framework",
+    "Photos",
+    "-framework",
+    "PhotosUI",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UniformTypeIdentifiers",
+    "-Wl,-rpath,@executable_path/../Frameworks",
+    "-Wl,-fixup_chains",
+    "-o",
+    "$WORK/out/x86_64/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "lipo-create",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+    "-create",
+    "$WORK/out/arm64/IOSLab",
+    "$WORK/out/x86_64/IOSLab",
+    "-output",
+    "$WORK/out/IOSLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/unsigned/spec.json",
+    "$WORK/out/unsigned"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "a56bc08d39091c08c53bedaaa75dd8706484f3d99d1f1ea48708686507762f64",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-unsigned",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/unsigned/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "7f3f41982dd8f1a9e455d34ad6063bf18a1a2a511d26e846c9a7eb9a6d4aa1fa",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-adhoc",
+   "argv": [
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "sign",
+    "--code-signature-flags",
+    "runtime",
+    "--entitlements-xml-file",
+    "$REPO/examples/ios-ipados-lab/Resources/Catalyst.entitlements",
+    "--binary-identifier",
+    "uk.co.dynacom.inix.ioslab",
+    "$WORK/out/signed/IOSLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "f09183fd29ced6973818942a65a0f858ce45bea882c7c68b8f1f4680ba5a306f",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-signed",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/signed/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad",
+    "--require-signed",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--entitlements",
+    "$REPO/examples/ios-ipados-lab/Resources/Catalyst.entitlements"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "9455788a7466062e5ed3c2b6bb8288e095083b8e863cf5cfc9684c8743ad5817",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-requires-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-requires-iphoneos/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "a4c9e621c89cf7f3ba3b3e1f66df309e8f6d2235bc406a10aac3bb82dad76155",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-iphone-family",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-iphone-family/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "fed6dfa04850c5d6ee5bb2fadeb6e0361254cdf2e8e40b3ea73e01ce93d4defb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-platform-name",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-ios-platform-name/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "1d14964da34808def1ef81c1997be0d20086d374b49d40cd015fee7805fb3f8f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-flat-layout",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-flat-layout/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:42Z",
+   "log_sha256": "f82dba715902c020e207a6bd00cbf743a349db6928716578306c0e99d67f4497",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-camera-usage",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-no-camera-usage/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "07fae456a58c39ea2371737e9bd57a77997a0f8efcf76fd4b679a9ae37b1c42a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-assets-car",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-no-assets-car/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "684ecc5202e1f710a84e4ba6bb0994595b843639c174cdf95aa5746096c985de",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-nib",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-no-nib/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "fca24238711e30fd584c481d9991f6ce362e6c9dbe73de2bcbbab456573c59d6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-no-scene-manifest/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "61594908cf27692f843b11b4b766c9f5ca27cd7b2a15e6ce005d51ca254f6cee",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/unsigned/IOSLab.app",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.0",
+    "--family",
+    "ipad"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "cc5545ded1f19ed0de75e7fe7c203a2bef202fcd27254a5830978bbf26065f9c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tampered-resource",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-tamper/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad",
+    "--require-signed",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--entitlements",
+    "$REPO/examples/ios-ipados-lab/Resources/Catalyst.entitlements"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "17adf6523d624de0e34f402a6fe3d9179f28862ad67773f1c56e2a57eaeb9a04",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-no-runtime",
+   "argv": [
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "sign",
+    "--entitlements-xml-file",
+    "$REPO/examples/ios-ipados-lab/Resources/Catalyst.entitlements",
+    "--binary-identifier",
+    "uk.co.dynacom.inix.ioslab",
+    "$WORK/out/mut-no-runtime/IOSLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "da601a00b10a613a944aa12150fa96588174495cb086e3d92d5c70ecdbbdd504",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-hardened-runtime",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/catalyst-lab/verify.py",
+    "$WORK/out/mut-no-runtime/IOSLab.app",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0",
+    "--sources",
+    "$REPO/examples/ios-ipados-lab/Sources",
+    "--family",
+    "ipad",
+    "--require-signed",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--entitlements",
+    "$REPO/examples/ios-ipados-lab/Resources/Catalyst.entitlements"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "402ec5eba3c6ca8f2400b82db094c407381a31b837c25ac1c411818a89fbae1a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-iossupport-arm64",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/arm64-lab.o",
+    "$WORK/out/arm64-sharecore.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg-arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:43Z",
+   "log_sha256": "8b86b23b02580465161c558a23a0c7de63206e109968304d18ccfb93736b9b42",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-as-macos-arm64",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/arm64-lab.o",
+    "$WORK/out/arm64-sharecore.o",
+    "-F$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg2-arm64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:44Z",
+   "log_sha256": "8f16ad5e552f77063cb3594eedd35204a7b51334bb4d7e67c37aed6733f1aa7d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-iossupport-x86_64",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-ios27.0-macabi",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/x86_64-lab.o",
+    "$WORK/out/x86_64-sharecore.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg-x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:44Z",
+   "log_sha256": "2b5f23c53494de7a71cb8ff374b069b338812b5d4b3e2cea7f7758a86ffd9bda",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-as-macos-x86_64",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/x86_64-lab.o",
+    "$WORK/out/x86_64-sharecore.o",
+    "-F$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/usr/lib/swift",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg2-x86_64"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:45Z",
+   "log_sha256": "134860c9a5e89667079a0e8c92e2cdee1677734d9302ef5e25ab4bdc2af252c5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-api",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-neg",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-neg",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/catalyst-probe/Negative/unavailable_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-29T09:45:45Z",
+   "log_sha256": "79bbecbf30430cc67ad322e019970834cdff151a4a2a6ac734886574f03e19a8",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-unavailable-api-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-module-cache-path",
+    "$WORK/mc-ctl",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/catalyst-probe/Negative/unavailable_api.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T09:47:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "vm-build-xcode26-40839325777",
+   "argv": [
+    "scripts/catalyst-lab/vm_oracle.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T11:52:17Z",
+   "log_sha256": "8aef8b9011d7000e1f5bd1f820e33a7d6975b6c5edc558689b697c1d86e898aa",
+   "log_sanitised": true
+  },
+  {
+   "id": "vm-build-xcode27-40839333290",
+   "argv": [
+    "scripts/catalyst-lab/vm_oracle.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T11:52:17Z",
+   "log_sha256": "876399d3bb6e78430542736872ffdee2804c5e88ec1f06d42defa12fdb4a592b",
+   "log_sanitised": true
+  },
+  {
+   "id": "vm-check-xcode26-40849696821",
+   "argv": [
+    "scripts/catalyst-lab/vm_check.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T11:52:17Z",
+   "log_sha256": "d1cbdccf93b87884e7605bac7ac3be4a661fcf88f371662a28d719c952a0f545",
+   "log_sanitised": true
+  },
+  {
+   "id": "vm-check-xcode27-40849701061",
+   "argv": [
+    "scripts/catalyst-lab/vm_check.sh"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T11:52:17Z",
+   "log_sha256": "915c4bada4175b803f5a21f023fa566c98338f8f67461cf57c9b1df23fc66c87",
+   "log_sanitised": true
+  },
+  {
+   "id": "notarise",
+   "argv": [
+    "scripts/asc-upload/owner_notarise.py",
+    "--name",
+    "CatalystLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T11:52:18Z",
+   "log_sha256": "c3f4e13da61ed5aa1c806d7efd262abf16f30554f72c2b8501853de5aaf41252",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "nib",
+   "path": "(generated) out/BadgeView.nib",
+   "sha256": "241693086f88541615077fcf85d0e809259629490f80789515c78ffac30e2aea"
+  },
+  {
+   "id": "assets-car",
+   "path": "(generated) out/car/Assets.car",
+   "sha256": "80045ea2ce6ecca9a0d4d8a890a6c73a82201cd8ccd9a7fcdc4c246054fcc99e"
+  },
+  {
+   "id": "app-icon-icns",
+   "path": "(generated) out/car/AppIcon.icns",
+   "sha256": "f3226f7c074f55dd8ea8ae024e37b9a158ea5cf0ffb4cbc64cda10c52faa5fa1"
+  },
+  {
+   "id": "metallib",
+   "path": "(generated) out/default.metallib",
+   "sha256": "63b7badbb991988bfb652cc4dc93e17ea7174cb9a7f6a1cb282faa1f5fee6dfa"
+  },
+  {
+   "id": "arm64-sharecore-obj",
+   "path": "(generated) out/arm64-sharecore.o",
+   "sha256": "1a562f173c46fe35206165f0b0dab7ea948bf0dd0ef69a72f33a469c234d634f"
+  },
+  {
+   "id": "arm64-lab-obj",
+   "path": "(generated) out/arm64-lab.o",
+   "sha256": "a5e9135b224018b49c118fb8220cd834507b675573e61b742a86035384a405e6"
+  },
+  {
+   "id": "arm64-exe",
+   "path": "(generated) out/arm64/IOSLab",
+   "sha256": "e65d8b38b64265f3e644561b6d95ebdb6aea12bd2cb5df84410887639252db75"
+  },
+  {
+   "id": "x86_64-sharecore-obj",
+   "path": "(generated) out/x86_64-sharecore.o",
+   "sha256": "83f040aa1ee9361ea60633211054ce9214300db2453a31e04164be24c2121b47"
+  },
+  {
+   "id": "x86_64-lab-obj",
+   "path": "(generated) out/x86_64-lab.o",
+   "sha256": "2e2d2850d673dfe4f80df3f19cddcb35f189cb0107c39e07215f9eaed40fe1cd"
+  },
+  {
+   "id": "x86_64-exe",
+   "path": "(generated) out/x86_64/IOSLab",
+   "sha256": "13946bf5d5b8c90fe9c9a47a571d5cbe129d5cfa507ff858668c7cee8631d43d"
+  },
+  {
+   "id": "exe-universal",
+   "path": "(generated) out/IOSLab",
+   "sha256": "cf5ad7261428c9d3325938993f2668b68b9e5a53785f3c6dd51f5adeb64137e5"
+  },
+  {
+   "id": "plist-unsigned",
+   "path": "(generated) out/unsigned/IOSLab.app/Contents/Info.plist",
+   "sha256": "11dfe38fc974eb1a3b19799936909ac9e3c8d098db9c2dda82148a41efea456c"
+  },
+  {
+   "id": "exe-signed",
+   "path": "(generated) out/signed/IOSLab.app/Contents/MacOS/IOSLab",
+   "sha256": "d4b81ab6c49043623066fa3642266aa9260c8a4d50c7cd92134f8ecfb1093743"
+  },
+  {
+   "id": "code-resources",
+   "path": "(generated) out/signed/IOSLab.app/Contents/_CodeSignature/CodeResources",
+   "sha256": "b2dfc40f6da37d2ea3b36f84b442fa78f0a5e5a74f08f0fb604b8375470c4698"
+  },
+  {
+   "id": "artefact-zip",
+   "path": "(generated) ../CatalystLab-27.0-ipad.zip",
+   "sha256": "7b61319d4173dfe294da1bec1a4ebfe4f85f98f08b8c3ba4c5634f21269c08a1"
+  },
+  {
+   "id": "artefact-CatalystLab-maccatalyst-adhoc-min26-idiom-mac",
+   "path": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26-idiom-mac.zip",
+   "sha256": "b2f3d94980cee54f1a368a06ded771106ccc8af0f78714178c8f69210c9c84c4"
+  },
+  {
+   "id": "artefact-CatalystLab-maccatalyst-adhoc-min26",
+   "path": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip",
+   "sha256": "c7aac2f0c027c405a2a2922ed76a0abcb81690bf00e3051918943243e5fbe7be"
+  },
+  {
+   "id": "artefact-CatalystLab-maccatalyst-adhoc",
+   "path": "examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip",
+   "sha256": "7b61319d4173dfe294da1bec1a4ebfe4f85f98f08b8c3ba4c5634f21269c08a1"
+  },
+  {
+   "id": "artefact-CatalystLab-maccatalyst-devid-notarised-min26",
+   "path": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip",
+   "sha256": "0343b0ba50511ff43690676ceda496156f006b77f1a546b942c3a348e502b254"
+  },
+  {
+   "id": "artefact-CatalystLab-maccatalyst-devid-notarised",
+   "path": "examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip",
+   "sha256": "ef55fc73eb192b2118ce2af3ec76dc89e51cc5bccc6341735b9478000c6a8d62"
+  },
+  {
+   "id": "log-vm-build-xcode26-40839325777",
+   "path": "docs/research/artifacts/inix-526-oracle-xcode26.txt",
+   "sha256": "8aef8b9011d7000e1f5bd1f820e33a7d6975b6c5edc558689b697c1d86e898aa"
+  },
+  {
+   "id": "log-vm-build-xcode27-40839333290",
+   "path": "docs/research/artifacts/inix-526-oracle-xcode27.txt",
+   "sha256": "876399d3bb6e78430542736872ffdee2804c5e88ec1f06d42defa12fdb4a592b"
+  },
+  {
+   "id": "log-vm-check-xcode26-40849696821",
+   "path": "docs/research/artifacts/inix-526-check-xcode26.txt",
+   "sha256": "d1cbdccf93b87884e7605bac7ac3be4a661fcf88f371662a28d719c952a0f545"
+  },
+  {
+   "id": "log-vm-check-xcode27-40849701061",
+   "path": "docs/research/artifacts/inix-526-check-xcode27.txt",
+   "sha256": "915c4bada4175b803f5a21f023fa566c98338f8f67461cf57c9b1df23fc66c87"
+  },
+  {
+   "id": "notarise-results",
+   "path": "docs/research/artifacts/inix-526/notarise-results-min27.json",
+   "sha256": "c3f4e13da61ed5aa1c806d7efd262abf16f30554f72c2b8501853de5aaf41252"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the Catalyst SDK layout was read in 6.INIX-033; this row builds"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "nib-compile",
+    "strings-compile",
+    "arm64-sharecore-compile",
+    "arm64-lab-compile",
+    "x86_64-sharecore-compile",
+    "x86_64-lab-compile"
+   ],
+   "output_ids": [
+    "arm64-sharecore-obj",
+    "arm64-lab-obj",
+    "x86_64-sharecore-obj",
+    "x86_64-lab-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "arm64-link",
+    "x86_64-link",
+    "lipo-create"
+   ],
+   "output_ids": [
+    "arm64-exe",
+    "x86_64-exe",
+    "exe-universal"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "nib-compile",
+    "strings-compile",
+    "actool-maccatalyst",
+    "metal-maccatalyst"
+   ],
+   "output_ids": [
+    "nib",
+    "assets-car",
+    "metallib"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "assemble",
+    "assert-unsigned"
+   ],
+   "output_ids": [
+    "plist-unsigned",
+    "artefact-zip"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "sign-adhoc",
+    "assert-signed",
+    "sign-no-runtime"
+   ],
+   "output_ids": [
+    "exe-signed",
+    "code-resources"
+   ]
+  },
+  "runtime": {
+   "status": "pass",
+   "command_ids": [
+    "vm-check-xcode26-40849696821",
+    "vm-check-xcode27-40849701061"
+   ],
+   "output_ids": [
+    "log-vm-check-xcode26-40849696821",
+    "log-vm-check-xcode27-40849701061"
+   ],
+   "reason": "The Linux-built Catalyst app (ad hoc, and Developer ID signed and notarised) is launched on the macOS 26.5 VM runners of Xcode 26.0 and 27.0 (runs 40849696821, 40849701061): codesign --verify passes, spctl accepts the notarised app (Notarized Developer ID), stapler validate passes, the executable is alive after 8 s by direct execution and, for the deployment-26.0 artefacts, through LaunchServices (open -g -j). The 27.0 artefacts cannot be opened on macOS 26.5 (LaunchServices -10825). Gap: the runner session is Background, so no window or UI behaviour is verified (10.INIX-507). Not a device.",
+   "executor": {
+    "kind": "apple-hardware-host",
+    "artefact_output_ids": [
+     "artefact-CatalystLab-maccatalyst-adhoc-min26-idiom-mac",
+     "artefact-CatalystLab-maccatalyst-adhoc-min26",
+     "artefact-CatalystLab-maccatalyst-adhoc",
+     "artefact-CatalystLab-maccatalyst-devid-notarised-min26",
+     "artefact-CatalystLab-maccatalyst-devid-notarised"
+    ]
+   }
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [
+    "notarise"
+   ],
+   "output_ids": [
+    "notarise-results"
+   ],
+   "reason": "owner_notarise.py (owner-approved, outside the agent sandbox) signed the app with the Dynacom Developer ID and Apple's notary service returned Accepted for the zip and the dmg; the app and dmg are stapled. Nothing was submitted for review or released. The schema allows a passing distribution stage only with an Apple device or hardware executor, so it is recorded as unverified here; the VM's spctl (Notarized Developer ID) and stapler results are in the runtime stage."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-requires-iphoneos",
+   "stage": "packaging",
+   "description": "LSRequiresIPhoneOS present must be rejected",
+   "command_id": "neg-requires-iphoneos",
+   "expected_failure": "FAIL LSRequiresIPhoneOS is absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphone-family",
+   "stage": "packaging",
+   "description": "UIDeviceFamily [1] must be rejected",
+   "command_id": "neg-iphone-family",
+   "expected_failure": "FAIL UIDeviceFamily",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-platform-name",
+   "stage": "packaging",
+   "description": "DTPlatformName iphoneos must be rejected",
+   "command_id": "neg-ios-platform-name",
+   "expected_failure": "FAIL DTPlatformName macosx",
+   "result": "pass"
+  },
+  {
+   "id": "neg-flat-layout",
+   "stage": "packaging",
+   "description": "iOS-style flat Info.plist must be rejected",
+   "command_id": "neg-flat-layout",
+   "expected_failure": "FAIL Contents/Info.plist exists",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-camera-usage",
+   "stage": "packaging",
+   "description": "NSCameraUsageDescription removed while AVCaptureDevice is used must be rejected",
+   "command_id": "neg-no-camera-usage",
+   "expected_failure": "FAIL usage string NSCameraUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-assets-car",
+   "stage": "packaging",
+   "description": "Assets.car removed must be rejected",
+   "command_id": "neg-no-assets-car",
+   "expected_failure": "FAIL Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-nib",
+   "stage": "packaging",
+   "description": "BadgeView.nib removed must be rejected",
+   "command_id": "neg-no-nib",
+   "expected_failure": "FAIL BadgeView.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-scene-manifest",
+   "stage": "packaging",
+   "description": "UIApplicationSceneManifest removed must be rejected",
+   "command_id": "neg-no-scene-manifest",
+   "expected_failure": "FAIL scene manifest",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos",
+   "stage": "link",
+   "description": "bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos",
+   "expected_failure": "minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tampered-resource",
+   "stage": "signing",
+   "description": "the nib changed after signing must break the seal",
+   "command_id": "neg-tampered-resource",
+   "expected_failure": "sealed file changed",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-hardened-runtime",
+   "stage": "signing",
+   "description": "signed without the runtime flag must be rejected (notarisation needs it)",
+   "command_id": "neg-no-hardened-runtime",
+   "expected_failure": "FAIL [arm64] ad hoc and hardened runtime flags",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-iossupport-arm64",
+   "stage": "link",
+   "description": "arm64: UIKit linked for macabi without the iOSSupport framework path must fail",
+   "command_id": "neg-no-iossupport-arm64",
+   "expected_failure": "framework not found for -framework UIKit",
+   "result": "pass"
+  },
+  {
+   "id": "neg-as-macos-arm64",
+   "stage": "link",
+   "description": "arm64: a Catalyst object linked as native macOS must fail",
+   "command_id": "neg-as-macos-arm64",
+   "expected_failure": "has platform macCatalyst, which is different from target platform macOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-iossupport-x86_64",
+   "stage": "link",
+   "description": "x86_64: UIKit linked for macabi without the iOSSupport framework path must fail",
+   "command_id": "neg-no-iossupport-x86_64",
+   "expected_failure": "framework not found for -framework UIKit",
+   "result": "pass"
+  },
+  {
+   "id": "neg-as-macos-x86_64",
+   "stage": "link",
+   "description": "x86_64: a Catalyst object linked as native macOS must fail",
+   "command_id": "neg-as-macos-x86_64",
+   "expected_failure": "has platform macCatalyst, which is different from target platform macOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-api",
+   "stage": "compile",
+   "description": "UITextFormattingViewController (@available(macCatalyst, unavailable)) must not compile for macabi",
+   "command_id": "neg-unavailable-api",
+   "expected_failure": "is unavailable in Mac Catalyst",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "catalyst",
+   "platform": "macCatalyst",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "catalyst",
+   "platform": "macCatalyst",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "catalyst",
+   "platform": "macCatalyst",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "catalyst",
+   "platform": "macCatalyst",
+   "assertion": "runtime",
+   "result": "pass"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40839325777",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_oracle.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-526-oracle-xcode26.txt",
+     "sha256": "8aef8b9011d7000e1f5bd1f820e33a7d6975b6c5edc558689b697c1d86e898aa"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40839333290",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_oracle.sh",
+     "version": "macOS 26.5 VM, Xcode 27.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-526-oracle-xcode27.txt",
+     "sha256": "876399d3bb6e78430542736872ffdee2804c5e88ec1f06d42defa12fdb4a592b"
+    }
+   ]
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Mac Catalyst (G11): examples/ios-ipados-lab built on Linux for arm64 and x86_64 macabi against the MacOSX 27.0 SDK iOSSupport, merged universal, laid out as a Contents/ bundle (LC_BUILD_VERSION macCatalyst, UIDeviceFamily 2 or 6, no LSRequiresIPhoneOS), resources compiled for Catalyst, signed ad hoc and with the Dynacom Developer ID, notarised (zip and dmg Accepted, stapled), accepted by spctl as Notarized Developer ID, alive on the Mac VM. Compared with Xcode 26.0 and 27.0 builds of the same sources: tree, Info.plist, load-command kinds, CodeResources match except the gaps in docs/research/inix-526-catalyst-app.md section 0 (Assets.car AppIcon renditions, AppIcon.icns template, metallib not compared, no UI)."
+ }
+}

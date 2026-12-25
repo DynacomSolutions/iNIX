@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 8/8] SWBTaskConstruction: find lsregister on the executable search
+ path
+
+---
+ .../OtherTaskProducers/ProductPostprocessingTaskProducer.swift  | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Sources/SWBTaskConstruction/TaskProducers/OtherTaskProducers/ProductPostprocessingTaskProducer.swift b/Sources/SWBTaskConstruction/TaskProducers/OtherTaskProducers/ProductPostprocessingTaskProducer.swift
+index d87a5d7..14d4acd 100644
+--- a/Sources/SWBTaskConstruction/TaskProducers/OtherTaskProducers/ProductPostprocessingTaskProducer.swift
++++ b/Sources/SWBTaskConstruction/TaskProducers/OtherTaskProducers/ProductPostprocessingTaskProducer.swift
+@@ -660,7 +660,7 @@ private extension ApplicationProductTypeSpec {
+             recordPathArgs = []
+         }
+ 
+-        let commandLine = ["builtin-lsregisterurl"] + recordPathArgs + ["--", lsregisterToolPath, "-f", "-R", "-trusted", path.str]
++        let commandLine = ["builtin-lsregisterurl"] + recordPathArgs + ["--", context.executableSearchPaths.lookup(Path("lsregister"))?.str ?? lsregisterToolPath, "-f", "-R", "-trusted", path.str]
+ 
+         await producer.appendGeneratedTasks(&tasks) { delegate in
+             // Mutating tasks *require* the input node, otherwise this task will not properly run for incremental builds.

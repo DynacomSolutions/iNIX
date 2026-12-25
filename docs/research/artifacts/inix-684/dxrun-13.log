@@ -1,0 +1,131 @@
+=== BEGIN host
+dxrun $DXRUN on Linux 7.1.5-arch1-2 x86_64
+ProductName:		macOS
+ProductVersion:		13.7.4
+BuildVersion:		22H420
+=== END host
+=== BEGIN signatures-as-committed
+asan: CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+asan: Signature=adhoc
+ubsan: CodeDirectory v=20400 size=520 flags=0x20002(adhoc,linker-signed) hashes=13+0 location=embedded
+ubsan: Signature=adhoc
+cov-c: CodeDirectory v=20400 size=1480 flags=0x20002(adhoc,linker-signed) hashes=43+0 location=embedded
+cov-c: Signature=adhoc
+cov-swift: CodeDirectory v=20400 size=1800 flags=0x20002(adhoc,linker-signed) hashes=53+0 location=embedded
+cov-swift: Signature=adhoc
+backdeploy: CodeDirectory v=20400 size=840 flags=0x20002(adhoc,linker-signed) hashes=23+0 location=embedded
+backdeploy: Signature=adhoc
+libclang_rt.asan_osx_dynamic.dylib: CodeDirectory v=20400 size=8168 flags=0x20002(adhoc,linker-signed) hashes=251+0 location=embedded
+libclang_rt.asan_osx_dynamic.dylib: Signature=adhoc
+libclang_rt.ubsan_osx_dynamic.dylib: CodeDirectory v=20400 size=3208 flags=0x20002(adhoc,linker-signed) hashes=96+0 location=embedded
+libclang_rt.ubsan_osx_dynamic.dylib: Signature=adhoc
+CHECK asan page hashes ok
+CHECK ubsan page hashes ok
+CHECK cov-c page hashes ok
+CHECK cov-swift page hashes ok
+CHECK backdeploy page hashes ok
+CHECK libclang_rt.asan_osx_dynamic.dylib page hashes ok
+CHECK libclang_rt.ubsan_osx_dynamic.dylib page hashes ok
+=== END signatures-as-committed
+=== BEGIN asan
+asan:
+	@rpath/libclang_rt.asan_osx_dynamic.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+=================================================================
+==1340862==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000000b9 at pc 0x00010000093c bp 0x7f9081141d60 sp 0x7f9081141d58
+WRITE of size 1 at 0x6020000000b9 thread T0
+    #0 0x000100000938 in main ($W/bin/asan:arm64+0x100000938)
+    #1 0x7f9081149fd4  (<unknown module>)
+
+0x6020000000b9 is located 1 bytes after 8-byte region [0x6020000000b0,0x6020000000b8)
+allocated by thread T0 here:
+    #0 0x000300296568 in malloc ($W/bin/libclang_rt.asan_osx_dynamic.dylib:arm64+0x3e568)
+    #1 0x0001000008d4 in main ($W/bin/asan:arm64+0x1000008d4)
+    #2 0x7f9081149fd4  (<unknown module>)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow ($W/bin/asan:arm64+0x100000938) in main
+Shadow bytes around the buggy address:
+  0x601ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x601fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x602000000000: fa fa fd fd fa fa fd fd fa fa 00 05 fa fa 00 04
+=>0x602000000080: fa fa 00 00 fa fa 00[fa]fa fa fa fa fa fa fa fa
+  0x602000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x602000000300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+exit 134
+=== END asan
+=== BEGIN ubsan
+src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior src/ubsan.c:6:7 
+-2147483648
+exit 0
+=== END ubsan
+=== BEGIN coverage-c
+few
+exit 0
+-rw-r--r--  1 dxrun  dxrun  224 - ./cov-c.profraw
+=== END coverage-c
+=== BEGIN coverage-swift
+1 24
+exit 0
+-rw-r--r--  1 dxrun  dxrun  224 - ./cov-c.profraw
+-rw-r--r--  1 dxrun  dxrun  616 - ./cov-swift.profraw
+=== END coverage-swift
+=== BEGIN backdeploy
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 1
+    minos 11.0
+      sdk 27.0
+backdeploy:
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2200.27.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	@rpath/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0, weak)
+	/usr/lib/swift/libswiftFoundation.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+1 24
+exit 0
+=== END backdeploy
+=== BEGIN asan-from-other-directory
+dyld[1351429]: Library not loaded: @rpath/libclang_rt.asan_osx_dynamic.dylib
+  Referenced from: <4C4C4404-5555-3144-A1AF-54EF9E0422D8> $W/elsewhere/asan
+  Reason: tried: '$W/elsewhere/libclang_rt.asan_osx_dynamic.dylib' (no such file), '$W/elsewhere/libclang_rt.asan_osx_dynamic.dylib' (no such file)
+exit 134
+=== END asan-from-other-directory
+=== BEGIN load-linux-built
+exit 134
+=== END load-linux-built
+=== BEGIN load-apple-built-control
+exit 134
+=== END load-apple-built-control
+=== BEGIN load-negative-control
+exit 134
+=== END load-negative-control
+=== BEGIN load-diagnosis-loader
+dyld[PID]: Symbol not found: _swift_getTypeByMangledNameInContext2
+  Referenced from: <4C4C44F5-5555-3144-A1C4-35FD01647711> $REPO/examples/vm-runtime-fixtures/bin/loader (built for macOS 14.0 which is newer than running OS)
+  Expected in:     <5C518A5B-01F7-3510-8BDE-E5CC9E50EAF3> /usr/lib/swift/libswiftCore.dylib
+  Referenced from: <4C4C44F5-5555-3144-A1C4-35FD01647711> $REPO/examples/vm-runtime-fixtures/bin/loader (built for macOS 14.0 which is newer than running OS)
+  Expected in:     <5C518A5B-01F7-3510-8BDE-E5CC9E50EAF3> /usr/lib/swift/libswiftCore.dylib
+exit 134
+=== END load-diagnosis-loader
+=== BEGIN load-diagnosis-loader13
+objc[PID]: couldn't dlopen libobjc-trampolines.dylib: dlopen(/usr/lib/libobjc-trampolines.dylib, 0x0106): tried: '/usr/lib/libobjc-trampolines.dylib' (fat file, but missing compatible architecture (have 'x86_64,x86_64h,arm64e', need 'arm64'))
+exit 134
+=== END load-diagnosis-loader13

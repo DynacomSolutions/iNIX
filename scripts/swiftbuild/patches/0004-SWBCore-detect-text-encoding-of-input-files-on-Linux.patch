@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 4/4] SWBCore: detect the text encoding of input files on Linux
+
+---
+ Sources/SWBCore/ProjectModel/FileTextEncoding.swift | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/Sources/SWBCore/ProjectModel/FileTextEncoding.swift b/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
+index ee43d55..d2e226e 100644
+--- a/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
++++ b/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
+@@ -82,6 +82,17 @@ public extension FileTextEncoding {
+             // Always detect ASCII as UTF-8, because we want to prefer Unicode encodings
+             return (convertedString, stringEncoding == .ascii ? FileTextEncoding.utf8 : discoveredEncoding)
+         }
++        #else
++        // swift-corelibs-foundation has no NSString.stringEncoding(for:), so detection never succeeded on Linux and builtin-copyStrings
++        // failed for every .strings file without an explicit --inputencoding (for example the output of xcstringstool).
++        // Detect a byte-order mark first, then strictly valid UTF-8 (which includes ASCII).
++        if let bom = [FileTextEncoding.utf32be, .utf32le, .utf16be, .utf16le].first(where: { bytes.starts(with: $0.byteOrderMark) }),
++           let string = String(bytes.dropFirst(bom.byteOrderMark.count), encoding: bom) {
++            return (string, bom)
++        }
++        if let string = String(validating: bytes, as: Unicode.UTF8.self) {
++            return (string, FileTextEncoding.utf8)
++        }
+         #endif
+ 
+         return nil
+-- 
+2.56.0
+

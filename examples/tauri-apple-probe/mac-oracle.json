@@ -1,0 +1,186 @@
+{
+ "apps": {
+  "aarch64-apple-darwin": {
+   "codesign": "Executable=<runner-temp>/tauri-apple-oracle/target/aarch64-apple-darwin/release/bundle/macos/TauriAppleProbe.app/Contents/MacOS/tauri-apple-probe\nIdentifier=dev.inix.tauri-apple-probe\nFormat=app bundle with Mach-O thin (arm64)\nCodeDirectory v=20500 size=20475 flags=0x10002(adhoc,runtime) hashes=629+7 location=embedded\nHash type=sha256 size=32\nCandidateCDHash sha256=a7bdff2be5ea0a6c25de7b7478619cfd4f80e1e6\nCandidateCDHashFull sha256=a7bdff2be5ea0a6c25de7b7478619cfd4f80e1e6ebbe6ea628c222219a460e66\nHash choices=sha256\nCMSDigest=a7bdff2be5ea0a6c25de7b7478619cfd4f80e1e6ebbe6ea628c222219a460e66\nCMSDigestType=2\nCDHash=a7bdff2be5ea0a6c25de7b7478619cfd4f80e1e6\nSignature=adhoc\nInfo.plist entries=19\nTeamIdentifier=not set\nRuntime Version=27.0.0\nSealed Resources version=2 rules=13 files=4\nInternal requirements count=0 size=12\n[Dict]\n\t[Key] com.apple.security.automation.apple-events\n\t[Value]\n\t\t[Bool] true\n\t[Key] com.apple.security.cs.allow-jit\n\t[Value]\n\t\t[Bool] true\n<runner-temp>/tauri-apple-oracle/target/aarch64-apple-darwin/release/bundle/macos/TauriAppleProbe.app: valid on disk\n<runner-temp>/tauri-apple-oracle/target/aarch64-apple-darwin/release/bundle/macos/TauriAppleProbe.app: satisfies its Designated Requirement\nverify rc=0\n",
+   "manifest": {
+    "app": "TauriAppleProbe.app",
+    "files": {
+     "Contents": {
+      "type": "dir"
+     },
+     "Contents/Info.plist": {
+      "exec": false,
+      "sha256": "39f20c4638e679289371bdd4de2abfe8cc6a6e3fa52cc31cbc206db878331ce8",
+      "type": "file"
+     },
+     "Contents/MacOS": {
+      "type": "dir"
+     },
+     "Contents/MacOS/tauri-apple-probe": {
+      "exec": true,
+      "type": "macho"
+     },
+     "Contents/Resources": {
+      "type": "dir"
+     },
+     "Contents/Resources/NOTICE.txt": {
+      "exec": false,
+      "sha256": "350db4ebda2b592d1b8bf53a2a604aaba2b35ac16e721a584ab9231d83241c7c",
+      "type": "file"
+     },
+     "Contents/Resources/TauriAppleProbe.icns": {
+      "exec": false,
+      "sha256": "d02e1ee5f8176ce18834c3959bd84f17717dbbe83604427bc884f90887cd4ef1",
+      "type": "file"
+     },
+     "Contents/Resources/extra": {
+      "type": "dir"
+     },
+     "Contents/Resources/extra/README.txt": {
+      "exec": false,
+      "sha256": "350db4ebda2b592d1b8bf53a2a604aaba2b35ac16e721a584ab9231d83241c7c",
+      "type": "file"
+     },
+     "Contents/Resources/probe": {
+      "type": "dir"
+     },
+     "Contents/Resources/probe/data.json": {
+      "exec": false,
+      "sha256": "dffee15e000cc3eb263e9d5678731dc4be5a40fdd450b83b744adacc7c86709d",
+      "type": "file"
+     },
+     "Contents/_CodeSignature": {
+      "type": "dir"
+     },
+     "Contents/_CodeSignature/CodeResources": {
+      "exec": false,
+      "sha256": null,
+      "type": "file"
+     }
+    },
+    "info_plist": {
+     "CFBundleDevelopmentRegion": "English",
+     "CFBundleDisplayName": "TauriAppleProbe",
+     "CFBundleExecutable": "tauri-apple-probe",
+     "CFBundleIconFile": "TauriAppleProbe.icns",
+     "CFBundleIdentifier": "dev.inix.tauri-apple-probe",
+     "CFBundleInfoDictionaryVersion": "6.0",
+     "CFBundleName": "TauriAppleProbe",
+     "CFBundlePackageType": "APPL",
+     "CFBundleShortVersionString": "0.1.0",
+     "CFBundleVersion": "0.1.0",
+     "CSResourcesFileMapped": true,
+     "LSApplicationCategoryType": "public.app-category.developer-tools",
+     "LSMinimumSystemVersion": "11.0",
+     "LSRequiresCarbon": true,
+     "LSUIElement": true,
+     "NSBonjourServices": [
+      "_inixprobe._tcp"
+     ],
+     "NSHighResolutionCapable": true,
+     "NSHumanReadableCopyright": "iNIX probe",
+     "NSLocalNetworkUsageDescription": "tauri-apple-probe looks for devices on the local network."
+    },
+    "macho": {
+     "Contents/MacOS/tauri-apple-probe": [
+      {
+       "cpu": "arm64",
+       "dylibs": [
+        "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit",
+        "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/ApplicationServices",
+        "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics",
+        "/System/Library/Frameworks/Carbon.framework/Versions/A/Carbon",
+        "/System/Library/Frameworks/CoreVideo.framework/Versions/A/CoreVideo",
+        "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation",
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libiconv.2.dylib",
+        "/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit",
+        "/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore",
+        "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation",
+        "/usr/lib/libobjc.A.dylib",
+        "/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync",
+        "/System/Library/Frameworks/CoreServices.framework/Versions/A/CoreServices"
+       ],
+       "filetype": 2,
+       "minos": "11.0",
+       "platform": "macos",
+       "rpaths": [],
+       "sdk": "27.0",
+       "signature": {
+        "cd_version": "0x20500",
+        "cms": "adhoc (empty)",
+        "der_entitlements": true,
+        "entitlements": {
+         "com.apple.security.automation.apple-events": true,
+         "com.apple.security.cs.allow-jit": true
+        },
+        "exec_seg_flags": 1,
+        "flag_names": [
+         "adhoc",
+         "runtime"
+        ],
+        "flags": 65538,
+        "hash_type": "sha256",
+        "identifier": "dev.inix.tauri-apple-probe",
+        "page_size": 16384,
+        "requirements_len": 12,
+        "runtime": "27.0.0",
+        "signed": true,
+        "slots": [
+         0,
+         2,
+         5,
+         7,
+         65536
+        ],
+        "special_slots": 7,
+        "team": null
+       }
+      }
+     ]
+    },
+    "sealed": {
+     "files": [
+      "Resources/NOTICE.txt",
+      "Resources/TauriAppleProbe.icns",
+      "Resources/extra/README.txt",
+      "Resources/probe/data.json"
+     ],
+     "files2": [
+      "Resources/NOTICE.txt",
+      "Resources/TauriAppleProbe.icns",
+      "Resources/extra/README.txt",
+      "Resources/probe/data.json"
+     ],
+     "rules": [
+      "^Resources/",
+      "^Resources/.*\\.lproj/",
+      "^Resources/.*\\.lproj/locversion.plist$",
+      "^Resources/Base\\.lproj/",
+      "^version.plist$"
+     ],
+     "rules2": [
+      ".*\\.dSYM($|/)",
+      "^(.*/)?\\.DS_Store$",
+      "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/",
+      "^.*",
+      "^Info\\.plist$",
+      "^PkgInfo$",
+      "^Resources/",
+      "^Resources/.*\\.lproj/",
+      "^Resources/.*\\.lproj/locversion.plist$",
+      "^Resources/Base\\.lproj/",
+      "^[^/]+$",
+      "^embedded\\.provisionprofile$",
+      "^version\\.plist$"
+     ]
+    }
+   }
+  }
+ },
+ "macos": "26.5",
+ "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+ "source": "scripts/tauri-apple/mac_oracle.sh (10.INIX-745)",
+ "tauri_cli": "2.12.4",
+ "xcode": "Xcode 27.0 Build version 27A266a"
+}

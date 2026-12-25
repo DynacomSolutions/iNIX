@@ -1,0 +1,808 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-086",
+ "created_utc": "2026-10-17T06:25:23Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "dba0ad564e8e5a76818e00565d9f2e61c4e32b42",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "gh",
+   "version": "gh version 2.97.0 (2026-07-31)",
+   "sha256": "bb7f1bc5453c4dd932d80bd29baa0d1660de5ad9701320dc853f978ec420706d"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "corelibs-CFOldStylePList.c",
+   "kind": "source",
+   "sha256": "2ece92a272d195c792eed19a86192e1885320dfaf8402e15418d2e684b4f3bd8",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://github.com/swiftlang/swift-corelibs-foundation Sources/CoreFoundation/CFOldStylePList.c (main at fetch time)",
+    "retrieved_utc": "2026-10-17T06:25:20Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-xcstringseditor-0.9.1",
+   "kind": "source",
+   "sha256": "144755aa970bc681ee930241f9bf9f22dc7e205467baaa3940521484afff445c",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-visualdiffer-2.2.2-alpha.1",
+   "kind": "source",
+   "sha256": "201e60c58d339c3fa58e697a02805c2c95bf769411217ad1ae874688b70ff107",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-swiss-knife-0.3.1",
+   "kind": "source",
+   "sha256": "e4fec341c570d37b9db4182f76c4aaf666ca240c2de25b850080b62286eab775",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-swiss-knife-0.3.1-infoplist",
+   "kind": "source",
+   "sha256": "7841d6a42655e46cf90782019a21ba0dda65b4b2ba4795e679c356ee1e32eaed",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-miniwatts-1.5.1",
+   "kind": "source",
+   "sha256": "773fa8e6f40001f5bc534d4ee3662af983c807cba7ab0c1c5841b211bbcf6e5e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-miniwatts-1.5.1-widget",
+   "kind": "source",
+   "sha256": "382dec6c51bc4bbfccb6381ed653c69af4d4815396f1c16a36449d6646c0a674",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-tavattendance-pre-release",
+   "kind": "source",
+   "sha256": "917bcff0e8abac1a616c3246d8f718e53e73d1797b5c8c2b764d25a8edb45312",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-harbour-4.2.9",
+   "kind": "source",
+   "sha256": "a46882456d4da894f2ef2ef44625570fba69d3c9244b8c45d759fb4162f11a92",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-eka2l1-continous",
+   "kind": "source",
+   "sha256": "4d43544812537262f6708fac8dacd4b900a421625c32a68ca5a14d6dd655882c",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-asspp-4.2.1",
+   "kind": "source",
+   "sha256": "76895b84fa14aa8214bf1193ad3f562630109de09dedbc74902651dcd619cde3",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-swift-radio-pro-4.0.0",
+   "kind": "source",
+   "sha256": "d5afe86b08d6a39ba559bfa3f0a95f0a711669e552deab34f0b68f0ee5491afc",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-ksign-beta",
+   "kind": "source",
+   "sha256": "7782404316189564ac35b412d49ec3721490ca860ea16b1c9b1d6763e7d96ec3",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "catalogue-noop-8.2.0",
+   "kind": "source",
+   "sha256": "ee6d4e375e8cf5d7f02147115db0c38d0600fe9543d6d97572366eda322821ba",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "public GitHub repository, commit of the release tag; see the research note table",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-SwissKnife.ipa",
+   "kind": "dependency",
+   "sha256": "cca77fe9467ae0c8f261859bb89a4379b59823970aa76770f02c11f762534a38",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-MiniWatts-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "3325a991710d3b9cb9bbd8e2bd37c2a5e8ab48edc3cbb8abdb23aae06a7853e0",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-TAVAttendance.ipa",
+   "kind": "dependency",
+   "sha256": "6816a26a62a5807c23cc1d936795f09ca0b3c75fb4ea450e55ef687afcdc91d3",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Harbour-v4.2.9-63.ipa",
+   "kind": "dependency",
+   "sha256": "544e103224fc35508639f9cb75efbf2e8118e3d2e2e7eef115e65c3520d38482",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-EKA2L1-iOS-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "7e6732298adb2a3bef6ab4ed6e42a63a4d5351f337c4357039f401427f382e07",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Asspp.ipa",
+   "kind": "dependency",
+   "sha256": "07119bdc1447406fe8a813ffaf3abc1e735ded83a7c7a14d06ed44cdbc9b6625",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-swift-radio-v4.0.0-unsigned.ipa",
+   "kind": "dependency",
+   "sha256": "2a6f79c1a2bc88ca9abdd68665a7a89549c607e82425aece249f6c5e36922c38",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-Ksign.ipa",
+   "kind": "dependency",
+   "sha256": "1932bfd9615d0511045474fa3d11be1f1040776969f872507d57ebf36fa5f8e4",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-NOOP-v8.2.0-ios.ipa",
+   "kind": "dependency",
+   "sha256": "da09a1073ff46344de5c89b538563c092b751ec9f96320dd145bf259a3bce35f",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-XCStringsEditor_0.9.1.zip",
+   "kind": "dependency",
+   "sha256": "c15298f030a8b6f28719978f089fd994d9fcccd6521f3dbff4f8eda9cff25d7e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "release-VisualDiffer-2.2.2-alpha.1.zip",
+   "kind": "dependency",
+   "sha256": "e1486f06f960b5505091db8698f69435722c0e158fa92c50d2ae74c5a07e2bed",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "GitHub release asset, built by upstream with Xcode (Info.plist DTXcodeBuild); third-party content, not committed",
+    "retrieved_utc": "2026-10-17T06:20:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "fetch-cfoldstyle",
+   "argv": [
+    "curl",
+    "-sfL",
+    "-o",
+    "<data-dir>/scratch/inix-086/CFOldStylePList.c",
+    "https://raw.githubusercontent.com/swiftlang/swift-corelibs-foundation/main/Sources/CoreFoundation/CFOldStylePList.c"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:20Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "compare-ground-truth",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/compare_ground_truth.py",
+    "$DOWNLOADS"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:20Z",
+   "log_sha256": "ae8f154a8cbe6f129716c265e09be3d00de07a008b967f650143f19535275c0b",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest-with-ground-truth",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:21Z",
+   "log_sha256": "942fad6ba604fa08f150e1b430650ff7ea365e62f05d353fa5ccc807404d984d",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:22Z",
+   "log_sha256": "91f7206943b73bb8056644bba798cc102e63b06630b16bf83518adb3d92ad7e5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-catalogue-086",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/selftest.py",
+    "Catalogue086.test_negative"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:22Z",
+   "log_sha256": "a2fc2791cb041902ee2aff2e71057131583e56217d8866eebe71084586a99fa6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-xcode-16-4-known-difference",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/selftest.py",
+    "XcodeGroundTruth.test_xcode_16_4_known_difference"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:25:22Z",
+   "log_sha256": "a077f0a20a168997a8910d4fd03814743e3a00d12ba8aaef839dffe47da3936a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-cli-bad-version",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/l10n/l10n.py",
+    "xcstrings",
+    "<data-dir>/scratch/inix-086/bad.xcstrings",
+    "<data-dir>/scratch/inix-086/badout"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:25:22Z",
+   "log_sha256": "ca29b5605b47ca8587ab13f340740c7e84ddd62b4b3a629bb938c058a9941704",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "xcode-xcstringseditor-0.9.1-ko.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) xcstringseditor-0.9.1/ko.lproj/Localizable.strings",
+   "sha256": "da6c7736bd10b0402470ca313f3ba8416ef47f1e018b0f348150c2d3e79e5898"
+  },
+  {
+   "id": "xcode-xcstringseditor-0.9.1-ko.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) xcstringseditor-0.9.1/ko.lproj/Localizable.stringsdict",
+   "sha256": "91c4c277650a40e8a9f6baf8e3339966f6f7908d5d2bbf8cafc9b157be0e40af"
+  },
+  {
+   "id": "xcode-xcstringseditor-0.9.1-ru.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) xcstringseditor-0.9.1/ru.lproj/Localizable.stringsdict",
+   "sha256": "9990b53ccba5b49a316bf15c1992e7d408a6cb02d2d9eaf5addabcef4222c275"
+  },
+  {
+   "id": "xcode-visualdiffer-2.2.2-alpha.1-en.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) visualdiffer-2.2.2-alpha.1/en.lproj/Localizable.stringsdict",
+   "sha256": "276ebba8ff4f3132798e552fd62b5b01a19df9a20cbdf0a1f004f19d3692cc62"
+  },
+  {
+   "id": "xcode-swiss-knife-0.3.1-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) swiss-knife-0.3.1/en.lproj/Localizable.strings",
+   "sha256": "2906bd15e0db3ecb6666d3e9474c31afa0f83fe64f326e501e27421779f45605"
+  },
+  {
+   "id": "xcode-swiss-knife-0.3.1-ru.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) swiss-knife-0.3.1/ru.lproj/Localizable.strings",
+   "sha256": "3873b80aa44ccd4e1a5f305ad6e9f0adfffc2c7ab8f108631f1a2444cddfc735"
+  },
+  {
+   "id": "xcode-swiss-knife-0.3.1-infoplist-ru.lproj-InfoPlist.strings",
+   "path": "(untrusted download, not committed) swiss-knife-0.3.1-infoplist/ru.lproj/InfoPlist.strings",
+   "sha256": "fc1a348c1e62b90887879526328d4e03abe62f2f510f291422a8c49382af06a7"
+  },
+  {
+   "id": "xcode-miniwatts-1.5.1-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) miniwatts-1.5.1/zh-Hans.lproj/Localizable.strings",
+   "sha256": "ad648d8801aae186a62e49d2143f04eeb4828d2aba3a9857fbec163b4994f5e0"
+  },
+  {
+   "id": "xcode-miniwatts-1.5.1-widget-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) miniwatts-1.5.1-widget/zh-Hans.lproj/Localizable.strings",
+   "sha256": "40e97b760597303796254cfc472aa59eedfe67bfee41301248e7c1fd180cbc43"
+  },
+  {
+   "id": "xcode-tavattendance-pre-release-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) tavattendance-pre-release/en.lproj/Localizable.strings",
+   "sha256": "f5d1efbb9252799b19e424808e115ab260ac9f88093bf1f4ec32c94a5628c51f"
+  },
+  {
+   "id": "xcode-tavattendance-pre-release-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) tavattendance-pre-release/zh-Hans.lproj/Localizable.strings",
+   "sha256": "61faca6e3f7f3d9f5431c583ac23250fd78b987298ffef70123125ee11814796"
+  },
+  {
+   "id": "xcode-harbour-4.2.9-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) harbour-4.2.9/en.lproj/Localizable.strings",
+   "sha256": "a88f4f336031056eb4e34a1131bc97fe312dd719ca61ae1216148387e534695c"
+  },
+  {
+   "id": "xcode-eka2l1-continous-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) eka2l1-continous/en.lproj/Localizable.strings",
+   "sha256": "525760847ad4abfd2ec17ed12fcdcbb6a056dbfcbb4b17c8d9aae7b8180977cb"
+  },
+  {
+   "id": "xcode-eka2l1-continous-en.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) eka2l1-continous/en.lproj/Localizable.stringsdict",
+   "sha256": "af49dbdecb4e6a221a5b3f08d08ea61baa3236590de4b4c061cdf0e7a68c2b02"
+  },
+  {
+   "id": "xcode-eka2l1-continous-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) eka2l1-continous/zh-Hans.lproj/Localizable.strings",
+   "sha256": "42a74e5c8862b09eab748e9cd42a566732e964bae888f7b9b7ee3d6209f08b09"
+  },
+  {
+   "id": "xcode-eka2l1-continous-zh-Hans.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) eka2l1-continous/zh-Hans.lproj/Localizable.stringsdict",
+   "sha256": "fabf3af4869265c27ac5bee51fa3298ffdbfc8e381c4ffdef09ab7b619af9e7d"
+  },
+  {
+   "id": "xcode-asspp-4.2.1-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) asspp-4.2.1/en.lproj/Localizable.strings",
+   "sha256": "efc58b5a1398416ef430966508bc3aeb41a286a093758308bd40db80bad207af"
+  },
+  {
+   "id": "xcode-asspp-4.2.1-en.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) asspp-4.2.1/en.lproj/Localizable.stringsdict",
+   "sha256": "90dd040acc4dd444940367ebe39f6ff1fde2290c704ef9db01abc98d63dc7581"
+  },
+  {
+   "id": "xcode-asspp-4.2.1-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) asspp-4.2.1/zh-Hans.lproj/Localizable.strings",
+   "sha256": "7676b0b0b9d9d93466e918480328bec2c0d1517c13a80ee04bff7e86b7a6e626"
+  },
+  {
+   "id": "xcode-swift-radio-pro-4.0.0-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) swift-radio-pro-4.0.0/en.lproj/Localizable.strings",
+   "sha256": "fd7b69ff2de68adb68799fce2544684c9b1c66e051a84ffb2bddae80421238b7"
+  },
+  {
+   "id": "xcode-swift-radio-pro-4.0.0-en.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) swift-radio-pro-4.0.0/en.lproj/Localizable.stringsdict",
+   "sha256": "b3f784c2c7f9710176cb1b504acae28bbb94b71e047ee0991c242b27b3cab4d6"
+  },
+  {
+   "id": "xcode-ksign-beta-ar.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/ar.lproj/Localizable.strings",
+   "sha256": "a770e11073c93a9cdddfdf84ef601a07bdba1996c86d12d9a9c756c3cf78303d"
+  },
+  {
+   "id": "xcode-ksign-beta-ar.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/ar.lproj/Localizable.stringsdict",
+   "sha256": "330d571cd2bdbcff597563bd90cde4ee62f398f81453f8ec61574d9a322250d9"
+  },
+  {
+   "id": "xcode-ksign-beta-cs.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/cs.lproj/Localizable.strings",
+   "sha256": "b25ff0e9f0b4c9bb1631ee679dcf6389219a642869df44c0341c171ac59581ff"
+  },
+  {
+   "id": "xcode-ksign-beta-cs.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/cs.lproj/Localizable.stringsdict",
+   "sha256": "a6605d4ce420671249a6524c2c7fb86347a9cff52732037b01bbfbd61b1534f7"
+  },
+  {
+   "id": "xcode-ksign-beta-de.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/de.lproj/Localizable.strings",
+   "sha256": "5f85a5fd2433d728451ed885d8b014cf891ae1f556cab3cf726a41fad168b3fb"
+  },
+  {
+   "id": "xcode-ksign-beta-de.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/de.lproj/Localizable.stringsdict",
+   "sha256": "6c9fa2bbf79ef5eb381e712aab6b66d727a163de362367094c15bc30f52aa3b3"
+  },
+  {
+   "id": "xcode-ksign-beta-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/en.lproj/Localizable.strings",
+   "sha256": "d3d6cab7846a286e18eb28d827060ae8d0fa59a0854ce30684262921168da0ea"
+  },
+  {
+   "id": "xcode-ksign-beta-en.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/en.lproj/Localizable.stringsdict",
+   "sha256": "4cb5304b41c53303fdb2b60c22e42d2b080520bc405fd334aa066a189f284741"
+  },
+  {
+   "id": "xcode-ksign-beta-es.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/es.lproj/Localizable.strings",
+   "sha256": "73131e2f651bc2a6fcf3a0a41769682499816a906d97be24f8ab97e249608c86"
+  },
+  {
+   "id": "xcode-ksign-beta-es.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/es.lproj/Localizable.stringsdict",
+   "sha256": "b1367b9e4fca68275549e2950b4956e083c5e5c8dada2f77d453317e58679ec2"
+  },
+  {
+   "id": "xcode-ksign-beta-fr.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/fr.lproj/Localizable.strings",
+   "sha256": "2e85548ce57a02255b908b4a7182e0ffcb71eec42ac22748343619f6af5190ab"
+  },
+  {
+   "id": "xcode-ksign-beta-fr.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/fr.lproj/Localizable.stringsdict",
+   "sha256": "4c9c45be77bf1da03f68814193e3e47f5f843992c906282336aa1fbcc382a72f"
+  },
+  {
+   "id": "xcode-ksign-beta-ru.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/ru.lproj/Localizable.strings",
+   "sha256": "ed2bb268ff9d1963df223d51614f551f8d05af129907270b3bd684209efd7f74"
+  },
+  {
+   "id": "xcode-ksign-beta-ru.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/ru.lproj/Localizable.stringsdict",
+   "sha256": "243f91c9004edb1495e31c2b6a5a700bd18d207899bb51836030843f238ed14a"
+  },
+  {
+   "id": "xcode-ksign-beta-tr.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/tr.lproj/Localizable.strings",
+   "sha256": "0238bf88e50cb765e9ca78dd06ac59c60c946a95cff5a6e4e39cd8459df7d79e"
+  },
+  {
+   "id": "xcode-ksign-beta-tr.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/tr.lproj/Localizable.stringsdict",
+   "sha256": "e4b60d4a2575bc72e978cceaa28e0ab61b17e02cab5e1c3bdc562bf6aa02313f"
+  },
+  {
+   "id": "xcode-ksign-beta-vi.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) ksign-beta/vi.lproj/Localizable.strings",
+   "sha256": "90a9af691d1c383832390371b906b6b7568796b0c7901ba29f164fccfed43afa"
+  },
+  {
+   "id": "xcode-ksign-beta-vi.lproj-Localizable.stringsdict",
+   "path": "(untrusted download, not committed) ksign-beta/vi.lproj/Localizable.stringsdict",
+   "sha256": "5b1480b1b0d9fe146d55706603ed7d293396a325f76b5e919a7249da692436ab"
+  },
+  {
+   "id": "xcode-noop-8.2.0-de.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/de.lproj/Localizable.strings",
+   "sha256": "caccbbf6bd35f3423cb67adf82539d53e2a195da15c988cd82f6e14384fe4311"
+  },
+  {
+   "id": "xcode-noop-8.2.0-en.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/en.lproj/Localizable.strings",
+   "sha256": "87d071b392a16b27bd7d60c84083ddbcca059b2005a4a762764a059cb2c4e537"
+  },
+  {
+   "id": "xcode-noop-8.2.0-es.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/es.lproj/Localizable.strings",
+   "sha256": "9a4f41b9980d1f1eff30a0910613c52c2e8404ad3ef8518027bbe54ba31c7035"
+  },
+  {
+   "id": "xcode-noop-8.2.0-fr.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/fr.lproj/Localizable.strings",
+   "sha256": "89643dfcee1b0ed150f6018211ca0216fe42b95535c199eccc47f5fc360423f9"
+  },
+  {
+   "id": "xcode-noop-8.2.0-it.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/it.lproj/Localizable.strings",
+   "sha256": "4d07135962a102aa065c7fdddc101db66599fa8cd06d98c949b2c9ebe1643e9b"
+  },
+  {
+   "id": "xcode-noop-8.2.0-ru.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/ru.lproj/Localizable.strings",
+   "sha256": "9906d4164037712cd6e481e8e6ab7d3bc1d2a45071b17129389d0e8ee307d6e3"
+  },
+  {
+   "id": "xcode-noop-8.2.0-zh-Hans.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/zh-Hans.lproj/Localizable.strings",
+   "sha256": "38ffbc207a1859cd9e647a4b4b8c3ac7ec8f6cdbcc4330881753b13869885497"
+  },
+  {
+   "id": "xcode-noop-8.2.0-zh-Hant.lproj-Localizable.strings",
+   "path": "(untrusted download, not committed) noop-8.2.0/zh-Hant.lproj/Localizable.strings",
+   "sha256": "c8c8be492ab333bddf39b02529b18e65ccb8cfe284ba4509dea8a4a470bc587d"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "fetch-cfoldstyle"
+   ],
+   "output_ids": [
+    "xcode-xcstringseditor-0.9.1-ko.lproj-Localizable.strings"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code compiled; resource compilation only"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code linked"
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "compare-ground-truth",
+    "selftest-with-ground-truth",
+    "selftest"
+   ],
+   "output_ids": [
+    "xcode-xcstringseditor-0.9.1-ko.lproj-Localizable.strings",
+    "xcode-xcstringseditor-0.9.1-ko.lproj-Localizable.stringsdict",
+    "xcode-xcstringseditor-0.9.1-ru.lproj-Localizable.stringsdict",
+    "xcode-visualdiffer-2.2.2-alpha.1-en.lproj-Localizable.stringsdict",
+    "xcode-swiss-knife-0.3.1-en.lproj-Localizable.strings",
+    "xcode-swiss-knife-0.3.1-ru.lproj-Localizable.strings",
+    "xcode-swiss-knife-0.3.1-infoplist-ru.lproj-InfoPlist.strings",
+    "xcode-miniwatts-1.5.1-zh-Hans.lproj-Localizable.strings",
+    "xcode-miniwatts-1.5.1-widget-zh-Hans.lproj-Localizable.strings",
+    "xcode-tavattendance-pre-release-en.lproj-Localizable.strings",
+    "xcode-tavattendance-pre-release-zh-Hans.lproj-Localizable.strings",
+    "xcode-harbour-4.2.9-en.lproj-Localizable.strings",
+    "xcode-eka2l1-continous-en.lproj-Localizable.strings",
+    "xcode-eka2l1-continous-en.lproj-Localizable.stringsdict",
+    "xcode-eka2l1-continous-zh-Hans.lproj-Localizable.strings",
+    "xcode-eka2l1-continous-zh-Hans.lproj-Localizable.stringsdict",
+    "xcode-asspp-4.2.1-en.lproj-Localizable.strings",
+    "xcode-asspp-4.2.1-en.lproj-Localizable.stringsdict",
+    "xcode-asspp-4.2.1-zh-Hans.lproj-Localizable.strings",
+    "xcode-swift-radio-pro-4.0.0-en.lproj-Localizable.strings",
+    "xcode-swift-radio-pro-4.0.0-en.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-ar.lproj-Localizable.strings",
+    "xcode-ksign-beta-ar.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-cs.lproj-Localizable.strings",
+    "xcode-ksign-beta-cs.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-de.lproj-Localizable.strings",
+    "xcode-ksign-beta-de.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-en.lproj-Localizable.strings",
+    "xcode-ksign-beta-en.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-es.lproj-Localizable.strings",
+    "xcode-ksign-beta-es.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-fr.lproj-Localizable.strings",
+    "xcode-ksign-beta-fr.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-ru.lproj-Localizable.strings",
+    "xcode-ksign-beta-ru.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-tr.lproj-Localizable.strings",
+    "xcode-ksign-beta-tr.lproj-Localizable.stringsdict",
+    "xcode-ksign-beta-vi.lproj-Localizable.strings",
+    "xcode-ksign-beta-vi.lproj-Localizable.stringsdict",
+    "xcode-noop-8.2.0-de.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-en.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-es.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-fr.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-it.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-ru.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-zh-Hans.lproj-Localizable.strings",
+    "xcode-noop-8.2.0-zh-Hant.lproj-Localizable.strings"
+   ]
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no bundle was built in this task; build_bundle.py (needs xtool) was not re-run, only its arg1 reference was updated"
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device; runtime string resolution not tested"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not in scope"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-catalogue-086",
+   "stage": "resource_processing",
+   "description": "Unreferenced substitution, non-numeric formatSpecifier, device variation without other and unsupported nested variation are rejected",
+   "command_id": "neg-catalogue-086",
+   "expected_failure": "not referenced|not numeric|needs 'other'|unsupported nested",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xcode-16-4-known-difference",
+   "stage": "resource_processing",
+   "description": "Xcode 16.4 output for NOOP 8.2.0 differs from the compiler in en.lproj (manual entries without source key = key); the comparison must detect it",
+   "command_id": "neg-xcode-16-4-known-difference",
+   "expected_failure": "en.lproj/Localizable.strings not equal",
+   "result": "pass"
+  },
+  {
+   "id": "neg-cli-bad-version",
+   "stage": "resource_processing",
+   "description": "A catalogue with an unsupported version is rejected with exit 1",
+   "command_id": "neg-cli-bad-version",
+   "expected_failure": "unsupported catalogue version",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-xcstrings",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-stringsdict",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "l10n.py xcstrings output equals Xcode-built output byte for byte for 39 files from 10 public apps (Xcode 15.4, 26.2 to 26.6, 27.0 beta; iOS binary and macOS UTF-16 XML), covering plural, nested device-plural, substitutions, binary .stringsdict and key=key rules; one Xcode 16.4 sample differs by a rule that changed in later Xcode. Not shown: copystrings behaviour for hand-written .strings (duplicates, escapes), .loctable (none in any sample), argNumber substitutions, runtime resolution."
+ }
+}

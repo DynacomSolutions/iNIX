@@ -1,0 +1,228 @@
+agent-run: session run-a44b0c3f53-c-8ea4e383ef on <ci-node> (exec, worktree <worktree-root>/t3-h-a5402360e67f/iNIX)
+agent-run: the child gets class graphics, memory limit 4Gi (lowered by --memory)
+== /opt/unreal/5.9/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll
+clang version (?<full>(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+))
+clang version 
+bIsClangCompiler
+ClangToolChain
+NonVCClangCompilerFilter
+VCClangCompilerFilter
+Validates that non-void functions return a value. (Previously: Off for VCClang, Error for MSVC and non-VC Clang).
+Enables clang warnings related possible dangling references or pointers. (Previously: Off for VCClang, Error for non-VC Clang).
+Enables compile-time validation of unreachable code. (Previously: Error for MSVC, Off for Clang).
+Metal
+bNoStaticDestructors needs Clang (clang-cl on Windows); this target compiles with 
+/clang:-fc++-static-destructors=thread-local
+clang++
+.Executable = '$MacToolchainDir$/clang++'
+.ClangRewriteIncludes = false
+Xcode
+/usr/bin/open
+AggregateClangTimingInfo
+UE_BUILD_FROM_XCODE
+NOTICE: Please disregard the Xcode prepare clean failed message, we do NOT want Engine/Binaries/Mac to be deletable.
+GenerateClangDatabase
+clang
+bin/clang++
+Failed to retreive build version from {AndroidClangBuild}
+ -fuse-ld=lld
+CLANG_STATIC_ANALYZER_MODE
+CLANG_ANALYZER_OUTPUT
+NDK toolchain: {Version}, NDK version: {NdkVersion}, ClangVersion: {ClangVersion}
+libclang_rt.
+Fixing minSdkVersion; requires minSdkVersion of {MinVer} for Clang's Sanitizers
+You don't have the correct cert(s) installed for auto codesigning, please install your team's cert(s)
+No certs of truth matching current team id {CodeSigningTeamID} reported, skipping certificate verification...
+Building in Xcode Mode...
+/Script/MacTargetPlatform.XcodeProjectSettings
+bUseAutomaticCodeSigning
+ UE_XCODE_BUILD_MODE=
+Library/Developer/Xcode/Archives
+-c 'plutil -extract CFBundleShortVersionString raw $(xcode-select -p)/../Info.plist'
+/Library/Developer/Xcode/UserData/Provisioning Profiles/
+-modernxcode
+-legacy xcode
+bSupportsMetal
+<string>metal</string>
+/_CodeSignature
+Toolchains/XcodeDefault.xctoolchain/usr/bin
+-c 'plutil -extract CFBundleShortVersionString raw 
+-c 'xcode-select -p'
+/usr/bin/
+/Applications/Xcode.app/
+Clang
+Xcode.app
+-Xclang -analyzer-tidy-checker=-*
+-fclang-abi-compat=4
+Clang builtin headers not found
+-projectfileformat=XCode
+UnrealBuildTool_XcodeBuild
+usr/bin/xcodebuild
+/usr/bin/env
+ERROR: Failed to finalize the .app with Xcode. Check the log for more information
+Expecting stub to be run with -ImportCertificate and -ImportProvision when using modern xcode
+security import {0} -P {1} -k "{2}" -T /usr/bin/codesign -T /usr/bin/security -t agg
+security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "A" -D '{0}' -t private {1}
+Selected Xcode ('{0}') doesn't exist, cannot continue.
+). Unreal expects Xcode as the build tools. Please install Xcode if it's not already, then do one of the following:
+  - Run Xcode, go to Settings, and in the Locations tab, choose your Xcode in Command Line Tools dropdown.
+  - In Terminal, run 'sudo xcode-select -s /Applications/Xcode.app' (or an alternate location if you installed Xcode to a non-standard location)
+/Applications/Xcode.app
+Compiling with non-standard Xcode: {0}
+Unable to get xcode version
+Building for macOS, iOS and tvOS requires Xcode 13.4.1 or newer, Xcode 
+/usr/bin/xcrun {0}
+[Remote] Generating an Xcode Project file...
+An Xcode project file has been generated on your remote Mac at the above address. Please access it to debug your IPA.
+xcode-select: {0}
+HAS_METAL=1
+MetalRHI
+HAS_METAL=0
+Using Clang compiler 
+Using Clang archiver (
+-clang -verbosity 0 -timelinepack 1000000 -extract -i "
+-Xclang -fno-pch-timestamp
+-Xclang -mllvm -Xclang -autortfm-verify
+-Xclang -mllvm -Xclang -autortfm-closed-static-linkage
+-Xclang -mllvm -Xclang -autortfm-enable-redirection-instrumentation
+__clang_analyzer__
+-Xclang -analyzer-output=
+-Xclang -analyzer-config -Xclang aggressive-binary-operation-simplification=true
+-Xclang -analyzer-config -Xclang stable-report-filename=true
+-Xclang -analyzer-config -Xclang report-in-main-source-file=true
+-Xclang -analyzer-config -Xclang path-diagnostics-alternate=true
+-Xclang -analyzer-config -Xclang mode=shallow
+-Xclang -analyzer-checker -Xclang 
+-Xclang -analyzer-disable-checker -Xclang 
+-Xclang -autortfm-mappings -Xclang "
+/usr/bin/security
+find-identity -v -p codesigning
+find-identity -p codesigning -v
+/usr/bin/xcrun
+libtool
+-rpath "@executable_path/libclang_rt.ubsan_ios_dynamic.dylib"
+-rpath "@executable_path/libclang_rt.tsan_ios_dynamic.dylib"
+/usr/bin/dsymutil
+-c 'codesign -f -s - "
+Failed to codesign with dummy identity, which should never happen [ExitCode = 
+"author" : "xcode"
+bSupportsMetalMobileSM5
+bSupportsMetalMobileSM6
+ShaderPlatformConfig METAL_ES3_1_IOS
+ShaderPlatformConfig METAL_SM5_IOS
+ShaderPlatformConfig METAL_SM6_IOS
+MetalShaderFormat
+metal
+Generating plist (only step needed when deploying using Xcode)
+clang++.exe
+lib/clang/
+Clang include directory doesn't exist on disk. VersionString={VersionString}, ClangDir={ClangDir}
+This version of the Unreal Engine can only be compiled with clang 20.x. clang {Version} may not build it - please use a different version.
+Unable to find system clang; cannot instantiate Linux toolchain
+verse-clang++
+verse-clang-cl
+/lib/clang/
+-fuse-ld=lld
+-fuse-ld=lld.exe
+ -Xclang -mllvm -Xclang 
+ClangSubdir
+Portable toolchain clang not found at {Path}
+Clang builtin headers not found in {Path}
+Failed to parse Xcode version: {Version}
+XcodeToToolchainVersion
+Xcode {0} mapped to toolchain prefix {1}
+/usr/sbin/sysctl
+sysctl
+sysctl.proc_translated: 1
+lipo
+Lipo
+LipoStub
+_CodeSignature
+UnrealBuildTool requires at minimum the Clang 
+Clang binary is not x64 or arm64.
+Found Clang toolchain: {ToolChainDir} (Version={Version}, HostArchitecture={HostArchitecture}, Rank={Rank}, Error={Error})
+clang-cl.exe
+instr-clang-cl.exe
+verse-clang-cl.exe
+MinimumClangVersion
+MinimumRequiredClangVersion
+ld.lld.exe
+PreferredClangVersions
+MSVC toolchain version {0} requires Clang compiler version {1} or later. The current Clang compiler version was detected as: {2}
+{0} compiler or newer that supports Clang {1} must be installed in order to build this target.
+) based on Clang 
+/clang:-MD /clang:-MF"
+-Xclang -mno-constructor-aliases
+-Xclang -gno-codeview-command-line
+/clang:--trace-includes
+/clang:-fprofile-instr-generate
+/clang:-fcoverage-mapping
+Enabling Clang code coverage flags
+-Xclang -Oz
+-Xclang -Os
+/clang:-fdebug-info-for-profiling
+/clang:-funique-internal-linkage-names
+/clang:-fprofile-sample-use="
+-Xclang -gno-inline-line-tables
+-Xclang -gsimple-template-names
+/clang:-ffp-contract=off
+-Xclang -x -Xclang "
+-Xclang -gcodeview-ghash
+clang_rt.asan_dynamic-
+clang_rt.asan_dbg_dynamic-
+clang_rt.asan_dynamic_runtime_thunk-
+clang_rt.ubsan_standalone-
+clang_rt.profile-
+-Xclang -fvalidate-ast-input-files-content
+Link-time optimization requires Clang linker.
+xcodesourcecodeaccessor
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+.xcodeproj
+Writing xcode workspace {WorkspaceDataPath}
+Adding additional Xcode project info
+Build/Xcode/ContentOnlySettings.xcconfig
+/clang:-MD /clang:-MF
+#if defined(_MSC_VER) && !defined(__clang__)
+/clang:-MD
+/clang:-MF
+-Xclang
+.wasm-ld.map
+/Engine/Build/BatchFiles/Mac/XcodeBuild.sh
+compatibilityVersion = "Xcode 8.0";
+CLANG_CXX_LANGUAGE_STANDARD = "c++14";
+.xcodeproj">
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); };
+Created a XcodeBuildConfigList with no BuildConfigs. This likely means a target was created too early
+ditto \"
+  ditto \"${SRC_DSYM}\" \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"
+plutil
+CodeSigningTeam
+CodeSigningPrefix
+UE_XCODE_BUILD_MODE = Default
+// These settings combined will tell Xcode to write to Binaries/
+CLANG_CXX_LANGUAGE_STANDARD = c++20
+.xcodeproj/project.pbxproj
+sourcecode.metal
+# if a UBTGenerated plist doesn&apos;t exist, create it now for Xcode&apos;s dependency needs
+# if we had previously archived the build, then Xcode would have made a soft-link, but it will fail when building normally, so delete a soft-link
+# Sometimes Xcode won't redo code sign iOS.app, leads to deployment fails
+# Force Xcode to redo code sign during each build
+            ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+Should only find 1 Xcode project file in the resources, but {0} were found.
+clang frontend command failed
+Clang Exception
+libclang_rt.tsan.so
+-c '/usr/bin/defaults read $(xcode-select -p)/../version.plist ProductBuildVersion
+-populateCasFromXcodeVersion=
+-Compiler=Clang
+ClangDatabase written to {DatabasePath}
+xcrun can be run only for Apple's platforms
+xcrun
+clang++ -Wp,-v -x c++ - -fsyntax-only
+xcrun didn't finish in 30 second. List of system include paths will not be complete
+Failed to find mapping of Apple clang version 
+Failed to query the Clang version number! Got: 
+ClangCustom needs LLVM_CUSTOM_PATH environment variable to be defined
+agent-run exit 0

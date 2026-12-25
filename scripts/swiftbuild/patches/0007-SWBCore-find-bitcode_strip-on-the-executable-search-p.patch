@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 7/7] SWBCore: find bitcode_strip on the executable search path
+
+
+---
+ Sources/SWBCore/SpecImplementations/Tools/SwiftStdLibTool.swift | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Sources/SWBCore/SpecImplementations/Tools/SwiftStdLibTool.swift b/Sources/SWBCore/SpecImplementations/Tools/SwiftStdLibTool.swift
+index 985a698..853da8b 100644
+--- a/Sources/SWBCore/SpecImplementations/Tools/SwiftStdLibTool.swift
++++ b/Sources/SWBCore/SpecImplementations/Tools/SwiftStdLibTool.swift
+@@ -56,3 +56,3 @@ public final class SwiftStdLibToolSpec : GenericCommandLineToolSpec, SpecIdentif
+         if commandLine.contains("--strip-bitcode") {
+-            if let bitcodeStripToolPath = cbc.producer.toolchains.lazy.compactMap({ $0.executableSearchPaths.lookup(Path("bitcode_strip")) }).first {
++            if let bitcodeStripToolPath = cbc.producer.toolchains.lazy.compactMap({ $0.executableSearchPaths.lookup(Path("bitcode_strip")) }).first ?? cbc.producer.executableSearchPaths.lookup(Path("bitcode_strip")) {
+                 commandLine.append(contentsOf: ["--strip-bitcode-tool", bitcodeStripToolPath.str])

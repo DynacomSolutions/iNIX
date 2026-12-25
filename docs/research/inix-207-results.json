@@ -1,0 +1,20 @@
+{
+ "row": "4.INIX-207",
+ "run": "https://github.com/DynacomSolutions/iNIX/actions/runs/39639408468 (workflow hfsdmg-hdiutil.yml, branch inix-207-hfs-udif)",
+ "host": {"macOS": "26.0 (25A354)", "arch": "arm64", "xcode": "26.0 (17A324)", "runner": "mac-vm-apple", "fsck_hfs": "hfs-704.0.3.0.2"},
+ "images": {
+  "pure.dmg": {"sha256": "9b8f71a0fd07f0b079888d7a230e7c98e9064dab116f4cd48d448df3c7b04f21", "label": "Apple_HFS"},
+  "pure-hfsx-label.dmg": {"sha256": "60329c04202819f890da8c5a37c94435affd0899ad75880b119f9a06a14f5d26", "label": "Apple_HFSX"}
+ },
+ "results": {
+  "hdiutil verify": {"pure.dmg": "checksum VALID, CRC32 $45D8AFAA", "pure-hfsx-label.dmg": "checksum VALID, CRC32 $D43BD9BA"},
+  "hdiutil imageinfo": "UDIF read-only compressed (zlib), partitioned, Kernel Compatible, partition 3 filesystems HFS+ (pure.dmg)",
+  "hdiutil pmap": "Apple_partition_map, Apple_Driver_ATAPI, Apple_HFS (or Apple_HFSX) at 72 size 16384, Apple_Free",
+  "hdiutil attach -nomount": "both attach; slice disk7s3 is Apple_HFS and Apple_HFSX respectively",
+  "fsck_hfs -n": "both: The volume INIX appears to be OK (non-journaled HFS Plus)",
+  "hdiutil attach (mounted read-only)": "both mount as hfs; Hello.app/Contents/{Info.plist,MacOS/Hello} and README.txt listed; diskutil File System Personality HFS+",
+  "detach": "both ejected cleanly"
+ },
+ "conclusion": "macOS 26 accepts the Apple_HFSX label on an H+ volume (verify, attach, fsck_hfs, mount all pass). The label is still wrong for the volume, so dmg build is patched to write Apple_HFS; the patched image passes the same checks.",
+ "not_run": ["Finder double-click mount (no GUI session)", "signed or notarised dmg (epic 8)"]
+}

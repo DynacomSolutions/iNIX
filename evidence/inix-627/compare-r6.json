@@ -1,0 +1,472 @@
+{
+ "schema": "inix-567-watch-followups-v1",
+ "lanes": {
+  "26": {
+   "xcode": "Xcode 26.0",
+   "devfam": {},
+   "adhoc": {},
+   "bundles": {
+    "ib-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "a2a6debc100737b19b5ddff9ea59a17a951d5980d14f9ccc8c127c8387a26cd2",
+       "xcode": "207431341904703c962985d247d372b226a58f27a221ea0e95f15bc527b3f44a",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "4f92e4ae94a0f549e950a64bcaf76c457552893b35d6d8b2e94dfa3cfa095f81",
+       "xcode": "c3930624c6d8f2324ea3c33e335be619d5e475c172ae5f1c84edc9e1b36a8fc8",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "f46cdbee85e62b46130ce7f1a842d92ade1509795ed8a4911cf02f45dacd2d3b",
+       "xcode": "a73e0412b2b66e61e37b7b9555a44fd067ede8219708f47605cc14a4bb755f25",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 12,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "0fb963c7e6f723ad125b8a0894b9e9ef9ddda7e788f446a0d65510787f377c6a",
+       "xcode": "5d3fdfa58885422dd31e9cf38c1b2706a795763f4e7c6ff0f60a8889ab14744b",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "0cafb2fa47c9b025361f0fcf4d43b9a866d47250838cfdc4b776d68cde7aa4ed",
+       "xcode": "90d57d6b43002e4851be1a819e4dbe044e74350aa50d571b8c1c29cf2d4474fd",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "4d4b11bdb32130bc17c9178db460294033f9d67334281764554133b4036e81f6",
+       "xcode": "c398847364c19f9d2a5f4d197f8292718382d7bfc9f4d08c8d1fa15cc5dfb8a0",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 12,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "assets-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "30fda702f889f2f462a8b3f955ec0d790bfd18c0cf557e716e1b0d088ed1c1a7",
+       "xcode": "dd110f4c5ac9179377771ae74b66cfe0a13fc86635a5ecf36599078f127763ef",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "ae6450779c42694e5feee0f5248ce7e9e1d079bbda5725850cb5297c96a8bf15",
+       "xcode": "cdc860df5da8fb70a47aecda6d7e92b3198c1ce09b43a0768b057c0afd35729d",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "3dc004a45aec0e2c278b34e7b8e8a0db2a2a8c0db0c4ad487da55fcfe272897e",
+       "xcode": "580cda62d8a8a5be7e192f25e69db9c69108396aad7b2b25158b3e35e803e839",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "assets-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "e4be80d4c8ff269ed6873c5ea54cc15546b7404352eb87e2da93f2a6a6774b22",
+       "xcode": "f1a76dc3ec5537c741fe6fbe4849df208534dff6ada82914414859c012a5e7dc",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "09497daec4fed7b140416c03cf8a39a51a14214bf4c40f320daf6aaeb3f528a5",
+       "xcode": "be11c93a41df79ad963dd224524e1bd2cf2f84c9fee09b174c5506f25e12a744",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "ac9e58f36a5a5606af66aa7f1f743da7680fe8c65e40dc6260d6ec78f8cc18b2",
+       "xcode": "b465aa9afb30c1405b69b7f1b0300984f4648228bd2e0a4e3e1124e7014e2ec4",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    }
+   },
+   "lipo": {},
+   "xcode_version_settings": {
+    "xcode": {
+     "XCODE_PRODUCT_BUILD_VERSION": "17A324",
+     "XCODE_VERSION_ACTUAL": "2600",
+     "XCODE_VERSION_MAJOR": "2600",
+     "XCODE_VERSION_MINOR": "2600"
+    },
+    "linux": {
+     "XCODE_VERSION_MAJOR": "2600",
+     "XCODE_VERSION_MINOR": "2600",
+     "XCODE_VERSION_ACTUAL": "2600",
+     "XCODE_PRODUCT_BUILD_VERSION": "17A324"
+    },
+    "equal": true
+   },
+   "actool_alamo": {
+    "symbols": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./DerivedSources/GeneratedAssetSymbols-Index.plist": true,
+      "./DerivedSources/GeneratedAssetSymbols.h": true,
+      "./DerivedSources/GeneratedAssetSymbols.swift": true
+     }
+    },
+    "thinned": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./assetcatalog_dependencies": true,
+      "./assetcatalog_generated_info.plist": true
+     }
+    }
+   }
+  },
+  "27": {
+   "xcode": "Xcode 27.0",
+   "devfam": {},
+   "adhoc": {},
+   "bundles": {
+    "ib-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "24c7424662a0b47a1c944bb806103d17d51cdcb7ff41dd23ce6b10eecd0811e0",
+       "xcode": "d8b5b7655fe420d0dda3bdbebf02b43ca11376df075cab0da2985a267c0fc0a5",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "c3bcb07988ff91aba9e0f9f8554d371d01f91620432a75823a4c096fd23dad5d",
+       "xcode": "052423fa21d56eab16001618eb03e1189efb2a5b008e2ae42ebff319c3760ad6",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "396ec988caef523fdf95ebc6c450b35a3d57e165bd3c622db6f787fe370a78fe",
+       "xcode": "c2b852a796ef6b3f033585c4488f1f102a819bef099fa6df6add1f1da5c8a64c",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 12,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "ib-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "5e9db5c5737fda329a6bb7a35f30bc099823884bce78e309d6f46495eccfeb72",
+       "xcode": "af80ece6a2a183d73d332c9a5d574cedf26945d1ec4e4c5ddae9ff49f58d4811",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "5376c3ec7b6f12c198ebe68a6e1df645168b58acafa2d2339797c0f37367f9b3",
+       "xcode": "39f8e3c8b4838cf553a7d77c3b97f866dd196f6ab66cf49c9696524d3397893c",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "26618b98f16fb45a515c61a7a6dad654208c3b9b25b75c59876488de37ccfd3e",
+       "xcode": "79e9e763a7294266aa4a2b210aed8b356c2ba8ccdbd2c0bd4907ef3543f4b641",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 12,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "assets-watchsimulator": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "4aa4d59d98fc0b0f9eb2cc0764d7b3fc665ed1e091f8852b27ec84d19bab97df",
+       "xcode": "ff21590292a23856776de8e5878c087dce496bd75a22b148b79befd8039bbf5b",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "fef6c409944680cfd891cf6c9ad5eff0c49442507d9aca779e35ddae495691e4",
+       "xcode": "3a98678258c5793c24a1af02aad0a62c56d91c95e90e942e8cebe685eb00dfd2",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "86e9636b204a7c3438c005fa48bd4fb0c138fce0c6e50cb329ca2c94afd531c8",
+       "xcode": "ab3cd10d5157a2c06b20446a9d8b07cb8c42294edb82507393251056cccf131b",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "assets-watchos": {
+     "xcode_rc": "rc=0",
+     "linux": "built",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "32085a0ea5b076f3b5a08f4cb9674fc4e25c1693d89717212ae101edaa94e465",
+       "xcode": "2a24fd7b7742665815bc2f46ad400696a049e00047bb17bdde40fbd084e7129b",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "eef5b9aa2299f34cd646dc97092ce03876c2ee4d7916fee97d7f0cfd0067c19a",
+       "xcode": "a28d0bf66fc88a1589d6be9c2d970304e8490576379bbea9762519a802a20166",
+       "reason": "BuildMachineOSBuild (compared key by key)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "a218b0ec649b39be324db283103081ae63066666e6f39f85f93b601a94f21540",
+       "xcode": "a2d7ae482b1e95dea079a9e505da1b0c066439eb86ee29bff528b094b582c635",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (as in 3.INIX-553)"
+      }
+     ],
+     "n_paths": 10,
+     "info_gaps": [
+      {
+       "file": "Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "file": "ext-Info.json",
+       "key": "BuildMachineOSBuild",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    }
+   },
+   "lipo": {},
+   "xcode_version_settings": {
+    "xcode": {
+     "XCODE_PRODUCT_BUILD_VERSION": "27A266a",
+     "XCODE_VERSION_ACTUAL": "2700",
+     "XCODE_VERSION_MAJOR": "2700",
+     "XCODE_VERSION_MINOR": "2700"
+    },
+    "linux": {
+     "XCODE_VERSION_MAJOR": "2700",
+     "XCODE_VERSION_MINOR": "2700",
+     "XCODE_VERSION_ACTUAL": "2700",
+     "XCODE_PRODUCT_BUILD_VERSION": "27A266a"
+    },
+    "equal": true
+   },
+   "actool_alamo": {
+    "symbols": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./DerivedSources/GeneratedAssetSymbols-Index.plist": true,
+      "./DerivedSources/GeneratedAssetSymbols.h": true,
+      "./DerivedSources/GeneratedAssetSymbols.swift": true
+     }
+    },
+    "thinned": {
+     "equal": true,
+     "rc": 0,
+     "files": {
+      "./assetcatalog_dependencies": true,
+      "./assetcatalog_generated_info.plist": true
+     }
+    }
+   }
+  }
+ },
+ "cells": [
+  "ib-watchsimulator",
+  "ib-watchos",
+  "assets-watchsimulator",
+  "assets-watchos"
+ ],
+ "gate": "pass"
+}

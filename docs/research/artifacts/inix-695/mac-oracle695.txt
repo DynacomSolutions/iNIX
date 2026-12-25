@@ -1,0 +1,634 @@
+# 10.INIX-695 Mac oracle: workflow xctest-oracle.yml, runner xcode27, script scripts/darwinuser/oracle674.sh, run 42062326186 (dispatched from main with ref inix-695 at 21f0bd5f); the job log with its job, step and timestamp columns removed, from the first INIX-674 marker.
+=== INIX-674 watchos HOST
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+=== INIX-674 watchos BUILD
+built: Control.xctest InixProbe.app simprobe 
+lab uk.co.dynacom.inix.watchlab.standalone
+ipa sha256 8ec0e3b09bdc1311e48b3dd58fd4e1067a6965a3587f64418a9fa0609a33fa1d8ec0e3b09bdc1311e48b3dd58fd4e1067a6965a3587f64418a9fa0609a33fa1d
+=== INIX-674 watchos CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes
+== Runtimes ==
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+--- list-devicetypes
+== Device Types ==
+Apple Watch Series 11 (46mm) (com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm)
+--- list-devicetypes stderr
+--- list-devicetypes exit 0
+=== INIX-674 watchos CREATE
+--- create
+49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+--- create stderr
+--- create exit 0
+udid 49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+--- list-devices-shutdown
+    inix-674 (49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+=== INIX-674 watchos BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-674 (49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7).
+[2026-11-05 16:16:29 +0000] Status=2, isTerminal=NO, Elapsed=00:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 16:16:29 +0000] Status=2, isTerminal=NO, Elapsed=00:02.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 16:16:29 +0000] Status=2, isTerminal=NO, Elapsed=00:03.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 16:16:31 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-05 16:16:32 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:02 seconds
+
+[2026-11-05 16:16:33 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-05 16:16:33 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-05 16:16:34 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:05 seconds
+
+[2026-11-05 16:16:35 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-11-05 16:16:37 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-11-05 16:16:37 +0000] Status=2, isTerminal=NO, Elapsed=00:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-11-05 16:16:38 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-11-05 16:16:39 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-05 16:16:41 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.message.AccountsMigrator (MessageAccountsMigrator.migrator)
+		Migration Elapsed:00:11 seconds
+
+[2026-11-05 16:16:41 +0000] Status=4, isTerminal=NO, Elapsed=00:15.
+	Waiting on System App
+
+[2026-11-05 16:16:42 +0000] Status=4, isTerminal=NO, Elapsed=00:16.
+	Waiting on System App
+
+[2026-11-05 16:16:44 +0000] Status=4, isTerminal=NO, Elapsed=00:17.
+	Waiting on System App
+
+[2026-11-05 16:16:44 +0000] Status=4, isTerminal=NO, Elapsed=00:18.
+	Waiting on System App
+
+[2026-11-05 16:16:46 +0000] Status=4, isTerminal=NO, Elapsed=00:19.
+	Waiting on System App
+
+[2026-11-05 16:16:46 +0000] Status=4, isTerminal=NO, Elapsed=00:20.
+	Waiting on System App
+
+[2026-11-05 16:16:47 +0000] Status=4, isTerminal=NO, Elapsed=00:21.
+	Waiting on System App
+
+[2026-11-05 16:16:48 +0000] Status=4, isTerminal=NO, Elapsed=00:22.
+	Waiting on System App
+
+[2026-11-05 16:16:49 +0000] Status=4, isTerminal=NO, Elapsed=00:23.
+	Waiting on System App
+
+[2026-11-05 16:16:50 +0000] Status=4, isTerminal=NO, Elapsed=00:24.
+	Waiting on System App
+
+[2026-11-05 16:16:51 +0000] Status=4, isTerminal=NO, Elapsed=00:25.
+	Waiting on System App
+
+[2026-11-05 16:16:52 +0000] Status=4, isTerminal=NO, Elapsed=00:26.
+	Waiting on System App
+
+[2026-11-05 16:16:53 +0000] Status=4, isTerminal=NO, Elapsed=00:27.
+	Waiting on System App
+
+[2026-11-05 16:16:54 +0000] Status=4, isTerminal=NO, Elapsed=00:28.
+	Waiting on System App
+
+[2026-11-05 16:16:55 +0000] Status=4, isTerminal=NO, Elapsed=00:29.
+	Waiting on System App
+
+[2026-11-05 16:16:56 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:30.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- list-devices-booted
+    inix-674 (49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+=== INIX-674 watchos SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd /Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env CFFIXED_USER_HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.xo2NRgaB4H/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793895386
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/Users/runner
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/Users/runner/Library/Logs/CoreSimulator/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=496
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=326.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=416
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=Watch7,18
+simprobe: env SIMULATOR_PRODUCT_CLASS=N227b
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24R362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env SIMULATOR_UDID=49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7) - Runtime: watchOS 27.0 (24R362) - DeviceType: Apple Watch Series 11 (46mm)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.xM4rMt25tK/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.vAkVTY1eiy/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/tmp/
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+=== INIX-674 watchos INSTALL
+--- install-lab
+--- install-lab stderr
+--- install-lab exit 0
+--- container-lab
+/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/Containers/Bundle/Application/8F53D769-87E2-4356-9015-87A831C76F98/WatchLab.app
+--- container-lab stderr
+--- container-lab exit 0
+--- listapps-lab
+{"ApplicationType": "User", "CFBundleExecutable": "WatchLab", "CFBundleIdentifier": "uk.co.dynacom.inix.watchlab.standalone"}
+--- listapps-lab stderr
+--- listapps-lab exit 0
+--- install-probe
+--- install-probe stderr
+--- install-probe exit 0
+=== INIX-674 watchos LAUNCH
+--- launch-probe
+simprobe: argc 3
+simprobe: arg 1 3
+simprobe: arg 2 x
+simprobe: cwd /
+simprobe: env CFFIXED_USER_HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/Containers/Data/Application/90C11679-8377-41AD-B8FF-DF5FC194A4D1
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/Containers/Data/Application/90C11679-8377-41AD-B8FF-DF5FC194A4D1
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.xo2NRgaB4H/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793895386
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/watchos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/Users/runner
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/Users/runner/Library/Logs/CoreSimulator/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=496
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=326.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=416
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=Watch7,18
+simprobe: env SIMULATOR_PRODUCT_CLASS=N227b
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24R362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data
+simprobe: env SIMULATOR_UDID=49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7) - Runtime: watchOS 27.0 (24R362) - DeviceType: Apple Watch Series 11 (46mm)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.xM4rMt25tK/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.vAkVTY1eiy/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/Containers/Data/Application/90C11679-8377-41AD-B8FF-DF5FC194A4D1/tmp
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=UIKitApplication:dev.inix.probe674[86c4][rb-legacy]
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7
+simprobe: stderr line
+--- launch-probe stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+Simulator device failed to launch dev.inix.probe674.
+The process did launch, but has since exited or crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):
+	The request to open "dev.inix.probe674" failed. The process did launch, but has since exited or crashed.
+	The process did launch, but has since exited or crashed.
+--- launch-probe exit 3
+--- launch-lab
+uk.co.dynacom.inix.watchlab.standalone: 2369
+--- launch-lab stderr
+--- launch-lab exit 0
+--- lab-alive
+1
+--- lab-alive stderr
+--- lab-alive exit 0
+--- terminate-lab
+--- terminate-lab stderr
+--- terminate-lab exit 0
+--- uninstall-lab
+--- uninstall-lab stderr
+--- uninstall-lab exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- uninstall-probe
+--- uninstall-probe stderr
+--- uninstall-probe exit 0
+=== INIX-674 watchos XCTEST
+--- xctest-control
+--- xctest-control stderr
+Test Suite 'All tests' started at 2026-11-05 08:17:07.777.
+Test Suite 'Control.xctest' started at 2026-11-05 08:17:07.780.
+Test Suite 'Control' started at 2026-11-05 08:17:07.780.
+Test Case '-[Control testFailsOnPurpose]' started.
+/Users/runner/Library/Developer/CoreSimulator/Devices/49B24D0F-8010-4243-8BD5-2CAF8ECFC0C7/data/scripts/darwinuser/fixtures/Control.m:14: error: -[Control testFailsOnPurpose] : ((2 + 2) equal to (5)) failed: ("4") is not equal to ("5") - negative control
+Test Case '-[Control testFailsOnPurpose]' failed (0.069 seconds).
+Test Case '-[Control testIsTheSimulatorRuntime]' started.
+probe: operatingSystemVersionString=Version 27.0 (Build 24R362)
+probe: NSObject image=/Volumes/Xcode/Runtimes/watchOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+probe: WKInterfaceDevice watchOS 27.0 Apple Watch
+Test Case '-[Control testIsTheSimulatorRuntime]' passed (0.012 seconds).
+Test Case '-[Control testPasses]' started.
+Test Case '-[Control testPasses]' passed (0.000 seconds).
+Test Suite 'Control' failed at 2026-11-05 08:17:07.863.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.081 (0.082) seconds
+Test Suite 'Control.xctest' failed at 2026-11-05 08:17:07.863.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.081 (0.082) seconds
+Test Suite 'All tests' failed at 2026-11-05 08:17:07.863.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.081 (0.086) seconds
+--- xctest-control exit 1
+--- xctest-unittests
+--- xctest-unittests stderr
+Test Suite 'All tests' started at 2026-11-05 08:17:08.527.
+Test Suite 'UnitTests.xctest' started at 2026-11-05 08:17:08.528.
+Test Suite 'UnitTests' started at 2026-11-05 08:17:08.528.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-11-05 08:17:08.532.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-05 08:17:08.532.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-11-05 08:17:08.532.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+--- xctest-unittests exit 0
+--- xctest-swifttests
+--- xctest-swifttests stderr
+Test Suite 'All tests' started at 2026-11-05 08:17:09.121.
+Test Suite 'All tests' passed at 2026-11-05 08:17:09.122.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-watchos10.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+--- xctest-swifttests exit 0
+=== INIX-674 watchos SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-674 watchos DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-674 watchos END
+=== INIX-674 xros HOST
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+=== INIX-674 xros BUILD
+built: Control.xctest InixProbe.app simprobe 
+lab uk.co.dynacom.inix.visionoslab
+ipa sha256 6f5d6bb5811ff3b6d126d0034357b067ee7be4ca23451470a46a010818632a2d6f5d6bb5811ff3b6d126d0034357b067ee7be4ca23451470a46a010818632a2d
+=== INIX-674 xros CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+--- list-runtimes
+== Runtimes ==
+visionOS 27.0 (27.0 - 24M362) - com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+--- list-devicetypes
+== Device Types ==
+Apple Vision Pro (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro-4K)
+Apple Vision Pro (at 2732x2048) (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro)
+--- list-devicetypes stderr
+--- list-devicetypes exit 0
+=== INIX-674 xros CREATE
+--- create
+9772D85C-16A7-4767-B638-C765A3A092D9
+--- create stderr
+--- create exit 0
+udid 9772D85C-16A7-4767-B638-C765A3A092D9
+--- list-devices-shutdown
+    inix-674 (9772D85C-16A7-4767-B638-C765A3A092D9) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+=== INIX-674 xros BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-674 (9772D85C-16A7-4767-B638-C765A3A092D9).
+[2026-11-05 16:17:36 +0000] Status=1, isTerminal=NO, Elapsed=00:20.
+	Waiting on BackBoard
+
+[2026-11-05 16:17:41 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 16:17:41 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.WebBookmarks.migrator (WebBookmarks.migrator)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-05 16:17:43 +0000] Status=1, isTerminal=NO, Elapsed=00:26.
+	Waiting on BackBoard
+
+[2026-11-05 16:17:52 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:36.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- list-devices-booted
+    inix-674 (9772D85C-16A7-4767-B638-C765A3A092D9) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+=== INIX-674 xros SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd /Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data
+simprobe: env CFFIXED_USER_HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.9772D85C-16A7-4767-B638-C765A3A092D9/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.bOlmASUrsN/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793895436
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/Users/runner
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/Users/runner/Library/Logs/CoreSimulator/9772D85C-16A7-4767-B638-C765A3A092D9
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2160
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=264.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=3840
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=RealityDevice14,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=N301
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24M362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data
+simprobe: env SIMULATOR_UDID=9772D85C-16A7-4767-B638-C765A3A092D9
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (9772D85C-16A7-4767-B638-C765A3A092D9) - Runtime: visionOS 27.0 (24M362) - DeviceType: Apple Vision Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.BgOhSaurce/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.CD3LlvJCK5/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/tmp/
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.9772D85C-16A7-4767-B638-C765A3A092D9
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+=== INIX-674 xros INSTALL
+--- install-lab
+--- install-lab stderr
+--- install-lab exit 0
+--- container-lab
+/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/Containers/Bundle/Application/79CCD969-9CA2-4D4F-8E32-03B07508F6BD/VisionLab.app
+--- container-lab stderr
+--- container-lab exit 0
+--- listapps-lab
+{"ApplicationType": "User", "CFBundleExecutable": "VisionLab", "CFBundleIdentifier": "uk.co.dynacom.inix.visionoslab"}
+--- listapps-lab stderr
+--- listapps-lab exit 0
+--- install-probe
+--- install-probe stderr
+--- install-probe exit 0
+=== INIX-674 xros LAUNCH
+--- launch-probe
+--- launch-probe stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):
+Simulator device failed to launch dev.inix.probe674.
+The system shell (SurfBoard:3028) probably crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):
+	The request to open "dev.inix.probe674" failed. The system shell (SurfBoard:3028) probably crashed.
+	The system shell (SurfBoard:3028) probably crashed.
+--- launch-probe exit 5
+--- launch-lab
+--- launch-lab stderr
+An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):
+Simulator device failed to launch uk.co.dynacom.inix.visionoslab.
+The system shell probably crashed.
+Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):
+	The request to open "uk.co.dynacom.inix.visionoslab" failed. The system shell probably crashed.
+	The system shell probably crashed.
+--- launch-lab exit 5
+--- lab-alive
+0
+--- lab-alive stderr
+--- lab-alive exit 1
+--- terminate-lab
+--- terminate-lab stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=64):
+Simulator device failed to terminate uk.co.dynacom.inix.visionoslab.
+The system shell probably crashed.
+Underlying error (domain=NSPOSIXErrorDomain, code=64):
+	The request to terminate "uk.co.dynacom.inix.visionoslab" failed. The system shell probably crashed.
+	The system shell probably crashed.
+--- terminate-lab exit 64
+--- uninstall-lab
+--- uninstall-lab stderr
+--- uninstall-lab exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- uninstall-probe
+--- uninstall-probe stderr
+--- uninstall-probe exit 0
+=== INIX-674 xros XCTEST
+--- xctest-control
+--- xctest-control stderr
+Test Suite 'All tests' started at 2026-11-05 08:18:40.214.
+Test Suite 'Control.xctest' started at 2026-11-05 08:18:40.217.
+Test Suite 'Control' started at 2026-11-05 08:18:40.217.
+Test Case '-[Control testFailsOnPurpose]' started.
+/Users/runner/Library/Developer/CoreSimulator/Devices/9772D85C-16A7-4767-B638-C765A3A092D9/data/scripts/darwinuser/fixtures/Control.m:14: error: -[Control testFailsOnPurpose] : ((2 + 2) equal to (5)) failed: ("4") is not equal to ("5") - negative control
+Test Case '-[Control testFailsOnPurpose]' failed (0.311 seconds).
+Test Case '-[Control testIsTheSimulatorRuntime]' started.
+probe: operatingSystemVersionString=Version 27.0 (Build 24M362)
+probe: NSObject image=/Volumes/Xcode/Runtimes/xrOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+probe: UIDevice visionOS 27.0 Apple Vision Pro
+Test Case '-[Control testIsTheSimulatorRuntime]' passed (0.058 seconds).
+Test Case '-[Control testPasses]' started.
+Test Case '-[Control testPasses]' passed (0.000 seconds).
+Test Suite 'Control' failed at 2026-11-05 08:18:40.588.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.369 (0.372) seconds
+Test Suite 'Control.xctest' failed at 2026-11-05 08:18:40.588.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.369 (0.372) seconds
+Test Suite 'All tests' failed at 2026-11-05 08:18:40.588.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.369 (0.375) seconds
+--- xctest-control exit 1
+--- xctest-unittests
+--- xctest-unittests stderr
+Test Suite 'All tests' started at 2026-11-05 08:18:45.115.
+Test Suite 'UnitTests.xctest' started at 2026-11-05 08:18:45.116.
+Test Suite 'UnitTests' started at 2026-11-05 08:18:45.116.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.002 seconds).
+Test Suite 'UnitTests' passed at 2026-11-05 08:18:45.123.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-05 08:18:45.123.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.006) seconds
+Test Suite 'All tests' passed at 2026-11-05 08:18:45.123.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.008) seconds
+--- xctest-unittests exit 0
+--- xctest-swifttests
+--- xctest-swifttests stderr
+Test Suite 'All tests' started at 2026-11-05 08:18:49.406.
+Test Suite 'All tests' passed at 2026-11-05 08:18:49.408.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-xros1.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.002 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.002 seconds.
+--- xctest-swifttests exit 0
+=== INIX-674 xros SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-674 xros DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-674 xros END

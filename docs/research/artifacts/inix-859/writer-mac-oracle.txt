@@ -1,0 +1,32 @@
+# 10.INIX-859 writer859_mac.sh, xctest-oracle run 44193046982 (xcode27, ref e13bdb669). fs_usage lines of the Mac host's own /Library reads left out.
+===== WRITER859 BEGIN =====
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+after create: Library/Preferences/Logging 
+after create: absent
+fs_usage: yes
+boot at 1794955634.112
+boot returned at 1794955636.278
+bootstatus returned at 1794955672.382
+file appeared at 1794955637.380
+  diagnosticd running: 2037 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+  diagnosticd pid, start, ppid:  2037 Tue Nov 17 14:47:16 2026      1954
+after boot: present, 62 bytes, birth 14:47:17, modified 14:47:17, sha256 d99102bf1b937928c527f9a7bfeba49eb7b72e581851e9fd5bfb49a3636f99e9
+{   "global" => 38655164416 } 
+base64 YnBsaXN0MDDRAQJWZ2xvYmFsEwAAAAkABwAACAsSAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAABs=
+fs_usage lines naming the file:
+grep: stdout: Broken pipe
+fs_usage lines naming Preferences/Logging:
+grep: stdout: Broken pipe
+diagnosticd log (System mode, filter, prefs):
+log config: System mode = INFO STREAM_LIVE PRIVATE_DATA 
+removed: absent
+kickstart rc 0
+20 s after diagnosticd restart: present, 62 bytes, birth 14:48:10, modified 14:48:10, sha256 d99102bf1b937928c527f9a7bfeba49eb7b72e581851e9fd5bfb49a3636f99e9
+{   "global" => 38655164416 } 
+base64 YnBsaXN0MDDRAQJWZ2xvYmFsEwAAAAkABwAACAsSAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAABs=
+log stream client ran 15 s
+after a log stream client: present, 62 bytes, birth 14:48:45, modified 14:48:45, sha256 d99102bf1b937928c527f9a7bfeba49eb7b72e581851e9fd5bfb49a3636f99e9
+{   "global" => 38655164416 } 
+base64 YnBsaXN0MDDRAQJWZ2xvYmFsEwAAAAkABwAACAsSAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAABs=
+log config at the end: System mode = INFO STREAM_LIVE PRIVATE_DATA 
+===== WRITER859 END =====

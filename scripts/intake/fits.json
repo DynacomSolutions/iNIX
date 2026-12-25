@@ -1,0 +1,483 @@
+{
+ "components": {
+  "actool": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/actool": "sha256:c59e4bc8731ec90a1b482fc34fe7ffab655b3427a760718c2e333403c5f00738",
+      "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation": "sha256:3fd0a95cad2fef52f77ad3bf426d5a455a3eb7b0b8559ca82c721bbd559bef0c",
+      "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/AssetCatalogAppleWatchFoundation": "sha256:c168d227c1e22d99fac57dc473ccef18bda562cceea0696207a71da8308419d0",
+      "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation": "sha256:079a7184ac037fda2c1d0d21c179501832f784b00a51dfddf37cf0203c4a706e",
+      "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/AssetCatalogCocoaTouchKit": "sha256:95af7240bbc1e87e698f2eacad5579f8c1c5560e455c6a697861283103d5b146",
+      "Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation": "sha256:434d8629d4d5fd9a6cd693a0f31bf34d7db98c6806f1e16cd3ca4b3c84530e9b",
+      "Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit": "sha256:1eafe7472ab2ab15749088bc9e2d519f06c59be681db7204c940d59730bc3f28",
+      "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/AssetCatalogVisionExtensions": "sha256:0a76fc676c1e81eec19c633efe1191642129d333ffd53b237eec0e75c38e951c",
+      "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation": "sha256:0af56460ec2c67d7cf8671905513056c36fe1b42986120cdc99dd8d7a0057bc1"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/actool": "sha256:039431cb759a61d92c00d0939e792fbaaaf103fb49b0ea077a65ef3a9902e767",
+      "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation": "sha256:b55b5c38b1a3626eefa697fcb08bf86cbbf6c704a920e80ee5e88ca66041901e",
+      "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/AssetCatalogAppleWatchFoundation": "sha256:5d00bd9184a0f2bba78216135eace562ad1e5a2e0ed01890d82c390fac398d22",
+      "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation": "sha256:821de422fcacdb5777f846fa5e201c3fda6f0df677a5e14d1ea55bd2a3c9a5f2",
+      "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/AssetCatalogCocoaTouchKit": "sha256:c4560c9fb4aaaf1126afd88ec3fecd302090375e3000c17d61358acd08358256",
+      "Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation": "sha256:b6ba4190af61d31d8addd002129e23cd00fe8808e45b85eabc0c76fa1baf4222",
+      "Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit": "sha256:49b5e8d52976e414e1b7700ffc18bb5f3bb8e1301295ce6aa5089d57f893ac22",
+      "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/AssetCatalogVisionExtensions": "sha256:6c91e8e69dfcd247819ae45ff68b287513a2cfa96f7d9632f78071a52a93c00a",
+      "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation": "sha256:453539667f2edcb88076652276fcc681d913edd3c6dadbd1f1966e131b6a9a27"
+     },
+     "functions_changed": 3,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/actool.json",
+     "refit_report_sha256": "4d08c053558df7d99ff67c9affd56394bd99ee1422bbbc84d264fdc918529862",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/actool.json",
+     "review_sha256": "cae813a30cec42e604233fb3a88a1ffd39642c9281f2cb9882d01fac41b661eb",
+     "review_summary": {
+      "buildroot": 3,
+      "changed": 3,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: the 3 changed functions (ACAssetSymbolGenerator.parseQualifiedNames in AssetCatalogFoundation, IBICCatalogNoticeProvider orderedInternalNotices and payload in AssetCatalogKit) differ only in Apple's build-root prefix of #file strings; code equal (scripts/sdk/refit_review.py, full strings). Apple's 27.1 actool under dxrun against the 27.0 Mac captures: 146 of 146 asset symbol probes (examples/asset-oracle-xcode27/symbols), 78 of 78 inix-528 probe logs and partial plists with 54 of 54 cars equal but for the release name in the CARHEADER authoring string (and the known IR-120(sw) of dxrun), corpus552 22 of 24 runs equal (i_tvos: symbol order varies run to run, compile needs the simulator). Writers re-fitted: watchcar.stamp names Xcode 27.1 (27A9275) with INIX_ACTOOL_XCODE_RELEASE=27.1, the stand-in's --version prints 27.1, make_developer_dir exports it from the version plist."
+    }
+   },
+   "tool": "actool",
+   "writers": [
+    "scripts/assets/car.py",
+    "scripts/assets/watchcar.py",
+    "scripts/swiftbuild/standins/symbols.py"
+   ]
+  },
+  "app-intents": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor": "sha256:541ebe2f00151383810ab531136e10b0889dc8d565333fe2618b08b48f7d82b4",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor": "sha256:5d9a80983d00a9d7901eaa51858523c973797987a7a2a70df4232995035aba8f",
+      "Developer/usr/bin/intentbuilderc": "sha256:650fd8e73d4b0ec13fa39ed121dda307d7baf9fc997fb8ea688da9e617a9d36a",
+      "Developer/usr/bin/ssu-cli": "sha256:374f92373683dd2762c4c109fac4dfc13d88d71e7edcc3eb9237fc392e7bfd6b",
+      "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/MacOS/IDEIntentBuilderCore": "sha256:de5e031537171d0c18becfb2e335af578ef5ace26b7cf37615fd9a4dd9f2f282"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor": "sha256:6582b2a6eecf0f12afcda3fee83db91459dd05dae3861ad9ec79541cd3781ed0",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor": "sha256:9105397a4d028fcc873e06fce132a08d04ddad25951aeb661d18866179cef92c",
+      "Developer/usr/bin/intentbuilderc": "sha256:069496614d0119121b386e5c0dbec02c9a336b3e8ab1582dbda8fb0ccfd200f3",
+      "Developer/usr/bin/ssu-cli": "sha256:4f5330133f68f16e610a538ceb1694e5d0b4180e75ba86fd96a4f2809f11cfe4",
+      "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/MacOS/IDEIntentBuilderCore": "sha256:4bc98a80629f9c21facacaa902b758d27ccac8aeea51d06a9b6996a0e3320b25"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/app-intents.json",
+     "refit_report_sha256": "faf6b7f1f2c4b8e568161f8659c09df56c7f75e9534af389a732aa81a7a28185",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "appintentsmetadataprocessor, intentbuilderc, ssu-cli",
+   "writers": [
+    "scripts/appintents/appintentsmeta.py"
+   ]
+  },
+  "coremlc": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/coremlc": "sha256:556519eeb2a45a8fdc4b22119a0558cb800618229c329b7c16d3b2e7287cf8ac",
+      "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/IDEMLCompilerCore": "sha256:294d88b95e2ca736b9c4924df23f01b382975bff5987896a8fed7563c1849434"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/coremlc": "sha256:c86dcba501716cbc3d945f7de8e99ea30f9ab58f953107f1b4e0b6e221cda67a",
+      "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/IDEMLCompilerCore": "sha256:8804bad1727ae46b08e169fe41ca84401d3def72670d384e20a76d834dcc9daf"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/coremlc.json",
+     "refit_report_sha256": "245e3bf966a555fa9992e518e31849587e66d08cc4e212e3fdf09f83ef8ddbba",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "coremlc",
+   "writers": [
+    "scripts/appletools/coreml.py"
+   ]
+  },
+  "coreui": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "dyld:/System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition": "uuid:2BD1AAFB68B031A78D17F71F34437B25",
+      "dyld:/System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI": "uuid:D58368A9E06A35148E77823FCAD3161B"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    }
+   },
+   "tool": "CoreUI and CoreThemeDefinition (macOS dyld cache)",
+   "writers": [
+    "scripts/assets/car.py",
+    "scripts/assets/watchcar.py"
+   ]
+  },
+  "ibtool": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/ibtool": "sha256:53e8a797a9be19679bdc40daecba5dff7758b1a2a7dd05182a0a0e1ceb4b0b41",
+      "Developer/usr/bin/ibtoold": "sha256:8eaa0e735a9bf6cd211bbfdb82d02f9c6449a14ec7134383051c91455d95c0a9",
+      "Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation": "sha256:451b0cc2271161b3b7a633ef34918c82e305af3edeeeb4c959998df48fe29f55",
+      "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation": "sha256:88cf02f0a35b712ecde66e830503311914735f8a502453d44c057f98486cc2e9",
+      "PlugIns/IBBuildSupport.ideplugin/Contents/MacOS/IBBuildSupport": "sha256:378cadd0a3a0230ebe4c4bcb05386d42fada09623f7fb3a8c4a0d1ddb46f5813",
+      "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/MacOS/IBCocoaBuildSupport": "sha256:1437398959f7cbcc6390f341d0098e8b95255e175f7c782c33ae21df278ff1f2",
+      "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit": "sha256:cf75820b7fb72f08fd024d6a2ea8c9350a0362000f8d7a100ae2b33e2d75dea8"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/ibtool": "sha256:0ad987b61dc0832d0409897c4e171dc0992b018d70cbf26c3e8309cfbdaf4e73",
+      "Developer/usr/bin/ibtoold": "sha256:e7596f96cc8301a59b4d01fb6dce056aa4b0ca98787b0be462c3df1ed95ea781",
+      "Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation": "sha256:38b59fae1e8e54b3f4836db38c6829eed863b1099ec3c7942d43d0c12f346021",
+      "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation": "sha256:735871af00ed99fdd523cec2887e25510445edfca851458e8e58c79deaf128f5",
+      "PlugIns/IBBuildSupport.ideplugin/Contents/MacOS/IBBuildSupport": "sha256:cd29897e01e554fe57625ca5141ff7a70a016b5b4646b09ac0064a6f812fa002",
+      "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/MacOS/IBCocoaBuildSupport": "sha256:807194aa1590254fe9c5c00ee111c8ca5d40c4f2b9dfcbad2ccd7b771965772b",
+      "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit": "sha256:781c5a10bb52914372525d413257ea80c63db30732585c5e182b39cc8061883a"
+     },
+     "functions_changed": 3,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/ibtool.json",
+     "refit_report_sha256": "9e3fbc1266dd6edf7ad60670eecbc8c1ddf0ca770c16f7a94def2ccc575fad68",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/ibtool.json",
+     "review_sha256": "47053c631007d01457138ade79d38be672cf9560b05551ea19b3eb1ab66a53be",
+     "review_summary": {
+      "buildroot": 3,
+      "changed": 3,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: the 3 changed functions of IDEInterfaceBuilderKit (IBNoticeProvider orderedInternalNotices and payload, IBHybridPackageConverter.collectAndPrepareFileReference) differ only in Apple's build-root prefix of #file strings; code equal (scripts/sdk/refit_review.py, full strings). Apple's 27.1 ibtool under dxrun against the 27.0 Mac captures (docs/research/artifacts/inix-519/oracle-xcode27): macOS 118 of 118 (64 byte-equal, 54 equal up to connection order, as with 27.0 under dxrun), iOS 46 of 46 and tvOS 1 of 1 byte-equal. scripts/ib/xib2nib.py stays as fitted."
+    }
+   },
+   "tool": "ibtool",
+   "writers": [
+    "scripts/ib/xib2nib.py"
+   ]
+  },
+  "ictool": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Applications/Icon Composer.app/Contents/Executables/ictool": "sha256:635f69d24047e8d9e064d0783e2368b040462edf9498bf1379225e6c098b392d",
+      "Applications/Icon Composer.app/Contents/Frameworks/CoreSVG.framework/Versions/A/CoreSVG": "sha256:187701e290af09e62491a78ba9b501991d5275a769270274f6e4b4cc894b82c1",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconComposerFoundation.framework/Versions/A/IconComposerFoundation": "sha256:9ba06886d6125ba05d7c77f4fb86aa790a63b7fa255c0287cf97121c45c000d3",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/IconRendering": "sha256:32d7642264510bc3afe1d1fa7eed6fdc14dfe51aeaa3943553a6e0ef9ea371f6",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/Resources/default.metallib": "sha256:92ae3ee486798c4cd0f59f13fc91e02a9929657fca990a49a4d2cb6ba7e0dc26",
+      "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/RenderBox": "sha256:c9400f88ab2c725cc4760c7cea9225e0289d137a2e3701aaed2ed870c79293a8",
+      "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/Resources/default.metallib": "sha256:9789d88720737921893aca0f11a42b8b9cdde32da572af563958d87fc8ef3000",
+      "Developer/usr/bin/ictool": "sha256:35e64629f5e24d5b9a66325bed60ed1822e1e782954b4670832029af286c75dc"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Applications/Icon Composer.app/Contents/Executables/ictool": "sha256:477ad28b0a572ab53dd06f2af9e967ef2297be1ab6f1f7e9c2312f738ffacbd3",
+      "Applications/Icon Composer.app/Contents/Frameworks/CoreSVG.framework/Versions/A/CoreSVG": "sha256:b5323f313b0d0929eb5a48deeeffe3ff0db142aa84ccd421eab7ea4a55855b46",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconComposerFoundation.framework/Versions/A/IconComposerFoundation": "sha256:507dd420ca58ecfba7d41773958f56b7238d9b0da52f5025639aca57066dbcf3",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/IconRendering": "sha256:e614ec1f3354a3e34ad706962405c50e71fa4a12975a271668c383083b69f33c",
+      "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/Resources/default.metallib": "sha256:92ae3ee486798c4cd0f59f13fc91e02a9929657fca990a49a4d2cb6ba7e0dc26",
+      "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/RenderBox": "sha256:0138e9d083d170a389591a7401c5bcea4f435c84fae8924384c6201bc00835ad",
+      "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/Resources/default.metallib": "sha256:9789d88720737921893aca0f11a42b8b9cdde32da572af563958d87fc8ef3000",
+      "Developer/usr/bin/ictool": "sha256:9083d88fbec39ecb395024e5406b8b9fd8303406432f3d1b8fd96c42c2f3db10"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/ictool.json",
+     "refit_report_sha256": "0d26faf3ab05435fcd91ab42e99804033fa9ea574105a33e771b39ef5dfeaa95",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "ictool (Icon Composer: IconRendering, RenderBox)",
+   "writers": [
+    "scripts/assets/rbcpu.py"
+   ]
+  },
+  "llvm-lld": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang": "sha256:5922f5f7843fee699497c45cc98134b6686e0a5e2fa8a5866ab74c5482fa87a5",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil": "sha256:cb0361180dd38cca317f77d94f45213250551e2100d4cbd887194e31f60baace",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info": "sha256:ecf9f01ace6d87538c5f10eaa1478044c6733c00cde79af50a0da6a6a0a85289",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld": "sha256:4a255704671030b367319b5bd4d3ed78f9571c8f3f0ef96bf86d183c29bb1138",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool": "sha256:2ac5db348672f8b2e639b9d7f1b8b2fb474400c01202ff54e41f4bd0986679a2",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo": "sha256:c52b611d5813f9a494cd09d691675ce0838e58bc36c5390576e470250dbd5d38",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver": "sha256:5e43669988dba31e925ffc9e9ddf33da073bdd97496afffcb2a12a4ff2545b48",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend": "sha256:84b410d8143298f90ab0b721d488dab90e2fdbf23577ae6186162832a1155cb7"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang": "sha256:06e3d64f541c65a93acd176690bdaae13a3d7db092c8b98b392d4c6d0d03f176",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil": "sha256:701016fe853933e8bd4d0d52d07c5c54f0eb298031af1eb55c9bdeef2476802a",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info": "sha256:85edd88bcaabd3b1f7ceece2d793c1516a406f952770509fc9567f4d43e6d64e",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld": "sha256:58d1a357fb0ce0940a2b8afb1d1531e8e858ee1bfa6b93122c1c87758cfa2103",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool": "sha256:3065bbf15d6f61764801afdb75f6285d7f4dac239b023131d3aecea176470439",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo": "sha256:56ece142c01d2cf1a5a246d0ad7ba1df507d58d335d00865f5e21f03ec18aaa2",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver": "sha256:484512d7621c7ef428b986f6e7500056e6d4802d399696b742392bac009f03f6",
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend": "sha256:d54d5ca10dc4fcb4d29cab20630e176747659074f7bebe2f4c1dfc5cf45dd59e"
+     },
+     "functions_changed": 1,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/llvm-lld.json",
+     "refit_report_sha256": "d81dc328db1e45c6e35bbe9de82d5d909a6f7ad6b9406f39dc53ae722bbb682f",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/llvm-lld.json",
+     "review_sha256": "0f888a54161544e19f96d6b85b616e2a0703ef414a4763f621706f6a71288174",
+     "review_summary": {
+      "buildroot": 1,
+      "changed": 1,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: the one changed function, ld::Linker::run(LTOFileCache*), differs only in its __DATE__ __TIME__ string 'BUILD 21:17:51 Aug 25 2026' -> 'BUILD 12:05:32 Aug 17 2026', which ld prints for -v; code, calls and all other constants equal (scripts/sdk/refit_review.py, full strings). clang, swift-frontend, lipo, dsymutil, libtool and dyld_info have no changed function. lld-arm64e and llvm-x1 stay as fitted."
+    }
+   },
+   "tool": "clang, ld, swift-frontend, lipo, dsymutil",
+   "writers": [
+    "scripts/lld-arm64e",
+    "scripts/llvm-x1"
+   ]
+  },
+  "mapc": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/mapc": "sha256:3699d32635f3b9edd1458cd761f4ad4b2ecfb2f4f375f5a31720582d1f685981"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/mapc": "sha256:a4b8080fd713a7764e4c72b8325504f281ecdcd1b3243e4c40ce99d61050d77a"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/mapc.json",
+     "refit_report_sha256": "c3fe59ef49632b1a443970595e97bc9c25f7414219299b402008422dd7580e94",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "mapc",
+   "writers": [
+    "scripts/appletools/coredata.py"
+   ]
+  },
+  "momc": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/momc": "sha256:2daf721a322414343722c767232a6b11355245c03c73e18387b6eb3cbb0ee9a4",
+      "PlugIns/IDEModelFoundation.framework/Versions/A/IDEModelFoundation": "sha256:77b94815c7fec3caaeaf83912d9e7db2b3a43881176982eca0214705994f8d3d"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/momc": "sha256:c00961f442c0b067d44f7529776715918ec23c7c15b1113228a67b1b5d712b33",
+      "PlugIns/IDEModelFoundation.framework/Versions/A/IDEModelFoundation": "sha256:140aac9dc6bd69af1fe8fe1eafc7d01550ac557b4a7b622ce09e8c590ec8abe1"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/momc.json",
+     "refit_report_sha256": "6da67a8486273f0738e586cf6ea9683e859c3050c37e03c09f053801b76b4007",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "momc",
+   "writers": [
+    "scripts/appletools/coredata.py"
+   ]
+  },
+  "realitytool": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/realitytool": "sha256:fa2a192d29e0d1ac122a8305bac7c019acdb33668692858effe5811cec7a48a5",
+      "SharedFrameworks/RealityKitAdditions.framework/Versions/A/RealityKitAdditions": "sha256:47578c0bf38ce72fa778f0539708b0717e59f3203510e5e0dd991508c11405c5",
+      "SharedFrameworks/RealityToolKit.framework/Versions/A/RealityToolKit": "sha256:f15a6cd46457a94edeca4df6362b173aa57d6b9085a42ca1905992090daaa154"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/realitytool": "sha256:7e8ed275dc8f5cb821d0f92675375b55c7c048e581d6cc94a16c36e2661c50c8",
+      "SharedFrameworks/RealityKitAdditions.framework/Versions/A/RealityKitAdditions": "sha256:44cc1f8ad5d4c4127d31f379d4cddab2e4ea37199f8e0eb59d01d667eae79f28",
+      "SharedFrameworks/RealityToolKit.framework/Versions/A/RealityToolKit": "sha256:00d1669e42740c4d10c0f508e99f0d8ed304edd3b0f8ec521b405bc1711be2f1"
+     },
+     "functions_changed": 52,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/realitytool.json",
+     "refit_report_sha256": "f9015bccdaf419b07458dc865de94a8cca949cc6ab67b0c8a1c0035007decc9f",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/realitytool.json",
+     "review_sha256": "1a26dc3b568a9ec8b80886e9ef92baa09d7c7dfe3eeb72bcb5b887504bdadfcc",
+     "review_summary": {
+      "buildroot": 52,
+      "changed": 52,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: all 52 changed functions (FlockControllerObjC, RTSimulatorToolProxy, RTSimulatorPlatformAdapter, SpawnedToolResult, RTSimulatorToolExecutionContext; names are refit's nearest-symbol labels in a stripped binary) differ only in Apple's /AppleInternal/Library/BuildRoots/<id>/.../TemporaryDirectory.<id>/ prefix of #file strings; code equal (scripts/sdk/refit_review.py, full strings). RealityToolKit and RealityKitAdditions have no changed function. scripts/reality/usdz.py stays as fitted."
+    }
+   },
+   "tool": "realitytool",
+   "writers": [
+    "scripts/reality/usdz.py"
+   ]
+  },
+  "signing": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate": "sha256:b55e2aaa0b588c1b8198642c1ecf49cc5b62af1df8eef232b119b04e13ebeecd",
+      "Developer/usr/bin/notarytool": "sha256:db77a262afd22f4fac29fa5322425806dc2d73fc0934e63038da81a452b2b505",
+      "Developer/usr/bin/stapler": "sha256:8ae6781a8e7c0e5671298db4add76bccc84bdfe09f70351935b782f0b8805d14",
+      "Developer/usr/bin/xarsigner": "sha256:e8798e7a2eeb22fdd27af71b1e899b6746dc77690c064d8a7ca55e0eb64e54fb",
+      "Developer/usr/bin/xcsigningtool": "sha256:ec4658a1bc7105b106ebb8002b8dc598827248a6f2b2c7063c466396eda0d685"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate": "sha256:6f23d7a979b10304615614a505059faf58c57cc123d36f9f70c2e40b61d024ce",
+      "Developer/usr/bin/notarytool": "sha256:fee93f2d328d6d657b7c07ca7bb977fed30165229f3bd755b912b61ec4022b24",
+      "Developer/usr/bin/stapler": "sha256:93811b125a3582e4aff6f411439bb4975465a1398e97fa48ad99748e26097e67",
+      "Developer/usr/bin/xarsigner": "sha256:9a1ff65f3e3cd745baf4515b80148d3edcf2b6148e818203eed868536eafbf86",
+      "Developer/usr/bin/xcsigningtool": "sha256:d7c67250fb455798eee25dfadad1213743136b7d3b370c04060b55acb84deb51"
+     },
+     "functions_changed": 1144,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/signing.json",
+     "refit_report_sha256": "5b460822cdbb0ed6b9b3e50c6754294d1537e38d03d07bc6d6ebb0319b86d63b",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/signing.json",
+     "review_sha256": "d51a911ece40fe9bf87330a986903c5bfeb03f3396a95b5a261ec3547280f158",
+     "review_summary": {
+      "buildroot": 1144,
+      "changed": 1144,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: all 1,144 changed functions of notarytool (labelled APITaskManager onRequestCompletion:error:+N because the binary is stripped) differ only in Apple's build-root prefix of #file strings; code equal (scripts/sdk/refit_review.py, full strings). codesign_allocate, stapler, xarsigner and xcsigningtool have no changed function. scripts/signing/adhoc.py stays as fitted."
+    }
+   },
+   "tool": "codesign_allocate, stapler, notarytool, xarsigner, xcsigningtool",
+   "writers": [
+    "scripts/signing/adhoc.py"
+   ]
+  },
+  "swift-build": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/xcodebuild": "sha256:252ff0f0d9fd7f48cd146d5c68fb8da9bfb6210c4e79b2d9eea9bb8a20247723",
+      "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/IDEXCBuildSupportCore": "sha256:e373a6aaaff6e8985907e355442e6561e3fafecbce85d519c16841d986d808fd",
+      "SharedFrameworks/SwiftBuild.framework/Versions/A/SwiftBuild": "sha256:bdbf4cfc5a24837e08f9a7501c0cff715a8d02b5d9d84267ace0df51fee6bd95",
+      "SharedFrameworks/SwiftPM.framework/Versions/A/SwiftPM": "sha256:9eae40999e598d20bb25e7d84f9ff5ae11ce47efb9c0b59a3d2ee9c59c0ca843",
+      "SharedFrameworks/XCBuild.framework/Versions/A/XCBuild": "sha256:98589542cabe4011cf3e0e2a4ec417bbb1258f28dac135e6e4d49c292317a937"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/xcodebuild": "sha256:f1c058333e9483ac9d24ca0dda3654d4918ac060aa97809e84086b669a3883e9",
+      "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/IDEXCBuildSupportCore": "sha256:7e3a2715ab7a12fa07b1b7c995998176bc56db6a6dad1065aca747aebede270d",
+      "SharedFrameworks/SwiftBuild.framework/Versions/A/SwiftBuild": "sha256:41cd615be95b15b216d27f51632423556605868abcaf9ec538c69210aaddca5e",
+      "SharedFrameworks/SwiftPM.framework/Versions/A/SwiftPM": "sha256:a9087910c02b0de650fbc417a57149a6d8a010020957609fee469049597f518b",
+      "SharedFrameworks/XCBuild.framework/Versions/A/XCBuild": "sha256:956b12bea6767aa7c14b46344a92c11f8b12a11d53b4481a14f7e2e45a682333"
+     },
+     "functions_changed": 661,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/swift-build.json",
+     "refit_report_sha256": "50119c12d22a49e6b6a98cb1c80ca7380104aad5b861a06406b2c22be035f6cb",
+     "refit_status": "changed",
+     "review": "docs/research/evidence/inix-643/review/swift-build.json",
+     "review_sha256": "593d325136b455a3e3120384051bb407fc8e604a69ae38e23842a9cec96e1c51",
+     "review_summary": {
+      "buildroot": 661,
+      "changed": 661,
+      "code": 0,
+      "unread": 0
+     },
+     "reviewed": "9.INIX-643: all 661 changed functions (17 in IDEXCBuildSupportCore including the PIF writers, 644 in SwiftPM.framework, build 25123 -> 25124) differ only in Apple's build-root prefix of #file strings; code equal (scripts/sdk/refit_review.py, full strings). SwiftBuild.framework, XCBuild.framework and xcodebuild have no changed function. ingest.py and scripts/swiftbuild stay as fitted."
+    }
+   },
+   "tool": "Swift Build (SwiftBuild, XCBuild, SwiftPM, xcodebuild)",
+   "writers": [
+    "scripts/xcodeproj-ingest/ingest.py",
+    "scripts/swiftbuild"
+   ]
+  },
+  "xcstringstool": {
+   "fitted": {
+    "27.0": {
+     "basis": "oracle",
+     "files": {
+      "Developer/usr/bin/xcstringstool": "sha256:e40647c79a51543167dc6ab6f9d6cd685dacf043dc462f0d49f7f2f5256e7d13",
+      "SharedFrameworks/XCStringsParser.framework/Versions/A/XCStringsParser": "sha256:494b0c3888e53560f1ddde77cdea0f0dcd4d69b7e2cd5ea4618d35b8ca2b9e26"
+     },
+     "source": "Mac oracle captures on Xcode 27.0 (the apple-xcode27 pool) are what the writers were fitted to; tools from scripts/intake/baselines/xcode-27.0-tools.json, xcode-27-cirrus sha256:71d9dc1d...6601"
+    },
+    "27.1": {
+     "basis": "refit",
+     "files": {
+      "Developer/usr/bin/xcstringstool": "sha256:f9818d55658545b62f6ff91e6b179d617ae18c28657f7351bcedd91f4ee61fa4",
+      "SharedFrameworks/XCStringsParser.framework/Versions/A/XCStringsParser": "sha256:f4392677174d59b00e67ff986249f8a2c5cc7354e791389d5a1aa82dcdea67c3"
+     },
+     "functions_changed": 0,
+     "refit_old": "27.0",
+     "refit_report": "docs/research/evidence/inix-586/refit-27.0-27.1/xcstringstool.json",
+     "refit_report_sha256": "5e102bbe62243d7caf6bc1fa610672cefbe1fcead31bc0ea182e37335f3f4aff",
+     "refit_status": "changed"
+    }
+   },
+   "tool": "xcstringstool",
+   "writers": [
+    "scripts/l10n/l10n.py"
+   ]
+  }
+ },
+ "note": "9.INIX-586: per gated component, the identities (sha256, or LC_UUID for a dyld-cache dylib) of the binaries of each Xcode build the Linux writers are fitted to. scripts/intake/gate.py reads it; add a build only with gate.py accept and a scripts/sdk/refit.py report.",
+ "schema": "inix-intake-fits-v1"
+}

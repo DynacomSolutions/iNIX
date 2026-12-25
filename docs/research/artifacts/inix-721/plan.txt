@@ -1,0 +1,90 @@
+# 10.INIX-721: call-arity fixture (fx721a/b.metal, linked into fx721.metallib) and mixed address-space pointers (fx721c.metal). Same plan format as 4.INIX-611.
+case fx721@macosx:fx_arity_a1 kernel fx721.metallib fx_arity_a1 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_a2 kernel fx721.metallib fx_arity_a2 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b1 kernel fx721.metallib fx_arity_b1 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b2 kernel fx721.metallib fx_arity_b2 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_a3 kernel fx721.metallib fx_arity_a3 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_a4 kernel fx721.metallib fx_arity_a4 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b3 kernel fx721.metallib fx_arity_b3 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b4 kernel fx721.metallib fx_arity_b4 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_as_sel kernel fx721c.metallib fx_as_sel grid 256 1 1 tg 64 1 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+  buf k 2 256 0 16 0:16:f32
+end
+case fx721@macosx:fx_as_phi kernel fx721c.metallib fx_as_phi grid 256 1 1 tg 64 1 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+  buf k 2 256 0 16 0:16:f32
+end
+case fx721@macosx:fx_as_ref kernel fx721c.metallib fx_as_ref grid 256 1 1 tg 64 1 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+  buf k 2 256 0 16 0:16:f32
+end
+case fx721@macosx:fx_as_copy kernel fx721c.metallib fx_as_copy grid 256 1 1 tg 64 1 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+  buf k 2 256 0 16 0:16:f32
+end
+case fx721@macosx:fx_smp_sel kernel fx721c.metallib fx_smp_sel grid 256 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+end
+case fx721@macosx:fx_smp_phi kernel fx721c.metallib fx_smp_phi grid 256 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+end
+case fx721@macosx:fx_arity_a5 kernel fx721.metallib fx_arity_a5 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b5 kernel fx721.metallib fx_arity_b5 grid 4 1 1 tg 4 1 1
+  buf k 0 896 1 112 0:112:u8
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_f5 render fx721.metallib fx_arity_v fx721.metallib fx_arity_f5 target 8 8 70
+  clear 0.25 0.5 0.75 1
+  buf v 0 32 0 8 0:8:qpos2
+end
+case fx721@macosx:fx_smp_arg kernel fx721c.metallib fx_smp_arg grid 256 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  smp k 0
+  buf k 0 8192 1 16 0:16:f32
+  buf k 1 1024 0 4 0:4:ri32_0_255
+end
+# fx_arity_a6/b6: a large struct result (fx721.h Big721). Added after Mac run 42241568410: no Mac capture yet (pending), so the Linux gate skips them (scripts/metal-linux/run_fx721.sh).
+case fx721@macosx:fx_arity_a6 kernel fx721.metallib fx_arity_a6 grid 1 1 1 tg 1 1 1
+  buf k 0 112 1 112 0:0:f32
+  buf k 1 64 0 64 0:4:x00000000
+end
+case fx721@macosx:fx_arity_b6 kernel fx721.metallib fx_arity_b6 grid 4 1 1 tg 4 1 1
+  buf k 0 896 1 112 0:112:u8
+  buf k 1 64 0 64 0:4:x00000000
+end

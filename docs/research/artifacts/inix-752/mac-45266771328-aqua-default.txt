@@ -1,0 +1,198 @@
+=== WS899 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Darwin mac-vm-apple-xcode27-runner-98tdx-66a829eb 25.5.0 Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE arm64
+1
+VirtualMac2,1
+uid 501 user admin
+session: Background
+aqua wrapper: works
+session in wrapper: Aqua
+--- console-user
+admin
+--- console-user exit 0
+--- who
+admin            console      Nov 23 13:09 
+--- who exit 0
+--- gui-domain exit 0
+--- windowserver-processes
+  159 admin            /System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+  160 _windowserver    /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+  194 _windowserver    /usr/sbin/distnoted
+  232 _driverkit       /System/Library/DriverExtensions/com.apple.DriverKit-IOUserDockChannelSerial.dext/com.apple.DriverKit-IOUserDockChannelSerial
+  348 admin            /System/Library/CoreServices/Dock.app/Contents/MacOS/Dock
+  352 admin            /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+  473 admin            /System/Library/CoreServices/Dock.app/Contents/XPCServices/com.apple.dock.extra.xpc/Contents/MacOS/com.apple.dock.extra
+--- windowserver-processes exit 0
+--- build-probe
+--- wsprobe-aqua-nolog
+wsprobe: phase list
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: modes 13 with-duplicates 13
+wsprobe: phase callback-register
+wsprobe: register err 0
+wsprobe: phase app-only-change
+wsprobe: target mode 800x500 pixels 800x500 refresh 60.000 io 0 flags 0x3 usable 1
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 2
+wsprobe: display 1 bounds 0,0 800x500 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 800x500 pixels 800x500 refresh 60.000 io 0 flags 0x3 usable 1
+wsprobe: phase app-only-revert
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 2
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase session-change-child
+wsprobe: spawn 0
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: complete option 1 err 0
+wsprobe: child change to io 0: err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase session-revert
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 1 err 0
+wsprobe: callbacks 4
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase origin-app
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase rollback-session
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: configure origin err 0
+wsprobe: complete option 1 err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase origin-cancel
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: cancel err 0
+wsprobe: phase virtual-display
+wsprobe: classes 1 1 1 1
+wsprobe: virtual created 1 applied 1 id 3
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: display 3 bounds 0,0 0x0 rotation 0 main -1 builtin -1 active -1 asleep -1 online -1 mirrors 4294967295 vendor 0xffffffff model 0xffffffff serial 0xffffffff unit 4294967295 uuid - ioport 0
+wsprobe: modes -1 with-duplicates -1
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase events
+wsprobe: source 1
+wsprobe: key keycode 1 flags 0x100000 unicode len 1 first 0x73
+wsprobe: event type 12 flags 0x80000
+wsprobe: phase session
+wsprobe: session dictionary CGSSessionUniqueSessionUUID,kCGSSessionAuditIDKey,kCGSSessionGroupIDKey,kCGSSessionLoginwindowSafeLogin,kCGSSessionOnConsoleKey,kCGSSessionSystemSafeBoot,kCGSSessionUserIDKey,kCGSSessionUserNameKey,kCGSessionLoginDoneKey,kCGSessionLongUserNameKey,kSCSecuritySessionID
+wsprobe: phase end
+--- wsprobe-aqua-nolog exit 0
+--- wsprobe-background-nolog
+wsprobe: phase list
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: modes 13 with-duplicates 13
+wsprobe: phase callback-register
+wsprobe: register err 0
+wsprobe: phase app-only-change
+wsprobe: target mode 800x500 pixels 800x500 refresh 60.000 io 0 flags 0x3 usable 1
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 2
+wsprobe: display 1 bounds 0,0 800x500 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 800x500 pixels 800x500 refresh 60.000 io 0 flags 0x3 usable 1
+wsprobe: phase app-only-revert
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 2
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase session-change-child
+wsprobe: spawn 0
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: complete option 1 err 0
+wsprobe: child change to io 0: err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase session-revert
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: callback display 1 flags 0x1
+wsprobe: callback display 1 flags 0x1008
+wsprobe: complete option 1 err 0
+wsprobe: callbacks 4
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase origin-app
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: complete option 0 err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase rollback-session
+wsprobe: begin err 0
+wsprobe: configure mode err 0
+wsprobe: configure origin err 0
+wsprobe: complete option 1 err 0
+wsprobe: callbacks 0
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: phase origin-cancel
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: cancel err 0
+wsprobe: phase virtual-display
+wsprobe: classes 1 1 1 1
+wsprobe: virtual created 1 applied 1 id 5
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: display 5 bounds 0,0 0x0 rotation 0 main -1 builtin -1 active -1 asleep -1 online -1 mirrors 4294967295 vendor 0xffffffff model 0xffffffff serial 0xffffffff unit 4294967295 uuid - ioport 0
+wsprobe: modes -1 with-duplicates -1
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase events
+wsprobe: source 1
+wsprobe: key keycode 1 flags 0x100000 unicode len 1 first 0x73
+wsprobe: event type 12 flags 0x80000
+wsprobe: phase session
+wsprobe: session dictionary CGSSessionUniqueSessionUUID,kCGSSessionAuditIDKey,kCGSSessionGroupIDKey,kCGSSessionLoginwindowSafeLogin,kCGSSessionOnConsoleKey,kCGSSessionSystemSafeBoot,kCGSSessionUserIDKey,kCGSSessionUserNameKey,kCGSessionLoginDoneKey,kCGSessionLongUserNameKey,kSCSecuritySessionID
+wsprobe: phase end
+--- wsprobe-background-nolog exit 0

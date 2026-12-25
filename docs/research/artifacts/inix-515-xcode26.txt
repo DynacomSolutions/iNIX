@@ -1,0 +1,87 @@
+=== INIX-515 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 26.0
+Build version 17A324
+== Runtimes ==
+iOS 26.0 (26.0 - 23A343) - com.apple.CoreSimulator.SimRuntime.iOS-26-0
+tvOS 26.0 (26.0 - 23J352) - com.apple.CoreSimulator.SimRuntime.tvOS-26-0
+watchOS 26.0 (26.0 - 23R353) - com.apple.CoreSimulator.SimRuntime.watchOS-26-0
+visionOS 26.0 (26.0 - 23M336) - com.apple.CoreSimulator.SimRuntime.xrOS-26-0
+session: Background; aqua wrapper: none
+=== INIX-515 TVOS
+runtime com.apple.CoreSimulator.SimRuntime.tvOS-26-0 26.0
+udid EE3B9B5D-9C57-4225-80C1-EE534834ACD1 devicetype com.apple.CoreSimulator.SimDeviceType.Apple-TV-4K-3rd-generation-4K
+$TMP/inix515/x/tvos/TopShelfProbe: replacing existing signature
+$TMP/inix515/x/tvos/TopShelfProvider.bundle: replacing existing signature
+$TMP/inix515/x/tvos/TopShelfTests.xctest: replacing existing signature
+$TMP/inix515/tv/TVLab.app/PlugIns/TopShelf.appex: replacing existing signature
+$TMP/inix515/tv/TVLab.app: replacing existing signature
+--- install TVLab (extension registration)
+exit 0
+--- pluginkit in the simulator
+     uk.co.dynacom.inix.tvoslab.topshelf(1.0)
+	            Path = <mac-home>/Library/Developer/CoreSimulator/Devices/EE3B9B5D-9C57-4225-80C1-EE534834ACD1/data/Containers/Bundle/Application/41E2CED1-B4C3-495A-AC84-35A7C5DABF00/TVLab.app/PlugIns/TopShelf.appex
+	            UUID = 9379F298-9639-4FB0-B377-8730C68AD773
+	       Timestamp = 2026-10-28 23:03:48 +0000
+	             SDK = com.apple.tv-top-shelf
+	   Parent Bundle = <mac-home>/Library/Developer/CoreSimulator/Devices/EE3B9B5D-9C57-4225-80C1-EE534834ACD1/data/Containers/Bundle/Application/41E2CED1-B4C3-495A-AC84-35A7C5DABF00/TVLab.app
+	    Display Name = Top Shelf
+	      Short Name = Top Shelf
+	     Parent Name = tvOS Lab
+
+ (1 plug-in)
+--- appex Mach-O
+$TMP/inix515/tv/TVLab.app/PlugIns/TopShelf.appex/TopShelf: Mach-O 64-bit executable arm64
+arm64
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    31       4208   NOUNDEFS DYLDLINK TWOLEVEL WEAK_DEFINES BINDS_TO_WEAK PIE
+--- TopShelfProbe: provider invoked (appex first, then the MH_BUNDLE link of the same source)
+INIX_EXT_RECORD {"attempts":[{"dlopen":"dlopen(\/Users\/runner\/work\/_temp\/inix515\/tv\/TVLab.app\/PlugIns\/TopShelf.appex\/TopShelf, 0x0002): tried: '\/Library\/Developer\/CoreSimulator\/Volumes\/tvOS_23J352\/Library\/Developer\/CoreSimulator\/Profiles\/Runtimes\/tvOS 26.0.simruntime\/Contents\/Resources\/RuntimeRoot\/Users\/runner\/work\/_temp\/inix515\/tv\/TVLab.app\/PlugIns\/TopShelf.appex\/TopShelf' (no such file), '\/Users\/runner\/work\/_temp\/inix515\/tv\/TVLab.app\/PlugIns\/TopShelf.appex\/TopShelf' (cannot dlopen a main executable '\/Users\/runner\/work\/_temp\/inix515\/tv\/TVLab.app\/PlugIns\/TopShelf.appex\/TopShelf')","path":"\/Users\/runner\/work\/_temp\/inix515\/tv\/TVLab.app\/PlugIns\/TopShelf.appex\/TopShelf"},{"dlopen":"ok","path":"\/Users\/runner\/work\/_temp\/inix515\/x\/tvos\/TopShelfProvider.bundle"}],"content_class":"TVTopShelfSectionedContent","loaded_from":"\/Users\/runner\/work\/_temp\/inix515\/x\/tvos\/TopShelfProvider.bundle","sections":[{"items":[{"id":"item-0","play":"inixtvlab:\/\/play\/0","title":"Lab item 0"},{"id":"item-1","play":"inixtvlab:\/\/play\/1","title":"Lab item 1"},{"id":"item-2","play":"inixtvlab:\/\/play\/2","title":"Lab item 2"}],"title":"Lab"}]}
+exit 0
+--- TopShelf.appex executable itself, spawned host-less for 6 s (the extension runtime needs the Top Shelf host to connect)
+Child process terminated with signal 5: Trace/BPT trap
+exit 133
+sim xctest: /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/Library/Xcode/Agents/xctest
+--- TopShelfTests: simctl spawn xctest
+Test Suite 'All tests' started at 2026-10-28 16:03:52.081.
+Test Suite 'TopShelfTests.xctest' started at 2026-10-28 16:03:52.088.
+Test Suite 'TopShelfTests' started at 2026-10-28 16:03:52.088.
+Test Case '-[TopShelfTests.TopShelfTests testProviderReturnsSectionedContent]' started.
+Test Case '-[TopShelfTests.TopShelfTests testProviderReturnsSectionedContent]' passed (0.006 seconds).
+Test Suite 'TopShelfTests' passed at 2026-10-28 16:03:52.095.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'TopShelfTests.xctest' passed at 2026-10-28 16:03:52.095.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'All tests' passed at 2026-10-28 16:03:52.095.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.006 (0.014) seconds
+INIX_EXT_TEST provider loaded from $TMP/inix515/x/tvos/TopShelfProvider.bundle
+exit 0
+=== INIX-515 MACOS
+--- MacProbe variant A (sandboxed): XPC service, login item, helper
+xpc sandbox entitlement count: 1
+scripts/ext-run/oracle.sh: line 8:  1728 Trace/BPT trap: 5       perl -e 'alarm shift; exec @ARGV' "$@"
+exit 133
+--- MacProbe variant B (unsandboxed): XPC service, login item, helper
+xpc sandbox entitlement count: 0
+INIX_EXT_RECORD {"bundle":"uk.co.dynacom.inix.macoslab","helper":{"exit":0,"output":"lab-helper hello 515\n","pass":true},"login_item":{"launchctl_lists_identifier":true,"pass":true,"register":"ok","status_after":"enabled","status_before":"notFound","unregister":"ok"},"xpc":{"error":"","pass":true,"reply":"515-xini","service_pid":1753}}
+exit 0
+--- MacTests: xcrun xctest
+$TMP/inix515/x/macos/MacTests.xctest: replacing existing signature
+Test Suite 'All tests' started at 2026-10-28 16:03:59.651.
+Test Suite 'MacTests.xctest' started at 2026-10-28 16:03:59.653.
+Test Suite 'MacTests' started at 2026-10-28 16:03:59.653.
+Test Case '-[MacTests.MacTests testNestedBundleMetadata]' started.
+Test Case '-[MacTests.MacTests testNestedBundleMetadata]' passed (0.002 seconds).
+Test Case '-[MacTests.MacTests testPlugInLoadsAndAnswers]' started.
+Test Case '-[MacTests.MacTests testPlugInLoadsAndAnswers]' passed (0.009 seconds).
+Test Suite 'MacTests' passed at 2026-10-28 16:03:59.664.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'MacTests.xctest' passed at 2026-10-28 16:03:59.664.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.011 (0.011) seconds
+Test Suite 'All tests' passed at 2026-10-28 16:03:59.664.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.011 (0.013) seconds
+exit 0
+=== INIX-515 END

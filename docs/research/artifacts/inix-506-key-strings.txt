@@ -1,0 +1,150 @@
+=== INIX-506B VOT
+NAVIGATION_STYLE_GROUPS
+Punctuation groups changed: %@
+T@"NSString",C,N,V_swipeNavigationStyle
+T@?,C,N,V_punctuationGroupsUpdatedHandler
+TB,N,V_groupNavigationStyle
+Tq,N,V_navigationStyle
+_groupNavigationStyle
+_handleNavigationStyleMovement:direction:
+_handleSwipeNavigationStyleMovement:direction:
+_navigationStyle
+_punctuationGroups
+_punctuationGroupsUpdatedHandler
+_retrieveElementsWithElement:groupNavigationStyle:
+_swipeNavigationStyle
+direction=%{public}s searchType=%ld generation=%llu clientGeneration=%llu searchOpaqueRemoteParents=%{public}s groupNavigationStyle=%{public}s peeking=%{public}s
+groupNavigationStyle
+navigationStyle
+navigationStyleHonorsGroups
+punctuationGroups
+punctuationGroupsChanged:
+punctuationGroupsUpdatedHandler
+resetting punc groups: %@
+retrieveElementsWithElement:groupNavigationStyle:
+searchForElementInDirection:fromElement:matchBlock:rangeMatch:searchType:generation:startingRange:groupNavigationStyle:
+searchForElementInDirection:fromElement:matchBlock:rangeMatch:searchType:generation:startingRange:groupNavigationStyle:peeking:
+searchForElementInDirection:fromElement:needsForceCacheUpdate:matchBlock:rangeMatch:searchType:generation:startingRange:groupNavigationStyle:peeking:
+setGroupNavigationStyle:
+setNavigationStyle:
+setPunctuationGroupsUpdatedHandler:
+setSwipeNavigationStyle:
+setVoiceOverNavigationStyle:
+setVoiceOverSwipeNavigationStyle:
+swipeNavigationStyle
+voiceOverNavigationStyle
+voiceOverSwipeNavigationStyle
+=== INIX-506B SETTINGS
+^C^B�^C^L^C
+
+VoiceOver Recognition should not be relied upon in circumstances where you could be harmed or injured, in high-risk situations, for navigation, or for the diagnosis or treatment of any medical condition.XMultiple_^P^SQui
+--
+
+VoiceOver Recognition should not be relied upon in circumstances where you could be harmed or injured, in high-risk situations, for navigation, or for the diagnosis or treatment of any medical condition._^P^XSpeak Rotor 
+AXSVoiceOverNavigationStyle
+AXSVoiceOverSwipeNavigationStyle
+AXVoiceOverNavigationStyleController
+NavigationStyle
+_navigationStyle:
+_swipeNavigationStyle:
+navigationStyle
+navigationStyle:
+setNavigationStyle:
+setSwipeNavigationStyle:
+setVoiceOverNavigationStyle:
+setVoiceOverTouchBrailleGesturesSingleHandStyle:
+setVoiceOverTouchBrailleShowTextStyleStatus:
+swipeNavigationStyle
+swipeNavigationStyle:
+voiceOverNavigationStyle
+voiceOverSwipeNavigationStyle
+voiceOverTouchBrailleGesturesSingleHandStyle
+voiceOverTouchBrailleShowTextStyleStatus
+=== INIX-506B CACHE
+cache /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+$navigationStyle
+$prefersFollowFocusNavigationStyle
+$swipeNavigationStyle
+%@() requires VoiceOver Navigation Style to be set to Groups.
+AXSVoiceOverNavigationStyle
+AXSVoiceOverSwipeNavigationStyle
+AXSVoiceOverSwipeNavigationStyleElement
+AXSVoiceOverSwipeNavigationStyleLine
+AXSVoiceOverSwipeNavigationStyleParagraph
+AXSVoiceOverSwipeNavigationStyleSentence
+AXSVoiceOverSwipeNavigationStyleUndefined
+AXSVoiceOverTouchNavigationDirectionMode
+NavigationStyle
+SwipeNavigationStyle
+T@"NSNumber",&,N,V_navigationStyle
+T@"NSString",C,N,V_swipeNavigationStyle
+ToggleNavigationStyle
+Tq,N,V_lastNavigationStyle
+VoiceOverTouchTVPrefersFollowFocusNavigationStyle
+_$lock_navigationStyle
+_$lock_prefersFollowFocusNavigationStyle
+_$lock_swipeNavigationStyle
+_$navigationStyle_Storage
+_$prefersFollowFocusNavigationStyle_Storage
+_$swipeNavigationStyle_Storage
+_accountsNavigationStyle
+_businessStatusBarStyleForNavStyle:
+_imageForButtonWithNavStyle:
+_lastNavigationStyle
+_navigationStyle
+_setAccessibilityNavigationStyleBlock:
+_swipeNavigationStyle
+accessibilityNavigationStyle
+accessibilityNavigationStyleBlock
+lastNavigationStyle
+navigationStyle
+navigationStyleFormatter
+setAccessibilityNavigationStyle:
+setAccessibilityNavigationStyleBlock:
+setLastNavigationStyle:
+setNavigationStyle:
+setSwipeNavigationStyle:
+setVoiceOverNavigationStyle:
+setVoiceOverPrefersFollowFocusNavigationStyle:
+setVoiceOverSwipeNavigationStyle:
+storedAccessibilityNavigationStyle
+swipeNavigationStyle
+swipeNavigationStyleFormatter
+useNavigationStyle
+voiceOverNavigationStyle
+voiceOverPrefersFollowFocusNavigationStyle
+voiceOverSwipeNavigationStyle
+cache /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64.01
++[VOSCommand ToggleNavigationStyle]
++[VOSSettingsHelper navigationStyleFormatter]
++[VOSSettingsHelper swipeNavigationStyleFormatter]
++[VOSSettingsItem NavigationStyle]
+-[AMSUIWebButtonModel _imageForButtonWithNavStyle:]
+-[AMSUIWebContainerViewController lastNavigationStyle]
+-[AMSUIWebContainerViewController setLastNavigationStyle:]
+-[AXVoiceOverActivity navigationStyle]
+-[AXVoiceOverActivity setNavigationStyle:]
+-[AXVoiceOverActivity setSwipeNavigationStyle:]
+-[AXVoiceOverActivity swipeNavigationStyle]
+-[CKUITheme _businessStatusBarStyleForNavStyle:]
+-[MFConversationItemFooterViewAccessibility accessibilityNavigationStyle]
+-[MFMessageContentViewAccessibility accessibilityNavigationStyle]
+-[MFMessageHeaderViewAccessibility accessibilityNavigationStyle]
+-[NSObject(UIAccessibility) accessibilityNavigationStyle]
+-[NSObject(UIAccessibility) setAccessibilityNavigationStyle:]
+-[NSObject(UIAccessibility) setAccessibilityNavigationStyleBlock:]
+-[NSObject(UIAccessibility) storedAccessibilityNavigationStyle]
+-[NSObject(UIStorage) _setAccessibilityNavigationStyleBlock:]
+-[NSObjectAccessibility accessibilityNavigationStyle]
+-[TUICandidateGridAccessibility accessibilityNavigationStyle]
+-[TUICandidateViewAccessibility accessibilityNavigationStyle]
+-[TUIPredictionViewAccessibility accessibilityNavigationStyle]
+-[UIKeyboardLayoutStarAccessibility accessibilityNavigationStyle]
+4$accountsNavigationStyle05SwiftC07BindingVyAA010PMAccountsgH0OGv
+7AXSVoiceOverNavigationStyleVS
+7popViewB004viewB015navigationStyleyAC0dfB0_So06UIViewB0CXc_AC013SRSNavigationI0OtF
+8appState5styleAcA010PMPasswordbH0C_AA25PMAccountsNavigationStyleOtcfC
+8pushViewB004viewB015navigationStyleyAC0dfB0_So06UIViewB0CXc_AC013SRSNavigationI0OtF
+AccountsNavigationStyleO
+GNavigationStyle
+NavigationStyle

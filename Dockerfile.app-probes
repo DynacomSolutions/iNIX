@@ -1,0 +1,36 @@
+# BuildKit invocation supplies PROBE_IMAGE, app-sdk-input and app-signer-input.
+ARG PROBE_IMAGE
+FROM --platform=linux/amd64 ${PROBE_IMAGE} AS app-probe
+
+ARG SDK_INPUT_SHA256
+ARG REQUIRE_CURRENT_SDK=0
+ARG APP_PROBE_TARGETS=
+# Put slow, externally supplied inputs first so source-only edits can reuse them.
+COPY --from=app-sdk-input / /sdk-input/
+COPY --from=app-signer-input /rcodesign /usr/local/bin/rcodesign
+COPY scripts/app-probes/ /app-probes/
+COPY examples/app-probes/ /app-examples/
+
+RUN --network=none set -eu; \
+    mkdir -p /app-test-tmp /app-test-cache /app-probe-output; \
+    INIX_TEST_TMPDIR=/app-test-tmp TMPDIR=/app-test-tmp PYTHONPYCACHEPREFIX=/app-test-cache python3 -m unittest discover -s /app-probes -p 'test_*.py'; \
+    set -f; \
+    set --; \
+    for selected in ${APP_PROBE_TARGETS}; do set -- "$@" --target "$selected"; done; \
+    if [ "${REQUIRE_CURRENT_SDK}" = "1" ]; then set -- "$@" --require-current-sdk; \
+    elif [ "${REQUIRE_CURRENT_SDK}" != "0" ]; then echo "REQUIRE_CURRENT_SDK must be 0 or 1" >&2; exit 2; fi; \
+    TMPDIR=/app-test-tmp PYTHONPYCACHEPREFIX=/app-test-cache python3 /app-probes/run_app_probes.py \
+         --sdk-root /sdk-input \
+         --examples-root /app-examples \
+         --output-dir /app-probe-output \
+         --rcodesign /usr/local/bin/rcodesign \
+         --sdk-input-sha256 "${SDK_INPUT_SHA256}" \
+         --continue-on-failure "$@"
+
+FROM scratch AS evidence
+COPY --from=app-probe /app-probe-output /
+
+FROM app-probe AS strict
+ARG REQUIRE_CURRENT_SDK=0
+RUN test "${REQUIRE_CURRENT_SDK}" = "1" \
+    && python3 -c 'import json,sys; r=json.load(open("/app-probe-output/app-probe-results.json")); sys.exit(0 if r.get("result")=="pass" else 1)'

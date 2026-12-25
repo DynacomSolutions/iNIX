@@ -1,0 +1,268 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-014",
+ "created_utc": "2026-10-17T06:20:00Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "81a090097f33d3a22db5d50430ea003373584bb7",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "pbxproj (PyPI 4.3.3 wheel)",
+   "version": "4.3.3",
+   "sha256": "76deb4e622d0abb99d01fbeff9e5a33126cdd04cb3e82864ebf7589a5e144eec"
+  },
+  {
+   "name": "tuist/XcodeProj probe",
+   "version": "b505c06bb190b9306b29d5d96e3284e139af3cc8",
+   "sha256": "9a4e77ada84abd62fa3bef154c9d0c9dd0bcde48d2143eccf7c76f1a4a67a705"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "fixtures-pbxproj",
+   "kind": "fixture",
+   "sha256": "76371bff255eec8ffcae784636145491fe923c2c059e6003408b0c20e5897836",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/xcodeproj-fixtures/App.xcodeproj/project.pbxproj, hand-written",
+    "retrieved_utc": "2026-10-17T06:10:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "pbxproj-wheel",
+   "kind": "dependency",
+   "sha256": "76deb4e622d0abb99d01fbeff9e5a33126cdd04cb3e82864ebf7589a5e144eec",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "PyPI pbxproj 4.3.3, unauthenticated download, run only as a library in scratch",
+    "retrieved_utc": "2026-10-17T06:10:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xcodeproj-package",
+   "kind": "dependency",
+   "sha256": "dba30c502ebff2bc26835a956dc1aed14c3ffc7db89d5ff7bdda0796e2d682a3",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "github.com/tuist/XcodeProj Package.swift at b505c06, unauthenticated clone",
+    "retrieved_utc": "2026-10-17T06:10:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "selftest",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/xcodeproj-ingest/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "a8709c3d88c06d964176b8a17ad15ebda5372eb03772460a7951d79656db0151",
+   "log_sanitised": true
+  },
+  {
+   "id": "ingest",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/xcodeproj-ingest/ingest.py",
+    "$REPO/examples/xcodeproj-fixtures/Fixture.xcworkspace",
+    "--out",
+    "$REPO/docs/research/artifacts/inix-014-plan.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "pbxproj-lib",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$WORK/probe_pbx.py",
+    "$REPO/examples/xcodeproj-fixtures/App.xcodeproj/project.pbxproj"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "53d5afe91b65dd369818c998f13a52cea62d9edb55de6c7a8acbbc9157913b3c",
+   "log_sanitised": true
+  },
+  {
+   "id": "xcodeproj-lib",
+   "argv": [
+    "$WORK/xp/probe/.build/debug/probe",
+    "$REPO/examples/xcodeproj-fixtures/App.xcodeproj",
+    "$REPO/examples/xcodeproj-fixtures/Fixture.xcworkspace"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "ab61142f23c7aa29d3926f6012c127cd2c6c54b0531d5a3cc30dfaa3cfe52eee",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftbuild-strings",
+   "argv": [
+    "strings",
+    "-n",
+    "6",
+    "$SWIFT/usr/bin/swift-build",
+    "|",
+    "grep",
+    "-ciE",
+    "pbxproj"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "16cf0753c13da32ea09e0e329d995a5d8bd8b1fb562d948cbf613697dd1aae39",
+   "log_sanitised": true
+  },
+  {
+   "id": "swiftc-core",
+   "argv": [
+    "swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$SDKROOT",
+    "-module-name",
+    "Core",
+    "-swift-version",
+    "6",
+    "-Onone",
+    "-DCOMMON",
+    "-DBASE",
+    "-DDEBUG",
+    "-parse-as-library",
+    "-emit-module",
+    "-c",
+    "Core/Core.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:10:00Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "plan",
+   "path": "docs/research/artifacts/inix-014-plan.json",
+   "sha256": "bb279975a94fcdcc733e1ca93170e41128c6995f0735d1732bc36e4c5cac1419"
+  },
+  {
+   "id": "core-o",
+   "path": "smoke/Core.o",
+   "sha256": "24700e93efb3e7d77bfd7d73a5d56b7bdbdd0683791ea81d8c05b7ab73804c6a"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "selftest",
+    "ingest",
+    "pbxproj-lib",
+    "xcodeproj-lib"
+   ],
+   "output_ids": [
+    "plan"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "swiftc-core"
+   ],
+   "output_ids": [
+    "core-o"
+   ],
+   "reason": "Core target only, from the plan's swiftc vector"
+  },
+  "link": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "ingestion investigation; App target not linked"
+  },
+  "resource_processing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "resource phases classified, no compiler run"
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no bundle assembled"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "out of scope"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-unknown-phase",
+   "stage": "source_inspection",
+   "description": "A PBXHeadersBuildPhase injected into Core is reported as unsupported, not dropped",
+   "command_id": "selftest",
+   "expected_failure": "phase disposition unsupported and listed in unsupported",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-include",
+   "stage": "source_inspection",
+   "description": "A required xcconfig include that does not exist aborts ingestion",
+   "command_id": "selftest",
+   "expected_failure": "FileNotFoundError",
+   "result": "pass"
+  },
+  {
+   "id": "neg-swiftbuild-loader",
+   "stage": "source_inspection",
+   "description": "swift-build has no pbxproj string, so no xcodeproj loader",
+   "command_id": "swiftbuild-strings",
+   "expected_failure": "count 0",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Structure, xcconfig chains and sdk/config conditionals of a hand-written two-target project resolve on Linux (own Python reader; tuist/XcodeProj reads structure and schemes, pbxproj reads structure only; Swift 6.4.1 has no xcodeproj loader). Run Script phases, scheme actions, compiled resources and CodeSignOnCopy need migration and are reported, never dropped. Layer and conditional precedence are unverified without xcodebuild. One target compiled for iOS from the plan; nothing linked, packaged or run."
+ }
+}

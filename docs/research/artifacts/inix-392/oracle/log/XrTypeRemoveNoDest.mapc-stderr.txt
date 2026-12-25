@@ -1,0 +1,20 @@
+2026-10-25 19:14:55.391 mapc[1466:7994] Unarchiving mp/XrTypeRemoveNoDest.cdm
+2026-10-25 19:14:55.391 mapc[1466:7994] = = = = = PRINTING COMPILED MODEL = = = =
+2026-10-25 19:14:55.391 mapc[1466:7994]  
+2026-10-25 19:14:55.391 mapc[1466:7994] -----------------
+2026-10-25 19:14:55.391 mapc[1466:7994] EntityMapping: ThingToThing
+2026-10-25 19:14:55.391 mapc[1466:7994] -----------------
+2026-10-25 19:14:55.391 mapc[1466:7994]     source name: Thing
+2026-10-25 19:14:55.391 mapc[1466:7994]     source hash: {length = 32, bytes = 0x0bc6ba75 c48df4e3 3c7d80c5 33627721 ... 7abe2db3 5c4e394b }
+2026-10-25 19:14:55.391 mapc[1466:7994]     destination name: 
+2026-10-25 19:14:55.391 mapc[1466:7994]     destination hash: (null)
+2026-10-25 19:14:55.391 mapc[1466:7994]     mappingType: NSRemoveEntityMappingType
+2026-10-25 19:14:55.391 mapc[1466:7994]     entityMigrationPolicyClassName: (null)
+2026-10-25 19:14:55.391 mapc[1466:7994]     source expression: FETCH(FUNCTION($manager, "fetchRequestForSourceEntityNamed:predicateString:" , "Thing", "TRUEPREDICATE"), $manager.sourceContext, NO)
+2026-10-25 19:14:55.391 mapc[1466:7994]     userInfo: (null)
+2026-10-25 19:14:55.391 mapc[1466:7994]  
+2026-10-25 19:14:55.391 mapc[1466:7994]     ATTRIBUTE MAPPINGS
+2026-10-25 19:14:55.391 mapc[1466:7994]     -----------------
+2026-10-25 19:14:55.391 mapc[1466:7994]  
+2026-10-25 19:14:55.391 mapc[1466:7994]     RELATIONSHIP MAPPINGS
+2026-10-25 19:14:55.391 mapc[1466:7994]     -----------------

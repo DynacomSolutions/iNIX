@@ -1,0 +1,99 @@
+{
+ "_comment": "10.INIX-663: error text and exit codes of `xcrun simctl`, copied from the Mac oracle (docs/research/artifacts/inix-663/oracle-41581646533.txt). Placeholders: {arg} the argument as given, {udid}, {bid}, {path}, {state}, {name}, {staging}, {appex}, {appexid}, {exe}, {have}. 'install-platform' is from docs/research/artifacts/inix-663/oracle-41586968148-appex-order.txt. Not in the oracle and so not copied from the Mac: 'no-booted' (the oracle has no step with no booted device) and 'usage' (a stand-in usage line; the oracle calls nothing with missing arguments). 10.INIX-675: 'pair-unsupported', 'pair-already', 'pair-max', 'pair-active' and 'bad-pair' are from docs/research/artifacts/inix-675/ (Mac oracle runs of scripts/darwinuser/pair675.sh). 10.INIX-724: 'spawn-arm64e' is from the Mac runs of scripts/signing/vm_arm64e_pac.sh (docs/research/artifacts/inix-724/mac-206-x27.txt.gz).",
+ "bad-device": {
+  "exit": 148,
+  "stderr": "Invalid device: {arg}\n"
+ },
+ "bad-device-or-pair": {
+  "exit": 148,
+  "stderr": "Invalid device or device pair: {arg}\n"
+ },
+ "bad-devicetype": {
+  "exit": 146,
+  "stderr": "Invalid device type: {arg}\n"
+ },
+ "bad-runtime": {
+  "exit": 145,
+  "stderr": "Invalid runtime: {arg}\n"
+ },
+ "boot-booted": {
+  "exit": 149,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):\nUnable to boot device in current state: {state}\n"
+ },
+ "shutdown-shutdown": {
+  "exit": 149,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):\nUnable to shutdown device in current state: {state}\n"
+ },
+ "lookup-shutdown": {
+  "exit": 149,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):\nUnable to lookup in current state: {state}\n"
+ },
+ "spawn-not-booted": {
+  "exit": 149,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):\nProcess spawn via launchd failed because device is not booted.\nUnderlying error (domain=com.apple.SimLaunchHostService.RequestError, code=3):\n\tBad or unknown session: com.apple.CoreSimulator.SimDevice.{udid}\n"
+ },
+ "spawn-missing": {
+  "exit": 111,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments\n"
+ },
+ "container-missing": {
+  "exit": 2,
+  "stderr": "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nThe operation couldn’t be completed. No such file or directory\nNo such file or directory\n"
+ },
+ "install-missing": {
+  "exit": 2,
+  "stderr": "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):\nSimulator device failed to install the application.\nUnhandled error domain NSPOSIXErrorDomain, code 2\nUnderlying error (domain=NSPOSIXErrorDomain, code=2):\n\tlstat of {path} failed: No such file or directory\n\tUnhandled error domain NSPOSIXErrorDomain, code 2\n"
+ },
+ "install-appex-name": {
+  "exit": 1,
+  "stderr": "An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=1):\nApp installation failed: Unable to Install “{name}”\nPlease try again later.\nAppex bundle at {staging}/extracted/{appex} with ID {appexid} does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install “{name}”\n\tPlease try again later.\n"
+ },
+ "launch-exited": {
+  "exit": 3,
+  "stderr": "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=3):\nSimulator device failed to launch {bid}.\nThe process did launch, but has since exited or crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=3):\n\tThe request to open \"{bid}\" failed. The process did launch, but has since exited or crashed.\n\tThe process did launch, but has since exited or crashed.\n"
+ },
+ "launch-missing": {
+  "exit": 4,
+  "stderr": "An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=4):\nSimulator device failed to launch {bid}.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=4):\n\tThe request to open \"{bid}\" failed.\n"
+ },
+ "terminate-nothing": {
+  "exit": 3,
+  "stderr": "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=3):\nSimulator device failed to terminate {bid}.\nfound nothing to terminate\nUnderlying error (domain=NSPOSIXErrorDomain, code=3):\n\tThe request to terminate \"{bid}\" failed. found nothing to terminate\n\tfound nothing to terminate\n"
+ },
+ "no-booted": {
+  "exit": 149,
+  "stderr": "No devices are booted.\n"
+ },
+ "usage": {
+  "exit": 64,
+  "stderr": "simctl.py: usage: {usage}\n"
+ },
+ "install-platform": {
+  "exit": 4,
+  "stderr": "An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=4):\nApp installation failed: “{name}” Needs to Be Updated\nThis app needs to be updated by the developer to work on this version of iOS.\nThe executable at \"{exe}\" does not contain code for any platform and CPU architecture combination that is runnable on this device. The executable has code for these platforms and architectures: [{have}]. This device can run code for these platforms: iOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t“{name}” Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of iOS.\n"
+ },
+ "pair-unsupported": {
+  "exit": 147,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):\nUnable to pair devices\nAt least one of the requested devices does not support pairing.\nUnderlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=2):\n\tUnable to pair devices\n\tAt least one of the requested devices does not support pairing.\n"
+ },
+ "pair-already": {
+  "exit": 147,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):\nUnable to pair devices\nThe selected devices are already paired with each other.\nUnderlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=1):\n\tUnable to pair devices\n\tThe selected devices are already paired with each other.\n"
+ },
+ "pair-max": {
+  "exit": 147,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=403):\nUnable to pair devices\nAt least one of the requested devices is already paired with the maximum number of supported devices and cannot accept another pairing.\nUnderlying error (domain=com.apple.CoreSimulator.SimDevicePairingTest, code=4):\n\tUnable to pair devices\n\tAt least one of the requested devices is already paired with the maximum number of supported devices and cannot accept another pairing.\n"
+ },
+ "bad-pair": {
+  "exit": 148,
+  "stderr": "Invalid device pair: {arg}\n"
+ },
+ "pair-active": {
+  "exit": 37,
+  "stderr": "An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=37):\nThis pair is already active.\nOperation already in progress\n"
+ },
+ "spawn-arm64e": {
+  "exit": 111,
+  "stderr": "An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):\nProcess spawn via launchd failed.\nUnderlying error (domain=SimXPCErrorDomain, code=111):\n\tInvalid or missing Program/ProgramArguments\n"
+ }
+}

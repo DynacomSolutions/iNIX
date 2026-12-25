@@ -1,0 +1,445 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-021",
+  "created_utc": "2026-10-17T12:51:29Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "ca41e50d879d52c9c6ccc2e1f453a2205de99b99",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "llvm-as",
+      "version": "22.1.8",
+      "sha256": "3c7108d352abb4297a15d51692c0af6f09b1608053565343395e5df24c4cd9eb"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "appletools-fixtures",
+      "kind": "fixture",
+      "sha256": "571fea59564a392c93c7664b607e5c9dbca3bb9c19d1068ff9a2a2975a4e94ac",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/appletools-fixtures (hash of path:sha256 lines, sorted)",
+        "retrieved_utc": "2026-10-17T12:51:29Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/selftest.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:28Z",
+      "log_sha256": "f0f948c257e34bb922e7e67258e441ebe6b0a61951d7f27bfb670b8d5d14064c",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-metal",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "compile",
+        "examples/appletools-fixtures/Shader.metal",
+        "$TMP$TMPs0_9sqkq/shader.metallib",
+        "macosx"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:29Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-momd",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-fixtures/Fixture.xcdatamodeld",
+        "$TMP$TMPs0_9sqkq/Fixture.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:29Z",
+      "log_sha256": "d2dcc16b5bd0971fe1808c1fbccbb3e27926e736060ed87d2a319f7dd38addb6",
+      "log_sanitised": true
+    },
+    {
+      "id": "infer-mapping",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "infer",
+        "examples/appletools-fixtures/Fixture.xcdatamodeld/Fixture.xcdatamodel/contents",
+        "examples/appletools-fixtures/Fixture.xcdatamodeld/Fixture 2.xcdatamodel/contents",
+        "$TMP$TMPs0_9sqkq/inferred.cdm"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:29Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "compile-mlmodel",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coreml.py",
+        "examples/appletools-fixtures/Tiny.mlmodel",
+        "$TMP$TMPs0_9sqkq"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:29Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metallib-info",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/metal.py",
+        "info",
+        "$TMP$TMPs0_9sqkq/shader.metallib"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T12:51:29Z",
+      "log_sha256": "25fc2f841f62be3bea40bf0ae7cfb932b9315f1c64c2fb8744650a8793b0a4b7",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "generated-shader-metallib",
+      "path": "(generated) shader.metallib",
+      "sha256": "8fb3403b1e917b1e3415db79f48201a585f59e0367c3e0111d319d6dbf56cdaa"
+    },
+    {
+      "id": "generated-shader-air",
+      "path": "(generated) shader.metallib.air",
+      "sha256": "9605c2a8cbc4b3c1ddbb52c1b00fbb52fb5c6fb3ead501b265ae2ccc4ca1a3cc"
+    },
+    {
+      "id": "generated-fixture-mom",
+      "path": "(generated) Fixture.momd/Fixture.mom",
+      "sha256": "f225ce1195ff754080918c3721f7830e966d5d591a4c75d08db74fc1150b9489"
+    },
+    {
+      "id": "generated-fixture2-mom",
+      "path": "(generated) Fixture.momd/Fixture 2.mom",
+      "sha256": "8969c57ca66a207b1acaf9168cd731a92cf32b36ffed897dc26a7ff376a7d876"
+    },
+    {
+      "id": "generated-inferred-cdm",
+      "path": "(generated) inferred.cdm",
+      "sha256": "fc8af2853168a44657691c1608bfdfeaec505701dc7b452bd554bbe375343d0b"
+    },
+    {
+      "id": "generated-tiny-analytics-coremldata.bin",
+      "path": "(generated) Tiny.mlmodelc/analytics/coremldata.bin",
+      "sha256": "b567b395bb4e25abafaf44d324262b647d3c7a3c5706b445fe21ffc9bb9090a6"
+    },
+    {
+      "id": "generated-tiny-coremldata.bin",
+      "path": "(generated) Tiny.mlmodelc/coremldata.bin",
+      "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+    },
+    {
+      "id": "generated-tiny-metadata.json",
+      "path": "(generated) Tiny.mlmodelc/metadata.json",
+      "sha256": "e06931838b3781aabbab11e8a7298d9a3962e8bbf78085bec8f80a51d5dfb50d"
+    },
+    {
+      "id": "generated-tiny-model-coremldata.bin",
+      "path": "(generated) Tiny.mlmodelc/model/coremldata.bin",
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    {
+      "id": "generated-tiny-model.espresso.net",
+      "path": "(generated) Tiny.mlmodelc/model.espresso.net",
+      "sha256": "e1fe6f765af96d4c87b57b769fb6e8cb3efdb940f052376cccc654b07e763fcf"
+    },
+    {
+      "id": "generated-tiny-model.espresso.shape",
+      "path": "(generated) Tiny.mlmodelc/model.espresso.shape",
+      "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+    },
+    {
+      "id": "generated-tiny-model.espresso.weights",
+      "path": "(generated) Tiny.mlmodelc/model.espresso.weights",
+      "sha256": "a5453b54b83b126eeb86e43346944a6822ffb1e559b7e70bdfce26aebd12ac7c"
+    },
+    {
+      "id": "generated-tiny-neural_network_optionals-coremldata.bin",
+      "path": "(generated) Tiny.mlmodelc/neural_network_optionals/coremldata.bin",
+      "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "apple-tools-oracle",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39033163965",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "metal",
+          "version": "32023.830 (metalfe-32023.830.2)"
+        },
+        {
+          "name": "metallib",
+          "version": "AIR-LLD 32023.830"
+        },
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        },
+        {
+          "name": "mapc",
+          "version": "Xcode 26.0 (usage text only)"
+        },
+        {
+          "name": "coremlc",
+          "version": "Xcode 26.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture 2.mom",
+          "sha256": "2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture 2.omo",
+          "sha256": "6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture.mom",
+          "sha256": "61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/VersionInfo.plist",
+          "sha256": "0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture 2.mom",
+          "sha256": "2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture 2.omo",
+          "sha256": "6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture.mom",
+          "sha256": "61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/VersionInfo.plist",
+          "sha256": "0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/analytics/coremldata.bin",
+          "sha256": "b567b395bb4e25abafaf44d324262b647d3c7a3c5706b445fe21ffc9bb9090a6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/coremldata.bin",
+          "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/metadata.json",
+          "sha256": "e06931838b3781aabbab11e8a7298d9a3962e8bbf78085bec8f80a51d5dfb50d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.net",
+          "sha256": "e1fe6f765af96d4c87b57b769fb6e8cb3efdb940f052376cccc654b07e763fcf"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.shape",
+          "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.weights",
+          "sha256": "a5453b54b83b126eeb86e43346944a6822ffb1e559b7e70bdfce26aebd12ac7c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/inferred.cdm",
+          "sha256": "42e9158be5bd5436e0d3bf05f509d4da02c55904ede15b230238850d38d2b945"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-iphoneos.air",
+          "sha256": "f3aaa3bceb501e3764f76ba4c2a6d4205fc6f8bc1c8e331247f21301cc7ebce6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-iphoneos.metallib",
+          "sha256": "64c243b0439d8b2c5be5ce34e95f2b21206d743c0115037796c526024d37ccb2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx-metal3.air",
+          "sha256": "e5bf8c271a3b64ab8636883c3638c99aa11a122f39bfbeca9129912667ba865d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx.air",
+          "sha256": "21bd376b4ac54630d65972aac7fc40c6fddbd71603eabdd6c5ca928bb1f312f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx.metallib",
+          "sha256": "e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/tool-log.txt",
+          "sha256": "ab103ac31b7aaedddffc0b227fa7ad043bf0fb18a7549203d2fa918453be82ee"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest"
+      ],
+      "output_ids": [
+        "generated-fixture-mom"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "compile-metal",
+        "compile-momd",
+        "compile-mlmodel"
+      ],
+      "output_ids": [
+        "generated-shader-air",
+        "generated-fixture2-mom",
+        "generated-tiny-model.espresso.net"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "compile-metal",
+        "metallib-info"
+      ],
+      "output_ids": [
+        "generated-shader-metallib"
+      ]
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "compile-momd",
+        "infer-mapping",
+        "compile-mlmodel",
+        "selftest"
+      ],
+      "output_ids": [
+        "generated-inferred-cdm",
+        "generated-tiny-coremldata.bin"
+      ]
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled; this task covers shader, data-model and Core ML resources only"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "resources are not signed on their own"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; nothing loaded a generated metallib, mom or mlmodelc"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-unsupported-msl",
+      "stage": "compile",
+      "description": "MSL outside the fixture shape (subtraction, vertex function, half buffer, empty kernel) is rejected",
+      "command_id": "selftest",
+      "expected_failure": "test_unsupported_msl_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unsupported-model",
+      "stage": "resource_processing",
+      "description": "Integer attribute, missing inverse, missing class name and unknown element are rejected by the Core Data compiler",
+      "command_id": "selftest",
+      "expected_failure": "test_unsupported_model_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unsupported-mlmodel",
+      "stage": "resource_processing",
+      "description": "Empty, truncated, bias-bearing and non-matching Core ML specs are rejected by the Core ML compiler",
+      "command_id": "selftest",
+      "expected_failure": "test_unsupported_mlmodel_rejected",
+      "result": "pass"
+    },
+    {
+      "id": "neg-changed-input",
+      "stage": "resource_processing",
+      "description": "Renaming an attribute, changing a delete rule or an optional flag changes the compiled object graph",
+      "command_id": "selftest",
+      "expected_failure": "test_changed_input_changes_graph",
+      "result": "pass"
+    },
+    {
+      "id": "neg-corrupt-metallib",
+      "stage": "link",
+      "description": "A flipped byte in a metallib fails the container hash check; a wrong magic is rejected",
+      "command_id": "selftest",
+      "expected_failure": "test_corruption_detected",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "The macOS VM runner (Xcode 26.0) ran real metal, metallib, momc, mapc usage and coremlc on tiny fixtures; their output is the oracle. On Linux: the metallib container is rebuilt byte for byte from Apple's own bitcode; the Core ML compiler is byte-identical to coremlc for the one-layer neural network fixture; the Core Data compiler produces object graphs equal to momc's for String attributes and relationships; the inferred mapping model is graph-equal with its version hashes masked; a template compiler turns the one fixture kernel into AIR and a metallib equal to Apple's after canonicalisation. Not reproduced: general MSL (no open front end), momc VersionInfo.plist, version hashes and .omo, mapc on .xcmappingmodel, ML Program and .mlpackage. coremltools compile_model needs macOS. Nothing was loaded by Metal, Core Data or Core ML; the reference outputs are comparison data only and never a build input."
+  }
+}

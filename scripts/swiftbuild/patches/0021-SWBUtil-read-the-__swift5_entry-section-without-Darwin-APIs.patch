@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 021/21] SWBUtil: read the __swift5_entry section without Darwin APIs
+
+Patches 0006 and 0014 read the load commands, architectures and build
+versions of a Mach-O slice on Linux. The Debug debug-dylib split of an app
+(ENABLE_DEBUG_DYLIB with the XOJIT preview style) also runs
+ConstructStubExecutorInputFileListTaskAction, which asks each slice of
+<App>.debug.dylib for MachO.Slice.containsSwift5EntrySection to choose
+libPreviewsJITStubExecutor.a or libPreviewsJITStubExecutor_no_swift_entry_point.a.
+On Linux that property still threw "Mach-O parsing not supported on this
+platform", so the build stopped with "Unable to process debug dylib: ...
+(SWBUtil.BinaryReaderError error 1.)" (10.INIX-839). Record the segment and
+section name of every section of every LC_SEGMENT(_64) in PortableSlice, and
+answer the property from them with Darwin's rule: the section's own segment
+name is __TEXT and its name is __swift5_entry.
+
+---
+ Sources/SWBUtil/MachO.swift                 |  9 ++++++++-
+ Tests/SWBUtilTests/MachOPortableTests.swift | 28 +++++++++++++++++++++++++---
+ 2 files changed, 33 insertions(+), 4 deletions(-)
+
+diff --git a/Sources/SWBUtil/MachO.swift b/Sources/SWBUtil/MachO.swift
+index 5e7ecff..a71aef2 100644
+--- a/Sources/SWBUtil/MachO.swift
++++ b/Sources/SWBUtil/MachO.swift
+@@ -529,6 +529,8 @@ struct PortableSlice {
+     let versionCommands: [(cmd: UInt32, platform: UInt32, minos: UInt32, sdk: UInt32)]
+     let dylibs: [(path: String, linkage: MachO.Slice.LinkageType)]
+     let swiftABIVersion: SwiftABIVersion?
++    /// Segment and section name of every section of every `LC_SEGMENT(_64)`, in load command order.
++    let sectionNames: [(segment: String, section: String)]
+ 
+     init(reader: any BinaryReaderView) throws {
+         let magic: UInt32 = try reader.peek()
+@@ -557,6 +559,7 @@ struct PortableSlice {
+ 
+         var uuid: UUID? = nil, dylibs: [(path: String, linkage: MachO.Slice.LinkageType)] = [], sections: [Int] = []
+         var versionCommands: [(cmd: UInt32, platform: UInt32, minos: UInt32, sdk: UInt32)] = []
++        var sectionNames: [(segment: String, section: String)] = []
+         var offset = 0
+         for _ in 0 ..< ncmds {
+             guard offset + 8 <= cmds.count else { throw BinaryReaderError.parseError("Load command out of bounds") }
+@@ -586,6 +589,7 @@ struct PortableSlice {
+                 for i in 0 ..< nsects {
+                     let s = offset + segHeader + i * sectSize
+                     let sect = String(decoding: cmds[s ..< s + 16].prefix { $0 != 0 }, as: UTF8.self), seg = String(decoding: cmds[s + 16 ..< s + 32].prefix { $0 != 0 }, as: UTF8.self)
++                    sectionNames.append((seg, sect))
+                     if [("__DATA", "__objc_imageinfo"), ("__DATA_CONST", "__objc_imageinfo"), ("__OBJC", "__image_info")].contains(where: { $0 == (seg, sect) }) {
+                         sections.append(Int(u32(cmds, s + offsetField)))
+                     }
+@@ -602,6 +606,7 @@ struct PortableSlice {
+         self.uuid = uuid
+         self.versionCommands = versionCommands
+         self.dylibs = dylibs
++        self.sectionNames = sectionNames
+         guard sections.count <= 1 else { throw BinaryReaderError.parseError("Found multiple ObjC image info sections") }
+         if let o = sections.first {
+             // objc_image_info: version (4 bytes), flags (4 bytes); the Swift version is bits 8 to 15 of the flags. Swift 5.0 uses 7, the first stable ABI.
+@@ -1881,7 +1886,9 @@ extension MachO.Slice {
+             }
+             return false
+             #else
+-            throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++            // As on Darwin: the section's own segment name (not the segment command's) is __TEXT and its name is __swift5_entry.
++            guard case let .portable(p) = header else { return false }
++            return p.sectionNames.contains { $0.segment == "__TEXT" && $0.section == "__swift5_entry" }
+             #endif
+         }
+     }
+diff --git a/Tests/SWBUtilTests/MachOPortableTests.swift b/Tests/SWBUtilTests/MachOPortableTests.swift
+index aa11b04..6f8d146 100644
+--- a/Tests/SWBUtilTests/MachOPortableTests.swift
++++ b/Tests/SWBUtilTests/MachOPortableTests.swift
+@@ -28,7 +28,7 @@ fileprivate struct MachOPortableTests {
+     }
+ 
+     /// A thin Mach-O with `LC_SEGMENT(_64)` holding `__objc_imageinfo`, `LC_UUID` and one `LC_LOAD_DYLIB`, `LC_LOAD_WEAK_DYLIB` and `LC_REEXPORT_DYLIB`.
+-    static func thin(_ shape: Shape, cpu: UInt32, subtype: UInt32 = 0, fileType: UInt32 = 6, swiftVersion: UInt32 = 7, versions: [[UInt32]] = []) -> [UInt8] {
++    static func thin(_ shape: Shape, cpu: UInt32, subtype: UInt32 = 0, fileType: UInt32 = 6, swiftVersion: UInt32 = 7, versions: [[UInt32]] = [], extraSections: [(segment: String, section: String)] = []) -> [UInt8] {
+         func w(_ v: UInt32) -> [UInt8] {
+             let b = (0 ..< 4).map { UInt8(truncatingIfNeeded: v >> (8 * UInt32($0))) }
+             return shape.bigEndian ? b.reversed() : b
+@@ -38,7 +38,7 @@ fileprivate struct MachOPortableTests {
+             let size = (24 + path.utf8.count + 1 + 7) & ~7
+             return w(cmd) + w(UInt32(size)) + w(24) + w(2) + w(0) + w(0) + Array(path.utf8) + [UInt8](repeating: 0, count: size - 24 - path.utf8.count)
+         }
+-        let headerSize = shape.is64 ? 32 : 28, sectSize = shape.is64 ? 80 : 68, segSize = (shape.is64 ? 72 : 56) + sectSize
++        let headerSize = shape.is64 ? 32 : 28, sectSize = shape.is64 ? 80 : 68, segSize = (shape.is64 ? 72 : 56) + sectSize * (1 + extraSections.count)
+         let others = dylib(0xC, "/usr/lib/libSystem.B.dylib") + dylib(0x80000018, "@rpath/libWeak.dylib") + dylib(0x8000001F, "/usr/lib/swift/libre.dylib")
+         // versions: [LC_BUILD_VERSION, platform, minos, sdk] (with ntools 0) or [LC_VERSION_MIN_*, version, sdk]
+         var uuid: [UInt8] = w(0x1B) + w(24) + Self.uuidBytes
+@@ -50,10 +50,14 @@ fileprivate struct MachOPortableTests {
+         let imageInfo = headerSize + sizeofcmds
+         var seg = w(shape.is64 ? 0x19 : 0x1) + w(UInt32(segSize)) + name("__DATA", 16)
+         seg += shape.is64 ? w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) : w(0) + w(0) + w(0) + w(0)  // vmaddr, vmsize, fileoff, filesize
+-        seg += w(3) + w(3) + w(1) + w(0)  // maxprot, initprot, nsects, flags
++        seg += w(3) + w(3) + w(UInt32(1 + extraSections.count)) + w(0)  // maxprot, initprot, nsects, flags
+         // Section: sectname, segname, addr and size (4 or 8 bytes each), offset, then align, reloff, nreloc, flags and the reserved words.
+         seg += name("__objc_imageinfo", 16) + name("__DATA", 16) + (shape.is64 ? w(0) + w(0) + w(0) + w(0) : w(0) + w(0)) + w(UInt32(imageInfo))
+         seg += w(2) + w(0) + w(0) + w(0) + w(0) + w(0) + (shape.is64 ? w(0) : [])
++        for (segment, section) in extraSections {  // empty sections at offset 0
++            seg += name(section, 16) + name(segment, 16) + (shape.is64 ? w(0) + w(0) + w(0) + w(0) : w(0) + w(0)) + w(0)
++            seg += w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + (shape.is64 ? w(0) : [])
++        }
+         var out = w(shape.is64 ? 0xfeedfacf : 0xfeedface) + w(cpu) + w(subtype) + w(fileType) + w(UInt32(ncmds)) + w(UInt32(sizeofcmds)) + w(0) + (shape.is64 ? w(0) : [])
+         out += seg
+         out += others
+@@ -162,6 +166,24 @@ fileprivate struct MachOPortableTests {
+         #expect(throws: (any Error).self) { try MachO(reader: BinaryReader(data: ByteString(truncated))).slices().first?.buildVersions() }
+     }
+ 
++    /// What ConstructStubExecutorInputFileListTaskAction needs from the debug dylib of a debug-dylib split: whether a slice has `__TEXT,__swift5_entry`.
++    @Test(arguments: [Shape(is64: true), Shape(is64: false), Shape(is64: true, bigEndian: true)])
++    func swift5EntrySection(shape: Shape) throws {
++        let cpu = shape.is64 ? Self.cpuArm64 : Self.cpuArm
++        func has(_ b: [UInt8]) throws -> [Bool] { try MachO(reader: BinaryReader(data: ByteString(b))).slices().map { try $0.containsSwift5EntrySection } }
++        let entry = Self.thin(shape, cpu: cpu, extraSections: [("__TEXT", "__text"), ("__TEXT", "__swift5_entry")])
++        #expect(try has(entry) == [true], "\(shape)")
++        #expect(try has(Self.thin(shape, cpu: cpu, extraSections: [("__TEXT", "__text")])) == [false], "\(shape)")
++        #expect(try has(Self.thin(shape, cpu: cpu)) == [false], "\(shape)")
++        // The name in another segment does not count.
++        #expect(try has(Self.thin(shape, cpu: cpu, extraSections: [("__DATA", "__swift5_entry")])) == [false], "\(shape)")
++        // The other readers still see the same file with the extra sections.
++        try check(entry, count: 1, shape: shape)
++        // Fat: one slice with the section, one without.
++        let fat = Self.fat([entry, Self.thin(Shape(), cpu: Self.cpuX86_64)], cpus: [cpu, Self.cpuX86_64])
++        #expect(try has(fat) == [true, false], "\(shape)")
++    }
++
+     @Test
+     func malformed() throws {
+         var bad = Self.thin(Shape(), cpu: Self.cpuArm64)

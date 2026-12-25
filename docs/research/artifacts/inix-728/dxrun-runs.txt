@@ -1,0 +1,212 @@
+# 10.INIX-728: dxrun runs on <ci-node>, before (dxrun.base = main ebd069d2) and after (this branch). lshost and machbroker of 10.INIX-726 ($T/bin).
+# $T=/var/tmp/inix-726 (726's roots), $S=scratch. svc.sh = 726's Gatekeeper services (lsd trustd securityd syspolicyd, DXRUN_TASKTOKENS=1, securityd root).
+# Black box: exit statuses, signals, programs' own output. Bit 31 in x0 is the old DX_PIDVER_ROOT marker (low bits = the sender's pid).
+
+## 1. spctl --status; spctl --global-enable as root (ROOTX=/usr/sbin/spctl); spctl --status. BEFORE
+lshost: spawned /usr/libexec/lsd pid 4039031
+lshost: spawned /usr/libexec/trustd pid 4044782
+lshost: spawned /usr/sbin/securityd pid 4047096
+lshost: spawned /usr/libexec/syspolicyd pid 4047168
+lshost: spawned /usr/sbin/spctl pid 135832
+assessments enabled
+lshost: pid 135832 exited status 0x0
+lshost: spawned /usr/sbin/spctl pid 138119
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x80021b87 x1=0x700c18474 x2=0x7f2242dfde70 x3=0xfffffffffffffff7
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: pid 138119 exited status 0x85
+lshost: spawned /usr/sbin/spctl pid 151645
+assessments enabled
+lshost: pid 151645 exited status 0x0
+
+## 1. same. AFTER
+lshost: spawned /usr/libexec/lsd pid 3906537
+lshost: spawned /usr/libexec/trustd pid 3906812
+lshost: spawned /usr/sbin/securityd pid 3906872
+lshost: spawned /usr/libexec/syspolicyd pid 3906881
+lshost: spawned /usr/sbin/spctl pid 3968477
+assessments enabled
+lshost: pid 3968477 exited status 0x0
+lshost: spawned /usr/sbin/spctl pid 3973908
+lshost: pid 3973908 exited status 0x0
+lshost: spawned /usr/sbin/spctl pid 3978494
+assessments enabled
+lshost: pid 3978494 exited status 0x0
+
+## 2. syspolicyd as root (ROOTX=/usr/libexec/syspolicyd); spctl --status; spctl --assess -vv. BEFORE
+lshost: spawned /usr/libexec/lsd pid 1779489
+lshost: spawned /usr/libexec/trustd pid 1779947
+lshost: spawned /usr/sbin/securityd pid 1780071
+lshost: spawned /usr/libexec/syspolicyd pid 1780082
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x801b2972 x1=0x700c242f4 x2=0x7f4568ea0ff0 x3=0xfffffffffffffff7
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: service pid 1780082 exited status 0x85
+
+## 2. same. AFTER
+lshost: spawned /usr/libexec/lsd pid 1405234
+lshost: spawned /usr/libexec/trustd pid 1408681
+lshost: spawned /usr/sbin/securityd pid 1411571
+lshost: spawned /usr/libexec/syspolicyd pid 1413319
+lshost: spawned /usr/sbin/spctl pid 1760595
+assessments enabled
+lshost: pid 1760595 exited status 0x0
+lshost: spawned /usr/sbin/spctl pid 1762250
+$T/wo/IOSLab.app: rejected
+lshost: pid 1762250 exited status 0x300
+
+## 2c. control: syspolicyd not root, same assess (rejected without root too)
+lshost: spawned /usr/libexec/lsd pid 1797221
+lshost: spawned /usr/libexec/trustd pid 1797883
+lshost: spawned /usr/sbin/securityd pid 1797975
+lshost: spawned /usr/libexec/syspolicyd pid 1798006
+lshost: spawned /usr/sbin/spctl pid 1844049
+$T/wo/IOSLab.app: rejected
+lshost: pid 1844049 exited status 0x300
+lshost: spawned /usr/sbin/spctl pid 1847274
+$T/mnt5/IOSLab.app: rejected
+lshost: pid 1847274 exited status 0x300
+
+## 3. securityd root + DXRUN_TASKTOKENS=1, logd as looked-up root service (726 run l1 settings); log show. BEFORE
+lshost: spawned /usr/libexec/lsd pid 2437011
+lshost: spawned /usr/libexec/trustd pid 2437259
+lshost: spawned /usr/sbin/securityd pid 2437398
+lshost: spawned /usr/libexec/syspolicyd pid 2437402
+lshost: spawned /usr/libexec/logd pid 2437435
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x80253116 x1=0x7010143b4 x2=0x7f117d8a1440 x3=0xfffffffffffffff7
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1000160ac, fault address 0x1000160ac, insn 0xd4200020
+  x0=0xd x1=0xffffffffffffffff x2=0x1e8 x3=0x0
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: service pid 2437398 exited status 0x85
+lshost: service pid 2437435 exited status 0x85
+
+## 3. same. AFTER (logd's own brk at 0x1000160ac remains: row 10.INIX-731)
+lshost: spawned /usr/libexec/lsd pid 2450977
+lshost: spawned /usr/libexec/trustd pid 2452511
+lshost: spawned /usr/sbin/securityd pid 2453974
+lshost: spawned /usr/libexec/syspolicyd pid 2454232
+lshost: spawned /usr/libexec/logd pid 2454621
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1000160ac, fault address 0x1000160ac, insn 0xd4200020
+  x0=0xd x1=0xffffffffffffffff x2=0x1e8 x3=0x0
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: service pid 2454621 exited status 0x85
+
+## 4. notarised IOSLab from the attach726 volume, mac688 jobs catalyst-trustd (713 set + trustd daemon and agent).
+# 726's run4 (main 692ed427): brk 0x18020d86c x0=0x800b7360, launchservicesd 0x8b, app 0x86. Today on main ebd069d2: 3 of 3 runs app brk "Broken pipe" 0x85.
+
+## 4. BEFORE 1
+lshost: spawned /usr/libexec/secinitd pid 2361588
+lshost: spawned /usr/libexec/containermanagerd pid 2362267
+lshost: spawned /usr/libexec/containermanagerd_system pid 2362357
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 2362360
+lshost: spawned /usr/libexec/dirhelper pid 2362374
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 2362383
+lshost: spawned /usr/libexec/lsd pid 2362694
+lshost: spawned /usr/libexec/trustd pid 2362699
+lshost: spawned /usr/libexec/trustd pid 2362742
+lshost: spawned $S726/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 2371714
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x190345428, fault address 0x190345428, insn 0xd4200020
+  x0=0x26 x1=0x18040a302 x2=0x0 x3=0x7f0f07ff67a6
+  x1 text "Broken pipe"
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: pid 2371714 exited status 0x85
+result {'lifecycle': 'refused', 'alive_after_s': None, 'term_exit': None, 'app_exit_status': '0x85', 'service_exits': [], 'blocked_on': 'the app exited by itself (wait status 0x85)'}
+
+## 4. BEFORE 2
+lshost: spawned /usr/libexec/secinitd pid 3277722
+lshost: spawned /usr/libexec/containermanagerd pid 3277923
+lshost: spawned /usr/libexec/containermanagerd_system pid 3277940
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 3277946
+lshost: spawned /usr/libexec/dirhelper pid 3277956
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 3277962
+lshost: spawned /usr/libexec/lsd pid 3278164
+lshost: spawned /usr/libexec/trustd pid 3278179
+lshost: spawned /usr/libexec/trustd pid 3278188
+lshost: spawned $S726/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 3284932
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x190345428, fault address 0x190345428, insn 0xd4200020
+  x0=0x26 x1=0x18040a302 x2=0x0 x3=0x7feeb88197a6
+  x1 text "Broken pipe"
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: pid 3284932 exited status 0x85
+result {'lifecycle': 'refused', 'alive_after_s': None, 'term_exit': None, 'app_exit_status': '0x85', 'service_exits': [], 'blocked_on': 'the app exited by itself (wait status 0x85)'}
+
+## 4. BEFORE 3
+lshost: spawned /usr/libexec/secinitd pid 3296723
+lshost: spawned /usr/libexec/containermanagerd pid 3297020
+lshost: spawned /usr/libexec/containermanagerd_system pid 3297094
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 3297098
+lshost: spawned /usr/libexec/dirhelper pid 3297135
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 3297143
+lshost: spawned /usr/libexec/lsd pid 3297281
+lshost: spawned /usr/libexec/trustd pid 3297286
+lshost: spawned /usr/libexec/trustd pid 3297315
+lshost: spawned $S726/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 3300326
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x190345428, fault address 0x190345428, insn 0xd4200020
+  x0=0x26 x1=0x18040a302 x2=0x0 x3=0x7f3a2569a7a6
+  x1 text "Broken pipe"
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: pid 3300326 exited status 0x85
+result {'lifecycle': 'refused', 'alive_after_s': None, 'term_exit': None, 'app_exit_status': '0x85', 'service_exits': [], 'blocked_on': 'the app exited by itself (wait status 0x85)'}
+
+## 4. AFTER 1
+lshost: spawned /usr/libexec/secinitd pid 2099127
+lshost: spawned /usr/libexec/containermanagerd pid 2107065
+lshost: spawned /usr/libexec/containermanagerd_system pid 2116755
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 2130982
+lshost: spawned /usr/libexec/dirhelper pid 2131323
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 2132191
+lshost: spawned /usr/libexec/lsd pid 2132544
+lshost: spawned /usr/libexec/trustd pid 2142122
+lshost: spawned /usr/libexec/trustd pid 2142346
+lshost: spawned $S726/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 2241306
+lshost: pid 2241306 exited status 0xf
+result {'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+
+## 4. AFTER 2
+lshost: spawned /usr/libexec/secinitd pid 3310798
+lshost: spawned /usr/libexec/containermanagerd pid 3311118
+lshost: spawned /usr/libexec/containermanagerd_system pid 3311176
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 3311183
+lshost: spawned /usr/libexec/dirhelper pid 3311201
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 3311224
+lshost: spawned /usr/libexec/lsd pid 3311484
+lshost: spawned /usr/libexec/trustd pid 3311507
+lshost: spawned /usr/libexec/trustd pid 3311592
+lshost: spawned $S726/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 3316240
+lshost: pid 3316240 exited status 0xf
+result {'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+
+## 5. regression lanes with the AFTER dxrun (lanes.out)
+== live693 start 19:33:30
+run rc 0
+compare rc 0
+EQ       codesign dmg-app                                     ['valid on disk', 'satisfies its Designated Requirement'] exit 0 (docs/research/inix-270-results.json and inix-297-gatekeeper-enforcing.md (MacLab, both runners))
+EQ       arch-x86_64 no-rosetta                               ['arch: posix_spawnp: /usr/bin/xattr: Bad CPU type in executable'] exit 1 (docs/research/inix-523-results.json and inix-523-rosetta.md (before softwareupdate --install-rosetta))
+gatekeeper remainder: 13 EQ, 1 known gaps, 3 refused, 0 DIFF, 0 missing, over 17 steps
+== live697 start 19:36:27
+run rc 0
+compare rc 0
+EQ       spctl CatalystLab-maccatalyst-devid-notarised        ['accepted', 'source=Notarized Developer ID'] exit 0 (docs/research/artifacts/inix-526-check-{xcode26,xcode27,xcode26-repeat}.txt)
+EQ       spctl CatalystLab-maccatalyst-devid-notarised-min26  ['accepted', 'source=Notarized Developer ID'] exit 0 (docs/research/artifacts/inix-526-check-{xcode26,xcode27,xcode26-repeat}.txt)
+gatekeeper 697: 15 EQ, 0 known gaps, 4 refused, 0 DIFF, 0 missing, over 19 steps
+== live698 start 19:39:18
+run rc 0
+compare rc 0
+EQ       spctl CatalystLab-maccatalyst-devid-notarised        ['accepted', 'source=Notarized Developer ID'] exit 0 (docs/research/artifacts/inix-526-check-{xcode26,xcode27,xcode26-repeat}.txt)
+EQ       spctl CatalystLab-maccatalyst-devid-notarised-min26  ['accepted', 'source=Notarized Developer ID'] exit 0 (docs/research/artifacts/inix-526-check-{xcode26,xcode27,xcode26-repeat}.txt)
+gatekeeper 698: 18 EQ, 0 known gaps, 1 refused, 0 DIFF, 0 missing, over 19 steps
+== 713 catalyst start 19:42:15
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 713 maclab start 19:43:14
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 726 start 19:44:32
+lane rc 0
+EQ       volume xattrs
+EQ       write on volume
+EQ       detach
+live726: 6 EQ of 6 attach steps
+== done 19:44:32

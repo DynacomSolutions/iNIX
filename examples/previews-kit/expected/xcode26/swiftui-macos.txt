@@ -1,0 +1,268 @@
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX3_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX3_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        4
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("plain")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX7_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX7_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        8
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Named") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("named")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX12_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX12_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        13
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Available") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("available")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX16_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX16_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        17
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview(traits: .sizeThatFitsLayout) {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("traits")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX20_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf3_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX20_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf3_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        21
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Two traits", traits: .sizeThatFitsLayout, .fixedLayout(width: 100, height: 50)) {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("two traits")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX24_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf4_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX24_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf4_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        25
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Several views") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("one")
+                Text("two")
+                // a comment inside the body
+                VStack {
+                    Text("nested")
+                }
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX31_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf5_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX31_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf5_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        32
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Statements") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                let title = "statements"
+                Text(title)
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX36_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf6_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX36_0_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf6_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        37
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Quote \" and \\ in name") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("q")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX39_4_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX39_4_33_D05157709C87E33FE48825AB7D41A9FALl7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        40
+    }
+    static var column: Int {
+        5
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("In a type") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                    Text("in a type")
+                }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX45_4_7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0026SwiftUIPreviewsswift_DsAGgfMX45_4_7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviews.swift"
+    }
+    static var line: Int {
+        46
+    }
+    static var column: Int {
+        5
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("In a function") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                    Text("in a function")
+                }
+        }
+    }
+}
+------------------------------
+rc=0
+

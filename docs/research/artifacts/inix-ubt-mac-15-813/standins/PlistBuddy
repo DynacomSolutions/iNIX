@@ -1,0 +1,3 @@
+#!/bin/sh
+# 15.813 stand-in for /usr/libexec/PlistBuddy. Runs the host python3 implementation and logs each call.
+exec /usr/bin/python3 -I <data-dir>/scratch/20261206-ubt-mac/standins/PlistBuddy.py "$@"

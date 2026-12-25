@@ -1,0 +1,12 @@
+# reg.sh: lsd, lsregister -f Icon Composer.app, then icrtool --export-image of AppIcon.icon, run e13
+rc=1 secs=48 png=no
+lshost: pid 3216710 exited status 0x0
+lshost: pid 3221473 exited status 0x85
+  #6    0x300481f04
+  #7    0x30048228c
+  #8    0x100000e34
+  #9    0x100000eb4
+  #10    0x100000e20
+  #11    0x7f1f591044e4
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+lshost: pid 3221473 exited status 0x85

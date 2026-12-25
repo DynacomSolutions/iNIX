@@ -1,0 +1,183 @@
+{
+ "run": 41034642827,
+ "xcode": "Xcode 26.0 Build version 17A324",
+ "suite": "runpath575 (scripts/xcodeproj-ingest/oracle575.sh)",
+ "cells": {
+  "dt26/iphoneos/Debug": {
+   "LC_RPATH": [
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "dt26/iphoneos/Release": {
+   "LC_RPATH": [],
+   "link_rpath_args": [],
+   "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "dt26/iphonesimulator/Debug": {
+   "LC_RPATH": [
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "dt26/iphonesimulator/Release": {
+   "LC_RPATH": [],
+   "link_rpath_args": [],
+   "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "lib/iphoneos/Debug": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "lib/iphoneos/Release": {
+   "LC_RPATH": [
+    "/usr/lib/swift"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "lib/iphonesimulator/Debug": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "lib/iphonesimulator/Release": {
+   "LC_RPATH": [
+    "/usr/lib/swift"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "main/iphoneos/Debug": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "main/iphoneos/Release": {
+   "LC_RPATH": [
+    "/usr/lib/swift"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphoneos/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "main/iphonesimulator/Debug": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Debug-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  },
+  "main/iphonesimulator/Release": {
+   "LC_RPATH": [
+    "/usr/lib/swift"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "/usr/lib/swift"
+   ],
+   "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
+   "LD_RUNPATH_SEARCH_PATHS": "",
+   "rc": "rc=65",
+   "errors": [
+    "error: Build input file cannot be found: '$(SYMROOT)/Release-iphonesimulator/App.app/Info.plist'. Did you forget to declare this file as an output of a script phase or custom build rule which produces it? (in target 'App' from project 'App')"
+   ]
+  }
+ }
+}

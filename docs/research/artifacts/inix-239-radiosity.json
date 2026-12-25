@@ -1,0 +1,180 @@
+{
+ "coreui": {
+  "cars": {
+   "r_half": {
+    "coreui_done_bad_linux": 0,
+    "coreui_errors_actool": 0,
+    "coreui_errors_linux": 0,
+    "decoded_480x320": {
+     "A": {
+      "max_abs": 1,
+      "mean_abs": 0.157
+     },
+     "B": {
+      "max_abs": 2,
+      "mean_abs": 0.134
+     },
+     "G": {
+      "max_abs": 2,
+      "mean_abs": 0.134
+     },
+     "R": {
+      "max_abs": 2,
+      "mean_abs": 0.134
+     }
+    },
+    "named_images": 14,
+    "named_images_equal": true
+   },
+   "r_hgrad": {
+    "coreui_done_bad_linux": 0,
+    "coreui_errors_actool": 0,
+    "coreui_errors_linux": 0,
+    "decoded_480x320": {
+     "A": {
+      "max_abs": 1,
+      "mean_abs": 0.157
+     },
+     "B": {
+      "max_abs": 2,
+      "mean_abs": 0.262
+     },
+     "G": {
+      "max_abs": 2,
+      "mean_abs": 0.262
+     },
+     "R": {
+      "max_abs": 2,
+      "mean_abs": 0.262
+     }
+    },
+    "named_images": 14,
+    "named_images_equal": true
+   },
+   "r_s180_100": {
+    "coreui_done_bad_linux": 0,
+    "coreui_errors_actool": 0,
+    "coreui_errors_linux": 0,
+    "decoded_480x320": {
+     "A": {
+      "max_abs": 1,
+      "mean_abs": 0.157
+     },
+     "B": {
+      "max_abs": 1,
+      "mean_abs": 0.03
+     },
+     "G": {
+      "max_abs": 1,
+      "mean_abs": 0.03
+     },
+     "R": {
+      "max_abs": 1,
+      "mean_abs": 0.03
+     }
+    },
+    "named_images": 14,
+    "named_images_equal": true
+   },
+   "r_two": {
+    "coreui_done_bad_linux": 0,
+    "coreui_errors_actool": 0,
+    "coreui_errors_linux": 0,
+    "decoded_480x320": {
+     "A": {
+      "max_abs": 1,
+      "mean_abs": 0.157
+     },
+     "B": {
+      "max_abs": 2,
+      "mean_abs": 0.238
+     },
+     "G": {
+      "max_abs": 2,
+      "mean_abs": 0.163
+     },
+     "R": {
+      "max_abs": 2,
+      "mean_abs": 0.212
+     }
+    },
+    "named_images": 16,
+    "named_images_equal": true
+   }
+  },
+  "ok": true
+ },
+ "fit": {
+  "scale1": {
+   "catalogues": 99,
+   "rms_counts_of_16192": 31.2,
+   "worst_max": 394.0,
+   "worst_rms": 68.0
+  },
+  "scale2": {
+   "catalogues": 99,
+   "rms_counts_of_16192": 28.8,
+   "worst_max": 357.0,
+   "worst_rms": 47.9
+  }
+ },
+ "linux_vs_actool_cars": {
+  "r_hgrad idiom3 scale1": {
+   "cells": 150,
+   "max": 113,
+   "rms": 33.2
+  },
+  "r_hgrad idiom3 scale2": {
+   "cells": 600,
+   "max": 177,
+   "rms": 32.3
+  },
+  "r_hgrad idiom6 scale1": {
+   "cells": 1161,
+   "max": 144,
+   "rms": 16.4
+  },
+  "r_s180_100 idiom3 scale1": {
+   "cells": 150,
+   "max": 84,
+   "rms": 15.6
+  },
+  "r_s180_100 idiom3 scale2": {
+   "cells": 600,
+   "max": 134,
+   "rms": 14.6
+  },
+  "r_s180_100 idiom6 scale1": {
+   "cells": 1161,
+   "max": 144,
+   "rms": 16.4
+  },
+  "r_two idiom3 scale1": {
+   "cells": 150,
+   "max": 180,
+   "rms": 31.1
+  },
+  "r_two idiom3 scale2": {
+   "cells": 600,
+   "max": 241,
+   "rms": 35.4
+  },
+  "r_two idiom6 scale1": {
+   "cells": 1161,
+   "max": 144,
+   "rms": 16.4
+  }
+ },
+ "oracle": "actool 24127, Xcode 26.0 (17A324), CoreUI 969, platform appletvos, minimum deployment target 17.0",
+ "row": "7.INIX-239",
+ "runs": {
+  "39706176924": "first 20 probes (single layer, rejected: stacks need 2 layers)",
+  "39708316118": "40 two-layer probes",
+  "39708860237": "CoreUI pixels of 14 probes",
+  "39709632120": "line, colour and level probes",
+  "39711785631": "per-phase line probes",
+  "39713708188": "CoreUI classes",
+  "39720470539": "four layer-position probes, CoreUI over the Linux cars",
+  "39721998929": "decoded 480x320 pictures of the Linux and actool cars through CoreUI"
+ }
+}

@@ -1,0 +1,28 @@
+# 4.INIX-596: xcstringstool generate-symbols --language swift (Xcode 27) vs examples/symbols-oracle/oracle/str (Xcode 26); EQ27 = equal once Xcode 27's nonisolated keywords are removed, EQ = equal as is
+catalog-086--Substitutions rc=0 EQ
+catalog--Localizable rc=0 EQ27
+probe2--DupAfterSplit rc=1 EQ27
+probe2--Names2 rc=1 EQ27
+probe2--Order rc=0 EQ27
+probe2--SourceFr rc=0 EQ27
+symbols-oracle--2Table rc=0 EQ
+symbols-oracle--Empty rc=0 EQ
+symbols-oracle--InfoPlist rc=0 EQ
+symbols-oracle--lower table rc=0 EQ
+symbols-oracle--My-Table rc=0 EQ
+symbols-oracle--Names rc=0 EQ27
+tables--2Table rc=0 EQ27
+tables--a--b rc=0 EQ27
+tables--class rc=0 EQ27
+tables--ÉTable rc=0 EQ27 (after the NFC path fallback; rc=1 "no such file" before it)
+tables--Foo Bar rc=0 EQ27
+tables--InfoPlist rc=0 EQ27
+tables--Localizable rc=0 EQ27
+tables--lower table rc=0 EQ27
+tables--My-Table rc=0 EQ27
+tables--Self rc=0 EQ27
+tables--T rc=0 EQ27
+tables--TABLE rc=0 EQ27
+tables--table_under rc=0 EQ27
+tables--Table.With.Dots rc=0 EQ27
+tables--日本 rc=0 EQ27

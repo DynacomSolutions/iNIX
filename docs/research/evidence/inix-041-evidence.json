@@ -1,0 +1,976 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-041",
+ "created_utc": "2026-10-18T02:58:14Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "47cc1670f5f48408bba5e2bee5ab0e45cad8e14f",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "openssl",
+   "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+   "sha256": "473b24d9ddf610bdfaa90215a3cdc5925713f0c75dae93f38ffb381169c6d45a"
+  },
+  {
+   "name": "rcodesign",
+   "version": "apple-codesign 0.29.0",
+   "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "labs",
+   "kind": "fixture",
+   "sha256": "cac7ef9effd9ba6563e7a4e280fd2547ec024c6af3eeb16fc44b52536d12c611",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "iOS and tvOS lab bundles of 6.INIX-030 and 6.INIX-031 (unsigned), copied before signing",
+    "retrieved_utc": "2026-10-18T02:58:14Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sim-ios",
+   "kind": "fixture",
+   "sha256": "171fd13e4ef4a13b3f71362982afac57fce1872413a1930d88b6be0503935240",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "simulator app of 6.INIX-029 from examples/runtime-artefacts (10.INIX-053), minimum OS patched to 26.0",
+    "retrieved_utc": "2026-10-18T02:58:14Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sim-tvos",
+   "kind": "fixture",
+   "sha256": "f76045446da8f7aa3cf579e4c22da5a0c5419413dade2c8e7e04730ed8bbc826",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "tvOS simulator arm64 build of the 6.INIX-031 lab (unsigned), minimum OS lowered to 26.0 without recompiling",
+    "retrieved_utc": "2026-10-18T02:58:14Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "artefacts-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/install/artefacts.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T02:57:05Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "artefacts-run",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/install/artefacts.py",
+    "run",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--labs",
+    "$LABS",
+    "--sim-ios",
+    "$SIM_IOS",
+    "--sim-tvos",
+    "$SIM_TVOS",
+    "--work",
+    "$WORK",
+    "--out",
+    "$WORK/rerun.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T02:57:12Z",
+   "log_sha256": "cdf699f10078db9e7e5598095d3d1736a65f8880569e71e4ec8e2cc8f785e93f",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "results",
+   "path": "docs/research/inix-041-results.json",
+   "sha256": "05ca083682397fedc9a1c8540843016747b0e6206d193fed6d6c7581b6809bdf"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source inspected"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "artefacts-selftest",
+    "artefacts-run"
+   ],
+   "output_ids": [
+    "results"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "artefacts-run"
+   ],
+   "output_ids": [
+    "results"
+   ]
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device (8.INIX-263); the simulator run on the macOS VM is recorded under oracles as reference only"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "over-the-air installation 8.INIX-265, Apple tooling acceptance of device-signed IPAs 8.INIX-264"
+  }
+ },
+ "oracles": [
+  {
+   "id": "vm-simulator-install",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39091364003",
+   "workflow": ".github/workflows/install-sim.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "xcrun simctl",
+     "version": "Xcode 26.0 Build version 17A324"
+    },
+    {
+     "name": "codesign",
+     "version": "macOS 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-041-sim-results.json",
+     "sha256": "2c5ef4e5d2fb6ba379b0019f564f7225974590cc21722f40efd0b52f06dc6d3f"
+    }
+   ]
+  }
+ ],
+ "negative_tests": [
+  {
+   "id": "neg-iphoneos-development-missing-payload",
+   "stage": "packaging",
+   "description": "iphoneos development: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-parent-path-member",
+   "stage": "packaging",
+   "description": "iphoneos development: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-executable-bit-lost",
+   "stage": "packaging",
+   "description": "iphoneos development: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable IOSExt is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-wrong-platform",
+   "stage": "packaging",
+   "description": "iphoneos development: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: DTPlatformName appletvos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "iphoneos development: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-info-macos-key",
+   "stage": "packaging",
+   "description": "iphoneos development: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "iphoneos development: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-info-no-executable-key",
+   "stage": "packaging",
+   "description": "iphoneos development: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-info-device-family",
+   "stage": "packaging",
+   "description": "iphoneos development: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "iphoneos development: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-bundle-id-mismatch",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-bundle-id-mismatch must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.iosext does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-expired",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-expired must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: profile expired 2026-10-17",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-device-not-listed",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-device-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-wrong-platform",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile platform ['tvOS'] is not iOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-certificate-not-listed",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-certificate-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-profile-missing",
+   "stage": "packaging",
+   "description": "iphoneos development: profile-missing must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-distribution-profile-in-development-app",
+   "stage": "packaging",
+   "description": "iphoneos development: distribution-profile-in-development-app must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: development profile lacks get-task-allow",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "iphoneos development: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-development-nested-extension-executable-changed",
+   "stage": "packaging",
+   "description": "iphoneos development: nested-extension-executable-changed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file changed: PlugIns/IntentsExt.appex/IntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-missing-payload",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-parent-path-member",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-executable-bit-lost",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable IOSExt is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-wrong-platform",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: DTPlatformName appletvos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-info-macos-key",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-info-no-executable-key",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-info-device-family",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-bundle-id-mismatch",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-bundle-id-mismatch must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.iosext does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-expired",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-expired must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: profile expired 2026-10-17",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-device-not-listed",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-device-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-wrong-platform",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile platform ['tvOS'] is not iOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-certificate-not-listed",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-certificate-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-profile-missing",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: profile-missing must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-ad-hoc-nested-extension-executable-changed",
+   "stage": "packaging",
+   "description": "iphoneos ad-hoc: nested-extension-executable-changed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file changed: PlugIns/IntentsExt.appex/IntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-missing-payload",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-parent-path-member",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-executable-bit-lost",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable IOSExt is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-wrong-platform",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: DTPlatformName appletvos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-info-macos-key",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: CFBundleSupportedPlatforms [iPhoneOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-info-no-executable-key",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-info-device-family",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "IOSExt.app: UIDeviceFamily within [1, 2]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-iphoneos-adhoc-signature-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "iphoneos adhoc-signature: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/IntentsExt.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-missing-payload",
+   "stage": "packaging",
+   "description": "appletvos development: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-parent-path-member",
+   "stage": "packaging",
+   "description": "appletvos development: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-executable-bit-lost",
+   "stage": "packaging",
+   "description": "appletvos development: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable TVLab is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-wrong-platform",
+   "stage": "packaging",
+   "description": "appletvos development: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: DTPlatformName iphoneos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "appletvos development: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-info-macos-key",
+   "stage": "packaging",
+   "description": "appletvos development: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "appletvos development: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-info-no-executable-key",
+   "stage": "packaging",
+   "description": "appletvos development: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-info-device-family",
+   "stage": "packaging",
+   "description": "appletvos development: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "appletvos development: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-bundle-id-mismatch",
+   "stage": "packaging",
+   "description": "appletvos development: profile-bundle-id-mismatch must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.tvoslab does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-expired",
+   "stage": "packaging",
+   "description": "appletvos development: profile-expired must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: profile expired 2026-10-17",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-device-not-listed",
+   "stage": "packaging",
+   "description": "appletvos development: profile-device-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-wrong-platform",
+   "stage": "packaging",
+   "description": "appletvos development: profile-wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile platform ['iOS'] is not tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-certificate-not-listed",
+   "stage": "packaging",
+   "description": "appletvos development: profile-certificate-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-profile-missing",
+   "stage": "packaging",
+   "description": "appletvos development: profile-missing must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-distribution-profile-in-development-app",
+   "stage": "packaging",
+   "description": "appletvos development: distribution-profile-in-development-app must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: development profile lacks get-task-allow",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "appletvos development: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-development-nested-extension-executable-changed",
+   "stage": "packaging",
+   "description": "appletvos development: nested-extension-executable-changed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-missing-payload",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-parent-path-member",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-executable-bit-lost",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable TVLab is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-wrong-platform",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: DTPlatformName iphoneos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-info-macos-key",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-info-no-executable-key",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-info-device-family",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-bundle-id-mismatch",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-bundle-id-mismatch must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: bundle id TESTTEAM01.uk.co.dynacom.inix.tvoslab does not match profile App ID TESTTEAM01.org.other.*",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-expired",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-expired must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: profile expired 2026-10-17",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-device-not-listed",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-device-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: device 00008110-001A2B3C4D5E6F70 is not in ProvisionedDevices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-wrong-platform",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile platform ['iOS'] is not tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-certificate-not-listed",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-certificate-not-listed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": ".: profile: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-profile-missing",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: profile-missing must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-ad-hoc-nested-extension-executable-changed",
+   "stage": "packaging",
+   "description": "appletvos ad-hoc: nested-extension-executable-changed must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-missing-payload",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: missing-payload must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "np.ipa: top-level entries are Payload and known siblings",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-parent-path-member",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: parent-path-member must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "pp.ipa: member names are relative and stay inside the archive",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-executable-bit-lost",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: executable-bit-lost must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "zip: executable TVLab is not marked executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-wrong-platform",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: wrong-platform must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: DTPlatformName iphoneos",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-info-missing-minimum-os",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: info-missing-minimum-os must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-info-macos-key",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: info-macos-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: MinimumOSVersion present and LSMinimumSystemVersion absent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-info-wrong-platform-key",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: info-wrong-platform-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: CFBundleSupportedPlatforms [AppleTVOS]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-info-no-executable-key",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: info-no-executable-key must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: required Info.plist keys present (missing CFBundleExecutable)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-info-device-family",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: info-device-family must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "TVLab.app: UIDeviceFamily within [3]",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-swiftsupport-not-embedded",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: swiftsupport-not-embedded must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sw.ipa: every SwiftSupport dylib is embedded in the app (extra ['libswiftNotEmbedded.dylib'])",
+   "result": "pass"
+  },
+  {
+   "id": "neg-appletvos-adhoc-signature-nested-extension-unsigned",
+   "stage": "packaging",
+   "description": "appletvos adhoc-signature: nested-extension-unsigned must fail validation",
+   "command_id": "artefacts-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/_CodeSignature/CodeResources",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "8 IPAs (development, ad hoc distribution and ad hoc signature for iOS and tvOS device, plus an iOS and a tvOS simulator IPA) are built on Linux with rcodesign and a throwaway identity and pass check.py, adhoc.py, suite.py and signlib.py; 96 broken IPAs are each rejected for the expected reason. On the macOS VM simulator, 2 of 2 simulator IPAs install, launch and uninstall and 2 of 2 device-signed IPAs are refused. Not shown: installation on a physical device, Apple's acceptance of a device-signed IPA, over-the-air installation; each has an owner row."
+ }
+}

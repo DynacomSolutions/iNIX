@@ -1,0 +1,184 @@
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX10_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX10_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        11
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, visionOS 2.0, watchOS 11.0, *) {
+            DeveloperToolsSupport.Preview("SwiftUI above the floor") {
+                func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                    body()
+                }
+                return __b_buildView {
+                    Text("a")
+                }
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX15_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX15_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        16
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 18.0, *) {
+            DeveloperToolsSupport.Preview("SwiftUI, iOS only") {
+                func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                    body()
+                }
+                return __b_buildView {
+                    Text("b")
+                }
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX21_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX21_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        22
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 18.0, macOS 15.0, *) {
+            DeveloperToolsSupport.Preview("SwiftUI, two attributes") {
+                func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                    body()
+                }
+                return __b_buildView {
+                    Text("c")
+                }
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX26_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+@available(*, deprecated)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX26_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        27
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("SwiftUI, deprecated") {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("d")
+            }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX31_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf3_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX31_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf3_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        32
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 18.0, macOS 15.0, tvOS 18.0, visionOS 2.0, *) {
+            DeveloperToolsSupport.Preview("SwiftUI labelled above the floor", body: {
+                func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                    body()
+                }
+                return __b_buildView {
+                    Text("e")
+                }
+            })
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0023Availabilityswift_elFCffMX42_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf4_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0023Availabilityswift_elFCffMX42_0_33_1EB103DEF661507A6EAB917C0898CF3ELl7PreviewfMf4_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Availability.swift"
+    }
+    static var line: Int {
+        43
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(macOS 15.0, *) {
+            DeveloperToolsSupport.Preview("AppKit above the floor") {
+                @resultBuilder struct __B_Builder<Content> {
+                    static func buildBlock(_ content: Content) -> Content {
+                        content
+                    }
+                }
+                func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                    build()
+                }
+                return __b_buildContent {
+                    NSView()
+                }
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+rc=0
+

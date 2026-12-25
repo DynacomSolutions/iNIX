@@ -1,0 +1,24 @@
+UIProbe.app under scripts/darwinuser/simrun.sh (dxrun, iOS 27.0 RuntimeRoot): DXRUN_TRACE=1 tail
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1c8e5d72c, fault address 0x1c8e5d72c, insn 0xd4200000
+  x0=0x30149f721 x1=0x8000100 x2=0x1 x3=0x0
+  x4=0x30149f5c0 x5=0x73 x6=0x0 x7=0x0
+  x8=0x22f3c4000 x9=0x37a6c93637115100 x10=0x8 x11=0x1
+  x12=0x30149ea90 x13=0x0 x14=0xfffffffffffffff4 x15=0x1c031f9ad
+  x16=0x1d17204d8 x17=0x1c01b1b68 x18=0x0 x19=0x30149f710
+  x20=0x22e6dd528 x21=0x22229c000 x22=0x7f7b64a237e0 x23=0x1
+  x24=0x0 x25=0x7f7b64a23360 x26=0x0 x27=0x0
+  x28=0x0 x29=0x7f7b64a22f90 x30=0x1c8e5d72c x31=0x7f7b64a22f00
+  #0 pc 0x1c8e5d72c
+  #1 lr 0x1c8e5d72c
+  #2    0x1c48e75cc
+  #3    0x1c5535e1c
+  #4    0x1c53d7c94
+  #5    0x100005c14
+  #6    0x100002ce4
+  #7    0x100003528
+
+python3 -I scripts/darwinuser/simsym.py $SIMROOT/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 ...
+1c8e5d72c BackBoardServices`_BKSDisplayServicesStart+0x1b0
+1c48e75cc UIKitCore`__UIApplicationMainPreparations+0x150
+1c5535e1c UIKitCore`_UIApplicationMain+0x68
+1c53d7c94 UIKitCore`_block_destroy_helper.15+0x1f08

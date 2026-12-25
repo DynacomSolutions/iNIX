@@ -1,0 +1,601 @@
+{
+ "host": "26.5",
+ "xcode": "Xcode 27.0 Build version 27A266a",
+ "kinds": {
+  "ios": {
+   "runtime": "iOS 27.0",
+   "device_type": "iPhone 17",
+   "boot": {
+    "exit": 0,
+    "attempts": 1
+   },
+   "control_stock_app": {
+    "bundle": "com.apple.Preferences",
+    "exit": 0,
+    "output": "com.apple.Preferences: 3245"
+   }
+  },
+  "tvos": {
+   "runtime": "tvOS 27.0",
+   "device_type": "Apple TV 4K (3rd generation)",
+   "boot": {
+    "exit": 0,
+    "attempts": 1
+   },
+   "control_stock_app": {
+    "bundle": "com.apple.TVSettings",
+    "exit": 0,
+    "output": "com.apple.TVSettings: 4898"
+   }
+  },
+  "watch": {
+   "runtime": "watchOS 27.0",
+   "device_type": "Apple Watch Series 10 (46mm)",
+   "boot": {
+    "exit": 0,
+    "attempts": 1
+   },
+   "control_stock_app": {
+    "bundle": "com.apple.NanoSettings",
+    "exit": 0,
+    "output": "com.apple.NanoSettings: 5590"
+   }
+  }
+ },
+ "cases": [
+  {
+   "case": "ios_lab",
+   "kind": "ios",
+   "ipa": "launch-ios_lab-ios-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "816x56pvjbtfc_9w6r0000gn/T/inix267-my684unh/Payload/IOSLab.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-my684unh/Payload/IOSLab.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.ioslab: 3426",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.ioslab",
+   "info": {
+    "MinimumOSVersion": "27.0",
+    "DTPlatformName": "iphonesimulator",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "WKApplication": null,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "scaffold": "ios_lab"
+  },
+  {
+   "case": "ios_lab:ios",
+   "scaffold": "ios_lab",
+   "kind": "ios",
+   "ipa": "launch-ios_lab-ios-refuse.ipa",
+   "expect": "refuse",
+   "steps": {
+    "install": {
+     "exit": 4,
+     "output": "able has code for these platforms and architectures: [iOS, arm64]. This device can run code for these platforms: iOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t\u201ciOS Lab\u201d Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of iOS."
+    }
+   }
+  },
+  {
+   "case": "ios_extensions",
+   "kind": "ios",
+   "ipa": "launch-ios_extensions-ios-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/AppIntentsExt.appex": {
+     "exit": 0,
+     "output": "xt.app/PlugIns/AppIntentsExt.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/AppIntentsExt.appex: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/IntentsExt.appex": {
+     "exit": 0,
+     "output": "d/IOSExt.app/PlugIns/IntentsExt.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/IntentsExt.appex: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/NotificationContent.appex": {
+     "exit": 0,
+     "output": "ns/NotificationContent.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/NotificationContent.appex: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/NotificationService.appex": {
+     "exit": 0,
+     "output": "ns/NotificationService.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/NotificationService.appex: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/Share.appex": {
+     "exit": 0,
+     "output": "njh/Payload/IOSExt.app/PlugIns/Share.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/Share.appex: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/Widget.appex": {
+     "exit": 0,
+     "output": "h/Payload/IOSExt.app/PlugIns/Widget.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-5q2s4njh/Payload/IOSExt.app/PlugIns/Widget.appex: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.iosext: 3585",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.iosext",
+   "info": {
+    "MinimumOSVersion": "27.0",
+    "DTPlatformName": "iphonesimulator",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "WKApplication": null,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "UIRequiredDeviceCapabilities": null
+   },
+   "scaffold": "ios_extensions"
+  },
+  {
+   "case": "ios_extensions:ios",
+   "scaffold": "ios_extensions",
+   "kind": "ios",
+   "ipa": "launch-ios_extensions-ios-refuse.ipa",
+   "expect": "refuse",
+   "steps": {
+    "install": {
+     "exit": 4,
+     "output": "table has code for these platforms and architectures: [iOS, arm64]. This device can run code for these platforms: iOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t\u201cIOSExt\u201d Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of iOS."
+    }
+   }
+  },
+  {
+   "case": "watch_companion",
+   "kind": "ios",
+   "ipa": "launch-watch_companion-ios-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "6r0000gn/T/inix267-alhv44_a/Payload/CompanionPhone.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-alhv44_a/Payload/CompanionPhone.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.companion: 3796",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.companion",
+   "info": {
+    "MinimumOSVersion": "17.0",
+    "DTPlatformName": "iphonesimulator",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "WKApplication": null,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "UIRequiredDeviceCapabilities": null
+   },
+   "scaffold": "watch_companion"
+  },
+  {
+   "case": "ui_probes",
+   "kind": "ios",
+   "ipa": "launch-ui_probes-ios-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "bc6n3/Payload/swiftui-prog-iossimulator.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-93wbc6n3/Payload/swiftui-prog-iossimulator.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.uiprobe: 3923",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.uiprobe",
+   "info": {
+    "MinimumOSVersion": "17.0",
+    "DTPlatformName": null,
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "WKApplication": null,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "scaffold": "ui_probes"
+  },
+  {
+   "case": "persist_net:ios",
+   "scaffold": "persist_net",
+   "kind": "ios",
+   "expect": "run",
+   "ipa": "launch-persist_net-ios-run.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "v4816x56pvjbtfc_9w6r0000gn/T/inix602-y6xoanel/Payload/Probe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix602-y6xoanel/Payload/Probe.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch": {
+     "exit": 0,
+     "output": "Optional(2026-10-31 01:13:58 +0000) Optional(49683472384)\nfile://<mac-home>/Library/Developer/CoreSimulator/Devices/85012E53-E29A-4E46-855A-4C7BE026C961/data/Containers/Shared/AppGroup/B6A2DDCA-0383-40F1-8022-98F81E1E02EC/probe.bin\nuk.co.dynacom.inix.persistnet: 4006",
+     "seconds": 1.2,
+     "still_running": false
+    },
+    "spawn": {
+     "exit": 0,
+     "output": "Optional(2026-10-31 01:14:02 +0000) Optional(49681096704)\nfile://<mac-home>/Library/Developer/CoreSimulator/Devices/85012E53-E29A-4E46-855A-4C7BE026C961/data/Containers/Shared/AppGroup/B6A2DDCA-0383-40F1-8022-98F81E1E02EC/probe.bin"
+    },
+    "crash_reports": [],
+    "uninstall": {
+     "exit": 0
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.persistnet"
+  },
+  {
+   "case": "persist_net:ios",
+   "scaffold": "persist_net",
+   "kind": "ios",
+   "expect": "run",
+   "ipa": "launch-persist_net-ios-run-keychain.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "v4816x56pvjbtfc_9w6r0000gn/T/inix602-vsujgvvh/Payload/Probe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix602-vsujgvvh/Payload/Probe.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch": {
+     "exit": 0,
+     "output": "SecItemAdd 0\nfalse false false 3\nuk.co.dynacom.inix.persistnet: 4193",
+     "seconds": 1.2,
+     "still_running": false
+    },
+    "spawn": {
+     "exit": 0,
+     "output": "SecItemAdd 0\nfalse false false 3"
+    },
+    "crash_reports": [],
+    "uninstall": {
+     "exit": 0
+    }
+   },
+   "variant": "keychain",
+   "bundle_id": "uk.co.dynacom.inix.persistnet"
+  },
+  {
+   "case": "media_hw_probes:ios",
+   "scaffold": "media_hw_probes",
+   "kind": "ios",
+   "expect": "run",
+   "ipa": "launch-media_hw_probes-ios-run.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "gn/T/inix602-czlwbmeg/Payload/CoreGraphicsProbe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix602-czlwbmeg/Payload/CoreGraphicsProbe.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.mhw.coregraphics: 4333",
+     "seconds": 1.3,
+     "still_running": false
+    },
+    "spawn": {
+     "exit": 0,
+     "output": ""
+    },
+    "crash_reports": [],
+    "uninstall": {
+     "exit": 0
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.mhw.coregraphics"
+  },
+  {
+   "case": "tvos_lab",
+   "kind": "tvos",
+   "ipa": "launch-tvos_lab-tvos-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "v4816x56pvjbtfc_9w6r0000gn/T/inix267-otsyce1o/Payload/TVLab.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-otsyce1o/Payload/TVLab.app: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:PlugIns/TopShelf.appex": {
+     "exit": 0,
+     "output": "Payload/TVLab.app/PlugIns/TopShelf.appex: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-otsyce1o/Payload/TVLab.app/PlugIns/TopShelf.appex: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.tvoslab: 4980",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "info": {
+    "MinimumOSVersion": "27.0",
+    "DTPlatformName": "appletvsimulator",
+    "UIDeviceFamily": [
+     3
+    ],
+    "WKApplication": null,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": null,
+    "WKRunsIndependentlyOfCompanionApp": null,
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "scaffold": "tvos_lab"
+  },
+  {
+   "case": "tvos_lab:tvos",
+   "scaffold": "tvos_lab",
+   "kind": "tvos",
+   "ipa": "launch-tvos_lab-tvos-refuse.ipa",
+   "expect": "refuse",
+   "steps": {
+    "install": {
+     "exit": 4,
+     "output": "rm64]. This device can run code for these architectures: arm64. This device can run code for these platforms: tvOS-simulator\nUnderlying error (domain=IXUserPresentableErrorDomain, code=4):\n\t\u201ctvOS Lab\u201d Needs to Be Updated\n\tThis app needs to be updated by the developer to work on this version of tvOS."
+    }
+   }
+  },
+  {
+   "case": "watch_companion",
+   "kind": "watch",
+   "ipa": "launch-watch_companion-watch-launch.ipa",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "6r0000gn/T/inix267-_4g4m69_/Payload/CompanionWatch.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix267-_4g4m69_/Payload/CompanionWatch.app: satisfies its Designated Requirement"
+    },
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "listed_after_install": true,
+    "container": {
+     "exit": 0,
+     "path_found": true
+    },
+    "launch": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.companion.watchkitapp: 5641",
+     "alive_after_3s": true
+    },
+    "uninstall": {
+     "exit": 0,
+     "gone": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.companion.watchkitapp",
+   "info": {
+    "MinimumOSVersion": "10.0",
+    "DTPlatformName": "watchsimulator",
+    "UIDeviceFamily": [
+     4
+    ],
+    "WKApplication": true,
+    "WKWatchOnly": null,
+    "WKCompanionAppBundleIdentifier": "uk.co.dynacom.inix.companion",
+    "WKRunsIndependentlyOfCompanionApp": true,
+    "UIRequiredDeviceCapabilities": null
+   },
+   "scaffold": "watch_companion"
+  },
+  {
+   "case": "macos_lab:mac",
+   "scaffold": "macos_lab",
+   "kind": "mac",
+   "file": "launch-macos_lab-mac-launch.zip",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "olders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-58uk573g/MacLab.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-58uk573g/MacLab.app: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:Contents/Library/LoginItems/LabLoginItem.app": {
+     "exit": 0,
+     "output": "ginItems/LabLoginItem.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-58uk573g/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:Contents/PlugIns/LabPlugIn.bundle": {
+     "exit": 0,
+     "output": "pp/Contents/PlugIns/LabPlugIn.bundle: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-58uk573g/MacLab.app/Contents/PlugIns/LabPlugIn.bundle: satisfies its Designated Requirement"
+    },
+    "codesign_verify_nested:Contents/XPCServices/LabXPCService.xpc": {
+     "exit": 0,
+     "output": "s/XPCServices/LabXPCService.xpc: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-58uk573g/MacLab.app/Contents/XPCServices/LabXPCService.xpc: satisfies its Designated Requirement"
+    },
+    "launch": {
+     "exit": 0,
+     "alive_after_5s": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.macoslab"
+  },
+  {
+   "case": "ui_probes:mac",
+   "scaffold": "ui_probes",
+   "kind": "mac",
+   "file": "launch-ui_probes-mac-launch.zip",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "jbtfc_9w6r0000gn/T/inix573-4z6vzhz5/swiftui-prog-macos.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-4z6vzhz5/swiftui-prog-macos.app: satisfies its Designated Requirement"
+    },
+    "launch": {
+     "exit": 0,
+     "alive_after_5s": true
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.uiprobe"
+  },
+  {
+   "case": "persist_net:mac",
+   "scaffold": "persist_net",
+   "kind": "mac",
+   "file": "launch-persist_net-mac-run.zip",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-n3lc0d_m/Probe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-n3lc0d_m/Probe.app: satisfies its Designated Requirement"
+    },
+    "run": {
+     "exit": 0,
+     "seconds": 0.9,
+     "timed_out": false,
+     "signal": null,
+     "stdout": "Optional(2026-10-31 01:16:30 +0000) Optional(45641866112)\nfile://<mac-home>/Library/Group%20Containers/group.uk.co.dynacom.inix.persistnet/probe.bin\n",
+     "stderr": "",
+     "crash_reports": []
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.persistnet",
+   "expect": "run"
+  },
+  {
+   "case": "persist_net:mac",
+   "scaffold": "persist_net",
+   "kind": "mac",
+   "file": "launch-persist_net-mac-run-keychain.zip",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-1vvvn99_/Probe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-1vvvn99_/Probe.app: satisfies its Designated Requirement"
+    },
+    "run": {
+     "exit": -9,
+     "seconds": 0.0,
+     "timed_out": false,
+     "signal": "SIGKILL",
+     "stdout": "",
+     "stderr": "",
+     "crash_reports": []
+    }
+   },
+   "variant": "keychain",
+   "bundle_id": "uk.co.dynacom.inix.persistnet",
+   "expect": "run"
+  },
+  {
+   "case": "media_hw_probes:mac",
+   "scaffold": "media_hw_probes",
+   "kind": "mac",
+   "file": "launch-media_hw_probes-mac-run.zip",
+   "steps": {
+    "codesign_verify_app": {
+     "exit": 0,
+     "output": "pvjbtfc_9w6r0000gn/T/inix573-sgh6ff92/CoreGraphicsProbe.app: valid on disk\n/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/inix573-sgh6ff92/CoreGraphicsProbe.app: satisfies its Designated Requirement"
+    },
+    "run": {
+     "exit": 0,
+     "seconds": 0.6,
+     "timed_out": false,
+     "signal": null,
+     "stdout": "",
+     "stderr": "",
+     "crash_reports": []
+    }
+   },
+   "bundle_id": "uk.co.dynacom.inix.mhw.coregraphics",
+   "expect": "run"
+  },
+  {
+   "case": "visionos_lab:vision",
+   "scaffold": "visionos_lab",
+   "kind": "vision",
+   "refused": "visionOS has no simulator that launches an app (the visionOS simulator answers SurfBoard crashed, 10.INIX-396); the device build is refused without a launch"
+  }
+ ]
+}

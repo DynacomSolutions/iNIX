@@ -1,0 +1,63 @@
+CoreRE: translated 394 (kernel 164, vertex 76, fragment 154), refused 440, failed libraries 0
+MPSImage: translated 1831 (kernel 1831, vertex 0, fragment 0), refused 6, failed libraries 0
+total: translated 2225, refused 446, failed libraries 0, libraries 2
+   15  stitchable result void  {'CoreRE': 15}
+    9  indirect call %x  {'CoreRE': 9}
+    8  stitchable function realitykit::surface::api::uvN not found  {'CoreRE': 8}
+    8  stitchable function realitykit::geometry_modifier::api::uvN not found  {'CoreRE': 8}
+    8  stitchable function realitykit::geometry_modifier::api::set_uvN not found  {'CoreRE': 8}
+    7  argument kind air.imageblock  {'CoreRE': 3, 'MPSImage': 4}
+    6  stitchable function realitykit::surface_private::api::custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  constexpr sampler state NxNbffN: address, filter or mip field not measured yet  {'CoreRE': 4, 'MPSImage': 2}
+    6  stitchable function realitykit::geometry_modifier_private::api::custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_halfN_N not found  {'CoreRE': 6}
+    6  stitchable result ptr addrspace(N)  {'CoreRE': 6}
+    5  stitchable function realitykit::surface_private::api::tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    5  stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    5  stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_halfN_N not found  {'CoreRE': 5}
+    4  stitchable function realitykit::surface_private::api::custom_attribute_half_N not found  {'CoreRE': 4}
+    4  argument kind air.imageblock_data  {'CoreRE': 4}
+    4  render_target read of an attachment other than N  {'CoreRE': 4}
+    4  read of a cube texture  {'CoreRE': 4}
+    4  stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_N not found  {'CoreRE': 4}
+    4  stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_N not found  {'CoreRE': 4}
+    4  stitchable result %x::DeformerVertexData.N"  {'CoreRE': 4}
+    3  stitchable function realitykit::surface_private::api::tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  call air.map_screen_to_physical_coordinates.vNfN.pNiN.iN  {'CoreRE': 3}
+    3  pointer inlNxN_N mixes {'global', 'addrN'}  {'CoreRE': 3}
+    3  stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_floatN_N not found  {'CoreRE': 3}
+    3  load through a pointer of unknown kind (('local', 'inlNxN_N'))  {'CoreRE': 3}
+    3  call air.unpack.snormNxN.vNfN  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromFloatN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUCharN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromCharN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUCharNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromCharNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUShortN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromShortN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUShortNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromShortNNorm not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromHalfN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromIntN not found  {'CoreRE': 3}
+    3  stitchable function re::vertexfetch::fetchFromUIntN not found  {'CoreRE': 3}
+    2  stitchable function realitykit::surface_private::api::custom_attribute_ushort_N not found  {'CoreRE': 2}
+    2  spirv-val: error: line N: Expected input to have the same dimension as Result Type: FConvert |   %x = OpFConvert %x %x |  {'CoreRE': 2}
+    2  spirv-val: error: line N: [VUID-StandaloneSpirv-Flat-N] Fragment OpEntryPoint operand N with Input interfaces with integ  {'CoreRE': 2}
+    2  stitchable function realitykit::uisurface_private::api::uvN not found  {'CoreRE': 2}
+    2  stitchable function realitykit::geometry_modifier::api::uvN_offset not found  {'CoreRE': 2}
+    2  stitchable function realitykit::geometry_modifier::api::uvN_transform not found  {'CoreRE': 2}
+    2  stitchable function realitykit::geometry_modifier_private::api::custom_attribute_ushort_N not found  {'CoreRE': 2}
+    2  stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_ushort_N not found  {'CoreRE': 2}
+    2  fragment output air.stencil  {'CoreRE': 2}
+    2  call air.calculate_clamped_lod_texture_Nd  {'CoreRE': 2}
+    2  stitchable result %x::StitchedDeformerVertexData"  {'CoreRE': 2}
+    2  render target index from a function constant expression  {'CoreRE': 2}
+    2  stitchable function realitykit::ui_geometry_modifier_private::api::uvN not found  {'CoreRE': 2}
+    2  stitchable function realitykit::ui_geometry_modifier_private::api::set_uvN not found  {'CoreRE': 2}
+    2  stitchable function realitykit::ui_geometry_modifier_private::api::uvN_offset not found  {'CoreRE': 2}
+    2  stitchable function realitykit::ui_geometry_modifier_private::api::uvN_transform not found  {'CoreRE': 2}
+    2  write of a cube texture  {'CoreRE': 2}
+    1  stitchable function realitykit::surface::api::time not found  {'CoreRE': 1}
+    1  stitchable function realitykit::surface::api::custom_parameter not found  {'CoreRE': 1}
+    1  stitchable function realitykit::surface::api::model_to_world not found  {'CoreRE': 1}

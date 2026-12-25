@@ -1,0 +1,243 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 014/14] SWBUtil: read slice architectures and LC_BUILD_VERSION without Darwin APIs
+
+Patch 0006 reads the load commands the CopySwiftLibs scan needs. The WatchKit
+stub copy of a watchOS app (StubBinaryTaskProducer, through MachOInfo) also
+needs each slice's architecture name and its LC_BUILD_VERSION platform: on
+Linux, MachO.Slice.arch was "unknown" (and reached an assertionFailure) and
+buildVersions() threw "Mach-O parsing not supported on this platform", so the
+build stopped with "unable to create tasks to copy stub binary: can't
+determine architectures of binary". Read the CPU type and subtype from the
+Mach-O header, LC_BUILD_VERSION and LC_VERSION_MIN_* from the load commands,
+and name the architectures as macho_arch_name_for_cpu_type does.
+
+---
+ Sources/SWBUtil/MachO.swift                 | 64 ++++++++++++++++++++++++++++-
+ Tests/SWBUtilTests/MachOPortableTests.swift | 63 +++++++++++++++++++++++++---
+ 2 files changed, 121 insertions(+), 6 deletions(-)
+
+diff --git a/Sources/SWBUtil/MachO.swift b/Sources/SWBUtil/MachO.swift
+index 14adb71..5e7ecff 100644
+--- a/Sources/SWBUtil/MachO.swift
++++ b/Sources/SWBUtil/MachO.swift
+@@ -521,8 +521,12 @@ fileprivate func parseMachONullTerminatedString(_ ptr: UnsafeRawBufferPointer) t
+ /// A reader for the few facts the Swift standard library embedder needs from a thin Mach-O (file type, UUID, linked libraries, Swift ABI version), written
+ /// against the file format so it works where Darwin's `MachO` module is absent.
+ struct PortableSlice {
++    let cputype: cpu_type_t
++    let cpusubtype: cpu_subtype_t
+     let fileType: UInt32
+     let uuid: UUID?
++    /// `LC_BUILD_VERSION` (platform, minos, sdk) and `LC_VERSION_MIN_*` (the command as platform, version, sdk) in load command order.
++    let versionCommands: [(cmd: UInt32, platform: UInt32, minos: UInt32, sdk: UInt32)]
+     let dylibs: [(path: String, linkage: MachO.Slice.LinkageType)]
+     let swiftABIVersion: SwiftABIVersion?
+ 
+@@ -552,6 +556,7 @@ struct PortableSlice {
+         let cmds = try bytes(headerSize, sizeofcmds)
+ 
+         var uuid: UUID? = nil, dylibs: [(path: String, linkage: MachO.Slice.LinkageType)] = [], sections: [Int] = []
++        var versionCommands: [(cmd: UInt32, platform: UInt32, minos: UInt32, sdk: UInt32)] = []
+         var offset = 0
+         for _ in 0 ..< ncmds {
+             guard offset + 8 <= cmds.count else { throw BinaryReaderError.parseError("Load command out of bounds") }
+@@ -567,6 +572,12 @@ struct PortableSlice {
+                 let u = cmds[offset + 8 ..< offset + 24]
+                 uuid = UUID(uuid: (u[u.startIndex], u[u.startIndex + 1], u[u.startIndex + 2], u[u.startIndex + 3], u[u.startIndex + 4], u[u.startIndex + 5], u[u.startIndex + 6], u[u.startIndex + 7],
+                                    u[u.startIndex + 8], u[u.startIndex + 9], u[u.startIndex + 10], u[u.startIndex + 11], u[u.startIndex + 12], u[u.startIndex + 13], u[u.startIndex + 14], u[u.startIndex + 15]))
++            case 0x32:  // LC_BUILD_VERSION: platform, minos, sdk, ntools (the tool entries are not needed)
++                guard size >= 24 else { throw BinaryReaderError.parseError("Truncated LC_BUILD_VERSION") }
++                versionCommands.append((cmd, u32(cmds, offset + 8), u32(cmds, offset + 12), u32(cmds, offset + 16)))
++            case 0x24, 0x25, 0x2F, 0x30:  // LC_VERSION_MIN_MACOSX, LC_VERSION_MIN_IPHONEOS, LC_VERSION_MIN_TVOS, LC_VERSION_MIN_WATCHOS: version, sdk
++                guard size >= 16 else { throw BinaryReaderError.parseError("Truncated LC_VERSION_MIN command") }
++                versionCommands.append((cmd, 0, u32(cmds, offset + 8), u32(cmds, offset + 12)))
+             case 0x1, 0x19:  // LC_SEGMENT, LC_SEGMENT_64: the offsets of the ObjC image info sections (the Swift ABI version lives there)
+                 let segHeader = cmd == 0x19 ? 72 : 56, sectSize = cmd == 0x19 ? 80 : 68, offsetField = cmd == 0x19 ? 48 : 40
+                 guard size >= segHeader else { throw BinaryReaderError.parseError("Truncated segment command") }
+@@ -585,8 +596,11 @@ struct PortableSlice {
+             offset += size
+         }
+ 
++        self.cputype = cpu_type_t(bitPattern: u32(h, 4))
++        self.cpusubtype = cpu_subtype_t(bitPattern: u32(h, 8))
+         self.fileType = u32(h, 12)
+         self.uuid = uuid
++        self.versionCommands = versionCommands
+         self.dylibs = dylibs
+         guard sections.count <= 1 else { throw BinaryReaderError.parseError("Found multiple ObjC image info sections") }
+         if let o = sections.first {
+@@ -600,6 +614,30 @@ struct PortableSlice {
+     }
+ }
+ 
++/// The names `macho_arch_name_for_cpu_type` gives (dyld's architecture table, plus `arm64e.x1` as `Architecture.stringValue` adds it), for the
++/// platforms without Darwin's `MachO` module; the capability bits of the subtype are ignored.
++func portableArchitectureName(cputype: cpu_type_t, cpusubtype: cpu_subtype_t) -> String? {
++    switch (cputype, cpusubtype & 0x00ff_ffff) {
++    case (0x0100_000c, 0): return "arm64"
++    case (0x0100_000c, 1): return "arm64v8"
++    case (0x0100_000c, 2): return "arm64e"
++    case (0x0100_000c, 12): return "arm64e.x1"
++    case (0x0200_000c, 1): return "arm64_32"
++    case (0x0100_0007, 3): return "x86_64"
++    case (0x0100_0007, 8): return "x86_64h"
++    case (7, 3): return "i386"
++    case (12, 6): return "armv6"
++    case (12, 7): return "armv5"
++    case (12, 9): return "armv7"
++    case (12, 11): return "armv7s"
++    case (12, 12): return "armv7k"
++    case (12, 14): return "armv6m"
++    case (12, 15): return "armv7m"
++    case (12, 16): return "armv7em"
++    default: return nil
++    }
++}
++
+ /// A fat architecture entry for the platforms without Darwin's `fat_arch`.
+ fileprivate struct PortableFatArch: MachOFatHeader {
+     let cputype: cpu_type_t
+@@ -1043,7 +1081,9 @@ public final class MachO {
+         }
+ 
+         public var arch: String {
++            #if canImport(Darwin)
+             precondition(headers.count <= 1, "invalid to call arch when there are multiple headers")
++            #endif
+ 
+             #if canImport(Darwin)
+             if let (_, header) = headers.only {
+@@ -1051,6 +1091,10 @@ public final class MachO {
+                     return name
+                 }
+             }
++            #else
++            if case let .portable(p) = header, let name = portableArchitectureName(cputype: p.cputype, cpusubtype: p.cpusubtype) {
++                return name
++            }
+             #endif
+ 
+             return "unknown"
+@@ -1417,7 +1461,25 @@ public final class MachO {
+                 }
+             }
+             #else
+-            throw BinaryReaderError.parseError("Mach-O parsing not supported on this platform")
++            guard case let .portable(p) = header else { return [] }
++            // As the Darwin reader: LC_VERSION_MIN_* of an x86 or x86_64 slice names the simulator.
++            let simulator = p.cputype == 7 || p.cputype == 0x01000007
++            return try p.versionCommands.map { c in
++                let platform: BuildVersion.Platform
++                switch c.cmd {
++                case 0x32:
++                    guard let pl = BuildVersion.Platform(rawValue: c.platform) else {
++                        throw BinaryReaderError.parseError("Unrecognized value '\(c.platform)' for LC_BUILD_VERSION platform field")
++                    }
++                    platform = pl
++                case 0x24: platform = .macOS
++                case 0x25: platform = simulator ? .iOSSimulator : .iOS
++                case 0x2F: platform = simulator ? .tvOSSimulator : .tvOS
++                case 0x30: platform = simulator ? .watchOSSimulator : .watchOS
++                default: throw BinaryReaderError.parseError("Unrecognized LC_VERSION_MIN_* command (\(c.cmd))")
++                }
++                return BuildVersion(platform: platform, minOSVersion: Version(machOVersion: c.minos), sdkVersion: Version(machOVersion: c.sdk))
++            }
+             #endif
+         }
+ 
+diff --git a/Tests/SWBUtilTests/MachOPortableTests.swift b/Tests/SWBUtilTests/MachOPortableTests.swift
+index 0e55e70..aa11b04 100644
+--- a/Tests/SWBUtilTests/MachOPortableTests.swift
++++ b/Tests/SWBUtilTests/MachOPortableTests.swift
+@@ -28,7 +28,7 @@ fileprivate struct MachOPortableTests {
+     }
+ 
+     /// A thin Mach-O with `LC_SEGMENT(_64)` holding `__objc_imageinfo`, `LC_UUID` and one `LC_LOAD_DYLIB`, `LC_LOAD_WEAK_DYLIB` and `LC_REEXPORT_DYLIB`.
+-    static func thin(_ shape: Shape, cpu: UInt32, fileType: UInt32 = 6, swiftVersion: UInt32 = 7) -> [UInt8] {
++    static func thin(_ shape: Shape, cpu: UInt32, subtype: UInt32 = 0, fileType: UInt32 = 6, swiftVersion: UInt32 = 7, versions: [[UInt32]] = []) -> [UInt8] {
+         func w(_ v: UInt32) -> [UInt8] {
+             let b = (0 ..< 4).map { UInt8(truncatingIfNeeded: v >> (8 * UInt32($0))) }
+             return shape.bigEndian ? b.reversed() : b
+@@ -40,8 +40,13 @@ fileprivate struct MachOPortableTests {
+         }
+         let headerSize = shape.is64 ? 32 : 28, sectSize = shape.is64 ? 80 : 68, segSize = (shape.is64 ? 72 : 56) + sectSize
+         let others = dylib(0xC, "/usr/lib/libSystem.B.dylib") + dylib(0x80000018, "@rpath/libWeak.dylib") + dylib(0x8000001F, "/usr/lib/swift/libre.dylib")
+-        let uuid = w(0x1B) + w(24) + Self.uuidBytes
+-        let ncmds = 5, sizeofcmds = segSize + others.count + uuid.count
++        // versions: [LC_BUILD_VERSION, platform, minos, sdk] (with ntools 0) or [LC_VERSION_MIN_*, version, sdk]
++        var uuid: [UInt8] = w(0x1B) + w(24) + Self.uuidBytes
++        for v in versions {
++            let fields: [UInt32] = v[0] == 0x32 ? [0x32, 24, v[1], v[2], v[3], 0] : [v[0], 16, v[1], v[2]]
++            uuid += fields.flatMap(w)
++        }
++        let ncmds = 5 + versions.count, sizeofcmds = segSize + others.count + uuid.count
+         let imageInfo = headerSize + sizeofcmds
+         var seg = w(shape.is64 ? 0x19 : 0x1) + w(UInt32(segSize)) + name("__DATA", 16)
+         seg += shape.is64 ? w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) + w(0) : w(0) + w(0) + w(0) + w(0)  // vmaddr, vmsize, fileoff, filesize
+@@ -49,8 +54,11 @@ fileprivate struct MachOPortableTests {
+         // Section: sectname, segname, addr and size (4 or 8 bytes each), offset, then align, reloff, nreloc, flags and the reserved words.
+         seg += name("__objc_imageinfo", 16) + name("__DATA", 16) + (shape.is64 ? w(0) + w(0) + w(0) + w(0) : w(0) + w(0)) + w(UInt32(imageInfo))
+         seg += w(2) + w(0) + w(0) + w(0) + w(0) + w(0) + (shape.is64 ? w(0) : [])
+-        var out = w(shape.is64 ? 0xfeedfacf : 0xfeedface) + w(cpu) + w(0) + w(fileType) + w(UInt32(ncmds)) + w(UInt32(sizeofcmds)) + w(0) + (shape.is64 ? w(0) : [])
+-        out += seg + others + uuid + w(0) + w(swiftVersion << 8)
++        var out = w(shape.is64 ? 0xfeedfacf : 0xfeedface) + w(cpu) + w(subtype) + w(fileType) + w(UInt32(ncmds)) + w(UInt32(sizeofcmds)) + w(0) + (shape.is64 ? w(0) : [])
++        out += seg
++        out += others
++        out += uuid
++        out += w(0) + w(swiftVersion << 8)
+         return out
+     }
+ 
+@@ -109,6 +117,51 @@ fileprivate struct MachOPortableTests {
+         try check(Self.fat(slices, cpus: [Self.cpuX86_64, Self.cpuI386], is64: is64, hidden: 1), count: 1, shape: shape)
+     }
+ 
++    /// What the WatchKit stub copy needs (`MachOInfo`: architecture names and `LC_BUILD_VERSION` platforms of every slice), for a fat stub shaped like
++    /// WatchSimulator.sdk's `WK` (x86_64 and arm64, watchOS simulator) and WatchOS.sdk's (arm64, arm64e, arm64_32, watchOS).
++    @Test(arguments: [false, true])
++    func watchKitStubShapes(is64: Bool) throws {
++        let sim = (0x10000 * 27, 0x10000 * 27)  // minos and sdk 27.0
++        let simSlices = [Self.thin(Shape(), cpu: Self.cpuX86_64, subtype: 3, fileType: 2, versions: [[0x32, 9, UInt32(sim.0), UInt32(sim.1)]]),
++                         Self.thin(Shape(), cpu: Self.cpuArm64, fileType: 2, versions: [[0x32, 9, UInt32(sim.0), UInt32(sim.1)]])]
++        let devSlices = [Self.thin(Shape(), cpu: Self.cpuArm64, fileType: 2, versions: [[0x32, 4, 0x1a0000, 0x1b0000]]),
++                         Self.thin(Shape(), cpu: Self.cpuArm64, subtype: 0x80000002, fileType: 2, versions: [[0x32, 4, 0x1a0000, 0x1b0000]]),
++                         Self.thin(Shape(is64: false), cpu: 0x0200000c, subtype: 1, fileType: 2, versions: [[0x32, 4, 0x0a0000, 0x1b0000]])]
++        for (bytes, archs, platform) in [(Self.fat(simSlices, cpus: [Self.cpuX86_64, Self.cpuArm64], is64: is64), ["x86_64", "arm64"], BuildVersion.Platform.watchOSSimulator),
++                                         (Self.fat(devSlices, cpus: [Self.cpuArm64, Self.cpuArm64, 0x0200000c], is64: is64), ["arm64", "arm64e", "arm64_32"], BuildVersion.Platform.watchOS)] {
++            let (slices, linkage) = try MachO(reader: BinaryReader(data: ByteString(bytes))).slicesIncludingLinkage()
++            #expect(linkage == .macho(.execute))
++            #expect(slices.map(\.arch) == archs)
++            #expect(try slices.flatMap { try $0.buildVersions() }.map(\.platform) == Array(repeating: platform, count: archs.count))
++            #expect(try slices.first?.buildVersions().first?.sdkVersion == Version(27))
++        }
++        let devMinOS = try MachO(reader: BinaryReader(data: ByteString(devSlices[2]))).slices().only?.buildVersions().only?.minOSVersion
++        #expect(devMinOS == Version(10))
++    }
++
++    @Test
++    func versionMinCommands() throws {
++        // LC_VERSION_MIN_WATCHOS names the simulator for an x86 slice and the device otherwise; LC_VERSION_MIN_MACOSX is macOS; no command is none.
++        let x86 = Self.thin(Shape(), cpu: Self.cpuX86_64, subtype: 3, versions: [[0x30, 0x60000, 0x70000]])
++        let arm = Self.thin(Shape(is64: false), cpu: Self.cpuArm, subtype: 12, versions: [[0x30, 0x60000, 0x70000]])
++        let mac = Self.thin(Shape(), cpu: Self.cpuX86_64, subtype: 8, versions: [[0x24, 0xa0d00, 0xb0000]])
++        let none = Self.thin(Shape(), cpu: Self.cpuArm64)
++        func one(_ b: [UInt8]) throws -> MachO.Slice { try #require(try MachO(reader: BinaryReader(data: ByteString(b))).slices().only) }
++        let x86Version = try #require(try one(x86).buildVersions().only)
++        #expect(x86Version.platform == .watchOSSimulator && x86Version.minOSVersion == Version(6) && x86Version.sdkVersion == Version(7))
++        #expect(try one(arm).buildVersions().map(\.platform) == [.watchOS])
++        #expect(try one(arm).arch == "armv7k")
++        let macVersion = try #require(try one(mac).buildVersions().only)
++        #expect(macVersion.platform == .macOS && macVersion.minOSVersion == Version(10, 13) && macVersion.sdkVersion == Version(11))
++        #expect(try one(mac).arch == "x86_64h")
++        #expect(try one(none).buildVersions().isEmpty)
++        #expect(try one(none).arch == "arm64")
++        var truncated = Self.thin(Shape(), cpu: Self.cpuArm64, versions: [[0x32, 9, 0, 0]])
++        let at = truncated.count - 8 - 24 + 4  // cmdsize of the LC_BUILD_VERSION, the last load command
++        truncated[at] = 16
++        #expect(throws: (any Error).self) { try MachO(reader: BinaryReader(data: ByteString(truncated))).slices().first?.buildVersions() }
++    }
++
+     @Test
+     func malformed() throws {
+         var bad = Self.thin(Shape(), cpu: Self.cpuArm64)

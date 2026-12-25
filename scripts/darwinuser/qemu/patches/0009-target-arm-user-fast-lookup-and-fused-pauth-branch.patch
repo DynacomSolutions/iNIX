@@ -1,0 +1,287 @@
+--- a/accel/tcg/cpu-exec.c
++++ b/accel/tcg/cpu-exec.c
+@@ -385,6 +385,7 @@
+     CPUState *cpu = env_cpu(env);
+     TranslationBlock *tb;
+ 
++#ifndef CONFIG_USER_ONLY
+     /*
+      * By definition we've just finished a TB, so I/O is OK.
+      * Avoid the possibility of calling cpu_io_recompile() if
+@@ -393,6 +394,7 @@
+      * The next TB, if we chain to it, will clear the flag again.
+      */
+     cpu->neg.can_do_io = true;
++#endif
+ 
+     TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
+     s.cflags = curr_cflags(cpu);
+@@ -406,7 +408,7 @@
+         return tcg_code_gen_epilogue;
+     }
+ 
+-    if (qemu_loglevel_mask(CPU_LOG_TB_CPU | CPU_LOG_EXEC)) {
++    if (unlikely(qemu_loglevel_mask(CPU_LOG_TB_CPU | CPU_LOG_EXEC))) {
+         log_cpu_exec(s.pc, cpu, tb);
+     }
+ 
+--- a/include/tcg/tcg-op-common.h
++++ b/include/tcg/tcg-op-common.h
+@@ -84,6 +84,7 @@
+  * this op is equivalent to calling tcg_gen_exit_tb() with 0 as the argument.
+  */
+ void tcg_gen_lookup_and_goto_ptr(void);
++void tcg_gen_goto_ptr(TCGv_ptr ptr);
+ 
+ void tcg_gen_plugin_cb(unsigned from);
+ void tcg_gen_plugin_mem_cb(TCGv_i64 addr, unsigned meminfo);
+--- a/tcg/tcg-op.c
++++ b/tcg/tcg-op.c
+@@ -2640,3 +2640,9 @@
+     tcg_gen_op1i(INDEX_op_goto_ptr, TCG_TYPE_PTR, tcgv_ptr_arg(ptr));
+     tcg_temp_free_ptr(ptr);
+ }
++
++void tcg_gen_goto_ptr(TCGv_ptr ptr)
++{
++    tcg_debug_assert(!(tcg_ctx->gen_tb->cflags & CF_NO_GOTO_PTR));
++    tcg_gen_op1i(INDEX_op_goto_ptr, TCG_TYPE_PTR, tcgv_ptr_arg(ptr));
++}
+--- a/target/arm/tcg/helper-a64-defs.h
++++ b/target/arm/tcg/helper-a64-defs.h
+@@ -91,6 +91,12 @@
+ DEF_HELPER_FLAGS_3(autia_combined, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autib, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autib_combined, TCG_CALL_NO_WG, i64, env, i64, i64)
++#ifdef CONFIG_USER_ONLY
++DEF_HELPER_3(autia_combined_lookup, cptr, env, i64, i64)
++DEF_HELPER_3(autib_combined_lookup, cptr, env, i64, i64)
++DEF_HELPER_4(autia_combined_bl_lookup, cptr, env, i64, i64, i64)
++DEF_HELPER_4(autib_combined_bl_lookup, cptr, env, i64, i64, i64)
++#endif
+ DEF_HELPER_FLAGS_3(autda, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autda_combined, TCG_CALL_NO_WG, i64, env, i64, i64)
+ DEF_HELPER_FLAGS_3(autdb, TCG_CALL_NO_WG, i64, env, i64, i64)
+--- a/target/arm/tcg/hflags.c
++++ b/target/arm/tcg/hflags.c
+@@ -766,6 +766,21 @@
+ TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs);
+ TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs)
+ {
++    CPUARMState *env = cpu_env(cs);
++    CPUARMTBFlags flags;
++
++    assert_hflags_rebuild_correctly(env);
++    flags = env->hflags;
++
++    if (likely(EX_TBFLAG_ANY(flags, AARCH64_STATE) &&
++               !EX_TBFLAG_ANY(flags, SS_ACTIVE) &&
++               !qatomic_load_acquire(&inix_user_bti_used))) {
++        return (TCGTBCPUState){
++            .pc = env->pc,
++            .flags = flags.flags,
++            .cs_base = flags.flags2,
++        };
++    }
+     return arm_get_tb_cpu_state(cs);
+ }
+ #endif
+--- a/target/arm/tcg/pauth_helper.c
++++ b/target/arm/tcg/pauth_helper.c
+@@ -631,6 +631,54 @@
+     return pauth_autib(env, x, y, GETPC(), true);
+ }
+ 
++#ifdef CONFIG_USER_ONLY
++static inline uint64_t pauth_tbi0_pc(uint64_t ptr)
++{
++    /*
++     * Matches gen_top_byte_ignore(s, cpu_pc, src, tbi=1) for a 2-range
++     * regime (EL0/EL1): sign-extend from bit 55 and AND with ptr so
++     * bit 55 == 0 clears bits [63:56] while bit 55 == 1 preserves ptr.
++     */
++    return (uint64_t)sextract64(ptr, 0, 56) & ptr;
++}
++
++const void *HELPER(autia_combined_lookup)(CPUARMState *env,
++                                          uint64_t x, uint64_t y)
++{
++    uint64_t dst = pauth_autia(env, x, y, GETPC(), true);
++    env->pc = pauth_tbi0_pc(dst);
++    return HELPER(lookup_tb_ptr)(env);
++}
++
++const void *HELPER(autib_combined_lookup)(CPUARMState *env,
++                                          uint64_t x, uint64_t y)
++{
++    uint64_t dst = pauth_autib(env, x, y, GETPC(), true);
++    env->pc = pauth_tbi0_pc(dst);
++    return HELPER(lookup_tb_ptr)(env);
++}
++
++const void *HELPER(autia_combined_bl_lookup)(CPUARMState *env,
++                                             uint64_t x, uint64_t y,
++                                             uint64_t link)
++{
++    uint64_t dst = pauth_autia(env, x, y, GETPC(), true);
++    env->pc = pauth_tbi0_pc(dst);
++    env->xregs[30] = link;
++    return HELPER(lookup_tb_ptr)(env);
++}
++
++const void *HELPER(autib_combined_bl_lookup)(CPUARMState *env,
++                                             uint64_t x, uint64_t y,
++                                             uint64_t link)
++{
++    uint64_t dst = pauth_autib(env, x, y, GETPC(), true);
++    env->pc = pauth_tbi0_pc(dst);
++    env->xregs[30] = link;
++    return HELPER(lookup_tb_ptr)(env);
++}
++#endif
++
+ static uint64_t pauth_autda(CPUARMState *env, uint64_t x, uint64_t y,
+                             uintptr_t ra, bool is_combined)
+ {
+--- a/target/arm/tcg/translate-a64.c
++++ b/target/arm/tcg/translate-a64.c
+@@ -19,6 +19,7 @@
+ #include "qemu/osdep.h"
+ #include "exec/target_page.h"
+ #include "exec/translator.h"
++#include "exec/plugin-gen.h"
+ #include "helper-a64.h"
+ #include "helper-sme.h"
+ #include "helper-sve.h"
+@@ -1979,6 +1980,50 @@
+     return truedst;
+ }
+ 
++#ifdef CONFIG_USER_ONLY
++static bool can_fuse_pauth_lookup(DisasContext *s, bool is_br_or_blr)
++{
++    if (!s->pauth_active || s->ss_active || s->gcs_en || s->btype != 0 ||
++        s->tbii != 1 || !regime_has_2_ranges(s->mmu_idx) ||
++        (tb_cflags(s->base.tb) & CF_NO_GOTO_PTR)) {
++        return false;
++    }
++    if (is_br_or_blr && dc_isar_feature(aa64_bti, s) &&
++        qatomic_load_acquire(&inix_user_bti_used)) {
++        return false;
++    }
++    return true;
++}
++
++static void gen_fused_pauth_lookup(DisasContext *s, TCGv_i64 dst,
++                                   TCGv_i64 modifier, bool use_key_a,
++                                   TCGv_i64 link)
++{
++    TCGv_ptr ptr;
++
++    plugin_gen_disable_mem_helpers();
++    ptr = tcg_temp_new_ptr();
++    if (link) {
++        if (use_key_a) {
++            gen_helper_autia_combined_bl_lookup(ptr, tcg_env, dst, modifier,
++                                                link);
++        } else {
++            gen_helper_autib_combined_bl_lookup(ptr, tcg_env, dst, modifier,
++                                                link);
++        }
++    } else {
++        if (use_key_a) {
++            gen_helper_autia_combined_lookup(ptr, tcg_env, dst, modifier);
++        } else {
++            gen_helper_autib_combined_lookup(ptr, tcg_env, dst, modifier);
++        }
++    }
++    tcg_gen_goto_ptr(ptr);
++    s->pc_save = -1;
++    s->base.is_jmp = DISAS_NORETURN;
++}
++#endif
++
+ static bool trans_BRAZ(DisasContext *s, arg_braz *a)
+ {
+     TCGv_i64 dst;
+@@ -1987,6 +2032,14 @@
+         return false;
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    if (can_fuse_pauth_lookup(s, true)) {
++        gen_fused_pauth_lookup(s, cpu_reg(s, a->rn), tcg_constant_i64(0),
++                               !a->m, NULL);
++        return true;
++    }
++#endif
++
+     dst = auth_branch_target(s, cpu_reg(s, a->rn), tcg_constant_i64(0), !a->m);
+     set_btype_for_br(s, a->rn);
+     gen_a64_set_pc(s, dst);
+@@ -2001,6 +2054,17 @@
+     if (!dc_isar_feature(aa64_pauth, s)) {
+         return false;
+     }
++
++#ifdef CONFIG_USER_ONLY
++    if (can_fuse_pauth_lookup(s, true)) {
++        link = tcg_temp_new_i64();
++        gen_pc_plus_diff(s, link, 4);
++        gen_fused_pauth_lookup(s, cpu_reg(s, a->rn), tcg_constant_i64(0),
++                               !a->m, link);
++        return true;
++    }
++#endif
++
+     dst = auth_branch_target(s, cpu_reg(s, a->rn), tcg_constant_i64(0), !a->m);
+ 
+     link = tcg_temp_new_i64();
+@@ -2024,6 +2088,13 @@
+         return false;
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    if (can_fuse_pauth_lookup(s, false)) {
++        gen_fused_pauth_lookup(s, cpu_reg(s, 30), cpu_X[31], !a->m, NULL);
++        return true;
++    }
++#endif
++
+     dst = auth_branch_target(s, cpu_reg(s, 30), cpu_X[31], !a->m);
+     if (s->gcs_en) {
+         GCSInstructionType it = a->m ? GCS_IT_RET_PauthB : GCS_IT_RET_PauthA;
+@@ -2042,6 +2113,15 @@
+     if (!dc_isar_feature(aa64_pauth, s)) {
+         return false;
+     }
++
++#ifdef CONFIG_USER_ONLY
++    if (can_fuse_pauth_lookup(s, true)) {
++        gen_fused_pauth_lookup(s, cpu_reg(s, a->rn), cpu_reg_sp(s, a->rm),
++                               !a->m, NULL);
++        return true;
++    }
++#endif
++
+     dst = auth_branch_target(s, cpu_reg(s,a->rn), cpu_reg_sp(s, a->rm), !a->m);
+     set_btype_for_br(s, a->rn);
+     gen_a64_set_pc(s, dst);
+@@ -2056,6 +2136,17 @@
+     if (!dc_isar_feature(aa64_pauth, s)) {
+         return false;
+     }
++
++#ifdef CONFIG_USER_ONLY
++    if (can_fuse_pauth_lookup(s, true)) {
++        link = tcg_temp_new_i64();
++        gen_pc_plus_diff(s, link, 4);
++        gen_fused_pauth_lookup(s, cpu_reg(s, a->rn), cpu_reg_sp(s, a->rm),
++                               !a->m, link);
++        return true;
++    }
++#endif
++
+     dst = auth_branch_target(s, cpu_reg(s, a->rn), cpu_reg_sp(s, a->rm), !a->m);
+ 
+     link = tcg_temp_new_i64();

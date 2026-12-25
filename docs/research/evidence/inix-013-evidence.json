@@ -1,0 +1,421 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-013",
+  "created_utc": "2026-10-17T02:59:00Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "bf6f4e696db983f6f67a37e5be81fc616fd2b962",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM, Swift Build)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, read-only use",
+        "retrieved_utc": "2026-10-17T02:59:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swiftpm-sample",
+      "kind": "fixture",
+      "sha256": "65324dcb630ad27adad63b84b9776f1665a30ddf4f8b7c8232f1e130a6f8a747",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/swiftpm-sample (git index listing hash)",
+        "retrieved_utc": "2026-10-17T02:59:00Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-argument-parser-1.5.0",
+      "kind": "dependency",
+      "sha256": "d43dd5c6395227f22a5122254e47eca3904b5c03cad26d54f203ddea5a455d1f",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/apple/swift-argument-parser tag 1.5.0 (sha256 is of the resolved revision string)",
+        "retrieved_utc": "2026-10-17T02:59:00Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "mac-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-mac-native"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "8ae5edf44725057a2415e782e58ba2a79d439577aac02627ffba55807d59ff9b",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-native-stub",
+      "argv": [
+        "env[stub codesign on PATH]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-mac-native-stub"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "b31235fb4ce73764761ff29d82e004d62848dabe431504af7779737e9d937219",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-native-rel",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "-c",
+        "release",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-mac-native-rel"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "4fa75e208f599fee9f143742c01d951ed35834dcdf1b0b5cc2e36c79db8dad88",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-native"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "c33e5c849cb955c0cedcecf6bc71c43c4aa5b69efd813e7bd19058ed96b37531",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-native-rel",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "release",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-native-rel"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "484e3bc19d115e68166107cb533d41c64079429c05c1dda4dff41c597a76bd1d",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-native-flag",
+      "argv": [
+        "env[SAMPLE_FLAG=1]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "release",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-native-flag"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "13c27ff127bc814609481c9b083049a13722bed7c8d4269133382820af9ad324",
+      "log_sanitised": true
+    },
+    {
+      "id": "sim-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-sim-native"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "09deeb41162174b62f2c19efad626c73dde15a95ecb430f2e52ec535c13fe1c3",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-swb",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-mac-swb"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "ce7fbbb9cebf65e24f610a2b073e7098fafccb7bd98b84bd920e7170d9cbff38",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-swb",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-swb"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "f2f19fd87abde359f5fb45058bd24c2ce4ce7c64540555bf9b632dda0bdf7da3",
+      "log_sanitised": true
+    },
+    {
+      "id": "sim-swb",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-sim-swb"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "4dc8bf818ee16131dcfb300d89fe53da782db2272fa1ff7af6222858f638b2b6",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-swb-dd",
+      "argv": [
+        "env[DEVELOPER_DIR=bundle Developer]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-swb-dd"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "b7ac187a7824eefd20e7313047d848f6ab17a2e86ea11d63fd26eaa22423bedb",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-swb-stub",
+      "argv": [
+        "env[DEVELOPER_DIR=scratch dev with stub actool, xcstringstool, codesign]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v",
+        "--scratch-path",
+        "$SCRATCH/b-ios-swb-stub"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:59:00Z",
+      "log_sha256": "22253122d0918203e5207fef76cef0102140dcafd3bb1271c0f2b4218ae79850",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-ios-native",
+      "path": "b-ios-native/arm64-apple-ios/debug/SampleCLI",
+      "sha256": "8b38f18d5ab40b9c3e0373bb0d92fd7b674d10a65355d5258713df22c1d252b8"
+    },
+    {
+      "id": "bin-ios-native-rel",
+      "path": "b-ios-native-rel/arm64-apple-ios/release/SampleCLI",
+      "sha256": "589cf67e529b797c29a7c0a1f3de90d11d2693d86f7b161575c0f50be7e0b0f7"
+    },
+    {
+      "id": "bin-ios-native-flag",
+      "path": "b-ios-native-flag/arm64-apple-ios/release/SampleCLI",
+      "sha256": "f3a0dd510aafdf0c822a5ccfe6d4e1326c32730a7e82774ce23a83cac2db0c65"
+    },
+    {
+      "id": "bin-sim-native",
+      "path": "b-sim-native/arm64-apple-ios-simulator/debug/SampleCLI",
+      "sha256": "7c481d9073d45df8126455dc8c841c1febdcd28e930450f2ee1f00eb1b483885"
+    },
+    {
+      "id": "bin-mac-native-rel",
+      "path": "b-mac-native-rel/arm64-apple-macosx/release/SampleCLI",
+      "sha256": "4541fe1af78b5619077deea377ccc7f87f8adda263048ad9453cdebf672b6edd"
+    },
+    {
+      "id": "bin-mac-native-stub",
+      "path": "b-mac-native-stub/arm64-apple-macosx/debug/SampleCLI",
+      "sha256": "6b6bef090265af61fef6bcc925066eb0b5c518ac1970507033ec8785b28751eb"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "build investigation"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "mac-native-stub",
+        "mac-native-rel",
+        "ios-native",
+        "ios-native-rel",
+        "ios-native-flag",
+        "sim-native"
+      ],
+      "output_ids": [
+        "bin-ios-native",
+        "bin-ios-native-rel",
+        "bin-ios-native-flag",
+        "bin-sim-native",
+        "bin-mac-native-rel",
+        "bin-mac-native-stub"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "mac-native-stub",
+        "mac-native-rel",
+        "ios-native",
+        "ios-native-rel",
+        "ios-native-flag",
+        "sim-native"
+      ],
+      "output_ids": [
+        "bin-ios-native",
+        "bin-ios-native-rel",
+        "bin-ios-native-flag",
+        "bin-sim-native",
+        "bin-mac-native-rel",
+        "bin-mac-native-stub"
+      ]
+    },
+    "resource_processing": {
+      "status": "fail",
+      "command_ids": [
+        "ios-swb-dd",
+        "ios-swb-stub"
+      ],
+      "output_ids": [],
+      "reason": "native backend only copies .xcassets and .xcstrings unprocessed; Swift Build runs actool and xcstringstool, which are absent, and then fails in the build graph"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled; SwiftPM emits a bare executable and a resource bundle"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "macOS debug links invoke codesign for entitlements; it is missing on Linux and stubbed in one cell only"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "SwiftPM native backend cross-builds C, Swift, local and remote dependency, resources (copied only) and debug/release/-D variants for macOS arm64, iOS device and iOS simulator on Linux; macOS debug needs a codesign stand-in. The Swift Build backend (default in 6.4.1) fails for all three Darwin targets: no platform without DEVELOPER_DIR, then missing actool/xcstringstool, duplicate-output graph errors and autolink-extract failures. Not a viable common engine yet."
+  }
+}

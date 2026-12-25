@@ -1,0 +1,19 @@
+===== RC783 BEGIN =====
+== macos 26.5
+== Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE
+== macOS host, user:
+rc783: self accounting trap: kr 0x0 bytes_reclaimed 0 next_deadline set
+scripts/darwinuser/reclaim783_mac.sh: line 10:  2060 Killed: 9               perl -e 'alarm shift; exec @ARGV' "$@"
+== rc 137
+== macOS host, root, child:
+rc783: self accounting trap: kr 0x0 bytes_reclaimed 0 next_deadline set
+scripts/darwinuser/reclaim783_mac.sh: line 17:  2066 Killed: 9               sudo -n perl -e 'alarm 120; exec @ARGV' "$W/reclaim783" child
+== rc 137
+== macOS host, malloc program on a terminal:
+hi-tty: ^D^H^Hhi
+== rc 0
+== iOS simulator (com.apple.CoreSimulator.SimRuntime.iOS-27-0):
+rc783: self accounting trap: kr 0x38 bytes_reclaimed 7 next_deadline untouched
+Child process terminated with signal 9: Killed
+== rc 137
+===== RC783 END =====

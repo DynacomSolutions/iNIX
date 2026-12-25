@@ -1,0 +1,598 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-017",
+ "created_utc": "2026-10-21T20:56:07Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "1302bfeb7457a8ec1fe7bb261aa1d4afc92060de",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "git",
+   "version": "git version 2.56.0",
+   "sha256": "2912a2a32f408c9b8122e476251b32f4b35f4c3f0c15961686ae87ca456d384c"
+  },
+  {
+   "name": "node",
+   "version": "v22.21.1",
+   "sha256": "92181daccf61361e7c54d6404a3e2c2307a916d076492e3c0b388e6e5f86a854"
+  },
+  {
+   "name": "swift",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "from darwin.artifactbundle toolset (LLVM, xtool 1.22.2 SDK bundle)",
+   "sha256": "2e59a7c5c3e371ee0e8f8409a14e4082289503be8ec1f9b55970b9c689bb9b06"
+  },
+  {
+   "name": "actool (viraptor, INIX-018 stand-in)",
+   "version": "e7a65f308dea3aa25cf885d2ae33a0caec4448bb",
+   "sha256": "31a23dbeefdfcbe5a714f14a0e0b29bfd673dbcfb4de71439f45eb100c8c2d49"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "fixture-capacitor.config.json",
+   "kind": "fixture",
+   "sha256": "d950b174a3e59d2d20519c0278186f2ee95517733d2e3f5f6bd0149e5ebfbf10",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "committed fixture examples/capacitor-ios/capacitor.config.json",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "fixture-package-lock.json",
+   "kind": "fixture",
+   "sha256": "2f855c267530b32cb9b2252e771dd4c63532c1be843bfba27e095f7bed143804",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "committed fixture examples/capacitor-ios/package-lock.json",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "fixture-package.json",
+   "kind": "fixture",
+   "sha256": "ee2ce719bd3e9a99de15bd354a26da161ef0d3980b1503834c28d4a589900e1a",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "committed fixture examples/capacitor-ios/package.json",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "fixture-www-app.js",
+   "kind": "fixture",
+   "sha256": "01e89ca26a4c6e6c500759cd09815a22c1be52ca56610bdfccf27f17bb2f7ed2",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "committed fixture examples/capacitor-ios/www/app.js",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "fixture-www-index.html",
+   "kind": "fixture",
+   "sha256": "6fd12c1269f2360cb321b8329d4dc62f39ade46d6881b1b9ceed8c9b498f3d4f",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "committed fixture examples/capacitor-ios/www/index.html",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swiftpm-artifact-Capacitor_xcframework_zip",
+   "kind": "dependency",
+   "sha256": "c7a596c21222fcc28a16655ef33062d11fa384d0c5e27c951e2f1a29870c0658",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "ionic-team/capacitor-swift-pm 7.6.9 release XCFramework zip, checksum verified by SwiftPM",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "swiftpm-artifact-Cordova_xcframework_zip",
+   "kind": "dependency",
+   "sha256": "ebd6049f93e1ca848f23fd2056147b748e28b334e4db00e0131e76ad67a33574",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "ionic-team/capacitor-swift-pm 7.6.9 release XCFramework zip, checksum verified by SwiftPM",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "sdksettings-iphoneos",
+   "kind": "sdk",
+   "sha256": "2227b37c40c85b24d2b9ade62cdf8f6a889f1ff36e79019a2d5136264768f112",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 SDK SettingsJSON from the public Cirrus tart image, INIX-006",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "sdksettings-iphonesimulator",
+   "kind": "sdk",
+   "sha256": "b8c86f02919d336244af1509b95b3bdaf9fd1151ee97ba188f5f77b301ed4a1e",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "Xcode 27.0 SDK SettingsJSON from the public Cirrus tart image, INIX-006",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "npm-@capacitor-ios",
+   "kind": "dependency",
+   "sha256": "02b8d2c120788a2d9154d34e63b753e7c980728b689e7e6b4b37ebf3cb77e88b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "npm registry @capacitor/ios@7.6.9; sha256 here is of the lockfile integrity string (SHA-512 SRI LANP81TfwuJk...), verified by `npm ci`",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "npm-@capacitor-app",
+   "kind": "dependency",
+   "sha256": "362962ce0db1e5aee3c1ae2e07f2e842c7043f7ea9eb8ea9b9313e00e468e708",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "npm registry @capacitor/app@7.1.2; sha256 here is of the lockfile integrity string (SHA-512 SRI d4I/oF/PRu4m...), verified by `npm ci`",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "npm-@capacitor-preferences",
+   "kind": "dependency",
+   "sha256": "aaf1eefcbedceb2b6b12cbb88b74d0ee321146d9bbe87b5f45731f4a680ecc49",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "npm registry @capacitor/preferences@7.0.2; sha256 here is of the lockfile integrity string (SHA-512 SRI JVCy0/oc6RsR...), verified by `npm ci`",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "npm-@capacitor-cli",
+   "kind": "dependency",
+   "sha256": "7369eedd63c5666ca3334cc2adcb9d9b60d6865364d5e524b655446c0c90353b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "npm registry @capacitor/cli@7.6.9; sha256 here is of the lockfile integrity string (SHA-512 SRI QBDEf38yBAFT...), verified by `npm ci`",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  },
+  {
+   "id": "npm-@capacitor-core",
+   "kind": "dependency",
+   "sha256": "19d63bf653082346040834077a7f7bfad56eb8bc7c96700aad4c572f083c2c4c",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "npm registry @capacitor/core@7.6.9; sha256 here is of the lockfile integrity string (SHA-512 SRI 4DOh/xySC9S5...), verified by `npm ci`",
+    "retrieved_utc": "2026-10-21T20:49:50Z",
+    "authenticated": true
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "app-npm-ci",
+   "argv": [
+    "npm",
+    "ci",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:49:50Z",
+   "log_sha256": "84560f6742d1ccedc46c42e68cc47d43966900d563e1cd5059dff39f4c4f9f6a",
+   "log_sanitised": true
+  },
+  {
+   "id": "cap-add-ios-spm",
+   "argv": [
+    "npx",
+    "cap",
+    "add",
+    "ios",
+    "--packagemanager",
+    "SPM"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:49:50Z",
+   "log_sha256": "054f95c876473a462eedde4e4b5522aff4e7de91010845b35f536f95707796ce",
+   "log_sanitised": true
+  },
+  {
+   "id": "cap-sync-ios",
+   "argv": [
+    "npx",
+    "cap",
+    "sync",
+    "ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:49:51Z",
+   "log_sha256": "c70efdd79657c6085351b9ae8cc8ee69eea008d1614b083eadd76602ebc6f499",
+   "log_sanitised": true
+  },
+  {
+   "id": "cap-version",
+   "argv": [
+    "npx",
+    "cap",
+    "--version"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:49:51Z",
+   "log_sha256": "8b7d135092609693caf302678052cdff32e711d09da74d28d2575a94f92551b4",
+   "log_sanitised": true
+  },
+  {
+   "id": "build-spm",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/capacitor/build.py",
+    "--sdks",
+    "$SDKS",
+    "--swift-bin",
+    "$SWIFT_BIN",
+    "--cache",
+    "$WORK.swiftpm-cache",
+    "--project",
+    "$WORK/app/ios/App/App.xcodeproj",
+    "--work",
+    "$WORK/w-main",
+    "--actool",
+    "$ACTOOL"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:49:52Z",
+   "log_sha256": "e6d2ddc43aa896e94a82434aa00d08e0c49a80f35fdcf6af9d3917c4ad62dde9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-plugin-preflight",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/capacitor/build.py",
+    "--sdks",
+    "$SDKS",
+    "--swift-bin",
+    "$SWIFT_BIN",
+    "--cache",
+    "$WORK.swiftpm-cache",
+    "--project",
+    "$WORK/neg-plugin/ios/App/App.xcodeproj",
+    "--work",
+    "$WORK/w-neg1",
+    "--plan-only"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:54:03Z",
+   "log_sha256": "46a7df921f608c1d7da14b3428a8c02d2f9b5ca6e82bc9096112a803efa7398f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-plugin-swiftpm",
+   "argv": [
+    "swift",
+    "package",
+    "--package-path",
+    "$WORK/neg-plugin/ios/App/CapApp-SPM",
+    "--cache-path",
+    "$WORK.swiftpm-cache",
+    "resolve"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:54:03Z",
+   "log_sha256": "56071d143e94a51f5116c9ed5897d4127f82f5ec6947b155b338c3b8cb3705ed",
+   "log_sanitised": true
+  },
+  {
+   "id": "app-pods-npm-ci",
+   "argv": [
+    "npm",
+    "ci",
+    "--ignore-scripts",
+    "--no-audit",
+    "--no-fund"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:54:04Z",
+   "log_sha256": "b19f1dd98302d2b29217c1aa4bdc3dcfee90ee073d5a116ccb8f400f0e51db9c",
+   "log_sanitised": true
+  },
+  {
+   "id": "cap-add-ios-cocoapods",
+   "argv": [
+    "npx",
+    "cap",
+    "add",
+    "ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:54:04Z",
+   "log_sha256": "0e2e0d2be44c8219eccd3cd4e9a93d14e5cbd3c4364eddfbc89847ca7b041986",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-cocoapods-template",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/capacitor/build.py",
+    "--sdks",
+    "$SDKS",
+    "--swift-bin",
+    "$SWIFT_BIN",
+    "--cache",
+    "$WORK.swiftpm-cache",
+    "--project",
+    "$WORK/app-pods/ios/App/App.xcodeproj",
+    "--work",
+    "$WORK/w-neg2",
+    "--plan-only"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:54:05Z",
+   "log_sha256": "a4babd8c813d406781574323c270df027bea9e250507ba7ce1dd66d601e91949",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-script-phase",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/capacitor/build.py",
+    "--sdks",
+    "$SDKS",
+    "--swift-bin",
+    "$SWIFT_BIN",
+    "--cache",
+    "$WORK.swiftpm-cache",
+    "--project",
+    "examples/xcodeproj-fixtures/App.xcodeproj",
+    "--work",
+    "$WORK/w-neg3"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:54:05Z",
+   "log_sha256": "bf09c1d4d4d924009d212762c8dbf7ac8d1fce6a5e1414319222348717c9b918",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-web-asset",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/capacitor/build.py",
+    "--sdks",
+    "$SDKS",
+    "--swift-bin",
+    "$SWIFT_BIN",
+    "--cache",
+    "$WORK.swiftpm-cache",
+    "--project",
+    "$WORK/neg-web/ios/App/App.xcodeproj",
+    "--work",
+    "$WORK/w-neg4",
+    "--cells",
+    "iphonesimulator",
+    "--actool",
+    "$ACTOOL"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T20:54:05Z",
+   "log_sha256": "c31ec4b4ddcf903199de803ea98c6ae92c2abf5b2cff6db7a2557c7c625e127e",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "app-iphoneos",
+   "path": "(scratch, not committed) w-main/iphoneos/out/App.app",
+   "sha256": "674c6cd18cee345f7430aba401af0c5e9a9021157cc3c90feffe7bd988431b5b"
+  },
+  {
+   "id": "app-iphonesimulator",
+   "path": "(scratch, not committed) w-main/iphonesimulator/out/App.app",
+   "sha256": "67ed0c6adafe589729683e5189d199388a506ee376938eb969f9f3968c60e4e7"
+  },
+  {
+   "id": "plan",
+   "path": "(scratch, not committed) w-main/plan.json",
+   "sha256": "f38921b8b2382409322d90afba78dbf7f1c7b33e852fc165fe0d16179aa6cb91"
+  },
+  {
+   "id": "report",
+   "path": "(scratch, not committed) w-main/report.json",
+   "sha256": "56219303ebead728fd09163b6c04048dddb861626ec8b3ea200943c22a85dd7f"
+  },
+  {
+   "id": "exe-iphoneos",
+   "path": "(scratch, not committed) w-main/iphoneos/out/App.app/App",
+   "sha256": "fec9f6fd93d455769a9ed9a938d5aa446e0a6280d5221126d0ba44e9d3c48153"
+  },
+  {
+   "id": "exe-iphonesimulator",
+   "path": "(scratch, not committed) w-main/iphonesimulator/out/App.app/App",
+   "sha256": "ec0f9ceafb4f2153b86829bfc5afceb3ba34eded0f9cce7bd236e16cbdc86668"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "app-npm-ci",
+    "cap-add-ios-spm",
+    "cap-sync-ios",
+    "cap-version",
+    "cap-add-ios-cocoapods"
+   ],
+   "output_ids": [
+    "plan"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "build-spm"
+   ],
+   "output_ids": [
+    "exe-iphoneos",
+    "exe-iphonesimulator"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "build-spm"
+   ],
+   "output_ids": [
+    "exe-iphoneos",
+    "exe-iphonesimulator"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "build-spm"
+   ],
+   "output_ids": [
+    "report"
+   ],
+   "reason": "public/, config files, Assets.car (actool stand-in) and both storyboards are done: Main.storyboard and LaunchScreen.storyboard are compiled by the ibtool stand-in (xib2nib, 3.INIX-352) to Main.storyboardc and LaunchScreen.storyboardc, so UIMainStoryboardFile and UILaunchStoryboardName name compiled storyboards in the bundle. Not compared with a real ibtool run of the whole app, and nothing loaded the nibs in UIKit"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "build-spm"
+   ],
+   "output_ids": [
+    "app-iphoneos",
+    "app-iphonesimulator"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned; signing is epic 8"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "nothing was run on a device or simulator"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no IPA or archive produced; out of scope"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-missing-plugin-preflight",
+   "stage": "source_inspection",
+   "description": "a missing plugin package fails with a clear diagnostic before any build",
+   "command_id": "neg-missing-plugin-preflight",
+   "expected_failure": "plugin package missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-plugin-swiftpm",
+   "stage": "compile",
+   "description": "SwiftPM itself refuses the package graph when a plugin is missing",
+   "command_id": "neg-missing-plugin-swiftpm",
+   "expected_failure": "cannot be accessed",
+   "result": "pass"
+  },
+  {
+   "id": "neg-cocoapods-template",
+   "stage": "source_inspection",
+   "description": "the CocoaPods template is refused with the reason (no pod install on Linux)",
+   "command_id": "neg-cocoapods-template",
+   "expected_failure": "CocoaPods project",
+   "result": "pass"
+  },
+  {
+   "id": "neg-script-phase",
+   "stage": "compile",
+   "description": "a Run Script phase fails the build instead of being skipped",
+   "command_id": "neg-script-phase",
+   "expected_failure": "needs migration",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-web-asset",
+   "stage": "packaging",
+   "description": "a bundle without public/index.html fails the Capacitor assertions",
+   "command_id": "neg-missing-web-asset",
+   "expected_failure": "FAIL capacitor: public/index.html is in the bundle",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "A Capacitor 7.6.9 SPM-template iOS project with two plugins (App, Preferences) was ingested, its Swift package graph resolved (binary Capacitor and Cordova XCFrameworks, plugin sources), compiled and linked on Linux for iOS device and simulator against the Xcode 27.0 SDKs, and assembled into unsigned .app bundles whose layout, public/ assets, capacitor.config.json, Info.plist and Mach-O platform pass the INIX-022 checker and Capacitor assertions. Storyboards are compiled by the ibtool stand-in, matched against real ibtool output for Main.storyboard only (3.INIX-352). Not shown: runtime (nothing loaded the nibs in UIKit), signing, the CocoaPods template (refused), Capacitor 6 and 8."
+ }
+}

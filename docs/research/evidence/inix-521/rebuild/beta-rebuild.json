@@ -1,0 +1,23 @@
+{
+ "compiler-rt": {
+  "source_commit": "33d4562f9d6134fe1d08f9537f2ecfbdc6c894e0",
+  "exit": 0,
+  "seconds": 137.9,
+  "log": "/var/tmp/inix-521/wk-beta/build/build-compiler-rt.log",
+  "tail": [
+   "-- Installing: /var/tmp/inix-521/wk-beta/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_tvos.a",
+   "-- Installing: /var/tmp/inix-521/wk-beta/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_xrossim.a",
+   "-- Installing: /var/tmp/inix-521/wk-beta/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_xros.a"
+  ]
+ },
+ "swift-build": {
+  "exit": null,
+  "seconds": 0,
+  "skipped": "swift-build: 0007-SWBCore-find-bitcode_strip-on-the-executable-search-p.patch no longer applies"
+ },
+ "swift-build-driver": {
+  "exit": null,
+  "seconds": 0,
+  "skipped": "swift-build: 0007-SWBCore-find-bitcode_strip-on-the-executable-search-p.patch no longer applies"
+ }
+}

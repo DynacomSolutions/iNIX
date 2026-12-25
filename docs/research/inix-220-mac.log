@@ -1,0 +1,59 @@
+=====INIX-220-RESULTS-BEGIN=====
+--- codesign --verify --deep --strict --verbose=4 Payload/ResApp.app
+Payload/ResApp.app: valid on disk
+Payload/ResApp.app: satisfies its Designated Requirement
+rc=0
+--- codesign -d -vvv (certificate chain and flags)
+Identifier=dev.inix.throwaway
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=1014 flags=0x0(none) hashes=21+7 location=embedded
+Signature size=4798
+Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Info.plist entries=26
+TeamIdentifier=EXAMPLE001
+Sealed Resources version=2 rules=10 files=13
+rc=0
+--- codesign -d --entitlements -
+{
+  "application-identifier" => "EXAMPLE001.dev.inix.throwaway"
+  "beta-reports-active" => true
+  "com.apple.developer.team-identifier" => "EXAMPLE001"
+  "get-task-allow" => false
+  "keychain-access-groups" => [
+    0 => "EXAMPLE001.*"
+    1 => "com.apple.token"
+  ]
+}
+rc=0
+--- security cms -D (embedded profile)
+rc=0
+Name: Dynacom iNIX Throwaway App Store 
+UUID: a0c43698-7273-4fd7-8c27-f51a05048043 
+TeamIdentifier: 1 
+ExpirationDate: 2027-10-22T04:58:05Z 
+Platform: 3 
+Entitlements: application-identifier beta-reports-active com.apple.developer.team-identifier get-task-allow keychain-access-groups 
+ProvisionedDevices: prof.plist: Could not extract value, error: No value at that key path or invalid key path: ProvisionedDevices 
+ProvisionsAllDevices: prof.plist: Could not extract value, error: No value at that key path or invalid key path: ProvisionsAllDevices 
+--- profile certificate = signing certificate
+subject=UID=EXAMPLE001, CN=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001), OU=EXAMPLE001, O=Dynacom Solutions Ltd, C=US
+notAfter=Oct 22 04:58:05 2027 GMT
+leaf certificate of the signature equals the profile certificate
+--- altool --validate-app
+Running altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...
+2026-10-22 08:34:15.465  INFO: [ContentDelivery.Uploader.10119A8B0] 
+==========================================
+VERIFY SUCCEEDED with no errors
+==========================================
+{
+  "details" : {
+  },
+  "os-version" : "Version 26.0 (Build 25A354)",
+  "success-message" : "No errors validating archive at '<runner-temp>/inix-220-real-ios.ipa'.",
+  "tool-path" : "/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources",
+  "tool-version" : "26.0.18 (170018)"
+}
+rc=0
+=====INIX-220-RESULTS-END=====

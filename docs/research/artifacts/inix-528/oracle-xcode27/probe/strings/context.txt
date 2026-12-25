@@ -1,0 +1,575 @@
+=== context of texture-content-intent
+BNDL
+CFBundleIdentifier
+com.apple.dt.IDE.IB.%@
+CFBundleVersion
+CFBundleName
+Unable to generate bundle Info.Plist at %@
+BOOL IBICCreateTemporaryBundleInfoPlist(NSString *__strong, NSString *__strong, NSError *__autoreleasing *)
+--export-build-intermediary
+fully-specialize-for
+Icon export exited with status %ld, signal %ld
+Could not locate icontool.
+diagnostics
+severity
+title
+%@ %@
+%@ - %@
+error
+warning
+notice
+void IBICIngestIcontoolDiagnostics(NSData *__strong, IBICSyncResult *__strong, NSString *__strong)
+Unknown icontool diagnostic severity: %@
+Incomplete diagnostic: %@
+Failed to parse icontool JSON output. Output was: %@. Input file was: %@.
+Failed to parse icontool JSON output. Output could not be read as UTF-8. Input file was: %@.
+Icon validation failed.
+AssetCatalogFoundation.IBICSchemaProvider
++[IBICAbstractStickerItem classNameComponents]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/Stickers/IBICAbstractStickerItem.m
++[IBICAbstractTextureSet allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+self != [IBICAbstractTextureSet class]
+childrenToTextureFormats
+textureOrigin
+textureContentIntent
++[IBICAbstractTextureSet slotClass]
+origin
+interpretation
+pixel-format
+textures
+texture-origin
+texture-content-intent
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+self != [IBICAbstractTextureSetRepIdentifier class]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
+Inherited abstract method is not implemented and should be unreachable
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+self != [IBICAbstractTextureSetRepSlot class]
++[IBICAbstractTextureSetRepSlot assetSetClass]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICAddMutator initWithItem:parent:atOptionalIndex:namingStrategy:stategyOptions:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICAddMutator.m
+item
+[item isKindOfClass:[IBICAbstractCatalogItem class]]
+[parent isKindOfClass:[IBICAbstractCatalogItem class]]
+-[IBICAddMutator applyToModel]
+_fileURL
+No place to write %@ for %@
+-[IBICAddMutator applyToDiskWithCompletionHandler:]_block_invoke
+Add item
+<%@: %p item="%@" parent="%@" explicitFileName="%@" namingStrategy="%ld" optionalIndex="%@">
+AppIcon
+appiconset
+size
+360x216
+380x228
+app-icon-set
+XCAppIcon
+v24@?0@"IBICAppIconSetRepSlot"8^B16
+app-icon-set-rep
+Any Appearance
+@"IBICSlot"16@?0@"IBICSlot"8
++[IBICAppearance componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICAppearance.m
++[IBICAppearance contentsJSONKey]
+appearance
+Theme
+coreUIValue
+AppearanceSpec %@
+=== context of texture-origin
+CFBundlePackageType
+BNDL
+CFBundleIdentifier
+com.apple.dt.IDE.IB.%@
+CFBundleVersion
+CFBundleName
+Unable to generate bundle Info.Plist at %@
+BOOL IBICCreateTemporaryBundleInfoPlist(NSString *__strong, NSString *__strong, NSError *__autoreleasing *)
+--export-build-intermediary
+fully-specialize-for
+Icon export exited with status %ld, signal %ld
+Could not locate icontool.
+diagnostics
+severity
+title
+%@ %@
+%@ - %@
+error
+warning
+notice
+void IBICIngestIcontoolDiagnostics(NSData *__strong, IBICSyncResult *__strong, NSString *__strong)
+Unknown icontool diagnostic severity: %@
+Incomplete diagnostic: %@
+Failed to parse icontool JSON output. Output was: %@. Input file was: %@.
+Failed to parse icontool JSON output. Output could not be read as UTF-8. Input file was: %@.
+Icon validation failed.
+AssetCatalogFoundation.IBICSchemaProvider
++[IBICAbstractStickerItem classNameComponents]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/Stickers/IBICAbstractStickerItem.m
++[IBICAbstractTextureSet allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+self != [IBICAbstractTextureSet class]
+childrenToTextureFormats
+textureOrigin
+textureContentIntent
++[IBICAbstractTextureSet slotClass]
+origin
+interpretation
+pixel-format
+textures
+texture-origin
+texture-content-intent
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+self != [IBICAbstractTextureSetRepIdentifier class]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
+Inherited abstract method is not implemented and should be unreachable
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+self != [IBICAbstractTextureSetRepSlot class]
++[IBICAbstractTextureSetRepSlot assetSetClass]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICAddMutator initWithItem:parent:atOptionalIndex:namingStrategy:stategyOptions:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICAddMutator.m
+item
+[item isKindOfClass:[IBICAbstractCatalogItem class]]
+[parent isKindOfClass:[IBICAbstractCatalogItem class]]
+-[IBICAddMutator applyToModel]
+_fileURL
+No place to write %@ for %@
+-[IBICAddMutator applyToDiskWithCompletionHandler:]_block_invoke
+Add item
+<%@: %p item="%@" parent="%@" explicitFileName="%@" namingStrategy="%ld" optionalIndex="%@">
+AppIcon
+appiconset
+size
+360x216
+380x228
+app-icon-set
+XCAppIcon
+v24@?0@"IBICAppIconSetRepSlot"8^B16
+app-icon-set-rep
+Any Appearance
+@"IBICSlot"16@?0@"IBICSlot"8
++[IBICAppearance componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICAppearance.m
++[IBICAppearance contentsJSONKey]
+appearance
+Theme
+coreUIValue
+=== context of pixel-format
+LSMinimumSystemVersion
+12.3
+CFBundlePackageType
+BNDL
+CFBundleIdentifier
+com.apple.dt.IDE.IB.%@
+CFBundleVersion
+CFBundleName
+Unable to generate bundle Info.Plist at %@
+BOOL IBICCreateTemporaryBundleInfoPlist(NSString *__strong, NSString *__strong, NSError *__autoreleasing *)
+--export-build-intermediary
+fully-specialize-for
+Icon export exited with status %ld, signal %ld
+Could not locate icontool.
+diagnostics
+severity
+title
+%@ %@
+%@ - %@
+error
+warning
+notice
+void IBICIngestIcontoolDiagnostics(NSData *__strong, IBICSyncResult *__strong, NSString *__strong)
+Unknown icontool diagnostic severity: %@
+Incomplete diagnostic: %@
+Failed to parse icontool JSON output. Output was: %@. Input file was: %@.
+Failed to parse icontool JSON output. Output could not be read as UTF-8. Input file was: %@.
+Icon validation failed.
+AssetCatalogFoundation.IBICSchemaProvider
++[IBICAbstractStickerItem classNameComponents]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/Stickers/IBICAbstractStickerItem.m
++[IBICAbstractTextureSet allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+self != [IBICAbstractTextureSet class]
+childrenToTextureFormats
+textureOrigin
+textureContentIntent
++[IBICAbstractTextureSet slotClass]
+origin
+interpretation
+pixel-format
+textures
+texture-origin
+texture-content-intent
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+self != [IBICAbstractTextureSetRepIdentifier class]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
+Inherited abstract method is not implemented and should be unreachable
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+self != [IBICAbstractTextureSetRepSlot class]
++[IBICAbstractTextureSetRepSlot assetSetClass]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICAddMutator initWithItem:parent:atOptionalIndex:namingStrategy:stategyOptions:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICAddMutator.m
+item
+[item isKindOfClass:[IBICAbstractCatalogItem class]]
+[parent isKindOfClass:[IBICAbstractCatalogItem class]]
+-[IBICAddMutator applyToModel]
+_fileURL
+No place to write %@ for %@
+-[IBICAddMutator applyToDiskWithCompletionHandler:]_block_invoke
+Add item
+<%@: %p item="%@" parent="%@" explicitFileName="%@" namingStrategy="%ld" optionalIndex="%@">
+AppIcon
+appiconset
+size
+360x216
+380x228
+app-icon-set
+XCAppIcon
+v24@?0@"IBICAppIconSetRepSlot"8^B16
+app-icon-set-rep
+Any Appearance
+@"IBICSlot"16@?0@"IBICSlot"8
++[IBICAppearance componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICAppearance.m
++[IBICAppearance contentsJSONKey]
+appearance
+=== context of mipmap-level
+-[IBICAbstractCatalogItem(IBICManifestArchivistDelegate) manifestArchivist:slotForChild:]
+If you return a value from manifestArchivistSlotClassForChildren:, you must override -%@
+-[IBICAbstractCatalogItem(IBICManifestArchivistDelegate) manifestArchivist:conflictStateForChild:]
+-[IBICAbstractCatalogItem(IBICManifestArchivistDelegate) manifestArchivist:setSlot:forChild:]
+-[IBICAbstractCatalogItem(IBICManifestArchivistDelegate) manifestArchivist:setConflictState:forChild:]
+v40@?0#8@"IBICSlotComponent"16@"NSString"24^B32
+Unknown %@ value "%@"
+boolean
+q24@?0@"IBICAbstractCatalogItem"8@"IBICAbstractCatalogItem"16
++[IBICSlotComponent(IBICManifestArchivist) groupingKeyForManifestArchiving]
++[IBICSlotComponent(IBICManifestArchivist) groupedAttributeValueForManifestArchiving]
+-[IBICManifestChildPropertyMutator initWithChildItem:andValue:forKeyPath:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICManifestChildPropertyMutator.m
+!({ typeof(keyPath) _va = (keyPath); typeof(@"fileName") _vb = (@"fileName"); (BOOL)((_va == _vb) || (_va && _vb && [_va isEqual:_vb])); })
+Use the move mutator to change the file name.
+-[IBICManifestChildPropertyMutator applyToModel]
+({ typeof(_keyPath) _va = (_keyPath); typeof(@"assetData") _vb = (@"assetData"); (BOOL)((_va == _vb) || (_va && _vb && [_va isEqual:_vb])); })
+[_childItem fileName]
+-[IBICManifestChildPropertyMutator addAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator removeAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator modifyAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator applyToDiskWithCompletionHandler:]_block_invoke
+Modify %@
+-[IBICManifestPropertyMutator initWithItem:andValue:forKeyPath:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICManifestPropertyMutator.m
+-[IBICManifestPropertyMutator initWithItem:propertyName:value:getter:setter:]
+[item manifestFileName]
+This item doesn't use a manifest
+-[IBICManifestPropertyMutator applyToDiskWithCompletionHandler:]_block_invoke
++[IBICMemoryClass componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMemoryClass.m
++[IBICMemoryClass setComponentID:]
+-[IBICMemoryClass componentID]
+memory
+Memory Class
+memoryClass
++[IBICMipmapLevel componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
++[IBICMipmapLevel setComponentID:]
+-[IBICMipmapLevel componentID]
+mipmap-level
+Mipmap Level
+level
+Base
+MipmapLevel-%ld
+base
+mipmap-level-%ld
+Level %ld
+levelMode
+level-mode
+levels
+MipmappedImage
+mipmapset
+mipmap
+mipmap-set
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+fixed
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+mipmap-set-rep
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
++[IBICModelSet defaultInstanceForIdioms:enforceStrictIdioms:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSet.m
+model
+modelset
+Model
+model-set
+IBICDocumentTests
++[IBICModelSet(ContentGeneration) createDefaultInstancesForUnitTesting]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Content Generation/IBICModelSetContentGeneration.m
+[fileTypes count] != 0
+Expected file types for %@, but found none.
+test
+data != ((void *)0)
+Couldn't find model data for file type "%@" at path "%@"
+model-set-rep
+-[IBICModelSetRep fullyQualifiedRelativePathForFileWriter]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSetRep.m
++[IBICModelSetRepSlot genesisSlotsForSlots:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSetRepSlot.m
+=== context of texture-set
+Duplicate file names: %@
+Failed to read file attributes for "%@"
+v24@?0*8q16
+BOOL IBICFileSystemAttributesAtPath(NSString *__strong, IBICFileStructureSnapshotAttributes *, NSError *__autoreleasing *)
++[IBICFileStructureSnapshot snapshotOfPath:error:]
+%*s<%@: %p filename=%@ modificationDate="%@" %@>
+isDirectory=YES
+.png
+.jpg
+.jpeg
+.pdf
+.imageset
+imageset
+.json
+json
+com.adobe.pdf
+com.compuserve.gif
+com.ilm.openexr-image
+public.geometry-definition-format
+public.alembic
+public.standard-tesselated-geometry-format
+public.polygon-file-format
+com.pixar.universal-scene-description
+org.khronos.collada.digital-asset-exchange
+com.apple.scenekit.scene
+com.apple.scenekit.scene.zip
+public.svg-image
+public.avic
+public.heic
+public.heif
+com.apple.arkit.arobject
+-[IBICFileType initWithIdentifier:title:extensions:renderThumbnailWithImageIO:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/IBICFileType.m
+extensions.count
+Must specify 1+ extensions for '%@'
+allLowercase
+<%@: %p title="%@" identifier="%@">
+renderThumbnailWithImageIO
+textureset
+Texture
+texture-set
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
+provides-namespace
+providesNamespace
+New Folder
+bool
+folder
+-[IBICFolder folderForFileName:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/Folder/IBICFolder.m
+![fileName hasSuffix:@".imageset"]
+That's an imageset name.
+-[IBICFolder imageSetWithFileName:]
+[fileName hasSuffix:@".imageset"]
+That's not an imageset name.
+XCFolder
+XCNamingFolder
+XCCompressedFolder
+q20@?0@"IBICAbstractCatalogItem"8S16
+__kindof IBICSlottedAssetRep * _Nullable IBICBestChildMatchingVariant(IBICPlatform *__strong _Nonnull, IBICSlottedAsset *__strong _Nonnull, NSDictionary<Class,__kindof IBICSlotComponent *> *__strong _Nonnull)
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/IBICFunctions.m
+({ BOOL allMatch = __objc_yes; for (IBICAbstractCatalogItem *item in ([object children])) if (!allMatch) { break; } else { allMatch = !!([item conformsToProtocol:@protocol(IBICVariantObject)]); } allMatch; })
+We can only do variant selection on objects whose children conform to the IBICVariantObject protocol: %@
+B16@?0@"<IBICVariantObject>"8
+void IBICFilterRepsByMaskingFallbackSlotsWithDeviceSpecificSlots(NSMutableDictionary<IBICSlot *,IBICAbstractCatalogItem *> *__strong _Nonnull, IBICSchema *__strong _Nonnull, NSString *__strong _Nonnull, NSSet<IBICIdiom *> *__strong _Nonnull, NSArray<IBICIdiom *> *__strong _Nonnull)
+[idiomFallbackOrder count] > 0
+B16@?0@"IBICIdiom"8
+NSSet<id<IBICVariantObject>> * _Nonnull IBICFilterObjectsForVariantSelection(NSSet<id<IBICVariantObject>> *__strong _Nonnull, NSString *__strong _Nonnull, NSSet<IBICIdiom *> *__strong _Nonnull, NSArray<IBICIdiom *> *__strong _Nonnull)
+[slot isKindOfClass:[slotClass class]]
+@16@?0@"<IBICVariantObject>"8
++[IBICGraphicsFeatureSet componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICGraphicsFeatureSet.m
++[IBICGraphicsFeatureSet setComponentID:]
+-[IBICGraphicsFeatureSet componentID]
+graphicsFeatureSet
+capability
+Graphics Feature Set
+graphicsFeatureSetClass
++[IBICHeightClass componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICHeightClass.m
+=== context of cubetextureset
+@16@?0@"IBICIconStudioAppearance"8
+NSArray<TDNamedAssetImportInfo *> *IBICIconStackCommonCreateNamedAssetImportInfos(IBICAbstractCatalogItem *__strong, IBICCatalogCompilerOptions *__strong, NSSet<IBICAbstractCatalogItem *> *__strong, NSError *__autoreleasing *)
+TDNamedAssetImportInfo *IBICCreateSingleNamedAssetImportInfoForIconStackItem(IBICAbstractCatalogItem *__strong, IBICIconStackPropertySlot *__strong, IBICCatalogCompilerOptions *__strong, NSSet<IBICAbstractCatalogItem *> *__strong, NSError *__autoreleasing *)
+IBICCUIShadowStyle IBICCUIShadowStyleForIconStackShadowKind(IBICIconStackShadowKind)
+IBICCUISpecularPlacement IBICCUISpecularPlacementForIconStackSpecularPlacement(IBICIconStackSpecularPlacement)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+com.apple.CoreThemeDefinition
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSInteger IBICCoreUICubeFaceForCubeFace(IBICCubeFaceValue)
++[IBICCoreThemeDocumentImageIDGenerator mapImageNamesToIDs:collisionCount:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Compiler/IBICCoreThemeDocumentImageIDGenerator.m
+[names count] <= 32767
+void IBValidateHashedNames(NSSet *__strong, NSDictionary *__strong)
+[identifiers count] == [names count]
+Different number of names and identifiers: %@, %@
+hash
+![used containsObject:hash]
+CUIRenditionType IBICCoreUIRenditionTypeForResizingBehavior(IBICImageResizingBehavior *__strong)
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Compiler/IBICCoreUISupport.m
+CUIImageResizingMode IBICCoreUIResizingModeForResizingBehavior(IBICImageResizingBehavior *__strong)
+_CUIThemeTemplateRenderingMode IBICCoreUITemplateRenderingModeForTemplateRenderingIntent(IBICTemplateRenderingIntent)
+_CUIThemeVectorGlyphRenderingMode IBICCoreUIVectorGlyphRenderingModeForVectorGlyphRenderingMode(IBICVectorGlyphRenderingMode)
+Ultralight
+Thin
+Light
+Medium
+Semibold
+Bold
+Heavy
+Small
+Large
+Unspecified
++[IBICCubeFace componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICCubeFace.m
++[IBICCubeFace setComponentID:]
+-[IBICCubeFace componentID]
+cube-face
+Cube Face
+[-+][xXyYzZ]([^a-zA-Z]|$)
+face
+cubetextureset
+cube
+texture
+Cube Texture
+cube-texture-set
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
+All Scales
+Any Memory
+Any Graphics
++[IBICDataSet defaultInstanceForIdioms:enforceStrictIdioms:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Data/IBICDataSet.m
+dataset
+Data
+universal-type-identifier
+data-set
+rep.bytes
+universalTypeIdentifier
+<Empty>
+data-set-rep
+-[IBICDataSetRep fullyQualifiedRelativePathForFileWriter]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Data/IBICDataSetRep.m
+![[self slot] hasUnknownComponentIdentifier]
+Contents.json
++[IBICDataSetRepSlot genesisSlotsForSlots:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Data/IBICDataSetRepSlot.m
+-[IBICDataSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICDetailAreaGroupPathComponent initWithSlotComponents:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/IBICDetailAreaGroupPath.m
+%@ should be an instance conforming to %@, but it is nil
+IBICDetailAreaPathComponent
+[object conformsToProtocol:@protocol(IBICDetailAreaPathComponent)]
+@16@?0@"NSObject<IBICDetailAreaPathComponent>"8
+%@.%@
+IBIC
+@16@?0@"NSSet"8
+-[IBICDetailAreaGroupPath initWithComponents:]
+[object isKindOfClass:[IBICDetailAreaGroupPathComponent class]]
+[components count] >= 1
+<%@: %p components="%@">
+=== context of mipmapset
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICManifestChildPropertyMutator.m
+!({ typeof(keyPath) _va = (keyPath); typeof(@"fileName") _vb = (@"fileName"); (BOOL)((_va == _vb) || (_va && _vb && [_va isEqual:_vb])); })
+Use the move mutator to change the file name.
+-[IBICManifestChildPropertyMutator applyToModel]
+({ typeof(_keyPath) _va = (_keyPath); typeof(@"assetData") _vb = (@"assetData"); (BOOL)((_va == _vb) || (_va && _vb && [_va isEqual:_vb])); })
+[_childItem fileName]
+-[IBICManifestChildPropertyMutator addAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator removeAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator modifyAssetDataReturningError:]
+-[IBICManifestChildPropertyMutator applyToDiskWithCompletionHandler:]_block_invoke
+Modify %@
+-[IBICManifestPropertyMutator initWithItem:andValue:forKeyPath:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICManifestPropertyMutator.m
+-[IBICManifestPropertyMutator initWithItem:propertyName:value:getter:setter:]
+[item manifestFileName]
+This item doesn't use a manifest
+-[IBICManifestPropertyMutator applyToDiskWithCompletionHandler:]_block_invoke
++[IBICMemoryClass componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMemoryClass.m
++[IBICMemoryClass setComponentID:]
+-[IBICMemoryClass componentID]
+memory
+Memory Class
+memoryClass
++[IBICMipmapLevel componentID]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
++[IBICMipmapLevel setComponentID:]
+-[IBICMipmapLevel componentID]
+mipmap-level
+Mipmap Level
+level
+Base
+MipmapLevel-%ld
+base
+mipmap-level-%ld
+Level %ld
+levelMode
+level-mode
+levels
+MipmappedImage
+mipmapset
+mipmap
+mipmap-set
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+fixed
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+mipmap-set-rep
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
++[IBICModelSet defaultInstanceForIdioms:enforceStrictIdioms:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSet.m
+model
+modelset
+Model
+model-set
+IBICDocumentTests
++[IBICModelSet(ContentGeneration) createDefaultInstancesForUnitTesting]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Content Generation/IBICModelSetContentGeneration.m
+[fileTypes count] != 0
+Expected file types for %@, but found none.
+test
+data != ((void *)0)
+Couldn't find model data for file type "%@" at path "%@"
+model-set-rep
+-[IBICModelSetRep fullyQualifiedRelativePathForFileWriter]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSetRep.m
++[IBICModelSetRepSlot genesisSlotsForSlots:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Models/IBICModelSetRepSlot.m
+-[IBICModelSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICMoveMutator initWithItem:destinationParent:namingStrategy:stategyOptions:]
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Mutators/IBICMoveMutator.m
+[item parent]
+It's not an add if the item isn't already in a parent.
+-[IBICMoveMutator isNoOp]
+-[IBICMoveMutator applyToModel]
+-[IBICMoveMutator applyMoveOrCopyReturningError:]
+-[IBICMoveMutator applyToDiskWithCompletionHandler:]_block_invoke
+(BOOL)((!(_sourcePath)) == (!(_destinationPath)))
+-[IBICMoveMutator inverseMutator]
+Move item
+

@@ -1,0 +1,4016 @@
+{
+ "toolchain": {
+  "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e": "Metal Developer Tools 6.2 for Windows (metal 32023.850)"
+ },
+ "texture": [
+  {
+   "id": "bc6u-hdr",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "ramp.hdr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-hdr.ktx2",
+    "sha256": "0bb42f4591ca96a83110e5a89f55ff770d3f69a18784705aa9f37d9c15bc8ebe",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc6u-exr32",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-exr32.ktx2",
+    "sha256": "b0454891770b16d5bec9c01bdfdf0c14135a645d6153314b67e67e88023ba8b2",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc6u-exr16",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "ramp16.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-exr16.ktx2",
+    "sha256": "b0454891770b16d5bec9c01bdfdf0c14135a645d6153314b67e67e88023ba8b2",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc6u-ispc",
+   "args": [
+    "--compression_format=BC6U",
+    "--compressor=ISPC"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-ispc.ktx2",
+    "sha256": "b5840d134e4f645d83b137aa0c3a1cfccc326092d073396196c5b95e813bc005",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc6s-exr",
+   "args": [
+    "--compression_format=BC6S"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6s-exr.ktx2",
+    "sha256": "60dd1a9b0d7ac702f4bb8d4e4ad79f7d76cf5cb0693b7f1645095e8b9135d35e",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 144,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "astc4x4hdr-exr",
+   "args": [
+    "--compression_format=ASTC4x4_HDR"
+   ],
+   "inputs": [
+    "ramp16.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "astc4x4hdr-exr.ktx2",
+    "sha256": "7968e15b8f1c29b3df157f2385eb6930d6d159262d78df129906725e6ccd69aa",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 1000066000,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "astc6x6hdr-hdr",
+   "args": [
+    "--compression_format=ASTC6x6_HDR"
+   ],
+   "inputs": [
+    "ramp.hdr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "astc6x6hdr-hdr.ktx2",
+    "sha256": "6c823cd055ad4269af65980a4727bd3183ea9ee65978fa7aaa8374a9e3406fbf",
+    "size": 3216,
+    "kept": true
+   },
+   "header": {
+    "vk": 1000066004,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "astc12x12hdr",
+   "args": [
+    "--compression_format=ASTC12x12_HDR"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "astc12x12hdr.ktx2",
+    "sha256": "bfd1cf8b3dbf59118f5fd5f4b79098521830001d23e7ff8b493845ede40e6311",
+    "size": 1296,
+    "kept": true
+   },
+   "header": {
+    "vk": 1000066013,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc6u-from-ldr",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-from-ldr.ktx2",
+    "sha256": "2a015ce969e1ffbe13233c7f585ef785acdca375f207770ea7997fb531faebba",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "rgba32-from-exr",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA32"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "rgba32-from-exr.ktx2",
+    "sha256": "d9fc291dc6e7fb698fd9001176d1063c3a1afebd7975ce16b43cf42d4c394970",
+    "size": 87856,
+    "kept": true
+   },
+   "header": {
+    "vk": 109,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "rgba16-from-exr",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA16"
+   ],
+   "inputs": [
+    "ramp16.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "rgba16-from-exr.ktx2",
+    "sha256": "968b6339294604df426846dd532014343ef38812c63e974133caa9b63a6763e1",
+    "size": 44168,
+    "kept": true
+   },
+   "header": {
+    "vk": 97,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc7-from-float",
+   "args": [
+    "--compression_format=BC7"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [
+    "BC7 from a float source (.exr, .hdr) fails with exit 3 and no message; use BC6U or ASTC HDR, or --rgbm_encoding"
+   ],
+   "rc": 3,
+   "failed": "exit code 3",
+   "log": ""
+  },
+  {
+   "id": "bc7-npot",
+   "args": [
+    "--compression_format=BC7"
+   ],
+   "inputs": [
+    "npot.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc7-npot.ktx2",
+    "sha256": "8ef46eafbed32b7e33bef4e47aed517f76f021fe0c791987f591a3b98b442a20",
+    "size": 10896,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 100,
+    "h": 75,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "astc6x6-npot",
+   "args": [
+    "--compression_format=ASTC6x6"
+   ],
+   "inputs": [
+    "npot.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "astc6x6-npot.ktx2",
+    "sha256": "60272eeb482b38ab339b8cca23de407e6e82ece16a1be6fc1d1dfab1553d23c2",
+    "size": 5344,
+    "kept": true
+   },
+   "header": {
+    "vk": 165,
+    "w": 100,
+    "h": 75,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "etc2-npot",
+   "args": [
+    "--compression_format=ETC2_RGB8"
+   ],
+   "inputs": [
+    "npot.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "etc2-npot.ktx2",
+    "sha256": "0af216b2294cf26e1434cc48bc42c696241b6226771e00fc6b39b283404bc1fb",
+    "size": 5672,
+    "kept": true
+   },
+   "header": {
+    "vk": 147,
+    "w": 100,
+    "h": 75,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "npot-roundmode",
+   "args": [
+    "--compression_format=BC7",
+    "--resize_round_mode=NextPowerOfTwo"
+   ],
+   "inputs": [
+    "npot.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "npot-roundmode.ktx2",
+    "sha256": "5f1c14ae44d7a25475d062ea3f36ae4ae5cc9264bb33274a120bbd00265a720b",
+    "size": 10928,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 100,
+    "h": 75,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "max-extent-32",
+   "args": [
+    "--compression_format=BC7",
+    "--max_extent=32"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "max-extent-32.ktx2",
+    "sha256": "0eb59d2a05ee87702ffebe45a722fbc1f654f0d340db06d1d2e53dc6afa808bf",
+    "size": 1824,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 32,
+    "h": 32,
+    "levels": 6,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "big-bc7",
+   "args": [
+    "--compression_format=BC7",
+    "--compression_quality=Fastest"
+   ],
+   "inputs": [
+    "big.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "big-bc7.ktx2",
+    "sha256": "4772a66b40c235ba12ebaf6240d7021e6171dfecb50fb4fac94833e0ecde0a55",
+    "size": 2097760,
+    "kept": false
+   },
+   "header": {
+    "vk": 145,
+    "w": 1536,
+    "h": 1024,
+    "levels": 11,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "big-astc8",
+   "args": [
+    "--compression_format=ASTC8x8",
+    "--compression_quality=Fastest"
+   ],
+   "inputs": [
+    "big.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "big-astc8.ktx2",
+    "sha256": "033db663f87c8b95b75947e001262bc9ee736151334fa41bb159dff7d6141cc3",
+    "size": 524912,
+    "kept": false
+   },
+   "header": {
+    "vk": 171,
+    "w": 1536,
+    "h": 1024,
+    "levels": 11,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "big-bc1-stb",
+   "args": [
+    "--compression_format=BC1",
+    "--compressor=STB"
+   ],
+   "inputs": [
+    "big.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "big-bc1-stb.ktx2",
+    "sha256": "d9490ff9928f30fd3c0e07ee334ffa4c71ca3a882119a769d43d5f35f8951081",
+    "size": 1049128,
+    "kept": false
+   },
+   "header": {
+    "vk": 133,
+    "w": 1536,
+    "h": 1024,
+    "levels": 11,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "normal-bc5",
+   "args": [
+    "--compression_format=BC5",
+    "--normal_map"
+   ],
+   "inputs": [
+    "normal.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "normal-bc5.ktx2",
+    "sha256": "566a4a4a5f2acb28de7589edc9823aa4f27c81f0533e9d62dda9fde25002dda8",
+    "size": 5968,
+    "kept": true
+   },
+   "header": {
+    "vk": 141,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "normal-astc4x4",
+   "args": [
+    "--compression_format=ASTC4x4",
+    "--normal_map"
+   ],
+   "inputs": [
+    "normal.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "normal-astc4x4.ktx2",
+    "sha256": "199eb955c3bcdf8fc2c3fcbfd6432f9e432dcfbce6ebcb2ae9e7d7339156b705",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 157,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "build-mips-rgba8",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--build_mips"
+   ],
+   "inputs": [
+    "mip0.png",
+    "mip1.png",
+    "mip2.png",
+    "mip3.png",
+    "mip4.png",
+    "mip5.png",
+    "mip6.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "build-mips-rgba8.ktx2",
+    "sha256": "7e8893651fe3957ad32cb0d0eb3b12b18ae67e0e7dbe5b5436e7d5065f8cdd1d",
+    "size": 22316,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "build-mips-bc7",
+   "args": [
+    "--compression_format=BC7",
+    "--build_mips"
+   ],
+   "inputs": [
+    "mip0.png",
+    "mip1.png",
+    "mip2.png",
+    "mip3.png",
+    "mip4.png",
+    "mip5.png",
+    "mip6.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "build-mips-bc7.ktx2",
+    "sha256": "621afc54d9c62b587f8229c085d2d86435656e2f969824e89d879b4beca96d5b",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "max-mipmaps-3",
+   "args": [
+    "--compression_format=BC7",
+    "--max_mipmaps=3"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "max-mipmaps-3.ktx2",
+    "sha256": "717d2ce256e792f7c56f0172431e0c1e1584ab6a2a5115b7cda9749de9bfdf8f",
+    "size": 5744,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 3,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "alpha-premultiply",
+   "args": [
+    "--compression_format=BC7",
+    "--alpha_mode=Premultiply"
+   ],
+   "inputs": [
+    "alpha.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "alpha-premultiply.ktx2",
+    "sha256": "22893300d43d84bf176504a435516dd3973131074729df643b5d08d348511c98",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "alpha-coverage",
+   "args": [
+    "--compression_format=ASTC4x4",
+    "--alpha_to_coverage",
+    "--alpha_mode=Preserve"
+   ],
+   "inputs": [
+    "alpha.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "alpha-coverage.ktx2",
+    "sha256": "3073ea257028175c405a8dcbca539f991761c192febba71c5911c69afaa8404a",
+    "size": 5984,
+    "kept": true
+   },
+   "header": {
+    "vk": 157,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "alpha-weight",
+   "args": [
+    "--compression_format=BC7",
+    "--alpha_weight",
+    "--alpha_mode=Preserve"
+   ],
+   "inputs": [
+    "alpha.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "alpha-weight.ktx2",
+    "sha256": "e1c94a9e8a857809c08bac1dd49c649f8221bf6b6317939060c04ed54ed46eff",
+    "size": 5968,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "gamut-p3",
+   "args": [
+    "--compression_format=BC7",
+    "--gamut_in=DisplayP3"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "gamut-p3.ktx2",
+    "sha256": "57f4c72e86ee3b293da9bb9d15ca2ea5330225b922eb13ed003c08c50bc8b627",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "gamut-srgb",
+   "args": [
+    "--compression_format=BC7",
+    "--gamut_in=sRGB"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "gamut-srgb.ktx2",
+    "sha256": "52089532543474e955239b9d30a69498c64872535fe1a8ad5274855d630804c3",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "gamma-srgb",
+   "args": [
+    "--compression_format=BC7",
+    "--gamma_in=sRGB",
+    "--gamma_out=sRGB"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "gamma-srgb.ktx2",
+    "sha256": "1917501929c135a84d2e9c9eb2b108b68c16de8a0d46689d2837ada9a6aae154",
+    "size": 5968,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "srgb-format",
+   "args": [
+    "--compression_format=BC7",
+    "--srgb_format"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "srgb-format.ktx2",
+    "sha256": "9509263da89bfd13a67ee91368bb56b49eda1a1b8ed76afea301c645a8ec8acf",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 146,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "filter-box",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--mipmap_filter=Box"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "filter-box.ktx2",
+    "sha256": "45c10221a71a9c545e98c1ac34761558538931a2b9bb098aeedc2bbc136885d0",
+    "size": 22336,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "filter-triangle",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--mipmap_filter=Triangle"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "filter-triangle.ktx2",
+    "sha256": "7a2bbcd2835b6172a4dc5eb17c475c82c8e05da1b286734edde978e779f97693",
+    "size": 22340,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "filter-kaiser",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--mipmap_filter=Kaiser"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "filter-kaiser.ktx2",
+    "sha256": "05ef43fd277dfc152b6567803c02d6a2e4cf394c36695eab830df6cb5ce2e260",
+    "size": 22316,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "filter-mitchell",
+   "args": [
+    "--compression_format=BC7",
+    "--mipmap_filter=Mitchell"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [
+    "--mipmap_filter=Mitchell: only Box, Kaiser, Triangle"
+   ],
+   "rc": 255,
+   "failed": "exit code 255",
+   "log": "Error: Unsupported mipmap filter \"Mitchell\"!"
+  },
+  {
+   "id": "plain-rgba8",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--max_mipmaps=1"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "plain-rgba8.ktx2",
+    "sha256": "e47fd08c8e7641f6349b34cefdd9ef8a6e6ce77148b9fd6ad726c152b4a1246c",
+    "size": 16728,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 1,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "flip-y",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--max_mipmaps=1",
+    "--flip_y"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "flip-y.ktx2",
+    "sha256": "4785babb9dc4c486857fd2ebab7807a6c553a092c98efbb463c1c7a8b49aaaa3",
+    "size": 16740,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 1,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "flip-x",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8",
+    "--max_mipmaps=1",
+    "--flip_x"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "flip-x.ktx2",
+    "sha256": "fce66cbf125616794d30140880150dfee3ec797084d5689c91bb34b03171832a",
+    "size": 16740,
+    "kept": true
+   },
+   "header": {
+    "vk": 37,
+    "w": 64,
+    "h": 64,
+    "levels": 1,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "scale-range",
+   "args": [
+    "--compression_format=BC7",
+    "--scale_range"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "scale-range.ktx2",
+    "sha256": "1631a26d1cec7f66e9d447da193a7d678521f12c657eace7ff0d1cda91329241",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "crop-uniform",
+   "args": [
+    "--compression_format=BC7",
+    "--crop_uniform_content"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "crop-uniform.ktx2",
+    "sha256": "7c942ffd2bcc2ba831052e73064da3ec896787bf3f01970ef686d7eaaa2489e9",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "rgbm",
+   "args": [
+    "--compression_format=BC7",
+    "--rgbm_encoding"
+   ],
+   "inputs": [
+    "ramp.hdr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "rgbm.ktx2",
+    "sha256": "116737d2ec562bfca150401345933e82106d3a64d43a2747c84e073a4eca7411",
+    "size": 5952,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "no-annotation",
+   "args": [
+    "--compression_format=BC7",
+    "--disable_annotation"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "no-annotation.ktx2",
+    "sha256": "b436eead1d907fe09dadc015389af2947b3362d48c8571d599e346f47df78245",
+    "size": 5840,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "bc7-plain",
+   "args": [
+    "--compression_format=BC7"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc7-plain.ktx2",
+    "sha256": "52089532543474e955239b9d30a69498c64872535fe1a8ad5274855d630804c3",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "single-thread",
+   "args": [
+    "--compression_format=BC7",
+    "--disable_multithreading"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "single-thread.ktx2",
+    "sha256": "52089532543474e955239b9d30a69498c64872535fe1a8ad5274855d630804c3",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "recompress-from-ktx2",
+   "args": [
+    "--compression_format=BC7"
+   ],
+   "inputs": [
+    "_plain-rgba8.ktx2"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "recompress-from-ktx2.ktx2",
+    "sha256": "f4c5d0adaf7a536bfe48b870315e207612001c36902fa73620169e7f100b19b9",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 145,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "recompress-from-dds",
+   "args": [
+    "--compression_format=ASTC6x6"
+   ],
+   "inputs": [
+    "_rgba8.dds"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "recompress-from-dds.ktx2",
+    "sha256": "4ac33b4b975999778783da78cc8a425b56728674101edf49594e2dedb5cfbdf9",
+    "size": 3216,
+    "kept": true
+   },
+   "header": {
+    "vk": 165,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "float-ktx2-to-bc6u",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "_rgba32-from-exr.ktx2"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "float-ktx2-to-bc6u.ktx2",
+    "sha256": "b0454891770b16d5bec9c01bdfdf0c14135a645d6153314b67e67e88023ba8b2",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 143,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "float-ktx2-to-astc-hdr",
+   "args": [
+    "--compression_format=ASTC4x4_HDR"
+   ],
+   "inputs": [
+    "_rgba32-from-exr.ktx2"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "float-ktx2-to-astc-hdr.ktx2",
+    "sha256": "6945ed7120d9b4b725a1b4fb8cadea2c528b25eaa6ec53d90bd6e3af284a458a",
+    "size": 5936,
+    "kept": true
+   },
+   "header": {
+    "vk": 1000066000,
+    "w": 64,
+    "h": 64,
+    "levels": 7,
+    "layers": 0,
+    "faces": 1
+   },
+   "layout_problems": []
+  },
+  {
+   "id": "rgba8-dds",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA8"
+   ],
+   "inputs": [
+    "rgb.png"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "rgba8-dds.dds",
+    "sha256": "a27d931b5f0ffd9b7bd42aa04975e6795e114083ec2256bbae948881248e410e",
+    "size": 21992,
+    "kept": true
+   }
+  },
+  {
+   "id": "bc6u-dds",
+   "args": [
+    "--compression_format=BC6U"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "bc6u-dds.dds",
+    "sha256": "821ee9fb402799418c263b55092152499263b521879a93ccf18891e8b8c610f4",
+    "size": 5636,
+    "kept": true
+   }
+  },
+  {
+   "id": "half-exr-out",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA16",
+    "--max_mipmaps=1"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [],
+   "rc": 0,
+   "failed": null,
+   "log": "",
+   "out": {
+    "file": "half-exr-out.exr",
+    "sha256": "33950ba9930fdd9291f1c02a0f3645d775144c3c26e5fb777b65b889d7d846b4",
+    "size": 4554,
+    "kept": true
+   }
+  },
+  {
+   "id": "exr-out-float",
+   "args": [
+    "--mode=convert",
+    "--compression_format=RGBA32"
+   ],
+   "inputs": [
+    "ramp32.exr"
+   ],
+   "guard": [
+    "EXR output works only as --mode=convert --compression_format=RGBA16 --max_mipmaps=1 (else the tool prints an error and writes nothing)"
+   ],
+   "rc": 0,
+   "failed": "Error: EXR File format does not support compression format atcFormatRgba32F32File 'ramp32.exr': ver 2 flags longnames",
+   "log": "Error: EXR File format does not support compression format atcFormatRgba32F32File 'ramp32.exr': ver 2 flags longnames"
+  },
+  {
+   "id": "recompress-ktx1",
+   "args": [
+    "--compression_format=BC1"
+   ],
+   "inputs": [
+    "_rgba8.ktx"
+   ],
+   "guard": [
+    "a KTX 1 input cannot be recompressed (the tool fails); convert from PNG, KTX2 or DDS"
+   ],
+   "rc": 255,
+   "failed": "exit code 255",
+   "log": "Error: Failed to compress texture"
+  },
+  {
+   "id": "two-inputs-no-build",
+   "args": [
+    "--compression_format=BC7"
+   ],
+   "inputs": [
+    "rgb.png",
+    "alpha.png"
+   ],
+   "guard": [
+    "several inputs need --build_array, --build_cubemap, --build_volume or --build_mips"
+   ],
+   "rc": 255,
+   "failed": "exit code 255",
+   "log": "Error: Unsupported number of arguments!"
+  }
+ ],
+ "hdr_decode": {
+  "bc6u-hdr": {
+   "decoded": true,
+   "decompressor": "NVTT",
+   "vk": 109,
+   "max_abs_error": [
+    0.281,
+    0.131,
+    0.076
+   ]
+  },
+  "bc6u-exr32": {
+   "decoded": true,
+   "decompressor": "NVTT",
+   "vk": 109,
+   "max_abs_error": [
+    0.257,
+    0.115,
+    0.11
+   ]
+  },
+  "bc6u-exr16": {
+   "decoded": true,
+   "decompressor": "NVTT",
+   "vk": 109,
+   "max_abs_error": [
+    0.257,
+    0.115,
+    0.11
+   ]
+  },
+  "bc6u-ispc": {
+   "decoded": true,
+   "decompressor": "NVTT",
+   "vk": 109,
+   "max_abs_error": [
+    0.257,
+    0.062,
+    0.049
+   ]
+  },
+  "astc4x4hdr-exr": {
+   "decoded": true,
+   "decompressor": "ARM",
+   "vk": 109,
+   "max_abs_error": [
+    0.381,
+    0.095,
+    0.094
+   ]
+  },
+  "astc6x6hdr-hdr": {
+   "decoded": true,
+   "decompressor": "ARM",
+   "vk": 109,
+   "max_abs_error": [
+    1.25,
+    0.129,
+    0.156
+   ]
+  }
+ },
+ "matrix": [
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x10",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x10",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x10_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x8_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC12x10",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x10",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x10_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC12x12",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x12",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x12_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC4x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC4x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC4x4_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC5x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x4_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC5x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC6x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC6x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x8_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC2",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC2",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC3",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC3",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC6S",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC6S",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC6U",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC6U",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "BC7",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC7",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "EAC_R11",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_R11",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "EAC_RG11",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_RG11",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "EAC_RGBA8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_RGBA8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ETC2_RGB8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8A1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "Auto",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "Auto",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x10",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x10",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x10_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC10x8_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC12x10",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x10",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x10_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC12x12",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x12",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC12x12_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC4x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC4x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC4x4_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC5x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x4_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC5x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC6x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC6x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x5_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x6_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x8_HDR",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC2",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC3",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC6S",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC6U",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BC7",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "EAC_R11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "EAC_RG11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "EAC_RGBA8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "ETC2_RGB8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ARM",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC12x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC12x12",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC4x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC5x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC5x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC6x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC6x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC2",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC3",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC6S",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC6U",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BC7",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "EAC_R11",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_R11",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "EAC_RG11",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_RG11",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "EAC_RGBA8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_RGBA8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ETC2_RGB8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8A1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ETC2COMP",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC12x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC12x12",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC4x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC4x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC5x4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC5x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC5x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC6x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC6x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC6x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x6",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x6",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ASTC8x8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC2",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC3",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC3",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC6S",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC6U",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC6U",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BC7",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC7",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "EAC_R11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "EAC_RG11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "EAC_RGBA8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ETC2_RGB8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "ISPC",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "ISPC",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC12x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC12x12",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC4x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC5x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC5x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC6x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC6x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC2",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC2",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC3",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC3",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC6S",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC6S",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC6U",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC6U",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BC7",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC7",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "EAC_R11",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_R11",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "EAC_RG11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "EAC_RGBA8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "EAC_RGBA8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ETC2_RGB8",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "ETC2_RGB8",
+   "layout_problems": []
+  },
+  {
+   "compressor": "NVTT",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "NVTT",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC10x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC12x10",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC12x10_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC12x12",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC12x12_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC4x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC4x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC5x4",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC5x4_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC5x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC5x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC6x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC6x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC6x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC6x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x5",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x5_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x6",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x6_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ASTC8x8_HDR",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "BC1",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC1",
+   "layout_problems": []
+  },
+  {
+   "compressor": "STB",
+   "format": "BC2",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "BC3",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC3",
+   "layout_problems": []
+  },
+  {
+   "compressor": "STB",
+   "format": "BC4",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC4",
+   "layout_problems": []
+  },
+  {
+   "compressor": "STB",
+   "format": "BC5",
+   "guard_refuses": false,
+   "rc": 0,
+   "ok": true,
+   "family": "BC5",
+   "layout_problems": []
+  },
+  {
+   "compressor": "STB",
+   "format": "BC6S",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "BC6U",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "BC7",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "EAC_R11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "EAC_RG11",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "EAC_RGBA8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ETC2_RGB8",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "ETC2_RGB8A1",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "PVRTC1_4bpp",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  },
+  {
+   "compressor": "STB",
+   "format": "BOGUS",
+   "guard_refuses": true,
+   "rc": 5,
+   "ok": false
+  }
+ ],
+ "metal": [
+  {
+   "id": "objdump-ir",
+   "exe": "metal-objdump.exe",
+   "args": [
+    "-d",
+    "compute-macos-m40.air"
+   ],
+   "rc": 0,
+   "log": "\ncompute-macos-m40.air:\tfile format LLVM IR\n\n0x00000000000000 -- add_arrays:\n0x00000000000000 -- reduce_sum:\n0x00000000000000 -- air.wg.barrier:\n; ModuleID = 'compute-macos-m40.air'\nsource_filename = \"M:\\\\\\\\compute.metal\"\ntarget datalayout = \"e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:16:32\"\ntarget triple = \"air64_v28-apple-macosx26.0.0\"\n\n; Function Attrs: argmemonly mustprogress nofree norecurse nosync nounwind willreturn\ndefine void @add_arrays(float addrspace(1)* nocapture noundef readonly \"air-buffer-no-alias\" %0, float addrspace(1)* nocapture noundef readonly \"air-buffer-no-alias\" %1, float addrspace(1)* nocapture noundef writeonly \"air-buffer-no-alias\" %2, i32 noundef %3) local_unnamed_addr #0 {\n  %5 = zext i32 %3 to i64\n  %6 = getelementptr inbounds float, float addrspace(1)* %0, i64 %5\n  %7 = load float, float addrspace(1)* %6, align 4, !tbaa !30, !alias.scope !34, !noalias !37\n  %8 = getelementptr inbounds float, float addrspace(1)* %1, i64 %5\n  %9 = load float, float addrspace(1)* %8, align 4, !tbaa !30, !alias.scope !40, !noalias !41\n  %10 = fadd fast float %9, %7\n  %11 = getelementptr inbounds float, float addrspace(1)* %2, i64 %5\n  store float %10, float addrspace(1)* %11, align 4, !tbaa !30, !alias.scope !42, !noalias !43\n  ret void\n}\n\n; Function Attrs: convergent mustprogress nounwind\ndefine void @reduce_sum(float addrspace(1)* nocapture noundef readonly \"air-buffer-no-alias\" %0, float addrspace(1)* nocapture noundef writeonly \"air-buffer-no-alias\" %1, float addrspace(3)* nocapture noundef \"air-buffer-no-alias\" %2, i32 noundef %3, i32 noundef %4, i32 noundef %5) local_unnamed_addr #1 {\n  %7 = mul i32 %5, %4\n  %8 = add i32 %7, %3\n  %9 = zext i32 %8 to i64\n  %10 = getelementptr inbounds float, float addrspace(1)* %0, i64 %9\n  %11 = load float, float addrspace(1)* %10, align 4, !tbaa !30, !alias.scope !44, !noalias !47\n  %12 = zext i32 %3 to i64\n  %13 = getelementptr inbounds float, float addrspace(3)* %2, i64 %12\n  store float %11, float addrspace(3)* %13, align 4, !tbaa !30, !alias.scope !50, !noalias !51\n  tail call void @air.wg.barrier(i32 2, i32 1) #3\n  %14 = icmp ult i32 %5, 2\n  br i1 %14, label %15, label %17\n\n15:                                               ; preds = %28, %6\n  %16 = icmp eq i32 %3, 0\n  br i1 %16, label %30, label %34\n\n17:                                               ; preds = %28, %6\n  %18 = phi i32 [ %19, %28 ], [ %5, %6 ]\n  %19 = lshr i32 %18, 1\n  %20 = icmp ugt i32 %19, %3\n  br i1 %20, label %21, label %28\n\n21:                                               ; preds = %17\n  %22 = add i32 %19, %3\n  %23 = zext i32 %22 to i64\n  %24 = getelementptr inbounds float, float addrspace(3)* %2, i64 %23\n  %25 = load float, float addrspace(3)* %24, align 4, !tbaa !30, !alias.scope !50, !noalias !51\n  %26 = load float, float addrspace(3)* %13, align 4, !tba"
+  },
+  {
+   "id": "as-roundtrip",
+   "exe": "metal-as.exe",
+   "args": [
+    "ir.ll",
+    "-o",
+    "rt.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "rt.air": "0e25cae25d76fe5c87f0c1fdd91e74c70d9b52160e0eb92e1f2d36e0efc66f17"
+   }
+  },
+  {
+   "id": "nm-roundtrip",
+   "exe": "metal-nm.exe",
+   "args": [
+    "rt.air"
+   ],
+   "rc": 0,
+   "log": "---------------- T add_arrays\n                 U air.wg.barrier\n---------------- T reduce_sum\n"
+  },
+  {
+   "id": "as-garbage",
+   "exe": "metal-as.exe",
+   "args": [
+    "compute-macos-m40.air",
+    "-o",
+    "bad.air"
+   ],
+   "rc": 1,
+   "log": "<cache>/metal/32023/bin/metal-as.exe: compute-macos-m40.air:1:1: error: expected top-level entity?\n????????????T???????BC??5???????b?0$????????!???D?????!???????????#?A??I??29????%??????b??E?B??B??2?8??K?\n"
+  },
+  {
+   "id": "opt-O2",
+   "exe": "metal-opt.exe",
+   "args": [
+    "--O2",
+    "compute-macos-m40.air",
+    "-o",
+    "opt.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "opt.air": "0ca8468b9622e32de106598994e01bfdb35f448151730427c84b7abe82b5f3df"
+   }
+  },
+  {
+   "id": "nm-opt",
+   "exe": "metal-nm.exe",
+   "args": [
+    "opt.air"
+   ],
+   "rc": 0,
+   "log": "---------------- T add_arrays\n                 U air.wg.barrier\n---------------- T reduce_sum\n"
+  },
+  {
+   "id": "opt-text",
+   "exe": "metal-opt.exe",
+   "args": [
+    "-S",
+    "--O2",
+    "compute-macos-m40.air",
+    "-o",
+    "opt.ll"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "opt.ll": "32c37e103fa568e2526594ac10570db4f56ce7e6ed225d88f455517e31977913"
+   }
+  },
+  {
+   "id": "opt-passes",
+   "exe": "metal-opt.exe",
+   "args": [
+    "-passes=instcombine,simplifycfg",
+    "-S",
+    "compute-macos-m40.air",
+    "-o",
+    "pass.ll"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "pass.ll": "26a7f3e225c7ec0f6734d3f5ae301db8c8d4ca1ea5d6409615ec734a33da63c0"
+   }
+  },
+  {
+   "id": "opt-bad-pass",
+   "exe": "metal-opt.exe",
+   "args": [
+    "-passes=nosuchpass",
+    "compute-macos-m40.air",
+    "-o",
+    "x.air"
+   ],
+   "rc": 1,
+   "log": "<cache>/metal/32023/bin/metal-opt.exe: unknown pass name 'nosuchpass'?\n"
+  },
+  {
+   "id": "lld-macos",
+   "exe": "metal-lld.exe",
+   "args": [
+    "--macos_version_min",
+    "26.0",
+    "compute-macos-m40.air",
+    "-o",
+    "lld.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "lld.metallib": "4a2a2e35cc56a75ceb8c0f8d0e9c67c3d66c60b4f04b3f73130aca22e01d9f66"
+   }
+  },
+  {
+   "id": "readobj-lld",
+   "exe": "metal-readobj.exe",
+   "args": [
+    "--file-header",
+    "lld.metallib"
+   ],
+   "rc": 0,
+   "log": "\nFile: lld.metallib\nFormat: MetalLib\nArch: air64\nAddressSize: 64bit\nMetalLibHeader {\n  MagicWord: MTLB\n  MacOSTarget: Yes\n  FileMajorVersion: 1\n  FileMinorVersion: 2\n  FileBugFixVersion: 9\n  Stub: No\n  FileType: METALLIB_EXECUTE (0x0)\n  Arch64Bit: Yes\n  Platform: METALLIB_PLATFORM_MACOS (0x1)\n  PlatformMajor: 26\n  PlatformMinor: 0\n  PlatformUpdate: 0\n  FileSize: 0x22A8\n  FunctionListOffset: 0x58\n  FunctionListSize: 0x120\n  PublicMetadataOffset: 0x1BE\n  PublicMetadataSize: 0x10\n  PrivateMetadataOffset: 0x1CE\n  PrivateMetadataSize: 0x10\n  ModuleListOffset: 0x1DE\n  ModuleListSize: 0x1CC0\n  DynamicHeaderOffset: 0x1E9E\n  DynamicHeaderSize: 0x17\n  ReflectionListOffset: 0x1EB5\n  ReflectionListSize: 0x3F3\n  UUID: 34C317E6-B879-3B2F-9ACA-A37895DA7E8F\n}\n"
+  },
+  {
+   "id": "lld-two",
+   "exe": "metal-lld.exe",
+   "args": [
+    "--macos_version_min",
+    "26.0",
+    "compute-macos-m40.air",
+    "render-macos.air",
+    "-o",
+    "two.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "two.metallib": "c9cf393bf3cee856830d8c3c00845a6f53d2fae9e4273ee4ed7f65723069f377"
+   }
+  },
+  {
+   "id": "lld-ios",
+   "exe": "metal-lld.exe",
+   "args": [
+    "--ios_version_min",
+    "26.0",
+    "compute-ios.air",
+    "-o",
+    "ios.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "ios.metallib": "cf90a54f5b14c7ed860845e8de0a8306229b4febef1bf00d610d590601de0827"
+   }
+  },
+  {
+   "id": "readobj-ios",
+   "exe": "metal-readobj.exe",
+   "args": [
+    "--file-header",
+    "ios.metallib"
+   ],
+   "rc": 0,
+   "log": "\nFile: ios.metallib\nFormat: MetalLib\nArch: air64\nAddressSize: 64bit\nMetalLibHeader {\n  MagicWord: MTLB\n  MacOSTarget: No\n  FileMajorVersion: 1\n  FileMinorVersion: 2\n  FileBugFixVersion: 9\n  Stub: No\n  FileType: METALLIB_EXECUTE (0x0)\n  Arch64Bit: Yes\n  Platform: METALLIB_PLATFORM_IOS (0x2)\n  PlatformMajor: 26\n  PlatformMinor: 0\n  PlatformUpdate: 0\n  FileSize: 0x22A8\n  FunctionListOffset: 0x58\n  FunctionListSize: 0x120\n  PublicMetadataOffset: 0x1BE\n  PublicMetadataSize: 0x10\n  PrivateMetadataOffset: 0x1CE\n  PrivateMetadataSize: 0x10\n  ModuleListOffset: 0x1DE\n  ModuleListSize: 0x1CC0\n  DynamicHeaderOffset: 0x1E9E\n  DynamicHeaderSize: 0x17\n  ReflectionListOffset: 0x1EB5\n  ReflectionListSize: 0x3F3\n  UUID: 6E8AFF01-426A-36BB-80B6-E0D8C41E3222\n}\n"
+  },
+  {
+   "id": "lld-compress",
+   "exe": "metal-lld.exe",
+   "args": [
+    "--macos_version_min",
+    "26.0",
+    "--compress-sections",
+    "compute-macos-m40.air",
+    "-o",
+    "lldz.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "lldz.metallib": "911c04b1cd5de168271a49746d1b6ff8f467f9d49f92f59515aaa0249864312a"
+   }
+  },
+  {
+   "id": "lld-static",
+   "exe": "metal-lld.exe",
+   "args": [
+    "--create-static-library",
+    "compute-macos-m40.air",
+    "-o",
+    "lld.a"
+   ],
+   "rc": 0,
+   "log": "metal-lld.exe: warning: ignoring file 'compute-macos-m40.air', file AIR version (2.8) is bigger than the one of the target being archived (1.8)?\n",
+   "files": {
+    "lld.a": "a9716f1414dc4df5ac3f55db32e7787ac175aa3540ae1f11870e7d25f97b78a4"
+   }
+  },
+  {
+   "id": "lld-no-version",
+   "exe": "metal-lld.exe",
+   "args": [
+    "compute-macos-m40.air",
+    "-o",
+    "nov.metallib"
+   ],
+   "rc": 0,
+   "log": "metal-lld.exe: warning: ignoring file 'compute-macos-m40.air', file AIR version (2.8) is bigger than the one of the target being linked (1.8)?\n",
+   "files": {
+    "nov.metallib": "90e0bb718faa3ca8c4d0591d4e785064d51f2533beaa1bd356565ed08387066c"
+   }
+  },
+  {
+   "id": "strip-debug",
+   "exe": "metal-strip.exe",
+   "args": [
+    "-S",
+    "lld.metallib",
+    "-o",
+    "strip.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "strip.metallib": "8f57d16204cb9f1d21d47cfd4286d369f72a6d6439cba24db0eaef935bbf4e48"
+   }
+  },
+  {
+   "id": "nm-strip",
+   "exe": "metal-nm.exe",
+   "args": [
+    "strip.metallib"
+   ],
+   "rc": 0,
+   "log": "0000005c T add_arrays\n000000ea T reduce_sum\n"
+  },
+  {
+   "id": "strip-compress",
+   "exe": "metal-strip.exe",
+   "args": [
+    "--compress-sections=all",
+    "lld.metallib",
+    "-o",
+    "stripz.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "stripz.metallib": "f19d9d66c383bea5c47b114f4756fce5b76ea0e97d8ec9de7d945cf45913a9f4"
+   }
+  },
+  {
+   "id": "nm-stripz",
+   "exe": "metal-nm.exe",
+   "args": [
+    "stripz.metallib"
+   ],
+   "rc": 0,
+   "log": "0000005c T add_arrays\n000000ea T reduce_sum\n"
+  },
+  {
+   "id": "objcopy-compress",
+   "exe": "metal-objcopy.exe",
+   "args": [
+    "--compress-sections",
+    "compute-macos-m40.metallib",
+    "oc.metallib"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "oc.metallib": "075ed16abe4ff02e66b28fed23d8041f1c62f6f5709a6ae4dae56985c804f22d"
+   }
+  },
+  {
+   "id": "nm-oc",
+   "exe": "metal-nm.exe",
+   "args": [
+    "oc.metallib"
+   ],
+   "rc": 0,
+   "log": "0000005c T add_arrays\n000000ea T reduce_sum\n"
+  },
+  {
+   "id": "objcopy-to-ir",
+   "exe": "metal-objcopy.exe",
+   "args": [
+    "--output-target=irobject",
+    "compute-macos-m40.metallib",
+    "oc.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "oc.air": "1016fba0187b5df6de47b1d266a3f1f70b4a9734337013df48f46b204cb63e96"
+   }
+  },
+  {
+   "id": "nm-oc-air",
+   "exe": "metal-nm.exe",
+   "args": [
+    "oc.air"
+   ],
+   "rc": 0,
+   "log": "---------------- T add_arrays\n                 U air.wg.barrier\n---------------- T reduce_sum\n"
+  },
+  {
+   "id": "objcopy-keep",
+   "exe": "metal-objcopy.exe",
+   "args": [
+    "--keep-symbol=add_arrays",
+    "--output-target=irobject",
+    "compute-macos-m40.metallib",
+    "keep.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "files": {
+    "keep.air": "1c22d42ebb4cb7f9cafc1cab14083fac70fcbb0c2deb59b4f16a93b65ce817d1"
+   }
+  },
+  {
+   "id": "nm-keep",
+   "exe": "metal-nm.exe",
+   "args": [
+    "keep.air"
+   ],
+   "rc": 0,
+   "log": "---------------- T add_arrays\n"
+  },
+  {
+   "id": "binary-perf-module",
+   "exe": "metal-binary-perf.exe",
+   "args": [
+    "--module-load",
+    "compute-macos-m40.metallib"
+   ],
+   "rc": 0,
+   "log": "===-------------------------------------------------------------------------===?\n                               Module Performance?\n===-------------------------------------------------------------------------===?\n  Total Execution Time: 0.0000 seconds (0.0010 wall clock)?\n?\n   ---Wall Time---  --- Name ---?\n   0.0010 (100.0%)  Parse Module?\n   0.0000 (  0.0%)  Load Module?\n   0.0010 (100.0%)  Total?\n?\ncompute-macos-m40.metallib:\n"
+  },
+  {
+   "id": "binary-perf-all",
+   "exe": "metal-binary-perf.exe",
+   "args": [
+    "--module-load",
+    "--reflection-load",
+    "--script-load",
+    "lld.metallib"
+   ],
+   "rc": 0,
+   "log": "===-------------------------------------------------------------------------===?\n                               Module Performance?\n===-------------------------------------------------------------------------===?\n  Total Execution Time: 0.0000 seconds (0.0010 wall clock)?\n?\n   ---Wall Time---  --- Name ---?\n   0.0010 (100.0%)  Parse Module?\n   0.0000 (  0.0%)  Load Module?\n   0.0010 (100.0%)  Total?\n?\n===-------------------------------------------------------------------------===?\n                             Reflection Performance?\n===-------------------------------------------------------------------------===?\n  Total Execution Time: 0.0000 seconds (0.0000 wall clock)?\n?\n   ---Wall Time---  --- Name ---?\n        -----       Load Reflection?\n        -----       Parse Reflection?\n        -----       Total?\n?\n===-------------------------------------------------------------------------===?\n                               Script Performance?\n===-------------------------------------------------------------------------===?\n  Total Execution Time: 0.0000 seconds (0.0000 wall clock)?\n?\n   ---Wall Time---  --- Name ---?\n        -----       Load Script?\n        -----       Total?\n?\nlld.metallib:\n"
+  },
+  {
+   "id": "binary-perf-air",
+   "exe": "metal-binary-perf.exe",
+   "args": [
+    "--module-load",
+    "compute-macos-m40.air"
+   ],
+   "rc": 1,
+   "log": "error: cannot parse 'compute-macos-m40.air': bad magic number?\n"
+  },
+  {
+   "id": "dsymutil-version",
+   "exe": "metal-dsymutil.exe",
+   "args": [
+    "--version"
+   ],
+   "rc": 0,
+   "log": "Apple LLVM version 32023.850.1\n  Optimized build.\n  Default target: x86_64-apple-darwin19.0.0\n  Host CPU: znver3\n"
+  },
+  {
+   "id": "dsymutil-air",
+   "exe": "metal-dsymutil.exe",
+   "args": [
+    "--dump-debug-map",
+    "compute-macos-m40.air"
+   ],
+   "rc": 1,
+   "log": "error: cannot parse the debug map for 'compute-macos-m40.air': The file was not recognized as a valid object file?\n"
+  },
+  {
+   "id": "tt-help",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-h"
+   ],
+   "rc": 0,
+   "log": "OVERVIEW: AIR Translator Tool Driver\n\nUSAGE: metal-tt.exe\n\nOPTIONS:\n  -arch <arch>           Produce an output for the specified arch\n  -compress-modules      Compress modules\n  -compress-reflections  Compress reflections\n  -compress-resources    Compress modules, scripts, and reflections\n  -compress-scripts      Compress scripts\n  -compress-sources      Compress sources\n  -disable-disk-cache    Do not cache intermediate products on a disk cache\n  -embed-unused-generated-libraries\n                         Embed generated libraries that are not used by targets\n  -enable-disk-cache     Cache intermediate products on a disk cache\n  -gpu-family <family>   Filter architectures for GPU family\n  -help                  Print option help\n  -h                     Alias for -help\n  -ios-simulator-version-min <version>\n                         Set the IOS simulator deployment target\n  -ios-version-min <version>\n                         Set the IOS deployment target\n  -keep-packing-symbols  Do not strip symbols generated while packing temporary binaries in the output\n  -legacy-toolchains <dir>\n                         Set the legacy toolchains directory\n  -L <dir>               Add <dir> to MetalLib search path\n  -maccatalyst-version-min <version>\n                         Set the MacCatalyst deployment target\n  -macos-version-min <version>\n                         Set the MacOS deployment target\n  -mcpu <name>           Tune for a specific CPU\n  -no-compress-modules   Do not compress modules\n  -no-compress-reflections\n                         Do not compress reflection\n  -no-compress-resources Do not compress modules, scripts, and reflections\n  -no-compress-scripts   Do not compress scripts\n  -no-compress-sources   Do not compress sources\n  -no-embed-unused-generated-libraries\n                         Do not embed generated libraries that are not used by targets\n  -no-keep-packing-symbols\n                         Strip out symbols generated while packing temporary binaries from the output\n  -no-pack-reflections   Do not pack reflections into the output\n  -no-pack-sources       Do not pack sources into the output\n  -no-warn-plugin-default-implementations\n                         Do not warn about using default implementations for missing plugin functions\n  -no-warn-unused-generated-libraries\n                         Do not warn about unused generated libraries\n  -o <filename>          Specify output filename\n  -pack-metallibs        Pack metallibs into the output\n  -pack-reflections      Pack reflections into the output\n  -pack-scripts          Pack scripts into the output\n  -pack-sources          Pack sources into the output\n  -platform_version <platform> <min_version> <sdk_version>\n                         Specify platform version\n  -sysroot <dir>         Set the system root\n  -target <arch-vendor-os[-env]>\n                         Set the target\n  -time-report           Print time taken to run each spawned command\n  -tvos-simulator-version-min <version>\n   "
+  },
+  {
+   "id": "tt-translate",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-target",
+    "air64-apple-macos26.0",
+    "-arch",
+    "applegpu_g14g",
+    "compute-macos-m40.metallib",
+    "-o",
+    "tt.metallib"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: note: Unsupported function script.?\nair-nt.exe: error: plugin '<cache>/metal/32023/lib/wrapper-nt.dll' cannot emit image?\nmetal-tt.exe: applegpu-nt.exe command failed?\n"
+  }
+ ]
+}

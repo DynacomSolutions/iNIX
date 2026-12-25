@@ -1,0 +1,6 @@
+// A conditional followed by a later unconditional (the INIX-014 -DDEBUG case, minimal).
+F = base
+F[sdk=iphonesimulator*] = $(inherited) -sim
+F = $(inherited) -late
+G[sdk=iphoneos*] = dev
+G = fallback

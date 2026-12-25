@@ -1,0 +1,351 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-206",
+ "created_utc": "2026-10-23T05:16:34Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "cfd321c51f8cfcb2ba76af549aa3bd738b37f0a3",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3-arm64e-patched",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "5c044c4d2dba0f07d7c858d373b780b897ad754f68b64de321fe65518dfe35cd"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "pac-sources",
+   "kind": "source",
+   "sha256": "d671b17e9209cd8f5747850f1b98e4443554bbe73df2859a66c4d010e7042f25",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/lld-arm64e/pac.m and pac.swift (concatenated)",
+    "retrieved_utc": "2026-10-23T05:16:35Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "pac-build",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lld-arm64e/pac_build.py",
+    "--downloads",
+    "$DOWNLOADS",
+    "--lld",
+    "$LLD",
+    "--out",
+    "$WORK"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-23T05:16:35Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "pac-compare-auth",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lld-arm64e/pac_compare.py",
+    "compare",
+    "docs/research/artifacts/inix-206/lld",
+    "docs/research/artifacts/inix-206/apple",
+    "--auth"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-23T05:16:35Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "pac-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/lld-arm64e/pac_compare.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-23T05:16:35Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "lld-pac-ios.dylib",
+   "path": "docs/research/artifacts/inix-206/lld/pac-ios.dylib",
+   "sha256": "6cf11815694a78c42a3517e90a3c2fe5427bada175bcc14419e976e47a92446a"
+  },
+  {
+   "id": "lld-pac-ios.exe",
+   "path": "docs/research/artifacts/inix-206/lld/pac-ios.exe",
+   "sha256": "bd958c550d661e7aa62babd5cd8de2bfc8b101baab1da9a17c9291d7f1b0f009"
+  },
+  {
+   "id": "lld-pac-iossim.dylib",
+   "path": "docs/research/artifacts/inix-206/lld/pac-iossim.dylib",
+   "sha256": "7b8a56b2f190a47b2c6dbe87f1c06174ecfedd47d3f24830e4dadee3740928dd"
+  },
+  {
+   "id": "lld-pac-iossim.exe",
+   "path": "docs/research/artifacts/inix-206/lld/pac-iossim.exe",
+   "sha256": "ff871f98cf9becb3e8c78d8f666edb6c6b382315e393cf86542fa226dbbc8eac"
+  },
+  {
+   "id": "lld-pac-macos.dylib",
+   "path": "docs/research/artifacts/inix-206/lld/pac-macos.dylib",
+   "sha256": "3712c2874d49df9f65c1df2792d5ef0f6a3e17a9380a15cdeba183379c79293c"
+  },
+  {
+   "id": "lld-pac-macos.exe",
+   "path": "docs/research/artifacts/inix-206/lld/pac-macos.exe",
+   "sha256": "a8214f9a8831721af5ab39ffc20819a5b5f8ebfa588f468337b9d6fb03bc44d2"
+  },
+  {
+   "id": "lld-pacsw-ios.dylib",
+   "path": "docs/research/artifacts/inix-206/lld/pacsw-ios.dylib",
+   "sha256": "2ce0e21dad1495aab07727ae819c03006d098202a66809321a80800fff88ded7"
+  },
+  {
+   "id": "lld-pacsw-ios.exe",
+   "path": "docs/research/artifacts/inix-206/lld/pacsw-ios.exe",
+   "sha256": "211abe208d6c0e045c66d41cea6096770519f73c50931e6fa34147328659b7a8"
+  },
+  {
+   "id": "lld-pacsw-macos.dylib",
+   "path": "docs/research/artifacts/inix-206/lld/pacsw-macos.dylib",
+   "sha256": "7a6da0090ff63cb00e6a4804062893a7fe133b786107de4bbbe9fb1e832fbb87"
+  },
+  {
+   "id": "lld-pacsw-macos.exe",
+   "path": "docs/research/artifacts/inix-206/lld/pacsw-macos.exe",
+   "sha256": "8073d934dacbfed8a534cb9f4e95267c7517ae5bf2e5a390130432de15d0d609"
+  },
+  {
+   "id": "apple-pac-ios.dylib",
+   "path": "docs/research/artifacts/inix-206/apple/pac-ios.dylib",
+   "sha256": "e2fdfdd260b5d7914bc9a4b68733db00d85a073bbb12029f7556a422801be22e"
+  },
+  {
+   "id": "apple-pac-ios.exe",
+   "path": "docs/research/artifacts/inix-206/apple/pac-ios.exe",
+   "sha256": "5b7d6c275952a1fdaef7725fa9cc6b0067e30d622f88d213d7ce5ac2f3d68834"
+  },
+  {
+   "id": "apple-pac-iossim.dylib",
+   "path": "docs/research/artifacts/inix-206/apple/pac-iossim.dylib",
+   "sha256": "cb1fc327797711afeeff6597d8e797517a9ec44456deed37a516b8a0f7de1b6d"
+  },
+  {
+   "id": "apple-pac-iossim.exe",
+   "path": "docs/research/artifacts/inix-206/apple/pac-iossim.exe",
+   "sha256": "12ff9dcc7c8908a8107ceb1bd83774a316b4050ec588174a4818494c6c7823fe"
+  },
+  {
+   "id": "apple-pac-macos.dylib",
+   "path": "docs/research/artifacts/inix-206/apple/pac-macos.dylib",
+   "sha256": "409fe7ebc3d3d040856252e0c14ec7d8d1cb257b03305d5b41adfd455d37a60b"
+  },
+  {
+   "id": "apple-pac-macos.exe",
+   "path": "docs/research/artifacts/inix-206/apple/pac-macos.exe",
+   "sha256": "8110365414d462cbcdd4fe9d05c85e90f48f81da4d2533b86bd19ece01395bac"
+  },
+  {
+   "id": "apple-pacsw-ios.dylib",
+   "path": "docs/research/artifacts/inix-206/apple/pacsw-ios.dylib",
+   "sha256": "e874a1b68751d6330bad215445a4d5da69bfb6087b760686b192142bbce49991"
+  },
+  {
+   "id": "apple-pacsw-ios.exe",
+   "path": "docs/research/artifacts/inix-206/apple/pacsw-ios.exe",
+   "sha256": "16252d4513119685ea00c5cf1348aca230b5275eaa1dbebd2354c2f987337fa4"
+  },
+  {
+   "id": "apple-pacsw-macos.dylib",
+   "path": "docs/research/artifacts/inix-206/apple/pacsw-macos.dylib",
+   "sha256": "6ebe61c6e9ddeaa1073c690ff0894ebe8e6b17654b8bf6271fa73adbaad6d09e"
+  },
+  {
+   "id": "apple-pacsw-macos.exe",
+   "path": "docs/research/artifacts/inix-206/apple/pacsw-macos.exe",
+   "sha256": "d83a671967f415d7bbaeefcdb18f12066640268a4ea96b711f305ccdd378a0d6"
+  },
+  {
+   "id": "mac-vm-results.txt",
+   "path": "docs/research/artifacts/inix-206/mac-vm-results.txt",
+   "sha256": "b22d17d2685b79c7d9980cff65ee8e6a06a9e4ea2075a9616b17bd8e5768d12a"
+  },
+  {
+   "id": "compare-auth.txt",
+   "path": "docs/research/artifacts/inix-206/compare-auth.txt",
+   "sha256": "c8987baad208b9c2b3637e096d11c1895462b08968352dbbc69dbabe34f8396b"
+  },
+  {
+   "id": "compare-all.txt",
+   "path": "docs/research/artifacts/inix-206/compare-all.txt",
+   "sha256": "e9a0f8b0c7dc9984db3ec35180b041571203a9fd6c79fb0333643f735bc0da01"
+  },
+  {
+   "id": "crosscheck.txt",
+   "path": "docs/research/artifacts/inix-206/crosscheck.txt",
+   "sha256": "64c01244d40e050f89f086e49388a4ba2ee39ea14467f3d3c1ad81de23b1411a"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "apple-ld-pac",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39899906770",
+   "workflow": ".github/workflows/codesign-verify.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "ld",
+     "version": "Apple ld 1221.4 (Xcode 26.0)"
+    },
+    {
+     "name": "dyld_info",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "otool",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "codesign",
+     "version": "macOS 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-206/mac-vm-results.txt",
+     "sha256": "b22d17d2685b79c7d9980cff65ee8e6a06a9e4ea2075a9616b17bd8e5768d12a"
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "comparison of linker output"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "pac-build"
+   ],
+   "output_ids": [
+    "lld-pac-ios.dylib",
+    "lld-pac-ios.exe",
+    "lld-pac-iossim.dylib",
+    "lld-pac-iossim.exe",
+    "lld-pac-macos.dylib",
+    "lld-pac-macos.exe",
+    "lld-pacsw-ios.dylib",
+    "lld-pacsw-ios.exe",
+    "lld-pacsw-macos.dylib",
+    "lld-pacsw-macos.exe"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "pac-build"
+   ],
+   "output_ids": [
+    "lld-pac-ios.dylib",
+    "lld-pac-ios.exe",
+    "lld-pac-iossim.dylib",
+    "lld-pac-iossim.exe",
+    "lld-pac-macos.dylib",
+    "lld-pac-macos.exe",
+    "lld-pacsw-ios.dylib",
+    "lld-pacsw-ios.exe",
+    "lld-pacsw-macos.dylib",
+    "lld-pacsw-macos.exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no resources"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bare Mach-O images"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Apple's codesign signed copies ad hoc on the Mac only to run them"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "run on a macOS 26.0 VM (Apple silicon guest), not a device: the Apple-linked macOS executables ran, the lld-linked one was killed at ABI version 0 and ran at version 1; the simulator cannot spawn any arm64e image"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-compare-detects-diversity",
+   "stage": "link",
+   "description": "the comparison reports a signed fixup whose address diversity differs",
+   "command_id": "pac-selftest",
+   "expected_failure": "differ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-crosscheck-detects-diversity",
+   "stage": "link",
+   "description": "the decoder cross-check against dyld_info text rejects a changed diversity",
+   "command_id": "pac-selftest",
+   "expected_failure": "signed fixups differ from dyld_info",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Ten arm64e images (an Objective-C and a Swift fixture, executable and dylib, for macOS, iOS and the iOS simulator) were linked from the same objects by the patched ld64.lld and by Apple ld 1221.4 (Xcode 26.0). All 20 images decode identically to Apple's dyld_info -fixups, and every signed fixup (auth bind, auth rebase, key, diversity, address diversity, __auth_got, __auth_ptr) is equal between the linkers for the Objective-C fixture. The Swift images differ in two signed IMP words that Apple ld removes by rewriting ObjC method lists. The only header difference is the ptrauth ABI version of macOS executables (Apple 1, lld 0); macOS 26.0 kills the version 0 executable and runs it once the header says version 1 (7.INIX-429). Swift 6.4.1 arm64e executables crash under both linkers. Nothing ran on a device and no arm64e image can run in a simulator."
+ }
+}

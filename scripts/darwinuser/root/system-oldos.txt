@@ -1,0 +1,17 @@
+get	/usr/lib/dyld	$ROOT/usr/lib/dyld
+get	/System/Library/CoreServices/SystemVersion.plist	$ROOT/System/Library/CoreServices/SystemVersion.plist
+get	/usr/lib/libobjc-trampolines.dylib	$ROOT/usr/lib/libobjc-trampolines.dylib
+get	/usr/lib/system/libsystem_kernel.dylib	$ROOT/usr/lib/system/libsystem_kernel.dylib
+get	/usr/lib/system/libsystem_platform.dylib	$ROOT/usr/lib/system/libsystem_platform.dylib
+get	/usr/lib/system/libsystem_pthread.dylib	$ROOT/usr/lib/system/libsystem_pthread.dylib
+tree	/System/Library/FeatureFlags	$ROOT/System/Library/FeatureFlags
+bundles	$ROOT
+tree	/usr/share/icu	$ROOT/usr/share/icu
+tree	/System/Library/Frameworks/Foundation.framework	$ROOT/System/Library/Frameworks/Foundation.framework
+tree	/System/Library/Frameworks/CoreFoundation.framework	$ROOT/System/Library/Frameworks/CoreFoundation.framework
+tree	/System/Library/Frameworks/CoreData.framework	$ROOT/System/Library/Frameworks/CoreData.framework
+tree	/System/Library/Frameworks/CoreServices.framework	$ROOT/System/Library/Frameworks/CoreServices.framework
+tree	/System/Library/Frameworks/Security.framework	$ROOT/System/Library/Frameworks/Security.framework
+get	/usr/share/firmlinks	$ROOT/usr/share/firmlinks
+get	/usr/libexec/lsd	$ROOT/usr/libexec/lsd
+tree	/System/Library/Frameworks/CoreML.framework	$ROOT/System/Library/Frameworks/CoreML.framework

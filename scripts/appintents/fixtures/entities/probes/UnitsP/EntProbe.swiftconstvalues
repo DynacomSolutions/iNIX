@@ -1,0 +1,1304 @@
+[
+  {
+    "typeName": "EntProbe.UnitParamsIntent",
+    "mangledTypeName": "8EntProbe16UnitParamsIntentV",
+    "kind": "struct",
+    "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+    "line": 5,
+    "conformances": [
+      "AppIntents.AppIntent",
+      "AppIntents.PersistentlyIdentifiable",
+      "AppIntents._SupportsAppDependencies",
+      "Swift.Sendable",
+      "Swift.SendableMetatype"
+    ],
+    "allConformances": [
+      {
+        "protocolName": "AppIntents.AppIntent",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents.PersistentlyIdentifiable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "AppIntents._SupportsAppDependencies",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.Sendable",
+        "conformanceDefiningModule": "EntProbe"
+      },
+      {
+        "protocolName": "Swift.SendableMetatype",
+        "conformanceDefiningModule": "EntProbe"
+      }
+    ],
+    "associatedTypeAliases": [
+      {
+        "typeAliasName": "PerformResult",
+        "substitutedTypeName": "some AppIntents.IntentResult",
+        "substitutedMangledTypeName": "8EntProbe16UnitParamsIntentV7performQryYaKFQOy_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.IntentResult"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      },
+      {
+        "typeAliasName": "SummaryContent",
+        "substitutedTypeName": "some AppIntents.ParameterSummary",
+        "substitutedMangledTypeName": "10AppIntents0A6IntentPAAE16parameterSummaryQrvpZQOy8EntProbe010UnitParamsC0V_Qo_",
+        "opaqueTypeProtocolRequirements": [
+          "AppIntents.ParameterSummary"
+        ],
+        "opaqueTypeSameTypeRequirements": []
+      }
+    ],
+    "properties": [
+      {
+        "label": "_length",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>.Length>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_temperature",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 8,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Temperature"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>.Temperature>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_volume",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Volume"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>.Volume>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_speed",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Speed"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>.Speed>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_energy",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Energy"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>.Energy>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_duration",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Duration"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>.Duration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_mass",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Mass"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>.Mass>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optLength",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "OptLength"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>.Length>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "_optDuration",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 15,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "OptDuration"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>.Duration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        }
+      },
+      {
+        "label": "title",
+        "type": "Foundation.LocalizedStringResource",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "true",
+        "isComputed": "false",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 6,
+        "valueKind": "RawLiteral",
+        "value": "UnitParams"
+      },
+      {
+        "label": "length",
+        "type": "Foundation.Measurement<Foundation.UnitLength>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 7,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Length"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>.Length>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 7,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Length"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$length",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 7,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "temperature",
+        "type": "Foundation.Measurement<Foundation.UnitTemperature>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 8,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Temperature"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>.Temperature>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 8,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Temperature"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$temperature",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitTemperature>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 8,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "volume",
+        "type": "Foundation.Measurement<Foundation.UnitVolume>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 9,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Volume"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>.Volume>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 9,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Volume"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$volume",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitVolume>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 9,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "speed",
+        "type": "Foundation.Measurement<Foundation.UnitSpeed>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 10,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Speed"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>.Speed>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 10,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Speed"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$speed",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitSpeed>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 10,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "energy",
+        "type": "Foundation.Measurement<Foundation.UnitEnergy>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 11,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Energy"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>.Energy>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 11,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Energy"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$energy",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitEnergy>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 11,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "duration",
+        "type": "Foundation.Measurement<Foundation.UnitDuration>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 12,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Duration"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>.Duration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 12,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Duration"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$duration",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitDuration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 12,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "mass",
+        "type": "Foundation.Measurement<Foundation.UnitMass>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 13,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "Mass"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>.Mass>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 13,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "Mass"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$mass",
+        "type": "AppIntents.IntentParameter<Foundation.Measurement<Foundation.UnitMass>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 13,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optLength",
+        "type": "Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 14,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "OptLength"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>.Length>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 14,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "OptLength"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optLength",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitLength>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 14,
+        "valueKind": "Runtime"
+      },
+      {
+        "label": "optDuration",
+        "type": "Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 15,
+        "valueKind": "InitCall",
+        "value": {
+          "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>",
+          "arguments": [
+            {
+              "label": "title",
+              "type": "Foundation.LocalizedStringResource",
+              "valueKind": "RawLiteral",
+              "value": "OptDuration"
+            },
+            {
+              "label": "description",
+              "type": "Swift.Optional<Foundation.LocalizedStringResource>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultValue",
+              "type": "Swift.Optional<Swift.Double>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnit",
+              "type": "Swift.Optional<AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>.Duration>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "defaultUnitAdjustForLocale",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "supportsNegativeNumbers",
+              "type": "Swift.Bool",
+              "valueKind": "Runtime"
+            },
+            {
+              "label": "requestValueDialog",
+              "type": "Swift.Optional<AppIntents.IntentDialog>",
+              "valueKind": "NilLiteral"
+            },
+            {
+              "label": "inputConnectionBehavior",
+              "type": "AppIntents.InputConnectionBehavior",
+              "valueKind": "Runtime"
+            }
+          ]
+        },
+        "propertyWrappers": [
+          {
+            "type": "AppIntents.IntentParameter",
+            "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+            "line": 15,
+            "arguments": [
+              {
+                "label": "title",
+                "type": "Foundation.LocalizedStringResource",
+                "valueKind": "RawLiteral",
+                "value": "OptDuration"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "$optDuration",
+        "type": "AppIntents.IntentParameter<Swift.Optional<Foundation.Measurement<Foundation.UnitDuration>>>",
+        "mangledTypeName": "n/a - deprecated",
+        "isStatic": "false",
+        "isComputed": "true",
+        "file": "scripts/appintents/fixtures/entities/probes/UnitsP/App/Probe.swift",
+        "line": 15,
+        "valueKind": "Runtime"
+      }
+    ]
+  }
+]

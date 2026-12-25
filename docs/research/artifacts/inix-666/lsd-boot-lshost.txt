@@ -1,0 +1,13 @@
+# lsd under dxrun + machbroker via the lshost bootstrap stand-in (10.INIX-666)
+# lshost serves libxpc check-in (0x40000325) and look-up (0x40000324); lsd's listeners check in, the client looks mapdb up.
+
+lshost: spawned /usr/libexec/lsd pid 3497197
+lshost: check-in "com.apple.lsd.mapdb"
+lshost: check-in "com.apple.lsd.modifydb"
+lshost: check-in "com.apple.lsd.open"
+lshost: check-in "com.apple.lsd.advertisingidentifiers"
+lshost: check-in "com.apple.lsd.trustedsignatures"
+lshost: check-in "com.apple.lsd.dissemination"
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 3589935
+lshost: look-up "com.apple.lsd.mapdb"
+lshost: pid 3589935 exited status 0x0

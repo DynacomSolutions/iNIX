@@ -1,0 +1,25 @@
+inix
+__pycache__/
+*.py[cod]
+
+# Credentials and signing material
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.env.*
+.claude/
+examples/**/.build/
+
+# INIX-654: a manifest argv run by hand outside scripts/runner/run.py leaves its runner placeholders unexpanded ({tmp}, {work}, ...)
+/{tmp}*
+/{work}*
+/{repo}*

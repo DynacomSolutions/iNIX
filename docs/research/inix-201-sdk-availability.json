@@ -1,0 +1,3645 @@
+{
+ "_pin": {
+  "image": "xcode-27.1-cirrus",
+  "platform_sdk": {
+   "AppleTVOS": "27.0",
+   "AppleTVSimulator": "27.0",
+   "MacOSX": "27.0",
+   "WatchOS": "27.0",
+   "WatchSimulator": "27.0",
+   "XROS": "27.0",
+   "XRSimulator": "27.0",
+   "iPhoneOS": "27.1",
+   "iPhoneSimulator": "27.1"
+  },
+  "xcode_build": "27A9275"
+ },
+ "_sdk": "27.0",
+ "accessibility": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "14.0",
+    "why": "AXCustomContent: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "14.0",
+    "why": "AXCustomContent: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "11.0",
+    "why": "AXCustomContent: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "14.0",
+    "why": "AXCustomContent: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AXCustomContent: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "7.0",
+    "why": "AXCustomContent: ok"
+   }
+  },
+  "framework": "Accessibility",
+  "symbols": [
+   "AXCustomContent"
+  ]
+ },
+ "activitykit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:Activity: unavailable in interface"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.1",
+    "why": "swift:Activity: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:Activity: unavailable in interface"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:Activity: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:Activity: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:Activity: not declared"
+   }
+  },
+  "framework": "ActivityKit",
+  "symbols": [
+   "swift:Activity"
+  ]
+ },
+ "app-groups": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "7.0",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.8",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "m:containerURLForSecurityApplicationGroupIdentifier: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "m:containerURLForSecurityApplicationGroupIdentifier"
+  ]
+ },
+ "appintents": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AppIntent: ok, catalyst version inferred from iOS; swift:AppEntity: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AppIntent: ok; swift:AppEntity: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:AppIntent: ok; swift:AppEntity: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AppIntent: ok; swift:AppEntity: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:AppIntent: ok; swift:AppEntity: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "swift:AppIntent: ok; swift:AppEntity: ok"
+   }
+  },
+  "framework": "AppIntents",
+  "symbols": [
+   "swift:AppIntent",
+   "swift:AppEntity"
+  ]
+ },
+ "appintents-schemas": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AssistantSchemas: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AssistantSchemas: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:AssistantSchemas: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AssistantSchemas: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:AssistantSchemas: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "swift:AssistantSchemas: ok"
+   }
+  },
+  "framework": "AppIntents",
+  "symbols": [
+   "swift:AssistantSchemas"
+  ]
+ },
+ "appkit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "NSWindow: unavailable in header; NSView: unavailable in header"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "NSWindow: not declared; NSView: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "why": "NSWindow: ok; NSView: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "NSWindow: not declared; NSView: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "NSWindow: not declared; NSView: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "NSWindow: not declared; NSView: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "NSWindow",
+   "NSView"
+  ]
+ },
+ "appkit-hotcorners": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: unavailable in header"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.6",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "e:NSApplicationPresentationDisableScreenCornerInteractions: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "e:NSApplicationPresentationDisableScreenCornerInteractions"
+  ]
+ },
+ "appkit-refresh": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "NSRefreshController: unavailable in header"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "NSRefreshController: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "NSRefreshController: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "NSRefreshController: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "NSRefreshController: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "NSRefreshController: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "NSRefreshController"
+  ]
+ },
+ "appkit-textselection": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "NSTextSelectionManager: unavailable in header"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "NSTextSelectionManager: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "NSTextSelectionManager: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "NSTextSelectionManager: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "NSTextSelectionManager: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "NSTextSelectionManager: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "NSTextSelectionManager"
+  ]
+ },
+ "appkit-toolbar-role": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "m:role@NSToolbarItemGroup.h: ok"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "m:role@NSToolbarItemGroup.h: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:role@NSToolbarItemGroup.h: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "m:role@NSToolbarItemGroup.h: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "m:role@NSToolbarItemGroup.h: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:role@NSToolbarItemGroup.h: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "m:role@NSToolbarItemGroup.h"
+  ]
+ },
+ "arkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "ARSession: ok, catalyst version inferred from iOS; swift:ARKitSession: not declared"
+   },
+   "ios": {
+    "state": "available",
+    "version": "11.0",
+    "why": "ARSession: ok; swift:ARKitSession: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "ARSession: not declared; swift:ARKitSession: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "ARSession: not declared; swift:ARKitSession: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "ARSession: unavailable in header; swift:ARKitSession: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "ARSession: not declared; swift:ARKitSession: not declared"
+   }
+  },
+  "framework": "ARKit",
+  "symbols": [
+   "ARSession",
+   "swift:ARKitSession"
+  ]
+ },
+ "audioaccessorykit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:AccessoryControlDevice: no .tbd target for catalyst"
+   },
+   "ios": {
+    "state": "available",
+    "version": "26.4",
+    "why": "swift:AccessoryControlDevice: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:AccessoryControlDevice: unavailable in interface"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:AccessoryControlDevice: unavailable in interface"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:AccessoryControlDevice: unavailable in interface"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:AccessoryControlDevice: unavailable in interface"
+   }
+  },
+  "framework": "AudioAccessoryKit",
+  "symbols": [
+   "swift:AccessoryControlDevice"
+  ]
+ },
+ "avcapture": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "14.0",
+    "why": "AVCaptureSession: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "4.0",
+    "why": "AVCaptureSession: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.7",
+    "why": "AVCaptureSession: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "17.0",
+    "why": "AVCaptureSession: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVCaptureSession: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "AVCaptureSession: unavailable in header"
+   }
+  },
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVCaptureSession"
+  ]
+ },
+ "avfoundation": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "AVCaptureSession: ok; AVPlayer: ok, catalyst version inferred from iOS; AVAudioEngine: not declared"
+   },
+   "ios": {
+    "state": "available",
+    "version": "4.0",
+    "why": "AVCaptureSession: ok; AVPlayer: ok; AVAudioEngine: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.7",
+    "why": "AVCaptureSession: ok; AVPlayer: ok; AVAudioEngine: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "AVCaptureSession: ok; AVPlayer: ok; AVAudioEngine: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVCaptureSession: ok; AVPlayer: ok; AVAudioEngine: not declared"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVCaptureSession: unavailable in header; AVPlayer: ok; AVAudioEngine: not declared"
+   }
+  },
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVCaptureSession",
+   "AVPlayer",
+   "AVAudioEngine"
+  ]
+ },
+ "avkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "AVPlayerViewController: ok, catalyst version inferred from iOS; AVPlayerView: ok; AVRoutePickerView: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "AVPlayerViewController: ok; AVPlayerView: not declared; AVRoutePickerView: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.9",
+    "why": "AVPlayerViewController: not declared; AVPlayerView: ok; AVRoutePickerView: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "AVPlayerViewController: ok; AVPlayerView: not declared; AVRoutePickerView: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVPlayerViewController: ok; AVPlayerView: not declared; AVRoutePickerView: unavailable in header"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "AVPlayerViewController: not declared; AVPlayerView: not declared; AVRoutePickerView: not declared"
+   }
+  },
+  "framework": "AVKit",
+  "symbols": [
+   "AVPlayerViewController",
+   "AVPlayerView",
+   "AVRoutePickerView"
+  ]
+ },
+ "avplayer": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "AVPlayer: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "4.0",
+    "why": "AVPlayer: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.7",
+    "why": "AVPlayer: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "AVPlayer: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVPlayer: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "AVPlayer: ok"
+   }
+  },
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVPlayer"
+  ]
+ },
+ "background-assets": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.1",
+    "why": "BADownloadManager: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.1",
+    "why": "BADownloadManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "BADownloadManager: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "18.4",
+    "why": "BADownloadManager: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "2.4",
+    "why": "BADownloadManager: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "BADownloadManager: not declared"
+   }
+  },
+  "framework": "BackgroundAssets",
+  "symbols": [
+   "BADownloadManager"
+  ]
+ },
+ "backgroundtasks": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "BGTaskScheduler: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "BGTaskScheduler: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "BGTaskScheduler: unavailable in header"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "BGTaskScheduler: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "BGTaskScheduler: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "BGTaskScheduler: unavailable in header"
+   }
+  },
+  "framework": "BackgroundTasks",
+  "symbols": [
+   "BGTaskScheduler"
+  ]
+ },
+ "cloudkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "CKContainer: ok, catalyst version inferred from iOS; CKDatabase: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "CKContainer: ok; CKDatabase: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.10",
+    "why": "CKContainer: ok; CKDatabase: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "CKContainer: ok; CKDatabase: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "CKContainer: ok, visionOS version inferred from iOS; CKDatabase: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "3.0",
+    "why": "CKContainer: ok; CKDatabase: ok"
+   }
+  },
+  "framework": "CloudKit",
+  "symbols": [
+   "CKContainer",
+   "CKDatabase"
+  ]
+ },
+ "corebluetooth": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "CBCentralManager: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "5.0",
+    "why": "CBCentralManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.7",
+    "why": "CBCentralManager: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "CBCentralManager: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "CBCentralManager: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "CBCentralManager: ok"
+   }
+  },
+  "framework": "CoreBluetooth",
+  "symbols": [
+   "CBCentralManager"
+  ]
+ },
+ "coredata": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "NSManagedObjectContext: ok, catalyst version inferred from iOS; NSPersistentContainer: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "3.0",
+    "why": "NSManagedObjectContext: ok; NSPersistentContainer: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.4",
+    "why": "NSManagedObjectContext: ok; NSPersistentContainer: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "NSManagedObjectContext: ok; NSPersistentContainer: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "NSManagedObjectContext: ok, visionOS version inferred from iOS; NSPersistentContainer: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "NSManagedObjectContext: ok; NSPersistentContainer: ok"
+   }
+  },
+  "framework": "CoreData",
+  "symbols": [
+   "NSManagedObjectContext",
+   "NSPersistentContainer"
+  ]
+ },
+ "coregraphics": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "fn:CGBitmapContextCreate: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "2.0",
+    "why": "fn:CGBitmapContextCreate: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "fn:CGBitmapContextCreate: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "fn:CGBitmapContextCreate: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "fn:CGBitmapContextCreate: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "fn:CGBitmapContextCreate: ok"
+   }
+  },
+  "framework": "CoreGraphics",
+  "symbols": [
+   "fn:CGBitmapContextCreate"
+  ]
+ },
+ "coreimage": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "CIFilter: ok, catalyst version inferred from iOS; CIContext: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "5.0",
+    "why": "CIFilter: ok; CIContext: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.4",
+    "why": "CIFilter: ok; CIContext: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "CIFilter: ok; CIContext: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "CIFilter: ok, visionOS version inferred from iOS; CIContext: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "CIFilter: not declared; CIContext: not declared"
+   }
+  },
+  "framework": "CoreImage",
+  "symbols": [
+   "CIFilter",
+   "CIContext"
+  ]
+ },
+ "corelocation": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "CLLocationManager: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "2.0",
+    "why": "CLLocationManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.6",
+    "why": "CLLocationManager: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "CLLocationManager: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "CLLocationManager: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "CLLocationManager: ok"
+   }
+  },
+  "framework": "CoreLocation",
+  "symbols": [
+   "CLLocationManager"
+  ]
+ },
+ "coreml": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "MLModel: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "11.0",
+    "why": "MLModel: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.13",
+    "why": "MLModel: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "11.0",
+    "why": "MLModel: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "MLModel: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "4.0",
+    "why": "MLModel: ok"
+   }
+  },
+  "framework": "CoreML",
+  "symbols": [
+   "MLModel"
+  ]
+ },
+ "coremotion": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "CMMotionManager: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "4.0",
+    "why": "CMMotionManager: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "CMMotionManager: unavailable in header"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "CMMotionManager: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "CMMotionManager: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "CMMotionManager: ok"
+   }
+  },
+  "framework": "CoreMotion",
+  "symbols": [
+   "CMMotionManager"
+  ]
+ },
+ "cryptokit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:SHA256: ok; swift:SymmetricKey: ok"
+   }
+  },
+  "framework": "CryptoKit",
+  "symbols": [
+   "swift:SHA256",
+   "swift:SymmetricKey"
+  ]
+ },
+ "digital-crown": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:digitalCrownRotation: unavailable in interface"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "swift:digitalCrownRotation: unavailable in interface"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:digitalCrownRotation: unavailable in interface"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:digitalCrownRotation: unavailable in interface"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:digitalCrownRotation: unavailable in interface"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:digitalCrownRotation: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:digitalCrownRotation"
+  ]
+ },
+ "diskimagekit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:ASIFCreationConfiguration: no .tbd target for catalyst"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "swift:ASIFCreationConfiguration: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:ASIFCreationConfiguration: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:ASIFCreationConfiguration: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:ASIFCreationConfiguration: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:ASIFCreationConfiguration: not declared"
+   }
+  },
+  "framework": "DiskImageKit",
+  "symbols": [
+   "swift:ASIFCreationConfiguration"
+  ]
+ },
+ "filemanager": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "NSFileManager: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSFileManager"
+  ]
+ },
+ "foundation": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "NSDate: ok; NSLocale: ok; NSFileManager: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSDate",
+   "NSLocale",
+   "NSFileManager"
+  ]
+ },
+ "foundation-locale": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "NSLocale: ok; NSDateFormatter: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSLocale",
+   "NSDateFormatter"
+  ]
+ },
+ "gamecontroller": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "GCController: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "7.0",
+    "why": "GCController: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.9",
+    "why": "GCController: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "GCController: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "GCController: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "GCController: not declared"
+   }
+  },
+  "framework": "GameController",
+  "symbols": [
+   "GCController"
+  ]
+ },
+ "healthkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.0",
+    "why": "HKHealthStore: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "HKHealthStore: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "HKHealthStore: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "HKHealthStore: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "HKHealthStore: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "HKHealthStore: ok"
+   }
+  },
+  "framework": "HealthKit",
+  "symbols": [
+   "HKHealthStore"
+  ]
+ },
+ "healthkit-history": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "t:HKCategoryTypeIdentifierMenopausalState: ok"
+   }
+  },
+  "framework": "HealthKit",
+  "symbols": [
+   "t:HKCategoryTypeIdentifierMenopausalState"
+  ]
+ },
+ "healthkit-zones": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "HKLiveWorkoutZoneUpdate: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "HKLiveWorkoutZoneUpdate: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "HKLiveWorkoutZoneUpdate: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "HKLiveWorkoutZoneUpdate: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "HKLiveWorkoutZoneUpdate: unavailable in header"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "HKLiveWorkoutZoneUpdate: ok"
+   }
+  },
+  "framework": "HealthKit",
+  "symbols": [
+   "HKLiveWorkoutZoneUpdate"
+  ]
+ },
+ "immersive-space": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:ImmersiveSpace: unavailable in interface"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "swift:ImmersiveSpace: unavailable in interface"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:ImmersiveSpace: unavailable in interface"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:ImmersiveSpace: unavailable in interface"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:ImmersiveSpace: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:ImmersiveSpace: unavailable in interface"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:ImmersiveSpace"
+  ]
+ },
+ "ipad-multiwindow": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "m:supportsMultipleScenes@UIApplication.h: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "m:supportsMultipleScenes@UIApplication.h: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "m:supportsMultipleScenes@UIApplication.h: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "m:supportsMultipleScenes@UIApplication.h: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "m:supportsMultipleScenes@UIApplication.h: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:supportsMultipleScenes@UIApplication.h: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "m:supportsMultipleScenes@UIApplication.h"
+  ]
+ },
+ "keychain": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "fn:SecItemAdd: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "2.0",
+    "why": "fn:SecItemAdd: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.6",
+    "why": "fn:SecItemAdd: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "fn:SecItemAdd: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "fn:SecItemAdd: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "fn:SecItemAdd: ok"
+   }
+  },
+  "framework": "Security",
+  "symbols": [
+   "fn:SecItemAdd"
+  ]
+ },
+ "mediasharing-ext": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:MediaDeviceExtension: not declared"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:MediaDeviceExtension: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:MediaDeviceExtension: not declared"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:MediaDeviceExtension: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:MediaDeviceExtension: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:MediaDeviceExtension: not declared"
+   }
+  },
+  "framework": "MediaDevice",
+  "symbols": [
+   "swift:MediaDeviceExtension"
+  ]
+ },
+ "metal": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "fn:MTLCreateSystemDefaultDevice: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "fn:MTLCreateSystemDefaultDevice: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.11",
+    "why": "fn:MTLCreateSystemDefaultDevice: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "fn:MTLCreateSystemDefaultDevice: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "fn:MTLCreateSystemDefaultDevice: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "fn:MTLCreateSystemDefaultDevice: not declared"
+   }
+  },
+  "framework": "Metal",
+  "symbols": [
+   "fn:MTLCreateSystemDefaultDevice"
+  ]
+ },
+ "metrickit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:MetricManager: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:MetricManager: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:MetricManager: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:MetricManager: unavailable in interface"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:MetricManager: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:MetricManager: not declared"
+   }
+  },
+  "framework": "MetricKit",
+  "symbols": [
+   "swift:MetricManager"
+  ]
+ },
+ "network": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "fn:nw_connection_create: ok, catalyst version inferred from iOS; swift:NWConnection: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "12.0",
+    "why": "fn:nw_connection_create: ok; swift:NWConnection: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.14",
+    "why": "fn:nw_connection_create: ok; swift:NWConnection: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "12.0",
+    "why": "fn:nw_connection_create: ok; swift:NWConnection: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "fn:nw_connection_create: ok, visionOS version inferred from iOS; swift:NWConnection: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "5.0",
+    "why": "fn:nw_connection_create: ok; swift:NWConnection: ok"
+   }
+  },
+  "framework": "Network",
+  "symbols": [
+   "fn:nw_connection_create",
+   "swift:NWConnection"
+  ]
+ },
+ "notif-service-ext": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UNNotificationServiceExtension: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "10.0",
+    "why": "UNNotificationServiceExtension: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.14",
+    "why": "UNNotificationServiceExtension: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "UNNotificationServiceExtension: unavailable in header"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UNNotificationServiceExtension: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "UNNotificationServiceExtension: ok"
+   }
+  },
+  "framework": "UserNotifications",
+  "symbols": [
+   "UNNotificationServiceExtension"
+  ]
+ },
+ "nsmenu": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "NSMenu: unavailable in header; NSWindow: unavailable in header; NSDocument: unavailable in header"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "NSMenu: not declared; NSWindow: not declared; NSDocument: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "why": "NSMenu: ok; NSWindow: ok; NSDocument: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "NSMenu: not declared; NSWindow: not declared; NSDocument: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "NSMenu: not declared; NSWindow: not declared; NSDocument: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "NSMenu: not declared; NSWindow: not declared; NSDocument: not declared"
+   }
+  },
+  "framework": "AppKit",
+  "symbols": [
+   "NSMenu",
+   "NSWindow",
+   "NSDocument"
+  ]
+ },
+ "observation": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Observable: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Observable: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:Observable: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Observable: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Observable: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "swift:Observable: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Observable"
+  ]
+ },
+ "odr-deprecated": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "NSBundleResourceRequest: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "9.0",
+    "why": "NSBundleResourceRequest: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "NSBundleResourceRequest: unavailable in header"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "NSBundleResourceRequest: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "NSBundleResourceRequest: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "NSBundleResourceRequest: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSBundleResourceRequest"
+  ]
+ },
+ "photokit-filename": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "m:filename@PHAssetResource.h: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "9.0",
+    "why": "m:filename@PHAssetResource.h: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "m:filename@PHAssetResource.h: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "m:filename@PHAssetResource.h: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "m:filename@PHAssetResource.h: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:filename@PHAssetResource.h: not declared"
+   }
+  },
+  "framework": "Photos",
+  "symbols": [
+   "m:filename@PHAssetResource.h"
+  ]
+ },
+ "photos": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "PHPhotoLibrary: ok, catalyst version inferred from iOS; PHAsset: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "PHPhotoLibrary: ok; PHAsset: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.13",
+    "why": "PHPhotoLibrary: ok; PHAsset: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "PHPhotoLibrary: ok; PHAsset: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "PHPhotoLibrary: ok, visionOS version inferred from iOS; PHAsset: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "PHPhotoLibrary: not declared; PHAsset: not declared"
+   }
+  },
+  "framework": "Photos",
+  "symbols": [
+   "PHPhotoLibrary",
+   "PHAsset"
+  ]
+ },
+ "photosui-picker": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "14.0",
+    "why": "PHPickerViewController: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "14.0",
+    "why": "PHPickerViewController: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "PHPickerViewController: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "PHPickerViewController: unavailable in header"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "PHPickerViewController: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "PHPickerViewController: unavailable in header"
+   }
+  },
+  "framework": "PhotosUI",
+  "symbols": [
+   "PHPickerViewController"
+  ]
+ },
+ "reality-assets": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "ios": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "macos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "tbd:: no .tbd target -watchos"
+   }
+  },
+  "framework": "RealityKit",
+  "symbols": [
+   "tbd:"
+  ]
+ },
+ "realitykit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Entity: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Entity: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:Entity: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "swift:Entity: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Entity: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:Entity: not declared"
+   }
+  },
+  "framework": "RealityKit",
+  "symbols": [
+   "swift:Entity"
+  ]
+ },
+ "realitykit-gaussian": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:GaussianSplatComponent: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:GaussianSplatComponent: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:GaussianSplatComponent: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:GaussianSplatComponent: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:GaussianSplatComponent: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:GaussianSplatComponent: not declared"
+   }
+  },
+  "framework": "RealityKit",
+  "symbols": [
+   "swift:GaussianSplatComponent"
+  ]
+ },
+ "sandbox-bookmarks": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "4.0",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.6",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "m:bookmarkDataWithOptions@NSURL.h: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "m:bookmarkDataWithOptions@NSURL.h"
+  ]
+ },
+ "servicemanagement": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "SMAppService: ok"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "SMAppService: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "SMAppService: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "SMAppService: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "SMAppService: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "SMAppService: not declared"
+   }
+  },
+  "framework": "ServiceManagement",
+  "symbols": [
+   "SMAppService"
+  ]
+ },
+ "sqlite3": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "fn:sqlite3_open: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "fn:sqlite3_open"
+  ]
+ },
+ "storekit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product: ok, catalyst version inferred from iOS; swift:Transaction: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product: ok; swift:Transaction: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "12.0",
+    "why": "swift:Product: ok; swift:Transaction: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product: ok; swift:Transaction: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:Product: ok; swift:Transaction: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "8.0",
+    "why": "swift:Product: ok; swift:Transaction: ok"
+   }
+  },
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:Product",
+   "swift:Transaction"
+  ]
+ },
+ "storekit-bundles": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product.ProductType: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product.ProductType: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "12.0",
+    "why": "swift:Product.ProductType: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:Product.ProductType: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:Product.ProductType: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "8.0",
+    "why": "swift:Product.ProductType: ok"
+   }
+  },
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:Product.ProductType"
+  ]
+ },
+ "storekit-offercode": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:AppStore.presentOfferCodeRedeemSheet: not declared"
+   }
+  },
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:AppStore.presentOfferCodeRedeemSheet"
+  ]
+ },
+ "swift-actor": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "swift:Actor: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Actor: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:Actor: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Actor: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Actor: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:Actor: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Actor"
+  ]
+ },
+ "swift-codable": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:Codable: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Codable"
+  ]
+ },
+ "swift-concurrency": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "swift:Task: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Task: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:Task: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:Task: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Task: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:Task: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Task"
+  ]
+ },
+ "swift-error": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:Error: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Error"
+  ]
+ },
+ "swiftdata": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "swift:Model: not declared; swift:ModelContainer: ok"
+   }
+  },
+  "framework": "SwiftData",
+  "symbols": [
+   "swift:Model",
+   "swift:ModelContainer"
+  ]
+ },
+ "swiftui": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "swift:View: ok, catalyst version inferred from iOS; swift:App: not declared"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:View: ok; swift:App: not declared"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:View: ok; swift:App: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:View: ok; swift:App: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:View: ok; swift:App: not declared"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:View: ok; swift:App: not declared"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:View",
+   "swift:App"
+  ]
+ },
+ "swiftui-alert-data": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:confirmationDialog: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:confirmationDialog: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "12.0",
+    "why": "swift:confirmationDialog: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "15.0",
+    "why": "swift:confirmationDialog: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:confirmationDialog: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "8.0",
+    "why": "swift:confirmationDialog: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:confirmationDialog"
+  ]
+ },
+ "swiftui-asyncimage-cache": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:asyncImageURLSession: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:asyncImageURLSession"
+  ]
+ },
+ "swiftui-concentric": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:GeometryProxy.concentricCornerRadii: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:GeometryProxy.concentricCornerRadii"
+  ]
+ },
+ "swiftui-document": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:ReadableDocument: ok, catalyst version inferred from iOS; swift:WritableDocument: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:ReadableDocument: ok; swift:WritableDocument: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:ReadableDocument: ok; swift:WritableDocument: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:ReadableDocument: unavailable in interface; swift:WritableDocument: unavailable in interface"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:ReadableDocument: ok; swift:WritableDocument: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:ReadableDocument: unavailable in interface; swift:WritableDocument: unavailable in interface"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:ReadableDocument",
+   "swift:WritableDocument"
+  ]
+ },
+ "swiftui-fileexporter-docs": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:fileExporter: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:fileExporter: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "11.0",
+    "why": "swift:fileExporter: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:fileExporter: unavailable in interface"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "swift:fileExporter: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:fileExporter: unavailable in interface"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:fileExporter"
+  ]
+ },
+ "swiftui-navstack": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:NavigationStack: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:NavigationStack: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:NavigationStack: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:NavigationStack: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:NavigationStack: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "swift:NavigationStack: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:NavigationStack"
+  ]
+ },
+ "swiftui-sceneaccessory": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:sceneAccessory: unavailable in interface"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:sceneAccessory: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:sceneAccessory: unavailable in interface"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:sceneAccessory: unavailable in interface"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:sceneAccessory: unavailable in interface"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:sceneAccessory: unavailable in interface"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:sceneAccessory"
+  ]
+ },
+ "swiftui-state-macro": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "swift:State: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:State: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.15",
+    "why": "swift:State: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:State: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:State: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "6.0",
+    "why": "swift:State: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:State"
+  ]
+ },
+ "swiftui-statusbar-toolbar": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:toolbarColorScheme: ok, catalyst version inferred from iOS; swift:toolbarVisibility: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:toolbarColorScheme: ok; swift:toolbarVisibility: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "swift:toolbarColorScheme: ok; swift:toolbarVisibility: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "16.0",
+    "why": "swift:toolbarColorScheme: ok; swift:toolbarVisibility: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:toolbarColorScheme: ok; swift:toolbarVisibility: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "swift:toolbarColorScheme: ok; swift:toolbarVisibility: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:toolbarColorScheme",
+   "swift:toolbarVisibility"
+  ]
+ },
+ "swiftui-tabspicker": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:TabsPickerStyle: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:TabsPickerStyle: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:TabsPickerStyle: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:TabsPickerStyle: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:TabsPickerStyle: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:TabsPickerStyle: unavailable in interface"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TabsPickerStyle"
+  ]
+ },
+ "swiftui-text-renderer": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:TextRenderer: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:TextRenderer: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:TextRenderer: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "17.0",
+    "why": "swift:TextRenderer: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:TextRenderer: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "swift:TextRenderer: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TextRenderer"
+  ]
+ },
+ "swiftui-textinputborder": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:TextInputBorderShape: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TextInputBorderShape"
+  ]
+ },
+ "swiftui-toolbarminimization": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:toolbarMinimizationBehavior: ok"
+   }
+  },
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:toolbarMinimizationBehavior"
+  ]
+ },
+ "system-stat": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "swift:Stat: ok; swift:FilePath.stat: ok"
+   }
+  },
+  "framework": "",
+  "symbols": [
+   "swift:Stat",
+   "swift:FilePath.stat"
+  ]
+ },
+ "trustinsights": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "swift:InsightEvaluator: unavailable in interface"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:InsightEvaluator: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "swift:InsightEvaluator: not declared"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:InsightEvaluator: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "swift:InsightEvaluator: unavailable in interface"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:InsightEvaluator: not declared"
+   }
+  },
+  "framework": "TrustInsights",
+  "symbols": [
+   "swift:InsightEvaluator"
+  ]
+ },
+ "tvservices": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "TVTopShelfContentProvider: not declared"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "TVTopShelfContentProvider: not declared"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "TVTopShelfContentProvider: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "13.0",
+    "why": "TVTopShelfContentProvider: ok"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "TVTopShelfContentProvider: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "TVTopShelfContentProvider: not declared"
+   }
+  },
+  "framework": "TVServices",
+  "symbols": [
+   "TVTopShelfContentProvider"
+  ]
+ },
+ "tvuikit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "TVCardView: not declared"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "TVCardView: not declared"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "TVCardView: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "12.0",
+    "why": "TVCardView: ok"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "TVCardView: not declared"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "TVCardView: not declared"
+   }
+  },
+  "framework": "TVUIKit",
+  "symbols": [
+   "TVCardView"
+  ]
+ },
+ "uiactivity-share": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UIActivityViewController: ok, catalyst version inferred from iOS; AppKit|NSSharingService: unavailable in header; Foundation|NSExtensionContext: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "6.0",
+    "why": "UIActivityViewController: ok; AppKit|NSSharingService: not declared; Foundation|NSExtensionContext: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.8",
+    "why": "UIActivityViewController: not declared; AppKit|NSSharingService: ok; Foundation|NSExtensionContext: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "UIActivityViewController: ok; AppKit|NSSharingService: not declared; Foundation|NSExtensionContext: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UIActivityViewController: ok, visionOS version inferred from iOS; AppKit|NSSharingService: not declared; Foundation|NSExtensionContext: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "UIActivityViewController: unavailable in header; AppKit|NSSharingService: not declared; Foundation|NSExtensionContext: ok"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "UIActivityViewController",
+   "AppKit|NSSharingService",
+   "Foundation|NSExtensionContext"
+  ]
+ },
+ "uidocumentpicker": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UIDocumentPickerViewController: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "UIDocumentPickerViewController: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "UIDocumentPickerViewController: not declared"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "UIDocumentPickerViewController: unavailable in header"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UIDocumentPickerViewController: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "UIDocumentPickerViewController: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "UIDocumentPickerViewController"
+  ]
+ },
+ "uikit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UIView: ok, catalyst version inferred from iOS; UIScene: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "2.0",
+    "why": "UIView: ok; UIScene: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "UIView: not declared; UIScene: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "UIView: ok; UIScene: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UIView: ok, visionOS version inferred from iOS; UIScene: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "UIView: unavailable in header; UIScene: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "UIView",
+   "UIScene"
+  ]
+ },
+ "uikit-layout-margins-271": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "m:layoutMargins@UIView.h: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "8.0",
+    "why": "m:layoutMargins@UIView.h: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "m:layoutMargins@UIView.h: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   }
+  },
+  "framework": "UIKit",
+  "sdk": "27.1",
+  "symbols": [
+   "m:layoutMargins@UIView.h"
+  ]
+ },
+ "uikit-menu-image-vis": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:preferredImageVisibility: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:preferredImageVisibility: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "m:preferredImageVisibility: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "m:preferredImageVisibility: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "m:preferredImageVisibility: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:preferredImageVisibility: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "m:preferredImageVisibility"
+  ]
+ },
+ "uikit-navbar-min": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:navigationBarMinimization: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:navigationBarMinimization: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "m:navigationBarMinimization: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:navigationBarMinimization: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "m:navigationBarMinimization: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:navigationBarMinimization: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "m:navigationBarMinimization"
+  ]
+ },
+ "uikit-nstexttable": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "NSTextTable: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "6.0",
+    "why": "NSTextTable: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "NSTextTable: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "NSTextTable: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "NSTextTable: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "NSTextTable: ok"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "NSTextTable"
+  ]
+ },
+ "uikit-scene-lifecycle": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UIScene: ok, catalyst version inferred from iOS; UIWindowScene: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "13.0",
+    "why": "UIScene: ok; UIWindowScene: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "UIScene: not declared; UIWindowScene: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "UIScene: ok; UIWindowScene: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UIScene: ok, visionOS version inferred from iOS; UIWindowScene: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "UIScene: unavailable in header; UIWindowScene: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "UIScene",
+   "UIWindowScene"
+  ]
+ },
+ "uikit-state-restoration": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: ok; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: ok; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: not declared; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: not declared"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: ok; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: ok; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "m:extendStateRestoration@UISceneEnhancedStateRestoration.h: unavailable in header; m:completeStateRestoration@UISceneEnhancedStateRestoration.h: unavailable in header"
+   }
+  },
+  "framework": "UIKit",
+  "symbols": [
+   "m:extendStateRestoration@UISceneEnhancedStateRestoration.h",
+   "m:completeStateRestoration@UISceneEnhancedStateRestoration.h"
+  ]
+ },
+ "universal-links": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   },
+   "ios": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   },
+   "macos": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "t:NSUserActivityTypeBrowsingWeb: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "t:NSUserActivityTypeBrowsingWeb"
+  ]
+ },
+ "urlsession": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "NSURLSession: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "7.0",
+    "why": "NSURLSession: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.9",
+    "why": "NSURLSession: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "NSURLSession: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "NSURLSession: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "NSURLSession: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSURLSession"
+  ]
+ },
+ "usdkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:USDStage: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:USDStage: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:USDStage: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:USDStage: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "27.0",
+    "why": "swift:USDStage: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "swift:USDStage: not declared"
+   }
+  },
+  "framework": "USDKit",
+  "symbols": [
+   "swift:USDStage"
+  ]
+ },
+ "usernotifications": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "UNUserNotificationCenter: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "10.0",
+    "why": "UNUserNotificationCenter: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.14",
+    "why": "UNUserNotificationCenter: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "10.0",
+    "why": "UNUserNotificationCenter: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "UNUserNotificationCenter: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "3.0",
+    "why": "UNUserNotificationCenter: ok"
+   }
+  },
+  "framework": "UserNotifications",
+  "symbols": [
+   "UNUserNotificationCenter"
+  ]
+ },
+ "videotoolbox-lowlatency": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "26.0",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: ok, catalyst version inferred from iOS; VTLowLatencyFrameInterpolationConfiguration: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "26.0",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: ok; VTLowLatencyFrameInterpolationConfiguration: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: ok; VTLowLatencyFrameInterpolationConfiguration: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: ok; VTLowLatencyFrameInterpolationConfiguration: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: ok; VTLowLatencyFrameInterpolationConfiguration: ok"
+   },
+   "watchos": {
+    "state": "unavailable",
+    "why": "VTLowLatencySuperResolutionScalerConfiguration: not declared; VTLowLatencyFrameInterpolationConfiguration: not declared"
+   }
+  },
+  "framework": "VideoToolbox",
+  "symbols": [
+   "VTLowLatencySuperResolutionScalerConfiguration",
+   "VTLowLatencyFrameInterpolationConfiguration"
+  ]
+ },
+ "watch-packaging": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "ios": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "macos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "tvos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "tbd:: no .tbd target -xros"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "not judged by the SDK for this row"
+   }
+  },
+  "framework": "WatchKit",
+  "symbols": [
+   "tbd:"
+  ]
+ },
+ "watchconnectivity": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.0",
+    "why": "WCSession: ok"
+   },
+   "ios": {
+    "state": "available",
+    "version": "9.0",
+    "why": "WCSession: ok"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "WCSession: not declared"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "WCSession: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "WCSession: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "WCSession: ok"
+   }
+  },
+  "framework": "WatchConnectivity",
+  "symbols": [
+   "WCSession"
+  ]
+ },
+ "watchkit": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "WKInterfaceDevice: not declared"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "WKInterfaceDevice: not declared"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "WKInterfaceDevice: not declared"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "WKInterfaceDevice: not declared"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "WKInterfaceDevice: not declared"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "WKInterfaceDevice: ok"
+   }
+  },
+  "framework": "WatchKit",
+  "symbols": [
+   "WKInterfaceDevice"
+  ]
+ },
+ "watchos-arm64_32": {
+  "cells": {
+   "catalyst": {
+    "state": "unavailable",
+    "why": "tbd:arm64_32: no .tbd target arm64_32-maccatalyst"
+   },
+   "ios": {
+    "state": "unavailable",
+    "why": "tbd:arm64_32: no .tbd target arm64_32-ios"
+   },
+   "macos": {
+    "state": "unavailable",
+    "why": "tbd:arm64_32: no .tbd target arm64_32-macos"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "tbd:arm64_32: no .tbd target arm64_32-tvos"
+   },
+   "visionos": {
+    "state": "unavailable",
+    "why": "tbd:arm64_32: no .tbd target arm64_32-xros"
+   },
+   "watchos": {
+    "state": "available",
+    "why": "tbd:arm64_32: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "tbd:arm64_32"
+  ]
+ },
+ "widgetkit": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:WidgetCenter: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "14.0",
+    "why": "swift:WidgetCenter: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "11.0",
+    "why": "swift:WidgetCenter: ok"
+   },
+   "tvos": {
+    "state": "unavailable",
+    "why": "swift:WidgetCenter: not declared"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "26.0",
+    "why": "swift:WidgetCenter: ok"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "swift:WidgetCenter: ok"
+   }
+  },
+  "framework": "WidgetKit",
+  "symbols": [
+   "swift:WidgetCenter"
+  ]
+ },
+ "xpc": {
+  "cells": {
+   "catalyst": {
+    "state": "available",
+    "version": "13.1",
+    "why": "NSXPCConnection: ok, catalyst version inferred from iOS"
+   },
+   "ios": {
+    "state": "available",
+    "version": "6.0",
+    "why": "NSXPCConnection: ok"
+   },
+   "macos": {
+    "state": "available",
+    "version": "10.8",
+    "why": "NSXPCConnection: ok"
+   },
+   "tvos": {
+    "state": "available",
+    "version": "9.0",
+    "why": "NSXPCConnection: ok"
+   },
+   "visionos": {
+    "state": "available",
+    "version": "1.0",
+    "why": "NSXPCConnection: ok, visionOS version inferred from iOS"
+   },
+   "watchos": {
+    "state": "available",
+    "version": "2.0",
+    "why": "NSXPCConnection: ok"
+   }
+  },
+  "framework": "Foundation",
+  "symbols": [
+   "NSXPCConnection"
+  ]
+ }
+}

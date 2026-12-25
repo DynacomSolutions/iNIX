@@ -1,0 +1,1167 @@
+{
+ "front": "msl",
+ "files": [
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/BlendingShaders.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/CLAHE.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/ColorConversionShaders.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <simd/simd.h>' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/Halftone.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/HighPassSkinSmoothing.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/LensBlur.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "Frameworks/MetalPetal/Shaders/Shaders.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <TargetConditionals.h>' is not supported"
+  },
+  {
+   "project": "MetalPetal",
+   "path": "MetalPetalExamples/Shared/Shaders.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"MTIShaderLib.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AdaptiveThreshold.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AddBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/AlphaBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BlendShaderTypes.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"BlendShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BrightnessAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/BulgeDistortion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/CGAColorspace.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ChromaKey.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ChromaKeyBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorBurnBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorDodgeBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorInversion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorLocalBinaryPattern.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorMatrixFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColorSwizzle.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ColourFASTFeatureDetection.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'typedef'"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ContrastAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Convolution3x3.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Crosshatch.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DarkenBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DifferenceBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DissolveBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/DivideBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ExclusionBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ExposureAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/FalseColor.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/GammaAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/GlassSphere.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HalfTone.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HardLightBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Haze.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HighlightAndShadowTint.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HighlightsAndShadows.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HueAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/HueBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/KuwaharaFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/KuwaharaRadius3Filter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Laplacian.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LevelsAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LightenBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LinearBurnBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LocalBinaryPattern.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LookupFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Luminance.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminanceRangeReduction.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminanceThreshold.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/LuminosityBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MedianFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MonochromeFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MotionBlur.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'typedef'"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/MultiplyBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/NearbyTexelSampling.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/NormalBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/OpacityAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/OverlayBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Passthrough.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PinchDistortion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Pixellate.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PolarPixellate.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PolkaDot.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Posterize.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/PrewittEdgeDetection.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/RGBAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SaturationAdjustment.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SaturationBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ScreenBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Sharpen.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Sketch.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SobelEdgeDetection.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SoftLightBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Solarize.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SourceOverBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SphereRefraction.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/StretchDistortion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SubtractBlend.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/SwirlDistortion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ThresholdSketch.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ThresholdSobelEdgeDetection.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/TiltShift.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ToonFilter.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"TexelSamplingTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Vibrance.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/Vignette.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/WhiteBalance.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/Operations/ZoomBlur.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "GPUImage3",
+   "path": "Sources/GPUImage/YUVToRGBConversion.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"Operations/OperationShaderTypes.h\"' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Blur/VariableGaussianBlur.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Generation/LightGrid.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Generation/Sinebow.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/AnimatedGradientFill.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Bubble.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Checkerboard.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/CircleWaveTransformation.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/ColorPlanes.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Emboss.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/GradientFill.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Infrared.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Interlace.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/InvertAlpha.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Passthrough.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/RainbowNoise.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'float'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Recolor.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/RelativeWave.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'float2'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Shimmer.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'half3'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/SimpleLoupe.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/WarpingLoupe.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Water.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'float2'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/Wave.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'float2'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transformation/WhiteNoise.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'float'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Circle.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/CircleWave.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Crosswarp.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Diamond.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/DiamondWave.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 7 'half4'"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Genie.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Pixellate.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Radial.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Swirl.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "Inferno",
+   "path": "Sources/Inferno/Shaders/Transition/Wind.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <SwiftUI/SwiftUI_Metal.h>' is not supported"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Apple Samples/Tessellation/Shader.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#pragma mark Compute Kernels' is not supported"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Drawing in 2D/Shader.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 21 'ShaderVertex'"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Drawing in 3D/Shader.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 29 'ShaderVertex'"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Lighting/Shader.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_matrix>' is not supported"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Metal By Example/Texturing/Shader.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 73 'VertexProjected'"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Shader Exam/Page 1/FirstPass.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 67 'VertexOut'"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Shader Exam/Page 1/SecondPass.metal",
+   "status": "refused",
+   "reason": "cannot read the source at offset 2894: '\ud835\udec2 = polarCoords[1] -'"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Terminal/GrayScale/GrayScale.metal",
+   "status": "refused",
+   "reason": "expected ';', found '=' (token 7)"
+  },
+  {
+   "project": "sample-metal",
+   "path": "Terminal/Inspector/Empty.metal",
+   "status": "refused",
+   "reason": "kernel empty: lower_scalar_kernel: a scalar kernel body is one assignment `out[tid] = expr;`; lower_reduce: not the tree-reduction shape; lower_fconst: not the function-constant shape; lower_argbuf: not the argument-buffer shape"
+  },
+  {
+   "project": "Forge",
+   "path": "Examples/MNIST/MNIST/Shaders.metal",
+   "status": "refused",
+   "reason": "kernel preprocessMNIST: lower_scalar_kernel: a scalar kernel body is one assignment `out[tid] = expr;`; lower_reduce: not the tree-reduction shape; lower_fconst: not the function-constant shape; lower_argbuf: not the argument-buffer shape"
+  },
+  {
+   "project": "Forge",
+   "path": "Examples/MobileNets/MobileNets/Shaders.metal",
+   "status": "refused",
+   "reason": "kernel preprocess: lower_scalar_kernel: a scalar kernel body is one assignment `out[tid] = expr;`; lower_reduce: not the tree-reduction shape; lower_fconst: not the function-constant shape; lower_argbuf: not the argument-buffer shape"
+  },
+  {
+   "project": "Forge",
+   "path": "Forge/Forge/Shaders.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'enum'"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/argsort.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/binbcast.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/conv.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_aux.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_common.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#define NS10 (FC_flash_attn_ext_ns10)' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_f16.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_f32.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q4_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q4_1.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q5_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q5_1.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_q8_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_tensor.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_common.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#define NWG  (FC_flash_attn_ext_vec_nwg)' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_f16.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_f32.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_1.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_1.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/fa_vec_q8_0.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/gated_delta_net.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/misc.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/mul_mm.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/mul_mv_mma.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/norm.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/pool.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/quantize.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/reduce.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/rope.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/softmax.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/solve_tri.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/ssm.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/tri.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/unary.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/upscale.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "llama.cpp",
+   "path": "ggml/src/ggml-metal/kernels/wkv.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"common.h\"' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "examples/cmake_extension/axpby/axpby.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"mlx/backend/metal/kernels/utils.h\"' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "examples/metal_extension/silu_and_mul.metal",
+   "status": "refused",
+   "reason": "function without kernel, vertex, fragment or [[mesh]]: token 4 'inline'"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/arange.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"mlx/backend/metal/kernels/utils.h\"' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/arg_reduce.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_integer>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/binary.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_integer>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/binary_two.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_integer>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/conv.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_simdgroup>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/copy.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"mlx/backend/metal/kernels/utils.h\"' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/cross_entropy.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_common>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/dot.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <metal_simdgroup>' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/fence.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#pragma METAL internals : enable' is not supported"
+  },
+  {
+   "project": "mlx",
+   "path": "mlx/backend/metal/kernels/fft.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include \"mlx/backend/metal/kernels/defines.h\"' is not supported"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "AppleTVOS-Game.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <simd/simd.h>' is not supported"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "MacOSX-Game.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <simd/simd.h>' is not supported"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "iPhoneOS-Augmented_Reality_App.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <simd/simd.h>' is not supported"
+  },
+  {
+   "project": "xcode-26.0-templates",
+   "path": "iPhoneOS-Game.metal",
+   "status": "refused",
+   "reason": "preprocessor line '#include <simd/simd.h>' is not supported"
+  }
+ ],
+ "summary": {
+  "refused": 192
+ },
+ "reasons": {
+  "preprocessor (#include/#define/#if)": 159,
+  "no kernel/vertex/fragment qualifier at top level": 28,
+  "lexer": 1,
+  "syntax": 1,
+  "kernel body matches no shape": 3
+ }
+}

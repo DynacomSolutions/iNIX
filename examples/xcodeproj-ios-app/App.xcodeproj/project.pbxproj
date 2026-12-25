@@ -1,0 +1,208 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0000000000000000000A001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000A001 /* main.swift */; };
+		B0000000000000000000A002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000A002 /* Assets.xcassets */; };
+		B0000000000000000000A003 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000A003 /* Localizable.xcstrings */; };
+		B0000000000000000000A004 /* BadgeView.xib in Resources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000A004 /* BadgeView.xib */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F0000000000000000000A001 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		F0000000000000000000A002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = ../swiftpm-resources/Sources/ResApp/Resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		F0000000000000000000A003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = ../swiftpm-resources/Sources/ResApp/Resources/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
+		F0000000000000000000A004 /* BadgeView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = BadgeView.xib; path = ../swiftpm-resources/Sources/ResApp/Resources/BadgeView.xib; sourceTree = SOURCE_ROOT; };
+		F0000000000000000000A005 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/App.xcconfig; sourceTree = SOURCE_ROOT; };
+		F0000000000000000000A006 /* ResApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ResApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E0000000000000000000A003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D0000000000000000000A001 = {
+			isa = PBXGroup;
+			children = (
+				D0000000000000000000A002 /* App */,
+				D0000000000000000000A003 /* Resources */,
+				F0000000000000000000A005 /* App.xcconfig */,
+				D0000000000000000000A004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D0000000000000000000A002 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000A001 /* main.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D0000000000000000000A003 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000A002 /* Assets.xcassets */,
+				F0000000000000000000A003 /* Localizable.xcstrings */,
+				F0000000000000000000A004 /* BadgeView.xib */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		D0000000000000000000A004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000A006 /* ResApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A0000000000000000000A001 /* ResApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0000000000000000000A003 /* Build configuration list for PBXNativeTarget "ResApp" */;
+			buildPhases = (
+				E0000000000000000000A001 /* Sources */,
+				E0000000000000000000A003 /* Frameworks */,
+				E0000000000000000000A002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ResApp;
+			productName = ResApp;
+			productReference = F0000000000000000000A006 /* ResApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P0000000000000000000A001 /* Project object */ = {
+			isa = PBXProject;
+			buildConfigurationList = C0000000000000000000A001 /* Build configuration list for PBXProject "App" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D0000000000000000000A001;
+			productRefGroup = D0000000000000000000A004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0000000000000000000A001 /* ResApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E0000000000000000000A002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000A002 /* Assets.xcassets in Resources */,
+				B0000000000000000000A003 /* Localizable.xcstrings in Resources */,
+				B0000000000000000000A004 /* BadgeView.xib in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E0000000000000000000A001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000A001 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		G0000000000000000000A001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		G0000000000000000000A002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		G0000000000000000000A003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F0000000000000000000A005 /* App.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		G0000000000000000000A004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F0000000000000000000A005 /* App.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0000000000000000000A001 /* Build configuration list for PBXProject "App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G0000000000000000000A001 /* Debug */,
+				G0000000000000000000A002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C0000000000000000000A003 /* Build configuration list for PBXNativeTarget "ResApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G0000000000000000000A003 /* Debug */,
+				G0000000000000000000A004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P0000000000000000000A001 /* Project object */;
+}

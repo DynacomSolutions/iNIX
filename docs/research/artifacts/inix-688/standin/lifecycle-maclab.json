@@ -1,0 +1,33 @@
+{
+ "artefact": "MacLab-macos-universal.zip",
+ "bundle_id": "uk.co.dynacom.inix.macoslab",
+ "window_s": 40,
+ "entitlements": "dropped",
+ "stand_in": "dxrun DXRUN_BOOTSTRAP_SELF=1 (host-side launchd bootstrap, answers 'no such service')",
+ "exited_by_itself_after_s": 3.8,
+ "exit": -6,
+ "bootstrap_lookups_answered": 15,
+ "services_looked_up": [
+  "com.apple.CoreServices.coreservicesd",
+  "com.apple.DiskArbitration.diskarbitrationd",
+  "com.apple.coreservices.launchservicesd",
+  "com.apple.distributed_notifications@Uv3",
+  "com.apple.logd",
+  "com.apple.lsd.modifydb",
+  "com.apple.pasteboard.1",
+  "com.apple.system.notification_center",
+  "com.apple.system.opendirectoryd.libinfo",
+  "com.apple.tccd.system",
+  "com.apple.windowserver.active"
+ ],
+ "blocked_on": "HIServices _RegisterApplication (LaunchServices registration; look-up com.apple.coreservices.launchservicesd)",
+ "lifecycle": "refused",
+ "output_tail": [
+  "dxrun: bootstrap look-up \"com.apple.windowserver.active\" routine 0x400000cf -> no such service (reply 0x1e03)",
+  "dxrun: bootstrap look-up \"com.apple.CoreServices.coreservicesd\" routine 0x400000cf -> no such service (reply 0x1e03)",
+  "dxrun: bootstrap look-up \"com.apple.DiskArbitration.diskarbitrationd\" routine 0x400000cf -> no such service (reply 0x1e03)",
+  "dxrun: bootstrap look-up \"com.apple.lsd.modifydb\" routine 0x40000324 -> no such service (reply 0x1e03)",
+  "qemu: uncaught target signal 6 (Aborted) - core dumped",
+  "timeout: the monitored command dumped core"
+ ]
+}

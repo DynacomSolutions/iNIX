@@ -1,0 +1,47 @@
+===== PREFS862 BEGIN =====
+== runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+macos 26.5
+== app
+prefs862: start value=absent
+prefs862: writer synchronize=1 readback=v-2302
+prefs862: writer exit=0
+prefs862: notified value=v-2302
+prefs862: final value=v-2302
+prefs862: PASS
+== launch rc 0
+== spawn
+prefs862: start value=absent
+prefs862: writer synchronize=1 readback=v-2360
+prefs862: writer exit=0
+prefs862: notified value=v-2360
+prefs862: final value=v-2360
+prefs862: PASS
+== spawn rc 0
+== cfprefsd job
+	active count = 2
+	path = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/LaunchDaemons/com.apple.cfprefsd.xpc.daemon.plist
+	state = running
+	program = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/cfprefsd
+	pid = 1888
+== cfprefsd environment
+	global environment = {
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/syslogsock
+		SIMULATOR_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/data
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.2B63CF41-677F-4EE3-B5AF-8834EF9C4F12
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		IPHONE_SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		LS_ENABLE_BUNDLE_LOCALIZATION_CACHING => 1
+		SIMULATOR_HID_SYSTEM_MANAGER => /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+		SIMULATOR_MAINSCREEN_HEIGHT => 2622
+		SIMULATOR_MEMORY_WARNINGS => <mac-home>/Library/Developer/CoreSimulator/Devices/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/data/var/run/memory_warning_simulation
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/data/var/run/com.apple.coresimulator.audio.plist
+		SIMULATOR_LOG_ROOT => <mac-home>/Library/Logs/CoreSimulator/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12
+		SIMULATOR_RUNTIME_BUILD_VERSION => 24A434
+		DYLD_ROOT_PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		PATH => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+		SIMULATOR_HOST_HOME => <mac-home>
+		SIMULATOR_ROOT => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+		IPHONE_SHARED_RESOURCES_DIRECTORY => <mac-home>/Library/Developer/CoreSimulator/Devices/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/data
+		IPHONE_TVOUT_EXTENDED_PROPERTIES => <mac-home>/Library/Developer/CoreSimulator/Devices/2B63CF41-677F-4EE3-B5AF-8834EF9C4F12/data/Library/Application Support/Simulator/extended_display.plist
+		SIMULATOR_BOOT_TIME => 1794947655
+===== PREFS862 END =====

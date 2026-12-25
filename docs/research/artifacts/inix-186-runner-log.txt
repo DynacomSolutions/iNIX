@@ -1,0 +1,255 @@
+# Linux-assembled runner app run: scripts/xctest/runner_oracle.sh on mac-vm-apple, workflow run 39688417115 (run 39686167594 failed: simctl bootstatus did not return in 300 s)
+=== INIX-186 HOST
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+Xcode 26.0
+Build version 17A324
+=== INIX-186 ASSEMBLE
+$RUNNER_WORK/_temp/inix186/products/LaunchUITests.xctestrun
+.
+./Debug-iphonesimulator
+./Debug-iphonesimulator/LaunchUITests-Runner.app
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/Testing
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/XCTAutomationSupport
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/XCTest
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/XCTestCore
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/XCTestSupport
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/XCUIAutomation
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/XCUnit
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework/version.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib
+./Debug-iphonesimulator/LaunchUITests-Runner.app/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/LaunchUITests-Runner
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PkgInfo
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/Info.plist
+./Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest/LaunchUITests
+./Debug-iphonesimulator/UIProbe.app
+./Debug-iphonesimulator/UIProbe.app/Info.plist
+./Debug-iphonesimulator/UIProbe.app/PkgInfo
+./Debug-iphonesimulator/UIProbe.app/UIProbe
+./LaunchUITests.xctestrun
+=== INIX-186 SIGN
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/LaunchUITests-Runner.app: replacing existing signature
+$RUNNER_WORK/_temp/inix186/products/Debug-iphonesimulator/UIProbe.app: replacing existing signature
+verify exit 0
+=== INIX-186 XCTESTRUN
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LaunchUITests</key>
+	<dict>
+		<key>BlueprintName</key>
+		<string>LaunchUITests</string>
+		<key>BlueprintProviderName</key>
+		<string>Ref</string>
+		<key>BlueprintProviderRelativePath</key>
+		<string>Ref.xcodeproj</string>
+		<key>BundleIdentifiersForCrashReportEmphasis</key>
+		<array>
+			<string>uk.co.dynacom.inix.uiprobe</string>
+			<string>uk.co.dynacom.inix.uiprobe.LaunchUITests</string>
+		</array>
+		<key>CommandLineArguments</key>
+		<array/>
+		<key>DefaultTestExecutionTimeAllowance</key>
+		<integer>600</integer>
+		<key>DependentProductPaths</key>
+		<array>
+			<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app</string>
+			<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest</string>
+			<string>__TESTROOT__/Debug-iphonesimulator/UIProbe.app</string>
+		</array>
+		<key>DiagnosticCollectionPolicy</key>
+		<integer>1</integer>
+		<key>EnvironmentVariables</key>
+		<dict>
+			<key>APP_DISTRIBUTOR_ID_OVERRIDE</key>
+			<string>com.apple.AppStore</string>
+			<key>DYLD_INSERT_LIBRARIES</key>
+			<string>/usr/lib/libRPAC.dylib</string>
+			<key>OS_ACTIVITY_DT_MODE</key>
+			<string>YES</string>
+			<key>PERFC_ENABLE_EXTENDED_DIAGNOSTIC_FORMAT</key>
+			<string>1</string>
+			<key>PERFC_ENABLE_PROFILE_MODE</key>
+			<string>1</string>
+			<key>PERFC_RESET_INSERT_LIBRARIES</key>
+			<string>1</string>
+			<key>PERFC_SUPPRESS_SYSTEM_REPORTS</key>
+			<string>1</string>
+			<key>SQLITE_ENABLE_THREAD_ASSERTIONS</key>
+			<string>1</string>
+			<key>TERM</key>
+			<string>dumb</string>
+		</dict>
+		<key>IsUITestBundle</key>
+		<true/>
+		<key>IsXCTRunnerHostedTestBundle</key>
+		<true/>
+		<key>PreferredScreenCaptureFormat</key>
+		<string>screenRecording</string>
+		<key>ProductModuleName</key>
+		<string>LaunchUITests</string>
+		<key>RunOrder</key>
+		<integer>0</integer>
+		<key>SystemAttachmentLifetime</key>
+		<string>deleteOnSuccess</string>
+		<key>TestBundlePath</key>
+		<string>__TESTHOST__/PlugIns/LaunchUITests.xctest</string>
+		<key>TestHostBundleIdentifier</key>
+		<string>uk.co.dynacom.inix.uiprobe.LaunchUITests.xctrunner</string>
+		<key>TestHostPath</key>
+		<string>__TESTROOT__/Debug-iphonesimulator/LaunchUITests-Runner.app</string>
+		<key>TestLanguage</key>
+		<string></string>
+		<key>TestRegion</key>
+		<string></string>
+		<key>TestTimeoutsEnabled</key>
+		<false/>
+		<key>TestingEnvironmentVariables</key>
+		<dict>
+			<key>DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator:__PLATFORMS__/iPhoneSimulator.platform/Developer/Library/Frameworks</string>
+			<key>DYLD_INSERT_LIBRARIES</key>
+			<string>__SIMRUNTIMEROOT__/usr/lib/libMainThreadChecker.dylib:/usr/lib/libRPAC.dylib</string>
+			<key>DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator:__PLATFORMS__/iPhoneSimulator.platform/Developer/usr/lib</string>
+			<key>PERFC_SUPPRESS_SYSTEM_REPORTS</key>
+			<string>1</string>
+			<key>XCODE_SCHEME_NAME</key>
+			<string>UIProbe</string>
+			<key>__XCODE_BUILT_PRODUCTS_DIR_PATHS</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+		</dict>
+		<key>ToolchainsSettingValue</key>
+		<array/>
+		<key>UITargetAppCommandLineArguments</key>
+		<array/>
+		<key>UITargetAppEnvironmentVariables</key>
+		<dict>
+			<key>APP_DISTRIBUTOR_ID_OVERRIDE</key>
+			<string>com.apple.AppStore</string>
+			<key>DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>XCODE_SCHEME_NAME</key>
+			<string>UIProbe</string>
+			<key>__XCODE_BUILT_PRODUCTS_DIR_PATHS</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_FRAMEWORK_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+			<key>__XPC_DYLD_LIBRARY_PATH</key>
+			<string>__TESTROOT__/Debug-iphonesimulator</string>
+		</dict>
+		<key>UITargetAppPath</key>
+		<string>__TESTROOT__/Debug-iphonesimulator/UIProbe.app</string>
+		<key>UITargetAppPerformanceAntipatternCheckerEnabled</key>
+		<true/>
+		<key>UserAttachmentLifetime</key>
+		<string>deleteOnSuccess</string>
+	</dict>
+	<key>__xctestrun_metadata__</key>
+	<dict>
+		<key>ContainerInfo</key>
+		<dict>
+			<key>ContainerName</key>
+			<string>Ref</string>
+			<key>SchemeName</key>
+			<string>UIProbe</string>
+		</dict>
+		<key>FormatVersion</key>
+		<integer>1</integer>
+	</dict>
+</dict>
+</plist>
+=== INIX-186 TEST
+--- devices before
+== Devices ==
+-- iOS 26.0 -- (devices trimmed)
+-- tvOS 26.0 -- (devices trimmed)
+-- watchOS 26.0 -- (devices trimmed)
+-- visionOS 26.0 -- (devices trimmed)
+udid 93668C1B-58A0-4BB3-8825-FC0280EDCB9C
+--- boot
+exit 0
+bootstatus exit 0
+exit 0
+Command line invocation:
+    /Applications/Xcode_26.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_WORK/_temp/inix186/products/LaunchUITests.xctestrun -destination id=93668C1B-58A0-4BB3-8825-FC0280EDCB9C
+
+2026-10-21 22:46:20.673 xcodebuild[1745:11093] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-10-21 22:46:20.684 xcodebuild[1745:11093] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-10-21 22:46:23.557 xcodebuild[1745:11093] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-10-21 22:46:39.550379+0000 LaunchUITests-Runner[1925:12499] [Default] Running tests...
+2026-10-21 22:46:39.675298+0000 LaunchUITests-Runner[1925:12631] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-10-21 22:46:39.718330+0000 LaunchUITests-Runner[1925:12631] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-10-21 22:46:50.989.
+Test Suite 'LaunchUITests.xctest' started at 2026-10-21 22:46:50.990.
+Test Suite 'LaunchUITests' started at 2026-10-21 22:46:50.991.
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' started.
+    t =     0.00s Start Test at 2026-10-21 22:46:50.993
+    t =     1.02s Set Up
+    t =     1.03s Open uk.co.dynacom.inix.uiprobe
+    t =     1.03s     Launch uk.co.dynacom.inix.uiprobe
+    t =     3.66s         Setting up automation session
+    t =     4.16s         Wait for uk.co.dynacom.inix.uiprobe to idle
+    t =     5.18s Terminate uk.co.dynacom.inix.uiprobe:2040
+    t =     6.19s Tear Down
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (6.589 seconds).
+Test Suite 'LaunchUITests' passed at 2026-10-21 22:46:57.582.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.589 (6.591) seconds
+Test Suite 'LaunchUITests.xctest' passed at 2026-10-21 22:46:57.583.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.589 (6.593) seconds
+Test Suite 'All tests' passed at 2026-10-21 22:46:57.583.
+	 Executed 1 test, with 0 failures (0 unexpected) in 6.589 (6.594) seconds
+2026-10-21 22:46:57.928 xcodebuild[1745:11093] [MT] IDETestOperationsObserverDebug: 34.347 elapsed -- Testing started completed.
+2026-10-21 22:46:57.928 xcodebuild[1745:11093] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-21 22:46:57.928 xcodebuild[1745:11093] [MT] IDETestOperationsObserverDebug: 34.347 sec, +34.347 sec -- end
+
+Test session results, code coverage, and logs:
+	$HOME/Library/Developer/Xcode/DerivedData/Ref-bfahpmvlfcutccflncqrrsadscyf/Logs/Test/Test-UIProbe-2026.10.21_22-46-20-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+=== INIX-186 END

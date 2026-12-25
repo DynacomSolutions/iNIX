@@ -1,0 +1,2927 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-027",
+ "created_utc": "2026-10-25T13:42:19Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "95550709e244085b8e9f7d138866bac6ea3633d8",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "system-caps-sources",
+   "kind": "source",
+   "sha256": "c7f6f7f76ac8f5542a8ce34d8c887fc0efaf3bacd7f9ff155e6b4c5fe7c0b2ac",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/system-caps (concatenated file contents in path order)",
+    "retrieved_utc": "2026-10-25T13:42:19Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "shim-iphoneos",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-iphoneos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:28:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphoneos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphoneos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/iphoneos-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:28:24Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphoneos-SysCaps.o",
+    "$WORK/out/shim-iphoneos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "BackgroundTasks",
+    "-o",
+    "$WORK/out/iphoneos-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:29:51Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-NotificationService-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphoneos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphoneos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "NotificationService",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/NotificationService/NotificationService.swift",
+    "-o",
+    "$WORK/out/iphoneos-NotificationService.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:29:52Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-NotificationService-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphoneos-NotificationService.o",
+    "$WORK/out/shim-iphoneos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-o",
+    "$WORK/out/iphoneos-NotificationService"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:30:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-Widget-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphoneos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphoneos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "Widget",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/Widget/Widget.swift",
+    "$REPO/examples/system-caps/Sources/Widget/WidgetIntent.swift",
+    "-o",
+    "$WORK/out/iphoneos-Widget.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:30:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-Widget-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphoneos-Widget.o",
+    "$WORK/out/shim-iphoneos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "WidgetKit",
+    "-o",
+    "$WORK/out/iphoneos-Widget"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/iphoneos-spec.json",
+    "$WORK/out/iphoneos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:31Z",
+   "log_sha256": "ce68c87c7b229e61acf4d71a369b6af034df8e3640e7fc837eb4b0ccdb41a831",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/iphoneos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:31Z",
+   "log_sha256": "13e0cefd22a951d525c5a4894bbcfd913b6922b76fbf5c65b3233ffd535f8e02",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphoneos-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/iphoneos/SysCaps.app/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:32Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-usage-string-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-usage-string-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:33Z",
+   "log_sha256": "4e72800496f1f2c2b7dbed445b4497d1786a2169ef30989fe5f641f5dcca0738",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-entitlement-not-in-map-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-entitlement-not-in-map-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-entitlement-not-in-map-iphoneos/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:33Z",
+   "log_sha256": "b079e6112f14dffbeee3f408c5cceadbf01a1bd2716e3b99500c2490ac86198a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-aps-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-aps-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-missing-aps-iphoneos/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:33Z",
+   "log_sha256": "555eb95569e870f5630336bea50212884d4481453ce95197965957cc7ee6b061",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-app-group-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-app-group-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-missing-app-group-iphoneos/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:33Z",
+   "log_sha256": "0ea24473645451b7edc61a9a047bbcef4a1d56ea8e7258293f6d88a898938354",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-privacy-entry-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-privacy-entry-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "3934e5489899f62ffa11863c9300b5b4ae92762d0c299bfbe9af6e75765a6b01",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-extension-in-frameworks-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-extension-in-frameworks-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "b980b0e1b6fe865b3316356e629af95cee740e19d1d8eabaa15e3c123df75760",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-background-ids-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-background-ids-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "a23fd16ac5f24521f8a0d409725767811ae93562641835327180d7a9b4b312c8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-extension-group-mismatch-iphoneos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-extension-group-mismatch-iphoneos/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-extension-group-mismatch-iphoneos/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "5d11380a041dacf22d99edadef2cebcf0afc3dea4fe95471c7c61132d5d545b0",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-iphonesimulator",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-iphonesimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphonesimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphonesimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/iphonesimulator-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:31:34Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphonesimulator-SysCaps.o",
+    "$WORK/out/shim-iphonesimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "BackgroundTasks",
+    "-o",
+    "$WORK/out/iphonesimulator-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:32:57Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-NotificationService-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphonesimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphonesimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "NotificationService",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/NotificationService/NotificationService.swift",
+    "-o",
+    "$WORK/out/iphonesimulator-NotificationService.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:32:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-NotificationService-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphonesimulator-NotificationService.o",
+    "$WORK/out/shim-iphonesimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-o",
+    "$WORK/out/iphonesimulator-NotificationService"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:33:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-Widget-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iphonesimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iphonesimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "Widget",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/Widget/Widget.swift",
+    "$REPO/examples/system-caps/Sources/Widget/WidgetIntent.swift",
+    "-o",
+    "$WORK/out/iphonesimulator-Widget.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:33:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-Widget-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/iphonesimulator-Widget.o",
+    "$WORK/out/shim-iphonesimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "WidgetKit",
+    "-o",
+    "$WORK/out/iphonesimulator-Widget"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/iphonesimulator-spec.json",
+    "$WORK/out/iphonesimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:28Z",
+   "log_sha256": "fa4545fa691329656d81d3aa48af5be59dba3e164d1b06483a6af93340df5c88",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/iphonesimulator/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:28Z",
+   "log_sha256": "dcd0d13df15fcf7e0c8baa316e98774bcdfebb0ce4cbdf119fd0ad0e6c5ce006",
+   "log_sanitised": true
+  },
+  {
+   "id": "iphonesimulator-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/iphonesimulator/SysCaps.app/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:28Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-macosx",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-macosx.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:28Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macosx",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macosx",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/macosx-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:34:28Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/macosx-SysCaps.o",
+    "$WORK/out/shim-macosx.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "AppKit",
+    "-o",
+    "$WORK/out/macosx-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:36:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-NotificationService-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macosx",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macosx",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "NotificationService",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/NotificationService/NotificationService.swift",
+    "-o",
+    "$WORK/out/macosx-NotificationService.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:36:14Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-NotificationService-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/macosx-NotificationService.o",
+    "$WORK/out/shim-macosx.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-o",
+    "$WORK/out/macosx-NotificationService"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-Widget-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macosx",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macosx",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-module-name",
+    "Widget",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/Widget/Widget.swift",
+    "$REPO/examples/system-caps/Sources/Widget/WidgetIntent.swift",
+    "-o",
+    "$WORK/out/macosx-Widget.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-Widget-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/macosx-Widget.o",
+    "$WORK/out/shim-macosx.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-fapplication-extension",
+    "-Wl,-e,_NSExtensionMain",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "WidgetKit",
+    "-o",
+    "$WORK/out/macosx-Widget"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/macosx-spec.json",
+    "$WORK/out/macosx"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:58Z",
+   "log_sha256": "4503ee0cc5edd233bae3929cb8c7cd0fccbd6ae66c103e70d779d0bca1602216",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/macosx/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/macos.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:59Z",
+   "log_sha256": "5581dd3007f2eab5e7297876154c95870e654c14b9d0dea10c6196b68fd5e023",
+   "log_sanitised": true
+  },
+  {
+   "id": "macosx-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/macosx/SysCaps.app/Contents/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:37:59Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-usage-string-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-usage-string-macosx/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/macos.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:37:59Z",
+   "log_sha256": "f72f03e8265becd8ac60efa5eb064e31801aea354964497c1605971331b5818d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-entitlement-not-in-map-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-entitlement-not-in-map-macosx/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-entitlement-not-in-map-macosx/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:37:59Z",
+   "log_sha256": "a81fe7986cc2c5393dc624bb493b066f30480befe070621084415ddbc598f7aa",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-aps-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-aps-macosx/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-missing-aps-macosx/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:37:59Z",
+   "log_sha256": "2cd4e4ad9ae0a451d39c896a98be6e1988de825651a40aca77f3fd130b9b65bb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-app-group-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-app-group-macosx/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-missing-app-group-macosx/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "f0ca2bcf7c65d681ae4e065e195229949b3c48343d990f8cfe0c350cdf0689b8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-privacy-entry-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-missing-privacy-entry-macosx/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/macos.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "84fa3adbcb2a412a659914051780bf0e64e383778493b45f40d04b4296bcd5c9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-extension-in-frameworks-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-extension-in-frameworks-macosx/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/macos.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "fd6882637905341dab1ee0800cb5c00ca6f21d8d78e3c903c32638a20c8f9ac5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-extension-group-mismatch-macosx",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/mut-extension-group-mismatch-macosx/SysCaps.app",
+    "--entitlements",
+    "$WORK/out/mut-extension-group-mismatch-macosx/x.entitlements",
+    "--ext-entitlements",
+    "NotificationService.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--ext-entitlements",
+    "Widget.appex=$REPO/examples/system-caps/config/extension-macos.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "6b1c302e335c9485a0e6dafb8a0a7327931232b6ea22e9c34ca81f8f621f6f22",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-backgroundtasks-macosx",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos14.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-macosx",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-macosx",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/Negatives/bad_background.swift",
+    "-o",
+    "$WORK/out/neg-macosx.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "cd0e15f6cfc37eff30c1f37133b6a0ead43daeb9d68def34bd1772aa320b9a76",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-appletvos",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-appletvos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletvos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-appletvos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-appletvos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/appletvos-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:38:00Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos17.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/appletvos-SysCaps.o",
+    "$WORK/out/shim-appletvos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "BackgroundTasks",
+    "-o",
+    "$WORK/out/appletvos-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletvos-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/appletvos-spec.json",
+    "$WORK/out/appletvos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:26Z",
+   "log_sha256": "ff35887aa84bcff3998f467c5ec7b8a92be784a34a0db590e13db1dde0e9e0a8",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletvos-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/appletvos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:27Z",
+   "log_sha256": "9b48fdc54aa842eaa10eb51ecb3bc5c57f602401fb5d86f830f07420594e0d59",
+   "log_sanitised": true
+  },
+  {
+   "id": "appletvos-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/appletvos/SysCaps.app/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:27Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-watchos",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-watchos.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-watchos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-watchos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/watchos-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:39:27Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=$INIX_LLD_ARM64E",
+    "-mlinker-version=1000",
+    "$WORK/out/watchos-SysCaps.o",
+    "$WORK/out/shim-watchos.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "WatchKit",
+    "-o",
+    "$WORK/out/watchos-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/watchos-spec.json",
+    "$WORK/out/watchos"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:52Z",
+   "log_sha256": "ab7fa1883dd3f517d83bc9a65462f50abb5f4eb5ee8eb58719fa775187614e7e",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/watchos/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:52Z",
+   "log_sha256": "860e0402ba70b9bed2ccc715e2a6e61b3af2eac22f263960eb05a696ca3531d1",
+   "log_sanitised": true
+  },
+  {
+   "id": "watchos-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/watchos/SysCaps.app/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:53Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-unavailable-backgroundtasks-watchos",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-watchos",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-watchos",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/Negatives/bad_background.swift",
+    "-o",
+    "$WORK/out/neg-watchos.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T13:40:53Z",
+   "log_sha256": "407591573e47327c7dbb1f4b982459adf1d10d3a4429ac945b9bc111bdaeee78",
+   "log_sanitised": true
+  },
+  {
+   "id": "shim-xros",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-xros.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:53Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-xros",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-xros",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "SysCaps",
+    "-wmo",
+    "-c",
+    "$REPO/examples/system-caps/Sources/SysCaps/Background.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Cloud.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entities.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Entry.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Groups.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Intents.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Links.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Location.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Notifications.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Push.swift",
+    "$REPO/examples/system-caps/Sources/SysCaps/Store.swift",
+    "-o",
+    "$WORK/out/xros-SysCaps.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:40:53Z",
+   "log_sha256": "d90f29bdd408f45c75b2e3930a0950a3df120dfeadc0044851a5f5be8870f5a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros1.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/xros-SysCaps.o",
+    "$WORK/out/shim-xros.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UserNotifications",
+    "-framework",
+    "AppIntents",
+    "-framework",
+    "StoreKit",
+    "-framework",
+    "CloudKit",
+    "-framework",
+    "CoreLocation",
+    "-framework",
+    "UIKit",
+    "-framework",
+    "BackgroundTasks",
+    "-o",
+    "$WORK/out/xros-SysCaps"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:42:18Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/xros-spec.json",
+    "$WORK/out/xros"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:42:19Z",
+   "log_sha256": "ee38d13d55a9dc8346e3a3ffa903019a8895c5a9d17c933087859cda761d3096",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/system-caps/caps.py",
+    "$WORK/out/xros/SysCaps.app",
+    "--entitlements",
+    "$REPO/examples/system-caps/config/ios.entitlements",
+    "--aasa",
+    "$REPO/examples/system-caps/fixtures/apple-app-site-association",
+    "--storekit",
+    "$REPO/examples/system-caps/fixtures/Products.storekit"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:42:19Z",
+   "log_sha256": "e6efecd69467baca99885f80a37f4a02f85c8593e0991a6608648c4de0da05bf",
+   "log_sanitised": true
+  },
+  {
+   "id": "xros-usage-scan",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/out/xros/SysCaps.app/Info.plist",
+    "$REPO/examples/system-caps/Sources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T13:42:19Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "iphoneos-obj",
+   "path": "out/iphoneos-SysCaps.o",
+   "sha256": "c2f5b7cb4f2f35a61822e46d38bcb6b3b1b4e9bdaa958738d5271e4436af83b9"
+  },
+  {
+   "id": "iphoneos-exe",
+   "path": "out/iphoneos-SysCaps",
+   "sha256": "174464a24c95ff1c9b505921b348e8be6d3098a5f4dd9c5b66b3fa1c2652f686"
+  },
+  {
+   "id": "iphoneos-NotificationService",
+   "path": "out/iphoneos-NotificationService",
+   "sha256": "d9d867a467491f0eec11e3d324ae48ecba053a62d2bce7668adf8229a7f3093a"
+  },
+  {
+   "id": "iphoneos-Widget",
+   "path": "out/iphoneos-Widget",
+   "sha256": "b62560250180066d972b5238e671a5ec134b260009914ccb23f1f9c1d22b37bd"
+  },
+  {
+   "id": "iphoneos-plist",
+   "path": "out/iphoneos/SysCaps.app/Info.plist",
+   "sha256": "5d513b8965fb5a534cf76d9b75704e1237282c92ec9da14b25fecfe37cc825d2"
+  },
+  {
+   "id": "iphoneos-privacy",
+   "path": "out/iphoneos/SysCaps.app/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "iphoneos-bundle-exe",
+   "path": "out/iphoneos/SysCaps.app/SysCaps",
+   "sha256": "174464a24c95ff1c9b505921b348e8be6d3098a5f4dd9c5b66b3fa1c2652f686"
+  },
+  {
+   "id": "iphonesimulator-obj",
+   "path": "out/iphonesimulator-SysCaps.o",
+   "sha256": "0b48ac937ef3670be2bde426dd35d2797342b162fed846b76eaa89b3a3d17ef1"
+  },
+  {
+   "id": "iphonesimulator-exe",
+   "path": "out/iphonesimulator-SysCaps",
+   "sha256": "ecf8c504a20eba598658e98d5ef8ed1b5f527a7f1e44013017c63784474acc7f"
+  },
+  {
+   "id": "iphonesimulator-NotificationService",
+   "path": "out/iphonesimulator-NotificationService",
+   "sha256": "9ac8711752400b486feeb3f476ca86c7893f38f55e03fa0ccc110ceda4b923bf"
+  },
+  {
+   "id": "iphonesimulator-Widget",
+   "path": "out/iphonesimulator-Widget",
+   "sha256": "563ed5349dfc3b3fc887d6a9def0390368055606741b880696f8dc34dc0c35ac"
+  },
+  {
+   "id": "iphonesimulator-plist",
+   "path": "out/iphonesimulator/SysCaps.app/Info.plist",
+   "sha256": "10726e6f8229c09c8c9670a5021ab2822803f2a5d96f951210d8475ce1cdee1c"
+  },
+  {
+   "id": "iphonesimulator-privacy",
+   "path": "out/iphonesimulator/SysCaps.app/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "iphonesimulator-bundle-exe",
+   "path": "out/iphonesimulator/SysCaps.app/SysCaps",
+   "sha256": "ecf8c504a20eba598658e98d5ef8ed1b5f527a7f1e44013017c63784474acc7f"
+  },
+  {
+   "id": "macosx-obj",
+   "path": "out/macosx-SysCaps.o",
+   "sha256": "12fdcd8054380f07c10e1e6b9df6f817078eca9d9e839b7de8bdc1190ad00334"
+  },
+  {
+   "id": "macosx-exe",
+   "path": "out/macosx-SysCaps",
+   "sha256": "16d1a8a047a31ef16cb306e374df38310b9b1c8eef575aea085f14b7791f6137"
+  },
+  {
+   "id": "macosx-NotificationService",
+   "path": "out/macosx-NotificationService",
+   "sha256": "7c2baeda500895ba93f2b7bfe2615bf7d0bbefd07fab51ab72deef5aaa7c1311"
+  },
+  {
+   "id": "macosx-Widget",
+   "path": "out/macosx-Widget",
+   "sha256": "a141d4c6dca15bec4734b9031283f5ab3b01c44077658a2ac17bd3f8988f8b30"
+  },
+  {
+   "id": "macosx-plist",
+   "path": "out/macosx/SysCaps.app/Contents/Info.plist",
+   "sha256": "e9b406304fe1e58f8c906091f96768cc000b0bfa7317d85264dc2fda19a6631e"
+  },
+  {
+   "id": "macosx-privacy",
+   "path": "out/macosx/SysCaps.app/Contents/Resources/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "macosx-bundle-exe",
+   "path": "out/macosx/SysCaps.app/Contents/MacOS/SysCaps",
+   "sha256": "16d1a8a047a31ef16cb306e374df38310b9b1c8eef575aea085f14b7791f6137"
+  },
+  {
+   "id": "appletvos-obj",
+   "path": "out/appletvos-SysCaps.o",
+   "sha256": "8921b66754ab6e940c3b882287e0507629493d6820aafe9e14bbde0b82bdef30"
+  },
+  {
+   "id": "appletvos-exe",
+   "path": "out/appletvos-SysCaps",
+   "sha256": "80c0bea329acb6d473143401be2572b087112ccc09bf8e4a4e24fc4379d7546d"
+  },
+  {
+   "id": "appletvos-plist",
+   "path": "out/appletvos/SysCaps.app/Info.plist",
+   "sha256": "e7e31b7300262ded1ac8e2559ed1bdaa5b977d4427911acfff1fdcb1df72faaf"
+  },
+  {
+   "id": "appletvos-privacy",
+   "path": "out/appletvos/SysCaps.app/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "appletvos-bundle-exe",
+   "path": "out/appletvos/SysCaps.app/SysCaps",
+   "sha256": "80c0bea329acb6d473143401be2572b087112ccc09bf8e4a4e24fc4379d7546d"
+  },
+  {
+   "id": "watchos-obj",
+   "path": "out/watchos-SysCaps.o",
+   "sha256": "fea6d1dcf38d3a46a354ea7de21f6bd42ff864067e46bfaf89fd56785e2d89a1"
+  },
+  {
+   "id": "watchos-exe",
+   "path": "out/watchos-SysCaps",
+   "sha256": "4fcdb427a97b8ac4321799146e0631a948ce5f145c7c70f9381b5d5e01ef7113"
+  },
+  {
+   "id": "watchos-plist",
+   "path": "out/watchos/SysCaps.app/Info.plist",
+   "sha256": "a09fcbca65c60966c34c4c0a7fd1a187dcf38ea1e8fc7ce4494dcc527f1f5f0c"
+  },
+  {
+   "id": "watchos-privacy",
+   "path": "out/watchos/SysCaps.app/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "watchos-bundle-exe",
+   "path": "out/watchos/SysCaps.app/SysCaps",
+   "sha256": "4fcdb427a97b8ac4321799146e0631a948ce5f145c7c70f9381b5d5e01ef7113"
+  },
+  {
+   "id": "xros-obj",
+   "path": "out/xros-SysCaps.o",
+   "sha256": "2d9c46bb16a918eeb8a9b92c5b3a5aec9c4338ae83de378f1a7c7ed6aa9b1210"
+  },
+  {
+   "id": "xros-exe",
+   "path": "out/xros-SysCaps",
+   "sha256": "8ea11399dc3675d80602a7fd50cdea2786cb42a853934a7aa1b8c3d16a0e80a1"
+  },
+  {
+   "id": "xros-plist",
+   "path": "out/xros/SysCaps.app/Info.plist",
+   "sha256": "97cae35f01774c744a8bdca7173a8dee3f6ba0659f4692226ac8a3029dca4590"
+  },
+  {
+   "id": "xros-privacy",
+   "path": "out/xros/SysCaps.app/PrivacyInfo.xcprivacy",
+   "sha256": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9"
+  },
+  {
+   "id": "xros-bundle-exe",
+   "path": "out/xros/SysCaps.app/SysCaps",
+   "sha256": "8ea11399dc3675d80602a7fd50cdea2786cb42a853934a7aa1b8c3d16a0e80a1"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "builds only; no source-only claim"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "iphoneos-compile",
+    "iphoneos-NotificationService-compile",
+    "iphoneos-Widget-compile",
+    "iphonesimulator-compile",
+    "iphonesimulator-NotificationService-compile",
+    "iphonesimulator-Widget-compile",
+    "macosx-compile",
+    "macosx-NotificationService-compile",
+    "macosx-Widget-compile",
+    "appletvos-compile",
+    "watchos-compile",
+    "xros-compile"
+   ],
+   "output_ids": [
+    "iphoneos-obj",
+    "iphonesimulator-obj",
+    "macosx-obj",
+    "appletvos-obj",
+    "watchos-obj",
+    "xros-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "iphoneos-link",
+    "iphoneos-NotificationService-link",
+    "iphoneos-Widget-link",
+    "iphonesimulator-link",
+    "iphonesimulator-NotificationService-link",
+    "iphonesimulator-Widget-link",
+    "macosx-link",
+    "macosx-NotificationService-link",
+    "macosx-Widget-link",
+    "appletvos-link",
+    "watchos-link",
+    "xros-link"
+   ],
+   "output_ids": [
+    "iphoneos-exe",
+    "iphoneos-bundle-exe",
+    "iphonesimulator-exe",
+    "iphonesimulator-bundle-exe",
+    "macosx-exe",
+    "macosx-bundle-exe",
+    "appletvos-exe",
+    "appletvos-bundle-exe",
+    "watchos-exe",
+    "watchos-bundle-exe",
+    "xros-exe",
+    "xros-bundle-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "iphoneos-usage-scan",
+    "iphonesimulator-usage-scan",
+    "macosx-usage-scan",
+    "appletvos-usage-scan",
+    "watchos-usage-scan",
+    "xros-usage-scan"
+   ],
+   "output_ids": [
+    "iphoneos-privacy",
+    "iphonesimulator-privacy",
+    "macosx-privacy",
+    "appletvos-privacy",
+    "watchos-privacy",
+    "xros-privacy"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "iphoneos-assemble",
+    "iphoneos-check",
+    "iphonesimulator-assemble",
+    "iphonesimulator-check",
+    "macosx-assemble",
+    "macosx-check",
+    "appletvos-assemble",
+    "appletvos-check",
+    "watchos-assemble",
+    "watchos-check",
+    "xros-assemble",
+    "xros-check"
+   ],
+   "output_ids": [
+    "iphoneos-plist",
+    "iphoneos-bundle-exe",
+    "iphonesimulator-plist",
+    "iphonesimulator-bundle-exe",
+    "macosx-plist",
+    "macosx-bundle-exe",
+    "appletvos-plist",
+    "appletvos-bundle-exe",
+    "watchos-plist",
+    "watchos-bundle-exe",
+    "xros-plist",
+    "xros-bundle-exe"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned; entitlements are checked against the capability map only, provisioning needs an Apple account (INIX-039, INIX-132)"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device, simulator or account; no probe ran, so push delivery, background scheduling, link handling, intents, purchases, CloudKit and shared containers are unverified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-missing-usage-string-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: no NSLocationWhenInUseUsageDescription must be rejected",
+   "command_id": "neg-missing-usage-string-iphoneos",
+   "expected_failure": "NSLocationWhenInUseUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-entitlement-not-in-map-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: entitlement com.apple.developer.bogus-capability must be rejected",
+   "command_id": "neg-entitlement-not-in-map-iphoneos",
+   "expected_failure": "com.apple.developer.bogus-capability is in the capability map",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-aps-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: push registration without the aps entitlement must be rejected",
+   "command_id": "neg-missing-aps-iphoneos",
+   "expected_failure": "push: aps entitlement",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-app-group-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: group literal in the executable but no app-groups entitlement must be rejected",
+   "command_id": "neg-missing-app-group-iphoneos",
+   "expected_failure": "app-groups: every group literal",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-privacy-entry-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: app group used without a UserDefaults privacy declaration must be rejected",
+   "command_id": "neg-missing-privacy-entry-iphoneos",
+   "expected_failure": "UserDefaults is declared",
+   "result": "pass"
+  },
+  {
+   "id": "neg-extension-in-frameworks-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: Widget.appex moved from PlugIns to Frameworks must be rejected",
+   "command_id": "neg-extension-in-frameworks-iphoneos",
+   "expected_failure": "Widget.appex sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-background-ids-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: BackgroundTasks linked but no permitted identifiers must be rejected",
+   "command_id": "neg-missing-background-ids-iphoneos",
+   "expected_failure": "BGTaskSchedulerPermittedIdentifiers",
+   "result": "pass"
+  },
+  {
+   "id": "neg-extension-group-mismatch-iphoneos",
+   "stage": "packaging",
+   "description": "iphoneos: extension app group not in the host entitlements must be rejected",
+   "command_id": "neg-extension-group-mismatch-iphoneos",
+   "expected_failure": "app groups are a subset",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-usage-string-macosx",
+   "stage": "packaging",
+   "description": "macosx: no NSLocationWhenInUseUsageDescription must be rejected",
+   "command_id": "neg-missing-usage-string-macosx",
+   "expected_failure": "NSLocationWhenInUseUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-entitlement-not-in-map-macosx",
+   "stage": "packaging",
+   "description": "macosx: entitlement com.apple.developer.bogus-capability must be rejected",
+   "command_id": "neg-entitlement-not-in-map-macosx",
+   "expected_failure": "com.apple.developer.bogus-capability is in the capability map",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-aps-macosx",
+   "stage": "packaging",
+   "description": "macosx: push registration without the aps entitlement must be rejected",
+   "command_id": "neg-missing-aps-macosx",
+   "expected_failure": "push: aps entitlement",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-app-group-macosx",
+   "stage": "packaging",
+   "description": "macosx: group literal in the executable but no app-groups entitlement must be rejected",
+   "command_id": "neg-missing-app-group-macosx",
+   "expected_failure": "app-groups: every group literal",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-privacy-entry-macosx",
+   "stage": "packaging",
+   "description": "macosx: app group used without a UserDefaults privacy declaration must be rejected",
+   "command_id": "neg-missing-privacy-entry-macosx",
+   "expected_failure": "UserDefaults is declared",
+   "result": "pass"
+  },
+  {
+   "id": "neg-extension-in-frameworks-macosx",
+   "stage": "packaging",
+   "description": "macosx: Widget.appex moved from PlugIns to Frameworks must be rejected",
+   "command_id": "neg-extension-in-frameworks-macosx",
+   "expected_failure": "Widget.appex sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-extension-group-mismatch-macosx",
+   "stage": "packaging",
+   "description": "macosx: extension app group not in the host entitlements must be rejected",
+   "command_id": "neg-extension-group-mismatch-macosx",
+   "expected_failure": "app groups are a subset",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-backgroundtasks-macosx",
+   "stage": "compile",
+   "description": "macOS: BackgroundTasks is unavailable and must not compile",
+   "command_id": "neg-unavailable-backgroundtasks-macosx",
+   "expected_failure": "is unavailable in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unavailable-backgroundtasks-watchos",
+   "stage": "compile",
+   "description": "watchOS: BackgroundTasks is unavailable and must not compile",
+   "command_id": "neg-unavailable-backgroundtasks-watchos",
+   "expected_failure": "is unavailable in",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "usernotifications",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usernotifications",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "backgroundtasks",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "storekit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "tvOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "tvOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "cloudkit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "universal-links",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "tvOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "tvOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "app-groups",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "appintents-discovery",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39711315392",
+   "workflow": ".github/workflows/xcode-bundles-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "build": "17A324",
+    "version": "26.0"
+   },
+   "tools": [
+    {
+     "name": "appintentsmetadataprocessor",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "simctl",
+     "version": "Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/inix-252-discovery.json",
+     "sha256": "0658c7e65e3108e2b43d2b981f246f77f97db897363770d2990c4d18bc7bb98b"
+    }
+   ]
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "6 of 6 platform builds compiled, linked, were bundled unsigned (with .appex extensions on iOS, iOS simulator and macOS) and passed the 022 layout checks and the capability checks: {'iphoneos': True, 'iphonesimulator': True, 'macosx': True, 'appletvos': True, 'watchos': True, 'xros': True}. Nothing was executed, signed or provisioned; no Apple service was contacted."
+ }
+}

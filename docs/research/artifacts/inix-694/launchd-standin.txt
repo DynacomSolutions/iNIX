@@ -1,0 +1,63 @@
+# 10.INIX-694: launchd stand-in log of the same boot (lshost, LSHOST_SPOOL), first 120 lines
+lshost: spool /var/tmp/inix-694/t/h13/Library/Developer/CoreSimulator/Devices/7E1C2EC2-4F7C-492D-AC81-73346CF88004/launchd
+lshost: spool 0002: spawned /var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/lsd pid 584317
+lshost: spool 0000: spawned /var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/containermanagerd pid 584320
+lshost: spool 0001: spawned /var/tmp/inix-674/rt/watchos.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/installd pid 584322
+lshost: msg id 0x400000cf size 192 name "com.apple.logd" from pid 584317 ver 584317
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 216 name "com.apple.system.notification_center" from pid 584317 ver 584317
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x40000324 size 172 name "com.apple.diagnosticd" from pid 584317 ver 584317
+lshost: look-up "com.apple.diagnosticd"
+lshost: msg id 0x400000cf size 192 name "com.apple.logd" from pid 584320 ver 584320
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 216 name "com.apple.system.notification_center" from pid 584320 ver 584320
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x40000324 size 172 name "com.apple.diagnosticd" from pid 584320 ver 584320
+lshost: look-up "com.apple.diagnosticd"
+lshost: msg id 0x40000388 size 44 name "" from pid 584317 ver 584317
+lshost: routine 0x40000388 answered with error 0
+lshost: msg id 0x40000324 size 184 name "com.apple.containermanagerd.system" from pid 584317 ver 584317
+lshost: look-up "com.apple.containermanagerd.system"
+lshost: msg id 0x400000cf size 192 name "com.apple.logd" from pid 584322 ver 584322
+lshost: unknown "com.apple.logd" (0x400000cf)
+lshost: msg id 0x400000cf size 216 name "com.apple.system.notification_center" from pid 584322 ver 584322
+lshost: unknown "com.apple.system.notification_center" (0x400000cf)
+lshost: msg id 0x40000324 size 172 name "com.apple.diagnosticd" from pid 584322 ver 584322
+lshost: look-up "com.apple.diagnosticd"
+lshost: msg id 0x40000325 size 156 name "com.apple.containermanagerd.system" from pid 584320 ver 584320
+lshost: check-in "com.apple.containermanagerd.system"
+lshost: msg id 0x40000325 size 148 name "com.apple.containermanagerd" from pid 584320 ver 584320
+lshost: check-in "com.apple.containermanagerd"
+lshost: msg id 0x40000322 size 14524 name "" from pid 584322 ver 584322
+lshost: msg id 0x40000323 size 84 name "" from pid 584322 ver 584322
+lshost: msg id 0x40000324 size 192 name "com.apple.MobileInstallationHelperService" from pid 584322 ver 584322
+lshost: unknown "com.apple.MobileInstallationHelperService" (0x40000324)
+lshost: msg id 0x40000324 size 192 name "com.apple.MobileInstallationHelperService" from pid 584322 ver 584322
+lshost: unknown "com.apple.MobileInstallationHelperService" (0x40000324)
+lshost: msg id 0x40000388 size 44 name "" from pid 584322 ver 584322
+lshost: routine 0x40000388 answered with error 0
+lshost: msg id 0x40000324 size 184 name "com.apple.containermanagerd.system" from pid 584322 ver 584322
+lshost: look-up "com.apple.containermanagerd.system"
+lshost: msg id 0x40000324 size 176 name "com.apple.containermanagerd" from pid 584322 ver 584322
+lshost: look-up "com.apple.containermanagerd"
+lshost: msg id 0x40000324 size 176 name "com.apple.containermanagerd" from pid 584317 ver 584317
+lshost: look-up "com.apple.containermanagerd"
+lshost: msg id 0x40000325 size 148 name "com.apple.mobile.installd" from pid 584322 ver 584322
+lshost: check-in "com.apple.mobile.installd"
+lshost: msg id 0x40000324 size 172 name "com.apple.iconservices" from pid 584317 ver 584317
+lshost: unknown "com.apple.iconservices" (0x40000324)
+lshost: msg id 0x40000324 size 188 name "com.apple.distributed_notifications@1v3" from pid 584317 ver 584317
+lshost: unknown "com.apple.distributed_notifications@1v3" (0x40000324)
+lshost: msg id 0x40000324 size 176 name "com.apple.mobile.installd" from pid 584317 ver 584317
+lshost: look-up "com.apple.mobile.installd"
+lshost: msg id 0x40000325 size 140 name "com.apple.lsd.mapdb" from pid 584317 ver 584317
+lshost: check-in "com.apple.lsd.mapdb"
+lshost: msg id 0x40000325 size 144 name "com.apple.lsd.modifydb" from pid 584317 ver 584317
+lshost: check-in "com.apple.lsd.modifydb"
+lshost: msg id 0x40000325 size 140 name "com.apple.lsd.open" from pid 584317 ver 584317
+lshost: check-in "com.apple.lsd.open"
+lshost: msg id 0x40000325 size 160 name "com.apple.lsd.advertisingidentifiers" from pid 584317 ver 584317
+lshost: check-in "com.apple.lsd.advertisingidentifiers"
+lshost: msg id 0x40000325 size 144 name "com.apple.lsd.rebuild" from pid 584317 ver 584317
+lshost: check-in "com.apple.lsd.rebuild"

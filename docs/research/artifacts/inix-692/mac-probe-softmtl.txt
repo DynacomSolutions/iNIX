@@ -1,0 +1,1282 @@
+=====BEGIN probeB=====
+exit 0
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x104ca9850 'activating' 1 0 0 'com.apple.cfprefsd.daemon'
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x104caa0a0 'activating' 1 0 0 'com.apple.cfprefsd.agent'
+oslog i 0: EntitlementManager initialized |
+oslog i 0: MTLCounter API disabled. Enable with 'defaults write -g com.apple.re.showMTLCounterAPIStatistics 1' |
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: device iNIX software Metal device (softmtl, no shader execution)
+softmtl: supportsFamily 1005 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1003 -> 0
+softmtl: supportsFamily 3002 -> 1
+softmtl: supportsFamily 1008 -> 0
+oslog i 0: Stock texture heap size is unexpectedly large (%zu KiB). | 0x1e0
+softmtl: commit 0x9390402a0: 50 ops, 0 scheduled and 0 completed handlers
+softmtl: library file:///System/Library/PrivateFrameworks/CoreRE.framework/Resources/default.metallib: 834 functions
+oslog i 0: MTLLibrary %s newLibraryWithURL %dms | '/System/Library/PrivateFrameworks/CoreRE.framework/Resources/default.metallib' 14
+oslog e 16: Could not locate file '%s.%s' in bundle. | 'default-binaryarchive' 'metallib'
+oslog i 0: API function cache initialized in %d | 0
+oslog i 0: DebugSettingsManager has been disabled and not initialized |
+oslog i 0: com.apple.re.enableSynchronousCommandQueue is %s | 'enabled'
+oslog i 0: Encoder Split: Logging Disabled. |
+oslog i 0: Vertex fetch functions compiled in %dms | 0
+oslog i 0: Function specialization completed for function %{public}s in %d | 'computeSDFGradient' 0
+oslog i 0: PSO compilation completed for compute pipeline %{public}s in %d | 'computeSDFGradient' 0
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: supportsFamily 1003 -> 0
+softmtl: supportsFamily 2002 -> 1
+oslog i 0: ImportGraphicsResources: initializing with allowOutOfProcessImageDecode: can cause slower image loading and robustness issues. This setting should only be set by specific processes. |
+oslog i 0: NetworkSyncManager: initialized |
+<runner-temp>/fd7abb02-c1c0-4c34-a713-c0c8b3f2a998.sh: line 11:  4035 Terminated: 15          ( sleep 120; kill -9 $p 2> /dev/null )
+oslog i 0: syncObjectStateHistoryBufferSize is: %u | 16
+oslog i 1: Registered sync object type %{private}s:%llu | 'NetworkEntityState' 0x0
+oslog i 0: %{public}s initialized networkd settings by reading plist directly | 'networkd_settings_read_from_file_locked'
+oslog i 0: %{public}s initialized networkd settings by reading plist directly | 'networkd_settings_read_from_file_locked'
+oslog i 0: TraceServer: Construct |
+oslog i 0: TraceServer: Collect trace data from initialzation: %d | 0
+oslog i 0: Using %{public}s for network serialization. | 'binary format'
+oslog i 0: [RE/Engine] [init] Creating AudioMultiSceneManager |
+oslog e 16: asset string '%s' parse failed: %s | 'engine:throttleGhosted.rematerial' 'Invalid asset path: Unknown asset type suffix 'engine:throttleGhosted.rematerial''
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 2001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+oslog e 16: Unable to create Surface Accelerator b/c of IOSurfaceAcceleratorCreate. Result is %s | 'unknown error'
+oslog i 0: Initialized RE Video Processor thread. |
+oslog i 0: alloc and init: ImagePresentationTextureProcessorMetalSession (shaders: %d) | 0
+oslog i 0: RE Video Processor thread started. |
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: supportsFamily 1010 -> 0
+softmtl: supportsFamily -1009 -> 0
+softmtl: supportsFamily 1009 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 1005 -> 0
+softmtl: miss INXDevice targetDeviceArchitecture (not in MTLDevice)
+softmtl: miss INXDevice targetDeviceArchitecture
+softmtl: library /System/Library/Frameworks/MetalPerformanceShaders.framework/Versions/A/Frameworks/MPSImage.framework/Resources/default.metallib: 1837 functions
+oslog i 0: [ImagePresentationTextureProcessorMetalSession] init w/o loading bundle shader pipelines |
+oslog i 0: EnableUIShadow is %s. | 'disabled'
+oslog i 0: UISortingEnableCARESortingManagerV2 is now %s. | 'enabled'
+oslog i 0: UISortingEnableUISorterByFocusLevel is now %s. | 'disabled'
+oslog i 1: Sorting NormalThreshold: %f %frad (%fdeg) | 0x3f1a36e2e0000000 0x3f8cf73aa0000000 0x3fe9ee75576bd6c6
+oslog i 1: Sorting DistanceThreshold: %fm | 0x3f40624de0000000
+oslog i 1: Sorting DisplacementOrderingThreshold: %fm | 0x3f1a36e2e0000000
+oslog i 0: UISortingEnableEnableUISorterByCodirectionalGroupConfig is now %s. | 'enabled'
+softmtl: soft_active
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x104cb6a60 'activating' 1 0 0 'com.apple.tccd.system'
+oslog i 1: SEND: %d/%d %{public}s to %{public}s: request: %{public}s | 0 7 'synchronous' 'com.apple.tccd.system' 'msgID=4034.1, function=TCCAccessRequest, service=kTCCServiceListenEvent, '
+oslog i 1: RECV: synchronous reply %{public}s | '<dictionary: 0x939045600> { count = 6, transaction: 0, voucher = 0x0, contents =
+	"prompt_type" => <'
+oslog i 0: [%p] invalidated after the last release of the connection object | 0x104cb6a60
+oslog i 0: server port 0x%08x, session port 0x%08x | 16135 16135
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x104cb6a60 'activating' 1 0 0 'com.apple.coreservices.launchservicesd'
+oslog i 1: Registering for notification %s on default queue, to re-boostrap client connection. | 'com.apple.coreservices.launchservices.session.100024'
+oslog i 1: %s():SCSession( id=%{public}ld, this=0x%{public}p option=%d) created, forUID=%{public}d mach_port_t=0x%{public}x. | 'SCSession' 0x64 0x93937c000 65538 501 14851
+oslog i 1: %s():SCSession( id=%{public}ld, this=0x%{public}p option=%d) created, forUID=%{public}d mach_port_t=0x%{public}x. | 'SCSession' 0x65 0x93937c140 65538 501 15123
+oslog i 1: %s():Instantiating server (coreservicesd based) SCSession, port=0x%{public}x serverOptions=0x%x. | 'connectToCoreServicesD' 14851 65538
+oslog i 1: %x[%s]: First connection id %d mapped to ctx = %p | 0 'outside of RPC' 213571 0x104cabbd0
+oslog i 0: New connection 0x%x %s | 213571 'main'
+softmtl: soft_set_cb
+softmtl: soft_setcur
+oslog i 0: Refresh rate of main display: %f | 0x404e000000000000
+oslog i 1: %sStarted loading %s %s | '' 'asynchronous' 'Scene.usdz'
+oslog e 16: TBB Global TLS count is not == 1, instead it is: %d | 2
+oslog i 1: Starting live scene update phase 1
+ |
+oslog i 1: Updating root entity scale based on metersPerUnit: %f | 0x3ff0000000000000
+oslog i 1: Updating root entity orientation based on upAxis: %s | 'Y'
+oslog i 1: Updating entity with path: %s
+ | '/Root'
+oslog i 1: Created and parented new entity for prim path: %s
+ | '/Root'
+oslog i 0: enableAssetsHFLogs=%d. | 0
+oslog i 1: Updating entity transform |
+oslog i 1: Updating entity with path: %s
+ | '/Root/Ball'
+oslog i 1: Created and parented new entity for prim path: %s
+ | '/Root/Ball'
+oslog i 1: Updating entity transform |
+oslog i 1: Phase 1 complete -> loadAssets() -- updating synchronous: %s
+ | 'NO'
+oslog i 0: AssetLoadTracker::loadAssets -- asset count = %zu
+ | 0x2
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0x3f0b563f02fa960d '4542819477766182413 Material (MemoryAsset)asset0.compiledmaterial' 1 0
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0xe23bc914b93372bb '16301844367041327803 Mesh (PrimitiveSphere)0.080000/64;' 1 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0xe23bc914b93372bb '16301844367041327803 Mesh (PrimitiveSphere)0.080000/64;' 'succeeded'
+softmtl: supportsFamily 1006 -> 0
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+softmtl: miss INXBuffer iosurface (not in MTLBuffer)
+softmtl: miss INXBuffer iosurface
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '81'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '115'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '4'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '1'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '81'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '115'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '4'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '1'
+softmtl: miss INXDevice supportsTextureSwizzle (not in MTLDevice)
+softmtl: miss INXDevice supportsTextureSwizzle
+softmtl: supportsFamily 1003 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1001 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1008 -> 0
+softmtl: supportsFamily 1002 -> 0
+softmtl: supportsFamily 1004 -> 0
+softmtl: commit 0x939040000: 1 ops, 0 scheduled and 0 completed handlers
+softmtl: miss INXDevice supportsTextureSwizzle (not in MTLDevice)
+softmtl: miss INXDevice supportsTextureSwizzle
+softmtl: miss INXDevice supportsTextureSwizzle (not in MTLDevice)
+softmtl: miss INXDevice supportsTextureSwizzle
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1006 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 5001 -> 0
+softmtl: supportsFamily 1007 -> 0
+softmtl: supportsFamily 2002 -> 1
+oslog i 0: PBR-to-Surface Shader runtime conversion is %s. | 'disabled'
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0x3f0b563f02fa960d '4542819477766182413 Material (MemoryAsset)asset0.compiledmaterial' 'succeeded'
+oslog i 0: AssetLoadTracker::complete - onComplete
+ |
+oslog i 1: Starting live scene update phase 2
+ |
+oslog i 1: Ending live scene update
+ |
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0x3f0b563f02fa960d '/Root/Ball (4542819477766182413 Material (MemoryAsset)asset0.compiledmaterial)' 1 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0x3f0b563f02fa960d '/Root/Ball (4542819477766182413 Material (MemoryAsset)asset0.compiledmaterial)' 'succeeded'
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x938fc4000 'activating' 1 0 0 'com.apple.analyticsd'
+oslog i 1: Daemon status changed from %d to %d | 0 1
+oslog i 1: %sFinished loading %s %s in %fs | '' 'asynchronous' 'Scene.usdz' 0x3fbffe75bc44bf4d
+oslog i 0: %{public}s | '{"async":true,"duration":0.18637609481811523,"functionName":"entity\/init(contentsOf:withName:)-asyn'
+oslog i 0: EnableTransformService is %s | 'TRUE'
+oslog i 1: %sStarted loading %s %s | '' 'asynchronous' 'Scene.reality'
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0xf81cdffc2458a4b '1117400680924285515 Scene (RealityFileAsset)URL/file://<runner-workspace>' 1 0
+oslog i 0: useSnapshotOPACK=%d. | 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0xf81cdffc2458a4b '1117400680924285515 Scene (RealityFileAsset)URL/file://<runner-workspace>' 'succeeded'
+oslog e 16: Failed to set dependencies on asset %llu because NetworkAssetManager does not have an asset entity for that id. | 0xf81cdffc2458a4b
+oslog i 1: %sFinished loading %s %s in %fs | '' 'asynchronous' 'Scene.reality' 0x3f958088509bf9c6
+oslog i 0: %{public}s | '{"async":true,"duration":0.021113038063049316,"functionName":"entity\/init(contentsOf:withName:)-asy'
+oslog i 0: %{public}s | '{"assetType":"Mesh","fileSize":317861,"functionName":"entity\/init(contentsOf:withName:)-async","loa'
+oslog i 0: %{public}s | '{"assetType":"Material","fileSize":306,"functionName":"entity\/init(contentsOf:withName:)-async","lo'
+oslog i 0: %{public}s | '{"assetType":"Scene","fileSize":577,"functionName":"entity\/init(contentsOf:withName:)-async","loadT'
+oslog i 0: Entering exit handler. |
+oslog i 0: Queueing exit procedure onto XPC queue. Any further messages sent will be discarded. activeSendTransactions=%d | 7
+oslog i 0: Cancelling XPC connection. Any further reply handler invocations will not retry messages |
+oslog i 0: [%p] invalidated because the current process cancelled the connection by calling xpc_connection_cancel() | 0x938fc4000
+oslog i 0: Exiting exit handler. |
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+oslog i 0: XPC connection invalidated (daemon unloaded/disabled) |
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+=== load out/Scene.usdz
+ [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+=== load out/Scene.reality
+Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+oslog i 0: XPC message reply connection invalidated (client likely exiting): %{public}s | 'Connection invalid'
+
+=====END probeB=====

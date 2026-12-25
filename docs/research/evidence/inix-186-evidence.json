@@ -1,0 +1,926 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-186",
+ "created_utc": "2026-10-21T21:46:54Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "77e1cc8e32e60e9f27363d3bde911383527fc177",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "llvm-objdump-23.1.3",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xrsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "ceeecc348401b684882b5f42ae1d1b0760fa85e471865d28023f145544d30344",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "platform-dev-frameworks",
+   "kind": "sdk",
+   "sha256": "e861d4b45b9826df5ff1e9f628c243f236d5a8987367c10b7c688fab0eb83377",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Platforms/*.platform/Developer/{Library/Frameworks,usr/lib} and the XCTestCore, XCUnit, XCTAutomationSupport and XCTestSupport private frameworks of Xcode 27.0 (27A266a), extracted from the same Cirrus image (docs/research/inix-006-sdk-extraction.md section 8); sha256 is that of the per-file sha256sum list (platform-dev.sha256sum)",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "xctest-probe-sources",
+   "kind": "source",
+   "sha256": "5867d8f3f08f7e2ec2cc7072bf4c0a533611fb84bb0d8c3449683f63873bd01e",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/xctest-probe and examples/ui-probes (concatenated file contents in path order)",
+    "retrieved_utc": "2026-10-18T00:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "shim-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/shim-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:45:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "host-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "Probe",
+    "-wmo",
+    "-c",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Layout.swift",
+    "$REPO/examples/ui-probes/Sources/UIProbesCore/Plurals.swift",
+    "$REPO/examples/ui-probes/probes/uikit/ProgrammaticApp.swift",
+    "$REPO/examples/ui-probes/probes/uikit/UIKitProbes.swift",
+    "-o",
+    "$WORK/out/host-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:45:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "host-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/host-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/host-iossimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "UnitTests-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-F",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-I",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-module-name",
+    "UnitTests",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/Tests/UnitTests.swift",
+    "-o",
+    "$WORK/out/UnitTests-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "UnitTests-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "-bundle",
+    "$WORK/out/UnitTests-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-F$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "XCTest",
+    "-Wl,-rpath,@loader_path/Frameworks",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/UnitTests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "UnitTests-iossimulator-objdump",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/out/UnitTests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:45Z",
+   "log_sha256": "d98566eef99c433a0727c855beeac950ce33db7a73a91c2a56c3e772be111b86",
+   "log_sanitised": true
+  },
+  {
+   "id": "SwiftTests-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-F",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-I",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-module-name",
+    "SwiftTests",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/Tests/SwiftTestingTests.swift",
+    "-o",
+    "$WORK/out/SwiftTests-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:45Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "SwiftTests-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "-bundle",
+    "$WORK/out/SwiftTests-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-F$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "Testing",
+    "-Wl,-rpath,@loader_path/Frameworks",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/SwiftTests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "SwiftTests-iossimulator-objdump",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/out/SwiftTests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:47Z",
+   "log_sha256": "226a982cc70ee04e08eaf36d478fdf00b39103b42e4040526a52b1f11e388f83",
+   "log_sanitised": true
+  },
+  {
+   "id": "UITests-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-F",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-I",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-module-name",
+    "UITests",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/Tests/UITests.swift",
+    "-o",
+    "$WORK/out/UITests-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "UITests-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "-bundle",
+    "$WORK/out/UITests-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-F$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "XCTest",
+    "-framework",
+    "XCUIAutomation",
+    "-Wl,-rpath,@loader_path/Frameworks",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/UITests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "UITests-iossimulator-objdump",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/out/UITests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "50d8b74765ba800985d62c8a4c08ccf75d86ac25b8334217ef03e96cb0d0f7aa",
+   "log_sanitised": true
+  },
+  {
+   "id": "LaunchUITests-iossimulator-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-F",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-I",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-module-name",
+    "LaunchUITests",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/Tests/LaunchUITests.swift",
+    "-o",
+    "$WORK/out/LaunchUITests-iossimulator.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "LaunchUITests-iossimulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "-bundle",
+    "$WORK/out/LaunchUITests-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-F$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-L$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "XCTest",
+    "-framework",
+    "XCUIAutomation",
+    "-Wl,-rpath,@loader_path/Frameworks",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/LaunchUITests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "LaunchUITests-iossimulator-objdump",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/out/LaunchUITests-iossimulator.bin"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "0a69e2682f19285c1ec73fc13b8a662164ab7c04af7a50a59eee3ddbc24608d8",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-iossimulator",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/xctest/verify.py",
+    "UIProbe.app (iossimulator)",
+    "--host"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "755d3f9fe156ee9bf07a4b5a18db5050b5fa85e00c421629e11699369433ec08",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-module-iossimulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/Tests/UnitTests.swift",
+    "-o",
+    "$WORK/out/neg-module-iossimulator.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "21880a01d1ba4fae641e5aaf5875408356d045a007fb6600c04081f201b77e8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-missing-framework-iossimulator",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "-bundle",
+    "$WORK/out/UnitTests-iossimulator.o",
+    "$WORK/out/shim-iossimulator.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "XCTest",
+    "-Wl,-rpath,@loader_path/Frameworks",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/neg-fw-iossimulator.bin"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T21:46:48Z",
+   "log_sha256": "ca2ffc0bbf7141827c05ed148435bf5ad535f12b03b8a5d0f5de78e4f4198669",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-voiceover-availability-iossimulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-iossimulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-iossimulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-F",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks",
+    "-I",
+    "$DOWNLOADS/xcode-27-cirrus/platform-dev/Platforms/iPhoneSimulator.platform/Developer/usr/lib",
+    "-module-name",
+    "Neg",
+    "-wmo",
+    "-c",
+    "$REPO/examples/xctest-probe/neg/voiceover_without_availability.swift",
+    "-o",
+    "$WORK/out/neg-vo-iossimulator.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-21T21:46:49Z",
+   "log_sha256": "8163fb687ed5ed1bdacf687c15d8d3df42d7c501c4147fbb4d7732a878269959",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "UnitTests-iossimulator-obj",
+   "path": "out/UnitTests-iossimulator.o",
+   "sha256": "9d848567dda6629a6fce5593cd3421ef3acc899fe6ab696c65da444b1d0b7e4b"
+  },
+  {
+   "id": "UnitTests-iossimulator",
+   "path": "out/UnitTests-iossimulator.bin",
+   "sha256": "9a478b524f44c18e86e70eb2358e33ff264acb7f65f53f3af9a042a08f61c39c"
+  },
+  {
+   "id": "SwiftTests-iossimulator-obj",
+   "path": "out/SwiftTests-iossimulator.o",
+   "sha256": "5174849b2b55269c01e13df620566c81cbff41e0c8ab4718b200fe6e0444f65d"
+  },
+  {
+   "id": "SwiftTests-iossimulator",
+   "path": "out/SwiftTests-iossimulator.bin",
+   "sha256": "0315e17b2a1a21cfac0e3d746bc756dcb58bf9b1176fdc1851a00233a4df1afa"
+  },
+  {
+   "id": "UITests-iossimulator-obj",
+   "path": "out/UITests-iossimulator.o",
+   "sha256": "1cf43e7d6b26521c0d91e8274b14719291d74eb6ca046b509ee884f78e069c4e"
+  },
+  {
+   "id": "UITests-iossimulator",
+   "path": "out/UITests-iossimulator.bin",
+   "sha256": "b52dcaa939fc72fc8c8d20f2a87ed46468323510a34d8040b4318c5fc8ce3e11"
+  },
+  {
+   "id": "LaunchUITests-iossimulator-obj",
+   "path": "out/LaunchUITests-iossimulator.o",
+   "sha256": "8c587e804164fa62d7811430ed2d64ca2e651c504fbfd7de3c4489019e249288"
+  },
+  {
+   "id": "LaunchUITests-iossimulator",
+   "path": "out/LaunchUITests-iossimulator.bin",
+   "sha256": "4a8b15c4d8728dfa552af2897b212a4958004417ff30a97705b09ec2af07820e"
+  },
+  {
+   "id": "iossimulator-Info.plist",
+   "path": "out/iossimulator/UIProbe.app/Info.plist",
+   "sha256": "c7ff8f1c6085645f6cd51256901d3c8eceeba09fc929054dfd9c3b4ddfa28a73"
+  },
+  {
+   "id": "iossimulator-PlugIns_UITests.xctest_Info.plist",
+   "path": "out/iossimulator/UIProbe.app/PlugIns/UITests.xctest/Info.plist",
+   "sha256": "1b9f15140cf68599c035eec3ff3992f8ed429cfa10dacca66adfcae79249e4b8"
+  },
+  {
+   "id": "iossimulator-PlugIns_UnitTests.xctest_Info.plist",
+   "path": "out/iossimulator/UIProbe.app/PlugIns/UnitTests.xctest/Info.plist",
+   "sha256": "e4401ef6f4636260c57f2e6855692e1d1d975f73056a6586e724d1af8e4c5bd1"
+  },
+  {
+   "id": "iossimulator-PlugIns_LaunchUITests.xctest_Info.plist",
+   "path": "out/iossimulator/UIProbe.app/PlugIns/LaunchUITests.xctest/Info.plist",
+   "sha256": "37658fe3029fd11491c1191450d59bb7bbdcbf0c564e4e05f85d048fc3e9d347"
+  },
+  {
+   "id": "iossimulator-PlugIns_SwiftTests.xctest_Info.plist",
+   "path": "out/iossimulator/UIProbe.app/PlugIns/SwiftTests.xctest/Info.plist",
+   "sha256": "9d67faefd0c2d0b4ede7418cf63345c9eb9b738d4e33f424254553774db72123"
+  },
+  {
+   "id": "frameworks-inventory",
+   "path": "frameworks.json",
+   "sha256": "0869ecd5258c8b8724096382c6e9e94321f340fdf8c77a4745e8adb27ecd086a"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "builds only; no source-only claim"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "host-iossimulator-compile",
+    "UnitTests-iossimulator-compile",
+    "SwiftTests-iossimulator-compile",
+    "UITests-iossimulator-compile",
+    "LaunchUITests-iossimulator-compile"
+   ],
+   "output_ids": [
+    "UnitTests-iossimulator-obj",
+    "SwiftTests-iossimulator-obj",
+    "UITests-iossimulator-obj",
+    "LaunchUITests-iossimulator-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "host-iossimulator-link",
+    "UnitTests-iossimulator-link",
+    "UnitTests-iossimulator-objdump",
+    "SwiftTests-iossimulator-link",
+    "SwiftTests-iossimulator-objdump",
+    "UITests-iossimulator-link",
+    "UITests-iossimulator-objdump",
+    "LaunchUITests-iossimulator-link",
+    "LaunchUITests-iossimulator-objdump"
+   ],
+   "output_ids": [
+    "UnitTests-iossimulator",
+    "SwiftTests-iossimulator",
+    "UITests-iossimulator",
+    "LaunchUITests-iossimulator"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "test bundles carry no compiled resources"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "assert-iossimulator"
+   ],
+   "output_ids": [
+    "iossimulator-Info.plist",
+    "iossimulator-PlugIns_UITests.xctest_Info.plist",
+    "iossimulator-PlugIns_UnitTests.xctest_Info.plist",
+    "iossimulator-PlugIns_LaunchUITests.xctest_Info.plist",
+    "iossimulator-PlugIns_SwiftTests.xctest_Info.plist"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "bundles are unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no physical Apple device; the simulator runs are recorded under oracles as reference only"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-missing-module-iossimulator",
+   "stage": "compile",
+   "description": "iOSSimulator: XCTest without the platform developer folder on the search path must not compile",
+   "command_id": "neg-missing-module-iossimulator",
+   "expected_failure": "no such module 'XCTest'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-framework-iossimulator",
+   "stage": "link",
+   "description": "iOSSimulator: linking XCTest without -F for the platform developer folder must fail",
+   "command_id": "neg-missing-framework-iossimulator",
+   "expected_failure": "framework not found",
+   "result": "pass"
+  },
+  {
+   "id": "neg-voiceover-availability-iossimulator",
+   "stage": "compile",
+   "description": "iOSSimulator: XCUIVoiceOverService used below its 27.0 availability must not compile",
+   "command_id": "neg-voiceover-availability-iossimulator",
+   "expected_failure": "is only available in",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "assertion": "compile",
+   "csv_id": "xctest-voiceover",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "link",
+   "csv_id": "xctest-voiceover",
+   "platform": "iOS",
+   "result": "pass"
+  },
+  {
+   "assertion": "package",
+   "csv_id": "xctest-voiceover",
+   "platform": "iOS",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Simulator, not device. Linux (Swift 6.4.1, ld64.lld 23.1.3, Xcode 27.0 SDKs): LaunchUITests.xctest (XCUIApplication(bundleIdentifier:), app.launch()) and the UIProbe host built and passed 195 hosted-layout assertions. scripts/xctest/uitest_layout.py then assembled the UI-test runner app (LaunchUITests-Runner.app: Xcode's XCTRunner arm64 slice, Info.plist, the test bundle in PlugIns, seven test frameworks and libXCTestSwiftSupport in Frameworks) and the .xctestrun; the .xctestrun equals the one Xcode 26.0 wrote for examples/xctest-runner-ref and the runner Info.plist equals Xcode's. On the macOS VM, after an ad hoc re-sign, xcodebuild test-without-building -xctestrun ran it on an iOS 26.0 simulator: 1 test, 0 failures, app.launch() reached and the app ran in the foreground (run 39688417115; an earlier run, 39686167594, failed because simctl bootstatus did not return in 300 s). Not covered: the Xcode 27 frameworks and 27.0 OS (2.INIX-386), the runner for tvOS, watchOS, visionOS and macOS, device runners (signing, provisioning), Swift Testing and XCUIVoiceOverService."
+ },
+ "oracles": [
+  {
+   "id": "xcode-reference-runner",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39680240474",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "xcodebuild build-for-testing and test-without-building -xctestrun",
+     "version": "Xcode 26.0 Build version 17A324, macOS 26.0, iOS 26.0 simulator (simulator, not device)"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-186-reference-log.txt",
+     "sha256": "038ca920a232791d85e3be563bd63cfe4fc9f024c0526803a21a8b09c3af2718"
+    }
+   ]
+  },
+  {
+   "id": "linux-assembled-runner",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39688417115",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "xcodebuild test-without-building -xctestrun on the Linux-assembled runner app",
+     "version": "Xcode 26.0 Build version 17A324, macOS 26.0, iOS 26.0 simulator (simulator, not device)"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-186-runner-log.txt",
+     "sha256": "ce32ea1a8c3c0bc5a4b9551b8b36b69fe659ecd6b4ec1bc2662f36411c26e6f5"
+    }
+   ]
+  }
+ ]
+}

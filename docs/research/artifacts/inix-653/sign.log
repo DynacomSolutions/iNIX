@@ -1,0 +1,1 @@
+ok {"sign_command": "$DEV/usr/bin/codesign --force --sign - --timestamp\\=none --generate-entitlement-der /tmp/s/dd-ios/Products/Debug-iphoneos/ResApp.app", "derq_tasks": 0, "code_resources_files": 12, "pages": 5, "negatives": [{"name": "tamper-resource", "expect": "sealed file changed: Assets.car", "r

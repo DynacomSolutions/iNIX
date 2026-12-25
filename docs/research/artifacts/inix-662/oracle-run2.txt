@@ -1,0 +1,1024 @@
+=== INIX-662 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+udid D757F281-2F68-4F9D-A4DF-15276BE65078
+bootstatus exit 0
+runtime root /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+<runner-temp>/inix662/h/ToolHost.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix662/h/ToolHost.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix662/h/UIProbe.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+<runner-temp>/inix662/h/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+<runner-temp>/inix662/h/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+<runner-temp>/inix662/h/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+<runner-temp>/inix662/h/ToolHost.app: replacing existing signature
+<runner-temp>/inix662/h/UIProbe.app: replacing existing signature
+<runner-temp>/inix662/h/xcconfig: replacing existing signature
+=== INIX-662 XCODEBUILD UIProbe UnitTests
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix662/h/UIProbe.xctestrun "-only-testing:UnitTests" -destination id=D757F281-2F68-4F9D-A4DF-15276BE65078 -resultBundlePath <runner-temp>/inix662/r-UIProbe-UnitTests.xcresult
+Writing result bundle at path:
+	<runner-temp>/inix662/r-UIProbe-UnitTests.xcresult
+2026-11-02 21:41:17.209651-0800 UIProbe[2413:12831] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-11-02 21:41:17.455.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:41:17.456.
+Test Suite 'UnitTests' started at 2026-11-02 21:41:17.456.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+Test session results, code coverage, and logs:
+	<runner-temp>/inix662/r-UIProbe-UnitTests.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- result bundle
+                  "name" : "testArithmetic()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                  "name" : "testExpectation()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                  "name" : "testThrowing()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+              "name" : "UnitTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+          "name" : "UnitTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+      "name" : "Test Plan",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+--- stdout+stderr UnitTests-A2518D18-6D51-4D53-B1DD-CB403E90DB6C
+2026-11-02 21:41:17.209651-0800 UIProbe[2413:12831] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-11-02 21:41:17.455.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:41:17.456.
+Test Suite 'UnitTests' started at 2026-11-02 21:41:17.456.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:41:17.465.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.010) seconds
+=== INIX-662 XCODEBUILD UIProbe SwiftTests
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix662/h/UIProbe.xctestrun "-only-testing:SwiftTests" -destination id=D757F281-2F68-4F9D-A4DF-15276BE65078 -resultBundlePath <runner-temp>/inix662/r-UIProbe-SwiftTests.xcresult
+Writing result bundle at path:
+	<runner-temp>/inix662/r-UIProbe-SwiftTests.xcresult
+2026-11-02 21:41:22.172366-0800 UIProbe[2560:13549] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-11-02 21:41:22.233.
+Test Suite 'All tests' passed at 2026-11-02 21:41:22.234.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+✔ Test addition() passed after 0.001 seconds.
+​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<runner-temp>/inix662/r-UIProbe-SwiftTests.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- result bundle
+                  "name" : "addition()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                      "name" : "1",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                      "name" : "2",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                      "name" : "3",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                  "name" : "positive(_:)",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+              "name" : "Swift Testing probe",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+          "name" : "SwiftTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+      "name" : "Test Plan",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+--- stdout+stderr SwiftTests-99EE07E4-7D3E-4924-B1A8-5D6CCCEAA695
+2026-11-02 21:41:22.172366-0800 UIProbe[2560:13549] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-11-02 21:41:22.233.
+Test Suite 'All tests' passed at 2026-11-02 21:41:22.234.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+✔ Test addition() passed after 0.001 seconds.
+​✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+=== INIX-662 XCODEBUILD ToolHost UnitTests
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix662/h/ToolHost.xctestrun "-only-testing:UnitTests" -destination id=D757F281-2F68-4F9D-A4DF-15276BE65078 -resultBundlePath <runner-temp>/inix662/r-ToolHost-UnitTests.xcresult
+Writing result bundle at path:
+	<runner-temp>/inix662/r-ToolHost-UnitTests.xcresult
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:41:25.680.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:41:25.681.
+Test Suite 'UnitTests' started at 2026-11-02 21:41:25.681.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test session results, code coverage, and logs:
+	<runner-temp>/inix662/r-ToolHost-UnitTests.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- result bundle
+                  "name" : "testArithmetic()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                  "name" : "testExpectation()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                  "name" : "testThrowing()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+              "name" : "UnitTests",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+          "name" : "UnitTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+      "name" : "Test Plan",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+--- stdout+stderr UnitTests-C93E2883-6B25-43F5-BFF6-85E199BF4F14
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:41:25.680.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:41:25.681.
+Test Suite 'UnitTests' started at 2026-11-02 21:41:25.681.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:41:25.689.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+=== INIX-662 XCODEBUILD ToolHost SwiftTests
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun <runner-temp>/inix662/h/ToolHost.xctestrun "-only-testing:SwiftTests" -destination id=D757F281-2F68-4F9D-A4DF-15276BE65078 -resultBundlePath <runner-temp>/inix662/r-ToolHost-SwiftTests.xcresult
+Writing result bundle at path:
+	<runner-temp>/inix662/r-ToolHost-SwiftTests.xcresult
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:41:29.800.
+Test Suite 'All tests' passed at 2026-11-02 21:41:29.801.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<runner-temp>/inix662/r-ToolHost-SwiftTests.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+--- result bundle
+                      "name" : "1",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                      "name" : "2",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                      "name" : "3",
+                      "nodeType" : "Arguments",
+                      "result" : "Passed"
+                  "name" : "positive(_:)",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                  "name" : "addition()",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+              "name" : "Swift Testing probe",
+              "nodeType" : "Test Suite",
+              "result" : "Passed"
+          "name" : "SwiftTests",
+          "nodeType" : "Unit test bundle",
+          "result" : "Passed"
+      "name" : "Test Plan",
+      "nodeType" : "Test Plan",
+      "result" : "Passed"
+--- stdout+stderr SwiftTests-7FD9883A-6624-4F6B-A04E-001B232CED15
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:41:29.800.
+Test Suite 'All tests' passed at 2026-11-02 21:41:29.801.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​◇ Test case passing 1 argument n → 2 to positive(_:) started.
+​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+=== INIX-662 HOST ENVIRONMENT
+--- host-2413.env
+Containers/...
+XCInjectBundleInto=unused
+XCTestBundlePath=PlugIns/UnitTests.xctest
+DYLD_INSERT_LIBRARIES=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestSessionIdentifier=18BD81A2-7BEC-4B93-A60F-3F7E605BE0CA
+XCTestBundleInjectPath=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestConfigurationFilePath=
+XPC_SERVICE_NAME=UIKitApplication:uk.co.dynacom.inix.uiprobe[1c7d][rb-legacy]
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+--- host-2560.env
+Containers/...
+XCInjectBundleInto=unused
+XCTestBundlePath=PlugIns/SwiftTests.xctest
+DYLD_INSERT_LIBRARIES=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestSessionIdentifier=23A8F90B-2521-4544-BCB7-D74772EA6330
+XCTestBundleInjectPath=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestConfigurationFilePath=
+XPC_SERVICE_NAME=UIKitApplication:uk.co.dynacom.inix.uiprobe[2422][rb-legacy]
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+--- host-2615.env
+Containers/...
+XCInjectBundleInto=unused
+XCTestBundlePath=PlugIns/UnitTests.xctest
+DYLD_INSERT_LIBRARIES=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestSessionIdentifier=C040F3D4-C0FA-4E03-8438-85D96989D384
+XCTestBundleInjectPath=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestConfigurationFilePath=
+XPC_SERVICE_NAME=UIKitApplication:uk.co.dynacom.inix.toolhost[033c][rb-legacy]
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+--- host-2668.env
+Containers/...
+XCInjectBundleInto=unused
+XCTestBundlePath=PlugIns/SwiftTests.xctest
+DYLD_INSERT_LIBRARIES=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestSessionIdentifier=ED111153-898A-4DF7-ACA0-521E97204686
+XCTestBundleInjectPath=/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib:/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestBundleInject.dylib
+XCTestConfigurationFilePath=
+XPC_SERVICE_NAME=UIKitApplication:uk.co.dynacom.inix.toolhost[54d7][rb-legacy]
+TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+=== INIX-662 TESTMANAGERD
+--- tmd-2152.lsof
+testmanag 2152 admin  txt    REG    1,6    1511344              173205 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+testmanag 2152 admin  txt    REG    1,6     117792              650194 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/AutomationMode.framework/AutomationMode
+testmanag 2152 admin  txt    REG    1,6     302480              792361 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DTXConnectionServices.framework/DTXConnectionServices
+testmanag 2152 admin  txt    REG    1,6     701824              174030 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/dyld_sim
+testmanag 2152 admin  txt    REG    1,6     152560              173123 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/XCTestSupport.framework/XCTestSupport
+testmanag 2152 admin  txt    REG    1,6     106016              812623 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/SimulatorServices.framework/SimulatorServices
+testmanag 2152 admin  txt    REG   1,24     514992 1152921500312573441 /usr/lib/system/libsystem_platform.dylib
+testmanag 2152 admin  txt    REG   1,24     494064 1152921500312573443 /usr/lib/system/libsystem_pthread.dylib
+testmanag 2152 admin  txt    REG    1,6     577664              642836 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/Recap.framework/Recap
+testmanag 2152 admin  txt    REG   1,24    1349008 1152921500312573439 /usr/lib/system/libsystem_kernel.dylib
+testmanag 2152 admin  txt    REG   1,24    2374000 1152921500312573277 /usr/lib/dyld
+testmanag 2152 admin  txt    REG    1,6    1392752              657453 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework/DVTInstrumentsFoundation
+testmanag 2152 admin  txt    REG    1,6     752400              173118 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework/XCTAutomationSupport
+testmanag 2152 admin  txt    REG    1,6 2043297792              916662 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64
+testmanag 2152 admin  txt    REG    1,6 1786019840              916661 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64.01
+--- tmd-2337.lsof
+testmanag 2337 admin  txt    REG   1,24  2859936 1152921500312575729 /usr/libexec/testmanagerd
+testmanag 2337 admin  txt    REG   1,24  2374000 1152921500312573277 /usr/lib/dyld
+--- /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/DTXConnectionServices.framework
+total 600
+drwxr-xr-x     5 root  wheel     170 Sep  3 02:58 .
+drwxr-xr-x  2471 root  wheel   84014 Sep  3 02:58 ..
+-rwxr-xr-x     1 root  wheel  302480 Sep  3 02:58 DTXConnectionServices
+-rw-r--r--     2 root  wheel     966 Sep  3 02:58 Info.plist
+drwxr-xr-x     3 root  wheel     102 Sep  3 02:58 _CodeSignature
+--- /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DTXConnectionServices.framework
+total 600
+drwxr-xr-x     5 root  wheel     170 Sep  3 02:58 .
+drwxr-xr-x  2471 root  wheel   84014 Sep  3 02:58 ..
+-rwxr-xr-x     1 root  wheel  302480 Sep  3 02:58 DTXConnectionServices
+-rw-r--r--     2 root  wheel     966 Sep  3 02:58 Info.plist
+drwxr-xr-x     3 root  wheel     102 Sep  3 02:58 _CodeSignature
+--- /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework
+total 3536
+drwxr-xr-x    10 root  wheel      340 Sep  3 02:58 .
+drwxr-xr-x  2471 root  wheel    84014 Sep  3 02:58 ..
+-rwxr-xr-x     1 root  wheel    88064 Sep  3 02:58 DTServiceHub
+-rwxr-xr-x     1 root  wheel  1392752 Sep  3 02:58 DVTInstrumentsFoundation
+-rw-r--r--     1 root  wheel      966 Sep  3 02:58 Info.plist
+-rwxr-xr-x     1 root  wheel    92896 Sep  3 02:58 LeakAgent
+-rwxr-xr-x     1 root  wheel    91008 Sep  3 02:58 RemoteInjectionAgent
+--- /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DVTInstrumentsFoundation.framework
+total 3536
+drwxr-xr-x    10 root  wheel      340 Sep  3 02:58 .
+drwxr-xr-x  2471 root  wheel    84014 Sep  3 02:58 ..
+-rwxr-xr-x     1 root  wheel    88064 Sep  3 02:58 DTServiceHub
+-rwxr-xr-x     1 root  wheel  1392752 Sep  3 02:58 DVTInstrumentsFoundation
+-rw-r--r--     1 root  wheel      966 Sep  3 02:58 Info.plist
+-rwxr-xr-x     1 root  wheel    92896 Sep  3 02:58 LeakAgent
+-rwxr-xr-x     1 root  wheel    91008 Sep  3 02:58 RemoteInjectionAgent
+Warning: Please switch to user/foreground/com.apple.testmanagerd service identifier (rdar://78126471)
+user/501/com.apple.testmanagerd = {
+	path = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/Developer/Library/LaunchDaemons/com.apple.testmanagerd.plist
+	state = running
+	program = /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd
+		IOS_SIMULATOR_SYSLOG_SOCKET => /private/var/tmp/com.apple.CoreSimulator.SimDevice.D757F281-2F68-4F9D-A4DF-15276BE65078/syslogsock
+		XPC_SIMULATOR_LAUNCHD_NAME => com.apple.CoreSimulator.SimDevice.D757F281-2F68-4F9D-A4DF-15276BE65078
+		DYLD_SHARED_CACHE_DIR => /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+		SIMULATOR_AUDIO_DEVICES_PLIST_PATH => <mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/var/run/com.apple.coresimulator.audio.plist
+		TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK => /private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+		TESTMANAGERD_SIM_SOCK => /private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+		RWI_LISTEN_SOCKET => /private/var/tmp/com.apple.launchd.9Kt7xjn3h9/com.apple.webinspectord_sim.socket
+		XPC_SERVICE_NAME => com.apple.testmanagerd
+	pid = 2152
+	endpoints = {
+		"com.apple.testmanagerd" = {
+		"com.apple.testmanagerd.control" = {
+		"com.apple.dt.xctestd.target" = {
+		"com.apple.testmanagerd.unix-domain.socket" = {
+			path = /private/var/tmp/com.apple.launchd.TL9bisKsTH/com.apple.testmanagerd.unix-domain.socket
+		"com.apple.testmanagerd.remote-automation.uds" = {
+			path = /private/var/tmp/com.apple.launchd.7z512zdcu2/com.apple.testmanagerd.remote-automation.uds
+	job state = running
+=== INIX-662 XCCONFIG PROPS
+IDECapabilities T@"XCTCapabilities",&,V_IDECapabilities
+aggregateStatisticsBeforeCrash T@"XCTAggregateSuiteRunStatistics",C,V_aggregateStatisticsBeforeCrash
+applicationBundleInfos T@"NSDictionary",C,V_applicationBundleInfos
+applicationCrashDetectionPolicy T@"XCTApplicationCrashDetectionPolicy",&,N,V_applicationCrashDetectionPolicy
+automationFrameworkPath T@"NSString",C,V_automationFrameworkPath
+basePathForTestBundleResolution T@"NSString",C,N,V_basePathForTestBundleResolution
+baseTestsURL T@"NSURL",&,N,V_baseTestsURL
+baselineFileRelativePath T@"NSString",C,V_baselineFileRelativePath
+baselineFileURL T@"NSURL",C,N,V_baselineFileURL
+bundleIDsForCrashReportEmphasis T@"NSSet",C,V_bundleIDsForCrashReportEmphasis
+defaultTestExecutionTimeAllowance T@"NSNumber",C,N,V_defaultTestExecutionTimeAllowance
+deferSymbolicationToHarness TB,V_deferSymbolicationToHarness
+disablePerformanceMetrics TB,V_disablePerformanceMetrics
+effectiveScreenCapturePolicy T@"XCTScreenCapturePolicy",R
+emitOSLogs TB,V_emitOSLogs
+enablePerformanceTestsDiagnostics T@"NSNumber",C,V_enablePerformanceTestsDiagnostics
+gatherLocalizableStringsData TB,V_gatherLocalizableStringsData
+hangDetectionPolicy T@"XCTHangDetectionPolicy",&,N,V_hangDetectionPolicy
+inProcessParallelizationEnabled TB,V_inProcessParallelizationEnabled
+initializeForMultiDevice TB,V_initializeForMultiDevice
+initializeForUITesting TB,V_initializeForUITesting
+isMemoryTaggingAddressSanitizerEnabled TB,V_isMemoryTaggingAddressSanitizerEnabled
+leaksCheckingMode Tq,V_leaksCheckingMode
+maximumTestExecutionTimeAllowance T@"NSNumber",C,N,V_maximumTestExecutionTimeAllowance
+multiDevicePlatformVersionMap T@"NSDictionary",C,V_multiDevicePlatformVersionMap
+multiDeviceRemoteRunnerPlatformMap T@"NSDictionary",C,V_multiDeviceRemoteRunnerPlatformMap
+multiDeviceRequirementsFilePath T@"NSString",C,V_multiDeviceRequirementsFilePath
+performanceTestConfiguration T@"NSDictionary",C,V_performanceTestConfiguration
+preferredScreenCaptureFormat Tq,N,V_preferredScreenCaptureFormat
+productModuleName T@"NSString",C,V_productModuleName
+randomExecutionOrderingSeed T@"NSNumber",&,V_randomExecutionOrderingSeed
+randomNumberGenerator T@?,C,V_randomNumberGenerator
+repetitionPolicy T@"XCTRepetitionPolicy",&,V_repetitionPolicy
+reportActivities TB,V_reportActivities
+reportResultsToIDE TB,V_reportResultsToIDE
+resultChannelConfiguration T@"XCTResultChannelConfiguration",&,N,V_resultChannelConfiguration
+runAsMultiDeviceRemoteRunner TB,V_runAsMultiDeviceRemoteRunner
+runsInNonTest TB,V_runsInNonTest
+runtimeDiagnosticsPolicy T@"XCTRuntimeDiagnosticsPolicy",&,V_runtimeDiagnosticsPolicy
+sessionIdentifier T@"NSUUID",C,V_sessionIdentifier
+shouldExtractMultiDeviceRequirements TB,V_shouldExtractMultiDeviceRequirements
+symbolicationImageNames T@"NSSet",C,V_symbolicationImageNames
+systemAttachmentLifetime Tq,V_systemAttachmentLifetime
+targetApplicationArguments T@"NSArray",C,V_targetApplicationArguments
+targetApplicationBundleID T@"NSString",C,V_targetApplicationBundleID
+targetApplicationEnvironment T@"NSDictionary",C,V_targetApplicationEnvironment
+targetApplicationPath T@"NSString",C,V_targetApplicationPath
+testApplicationDependencies T@"NSDictionary",C,V_testApplicationDependencies
+testApplicationUserOverrides T@"NSDictionary",C,V_testApplicationUserOverrides
+testBundleName T@"NSString",R,C
+testBundleRelativePath T@"NSString",C,V_testBundleRelativePath
+testBundleURL T@"NSURL",C,N,V_testBundleURL
+testExecutionOrdering Tq,V_testExecutionOrdering
+testInstructionsSet T@"NSSet",C,V_testInstructionsSet
+testInteropMode Tq,V_testInteropMode
+testMode Tq,R
+testSelection T@"XCTTestSelection",C,V_testSelection
+testTimeoutsEnabled TB,V_testTimeoutsEnabled
+testsDrivenByIDE TB,V_testsDrivenByIDE
+testsMustRunOnMainThread TB,V_testsMustRunOnMainThread
+testsToRun T@"XCTTestIdentifierSet",C
+testsToSkip T@"XCTTestIdentifierSet",C
+traceCollectionEnabled T@"NSNumber",C,V_traceCollectionEnabled
+treatMissingBaselinesAsFailures TB,V_treatMissingBaselinesAsFailures
+userAttachmentLifetime Tq,V_userAttachmentLifetime
+exit 0
+toolhost container F4130868-ACF8-4A0F-A046-FF822B7C6653/ToolHost.app
+xcconfig: wrote $DEVICE/data/tmp/UnitTests.xctestconfiguration (3695 bytes)
+xcconfig: wrote $DEVICE/data/tmp/SwiftTests.xctestconfiguration (3697 bytes)
+=== INIX-662 XCCONFIG DUMP UnitTests
+IDECapabilities = (nil)
+aggregateStatisticsBeforeCrash = (nil)
+applicationBundleInfos = (nil)
+applicationCrashDetectionPolicy = <XCTApplicationCrashDetectionPolicy: 0xADDR> 	            severity:Failure 
+automationFrameworkPath = (nil)
+basePathForTestBundleResolution = (nil)
+baseTestsURL = (nil)
+baselineFileRelativePath = (nil)
+baselineFileURL = (nil)
+bundleIDsForCrashReportEmphasis = (nil)
+defaultTestExecutionTimeAllowance = 600
+deferSymbolicationToHarness = 0
+disablePerformanceMetrics = 0
+effectiveScreenCapturePolicy = XCTScreenCapturePolicy(captureFormat: screenRecording, attachmentLifetime: keepAlways)
+emitOSLogs = 0
+enablePerformanceTestsDiagnostics = (nil)
+gatherLocalizableStringsData = 0
+hangDetectionPolicy = <XCTHangDetectionPolicy: detectionEnabled=NO, severity=off, durationThreshold=1.000s>
+inProcessParallelizationEnabled = 1
+initializeForMultiDevice = 0
+initializeForUITesting = 0
+isMemoryTaggingAddressSanitizerEnabled = 0
+leaksCheckingMode = 0
+maximumTestExecutionTimeAllowance = (nil)
+multiDevicePlatformVersionMap = (nil)
+multiDeviceRemoteRunnerPlatformMap = (nil)
+multiDeviceRequirementsFilePath = (nil)
+performanceTestConfiguration = (nil)
+preferredScreenCaptureFormat = 1
+productModuleName = UnitTests
+randomExecutionOrderingSeed = (nil)
+randomNumberGenerator = <__NSGlobalBlock__: 0xADDR>
+repetitionPolicy = <XCTRepetitionPolicy: 0xADDR> 	            mode:None 	            maximumIterations:1 	            repeatInNewRunnerProcess:NO 
+reportActivities = 1
+reportResultsToIDE = 0
+resultChannelConfiguration = (nil)
+runAsMultiDeviceRemoteRunner = 0
+runsInNonTest = 0
+runtimeDiagnosticsPolicy = <XCTRuntimeDiagnosticsPolicy: 0xADDR> 	            otherRuntimeIssuesDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0xADDR> 	            detectionEnabled:YES 	            severity:warning  	            threadPerformanceCheckerRuntimeIssueDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0xADDR> 	            detectionEnabled:YES 	            severity:warning  	            mainThreadCheckerDetectionPolicy:<XCTRuntimeIssueDetectionPolicy: 0xADDR> 	            detectionEnabled:YES 	            severity:warning  	            checkedAllocations:disabled 
+sessionIdentifier = UUID
+shouldExtractMultiDeviceRequirements = 0
+symbolicationImageNames = (nil)
+systemAttachmentLifetime = 0
+targetApplicationArguments = (nil)
+targetApplicationBundleID = (nil)
+targetApplicationEnvironment = (nil)
+targetApplicationPath = (nil)
+testApplicationDependencies = (nil)
+testApplicationUserOverrides = (nil)
+testBundleName = UnitTests.xctest
+testBundleRelativePath = (nil)
+testBundleURL = file://$TOOLHOST/PlugIns/UnitTests.xctest/
+testExecutionOrdering = 0
+testInstructionsSet = (nil)
+testInteropMode = 1
+testMode = 0
+testSelection = <XCTTestSelection: 0xADDR> 	            identifiersToRun:(null) 	            identifiersToSkip: 	            tagsToRun:(null) 	            tagsToSkip:<XCTTagSelection: 0xADDR> 	            mode:and 	            tags:{( )} 	  includeXCTests:NO  
+testTimeoutsEnabled = 0
+testsDrivenByIDE = 0
+testsMustRunOnMainThread = 0
+testsToRun = (nil)
+testsToSkip = 
+traceCollectionEnabled = (nil)
+treatMissingBaselinesAsFailures = 0
+userAttachmentLifetime = 0
+=== INIX-662 TOOLHOST SPAWN UnitTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:41:44.382.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:41:44.384.
+Test Suite 'UnitTests' started at 2026-11-02 21:41:44.384.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:41:44.387.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:41:44.387.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:41:44.387.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+exit 0
+=== INIX-662 TOOLHOST SPAWN UnitTests NO LAUNCH NOTE
+toolhost: uk.co.dynacom.inix.toolhost started
+Child process terminated with signal 14: Alarm clock
+exit 142
+=== INIX-662 TOOLHOST LAUNCH UnitTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:42:17.261.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:42:17.263.
+Test Suite 'UnitTests' started at 2026-11-02 21:42:17.263.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:42:17.266.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:42:17.266.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:42:17.266.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+uk.co.dynacom.inix.toolhost: 3607
+exit 0
+=== INIX-662 UIPROBE LAUNCH UnitTests
+Test Suite 'All tests' started at 2026-11-02 21:42:19.817.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:42:19.817.
+Test Suite 'UnitTests' started at 2026-11-02 21:42:19.817.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:42:19.821.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:42:19.821.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:42:19.821.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+uk.co.dynacom.inix.uiprobe: 3676
+exit 0
+=== INIX-662 TOOLHOST SPAWN SwiftTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:42:29.767.
+Test Suite 'All tests' passed at 2026-11-02 21:42:29.768.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+exit 0
+=== INIX-662 TOOLHOST SPAWN SwiftTests NO LAUNCH NOTE
+toolhost: uk.co.dynacom.inix.toolhost started
+Child process terminated with signal 14: Alarm clock
+exit 142
+=== INIX-662 TOOLHOST LAUNCH SwiftTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:43:00.703.
+Test Suite 'All tests' passed at 2026-11-02 21:43:00.705.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.002 seconds.
+uk.co.dynacom.inix.toolhost: 4251
+exit 0
+=== INIX-662 UIPROBE LAUNCH SwiftTests
+Test Suite 'All tests' started at 2026-11-02 21:43:01.964.
+Test Suite 'All tests' passed at 2026-11-02 21:43:01.964.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.003 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.004 seconds.
+uk.co.dynacom.inix.uiprobe: 4283
+exit 0
+=== INIX-662 NO TESTMANAGERD
+Warning: Please switch to user/foreground/com.apple.testmanagerd service identifier (rdar://78126471)
+bootout exit 0
+Bad request.
+Could not find service "com.apple.testmanagerd" in domain for system
+2337 /usr/libexec/testmanagerd
+--- toolhost spawn UnitTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:43:03.749.
+Test Suite 'UnitTests.xctest' started at 2026-11-02 21:43:03.750.
+Test Suite 'UnitTests' started at 2026-11-02 21:43:03.750.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-11-02 21:43:03.754.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-11-02 21:43:03.754.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'All tests' passed at 2026-11-02 21:43:03.754.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.006) seconds
+exit 0
+--- toolhost spawn SwiftTests
+toolhost: uk.co.dynacom.inix.toolhost started
+toolhost: posting UIApplicationDidFinishLaunchingNotification
+Test Suite 'All tests' started at 2026-11-02 21:43:04.406.
+Test Suite 'All tests' passed at 2026-11-02 21:43:04.407.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test addition() started.
+✔ Test addition() passed after 0.001 seconds.
+◇ Test positive(_:) started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+exit 0
+=== INIX-662 UNIFIED LOG
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-02 21:40:57.177 Df InputUI[2079:2c75] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:40:57.177 Df InputUI[2079:2c75] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:40:57.178 Df InputUI[2079:2c75] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:40:57.178 Df InputUI[2079:2c75] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:40:58.547 Df WidgetRenderer_Default[2144:2db9] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:40:58.548 Df WidgetRenderer_Default[2144:2db9] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:40:58.548 Df WidgetRenderer_Default[2144:2db9] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:40:58.548 Df WidgetRenderer_Default[2144:2db9] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.114 Df MercuryPosterExtension[2162:2e48] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:41:00.114 Df MercuryPosterExtension[2162:2e48] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.115 Df MercuryPosterExtension[2162:2e48] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.115 Df MercuryPosterExtension[2162:2e48] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.326 Df Family[2157:2e2d] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:41:00.327 Df Family[2157:2e2d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.327 Df Family[2157:2e2d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:00.327 Df Family[2157:2e2d] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:05.694 A  testmanagerd[2152:2e36] (libsystem_containermanager.dylib) container_query_t
+2026-11-02 21:41:05.695 Df testmanagerd[2152:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24A434 - 612 - 0x4
+2026-11-02 21:41:05.697 Df testmanagerd[2152:2e36] [com.apple.containermanager:query] Query; personaid = 4294967295, type = NOPERSONA, name = <unknown>, origin [pid = 0, personaid = 0], proximate [pid = 0, personaid = 0], euid = 501, uid = 501, class = 10, identifier = [(null)](0), gidentifier = [(n
+2026-11-02 21:41:05.699 I  testmanagerd[2152:2e36] [com.apple.containermanager:query] Query result; index [0] [daemon:com.apple.testmanagerd:501::(C74670D9-AF89-4F68-88C4-6C053A0572D5):{501:20:u+rwx,g+rx,o+rx}] {NEW} <mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276B
+2026-11-02 21:41:05.700 A  testmanagerd[2152:2e36] (libsystem_containermanager.dylib) container_copy_sandbox_token
+2026-11-02 21:41:05.700 Df testmanagerd[2152:2e36] Successfully created data container at file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/
+2026-11-02 21:41:05.701 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Data container URL: file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: <mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/tmp/Attachments
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming remote runner connections from <NSXPCListener: 0x1040c48c0> service: com.apple.dt.xctestd.remote.runner
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a3f50] activating connection: mach=true listener=true peer=false name=com.apple.dt.xctestd.remote.runner
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a3f50] listener failed to activate: xpc_error=[1: Operation not permitted]
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a3f50] invalidated after a failed init
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from <NSXPCListener: 0x1040c4980> service: com.apple.testmanagerd.control
+2026-11-02 21:41:05.702 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a8750] activating connection: mach=true listener=true peer=false name=com.apple.testmanagerd.control
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from named socket com.apple.testmanagerd.unix-domain.socket
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming IDE connections from named socket com.apple.testmanagerd.remote-automation.uds
+2026-11-02 21:41:05.703 Df testmanagerd[2152:3084] [com.apple.dt.xctest:Default] IDE connected over socket 5
+2026-11-02 21:41:05.703 Df testmanagerd[2152:3084] [com.apple.dt.xctest:Default] IDE connected over socket 6
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming test runner connections from <NSXPCListener: 0x1040c49c0> service: com.apple.testmanagerd
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a8890] activating connection: mach=true listener=true peer=false name=com.apple.testmanagerd
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Listening for incoming test target connections from <NSXPCListener: 0x1040c4a00> service: com.apple.dt.xctestd.target
+2026-11-02 21:41:05.703 Df testmanagerd[2152:2e36] [com.apple.xpc:connection] [0x1038a8a50] activating connection: mach=true listener=true peer=false name=com.apple.dt.xctestd.target
+2026-11-02 21:41:05.706 Df testmanagerd[2152:3085] [com.apple.xpc:connection] [0x104180000] activating connection: mach=true listener=false peer=false name=com.apple.cfprefsd.daemon
+2026-11-02 21:41:05.713 Df testmanagerd[2152:3084] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/tmp/
+2026-11-02 21:41:05.713 Df testmanagerd[2152:3086] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/tmp/
+2026-11-02 21:41:05.719 Df testmanagerd[2152:3086] [com.apple.dt.xctest:HarnessSession] Harness initiated session for test runner with id 18BD81A2-7BEC-4B93-A60F-3F7E605BE0CA
+2026-11-02 21:41:05.719 Df testmanagerd[2152:3087] [com.apple.dt.xctest:HarnessSession] Waiting for harness to handle response to session initiation before notifying delegate
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3087] [com.apple.dt.xctest:Default] Setting session <XCTDaemon.XCTDHarnessSession: 0x1040f8d20> for identifier 18BD81A2-7BEC-4B93-A60F-3F7E605BE0CA
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3084] [com.apple.dt.xctest:HarnessSession] Initiating control session with harness capabilities <XCTCapabilities: 0x10389d490>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3084] [com.apple.dt.xctest:HarnessSession] Harness initiated control session
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3084] [com.apple.dt.xctest:Default] Adding control session <XCTDaemon.XCTDHarnessSession: 0x1040f8be0> with capabilities <XCTCapabilities: 0x10389d490>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3087] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1040f8be0> to the set of unidentified harness sessions
+2026-11-02 21:41:05.720 Df testmanagerd[2152:3087] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1040f8d20> to the set of unidentified harness sessions
+2026-11-02 21:41:05.886 Df testmanagerd[2152:2e36] [com.apple.dt.xctest:Default] Launched testmanagerd from /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/testmanagerd, modified on Thursday, 3 September 2026 at 2:58:48 AM Pacific Daylight Time
+2026-11-02 21:41:17.068 Df UIProbe[2413:321f] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:41:17.068 Df UIProbe[2413:321f] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:17.068 Df UIProbe[2413:321f] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:17.068 Df UIProbe[2413:321f] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:17.082 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Received new test session connection from process with PID 2413
+2026-11-02 21:41:17.082 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Creating XCTDAutomationModeInterface.sharedInterface
+2026-11-02 21:41:17.090 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Init XCTDAutomationModeInterface, automationModeFunctions.registerAutomationModeChangeHandler is 0x10295b628, from stack (
+	0   testmanagerd                        0x00000001027d1c1c -[XCTDAutomationModeInterface initWithAutomationModeFunctions:] + 148
+	1   testmanagerd                        0x00000001027d1b60 __46+[XCTDAutomationModeInterface sharedInterface]_block_invoke + 140
+	2   libdispatch.dylib                   0x00000001e6435fb8 _dispatch_client_callout + 12
+	3   libdispatch.dylib                   0x00000001e641dfa0 _dispatch_once_callout + 28
+	4   testmanagerd                        0x00000001027d1acc +[XCTDAutomationModeInterface sharedInterface] + 40
+	5   testmanagerd                        0x00000001027eb504 -[XCTestSession initWithNSXPCConnection:delegate:diagnosticsProvider:targetBootstrapSessionProvider:] + 92
+	6   testmanagerd                        0x00000001027f5a50 -[XCTDDaemon listener:shouldAcceptNewConnection:] + 256
+	7   Foundation                          0x00000001c06ab890 service_connection_handler_make_connection + 140
+	8   libxpc.dylib                        0x00000001c0113a30 _
+2026-11-02 21:41:17.090 Df testmanagerd[2152:3086] [com.apple.dt.automationmode:Default] XAM shared observer connecting to com.apple.dt.automationmode.reader
+2026-11-02 21:41:17.090 Df testmanagerd[2152:3086] [com.apple.xpc:connection] [0x104180140] activating connection: mach=true listener=false peer=false name=com.apple.dt.automationmode.reader
+2026-11-02 21:41:17.282 Df testmanagerd[2152:3086] [com.apple.xpc:connection] [0x104180140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-11-02 21:41:17.282 Df testmanagerd[2152:3086] [com.apple.runningboard:connection] Initializing connection
+2026-11-02 21:41:17.283 Df testmanagerd[2152:3086] [com.apple.runningboard:process] Removing all cached process handles
+2026-11-02 21:41:17.283 Df testmanagerd[2152:3377] [com.apple.runningboard:connection] Sending handshake request attempt #1 to server
+2026-11-02 21:41:17.283 Df testmanagerd[2152:3377] [com.apple.runningboard:connection] Creating connection to com.apple.runningboard
+2026-11-02 21:41:17.283 Df testmanagerd[2152:3377] [com.apple.xpc:connection] [0x104180140] activating connection: mach=true listener=false peer=false name=com.apple.runningboard
+2026-11-02 21:41:17.284 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Got request for process assertion for pid 2152.
+2026-11-02 21:41:17.284 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Created process assertion for pid 2152: <BKSProcessAssertion: 0x1041d0320>, waiting for response from assertiond.
+2026-11-02 21:41:17.284 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] <XCTestSession: 0x1040f8f00> pid 2413 resuming connection
+2026-11-02 21:41:17.284 Df testmanagerd[2152:3086] [com.apple.xpc:connection] [0x104180280] activating connection: mach=false listener=false peer=true name=com.apple.testmanagerd.peer[2413].0x104180280
+2026-11-02 21:41:17.284 I  testmanagerd[2152:3383] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "Developer testing" ID:(null) target:2152>
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3377] [com.apple.runningboard:connection] Handshake succeeded
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3377] [com.apple.runningboard:connection] Identity resolved as osservice<com.apple.testmanagerd>
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3086] (libMobileGestalt.dylib) No persisted cache on this platform.
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Got request for process assertion for pid 2413.
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Created process assertion for pid 2413: <BKSProcessAssertion: 0x1041d05f0>, waiting for response from assertiond.
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTDProcessMonitor: 0x104084ed0> starting to monitor uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Got reply for process assertion request, success: YES
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Got reply for process assertion request for pid 2152, success: YES
+2026-11-02 21:41:17.286 I  testmanagerd[2152:3383] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "Developer testing" ID:(null) target:2413>
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Updating process monitor config
+2026-11-02 21:41:17.286 Df testmanagerd[2152:3384] [com.apple.runningboard:monitor] Updating configuration of monitor M2152-1
+2026-11-02 21:41:17.287 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Got reply for process assertion request, success: YES
+2026-11-02 21:41:17.287 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Got reply for process assertion request for pid 2413, success: YES
+2026-11-02 21:41:17.287 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Synchronously fetching the current state(s) for uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:17.287 A  testmanagerd[2152:3385] (RunningBoardServices) observedProcessStatesDidChange
+2026-11-02 21:41:17.287 Df testmanagerd[2152:3385] [com.apple.runningboard:monitor] Received state update for 2413 (app<uk.co.dynacom.inix.uiprobe((null))>, running-active-Visible
+2026-11-02 21:41:17.288 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Computed effective bundle ID uk.co.dynacom.inix.uiprobe from embeddedApplicationIdentifier: uk.co.dynacom.inix.uiprobe, xpcServiceIdentifier: nil, bundleID: uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:17.288 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Received request to exchange capabilities, remote interface capabilities are: <XCTCapabilities: 0x10389ead0>: {
+    "application state change handling capability" = 2;
+    "handle AX notification capability" = 2;
+    "handle receipt of device or interface orientation change events" = 1;
+    "supports crashlog generation progress" = 1;
+}, local capabilities are: <XCTCapabilities: 0x1038ab700>: {
+    "Siri request with audio URL capability" = 1;
+    "Siri request with text capability" = 1;
+    "VoiceOver automation capability" = 1;
+    XCTProtectedResourceBluetoothIdentifier = 1;
+    XCTProtectedResourceCalendarIdentifier = 1;
+    XCTProtectedResourceCameraIdentifier = 1;
+    XCTProtectedResourceContactsIdentifier = 1;
+    XCTProtectedResourceFocusIdentifier = 1;
+    XCTProtectedResourceHealthIdentifier = 1;
+    XCTProtectedResourceHomeKitIdentifier = 1;
+    XCTProtectedResourceKeyboardNetworkIdentifier = 1;
+    XCTProtectedResourceLocalNetworkIdentifier = 1;
+    XCTProtectedResourceLocationIdentifier = 1;
+    XCTProtectedResourceMediaLibraryIdentifier = 1;
+    XCTProtectedResourceMicrophoneIdenti
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Test session 18BD81A2-7BEC-4B93-A60F-3F7E605BE0CA requested transport for IDE
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTDProcessMonitor: 0x104084ed0> passing update uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/0499897D-74F5-4C96
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Test session 18BD81A2-7BEC-4B93-A60F-3F7E605BE0CA requested serialized transport
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Initiating serialized transport handoff from IDE connection to test host.
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTestSession: 0x1040f8f00> pid 2413 uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/0499897D-74F5-4C96-8B00-91DA6
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:HarnessSession] Sending barrier to prepare for handing off DTX transport
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:HarnessSession] Connection flushed with barrier, cancelling. Socket will not be closed
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3384] [com.apple.dt.xctest:HarnessSession] XCTDHarnessSession's DTXSocketTransport for socket 6 disconnected
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3384] [com.apple.dt.xctest:HarnessSession] Closing harness session
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Closing session <XCTDaemon.XCTDHarnessSession: 0x1040f8d20>
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Connection flushed with barrier, cancelling...
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Session summary: 1 test sessions, 0 sessions with identifiers, 1 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, has control sessions
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] deinit AttachmentProcessor
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Unidentified harness sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.289 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Control sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Closing session <XCTDaemon.XCTDHarnessSession: 0x1040f8d20>
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Session summary: 1 test sessions, 0 sessions with identifiers, 1 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, has control sessions
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Unidentified harness sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Control sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker is cancelling dispatch sources as part of its dealloc routine
+2026-11-02 21:41:17.290 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has cancelled dispatch sources as part of its dealloc routine
+2026-11-02 21:41:17.291 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has started monitoring and tracking dispatch source for pid 2413
+2026-11-02 21:41:17.291 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Current mappings: {
+    2413 = "<OS_dispatch_source: 0x104151500>";
+}
+2026-11-02 21:41:17.350 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Process monitor update handler invoked for uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:17.350 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Computed effective bundle ID uk.co.dynacom.inix.uiprobe from embeddedApplicationIdentifier: uk.co.dynacom.inix.uiprobe, xpcServiceIdentifier: nil, bundleID: uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:17.350 A  testmanagerd[2152:3377] (RunningBoardServices) observedProcessStatesDidChange
+2026-11-02 21:41:17.350 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] <XCTDProcessMonitor: 0x104084ed0> passing update uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/0499897D-74F5-4C96
+2026-11-02 21:41:17.350 Df testmanagerd[2152:3377] [com.apple.runningboard:monitor] Received state update for 2413 (app<uk.co.dynacom.inix.uiprobe((null))>, running-active-Visible
+2026-11-02 21:41:17.350 I  testmanagerd[2152:3385] [com.apple.runningboard:monitor] Update delivered for [app<uk.co.dynacom.inix.uiprobe((null))>:2413] with taskState 4
+2026-11-02 21:41:17.350 I  testmanagerd[2152:3385] [com.apple.runningboard:monitor] Update skipped for [app<uk.co.dynacom.inix.uiprobe((null))>:2413]
+2026-11-02 21:41:17.351 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] <XCTestSession: 0x1040f8f00> pid 2413 uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/0499897D-74F5-4C96-8B00-91DA6
+2026-11-02 21:41:17.351 A  testmanagerd[2152:3377] (RunningBoardServices) observedProcessStatesDidChange
+2026-11-02 21:41:17.430 Df testmanagerd[2152:3377] [com.apple.runningboard:monitor] Received state update for 2413 (app<uk.co.dynacom.inix.uiprobe((null))>, running-active-Visible
+2026-11-02 21:41:17.430 I  testmanagerd[2152:3377] [com.apple.runningboard:monitor] Update skipped for [app<uk.co.dynacom.inix.uiprobe((null))>:2413]
+2026-11-02 21:41:17.430 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Test session requested listening for crashes of extra processes named {(
+    UIProbe
+)} (requested by 2413)
+2026-11-02 21:41:17.430 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Received request to begin observing crashes in processes with names ["UIProbe"]
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.xpc:connection] [0x104180280] invalidated because the client process (pid 2413) either cancelled the connection or exited
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Test process connection invalidated or interrupted, closing test session <XCTestSession: 0x1040f8f00> pid 2413.
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Closed <XCTestSession: 0x1040f8f00> pid 2413, removing from (
+    "<XCTestSession: 0x1040f8f00> pid 2413"
+)
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Tearing down <XCTestSession: 0x1040f8f00> pid 2413.
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] disableAutomationModeForClient
+2026-11-02 21:41:17.470 E  testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Unknown client <XCTestSession: 0x1040f8f00> pid 2413
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] XCTestSession is responsible for cleaning up its socket from an XCTDHarnessSession
+2026-11-02 21:41:17.470 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Invalidating previous process assertion for pid 2152.
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Invalidating <XCTDProcessManagementServicesProvider: 0x104085050>
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Invalidating <XCTDProcessMonitor: 0x104084ed0>
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.runningboard:monitor] unsubscribing configuration of monitor M2152-1
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Tearing down <XCTDProcessAssertionManager: 0x104084d80>
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Session summary: 0 test sessions, 0 sessions with identifiers, 1 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, has control sessions
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Unidentified harness sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Control sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8be0>"
+)
+2026-11-02 21:41:17.471 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Deallocating <XCTestSession: 0x1040f8f00> pid 2413.
+2026-11-02 21:41:17.480 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has cancelled dispatch source for pid 2413 and removed it from its list of dispatch sources to track
+2026-11-02 21:41:17.480 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Current mappings: {
+}
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] XCTDHarnessSession's DTXSocketTransport for socket 5 disconnected
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Closing harness session
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Closing session <XCTDaemon.XCTDHarnessSession: 0x1040f8be0>
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Control session closed, will disconnect from matching testing client.
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Session summary: 0 test sessions, 0 sessions with identifiers, 0 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, does not have control sessions
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Connection flushed with barrier, cancelling...
+2026-11-02 21:41:17.802 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] deinit AttachmentProcessor
+2026-11-02 21:41:17.804 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker is cancelling dispatch sources as part of its dealloc routine
+2026-11-02 21:41:17.804 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has cancelled dispatch sources as part of its dealloc routine
+2026-11-02 21:41:19.929 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] IDE connected over socket 5
+2026-11-02 21:41:19.930 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/tmp/
+2026-11-02 21:41:19.930 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Initiating control session with harness capabilities <XCTCapabilities: 0x1038a10d0>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:41:19.930 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Harness initiated control session
+2026-11-02 21:41:19.930 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Adding control session <XCTDaemon.XCTDHarnessSession: 0x1040f8280> with capabilities <XCTCapabilities: 0x1038a10d0>: {
+    "report crashes capability" = 3;
+}
+2026-11-02 21:41:19.931 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1040f8280> to the set of unidentified harness sessions
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] IDE connected over socket 8
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3384] [com.apple.dt.xctest:HarnessSession] Initializing AttachmentProcessor with file://<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Data/InternalDaemon/8C5C7A02-9162-44A5-8123-B10E4A4D50DB/tmp/
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3384] [com.apple.dt.xctest:HarnessSession] Harness initiated session for test runner with id 23A8F90B-2521-4544-BCB7-D74772EA6330
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3377] [com.apple.dt.xctest:HarnessSession] Waiting for harness to handle response to session initiation before notifying delegate
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Setting session <XCTDaemon.XCTDHarnessSession: 0x1040f8e60> for identifier 23A8F90B-2521-4544-BCB7-D74772EA6330
+2026-11-02 21:41:19.937 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Adding <XCTDaemon.XCTDHarnessSession: 0x1040f8e60> to the set of unidentified harness sessions
+2026-11-02 21:41:22.063 Df UIProbe[2560:34ed] [com.apple.dt.xctest:Default] Registering for test daemon availability notify post.
+2026-11-02 21:41:22.063 Df UIProbe[2560:34ed] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:22.063 Df UIProbe[2560:34ed] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:22.064 Df UIProbe[2560:34ed] [com.apple.dt.xctest:Default] notify_get_state check indicated test daemon not ready.
+2026-11-02 21:41:22.078 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Received new test session connection from process with PID 2560
+2026-11-02 21:41:22.078 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Got request for process assertion for pid 2152.
+2026-11-02 21:41:22.078 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Created process assertion for pid 2152: <BKSProcessAssertion: 0x1041d0a00>, waiting for response from assertiond.
+2026-11-02 21:41:22.078 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTestSession: 0x1040f90e0> pid 2560 resuming connection
+2026-11-02 21:41:22.078 Df testmanagerd[2152:3384] [com.apple.xpc:connection] [0x104180280] activating connection: mach=false listener=false peer=true name=com.apple.testmanagerd.peer[2560].0x104180280
+2026-11-02 21:41:22.078 I  testmanagerd[2152:3385] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "Developer testing" ID:(null) target:2152>
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Received request to exchange capabilities, remote interface capabilities are: <XCTCapabilities: 0x1038a9cd0>: {
+    "application state change handling capability" = 2;
+    "handle AX notification capability" = 2;
+    "handle receipt of device or interface orientation change events" = 1;
+    "supports crashlog generation progress" = 1;
+}, local capabilities are: <XCTCapabilities: 0x10389fa10>: {
+    "Siri request with audio URL capability" = 1;
+    "Siri request with text capability" = 1;
+    "VoiceOver automation capability" = 1;
+    XCTProtectedResourceBluetoothIdentifier = 1;
+    XCTProtectedResourceCalendarIdentifier = 1;
+    XCTProtectedResourceCameraIdentifier = 1;
+    XCTProtectedResourceContactsIdentifier = 1;
+    XCTProtectedResourceFocusIdentifier = 1;
+    XCTProtectedResourceHealthIdentifier = 1;
+    XCTProtectedResourceHomeKitIdentifier = 1;
+    XCTProtectedResourceKeyboardNetworkIdentifier = 1;
+    XCTProtectedResourceLocalNetworkIdentifier = 1;
+    XCTProtectedResourceLocationIdentifier = 1;
+    XCTProtectedResourceMediaLibraryIdentifier = 1;
+    XCTProtectedResourceMicrophoneIdenti
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Got request for process assertion for pid 2560.
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Got reply for process assertion request, success: YES
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Created process assertion for pid 2560: <BKSProcessAssertion: 0x1041d0aa0>, waiting for response from assertiond.
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTDProcessMonitor: 0x104084fc0> starting to monitor uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Updating process monitor config
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Got reply for process assertion request for pid 2152, success: YES
+2026-11-02 21:41:22.079 Df testmanagerd[2152:3384] [com.apple.runningboard:monitor] Updating configuration of monitor M2152-2
+2026-11-02 21:41:22.080 I  testmanagerd[2152:3385] [com.apple.runningboard:assertion] Acquiring assertion: <RBSAssertionDescriptor| "Developer testing" ID:(null) target:2560>
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Test session 23A8F90B-2521-4544-BCB7-D74772EA6330 requested transport for IDE
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Test session 23A8F90B-2521-4544-BCB7-D74772EA6330 requested serialized transport
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:Default] Initiating serialized transport handoff from IDE connection to test host.
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Sending barrier to prepare for handing off DTX transport
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Connection flushed with barrier, cancelling. Socket will not be closed
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] XCTDHarnessSession's DTXSocketTransport for socket 8 disconnected
+2026-11-02 21:41:22.080 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Closing session <XCTDaemon.XCTDHarnessSession: 0x1040f8e60>
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Closing harness session
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] Connection flushed with barrier, cancelling...
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3383] [com.apple.dt.xctest:HarnessSession] deinit AttachmentProcessor
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Session summary: 1 test sessions, 0 sessions with identifiers, 1 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, has control sessions
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Unidentified harness sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8280>"
+)
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Control sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8280>"
+)
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Closing session <XCTDaemon.XCTDHarnessSession: 0x1040f8e60>
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Session summary: 1 test sessions, 0 sessions with identifiers, 1 unidentified sessions, 0 remote automation sessions, 0 pending harness sessions, has control sessions
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Unidentified harness sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8280>"
+)
+2026-11-02 21:41:22.081 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] Control sessions: (
+    "<XCTDaemon.XCTDHarnessSession: 0x1040f8280>"
+)
+2026-11-02 21:41:22.082 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker is cancelling dispatch sources as part of its dealloc routine
+2026-11-02 21:41:22.082 A  testmanagerd[2152:3086] (RunningBoardServices) observedProcessStatesDidChange
+2026-11-02 21:41:22.082 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Synchronously fetching the current state(s) for uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:22.082 Df testmanagerd[2152:3377] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has cancelled dispatch sources as part of its dealloc routine
+2026-11-02 21:41:22.082 Df testmanagerd[2152:3086] [com.apple.runningboard:monitor] Received state update for 2560 (app<uk.co.dynacom.inix.uiprobe((null))>, running-active-Visible
+2026-11-02 21:41:22.083 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Got reply for process assertion request, success: YES
+2026-11-02 21:41:22.084 Df testmanagerd[2152:3385] [com.apple.dt.xctest:Default] Got reply for process assertion request for pid 2560, success: YES
+2026-11-02 21:41:22.084 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] Computed effective bundle ID uk.co.dynacom.inix.uiprobe from embeddedApplicationIdentifier: uk.co.dynacom.inix.uiprobe, xpcServiceIdentifier: nil, bundleID: uk.co.dynacom.inix.uiprobe
+2026-11-02 21:41:22.084 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTDProcessMonitor: 0x104084fc0> passing update uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/9564B2D4-C4ED-4945
+2026-11-02 21:41:22.084 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] <XCTestSession: 0x1040f90e0> pid 2560 uk.co.dynacom.inix.uiprobe@<mac-home>/Library/Developer/CoreSimulator/Devices/D757F281-2F68-4F9D-A4DF-15276BE65078/data/Containers/Bundle/Application/9564B2D4-C4ED-4945-83C6-77DE3
+2026-11-02 21:41:22.180 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has started monitoring and tracking dispatch source for pid 2560
+2026-11-02 21:41:22.180 Df testmanagerd[2152:3086] [com.apple.dt.xctest:Default] Current mappings: {
+    2560 = "<OS_dispatch_source: 0x104151b80>";
+}
+2026-11-02 21:41:22.255 Df testmanagerd[2152:3384] [com.apple.dt.xctest:Default] XCTDAuthorizedProcessTracker has cancelled dispatch source for pid 2560 and removed it from its list of dispatch sources to track
+grep: stdout: Broken pipe
+scripts/darwinuser/oracle662.sh: line 14:  2115 Terminated: 15          ( end=$((SECONDS+900)); while [ $SECONDS -lt $end ]; do
+    for p in $(pgrep -f "(UIProbe|ToolHost).app/(UIProbe|ToolHost)");
+    do
+        [ -f "$W/cap/host-$p.env" ] || ps -wwE -o pid,ppid,command -p "$p" > "$W/cap/host-$p.env" 2>&1;
+    done; for p in $(pgrep -f "usr/libexec/testmanagerd");
+    do
+        [ -f "$W/cap/tmd-$p.env" ] || { ps -wwE -o pid,ppid,command -p "$p" > "$W/cap/tmd-$p.env" 2>&1; lsof -p "$p" > "$W/cap/tmd-$p.lsof" 2>&1; };
+    done; sleep 0.3;
+done )
+=== INIX-662 END

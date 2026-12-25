@@ -1,0 +1,4 @@
+#!/bin/sh
+# 10.INIX-745: `lipo` for `tauri build --target universal-apple-darwin` (tauri-cli joins the two slices with lipo -create): llvm-lipo.
+d=$(dirname "${INIX_CLANG:-${CARGO_APPLE_CLANG:-$(command -v clang)}}")
+exec "$d/llvm-lipo" "$@"

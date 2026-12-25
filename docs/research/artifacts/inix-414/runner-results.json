@@ -1,0 +1,20 @@
+{
+  "investigation_id": "INIX-414",
+  "run": "https://github.com/DynacomSolutions/iNIX/actions/runs/39903071528",
+  "runner": "mac-vm-apple, macOS 26.0, Xcode 26.0, arm64; device: Apple Paravirtual device",
+  "note": "Pipeline state creation runs the Metal compiler service; newLibraryWithURL and makeLibrary(data:) only read the container and accept every file.",
+  "bisect": {
+    "apple (control)": "OK maxThreads=1024",
+    "apple-opaque (pointer type only)": "FAIL CompilerError 2 Compilation failed",
+    "apple-attr22 (attribute encoding only, typed pointers)": "FAIL CompilerError 1 XPC_ERROR_CONNECTION_INTERRUPTED",
+    "apple-opaque-attr22 (both)": "FAIL CompilerError 1 XPC_ERROR_CONNECTION_INTERRUPTED",
+    "linux (LLVM 22 library)": "FAIL CompilerError 1 XPC_ERROR_CONNECTION_INTERRUPTED",
+    "linux-attr-apple (opaque pointers, Apple attributes)": "FAIL CompilerError 2 Compilation failed"
+  },
+  "dispatch": {
+    "add_arrays Linux-built / Apple's": {"mismatches": 0, "fnv": "fad0ab5b00723841", "equal_output": true},
+    "sub_arrays Linux-built / Apple's": {"mismatches": 0, "fnv": "dd37f135c56a41e9", "equal_output": true},
+    "scale_floats Linux-built / Apple's": {"mismatches": 0, "fnv": "82280a676adcca24", "equal_output": true},
+    "note": "1024 floats, bit for bit against the CPU result; simulator is not involved (macOS GPU device)"
+  }
+}

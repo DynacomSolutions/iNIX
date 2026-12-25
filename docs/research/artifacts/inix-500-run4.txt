@@ -1,0 +1,151 @@
+=== INIX-500C HOSTED
+libXCTestBundleInject.dylib
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix500c/h/hosted.xctestrun -destination id=81334B1A-74AF-4652-B287-096E46BE2709
+2026-10-28 09:54:22.500084-0700 UIProbe[2265:12458] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-10-28 09:54:22.936.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 09:54:22.937.
+Test Suite 'UnitTests' started at 2026-10-28 09:54:22.937.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 09:54:22.944.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 09:54:22.944.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.008) seconds
+Test Suite 'All tests' passed at 2026-10-28 09:54:22.945.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+2026-10-28 09:54:24.665389-0700 UIProbe[2309:12788] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+Test Suite 'All tests' started at 2026-10-28 09:54:24.748.
+Test Suite 'All tests' passed at 2026-10-28 09:54:24.749.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2084
+↳ Target Platform: arm64-apple-ios17.0-simulator
+◇ Suite "Swift Testing probe" started.
+◇ Test positive(_:) started.
+◇ Test addition() started.
+◇ Test case passing 1 argument n → 1 to positive(_:) started.
+◇ Test case passing 1 argument n → 2 to positive(_:) started.
+◇ Test case passing 1 argument n → 3 to positive(_:) started.
+​​​✔ Test addition() passed after 0.001 seconds.
+✔ Test positive(_:) with 3 test cases passed after 0.001 seconds.
+✔ Suite "Swift Testing probe" passed after 0.001 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-bmyynrsbzreledeyquwkjowahoeb/Logs/Test/Test-Transient Testing-2026.10.28_09-53-58--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-500C GROUPS
+$RUNNER_TEMP/inix500c/p/UITests.xctestrun
+--- style int 0
+xcodebuild exit 0
+INIX490 moveForward failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+--- style int 2
+xcodebuild exit 0
+INIX490 moveForward: <XCUIVoiceOverOutput: Back button>
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+--- style int 3
+xcodebuild exit 0
+INIX490 moveForward: <XCUIVoiceOverOutput: Back button>
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+--- style string Groups
+xcodebuild exit 0
+INIX490 moveForward: <XCUIVoiceOverOutput: Back button>
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+--- style string groups
+xcodebuild exit 0
+INIX490 moveForward: <XCUIVoiceOverOutput: Back button>
+INIX490 moveIn failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveIn() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveIn() requires VoiceOver Navigation Style to be set to Groups.}
+INIX490 moveOut failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "moveOut() requires VoiceOver Navigation Style to be set to Groups." UserInfo={NSLocalizedDescription=moveOut() requires VoiceOver Navigation Style to be set to Groups.}
+--- full VoiceOverTouch domain
+{
+    AXSVoiceOverQuickNavEnabled = 0;
+    AXSVoiceOverTouchBrailleDisplayInputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    AXSVoiceOverTouchBrailleDisplayOutputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    AXSVoiceOverTouchBrailleDisplaySyncInputOutputTables = 0;
+    AXSVoiceOverTouchBrailleGesturesInputTableIdentifier = "com.apple.scrod.braille.table.duxbury.eng-xueb_g1";
+    NavigationStyle = groups;
+    VoiceOverHasActiveUserBrailleDisplay = 0;
+    VoiceOverNavigationStyle = groups;
+    VoiceOverTouchNavigationStyle = groups;
+    VoiceOverTouchRotorItemsPreference =     (
+                {
+            Enabled = 1;
+            RotorItem = Character;
+        },
+                {
+            Enabled = 1;
+            RotorItem = Word;
+        },
+                {
+            Enabled = 1;
+            RotorItem = Line;
+        },
+                {
+            Enabled = 0;
+            RotorItem = TextSelection;
+        },
+                {
+            Enabled = 1;
+            RotorItem = SpeechRate;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Volume;
+        },
+                {
+            Enabled = 0;
+            RotorItem = AudioDucking;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Punctuation;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Sounds;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Hints;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Voice;
+        },
+                {
+            Enabled = 0;
+            RotorItem = BrailleLanguage;
+        },
+                {
+            Enabled = 0;
+            RotorItem = BrailleAutoAdvance;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Activities;
+        },
+                {
+            Enabled = 0;
+            RotorItem = BrailleGesture;
+        },
+                {
+            Enabled = 0;
+            RotorItem = Handwriting;
+        },
+                {
+            Enabled = 0;
+            RotorItem = LiveRegionsToggle;
+        },
+                {
+=== INIX-500C END

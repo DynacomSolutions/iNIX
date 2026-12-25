@@ -1,0 +1,65 @@
+{
+ "task": "3.INIX-219",
+ "date": "2026-10-22",
+ "host": "x86-64 Linux build; codesign on mac-vm-apple (macOS 26.0, Xcode 26.0)",
+ "swbuild_sha256": "01d99b5bc45450bc61c87ec4e66fa25ae0e2b7d7063e47efca6ebe8e1b399420",
+ "fixture": "examples/swiftpm-resources, product ResApp",
+ "route": "swift package dump-package -> standins/package_pif.py -> swbuild build (device arm64-apple-ios, simulator arm64-apple-ios-simulator), ad hoc",
+ "cells": {
+  "ios": {
+   "build_rc": 0,
+   "resources_in_app": [
+    "Assets.car",
+    "en.lproj/Localizable.strings",
+    "BadgeView.nib"
+   ],
+   "copy_swift_libs": "success",
+   "sealed_files": 12,
+   "pages": 20,
+   "derq_tasks": 0,
+   "tamper_negatives": [
+    "tamper-resource: rejected",
+    "tamper-strings: rejected",
+    "tamper-executable: rejected",
+    "tamper-coderesources: rejected",
+    "tamper-infoplist: rejected",
+    "added-file: rejected",
+    "removed-resource: rejected"
+   ]
+  },
+  "sim": {
+   "build_rc": 0,
+   "resources_in_app": [
+    "Assets.car",
+    "en.lproj/Localizable.strings",
+    "BadgeView.nib"
+   ],
+   "copy_swift_libs": "success",
+   "sealed_files": 12,
+   "pages": 16,
+   "derq_tasks": 2,
+   "tamper_negatives": [
+    "tamper-resource: rejected",
+    "tamper-strings: rejected",
+    "tamper-executable: rejected",
+    "tamper-coderesources: rejected",
+    "tamper-infoplist: rejected",
+    "added-file: rejected",
+    "removed-resource: rejected"
+   ]
+  }
+ },
+ "apple_codesign": {
+  "workflow": "codesign-verify.yml scope package-inix-219",
+  "run": 39692327265,
+  "head_sha": "7a3786a64feca5d5b4ceb6c124d2dddabb524c9b",
+  "note": "bundles rebuilt in 3.INIX-388 (DTSDKName iphoneos27.0, DTXcode 2700, DTXcodeBuild 27A266a); first run for the original bundles was 39680727401",
+  "iphoneos": "codesign --verify --deep --strict: valid on disk, satisfies its Designated Requirement; Signature=adhoc, Identifier=org.inix.resapp, Sealed Resources files=12",
+  "iphonesimulator": "same"
+ },
+ "not_run": [
+  "install or launch on a simulator",
+  "real identity or provisioning profile (8.INIX-220)",
+  "device"
+ ]
+}

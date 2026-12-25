@@ -1,0 +1,1352 @@
+{
+ "tools": {
+  "metal.exe": "Apple metal version 32023.850 (metalfe-custom-windows)",
+  "metallib.exe": "AIR-LLD 32023.850 (metalfe-custom-windows) (compatible with legacy metallib linker)"
+ },
+ "cases": [
+  {
+   "id": "fixture-macos",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 3504,
+    "sha256": "e0ad2e3bf241fb5e9f763e4868320d576afa362d88457cee025d7bbd030349d4",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 3712,
+    "sha256": "60c716a87fe3168870e36071daeaf7e62f5d699d9129684b3d4bf840090c1e7d",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 129,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "fixture-ios",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "args": [
+    "-miphoneos-version-min=26.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 3488,
+    "sha256": "5864c20b9e12cc7d0412eec22d31eee5038c352d624eaf1f89f0eb7b54a17870",
+    "triple": "air64_v28-apple-ios26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 3712,
+    "sha256": "3737eb4782c814e4881aa5e3c922514b3d868496d2ab8c3c2ac9aa4196d1759e",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 130,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "fixture-macos-metal3",
+   "src": "examples/appletools-fixtures/Shader.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal3.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": null,
+   "log_tail": [],
+   "air": {
+    "size": 3488,
+    "sha256": "2a0e0d9dd95c9e5343681e9b340d584b82efa0249097358bfc7843a459d280b3",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "3",
+     "0"
+    ]
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-macos-m30",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=14.0",
+    "-std=metal3.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4688,
+    "sha256": "1a816129d8fddbc10c7394f2ff266eefa581cf83e75237427453e4a4e09b4f6c",
+    "triple": "air64_v26-apple-macosx14.0.0",
+    "language": [
+     "3",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7728,
+    "sha256": "866e3b167a8a10c06b14db7eb0f667358c9a3d61e8d1000e622d2852f5f1f2de",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 129,
+    "os_version": 14,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-macos-m31",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=14.0",
+    "-std=metal3.1"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4720,
+    "sha256": "e6e0fc3b89c7bac39ed9e024b418a3b24a6fd5c5032a5ffda30da30c3f1fef70",
+    "triple": "air64_v26-apple-macosx14.0.0",
+    "language": [
+     "3",
+     "1"
+    ]
+   },
+   "metallib": {
+    "size": 7760,
+    "sha256": "6eb8c6491b4dbca31c34b544589a23315ae58e9d2e5c5fe04b09b31eca88061a",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 129,
+    "os_version": 14,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-macos-m32",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=15.0",
+    "-std=metal3.2"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4720,
+    "sha256": "c07e1a98c013fe6416a0e465c059b51211ffd6e87ef48dcd56a779b155b30a40",
+    "triple": "air64_v27-apple-macosx15.0.0",
+    "language": [
+     "3",
+     "2"
+    ]
+   },
+   "metallib": {
+    "size": 7744,
+    "sha256": "bf331506c88b18e591aeb6775bee32a598ebcc716d5f6558bde124157b0828dc",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     8
+    ],
+    "os": 129,
+    "os_version": 15,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       7
+      ],
+      "lang": [
+       3,
+       2
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       7
+      ],
+      "lang": [
+       3,
+       2
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-macos-m40",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4720,
+    "sha256": "1ae1fa35e860c9444ce9314f3d4ff9ae3f77f74e1c058ee48bc23626c8c4344a",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7744,
+    "sha256": "993c19c09b4e09e2ad040e73a83acfdb4c38f2b629a17dc74cb9bcc523047e79",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 129,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-ios",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-miphoneos-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4704,
+    "sha256": "985bd723ae34d8d939e5cfba00082ccd7cbcd6fc482fb4af2756648f5c300490",
+    "triple": "air64_v28-apple-ios26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7744,
+    "sha256": "0634ae186989e48fc0ca1c70237f99eed88c284a2599e4afb88089aa052af059",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 130,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-ios-simulator",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-target",
+    "air64-apple-ios26.0-simulator",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4736,
+    "sha256": "78a9649e5133486a4a19ea0b6e2df1ff96945e703996a5f9a58f3f5a6ba189d1",
+    "triple": "air64_v28-apple-ios26.0.0-simulator",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7776,
+    "sha256": "718e3d9d33cfae113ad6e258dbb229c19f8b9b5d0cada55fa4e40fbbf10384db",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 135,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-tvos",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mtvos-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4720,
+    "sha256": "d9326ce5f74d31c3f476d407c3a841be58f273de5e269d0d875931f545d709b3",
+    "triple": "air64_v28-apple-tvos26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7744,
+    "sha256": "4d487249daf8b7915ddb87cdc2b766afe8a51999dbad62f987880ca2a14b9457",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 131,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "compute-visionos",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4720,
+    "sha256": "1b0af7aaeafa1ba3d196781634309fdfffd19c7f5a4aee8755925583f8ae346d",
+    "triple": "air64_v28-apple-xros26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7744,
+    "sha256": "79cf0505f080eb61ffc961ae9d18193243afc6df55d66d5aa0b37da643896d1c",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 139,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "add_arrays",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "reduce_sum",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "render-macos",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4416,
+    "sha256": "fbf72a9c5b326b25cd4df3100b10819345eb77f8fa2ad7726fd920d0d3e1d46f",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7187,
+    "sha256": "61c46750d1b4b71125e6d779cac098f38a91d42eef0c51b76f0fa2a6c3e4973a",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 129,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "vtx",
+      "type": "vertex",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "frag",
+      "type": "fragment",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "render-ios-m31",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "args": [
+    "-miphoneos-version-min=17.4",
+    "-std=metal3.1"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4400,
+    "sha256": "013ab20cab77dce6bed58a993946a27a7e4e4684758d1f378c64775ee8eca051",
+    "triple": "air64_v26-apple-ios17.4.0",
+    "language": [
+     "3",
+     "1"
+    ]
+   },
+   "metallib": {
+    "size": 7203,
+    "sha256": "2ab05cb10482572c40a3caa378abb068cf7eab495e1230c7b18c182b4d4a2c85",
+    "platform_word": 1,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 130,
+    "os_version": 262161,
+    "functions": [
+     {
+      "name": "vtx",
+      "type": "vertex",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "frag",
+      "type": "fragment",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "render-tvos",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "args": [
+    "-mtvos-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4400,
+    "sha256": "d94627a6d0baee4b6f6427917b12630331d3539aa1f26197a6feb6cccfe42daf",
+    "triple": "air64_v28-apple-tvos26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7187,
+    "sha256": "e58795e4f90b143dc3531f4048d78c7c676200d726548f31eb51c3d97a515912",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 131,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "vtx",
+      "type": "vertex",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "frag",
+      "type": "fragment",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "render-visionos",
+   "src": "examples/metal-wine-corpus/render.metal",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4400,
+    "sha256": "ebfa685d20bcd458a0a697eeb097065339873036ccdb1d857a6f726376b1f496",
+    "triple": "air64_v28-apple-xros26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 7187,
+    "sha256": "871eb1526474fd61cc82c988e1c9543db545e3171198553eb6d04a15fde06458",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 139,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "vtx",
+      "type": "vertex",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "frag",
+      "type": "fragment",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "argbuf-macos",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4160,
+    "sha256": "b68a8aa5e0f09ced534e766527df6cf5ae5af384957346cac90342c950d8dca5",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 4382,
+    "sha256": "593cdec69e8f438c188a81c58bfcb40a8d0358b8d26e1b1519342cc12b24f7d4",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 129,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "use_args",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "argbuf-ios-m30",
+   "src": "examples/metal-wine-corpus/argbuf.metal",
+   "args": [
+    "-miphoneos-version-min=16.0",
+    "-std=metal3.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 3984,
+    "sha256": "3188bc4390537b398c16105d3ffa4bca63125749185157d6f85bd33daaa5c370",
+    "triple": "air64_v25-apple-ios16.0.0",
+    "language": [
+     "3",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 4174,
+    "sha256": "3ad0dfacefd9bb2ee5018ce940050e749433e9d43267abe913cc2e746805ca0c",
+    "platform_word": 1,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 130,
+    "os_version": 16,
+    "functions": [
+     {
+      "name": "use_args",
+      "type": "kernel",
+      "air": [
+       2,
+       5
+      ],
+      "lang": [
+       3,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "fconst-macos",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4384,
+    "sha256": "48db001c7a916e774a7231b49ad66c20e7494289c1e7dd4da9471ad055dfdd92",
+    "triple": "air64_v28-apple-macosx26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 4649,
+    "sha256": "eccbded2c660282ddc4956f924d32b27b38084383a7417942c3e7e6bd9edba44",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 129,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "scaled",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "fconst-tvos",
+   "src": "examples/metal-wine-corpus/fconst.metal",
+   "args": [
+    "-mtvos-version-min=26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4368,
+    "sha256": "4b96b021d456ec065c8979218723b5d1227487b590fc2ca6130d7d36a15ae37e",
+    "triple": "air64_v28-apple-tvos26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 4633,
+    "sha256": "f87a106dc1e5b8e8b0f23d45729af0d9beb0cc4c2643c1ee2809c8d1b90a4509",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 131,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "scaled",
+      "type": "kernel",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": true
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "mesh-macos-m30",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "args": [
+    "-mmacosx-version-min=13.0",
+    "-std=metal3.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4032,
+    "sha256": "a4ce85dd228d564738acdb38381e89f7ffa86cf081e08bac8192434dca96128c",
+    "triple": "air64_v25-apple-macosx13.0.0",
+    "language": [
+     "3",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 6733,
+    "sha256": "12a0898e7cf6c2b53425b19e374ad7b2293a4ed9c887400763f58b5d3aca3540",
+    "platform_word": 32769,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 129,
+    "os_version": 13,
+    "functions": [
+     {
+      "name": "mesh_frag",
+      "type": "fragment",
+      "air": [
+       2,
+       5
+      ],
+      "lang": [
+       3,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "tri_mesh",
+      "type": "mesh",
+      "air": [
+       2,
+       5
+      ],
+      "lang": [
+       3,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "mesh-ios-m31",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "args": [
+    "-miphoneos-version-min=17.0",
+    "-std=metal3.1"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4048,
+    "sha256": "3789d59c4d85c8595cb0ceeb7aba66b699c0e6f028bc9b49e78a2c1d965ab98c",
+    "triple": "air64_v26-apple-ios17.0.0",
+    "language": [
+     "3",
+     "1"
+    ]
+   },
+   "metallib": {
+    "size": 6749,
+    "sha256": "d52b3977c00f33a8f16b61b2ea42b59e532d42b1e9f989dfd2e92f44ce289c9c",
+    "platform_word": 1,
+    "lib": [
+     2,
+     7
+    ],
+    "os": 130,
+    "os_version": 17,
+    "functions": [
+     {
+      "name": "mesh_frag",
+      "type": "fragment",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "tri_mesh",
+      "type": "mesh",
+      "air": [
+       2,
+       6
+      ],
+      "lang": [
+       3,
+       1
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "mesh-visionos",
+   "src": "examples/metal-wine-corpus/mesh.metal",
+   "args": [
+    "-target",
+    "air64-apple-xros26.0",
+    "-std=metal4.0"
+   ],
+   "expect": "ok",
+   "metal_rc": 0,
+   "metallib_rc": 0,
+   "log_tail": [],
+   "air": {
+    "size": 4048,
+    "sha256": "e245df9ab89f275ca9cc73e4ce6be65c83a7da74492b3c19d4f310429cefd844",
+    "triple": "air64_v28-apple-xros26.0.0",
+    "language": [
+     "4",
+     "0"
+    ]
+   },
+   "metallib": {
+    "size": 6733,
+    "sha256": "eae77b2a9a35e6c003d0f9afbebdce2a1a661f02616d07df9ee42e80e201f632",
+    "platform_word": 1,
+    "lib": [
+     2,
+     9
+    ],
+    "os": 139,
+    "os_version": 26,
+    "functions": [
+     {
+      "name": "mesh_frag",
+      "type": "fragment",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     },
+     {
+      "name": "tri_mesh",
+      "type": "mesh",
+      "air": [
+       2,
+       8
+      ],
+      "lang": [
+       4,
+       0
+      ],
+      "hash_ok": false
+     }
+    ],
+    "bitcode_magic": "dec0170b"
+   },
+   "pass": true
+  },
+  {
+   "id": "neg-syntax-error",
+   "src": "examples/metal-wine-corpus/bad_syntax.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ],
+   "expect": "fail",
+   "metal_rc": 1,
+   "metallib_rc": null,
+   "log_tail": [
+    "\\bad_syntax.metal:3:60: error: expected expression",
+    "1 error generated."
+   ],
+   "pass": true
+  },
+  {
+   "id": "neg-wrong-target-linux",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-target",
+    "x86_64-pc-linux-gnu",
+    "-std=metal4.0"
+   ],
+   "expect": "fail",
+   "metal_rc": 1,
+   "metallib_rc": null,
+   "log_tail": [
+    "<built-in>:1:10: fatal error: 'metal_types' file not found",
+    "1 error generated."
+   ],
+   "pass": true
+  },
+  {
+   "id": "neg-unknown-os",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-target",
+    "air64-apple-nosuchos26.0"
+   ],
+   "expect": "fail",
+   "metal_rc": 1,
+   "metallib_rc": null,
+   "log_tail": [
+    "LLVM ERROR: getLangStandardForKind() on unspecified kind",
+    "metal: error: clang frontend command failed due to signal (use -v to see invocation)"
+   ],
+   "pass": true
+  },
+  {
+   "id": "neg-unknown-std",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=metal9.9"
+   ],
+   "expect": "fail",
+   "metal_rc": 1,
+   "metallib_rc": null,
+   "log_tail": [
+    "error: invalid value 'metal9.9' in '-std=metal9.9'"
+   ],
+   "pass": true
+  },
+  {
+   "id": "neg-cxx-std",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=26.0",
+    "-std=c++17"
+   ],
+   "expect": "fail",
+   "metal_rc": 1,
+   "metallib_rc": null,
+   "log_tail": [
+    "error: invalid argument '-std=c++17' not allowed with 'Metal'"
+   ],
+   "pass": true
+  },
+  {
+   "id": "neg-metallib-garbage",
+   "src": "examples/metal-wine-corpus/compute.metal",
+   "args": [
+    "-mmacosx-version-min=26.0"
+   ],
+   "expect": "fail",
+   "metal_rc": 0,
+   "metallib_rc": 1,
+   "log_tail": [
+    "LLVM ERROR: Invalid bitcode file!"
+   ],
+   "air": {
+    "size": 12,
+    "sha256": "a67a5404bebdfbcc1f1cabd5e0f5b64ec7f1d87d24791dd2dfd3602a69b66aa8"
+   },
+   "pass": true
+  }
+ ]
+}

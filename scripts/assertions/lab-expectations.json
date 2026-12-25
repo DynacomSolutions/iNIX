@@ -1,0 +1,7 @@
+{
+ "IOSExt.app": {"synthetic_frameworks": ["Lab.framework"], "platform": "iphoneos", "privacy": true, "extensions": ["com.apple.appintents-extension", "com.apple.intents-service", "com.apple.share-services", "com.apple.usernotifications.content-extension", "com.apple.usernotifications.service", "com.apple.widgetkit-extension"], "executables": {"IOSExt": {"platform": "iphoneos", "archs": ["arm64"]}}},
+ "TVLab.app": {"platform": "appletvos", "privacy": true, "extensions": ["com.apple.tv-top-shelf"], "executables": {"TVLab": {"platform": "appletvos", "archs": ["arm64"]}}},
+ "MacLab.app": {"synthetic_frameworks": ["Lab.framework"], "platform": "macosx", "privacy": true, "extensions": [], "executables": {"Contents/MacOS/MacLab": {"platform": "macosx", "archs": ["arm64"]}}},
+ "WatchLabCompanion.app": {"platform": "iphoneos", "privacy": false, "extensions": [], "executables": {"WatchLabCompanion": {"platform": "iphoneos", "archs": ["arm64"]}, "Watch/WatchLab.app/WatchLab": {"platform": "watchos", "archs": ["arm64"]}}},
+ "VisionLab.app": {"synthetic_frameworks": ["Lab.framework"], "platform": "xros", "privacy": true, "extensions": [], "executables": {"VisionLab": {"platform": "xros", "archs": ["arm64"]}}}
+}

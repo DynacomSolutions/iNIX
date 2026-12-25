@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 012/12] SwiftBuild: read provisioning inputs for a real identity from INIX_PROVISIONING_DIR
+
+---
+
+diff --git a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+index bfd26de..ca1d7b0 100644
+--- a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
++++ b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+@@ -502,6 +502,20 @@ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sen
+             return SWBProvisioningTaskInputs(identityHash: "-", identityName: "-", profileName: nil, profileUUID: nil, profilePath: nil, designatedRequirements: nil, signedEntitlements: signedEntitlements.merging(provisioningSourceData.sdkRoot.contains("simulator") ? ["get-task-allow": .plBool(true)] : [:], uniquingKeysWith: { _, new  in new }), simulatedEntitlements: simulatedEntitlements, appIdentifierPrefix: nil, teamIdentifierPrefix: nil, isEnterpriseTeam: nil, keychainPath: nil, errors: [], warnings: [])
+         } else if identity.isEmpty {
+             return SWBProvisioningTaskInputs()
++        } else if let dir = ProcessInfo.processInfo.environment["INIX_PROVISIONING_DIR"] {
++            // 8.INIX-220: a real identity. scripts/signing/provisioning_inputs.py decoded the profile into DIR/inputs.json; the build setting names must match it.
++            do {
++                let j = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: dir + "/inputs.json"))) as? [String: Any] ?? [:]
++                let want = j["profileSpecifier"] as? String ?? ""
++                if identity != (j["codeSignIdentity"] as? String ?? "") || provisioningSourceData.provisioningProfileSpecifier != want {
++                    return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, errors: [["description": "CODE_SIGN_IDENTITY=\(identity) PROVISIONING_PROFILE_SPECIFIER=\(provisioningSourceData.provisioningProfileSpecifier) do not match \(dir)/inputs.json"]])
++                }
++                guard case .plDict(let profileEntitlements) = try SWBPropertyListItem(unsafePropertyList: j["entitlements"] ?? [:]) else { throw StubError.error("entitlements is not a dictionary") }
++                let signed = provisioningSourceData.productTypeEntitlements.merging(profileEntitlements, uniquingKeysWith: { _, new in new }).merging(provisioningSourceData.projectEntitlements ?? [:], uniquingKeysWith: { _, new in new })
++                return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, identityName: j["identityName"] as? String, profileName: j["profileName"] as? String, profileUUID: j["profileUUID"] as? String, profilePath: dir + "/profile.mobileprovision", signedEntitlements: signed, simulatedEntitlements: [:], appIdentifierPrefix: j["teamID"] as? String, teamIdentifierPrefix: j["teamID"] as? String, errors: [], warnings: [])
++            } catch {
++                return SWBProvisioningTaskInputs(identityHash: "-", errors: [["description": "cannot read \(dir)/inputs.json: \(error)"]])
++            }
+         } else {
+             return SWBProvisioningTaskInputs(identityHash: "-", errors: [["description": "unable to supply accurate provisioning inputs for CODE_SIGN_IDENTITY=\(identity)\""]])
+         }

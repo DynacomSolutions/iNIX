@@ -1,0 +1,25 @@
+# 2.INIX-195: SwiftTests.swift built on Linux against the Xcode 26.0 SDK and Testing.framework (scripts/xctest/run.py --xcode-dir xcode-26 --sdkv 26.0)
+# Xcode 26.0 copy: downloads/xcode-disk-26/sdk-hfstar (already on disk), Testing 1.0, no __SourceBounds
+=== SwiftTests-macos-compile (exit 1)
+error: cannot convert value of type '@Sendable (Int) async throws -> Void' to expected argument type '@Sendable () async throws -> Void'
+error: extra argument 'arguments' in call
+error: extra argument 'sourceBounds' in call
+error: incorrect argument label in call (have '_:displayName:traits:sourceBounds:', expected '_:displayName:traits:sourceLocation:')
+error: incorrect argument label in call (have '__uncheckedFileID:filePath:line:column:', expected 'fileID:filePath:line:column:')
+error: macro implementation type 'SuiteDeclarationMacro' doesn't conform to required protocol 'MemberMacro' (from macro 'Suite')
+error: missing argument for parameter 'sourceLocation' in call
+error: module 'Testing' has no member named '__SourceBounds'
+error: unsupported type in a literal expression
+=== SwiftTests-iossimulator-compile (exit 1)
+error: cannot convert value of type '@Sendable (Int) async throws -> Void' to expected argument type '@Sendable () async throws -> Void'
+error: extra argument 'arguments' in call
+error: extra argument 'sourceBounds' in call
+error: incorrect argument label in call (have '_:displayName:traits:sourceBounds:', expected '_:displayName:traits:sourceLocation:')
+error: incorrect argument label in call (have '__uncheckedFileID:filePath:line:column:', expected 'fileID:filePath:line:column:')
+error: macro implementation type 'SuiteDeclarationMacro' doesn't conform to required protocol 'MemberMacro' (from macro 'Suite')
+error: missing argument for parameter 'sourceLocation' in call
+error: module 'Testing' has no member named '__SourceBounds'
+error: unsupported type in a literal expression
+=== llvm-nm arm64 Testing binary, macOS: count of symbols containing the name
+xcode26 __SourceBounds 0 SourceLocation 156
+xcode27 __SourceBounds 30 SourceLocation 329; defines T _$s7Testing14__SourceBoundsVMa

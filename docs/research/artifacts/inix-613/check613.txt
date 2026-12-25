@@ -1,0 +1,13 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+DEVICE iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201))
+PASS the library keeps more than 256 functions
+functions 4347
+arg kind=0 slot=0 size=8 name=a
+arg kind=0 slot=1 size=8 name=b
+arg kind=0 slot=2 size=1 name=c
+PASS reflection lists buffers 0, 1 and 2
+nanequal cases 12 failed 0
+PASS ss_NaNEqualcomplex64 truth table
+brightness pixels failed 0 of 64 first=64,64,164,255
+PASS brightnessFragment: constexpr sampler reads the bound texture, nearest
+check613: PASS

@@ -1,0 +1,73 @@
+=== INIX-490B HOST
+Xcode 27.0
+Build version 27A266a
+=== INIX-490B MACOS
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix490b/mt/m.xctestrun -destination platform=macOS
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64e, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:x86_64, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Mac Catalyst, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:x86_64, variant:Mac Catalyst, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:DriverKit, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64e, variant:Designed for [iPad,iPhone], id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:7d1fc2be66e86244e8cf3eef645e5214e2d9ca85, name:My Mac }
+Test Suite 'All tests' started at 2026-10-28 05:20:58.161.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 05:20:58.162.
+Test Suite 'UnitTests' started at 2026-10-28 05:20:58.162.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.001 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 05:20:58.165.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 05:20:58.166.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'All tests' passed at 2026-10-28 05:20:58.166.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds
+Test Suite 'All tests' started at 2026-10-28 05:20:59.302.
+Test Suite 'All tests' passed at 2026-10-28 05:20:59.302.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+2026-10-28 05:20:59.572 xcodebuild[1927:10299] [MT] IDETestOperationsObserverDebug: 4.605 elapsed -- Testing started completed.
+2026-10-28 05:20:59.572 xcodebuild[1927:10299] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-28 05:20:59.572 xcodebuild[1927:10299] [MT] IDETestOperationsObserverDebug: 4.605 sec, +4.605 sec -- end
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-eywsyzmhpyxmszfofdpmyqwpdxck/Logs/Test/Test-Transient Testing-2026.10.28_05-20-54--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-490B IOSSIM
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix490b/st/s.xctestrun -destination id=B7666C70-0CC0-45C8-B3BE-BBCCF2859C3B
+Test Suite 'All tests' started at 2026-10-28 05:22:03.358.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 05:22:03.359.
+Test Suite 'UnitTests' started at 2026-10-28 05:22:03.359.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.029 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.006 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.004 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 05:22:03.407.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.039 (0.048) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 05:22:03.408.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.039 (0.048) seconds
+Test Suite 'All tests' passed at 2026-10-28 05:22:03.408.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.039 (0.050) seconds
+Test Suite 'All tests' started at 2026-10-28 05:22:10.949.
+Test Suite 'All tests' passed at 2026-10-28 05:22:10.951.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+2026-10-28 05:22:11.220 xcodebuild[2440:13062] [MT] IDETestOperationsObserverDebug: 36.295 elapsed -- Testing started completed.
+2026-10-28 05:22:11.220 xcodebuild[2440:13062] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-28 05:22:11.220 xcodebuild[2440:13062] [MT] IDETestOperationsObserverDebug: 36.295 sec, +36.295 sec -- end
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/temporary-dqsqugqhhfuwigawleyxjcttvafm/Logs/Test/Test-Transient Testing-2026.10.28_05-21-34--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-490B END

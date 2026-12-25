@@ -1,0 +1,85 @@
+diff -ruN a/accel/tcg/cpu-exec.c b/accel/tcg/cpu-exec.c
+--- a/accel/tcg/cpu-exec.c	2026-10-29 02:57:39.000000000 +0700
++++ b/accel/tcg/cpu-exec.c	2026-12-21 20:01:44.725055355 +0700
+@@ -374,6 +374,12 @@
+  * If found, return the code pointer.  If not found, return
+  * the tcg epilogue so that we return into cpu_tb_exec.
+  */
++__attribute__((weak)) TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs);
++__attribute__((weak)) TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs)
++{
++    return cs->cc->tcg_ops->get_tb_cpu_state(cs);
++}
++
+ const void *HELPER(lookup_tb_ptr)(CPUArchState *env)
+ {
+     CPUState *cpu = env_cpu(env);
+@@ -388,7 +394,7 @@
+      */
+     cpu->neg.can_do_io = true;
+ 
+-    TCGTBCPUState s = cpu->cc->tcg_ops->get_tb_cpu_state(cpu);
++    TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
+     s.cflags = curr_cflags(cpu);
+ 
+     if (check_for_breakpoints(cpu, s.pc, &s.cflags)) {
+@@ -560,7 +566,7 @@
+         g_assert(!cpu->running);
+         cpu->running = true;
+ 
+-        TCGTBCPUState s = cpu->cc->tcg_ops->get_tb_cpu_state(cpu);
++        TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
+         s.cflags = curr_cflags(cpu);
+ 
+         /* Execute in a serial context. */
+@@ -946,7 +952,7 @@
+ 
+         while (!cpu_handle_interrupt(cpu, &last_tb)) {
+             TranslationBlock *tb;
+-            TCGTBCPUState s = cpu->cc->tcg_ops->get_tb_cpu_state(cpu);
++            TCGTBCPUState s = inix_get_tb_cpu_state(cpu);
+             s.cflags = cpu->cflags_next_tb;
+ 
+             /*
+diff -ruN a/accel/tcg/tb-jmp-cache.h b/accel/tcg/tb-jmp-cache.h
+--- a/accel/tcg/tb-jmp-cache.h	2026-10-29 02:57:39.000000000 +0700
++++ b/accel/tcg/tb-jmp-cache.h	2026-12-21 20:01:44.724622849 +0700
+@@ -12,7 +12,11 @@
+ #include "qemu/rcu.h"
+ #include "exec/cpu-common.h"
+ 
++#ifdef CONFIG_USER_ONLY
++#define TB_JMP_CACHE_BITS 14
++#else
+ #define TB_JMP_CACHE_BITS 12
++#endif
+ #define TB_JMP_CACHE_SIZE (1 << TB_JMP_CACHE_BITS)
+ 
+ /*
+diff -ruN a/target/arm/tcg/hflags.c b/target/arm/tcg/hflags.c
+--- a/target/arm/tcg/hflags.c	2026-12-21 20:01:44.693436858 +0700
++++ b/target/arm/tcg/hflags.c	2026-12-21 20:01:44.725520653 +0700
+@@ -761,3 +761,11 @@
+         .cs_base = flags.flags2,
+     };
+ }
++
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs);
++TCGTBCPUState inix_get_tb_cpu_state(CPUState *cs)
++{
++    return arm_get_tb_cpu_state(cs);
++}
++#endif
+diff -ruN a/tcg/region.c b/tcg/region.c
+--- a/tcg/region.c	2026-10-29 02:57:39.000000000 +0700
++++ b/tcg/region.c	2026-12-21 20:01:44.726174287 +0700
+@@ -490,7 +490,7 @@
+  * of the translator don't go too nuts with our default code gen
+  * buffer lest we make things too hard for the OS.
+  */
+-#define DEFAULT_CODE_GEN_BUFFER_SIZE_1 (128 * MiB)
++#define DEFAULT_CODE_GEN_BUFFER_SIZE_1 (256 * MiB)
+ #else
+ /*
+  * We expect most system emulation to run one or two guests per host.

@@ -1,0 +1,195 @@
+{
+ "row": "10.INIX-592",
+ "date": "2026-10-31",
+ "replaces": "altool --validate-app (codesign-verify.yml scopes real-inix-220, accept-inix-263, nested-inix-286)",
+ "tool": "scripts/asc-upload/validate.py run (App Store Connect build upload flow, Dynacom admin key), from Linux; no Mac",
+ "app_record": {
+  "name": "iNIX",
+  "bundle_id": "dev.inix.throwaway",
+  "confirmed_before_each_run": true,
+  "records_listed": [
+   "app.dynacom.portal",
+   "com.example.mobile",
+   "app.consumer app.ios",
+   "com.roamora.app",
+   "dev.inix.throwaway"
+  ]
+ },
+ "stop_line": "processing only: no review submission, no TestFlight group or tester, no release; writes limited to POST /buildUploads, POST /buildUploadFiles, PATCH /buildUploadFiles/{id}",
+ "per_platform": {
+  "IOS": "VALID (ios-ext 436090, companion 436093, watchonly-stub 436095)",
+  "TV_OS": "VALID (436091)",
+  "VISION_OS": "VALID (436094)",
+  "MAC_OS": "FAILED 90255 in round 1 (436092), VALID in round 2 (436101)"
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "artefacts": [
+    {
+     "name": "ios-ext",
+     "platform": "IOS",
+     "build": "436090",
+     "sha256": "10853a0dfe061e82eb4695ac8656ddd9e31d4ae5294de531980df9111650dfc1",
+     "size": 151109,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    },
+    {
+     "name": "tvos",
+     "platform": "TV_OS",
+     "build": "436091",
+     "sha256": "6599dc8adf9d54c3b04066a926ee65eb3fee3d4761a61de31f6d24f0383c1c6a",
+     "size": 276998,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    },
+    {
+     "name": "macos",
+     "platform": "MAC_OS",
+     "build": "436092",
+     "sha256": "542083500fbf323d30839529b5ced76fbc04183a6e611b482f9603fd3153d2aa",
+     "size": 383547,
+     "altool": "VALID",
+     "verdict": "FAILED",
+     "upload_state": "FAILED",
+     "processing_state": null,
+     "errors": [
+      {
+       "code": "90255",
+       "message": "The installer package includes files that are only readable by the root user. This will prevent verification of the application's code signature when your app is run. Ensure that non-root users can read the files in your app."
+      }
+     ],
+     "warnings": [],
+     "agrees_with_altool": false
+    },
+    {
+     "name": "visionos",
+     "platform": "VISION_OS",
+     "build": "436094",
+     "sha256": "1e836aeb92d8094dcf7f899ee11c3699daef5864c6d5e170ea3668ed0e07a393",
+     "size": 5251340,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    },
+    {
+     "name": "companion",
+     "platform": "IOS",
+     "build": "436093",
+     "sha256": "d528b50ce2e64750da9728c5ea3bd5f2f3a3a36026cf6401bb5ad6360ab4a286",
+     "size": 376846,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    },
+    {
+     "name": "watchonly-stub",
+     "platform": "IOS",
+     "build": "436095",
+     "sha256": "d5d1fccc87b731eac3c9167f62de7707d6e129b48fb885c8c14d0fbd2355a284",
+     "size": 376859,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    },
+    {
+     "name": "watchonly",
+     "platform": "IOS",
+     "build": "436096",
+     "sha256": "50e94fa83881241fe91cc7b583ac8aee340336d50cefa54647611fb233ca9719",
+     "size": 249310,
+     "altool": null,
+     "verdict": "FAILED",
+     "upload_state": "FAILED",
+     "processing_state": null,
+     "errors": [
+      {
+       "code": "90100",
+       "message": "Invalid bundle. The UIDeviceFamily key in the Info.plist file for the \u201cPayload/CompanionWatch.app\u201d bundle contains the following unsupported values: [4]."
+      },
+      {
+       "code": "90508",
+       "message": "Invalid Info.plist value. The value for the key 'DTPlatformName' in bundle CompanionWatch.app is invalid."
+      },
+      {
+       "code": "90870",
+       "message": "Missing launch screen. Apps built with the iOS 27 SDK or later must provide a launch screen using an Xcode storyboard or UILaunchScreen. Make sure the Info.plist contains one of the following keys: UILaunchStoryboardName, UILaunchStoryboards, UILaunchScreen, UILaunchScreens. For details, visit: https://developer.apple.com/documentation/technotes/tn3208-preparing-your-apps-launch-screen-to-meet-app-store-requirements"
+      }
+     ],
+     "warnings": [],
+     "agrees_with_altool": null
+    },
+    {
+     "name": "ios-ext-no-child-profiles",
+     "platform": "IOS",
+     "build": "436097",
+     "sha256": "3ca293ef4eebc8b90b42d585e9bfc81cc10aa7d5791e9caf7a424d662fa2c170",
+     "size": 126784,
+     "altool": "REFUSED",
+     "verdict": "FAILED",
+     "upload_state": "FAILED",
+     "processing_state": null,
+     "errors": [
+      {
+       "code": "90164",
+       "message": "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.share' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/Share.appex/Share'."
+      },
+      {
+       "code": "90164",
+       "message": "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.notifsvc' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/NotificationService.appex/NotificationService'."
+      },
+      {
+       "code": "90164",
+       "message": "Invalid Code Signing Entitlements. The entitlements in your app bundle signature do not match the ones that are contained in the provisioning profile. According to the provisioning profile, the bundle contains a key value that is not allowed: 'EXAMPLE001.dev.inix.throwaway.widget' for the key 'application-identifier' in 'Payload/IOSExt.app/PlugIns/Widget.appex/Widget'."
+      }
+     ],
+     "warnings": [],
+     "agrees_with_altool": true
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "note": "macOS package rebuilt with embedded.provisionprofile 0644 (scripts/nested-store/build.py); round 1 had it 0600",
+   "artefacts": [
+    {
+     "name": "macos",
+     "platform": "MAC_OS",
+     "build": "436101",
+     "sha256": "a7fe060abc81b936fe2ffce996d941bf55e7a1d81f6f8668976cecb8bc28cef6",
+     "size": 383539,
+     "altool": "VALID",
+     "verdict": "VALID",
+     "upload_state": "COMPLETE",
+     "processing_state": "VALID",
+     "errors": [],
+     "warnings": [],
+     "agrees_with_altool": true
+    }
+   ]
+  }
+ ]
+}

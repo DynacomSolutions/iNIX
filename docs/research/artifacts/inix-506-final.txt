@@ -1,0 +1,59 @@
+=== INIX-506H HOST
+Xcode 27.0
+Build version 27A266a
+=== INIX-506H FRESH 1
+1
+xcodebuild exit 0
+INIX506 audit default ok
+Test Case '-[UITests.UITests testAuditDefault]' passed (10.048 seconds).
+INIX506 enable ok
+INIX506 moveForward attempt 1 failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX506 moveForward attempt 2: <XCUIVoiceOverOutput: Back button>
+INIX506 moveForward attempts: 2
+INIX506 currentSpeech: <XCUIVoiceOverOutput: Back button>
+INIX506 moveIn: <XCUIVoiceOverOutput: Back button>
+INIX506 moveOut: <XCUIVoiceOverOutput: Back button>
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' passed (45.930 seconds).
+INIX506 variant enableFirst moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantEnableFirst]' passed (36.556 seconds).
+INIX506 variant settle8 moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantSettle8]' passed (24.113 seconds).
+** TEST EXECUTE SUCCEEDED **
+=== INIX-506H FRESH 2
+1
+xcodebuild exit 0
+INIX506 audit default ok
+Test Case '-[UITests.UITests testAuditDefault]' passed (9.270 seconds).
+INIX506 enable ok
+INIX506 moveForward attempt 1 failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX506 moveForward attempt 2 failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX506 moveForward attempt 3: <XCUIVoiceOverOutput: Back button>
+INIX506 moveForward attempts: 3
+INIX506 currentSpeech: <XCUIVoiceOverOutput: Back button>
+INIX506 moveIn: <XCUIVoiceOverOutput: Back button>
+INIX506 moveOut: <XCUIVoiceOverOutput: Back button>
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' passed (40.492 seconds).
+INIX506 variant enableFirst moveForward attempts: 6
+Test Case '-[UITests.UITests testVariantEnableFirst]' passed (49.244 seconds).
+INIX506 variant settle8 moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantSettle8]' passed (24.521 seconds).
+** TEST EXECUTE SUCCEEDED **
+=== INIX-506H FRESH 3
+1
+xcodebuild exit 0
+INIX506 audit default ok
+Test Case '-[UITests.UITests testAuditDefault]' passed (7.489 seconds).
+INIX506 enable ok
+INIX506 moveForward attempt 1 failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3 "Failed to send moveForward command" UserInfo={NSLocalizedDescription=Failed to send moveForward command}
+INIX506 moveForward attempt 2: <XCUIVoiceOverOutput: Back button>
+INIX506 moveForward attempts: 2
+INIX506 currentSpeech: <XCUIVoiceOverOutput: Back button>
+INIX506 moveIn: <XCUIVoiceOverOutput: Back button>
+INIX506 moveOut: <XCUIVoiceOverOutput: Back button>
+Test Case '-[UITests.UITests testAVoiceOverNavigation]' passed (38.723 seconds).
+INIX506 variant enableFirst moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantEnableFirst]' passed (35.865 seconds).
+INIX506 variant settle8 moveForward attempts: 1
+Test Case '-[UITests.UITests testVariantSettle8]' passed (30.285 seconds).
+** TEST EXECUTE SUCCEEDED **
+=== INIX-506H END

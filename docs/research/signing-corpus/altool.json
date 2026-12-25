@@ -1,0 +1,365 @@
+{
+ "note": "Recorded altool --validate-app verdicts (validation only, Dynacom team scope). altool contacts App Store Connect for most rules, so these cannot be reproduced offline; the input IPAs carry real provisioning profiles and are not committed (they are rebuilt by scripts/nested-store/build.py and e2e_real.sh from ~/.secrets). `decided_by` says which side made the call: 'client' verdicts follow from the IPA alone and have a Linux rule (platform detection), 'server' verdicts do not.",
+ "verdicts": [
+  {
+   "id": "nested-companion-27.0",
+   "xcode": "27.0",
+   "input": "companion--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082964570 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-ios-ext-27.0",
+   "xcode": "27.0",
+   "input": "ios-ext--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082964570 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-tvos-27.0",
+   "xcode": "27.0",
+   "input": "tvos--appletvos.ipa",
+   "type": "appletvos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082964570 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-visionos-27.0",
+   "xcode": "27.0",
+   "input": "visionos--visionos.ipa",
+   "type": "visionos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082964570 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-macos-27.0",
+   "xcode": "27.0",
+   "input": "macos--macos.pkg",
+   "type": "macos",
+   "verdict": "REFUSED",
+   "reason": "error 90255: the installer package includes files that are only readable by the root user",
+   "source": "run 41082964570",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-watchonly-watchos-27.0",
+   "xcode": "27.0",
+   "input": "watchonly.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-ios-27.0",
+   "xcode": "27.0",
+   "input": "watchonly.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-plain-watchos-27.0",
+   "xcode": "27.0",
+   "input": "watchonly-plain.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-plain-ios-27.0",
+   "xcode": "27.0",
+   "input": "watchonly-plain.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-indep-watchos-27.0",
+   "xcode": "27.0",
+   "input": "watchonly-indep.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-indep-ios-27.0",
+   "xcode": "27.0",
+   "input": "watchonly-indep.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082964570",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-companion-26.0",
+   "xcode": "26.0",
+   "input": "companion--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082976324 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-ios-ext-26.0",
+   "xcode": "26.0",
+   "input": "ios-ext--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082976324 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-tvos-26.0",
+   "xcode": "26.0",
+   "input": "tvos--appletvos.ipa",
+   "type": "appletvos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082976324 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-visionos-26.0",
+   "xcode": "26.0",
+   "input": "visionos--visionos.ipa",
+   "type": "visionos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors",
+   "source": "run 41082976324 (codesign-verify.yml nested-inix-286)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-macos-26.0",
+   "xcode": "26.0",
+   "input": "macos--macos.pkg",
+   "type": "macos",
+   "verdict": "REFUSED",
+   "reason": "error 90255: the installer package includes files that are only readable by the root user",
+   "source": "run 41082976324",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "nested-watchonly-watchos-26.0",
+   "xcode": "26.0",
+   "input": "watchonly.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-ios-26.0",
+   "xcode": "26.0",
+   "input": "watchonly.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-plain-watchos-26.0",
+   "xcode": "26.0",
+   "input": "watchonly-plain.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-plain-ios-26.0",
+   "xcode": "26.0",
+   "input": "watchonly-plain.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-indep-watchos-26.0",
+   "xcode": "26.0",
+   "input": "watchonly-indep.ipa",
+   "type": "watchos",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "nested-watchonly-indep-ios-26.0",
+   "xcode": "26.0",
+   "input": "watchonly-indep.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Unable to detect platform from Info.plist (a watchOS-only app has no iPhone platform); altool 27 lists appletvos, ios, osx, xros",
+   "source": "run 41082976324",
+   "decided_by": "client (altool before it contacts Apple)"
+  },
+  {
+   "id": "real-identity-27.0",
+   "xcode": "27.0",
+   "input": "inix-220-real-ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors; leaf certificate equals the profile certificate",
+   "source": "run 41012117593 (codesign-verify.yml real-inix-220, 10.INIX-564)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "real-identity-26.0",
+   "xcode": "26.0",
+   "input": "inix-220-real-ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED with no errors; leaf certificate equals the profile certificate",
+   "source": "run 41012121430 (codesign-verify.yml real-inix-220, 10.INIX-564)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "real-identity-sdk17-26.0",
+   "xcode": "26.0",
+   "input": "inix-220-real-ios.ipa (built before patch 0011)",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "SDK version issue: built with the iOS 17.0 SDK; the app must be built with the iOS 26 SDK or later (LC_BUILD_VERSION sdk 17.0)",
+   "source": "run 40993329734",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-real-store-26.0",
+   "xcode": "26.0",
+   "input": "iphoneos-real-store--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED",
+   "source": "run 40937013576 (accept-inix-263)",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-real-store-27.0",
+   "xcode": "27.0",
+   "input": "iphoneos-real-store--ios.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED",
+   "source": "run 40937008437",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-iphoneos-real-adhoc-26.0",
+   "xcode": "26.0",
+   "input": "iphoneos-real-adhoc.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED (no profile, by design)",
+   "source": "run 40937013576",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-iphoneos-real-adhoc-27.0",
+   "xcode": "27.0",
+   "input": "iphoneos-real-adhoc.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "error 90174: Missing Provisioning Profile, apps must contain embedded.mobileprovision",
+   "source": "run 40937008437",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-iphoneos-real-development-26.0",
+   "xcode": "26.0",
+   "input": "iphoneos-real-development.ipa",
+   "type": "ios",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED (no profile, by design)",
+   "source": "run 40937013576",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-iphoneos-real-development-27.0",
+   "xcode": "27.0",
+   "input": "iphoneos-real-development.ipa",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "error 90174: Missing Provisioning Profile, apps must contain embedded.mobileprovision",
+   "source": "run 40937008437",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-appletvos-real-adhoc-26.0",
+   "xcode": "26.0",
+   "input": "appletvos-real-adhoc.ipa",
+   "type": "appletvos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED (no profile, by design)",
+   "source": "run 40937013576",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-appletvos-real-adhoc-27.0",
+   "xcode": "27.0",
+   "input": "appletvos-real-adhoc.ipa",
+   "type": "appletvos",
+   "verdict": "REFUSED",
+   "reason": "error 90174: Missing Provisioning Profile, apps must contain embedded.mobileprovision",
+   "source": "run 40937008437",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-appletvos-real-development-26.0",
+   "xcode": "26.0",
+   "input": "appletvos-real-development.ipa",
+   "type": "appletvos",
+   "verdict": "VALID",
+   "reason": "VERIFY SUCCEEDED (no profile, by design)",
+   "source": "run 40937013576",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "accept-appletvos-real-development-27.0",
+   "xcode": "27.0",
+   "input": "appletvos-real-development.ipa",
+   "type": "appletvos",
+   "verdict": "REFUSED",
+   "reason": "error 90174: Missing Provisioning Profile, apps must contain embedded.mobileprovision",
+   "source": "run 40937008437",
+   "decided_by": "server (App Store Connect validation)"
+  },
+  {
+   "id": "companion-entitlements-26.0",
+   "xcode": "26.0",
+   "input": "companion (round 2)",
+   "type": "ios",
+   "verdict": "REFUSED",
+   "reason": "Invalid Code Signing Entitlements: the entitlements do not match the provisioning profile",
+   "source": "docs/research/inix-286-mac.log round 2",
+   "decided_by": "server (App Store Connect validation)"
+  }
+ ]
+}

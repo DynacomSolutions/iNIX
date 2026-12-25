@@ -1,0 +1,106 @@
+# 10.INIX-694: Mac oracle 43579508197 (oracle694c.sh, xcode27). Section 3: simctl install of RBSProbe.app (executable fixtures/lsregister.m), lsd store, lookup/register/self. installd log trimmed to the first 60 lines.
+=== INIX-694c 3 install -> lsd
+--- install
+--- install exit 0
+install took 2 s
+scripts/darwinuser/oracle694c.sh: line 102:  2587 Killed: 9               sudo -n fs_usage -w -f filesys -f pathname installd lsd com.apple.MobileInstallationHelperService containermanagerd > "$W/fs.txt" 2>&1
+--- app-container
+DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app
+--- app-container exit 0
+--- lsd-store-after
+total 32296
+drwxr-xr-x  7 admin  staff      224 Nov 14 01:16 .
+drwxr-xr-x  6 admin  staff      192 Nov 14 01:15 ..
+-rw-rw----  1 admin  staff  8160136 Nov 14 01:15 SystemDataOnly-com.apple.LaunchServices-33554481-v2.csstore
+-rw-rw----  1 admin  staff  8355840 Nov 14 01:16 com.apple.LaunchServices-33554481-v2.csstore
+drwxr-xr-x  2 admin  staff       64 Nov 14 01:16 com.apple.LaunchServices.InstallJournal
+-rw-r--r--  1 admin  staff    12288 Nov 14 01:15 com.apple.LaunchServices.unregisteredtypes-501.db
+-rw-r--r--  1 admin  staff      264 Nov 14 01:15 com.apple.LaunchServicesAppProtectionStore.plist
+--- lsd-store-after exit 0
+--- install-log
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-14 01:16:33.067 Df lsd[1948:2a09] [com.apple.xpc:connection] [0x1080f2800] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[2586].0x1080f2800
+2026-11-14 01:16:33.123 Df containermanagerd[1951:27ea] [com.apple.xpc:connection] [0x1058e1680] invalidated because the client process (pid 2509) either cancelled the connection or exited
+2026-11-14 01:16:33.123 Df containermanagerd[1951:27ea] [com.apple.xpc:connection] [0x1058e12c0] invalidated because the client process (pid 1903) either cancelled the connection or exited
+2026-11-14 01:16:33.123 Df containermanagerd[1951:27ea] [com.apple.xpc:connection] [0x1058e1540] activating connection: mach=false listener=false peer=true name=com.apple.containermanagerd.peer[2586].0x1058e1540
+2026-11-14 01:16:33.123 E  containermanagerd[1951:27ea] [com.apple.containermanager:persona] XPC message has no proximate persona
+2026-11-14 01:16:33.124 Df containermanagerd[1951:27ea] [com.apple.containermanager:sandbox] Issuing token to pid 2586 for identifier = [group.com.apple.news](container_class_t(rawValue: 7), path = [DATA/Containers/Shared/AppGroup/1146DA4E-3DF7-4FC5-876B-8E6D67089EAC] (extension class: com.apple.sandbox.application-group)
+2026-11-14 01:16:33.180 Df containermanagerd[1951:27ea] [com.apple.xpc:connection] [0x1058e17c0] activating connection: mach=false listener=false peer=true name=com.apple.containermanagerd.peer[2509].0x1058e17c0
+2026-11-14 01:16:33.180 E  containermanagerd[1951:27ea] [com.apple.containermanager:persona] XPC message has no proximate persona
+2026-11-14 01:16:33.180 Df containermanagerd[1951:27ea] [com.apple.containermanager:query] Selected query plan; plan = <MCMCommandQueryPlanWithIdentities; identities = [<MCMContainerIdentity: 0x105851740; userIdentity = <501/20/501/2/501>, identifier = com.apple.news.widgetintents, class = (2)appData, platform = 0, ownership = {501:20:u+rwx,g+rx,o+rx}, transient = 0>]>
+2026-11-14 01:16:33.181 E  containermanagerd[1951:27ea] [com.apple.containermanager:persona] XPC message has no proximate persona
+2026-11-14 01:16:33.181 Df containermanagerd[1951:27ea] [com.apple.containermanager:query] Selected query plan; plan = <MCMCommandQueryPlanWithIdentities; identities = [<MCMContainerIdentity: 0x105851740; userIdentity = <501/20/501/2/501>, identifier = com.apple.news.widgetintents, class = (4)pluginData, platform = 0, ownership = {501:20:u+rwx,g+rx,o+rx}, transient = 0>]>
+2026-11-14 01:16:33.182 E  containermanagerd[1951:27ea] [com.apple.containermanager:persona] XPC message has no proximate persona
+2026-11-14 01:16:33.182 Df containermanagerd[1951:27ea] [com.apple.containermanager:query] Selected query plan; plan = <MCMCommandQueryPlanWithIdentities; identities = [<MCMContainerIdentity: 0x105851740; userIdentity = <501/20/501/2/501>, identifier = com.apple.news.widgetintents, class = (2)appData, platform = 0, ownership = {501:20:u+rwx,g+rx,o+rx}, transient = 0>]>
+2026-11-14 01:16:33.189 E  containermanagerd[1951:27ea] [com.apple.containermanager:persona] XPC message has no proximate persona
+2026-11-14 01:16:33.189 Df containermanagerd[1951:27ea] [com.apple.containermanager:query] Selected query plan; plan = <MCMCommandQueryPlanWithIdentities; identities = [<MCMContainerIdentity: 0x105851740; userIdentity = <501/20/501/2/501>, identifier = com.apple.news.widgetintents, class = (4)pluginData, platform = 0, ownership = {501:20:u+rwx,g+rx,o+rx}, transient = 0>]>
+2026-11-14 01:16:33.283 Df com.apple.MobileInstallationHelperService[2003:3716] [com.apple.xpc:connection] [0x1020f43c0] activating connection: mach=false listener=false peer=true name=com.apple.MobileInstallationHelperService.peer[2394].0x1020f43c0
+2026-11-14 01:16:33.317 Df lsd[1948:28b0] [com.apple.xpc:connection] [0x1080f2940] activating connection: mach=false listener=false peer=true name=com.apple.lsd.mapdb.peer[1931].0x1080f2940
+2026-11-14 01:16:33.337 Df installd[2001:32c0] [com.apple.xpc:connection] [0x1054dc280] activating connection: mach=false listener=false peer=true name=com.apple.mobile.installd.peer[2394].0x1054dc280
+2026-11-14 01:16:33.337 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 -[MIClientConnection _doInstallationForURL:identity:domain:options:operationType:completion:]: Install of "DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/2CB22877-B865-4A55-B9F6-F4B9C3AE26AD/RBSProbe.app" type Placeholder (LSInstallType = 1, Domain: MIInstallationDomainDefault) requested by installcoordinationd (pid 2394 (501/20))
+2026-11-14 01:16:33.342 A  installd[2001:32c0] (libsystem_containermanager.dylib) container_query_t
+2026-11-14 01:16:33.342 Df installd[2001:32c0] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 1, identifier = [uk.co.dynacom.inix.rbsprobe](1), gidentifier = [(null)](0), flags = 300000002
+2026-11-14 01:16:33.348 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AegirProxyApp.app/Info.plist
+2026-11-14 01:16:33.350 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AirPlaySenderUIApp.app/Info.plist
+2026-11-14 01:16:33.352 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AppDeletionUIHost.app/Info.plist
+2026-11-14 01:16:33.353 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AppleIDSetupUIService.app/Info.plist
+2026-11-14 01:16:33.353 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AppleTV.app/Info.plist
+2026-11-14 01:16:33.354 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AppleVisionProApp.app/Info.plist
+2026-11-14 01:16:33.355 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/AppStore.app/Info.plist
+2026-11-14 01:16:33.361 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Books.app/Info.plist
+2026-11-14 01:16:33.364 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Calculator.app/Info.plist
+2026-11-14 01:16:33.365 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Camera.app/Info.plist
+2026-11-14 01:16:33.366 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/CarCamera.app/Info.plist
+2026-11-14 01:16:33.369 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Charge.app/Info.plist
+2026-11-14 01:16:33.370 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/CheckerBoard.app/Info.plist
+2026-11-14 01:16:33.371 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/CheckerBoardRemoteSetup.app/Info.plist
+2026-11-14 01:16:33.371 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/CinematicFramingOnboardingUI.app/Info.plist
+2026-11-14 01:16:33.372 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/ClarityCamera.app/Info.plist
+2026-11-14 01:16:33.372 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/ClarityPhotos.app/Info.plist
+2026-11-14 01:16:33.372 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Climate.app/Info.plist
+2026-11-14 01:16:33.374 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Closures.app/Info.plist
+2026-11-14 01:16:33.376 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/ContinuityCaptureShieldUI.app/Info.plist
+2026-11-14 01:16:33.376 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/ContinuitySingShieldUI.app/Info.plist
+2026-11-14 01:16:33.377 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Coverage Details.app/Info.plist
+2026-11-14 01:16:33.378 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/CTCarrierSpaceAuth.app/Info.plist
+2026-11-14 01:16:33.379 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Device Recovery Assistant.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DeviceHub.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Diagnostics.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DiagnosticsReporter.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DiagnosticsService.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DictationExperience.iOS.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DisplayCal.app/Info.plist
+2026-11-14 01:16:33.380 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/DKPairingUIService.app/Info.plist
+2026-11-14 01:16:33.381 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Enhanced Logging.app/Info.plist
+2026-11-14 01:16:33.382 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/ExposureNotificationRemoteViewService.app/Info.plist
+2026-11-14 01:16:33.382 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/EyeReliefUI.app/Info.plist
+2026-11-14 01:16:33.382 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/FaceTime.app/Info.plist
+2026-11-14 01:16:33.384 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/Feedback Assistant iOS.app/Info.plist
+2026-11-14 01:16:33.386 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/FindingUI.app/Info.plist
+2026-11-14 01:16:33.386 Df installd[2001:32c0] (MobileSystemServices) 0x16be33000 MICreateCFBundleEnforcingInfoPlistSize: 319: Info.plist missing at RR/Applications/FindMyExtensionContainer.app/Info.plist
+--- install-log exit 0
+--- install-fs-lsd exit 0
+--- lookup
+lsregister: lookup uk.co.dynacom.inix.rbsprobe -> { bundleID: uk.co.dynacom.inix.rbsprobe, URL: file://DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app/ } 
+lsregister: url file://DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app/
+--- lookup exit 0
+--- register
+lsregister: register DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app -> 1
+--- register exit 0
+--- lookup-after
+lsregister: lookup uk.co.dynacom.inix.rbsprobe -> { bundleID: uk.co.dynacom.inix.rbsprobe, URL: file://DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app/ } 
+lsregister: url file://DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app/
+--- lookup-after exit 0
+--- launch-self
+lsregister: current { bundleID: uk.co.dynacom.inix.rbsprobe, URL: file://DATA/Containers/Bundle/Application/E5CC0E22-68E0-4AC1-BC41-225C787E93B8/RBSProbe.app/ }
+uk.co.dynacom.inix.rbsprobe: 2816
+--- launch-self exit 0
+--- helper-print-after
+	state = running
+	runs = 1
+	pid = 2003
+	immediate reason = ipc (mach)
+	last exit code = (never exited)
+--- helper-print-after exit 0
+=== INIX-694c 4 host job of launchd_sim (0x2c3 context)

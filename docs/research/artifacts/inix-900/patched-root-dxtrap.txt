@@ -1,0 +1,20 @@
+== patched root + DXTRAP: lldb --version
+dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x1804bc600, fault address 0x8, insn 0x0
+dxrun: crash record: signal 11 esr 0x92000007 far 0x8 pc 0x1804bc600 lr 0x1804bd608 fp 0x7fdf00e1a910 insn 0x0 exe 0x100000000 dyld 0x7fdf00e24000 path /Applications/Xcode_27.app/Contents/Developer/usr/bin/lldb
+  x0=0x2 x1=0x0 x2=0x7fdf00e1f488 x3=0x7fdf00eecfb8
+  x4=0x7fdf00eecfb8 x5=0x0 x6=0x0 x7=0x0
+  x8=0x0 x9=0x1804f9908 x10=0x0 x11=0x44
+  x12=0x58 x13=0x0 x14=0x12 x15=0x0
+  x16=0x21 x17=0x41a10001ef4b96f8 x18=0x0 x19=0x2
+  x20=0x1ea47a000 x21=0x1ecf4a000 x22=0xfffffc100 x23=0x19035a118
+rc=141
+== patched root + DXTRAP: /bin/echo
+dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x7fce51ec5574, fault address 0x7fce51ec5574, insn 0xdac11a30
+dxrun: pointer authentication failure (ESR 0x72000002, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+dxrun: crash record: signal 10 esr 0x72000002 far 0x0 pc 0x7fce51ec5574 lr 0x7fce51ec5564 fp 0x7fce51ea0ad0 insn 0xdac11a30 exe 0x100000000 dyld 0x7fce51ea4000 path /bin/echo
+  x0=0x7fce51f6c008 x1=0x8 x2=0x7fce51e9ed3f x3=0xe
+  x4=0x8 x5=0x7265706c65685f5f x6=0x0 x7=0x4000
+  x8=0x1 x9=0x1 x10=0x7fce51e9f0e8 x11=0x1800393f0
+  x12=0x0 x13=0x0 x14=0x0 x15=0x7fce51e9d9b0
+  x16=0x1ee59fc18 x17=0x9abf0001ee59f2f8 x18=0x0 x19=0x7fce51ea0410
+rc=141

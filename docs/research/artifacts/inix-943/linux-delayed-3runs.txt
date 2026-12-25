@@ -1,0 +1,53 @@
+--- run 1
+T 77.917952 begin
+T 78.185705 conn.start
+T 78.197114 conn.send
+T 78.419790 waiting
+T 78.468852 state preparing
+T 78.505118 conn.cancel
+T 78.509663 mon.start
+T 78.687332 mon.started
+T 78.707529 waiting
+T 78.712289 sent
+T 78.721808 state cancelled
+T 78.738026 path
+T 78.990648 mon.cancelled
+T 79.002283 end
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+true false false
+--- exit 0
+--- run 2
+T 90.905176 begin
+T 91.379331 conn.start
+T 91.398812 conn.send
+T 91.557948 waiting
+T 91.612113 state preparing
+T 91.717601 conn.cancel
+T 91.725119 mon.start
+T 91.777348 mon.started
+T 92.111084 mon.cancelled
+T 92.138214 end
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+--- exit 0
+--- run 3
+T 104.319602 begin
+T 104.673172 conn.start
+T 104.686491 conn.send
+T 104.920951 waiting
+T 104.954450 state preparing
+T 104.999795 conn.cancel
+T 105.013507 mon.start
+T 105.171220 mon.started
+T 105.192411 waiting
+T 105.197611 sent
+T 105.211339 state cancelled
+T 105.220343 path
+T 105.474121 mon.cancelled
+T 105.485606 end
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+offline or denied POSIXErrorCode(rawValue: 50): Network is down
+Optional(POSIXErrorCode(rawValue: 89): Operation canceled)
+true false false
+--- exit 0

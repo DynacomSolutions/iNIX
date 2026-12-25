@@ -1,0 +1,10 @@
+agent-run: session run-a44b0c3f53-c-fbee7f23a0 on <ci-node> (exec, worktree <worktree-root>/t3-h-a5402360e67f/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+   at EpicGames.Core.LegacyEventLogger.<>c__DisplayClass12_0`1.<Log>g__DoLog|0() in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Core/Logging/LegacyEventLogger.cs:line 81
+   at EpicGames.Core.LegacyEventLogger.Log[TState](LogLevel logLevel, EventId eventId, TState state, Exception exception, Func`3 formatter) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Core/Logging/LegacyEventLogger.cs:line 87
+   at Microsoft.Extensions.Logging.LoggerExtensions.Log(ILogger logger, LogLevel logLevel, String message, Object[] args)
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.cs:line 555
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray)
+rc=0
+elapsed=9
+agent-run exit 0

@@ -1,0 +1,93 @@
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX3_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX3_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        4
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Arguments", arguments: [1, 2, 3]) { n in
+            Text("\(n)")
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX7_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX7_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        8
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Arguments and traits", traits: .sizeThatFitsLayout, arguments: ["a", "b"]) { s in
+            let t = s.uppercased()
+            // a comment in the body
+            Text(t)
+            Text(s)
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX15_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX15_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        16
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 26.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *) {
+            DeveloperToolsSupport.Preview(arguments: [true, false]) { b in
+                Text(b ? "yes" : "no")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX17_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0027SwiftUIArgumentsswift_ovFAhfMX17_0_33_DC2DE64171065C19613E5715F3FC3726Ll7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIArguments.swift"
+    }
+    static var line: Int {
+        18
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled arguments", arguments: [1], body: { n in
+            Text("\(n)")
+        })
+    }
+}
+------------------------------
+rc=0
+

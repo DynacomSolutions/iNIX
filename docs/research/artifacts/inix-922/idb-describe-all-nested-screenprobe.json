@@ -1,0 +1,166 @@
+[
+ {
+  "AXFrame": "{{0, 0}, {402, 874}}",
+  "AXLabel": "ScreenProbe",
+  "AXUniqueId": null,
+  "AXValue": null,
+  "children": [
+   {
+    "AXFrame": "{{20, 120}, {200, 30}}",
+    "AXLabel": "iNIX probe",
+    "AXUniqueId": "probe.label",
+    "AXValue": null,
+    "children": [],
+    "content_required": false,
+    "custom_actions": [],
+    "enabled": true,
+    "frame": {
+     "height": 30,
+     "width": 200,
+     "x": 20,
+     "y": 120
+    },
+    "help": null,
+    "pid": 3097,
+    "role": "AXStaticText",
+    "role_description": "text",
+    "subrole": null,
+    "title": null,
+    "traits": [
+     "StaticText",
+     "Scrollable"
+    ],
+    "type": "StaticText"
+   },
+   {
+    "AXFrame": "{{20, 160}, {100, 40}}",
+    "AXLabel": "Tap",
+    "AXUniqueId": "probe.button",
+    "AXValue": null,
+    "children": [],
+    "content_required": false,
+    "custom_actions": [],
+    "enabled": true,
+    "frame": {
+     "height": 40,
+     "width": 100,
+     "x": 20,
+     "y": 160
+    },
+    "help": null,
+    "pid": 3097,
+    "role": "AXButton",
+    "role_description": "button",
+    "subrole": null,
+    "title": null,
+    "traits": [
+     "Button",
+     "Scrollable"
+    ],
+    "type": "Button"
+   },
+   {
+    "AXFrame": "{{20, 210}, {63, 28}}",
+    "AXLabel": null,
+    "AXUniqueId": "probe.switch",
+    "AXValue": "1",
+    "children": [],
+    "content_required": false,
+    "custom_actions": [],
+    "enabled": true,
+    "frame": {
+     "height": 28,
+     "width": 63,
+     "x": 20,
+     "y": 210
+    },
+    "help": null,
+    "pid": 3097,
+    "role": "AXCheckBox",
+    "role_description": "switch",
+    "subrole": "AXSwitch",
+    "title": null,
+    "traits": [
+     "Toggle",
+     "Button",
+     "Scrollable"
+    ],
+    "type": "CheckBox"
+   },
+   {
+    "AXFrame": "{{20, 250}, {200, 30}}",
+    "AXLabel": null,
+    "AXUniqueId": "probe.slider",
+    "AXValue": 0.5,
+    "children": [],
+    "content_required": false,
+    "custom_actions": [],
+    "enabled": true,
+    "frame": {
+     "height": 30,
+     "width": 200,
+     "x": 20,
+     "y": 250
+    },
+    "help": null,
+    "pid": 3097,
+    "role": "AXSlider",
+    "role_description": "slider",
+    "subrole": null,
+    "title": null,
+    "traits": [
+     "Adjustable",
+     "Scrollable"
+    ],
+    "type": "Slider"
+   },
+   {
+    "AXFrame": "{{20, 290}, {200, 34}}",
+    "AXLabel": null,
+    "AXUniqueId": "probe.field",
+    "AXValue": "Name",
+    "children": [],
+    "content_required": false,
+    "custom_actions": [],
+    "enabled": true,
+    "frame": {
+     "height": 34,
+     "width": 200,
+     "x": 20,
+     "y": 290
+    },
+    "help": null,
+    "pid": 3097,
+    "role": "AXTextField",
+    "role_description": "text field",
+    "subrole": null,
+    "title": null,
+    "traits": [
+     "TextOperationsAvailable",
+     "TextEntry",
+     "Scrollable"
+    ],
+    "type": "TextField"
+   }
+  ],
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 874,
+   "width": 402,
+   "x": 0,
+   "y": 0
+  },
+  "help": null,
+  "pid": 3097,
+  "role": "AXApplication",
+  "role_description": "application",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "None"
+  ],
+  "type": "Application"
+ }
+]

@@ -1,0 +1,8 @@
+agent-run: session run-a44b0c3f53-c-3c9137b4cd on <ci-node> (exec, worktree <worktree-root>/t3-h-a5402360e67f/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+.zshrc is missing. Falling back to .bash_profile.
+##PlatformValidate: Mac INVALID 
+ERROR writing file <worktree-root>/t3-h-a5402360e67f/iNIX/Epic/UnrealBuildTool/Trace.uba writing 2877 bytes (0 bytes written out of 2877) (Bad address)
+rc=0
+elapsed=33
+agent-run exit 0

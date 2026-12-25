@@ -1,0 +1,2622 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-032",
+ "created_utc": "2026-10-31T07:20:42Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "85f6c95e33faa576d2a985bbf9abe0f299f18e44",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "llvm-lipo-23.1.3",
+   "version": "llvm-lipo",
+   "sha256": "0fd1466ada349353d68fc5845fbb356ffd45f9b0209621a82708a7ce5e9c0c4e"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "rcodesign-0.29.0",
+   "version": "apple-codesign 0.29.0",
+   "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+  },
+  {
+   "name": "swbuild-6.4.1-patches-0001-0008",
+   "version": "Swift Build 6.4.1 with patches 0001 to 0008 (scripts/swiftbuild/patches)",
+   "sha256": "97b310e74cc66cdff93eb9910d8ff65b456d976a2f772eb55274ccd2bf06f828"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macos-lab-sources",
+   "kind": "source",
+   "sha256": "7c30576dc1b2efcfe56012a7685a5fcc59f4aadc62ca225d64ef17df5326599a",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/macos-lab, examples/shared-core/Sources, examples/api-canaries, examples/ib-fixtures/macos (file contents in path order)",
+    "retrieved_utc": "2026-10-31T07:20:42Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "inspect-NSRefreshController",
+   "argv": [
+    "grep",
+    "-c",
+    "NSRefreshController",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSRefreshController.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-NSTextSelectionManager",
+   "argv": [
+    "grep",
+    "-c",
+    "NSTextSelectionManager",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSTextSelectionManager.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "238903180cc104ec2c5d8b3f20c5bc61b389ec0a967df8cc208cdc7cd454174f",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-NSToolbarItemGroupRoleTabs",
+   "argv": [
+    "grep",
+    "-c",
+    "NSToolbarItemGroupRoleTabs",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSToolbarItemGroup.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-NSApplicationPresentationDisableScreenCornerInteractions",
+   "argv": [
+    "grep",
+    "-c",
+    "NSApplicationPresentationDisableScreenCornerInteractions",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSApplication.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-ASIFCreationConfiguration",
+   "argv": [
+    "grep",
+    "-c",
+    "ASIFCreationConfiguration",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/DiskImageKit.framework/Modules/DiskImageKit.swiftmodule/x86_64-apple-macos.swiftinterface"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-sdk-settings",
+   "argv": [
+    "grep",
+    "-n",
+    "\"CanonicalName\"",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "e3e7b711578ee1643201228d78c49d6c389382f1a8a8dbe08509ded971b70843",
+   "log_sanitised": true
+  },
+  {
+   "id": "swbuild-sign",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/swbuild_sign.py",
+    "--downloads",
+    "$DOWNLOADS",
+    "--work",
+    "$WORK/sw",
+    "--repo",
+    "$REPO",
+    "--bundle",
+    "$BUNDLE",
+    "--swbuild",
+    "$SWBUILD",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--viraptor",
+    "$VIRAPTOR",
+    "--archs",
+    "arm64 x86_64",
+    "--gate",
+    "--json",
+    "$WORK/swbuild-result.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:15:41Z",
+   "log_sha256": "f764691f1341ef5c931c30d338e80f5aa733d7ac864724a1b84179b208205662",
+   "log_sanitised": true
+  },
+  {
+   "id": "gate-arm64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/sw/gate/arm64",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:52Z",
+   "log_sha256": "52a9e2e2ec146e7ab07041832f097a5ba1c6a7ba52bb65d1e82a8e416c0b17a5",
+   "log_sanitised": true
+  },
+  {
+   "id": "gate-x86_64",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/sw/gate/x86_64",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:52Z",
+   "log_sha256": "3e5b25f7759a174bf644a4d226b07c4e2fddde1b391043abf89b44bd643b1dc5",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-unsigned",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/out/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:52Z",
+   "log_sha256": "939e276f3a7075c0122618da0bc7faa9a5282cb33876eb64b0daca8233c38457",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/out/signed-id/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:52Z",
+   "log_sha256": "c0d6dfe540c6329a981afebeba2c27003ff8570873c0864b797324d2e20942fc",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/out/signed-id/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:52Z",
+   "log_sha256": "2ee80d17b3a00cb9cbb6a696c28c0939cd451459373ca767de265d8941b60bc5",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/out/signed-id/plugin.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/out/signed-id/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "c971969670010d94c44aec3d9963d1477a16b947a4136ab4ab2fe8ee76762cf3",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/out/signed-id/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "2c7bb7ed05a731ad9d9807d8e73f403616bca27d8369c0e9eb520a6bf6542a3d",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/out/signed-id/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "433b1375c4d5ea4409bba33115f9a20da2946d48c77dbb78369a652fd3b54b99",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-check-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed-id/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "6caccfbaeb146d387de147669cd75ba44342b14a101610d63e5963f647720969",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-check-LabXPCService.xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed-id/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "e5c4eb806aae06a72adb3de436d9cd0822a51d581c98f6fbf67a88dd485b13b0",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-check-LabLoginItem.app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed-id/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "bfe64864fdf6a3e1b7ea7239cb6ab623e513fdf52c6a7b4f676b9e46056215db",
+   "log_sanitised": true
+  },
+  {
+   "id": "sign-id-check-LabPlugIn.bundle",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/signed-id/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "f165af225b9ba7063f4fdba8f05170241b2a54719e0d4a4aca04c7b54a34124f",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-signed",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/sw/dd/Products/Debug/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "501d51edc4ec9936ba9cb91b88eb741e146d29baf21a5a8c8ab46481fbe1c0c6",
+   "log_sanitised": true
+  },
+  {
+   "id": "rcodesign-signature-info",
+   "argv": [
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "print-signature-info",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "264df340d415c409ad93419ebc7c8f37066ae1cc737399959198e5be9cf90f35",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-signature-info",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign_assert.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/MacOS/MacLab=$WORK/sw/expected/App.entitlements",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService=$WORK/sw/expected/XPCService.entitlements",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem=$WORK/sw/expected/LoginItem.entitlements",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/Helpers/lab-helper=$WORK/sw/expected/Tool.entitlements"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:53Z",
+   "log_sha256": "8424f507aae34e8c5e49bb7a0da511a08c48705e0d952714c6dd283288d22ac4",
+   "log_sanitised": true
+  },
+  {
+   "id": "embedded-validation-signed",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/embeddedBinaryValidationUtility.py",
+    "$WORK/mut-embed/LabLoginItem.app",
+    "-signing-cert",
+    "-",
+    "-info-plist-path",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/Info.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-embedded-validation-tampered",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/embeddedBinaryValidationUtility.py",
+    "$WORK/mut-embed/LabLoginItem.app",
+    "-signing-cert",
+    "-",
+    "-info-plist-path",
+    "$WORK/sw/dd/Products/Debug/MacLab.app/Contents/Info.plist"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:17:54Z",
+   "log_sha256": "b055f99834152a8d30bda1ad275470763debab65a25a89f3ed03e42a7c42ad4c",
+   "log_sanitised": true
+  },
+  {
+   "id": "dist-pkg",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/dist.py",
+    "pkg",
+    "$WORK/sw/dd/Products/Debug/MacLab.app",
+    "$WORK/dist/MacLab.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:54Z",
+   "log_sha256": "fc95a8f66d8436ca0c401f870cc5b970a609dda278e544ae017f68900d78f171",
+   "log_sanitised": true
+  },
+  {
+   "id": "dist-dmg",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/dist.py",
+    "dmg",
+    "$WORK/sw/dd/Products/Debug/MacLab.app",
+    "$WORK/dist/MacLab.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:54Z",
+   "log_sha256": "db0dae80079fff982e10306b4c0ba30d4c0cf130e8071f3ae3dfd80b8453c3b5",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-pkg",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/check.py",
+    "$WORK/dist/MacLab.pkg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:55Z",
+   "log_sha256": "eb506ead8e89e4ce14a2cd9d3f461e81e145c504bccc22c20282074c7b0f416b",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-dmg",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/check.py",
+    "$WORK/dist/MacLab.dmg"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:17:55Z",
+   "log_sha256": "43481e48588f70956c31df1794d19217424157942fc10734b23789bb3178d6eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-neg",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-neg",
+    "-swift-version",
+    "6",
+    "-load-plugin-executable",
+    "$BUNDLE/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/macos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:17:55Z",
+   "log_sha256": "ea58a1fad4293f51047247ec9f12e7c2555424674f04c53cf6ab38ad10c72437",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-import",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-neg",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-neg",
+    "-swift-version",
+    "6",
+    "-load-plugin-executable",
+    "$BUNDLE/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/macos-lab/Negative/ios_only_import.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:19:17Z",
+   "log_sha256": "d6bc8f1e4fc43a1ff0d3ff1ad74eab5a53bf44cd08b056d7aa067c3b19e8caf6",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios_only_api-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-load-plugin-executable",
+    "$BUNDLE/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/macos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:19:18Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios_only_import-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-load-plugin-executable",
+    "$BUNDLE/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/macos-lab/Negative/ios_only_import.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:34Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-macos-object-into-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/sw/dd/Intermediates.noindex/MacLab.build/Debug/ShareCore.build/Objects-normal/arm64/CompanionMessage.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/out/neg-link"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:34Z",
+   "log_sha256": "e6febbda954253cdcf89279b6332150a62cf3846c81d369eafb850f49d9c7433",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-gate-27-1",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/sw/gate/arm64",
+    "--platform",
+    "macos",
+    "--floor",
+    "27.1"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "24cc9fbabff48c812bc05a24931ae340da7e15e55ed322a4a6f931e364affbaf",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-bookmark-entitlement/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "a97a396f3a84651d4e226e0dfbcd53f4391b960d25b50c398492acfa6bddb32f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-bookmark-entitlement/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "e233c57f0658b7c5edb9f4215d8d3148eafb50fbb25e9e3ff514d9ecd60bbef1",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "c7834176b5c757443d1de2bec85d10c453cc9d8c19ddf2a37a280f9e5d4deb3c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-bookmark-entitlement/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "71d898d5ccae1d9b4d7714ee871ae98774858c6219cbaf34e2f8ed59f86ffb4f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-bookmark-entitlement/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "737a223ed91b67b0d5d9283b0208e0a63297216113baffd7fcbec61668ed2284",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-bookmark-entitlement",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-bookmark-entitlement/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "eac22e4707016f2ffef45b09277a8dac8d66dfef56721709817d0ae30dec1b4c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-sandbox/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-no-sandbox/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "326a31be6674051c2ffba90b2b8963393da81f8a4410d5a32d1197adc2d30a9a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-sandbox/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-no-sandbox/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "c983de06ec16f8a333567ae538b4b6e3d70fcda9f73d555f86dc3a2f8a97fb77",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-no-sandbox/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "911ac66bd9d4b0f03fbc68a4324af21c9ed6f95de578f3273ef29660c5d92470",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-sandbox/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-no-sandbox/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:35Z",
+   "log_sha256": "61ec33c35ca0fcec6bc97c98feda67b621dea714a5e2cacc8b1c962f84c2e606",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-sandbox/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-no-sandbox/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "91ebe79aec54224e2730320d81579e9ebd5af63da399014bb25e13668f972f0f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-sandbox",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-sandbox/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "8de6f0cf548cc3b4f98f7e1503f64f0e73daf03d93e981f59413c69ca0ae608f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-network-client/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-no-network-client/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "110259a20754c00b5b637da84debb95dc1f8edbac493db7cd49002b026d78ee5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-network-client/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-no-network-client/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "40cb3c7a6be7a93ec14eb261201cdbc3cabe103652f6898fb300733001697d3f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-no-network-client/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "495a3cc7f5183dfcb4a49c6cffd9eb6a466440502c61d23eb767f117262995fb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-network-client/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-no-network-client/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "503a771fa05a024cad7d55aa1db39ac82a84ec8d0ab4d6d3eb8372a85c1d71b9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-no-network-client/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-no-network-client/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "2939fe9a72cc5f222ef9c6f85109d7a4bc8c7f58c11e09cfbdd88f596901a5e9",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-network-client",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-network-client/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:36Z",
+   "log_sha256": "65a054a623185949e7520e854c60cec876dbb180397ba3afc47510d8938b7403",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-keychain-group-without-profile/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "e6b6d17220153c6b3277693666c78a811dd70c5532ccaae2d746885ef5211080",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-keychain-group-without-profile/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "3c94f0a66d73cb69d5c92cc3428d662ecb709030fc1bf0bd285da0a9b73278c5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "448372b6d17c65663539bc72b5df18c33de77294ac7509a814819e795ea2d53f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-keychain-group-without-profile/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "6bca9d2d5c1863b45e20ffa6302775f174728cf6add8672c58f947cb0eae252d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-keychain-group-without-profile/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "bb29023653f272563d543d2baaa582f030328539a69492d73f56f4aa5ad4f002",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-keychain-group-without-profile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-keychain-group-without-profile/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "4f183c1dd27b9406138e36953c88590ebb0e7427661f3c92d40131a3644cdb66",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-tool-without-inherit/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-tool-without-inherit/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "0b5680946138645b3618724f87f891c324a76b6592bd389c89c58b818c816afc",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-tool-without-inherit/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-tool-without-inherit/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "a3712077ff70edae8e35f1d67f31da5c615e4d0b1c7ab5488ae0394b7524c14f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-tool-without-inherit/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "0a5fae98c48fce66ae12517eab5ef549ba5a282f28adc794869767b3ff242842",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-tool-without-inherit/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-tool-without-inherit/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:37Z",
+   "log_sha256": "2eac8a3471b9dbc37eee27297baf1d0a78407899871ed738b955db4a4d61c87e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/mut-ents-tool-without-inherit/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-tool-without-inherit/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "2816d79626584d6de3c7d9a02dbf88382082add651a77251a830c7c69f01513f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tool-without-inherit",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-tool-without-inherit/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "40bd868bde7d2f807fd76374587476f6037069bc04704ba76e77d1cfffc3f88d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-runtime-sign-xpc",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "library",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/XPCService.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.xpc",
+    "$WORK/mut-no-runtime/MacLab.app/Contents/XPCServices/LabXPCService.xpc"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "5dc980a238c876a471945079540b6d17bbc2bd74351aaedd84a268f11c76a05c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-runtime-sign-loginitem",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "library",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/LoginItem.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.loginitem",
+    "$WORK/mut-no-runtime/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "551db67ccc32a9ddc975027e4ec7642c7a14278a5d519b54b032f54d96101c5f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-runtime-sign-plugin",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "library",
+    "--preserve-metadata=entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab.plugin",
+    "$WORK/mut-no-runtime/MacLab.app/Contents/PlugIns/LabPlugIn.bundle"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "a8fd84ed16c0f6737a95fd4d9ec5a9d33dd408a9b327a7337ca383f17ec1f739",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-runtime-sign-tool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "library",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/Tool.entitlements",
+    "--identifier",
+    "lab-helper",
+    "$WORK/mut-no-runtime/MacLab.app/Contents/Helpers/lab-helper"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "9fdddbc499f9797914a945b372b6201dea46a936206887e7037193093c57c254",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-runtime-sign-app",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "library",
+    "--entitlements",
+    "$REPO/examples/macos-lab/Resources/App.entitlements",
+    "--identifier",
+    "uk.co.dynacom.inix.macoslab",
+    "$WORK/mut-no-runtime/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "ff3ad38c665c9bc34b664eb291a798583b36719d58b8cf0c2223dc5cde6bbeb6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-hardened-runtime",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-runtime/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:38Z",
+   "log_sha256": "32f1ecb5ec4a954d10541f187340efbba93a3803119e6399ca3de4f7b9f6e74f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-signature-info-no-runtime",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign_assert.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/mut-no-runtime/MacLab.app/Contents/MacOS/MacLab=$REPO/examples/macos-lab/Resources/App.entitlements"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "f72675abdb1b10b292aa7b364d236bd75fbb7d7454bb0bad830ff4bbcd89bd8c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-standin-unknown-option",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--frobnicate",
+    "$WORK/out/MacLab.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "32521a5ba07fd374d65c3c060b9ba77f0f784389fec309b7d1e0373a9ba9bcf1",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-standin-missing-entitlements",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "runtime",
+    "--entitlements",
+    "$WORK/missing.entitlements",
+    "$WORK/out/MacLab.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "dad2e189d324996aa70188538fd15547f11cf7224c2c4bfd4150eb29b77e4b45",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-standin-bad-options",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "--timestamp=none",
+    "--generate-entitlement-der",
+    "--options",
+    "bogus",
+    "$WORK/out/MacLab.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "58d3075b86b687a54893d3ce2886c3835b157f027c223e13290927d4d7a31996",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-tampered-resource",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-tamper/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources",
+    "--require-signed"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "188daa6cdc0a62836adc251a5eba2ae43cba80bdb3f4bae270c04d3411346d25",
+   "log_sanitised": true
+  },
+  {
+   "id": "adhoc-tamper",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc_tamper.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--work",
+    "$WORK/tamper-work",
+    "$WORK/sw/dd/Products/Debug/MacLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:39Z",
+   "log_sha256": "38e54a978614c7f6208375337432322ec9f7c576b7a7cc0d58cf40bf198af94c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-xpc-wrong-path",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-xpc/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:40Z",
+   "log_sha256": "84b9db25d4e86c41774af4a0bc16540bdf0d6a9a841253fda228ca1748ddac8b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-login-item-wrong-path",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-li/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:40Z",
+   "log_sha256": "9cda5059e813817d196210a50cc707186c80705396c2d0449e6968721d3e603a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-plugin-wrong-path",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-pl/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "78834a031509d0ce8ffd519b344651895282810eaaf0518e5c5a7c52ede4e8ac",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-flat-layout",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-flat/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "6dd28fa691e14717ec2f96a674b7bded8931c2bf2006c70ca2ff96071b5711fe",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-oneslice-extract",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+    "-thin",
+    "arm64",
+    "$WORK/out/MacLab.app/Contents/MacOS/MacLab",
+    "-output",
+    "$WORK/mut-oneslice/MacLab.app/Contents/MacOS/MacLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-single-slice",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-oneslice/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "d6bee53066113164cac43e3ad025b68e4e8cf1e1f7a21c40a8851e03d7a92790",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/out/MacLab.app",
+    "--minos",
+    "99.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "f7d0e66555f498eb2750777bd2069d1c140b6f483e452fe096b499faad92b84c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/out/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "26.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "9833007234cb57085d4f26bc31dcd2e624b2dfdbb63ab2ab6c25541bbfdbe6d0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-exported-uti",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-exported-uti/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "ff25ed9c1a524f09179a732508d3f4c28e0fa5a88dbbe8ed520a6d8f435e6865",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-document-types",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-document-types/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "5ec6593e33f2e7892296720621a48ea2dd1932d46d8b373e15c1793f8933fc23",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-min-system",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/macos-lab/verify.py",
+    "$WORK/mut-no-min-system/MacLab.app",
+    "--minos",
+    "26.0",
+    "--sdk",
+    "27.0",
+    "--entitlements-dir",
+    "$REPO/examples/macos-lab/Resources"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-31T07:20:41Z",
+   "log_sha256": "c535328032d7f341a9674e4e87a9d952fa87ff01bbb761019f033f01c285ffad",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "inspect-sdk-settings-log",
+   "path": "logs/inspect-sdk-settings.log",
+   "sha256": "e3e7b711578ee1643201228d78c49d6c389382f1a8a8dbe08509ded971b70843"
+  },
+  {
+   "id": "universal-MacLab",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/MacOS/MacLab",
+   "sha256": "82af11822fde1260876c519aca7af02125d8b8626a5e9646c5a741ab493bf012"
+  },
+  {
+   "id": "universal-LabXPCService",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService",
+   "sha256": "29d7e669e3b133f323a3968189703516b6bf9a7aad9e7ecc65d4f5208d4fba4d"
+  },
+  {
+   "id": "universal-LabLoginItem",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem",
+   "sha256": "38c3732598e21b10406b3b27a86e6cbdbd0c7ed96e1508aadbed1d748491e95d"
+  },
+  {
+   "id": "universal-lab-helper",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/Helpers/lab-helper",
+   "sha256": "e29dec79ee281c9ea58b70bcf31ddc55a0e09c489569f5008e7e7dcd012fe2cd"
+  },
+  {
+   "id": "universal-LabPlugIn",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/PlugIns/LabPlugIn.bundle/Contents/MacOS/LabPlugIn",
+   "sha256": "bdef769e2bed9787b6ebf1d72fe54999c0767be385330bafeb1b336f415c2f42"
+  },
+  {
+   "id": "arm64-MacLab-gate-exe",
+   "path": "sw/gate/arm64",
+   "sha256": "5635c97acc8160ea47b17800f59efdff4b4df2cbc31c7876af645428ff253eef"
+  },
+  {
+   "id": "x86_64-MacLab-gate-exe",
+   "path": "sw/gate/x86_64",
+   "sha256": "537870b59a573edba5e61ed8bbe567dc65f95ce9edaa51402792065d76d86d4d"
+  },
+  {
+   "id": "main-menu-nib",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/Resources/MainMenu.nib",
+   "sha256": "e482ddeb28d8636932d417dae9e5b738f06b6f3b719cc915cb04f40b8015618a"
+  },
+  {
+   "id": "default-metallib",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/Resources/default.metallib",
+   "sha256": "273956c62217c0bd4145ca9f3b6e8b40a9865e4310077c55abc7e94555c470bf"
+  },
+  {
+   "id": "plist-unsigned",
+   "path": "out/MacLab.app/Contents/Info.plist",
+   "sha256": "52935b78c8cd2ccf7d1f2c7a0c47c614558e1ff9e0fe87ffb8d5671ea532354f"
+  },
+  {
+   "id": "plist-signed",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/Info.plist",
+   "sha256": "52935b78c8cd2ccf7d1f2c7a0c47c614558e1ff9e0fe87ffb8d5671ea532354f"
+  },
+  {
+   "id": "code-resources",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/_CodeSignature/CodeResources",
+   "sha256": "a73b9e5ad6f6d5c1725dfd0e97100d35e523cc707d6f6b3a43314112921300ff"
+  },
+  {
+   "id": "exe-signed",
+   "path": "sw/dd/Products/Debug/MacLab.app/Contents/MacOS/MacLab",
+   "sha256": "82af11822fde1260876c519aca7af02125d8b8626a5e9646c5a741ab493bf012"
+  },
+  {
+   "id": "dist-pkg",
+   "path": "dist/MacLab.pkg",
+   "sha256": "4c0891ba46209d4751f407ee80e4c16a750c8cec1718dad3e4a477ac96a444a9"
+  },
+  {
+   "id": "dist-dmg",
+   "path": "dist/MacLab.dmg",
+   "sha256": "b62bddc8639d9350772e29818993da0c1699cae639a031a25a0137193ef87abc"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "inspect-NSRefreshController",
+    "inspect-NSTextSelectionManager",
+    "inspect-NSToolbarItemGroupRoleTabs",
+    "inspect-NSApplicationPresentationDisableScreenCornerInteractions",
+    "inspect-ASIFCreationConfiguration",
+    "inspect-sdk-settings"
+   ],
+   "output_ids": [
+    "inspect-sdk-settings-log"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "swbuild-sign"
+   ],
+   "output_ids": [
+    "universal-MacLab",
+    "universal-LabXPCService",
+    "universal-LabLoginItem",
+    "universal-lab-helper",
+    "universal-LabPlugIn"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "swbuild-sign",
+    "gate-arm64",
+    "gate-x86_64"
+   ],
+   "output_ids": [
+    "universal-MacLab",
+    "universal-LabXPCService",
+    "universal-LabLoginItem",
+    "universal-lab-helper",
+    "universal-LabPlugIn",
+    "arm64-MacLab-gate-exe",
+    "x86_64-MacLab-gate-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "swbuild-sign"
+   ],
+   "output_ids": [
+    "main-menu-nib",
+    "default-metallib"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "swbuild-sign",
+    "assert-unsigned",
+    "assert-signed",
+    "dist-pkg",
+    "dist-dmg",
+    "check-pkg",
+    "check-dmg"
+   ],
+   "output_ids": [
+    "plist-unsigned",
+    "plist-signed",
+    "dist-pkg",
+    "dist-dmg"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "swbuild-sign",
+    "assert-signed",
+    "assert-signature-info",
+    "embedded-validation-signed"
+   ],
+   "output_ids": [
+    "plist-signed",
+    "code-resources",
+    "exe-signed"
+   ]
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple host; nothing was executed, so no window, menu, document, bookmark, Keychain item, XPC connection, login item registration or plug-in load is verified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the .pkg and .dmg are unsigned installer and image layouts; no Developer ID, notarisation or Gatekeeper evaluation was possible"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-swbuild-no-codesign-standin",
+   "stage": "signing",
+   "description": "a DEVELOPER_DIR without the codesign stand-in must fail Swift Build's CodeSign task",
+   "command_id": "swbuild-sign",
+   "expected_failure": "unable to spawn process",
+   "result": "pass"
+  },
+  {
+   "id": "neg-embedded-validation-tampered",
+   "stage": "signing",
+   "description": "the embedded-binary validation stand-in must reject a login item changed after signing",
+   "command_id": "neg-embedded-validation-tampered",
+   "expected_failure": "the code signature is not valid",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api",
+   "stage": "compile",
+   "description": "SwiftUI navigationBarTitleDisplayMode (iOS only) must not compile for macOS",
+   "command_id": "neg-ios-only-api",
+   "expected_failure": "'navigationBarTitleDisplayMode' is unavailable in macOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-import",
+   "stage": "compile",
+   "description": "import UIKit must not compile for native macOS",
+   "command_id": "neg-ios-only-import",
+   "expected_failure": "no such module 'UIKit'",
+   "result": "pass"
+  },
+  {
+   "id": "ctl-ios_only_api-ios",
+   "stage": "compile",
+   "description": "control: ios_only_api.swift compiles for iOS 27.0, so the macOS failure is platform-specific",
+   "command_id": "ctl-ios_only_api-ios",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "ctl-ios_only_import-ios",
+   "stage": "compile",
+   "description": "control: ios_only_import.swift compiles for iOS 27.0, so the macOS failure is platform-specific",
+   "command_id": "ctl-ios_only_import-ios",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-object-into-ios-link",
+   "stage": "link",
+   "description": "macOS object linked against the iPhoneOS SDK must fail",
+   "command_id": "neg-macos-object-into-ios-link",
+   "expected_failure": "has platform macOS, which is different from target platform iOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-gate-27-1",
+   "stage": "link",
+   "description": "028 gate at floor 27.1 must reject a binary built against SDK 27.0",
+   "command_id": "neg-gate-27-1",
+   "expected_failure": "GATE FAIL",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-bookmark-entitlement",
+   "stage": "signing",
+   "description": "signed without com.apple.security.files.bookmarks.app-scope although the binary calls startAccessingSecurityScopedResource must be rejected",
+   "command_id": "neg-no-bookmark-entitlement",
+   "expected_failure": "security-scoped bookmarks used but no files.bookmarks entitlement",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-sandbox",
+   "stage": "signing",
+   "description": "signed without com.apple.security.app-sandbox must be rejected",
+   "command_id": "neg-no-sandbox",
+   "expected_failure": "com.apple.security.app-sandbox is not true",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-network-client",
+   "stage": "signing",
+   "description": "signed without com.apple.security.network.client although the binary uses URLSession must be rejected",
+   "command_id": "neg-no-network-client",
+   "expected_failure": "com.apple.security.network.client is not true",
+   "result": "pass"
+  },
+  {
+   "id": "neg-keychain-group-without-profile",
+   "stage": "signing",
+   "description": "signed with keychain-access-groups, which needs a provisioning profile must be rejected",
+   "command_id": "neg-keychain-group-without-profile",
+   "expected_failure": "not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tool-without-inherit",
+   "stage": "signing",
+   "description": "helper tool signed without com.apple.security.inherit must be rejected",
+   "command_id": "neg-tool-without-inherit",
+   "expected_failure": "inherit missing on the inheriting tool",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-hardened-runtime",
+   "stage": "signing",
+   "description": "ad hoc signature without the runtime flag must be rejected",
+   "command_id": "neg-no-hardened-runtime",
+   "expected_failure": "ad hoc and hardened runtime flags",
+   "result": "pass"
+  },
+  {
+   "id": "neg-signature-info-no-runtime",
+   "stage": "signing",
+   "description": "print-signature-info assertion must reject a bundle signed without --options runtime",
+   "command_id": "neg-signature-info-no-runtime",
+   "expected_failure": "lack RUNTIME",
+   "result": "pass"
+  },
+  {
+   "id": "neg-standin-unknown-option",
+   "stage": "signing",
+   "description": "the codesign stand-in must fail on an option it does not implement",
+   "command_id": "neg-standin-unknown-option",
+   "expected_failure": "unsupported option --frobnicate",
+   "result": "pass"
+  },
+  {
+   "id": "neg-standin-missing-entitlements",
+   "stage": "signing",
+   "description": "the codesign stand-in must fail when the entitlements file is missing",
+   "command_id": "neg-standin-missing-entitlements",
+   "expected_failure": "entitlements file not found",
+   "result": "pass"
+  },
+  {
+   "id": "neg-standin-bad-options",
+   "stage": "signing",
+   "description": "the codesign stand-in must fail on --options values Apple's codesign does not take (bogus)",
+   "command_id": "neg-standin-bad-options",
+   "expected_failure": "unsupported --options value",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tampered-resource",
+   "stage": "signing",
+   "description": "a sealed resource changed after signing must be rejected",
+   "command_id": "neg-tampered-resource",
+   "expected_failure": "sealed file changed: Resources/MainMenu.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-tamper-slice0",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the tamper-slice0 tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "slice 0: executable pages differ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-tamper-slice1",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the tamper-slice1 tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "slice 1: executable pages differ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-tamper-info",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the tamper-info tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "Info slot differs",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-tamper-coderesources",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the tamper-coderesources tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "Resources slot differs",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-tamper-resource",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the tamper-resource tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "sealed file changed: Resources/MainMenu.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-added-file",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the added-file tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "files not sealed",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-bundle-slice1",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-bundle-slice1 tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "slice 1: executable pages differ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-bundle-info",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-bundle-info tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "Info slot differs",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-bundle-removed",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-bundle-removed tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-bundle-resigned",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-bundle-resigned tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-helper-slice0",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-helper-slice0 tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "slice 0: executable pages differ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-helper-resigned",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-helper-resigned tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "nested code changed or re-signed: Helpers/lab-helper",
+   "result": "pass"
+  },
+  {
+   "id": "neg-adhoc-nested-unsealed-bundle",
+   "stage": "signing",
+   "description": "adhoc.py must reject the signed app after the nested-unsealed-bundle tamper",
+   "command_id": "adhoc-tamper",
+   "expected_failure": "files not sealed",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xpc-wrong-path",
+   "stage": "packaging",
+   "description": "XPC service in Contents/Resources instead of Contents/XPCServices must be rejected",
+   "command_id": "neg-xpc-wrong-path",
+   "expected_failure": "sits in Contents/XPCServices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-login-item-wrong-path",
+   "stage": "packaging",
+   "description": "login item in Contents/Helpers instead of Contents/Library/LoginItems must be rejected",
+   "command_id": "neg-login-item-wrong-path",
+   "expected_failure": "sits in Contents/Library/LoginItems",
+   "result": "pass"
+  },
+  {
+   "id": "neg-plugin-wrong-path",
+   "stage": "packaging",
+   "description": "plug-in in Contents/Resources instead of Contents/PlugIns must be rejected",
+   "command_id": "neg-plugin-wrong-path",
+   "expected_failure": "sits in Contents/PlugIns",
+   "result": "pass"
+  },
+  {
+   "id": "neg-flat-layout",
+   "stage": "packaging",
+   "description": "iOS-style flat bundle asserted as a macOS bundle must be rejected",
+   "command_id": "neg-flat-layout",
+   "expected_failure": "Contents/Info.plist exists",
+   "result": "pass"
+  },
+  {
+   "id": "neg-single-slice",
+   "stage": "link",
+   "description": "app executable with only the arm64 slice must be rejected",
+   "command_id": "neg-single-slice",
+   "expected_failure": "slices are",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos",
+   "stage": "link",
+   "description": "bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos",
+   "expected_failure": "minos 99.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk",
+   "stage": "link",
+   "description": "bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk",
+   "expected_failure": "sdk 26.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-exported-uti",
+   "stage": "packaging",
+   "description": "Info.plist without UTExportedTypeDeclarations must be rejected",
+   "command_id": "neg-no-exported-uti",
+   "expected_failure": "every UTI is exported",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-document-types",
+   "stage": "packaging",
+   "description": "Info.plist without CFBundleDocumentTypes must be rejected",
+   "command_id": "neg-no-document-types",
+   "expected_failure": "lists at least two document types",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-min-system",
+   "stage": "packaging",
+   "description": "Info.plist without LSMinimumSystemVersion must be rejected",
+   "command_id": "neg-no-min-system",
+   "expected_failure": "LSMinimumSystemVersion",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "appkit-refresh",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appkit-refresh",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "appkit-textselection",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appkit-textselection",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "appkit-toolbar-role",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appkit-toolbar-role",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "appkit-hotcorners",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appkit-hotcorners",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "diskimagekit",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "diskimagekit",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "diskimagekit",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "nsmenu",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "nsmenu",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "nsmenu",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "sandbox-bookmarks",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "sandbox-bookmarks",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "sandbox-bookmarks",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "hardened-runtime",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "hardened-runtime",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "xpc",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "xpc",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "xpc",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "xpc",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "servicemanagement",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "servicemanagement",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "servicemanagement",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "servicemanagement",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "arm64e-rosetta-intel",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "arm64e-rosetta-intel",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "arm64e-rosetta-intel",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "A universal (arm64 and x86_64) macOS app of examples/macos-lab linking ShareCore, built against the stable (Xcode 27.1 image) SDKs with deployment target 26.0, was built by Swift Build (swbuild, patches 0001 to 0008, with the DEVELOPER_DIR stand-ins) with an XPC service, login item, tool and plug-in embedded and signed ad hoc by its CodeSign tasks with the hardened-runtime flag and sandbox entitlements, wrapped in .pkg and .dmg, and passed the Mach-O, Info.plist, entitlement and bundle assertions and the 028 gate: {'arm64': True, 'x86_64': True, 'gate': {'arm64': True, 'x86_64': True}, 'signed': True, 'dist': True}. 42 negative and control tests. Nothing was executed."
+ }
+}

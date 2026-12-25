@@ -1,0 +1,552 @@
+{
+ "schema": "inix-553-watchkit-stub-v1",
+ "lanes": {
+  "26": {
+   "xcode": "Xcode 26.0",
+   "cells": {
+    "watchsimulator-adhoc": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "1c4df8f4e310f69ed2220230d876a28567fd933d8ad28f35bda6046c509ee9df",
+       "xcode": "8741e8d87df0a17c3562db51b7af4059b01e66e01d68b34be0bdb2530b92859e",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "f7c56ca738fee3adf7fb5fd9eeda9c90298e87fe56d8add556724f78015b022e",
+       "xcode": "5c2a1dd5cfa6f869f3ce217ecd2d1ec1bc90a98ad73cb9f7645b2ab58aca5bbc",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "ab884984e92d973fa9138b0f0da550357f75b57509e0d702229e16e0c83cd5d3",
+       "xcode": "ab741f3038db98050cefd8a4fa8b79439362957387dcf9dacb5ce675e7d30745",
+       "reason": "the extension binary and its ad hoc signature"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/_CodeSignature/CodeResources",
+       "linux": "9bae404e8fa45b1410f73cddcbf220cbaa81cfbb6307e837a4c391d96c4a3ea3",
+       "xcode": "80f91ebf546ec60ec4cecc4580e7a46060d4bcc172b5cca1fdb153aa641ef816",
+       "reason": "seals Info.plist, which differs in host keys"
+      },
+      {
+       "path": "./WatchApp",
+       "linux": "549c63445b9399cfe5fd690d6dba11d357e8a39449e134157cebe0206e472723",
+       "xcode": "38c274d32552479df52f1a740e25dab5dc8fd25818e256fa5510d139047c79a8",
+       "reason": "ad hoc signature of the main executable: rcodesign, not Apple codesign; the CodeDirectory hashes the sealed resources, which differ"
+      },
+      {
+       "path": "./_CodeSignature/CodeResources",
+       "linux": "db944afa014601553813cfbdeaa71082d6af1ea89e9982a5f7b396af8e0c4c39",
+       "xcode": "a3bd5c261e6e71ef0bcf4582ff0d2522f4d3128d9c89f0a3b7b3c7106bd6bbaa",
+       "reason": "seals the extension's bytes, which differ (see WatchExt)"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": false,
+     "linux_stub": [
+      "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122"
+     ],
+     "xcode_stub": [
+      "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122"
+     ],
+     "n_paths": 14,
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "watchsimulator-unsigned": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "1c4df8f4e310f69ed2220230d876a28567fd933d8ad28f35bda6046c509ee9df",
+       "xcode": "8741e8d87df0a17c3562db51b7af4059b01e66e01d68b34be0bdb2530b92859e",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "f7c56ca738fee3adf7fb5fd9eeda9c90298e87fe56d8add556724f78015b022e",
+       "xcode": "5c2a1dd5cfa6f869f3ce217ecd2d1ec1bc90a98ad73cb9f7645b2ab58aca5bbc",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "598663686f9c0d817d15310e408eb9df109acf87be25f1aefcca8dba8f533699",
+       "xcode": "6e0ce7e88a2921bb02686f46cac36d63d82dc6f691b7366dd89b1397bb42ff88",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (code, LC_UUID, linker version); out of scope of the stub copy"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": true,
+     "linux_stub": [
+      "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122"
+     ],
+     "xcode_stub": [
+      "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122"
+     ],
+     "n_paths": 10,
+     "xcode_stub_bytes_sha256": "61bbeba4bbfdd079d7b05fbeaa953770e0b13cb3c51d848c89a6e9588d615122",
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "watchos-adhoc": {
+     "linux_status": "refused",
+     "xcode_rc": "rc=65",
+     "sdk_stub": "bceba4453b00b905dbf6fecf1c1bdc30e3f1c64bc6a02081f8826b7b5c0beefc",
+     "verdict": "both-refused",
+     "xcode_diagnostics": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux_reason": "to_pif: refused: an ad hoc watchOS device build, as Xcode refuses it: \"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor. | \"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+     "reason": "Xcode refuses an ad hoc (CODE_SIGN_IDENTITY=-) device build of a watchOS app, Debug and Release (3.INIX-567, oracle567.sh section B). Since 3.INIX-567 to_pif.py refuses it on Linux with Xcode's message; the stub bytes are compared in the unsigned device cell"
+    },
+    "watchos-unsigned": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "bceba4453b00b905dbf6fecf1c1bdc30e3f1c64bc6a02081f8826b7b5c0beefc",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "84a9f2300f630c4476d5ceb4d999a0191f3815fbf766c8e3c8b03bc38dcba3e2",
+       "xcode": "d826365cb99ffaafb17ecab150f4d9d4d2da4a1984cd7dc00190abfa3114687a",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "32caa777677a583f686a83feb6f2e4112617ab3225b00a34e1b4dfad06f07c4f",
+       "xcode": "16d45f98c0860b7790fa3f6041e8aa52457c96aaf17b28a10060ad7f5982ea14",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "c0ef7807da5f78375ed4bd918e980f668ad2e4fc6c619de1fa342e03b2a6bd79",
+       "xcode": "f943ae140d79fd543da902860ef913ffa70a335403110eca2c61da5b8df9c223",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (code, LC_UUID, linker version); out of scope of the stub copy"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": true,
+     "linux_stub": [
+      "24c19f90805995794ece30a3163facb955bae039f4e0d44300774bdb326310c3"
+     ],
+     "xcode_stub": [
+      "24c19f90805995794ece30a3163facb955bae039f4e0d44300774bdb326310c3"
+     ],
+     "n_paths": 10,
+     "xcode_stub_bytes_sha256": "24c19f90805995794ece30a3163facb955bae039f4e0d44300774bdb326310c3",
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    }
+   },
+   "lipo_probes": {
+    "arm64,arm64_32@watchos": {
+     "xcode": "580897be5a357841ae8d4fd6e8df80a95aaa9ff39f5883b88ec93ebe2546c819",
+     "linux": "580897be5a357841ae8d4fd6e8df80a95aaa9ff39f5883b88ec93ebe2546c819",
+     "equal": true
+    },
+    "arm64,arm64e,arm64_32@watchos": {
+     "xcode": "9694879c32fbbdeb283bc08a99ec2add1ac49998685c7cdd9297e6f71bc993c9",
+     "linux": "9694879c32fbbdeb283bc08a99ec2add1ac49998685c7cdd9297e6f71bc993c9",
+     "equal": true
+    },
+    "arm64_32,arm64@watchos": {
+     "xcode": "580897be5a357841ae8d4fd6e8df80a95aaa9ff39f5883b88ec93ebe2546c819",
+     "linux": "580897be5a357841ae8d4fd6e8df80a95aaa9ff39f5883b88ec93ebe2546c819",
+     "equal": true
+    },
+    "arm64_32,arm64e@watchos": {
+     "xcode": "7c682ae3a87a63f6648302de4b6f62a0dd397bc6f083e8d33049f393033756e3",
+     "linux": "7c682ae3a87a63f6648302de4b6f62a0dd397bc6f083e8d33049f393033756e3",
+     "equal": true
+    },
+    "arm64,x86_64@watchsimulator": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    },
+    "x86_64,arm64@watchsimulator": {
+     "xcode": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "linux": "c78aa8c94635e234577656309b302709759ff6cc0a834e6d63ec9321833a88e6",
+     "equal": true
+    }
+   }
+  },
+  "27": {
+   "xcode": "Xcode 27.0",
+   "cells": {
+    "watchsimulator-adhoc": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "2136cff9aa7bca83a6ef89769562f60727a35e652677dbc8a8791838b1b81a1c",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "fd8c736ab822a8e4ca35371971eab07cef3d11da684bc4d7a1a1916dcea78f11",
+       "xcode": "08ccb39c4d3504eeae74cfa1d13c7dcaad8fdbff7c0a168c91691db39b1a8edd",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "c1e17283ecc44eed68f18a3f6f11150d13ea50c40d30d9c68f7cbaeefbfaeaf6",
+       "xcode": "75cdb4aeabb062826b00ae536df43366ed3867cfac7ffc9c13261c749a1725ff",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "a5c33fe529dacf5f087e8bc66ff84fb21619964c47f331d82a44c1ed85b4f5a6",
+       "xcode": "d78137ca27d9c773c5355118a04dca7e3900a59d73519a3c30de670b58bc57ac",
+       "reason": "the extension binary and its ad hoc signature"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/_CodeSignature/CodeResources",
+       "linux": "356d7f160cf69212142c917d70338841fa69fbe27221edcdef8f0be04ee46d69",
+       "xcode": "3207e560ebbf4e776acf80331e5776b7c6d61da5bb4d0a097e59fa99a0de983b",
+       "reason": "seals Info.plist, which differs in host keys"
+      },
+      {
+       "path": "./WatchApp",
+       "linux": "be09931f8bb4709a691a478537fba229d7de20d4c18104350a71d3c9258c4a7b",
+       "xcode": "cb47170de0868c9497efb98dd6be2d0be5c2ad0fcde2976c9ff4bfaab4038449",
+       "reason": "ad hoc signature of the main executable: rcodesign, not Apple codesign; the CodeDirectory hashes the sealed resources, which differ"
+      },
+      {
+       "path": "./_CodeSignature/CodeResources",
+       "linux": "139445773a92452d5b7e38abaa0b22b46e8c2842fd4a5cc4169957c889408a06",
+       "xcode": "4e98471e86116ed2acbe5de99b1e389d2ab5df8d06c920cb5fbf8bfabc87cd66",
+       "reason": "seals the extension's bytes, which differ (see WatchExt)"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": false,
+     "linux_stub": [
+      "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c"
+     ],
+     "xcode_stub": [
+      "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c"
+     ],
+     "n_paths": 14,
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "watchsimulator-unsigned": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "2136cff9aa7bca83a6ef89769562f60727a35e652677dbc8a8791838b1b81a1c",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "fd8c736ab822a8e4ca35371971eab07cef3d11da684bc4d7a1a1916dcea78f11",
+       "xcode": "08ccb39c4d3504eeae74cfa1d13c7dcaad8fdbff7c0a168c91691db39b1a8edd",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "c1e17283ecc44eed68f18a3f6f11150d13ea50c40d30d9c68f7cbaeefbfaeaf6",
+       "xcode": "75cdb4aeabb062826b00ae536df43366ed3867cfac7ffc9c13261c749a1725ff",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "a59a3670703e18233824bcea0107e718b23ef16963711b2145d737e9334e2fa1",
+       "xcode": "8d472fc2ae5d7809a2870899fcd1a11211adaf47d8733de6e8e4a7708373bf3a",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (code, LC_UUID, linker version); out of scope of the stub copy"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": true,
+     "linux_stub": [
+      "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c"
+     ],
+     "xcode_stub": [
+      "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c"
+     ],
+     "n_paths": 10,
+     "xcode_stub_bytes_sha256": "1e83f2acb80cfbccc7190119ddb919a33eb2610342e51cf52ff5aea104d0409c",
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    },
+    "watchos-adhoc": {
+     "linux_status": "refused",
+     "xcode_rc": "rc=65",
+     "sdk_stub": "84524e04eda6482dd162a8b0c7d3670c0ee617729e85ed75c4494b9604c0f6e6",
+     "verdict": "both-refused",
+     "xcode_diagnostics": [
+      "\"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+      "\"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor."
+     ],
+     "linux_reason": "to_pif: refused: an ad hoc watchOS device build, as Xcode refuses it: \"WatchApp\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor. | \"WatchExt\" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.",
+     "reason": "Xcode refuses an ad hoc (CODE_SIGN_IDENTITY=-) device build of a watchOS app, Debug and Release (3.INIX-567, oracle567.sh section B). Since 3.INIX-567 to_pif.py refuses it on Linux with Xcode's message; the stub bytes are compared in the unsigned device cell"
+    },
+    "watchos-unsigned": {
+     "linux_status": "built",
+     "xcode_rc": "rc=0",
+     "sdk_stub": "84524e04eda6482dd162a8b0c7d3670c0ee617729e85ed75c4494b9604c0f6e6",
+     "paths": {
+      "only_linux": [],
+      "only_xcode": [],
+      "kind_differs": []
+     },
+     "bytes_differ": [
+      {
+       "path": "./Info.plist",
+       "linux": "4047bf5ef4b3301891a54a4054ab313340c4ec24fdca7716050ca87f9fdbf448",
+       "xcode": "6eb127ed59b50c0507f6ff50729d2f3ece610a1c4cc3b6c6c1787321a4d04924",
+       "reason": "the app Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/Info.plist",
+       "linux": "48286e7bf16e82ce484c8162fef8faf6fafc99a9b9d379562f390b4ee10e4c14",
+       "xcode": "1f27b2642a7085028b71dea37b8fd6d2f540a205407185cb5a9549e74b1283f0",
+       "reason": "the extension Info.plist: DT* keys and BuildMachineOSBuild come from the build host (compared key by key in the report)"
+      },
+      {
+       "path": "./PlugIns/WatchExt.appex/WatchExt",
+       "linux": "39c6c7f2e5444ec7a163299319df1fc7e66abac475936e2a0fdd4cc692df16db",
+       "xcode": "acbabf377fe09e8098943ff12fc65c62860ea1b7adc1788b82b2af346d475ba8",
+       "reason": "the extension binary: Linux swiftc and ld64.lld, not Apple's swiftc and ld (code, LC_UUID, linker version); out of scope of the stub copy"
+      }
+     ],
+     "stub_equal": true,
+     "main_equal": true,
+     "linux_stub": [
+      "9c90e62e8d861c09ac416fbaa04fed3d4f8fe7bae4c1edfa322df698dd19f08e"
+     ],
+     "xcode_stub": [
+      "9c90e62e8d861c09ac416fbaa04fed3d4f8fe7bae4c1edfa322df698dd19f08e"
+     ],
+     "n_paths": 10,
+     "xcode_stub_bytes_sha256": "9c90e62e8d861c09ac416fbaa04fed3d4f8fe7bae4c1edfa322df698dd19f08e",
+     "Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "ext-Info_keys_differ": {
+      "BuildMachineOSBuild": [
+       null,
+       "25F71"
+      ]
+     },
+     "info_gaps": [
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      },
+      {
+       "key": "BuildMachineOSBuild",
+       "file": "ext-Info_keys_differ",
+       "linux": null,
+       "xcode": "25F71",
+       "reason": "the macOS build of the build host; Xcode alone writes it (as in 3.INIX-537)"
+      }
+     ],
+     "verdict": "equal"
+    }
+   },
+   "lipo_probes": {
+    "arm64,arm64_32@watchos": {
+     "xcode": "5d3def395b28d339f7640247cb3e03e8050858f89fd3783b466142ba27abea95",
+     "linux": "5d3def395b28d339f7640247cb3e03e8050858f89fd3783b466142ba27abea95",
+     "equal": true
+    },
+    "arm64,arm64e,arm64_32@watchos": {
+     "xcode": "84524e04eda6482dd162a8b0c7d3670c0ee617729e85ed75c4494b9604c0f6e6",
+     "linux": "84524e04eda6482dd162a8b0c7d3670c0ee617729e85ed75c4494b9604c0f6e6",
+     "equal": true
+    },
+    "arm64_32,arm64@watchos": {
+     "xcode": "5d3def395b28d339f7640247cb3e03e8050858f89fd3783b466142ba27abea95",
+     "linux": "5d3def395b28d339f7640247cb3e03e8050858f89fd3783b466142ba27abea95",
+     "equal": true
+    },
+    "arm64_32,arm64e@watchos": {
+     "xcode": "042dc047f35e387b50037a4246ab9654dd994e2947ece09bf2904a9a1cfb4c48",
+     "linux": "042dc047f35e387b50037a4246ab9654dd994e2947ece09bf2904a9a1cfb4c48",
+     "equal": true
+    },
+    "arm64,x86_64@watchsimulator": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    },
+    "x86_64,arm64@watchsimulator": {
+     "xcode": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "linux": "237cdf3abb611f8f76e1af69d94765811672c62aa15a618cb5535cdefd1e7d8f",
+     "equal": true
+    }
+   }
+  }
+ },
+ "gate": "pass"
+}

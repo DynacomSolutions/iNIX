@@ -1,0 +1,15 @@
+WARNING: radv is not a conformant Vulkan implementation, testing use only.
+DEVICE iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)) coopmat=1
+APPLE fx_mma_hh chain d = a * b + c: same 2048 of 2048, largest difference 0 ULP
+APPLE fx_mma_hh chain e = a * b: same 2048 of 2048, largest difference 0 ULP
+APPLE fx_mma_hh coopmat d = a * b + c: same 2033 of 2048, largest difference 4 ULP
+APPLE fx_mma_hh coopmat e = a * b: same 2048 of 2048, largest difference 0 ULP
+ROUND fx644_round_hf chain: 4194304 elements, equal to Apple's chain 4194304 (100.00%), largest difference 0 ULP; equal to the exactly rounded sum 2237439 (53.34%)
+ROUND fx644_round_hf coopmat: 4194304 elements, equal to Apple's chain 2148450 (51.22%), largest difference 851968 ULP; equal to the exactly rounded sum 2567415 (61.21%)
+ROUND fx644_round_hf reference: Apple's chain equals the exactly rounded sum on 2237439 (53.34%)
+ROUND fx644_round_hh chain: 4194304 elements, equal to Apple's chain 4194304 (100.00%), largest difference 0 ULP; equal to the exactly rounded sum 4193568 (99.98%)
+ROUND fx644_round_hh coopmat: 4194304 elements, equal to Apple's chain 4193510 (99.98%), largest difference 5 ULP; equal to the exactly rounded sum 4193761 (99.99%)
+ROUND fx644_round_hh reference: Apple's chain equals the exactly rounded sum on 4193568 (99.98%)
+BENCH chain: 8192 simdgroups, n=256 17.750 ms, n=4096 276.211 ms, 62914560 8x8x8 multiply-accumulates, 0.24 G/s
+BENCH coopmat: 8192 simdgroups, n=256 8.930 ms, n=4096 134.075 ms, 62914560 8x8x8 multiply-accumulates, 0.50 G/s
+SPEEDUP coopmat over chain: 2.07x

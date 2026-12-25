@@ -1,0 +1,30 @@
+# realitytool oracle output, reference only (7.INIX-249). mac-vm-apple, Xcode 26.0 (17A324), runs 39648634892, 39657237172, 39670291806
+command: xcrun realitytool compile examples/visionos-lab/Assets.rkassets --output-reality out/Scene.reality --platform xros --deployment-target 26.0
+reality: 98943 bytes sha256 cbf699a42452a775eda3ff68b6c122a768a0e27a718b337ce85fa70b11db5225
+--- local file headers (name, method, compressed, uncompressed)
+assets/Scene_0.compiledscene method=0x8063 csize=385 usize=577 extra=56 at=0
+assets/Material_0.compiledmaterial method=0x8063 csize=332 usize=306 extra=56 at=547
+assets/Mesh_0.compiledmesh method=0x63 csize=92020 usize=317861 extra=56 at=1047
+assetMap.json method=0x0 csize=692 usize=692 extra=56 at=93179
+header.json method=0x0 csize=224 usize=224 extra=56 at=93970
+.align/ method=0x0 csize=0 usize=0 extra=3976 at=94291
+--- stored entries header.json and assetMap.json
+== header.json
+{"versionInfo":{"id":"com.apple.RealityKit","frameworkVersion":"403.0.26.7.7","originPlatform":"RealityFilePlatformVisionOS"},"minVersion":15,"metadata":{},"targetPlatform":"RealityFilePlatformAll","restrictedSeedVersion":0}
+== assetMap.json
+{"scenes":[{"fileName":"Scene_0.compiledscene","sceneName":"Scene.usda","sceneIdentifier":null,"sceneCompatibilityVariants":[]}],"assets":[{"fileNames":["Scene_0.compiledscene"],"internalDependencies":[1,2],"label":"Scene.usda","metadata":{}},{"fileNames":["Material_0.compiledmaterial"],"internalDependencies":[],"label":null,"metadata":{"cdm:primpath":"/Root/Ball","Engine/RE-debugName":"/Root/Ball"}},{"fileNames":["Mesh_0.compiledmesh"],"internalDependencies":[],"label":null,"metadata":{"cdm:primpath":"/Root/Ball","Engine/RE-debugName":"/Root/Ball"}}],"certifiedFreeOfChangeSceneActions":true,"configurationSetNames":[],"configurationEntryDescriptors":[],"defaultConfigurationNames":[]}
+=====BEGIN load=====
+exit 0
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+=== load out/Scene.usdz
+ [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+=== load out/Scene.reality
+Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+
+=====END load=====

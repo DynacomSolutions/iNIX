@@ -1,0 +1,38 @@
+ios build rc=0
+ios assertions ok
+ios tasks ran
+sim build rc=0
+sim assertions ok
+sim tasks ran
+mac build rc=0
+mac assertions ok
+mac tasks ran
+tv build rc=0
+tv assertions ok
+tv tasks ran
+vision build rc=0
+vision assertions ok
+vision tasks ran
+many build rc=0 in 46.49 s
+many assertions ok
+all 38 wine runs offline ok
+neg-syntax build rc=1
+neg-syntax ok
+neg-nowine build rc=1
+neg-nowine ok
+neg-noinstaller build rc=1
+neg-noinstaller ok
+neg-wronginstaller build rc=1
+neg-wronginstaller ok
+direct-ios build rc=0
+direct-ios assertions ok
+direct-iossimulator build rc=0
+direct-iossimulator assertions ok
+direct-macos build rc=0
+direct-macos assertions ok
+direct-tvos build rc=0
+direct-tvos assertions ok
+direct-visionos build rc=0
+direct-visionos assertions ok
+direct-neg ok
+spm legs SKIPPED (SWIFT_BUILD_BIN not set or not executable)

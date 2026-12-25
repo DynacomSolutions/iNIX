@@ -1,0 +1,18 @@
++ bash -c D=$(xcode-select -p); find "$D/.." -maxdepth 6 \( -iname "*IBAppleTV*" -o -iname "*IBCocoaTouch*" -o -iname "*IBTVOS*" -o -iname "*InterfaceBuilder*.ibplugin" -o -iname "*.ibplugin" \) 2>/dev/null | head -80
+/Volumes/Xcode/Xcode.app/Contents/Developer/../Frameworks/IBCocoaTouchToolFoundation.framework
+/Volumes/Xcode/Xcode.app/Contents/Developer/../Frameworks/IBCocoaTouchToolFoundation.framework/IBCocoaTouchToolFoundation
+/Volumes/Xcode/Xcode.app/Contents/Developer/../Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchCoreData.classdescriptions
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchEventConnectionOptionsController.nib
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchFoundation.classdescriptions
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchLibrary.nib
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchObjectLibraryAsset.classdescriptions
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchPlugin.classdescriptions
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchPluginDefaults.plist
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchStoryboardEmbedSegue.inspector
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchStoryboardRelationshipSegue.inspector
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchStoryboardSegue.inspector
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IBCocoaTouchStoryboardUnwindSegue.inspector
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSIntegration.ideplugin/Contents/Resources/IBCocoaTouchDocument.inspector
+/Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSIntegration.ideplugin/Contents/Resources/IBCocoaTouchiOSOnly.classdescriptions
+exit=0

@@ -1,0 +1,136 @@
+=== INIX-661 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk
+27.0
+In file included from scripts/darwinuser/fixtures/nslog661.c:6:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:9:
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:650:1: error: expected identifier or '('
+  650 | @class NSString, Protocol;
+      | ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:652:9: error: unknown type name 'NSString'
+  652 | typedef NSString * NSExceptionName NS_TYPED_EXTENSIBLE_ENUM;
+      |         ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:654:9: error: unknown type name 'NSString'
+  654 | typedef NSString * NSRunLoopMode NS_TYPED_EXTENSIBLE_ENUM;
+      |         ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:660:19: error: unknown type name 'NSString'
+  660 | FOUNDATION_EXPORT NSString *NSStringFromSelector(SEL aSelector);
+      |                   ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:665:44: error: unknown type name 'NSString'
+  665 | FOUNDATION_EXPORT SEL NSSelectorFromString(NSString *aSelectorName);
+      |                                            ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:671:19: error: unknown type name 'NSString'
+  671 | FOUNDATION_EXPORT NSString *NSStringFromClass(Class aClass);
+      |                   ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:676:53: error: unknown type name 'NSString'
+  676 | FOUNDATION_EXPORT Class _Nullable NSClassFromString(NSString *aClassName);
+      |                                                     ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:682:19: error: unknown type name 'NSString'
+  682 | FOUNDATION_EXPORT NSString *NSStringFromProtocol(Protocol *proto) API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0));
+      |                   ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:687:61: error: unknown type name 'NSString'
+  687 | FOUNDATION_EXPORT Protocol * _Nullable NSProtocolFromString(NSString *namestr) API_AVAILABLE(macos(10.5), ios(2.0), watchos(2.0), tvos(9.0));
+      |                                                             ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:701:30: error: unknown type name 'NSString'
+  701 | FOUNDATION_EXPORT void NSLog(NSString *format, ...) NS_FORMAT_FUNCTION(1,2) NS_NO_TAIL_CALL;
+      |                              ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:701:53: error: format argument not a string type
+  701 | FOUNDATION_EXPORT void NSLog(NSString *format, ...) NS_FORMAT_FUNCTION(1,2) NS_NO_TAIL_CALL;
+      |                              ~~~~~~~~~~~~~~~~       ^                  ~
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:94:49: note: expanded from macro 'NS_FORMAT_FUNCTION'
+   94 |         #define NS_FORMAT_FUNCTION(F,A) __attribute__((format(__NSString__, F, A)))
+      |                                                        ^                    ~
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:707:31: error: unknown type name 'NSString'
+  707 | FOUNDATION_EXPORT void NSLogv(NSString *format, va_list args) NS_FORMAT_FUNCTION(1,0) NS_NO_TAIL_CALL;
+      |                               ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:707:63: error: format argument not a string type
+  707 | FOUNDATION_EXPORT void NSLogv(NSString *format, va_list args) NS_FORMAT_FUNCTION(1,0) NS_NO_TAIL_CALL;
+      |                               ~~~~~~~~~~~~~~~~                ^                  ~
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObjCRuntime.h:94:49: note: expanded from macro 'NS_FORMAT_FUNCTION'
+   94 |         #define NS_FORMAT_FUNCTION(F,A) __attribute__((format(__NSString__, F, A)))
+      |                                                        ^                    ~
+In file included from scripts/darwinuser/fixtures/nslog661.c:6:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:11:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSArray.h:5:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObject.h:7:
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSZone.h:9:1: error: expected identifier or '('
+    9 | @class NSString;
+      | ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSZone.h:24:63: error: unknown type name 'NSString'
+   24 | FOUNDATION_EXPORT void NSSetZoneName(NSZone * _Nullable zone, NSString *name)NS_SWIFT_UNAVAILABLE("Zone-based memory management is unavailable");
+      |                                                               ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSZone.h:26:19: error: unknown type name 'NSString'
+   26 | FOUNDATION_EXPORT NSString *NSZoneName(NSZone * _Nullable zone) NS_SWIFT_UNAVAILABLE("Zone-based memory management is unavailable");
+      |                   ^
+In file included from scripts/darwinuser/fixtures/nslog661.c:6:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/Foundation.h:11:
+In file included from /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSArray.h:5:
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObject.h:9:1: error: expected identifier or '('
+    9 | @class NSInvocation, NSMethodSignature, NSCoder, NSString, NSEnumerator;
+      | ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObject.h:10:1: error: expected identifier or '('
+   10 | @class Protocol;
+      | ^
+/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk/System/Library/Frameworks/Foundation.framework/Headers/NSObject.h:29:1: error: expected identifier or '('
+   29 | @protocol NSCopying
+      | ^
+fatal error: too many errors emitted, stopping now [-ferror-limit=]
+20 errors generated.
+build exit 1 -> /tmp/nslog661
+/tmp/nslog661: cannot open `/tmp/nslog661' (No such file or directory)
+--- entitlements/signature of the test binary (what csops op 7/16 would return)
+/tmp/nslog661: No such file or directory
+/tmp/nslog661: No such file or directory
+udid EC237EAD-3E0F-41C7-BF78-75D0505067F2
+bootstatus exit 0
+=== INIX-661 SPAWN DEFAULT (does NSLog reach the spawn stderr?)
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+spawn exit 111
+Process spawn via launchd failed.
+=== INIX-661 SPAWN OS_ACTIVITY_DT_MODE=1
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+spawn exit 111
+Process spawn via launchd failed.
+=== INIX-661 SPAWN OS_ACTIVITY_MODE=disable
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+spawn exit 111
+Process spawn via launchd failed.
+=== INIX-661 LOGD PROCESSES
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+1996	0	com.apple.modelcatalogd
+1848	0	com.apple.syslogd
+-	0	com.apple.logd_reporter
+ 1831  1827 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+ 1848  1827 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+ 1889  1827 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 1906  1827 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 1996  1827 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+=== INIX-661 UNIFIED LOG (did the two lines land in logd?)
+An error was encountered processing the command (domain=com.apple.CoreSimulator.LaunchdSimError, code=111):
+Process spawn via launchd failed.
+Underlying error (domain=SimXPCErrorDomain, code=111):
+	Invalid or missing Program/ProgramArguments
+Timestamp               Ty Process[PID:TID]
+2026-11-02 22:06:39.999 Df log[2406:3278] [com.apple.log:] log run noninteractively, parent: 2403 (bash), args: 'log' 'show' '--last' '2m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "nslog-661" OR eventMessage CONTAINS "oslog-661"'
+=== INIX-661 SYSCALL/MACH PATTERN (best effort; needs SIP-relaxed runner)
+--- ktrace fallback
+=== INIX-661 LOGD SERVICE NAME (what os_log connects to)
+		    1906      - 	com.apple.logd_helper
+		    1831      - 	com.apple.logd
+		  0x7f0f    M   A   com.apple.logd.events
+		  0x7e03    M   A   com.apple.logd
+		 0x1c403    M   A   com.apple.logd_helper
+		  0x5803    M   A   com.apple.logd.cachedelete
+		  0x5903    M   A   com.apple.logd.realtime
+		  0x5a03    M   A   com.apple.logd.admin
+=== INIX-661 END

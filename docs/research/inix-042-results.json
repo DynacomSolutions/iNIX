@@ -1,0 +1,228 @@
+{
+ "artifacts": {
+  "app_tree_sha256": "f15e1e16e8bd31a5b3d8f0ffc8ddca5f6e5c927f07f8324a771711a6a40d2255",
+  "dmg_sha256": "f24870f801dc3876ff619dc03685205235a42c3b94df0e671d55095a7092b617",
+  "pkg_sha256": "a7931aad4cd780a37bc67298882ff68948cf00a70a56dc443dad525c23b65693",
+  "zip_sha256": "4d700c99ccd3814a7ba0185598c2cc61819b392ef04b316fffa86d21c5baecd9"
+ },
+ "checks": {
+  "developer_id_cert_shape": true,
+  "dmg_extracted_tree_identical": true,
+  "dmg_signed": true,
+  "fixture_ticket_leaves_signature_unchanged": true,
+  "notary_submit_did_not_succeed": true,
+  "pkg_signed_xar": true,
+  "pkg_unsigned_checked": true,
+  "signed_app_verifies": true,
+  "zip_extracted_app_verifies": true,
+  "zip_roundtrip_identical": true
+ },
+ "commands": [
+  {
+   "argv": [
+    "rcodesign",
+    "analyze-certificate"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "analyze-certificate"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "unzip"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "unzip"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "python3"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "sign"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "print-signature-info"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "newfs_hfs"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "hfsplus"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "dmg",
+    "build"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "python3"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "7zz",
+    "t"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "sign"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "print-signature-info"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "7zz",
+    "x"
+   ],
+   "exit_code": 0
+  },
+  {
+   "argv": [
+    "rcodesign",
+    "encode-app-store-connect-api-key"
+   ],
+   "exit_code": 0
+  }
+ ],
+ "gaps": [
+  {
+   "id": "real-notarisation",
+   "owner": "8.INIX-269",
+   "status": "gap",
+   "what": "Real notary submission, status poll, log and ticket with an owner-approved Apple account; real Developer ID Application and Installer certificates; trusted timestamp (secure timestamp is only the flag shape here: `--timestamp-url none` was passed)"
+  },
+  {
+   "id": "gatekeeper-spctl",
+   "owner": "8.INIX-270",
+   "status": "gap",
+   "what": "codesign --verify --deep --strict, spctl --assess, pkgutil --check-signature, hdiutil verify and attach, and first launch of the zip, dmg and pkg outputs on a Mac"
+  },
+  {
+   "id": "staple-real-ticket",
+   "owner": "8.INIX-271",
+   "status": "gap",
+   "what": "rcodesign staple needs the ticket from Apple's ticket service, so offline only a fixture placement was checked; real ticket format, stapling .dmg and .pkg, and `stapler validate` are open"
+  }
+ ],
+ "notary_request": {
+  "body": {
+   "sha256": "4d700c99ccd3814a7ba0185598c2cc61819b392ef04b316fffa86d21c5baecd9",
+   "submissionName": "MacLab.zip"
+  },
+  "constructed_only": true,
+  "endpoint": "POST https://appstoreconnect.apple.com/notary/v2/submissions"
+ },
+ "notary_submit_offline": {
+  "exit_code": 1,
+  "last_lines": [
+   "creating Notary API submission for MacLab.zip (sha256: 4d700c99ccd3814a7ba0185598c2cc61819b392ef04b316fffa86d21c5baecd9)",
+   "Error: error sending request for url (https://appstoreconnect.apple.com/notary/v2/submissions)"
+  ],
+  "status": "failed_offline_as_expected"
+ },
+ "pkg_signature_info": [
+  "- subject: 'CN=Developer ID Installer: Throwaway Test (TESTTEAM01), OU=TESTTEAM01, O=Throwaway Test, C=US'",
+  "- Developer ID Installer",
+  "- Developer ID Installer",
+  "- subject: CN=Throwaway Test WWDR CA, O=Throwaway Test, C=US",
+  "- subject: 'CN=Developer ID Installer: Throwaway Test (TESTTEAM01), OU=TESTTEAM01, O=Throwaway Test, C=US'",
+  "- Developer ID Installer"
+ ],
+ "staple_fixture_inix_verifier": "rejects: files not sealed by CodeResources: ['CodeResources']",
+ "staple_real_offline": {
+  "exit_code": 1,
+  "last_lines": [
+   "attempting to find notarization ticket for bundle at <work>/app/MacLab.app",
+   "looking up notarization ticket for 2/2/44c9ca0ca0b70c897cddc8b0bb668ea3b40e2479",
+   "Error: HTTP error: error sending request for url (https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup)"
+  ]
+ },
+ "verify_app": {
+  "items": 5,
+  "kinds": {
+   ".app": 2,
+   ".bundle": 1,
+   ".xpc": 1,
+   "bare": 1
+  },
+  "nested_sealed": [
+   "Helpers/lab-helper",
+   "Library/LoginItems/LabLoginItem.app",
+   "PlugIns/LabPlugIn.bundle",
+   "XPCServices/LabXPCService.xpc"
+  ],
+  "sealed_files": 6,
+  "slices": 10
+ }
+}

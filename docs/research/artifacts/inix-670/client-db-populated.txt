@@ -1,0 +1,22 @@
+# lsregister -dump under dxrun + machbroker, lsd served through lshost (DXRUN_LAUNCHD), run e10
+rc=0 secs=63
+Checking data integrity...
+...done.
+Database is seeded.
+Status:                     Preferences are loaded.
+Seeded System Version:      26.6.2 (25G83)
+Seeded Model Code:          ?
+CacheGUID:                  B9D2327B-A315-46CB-B739-245E9866CE80
+CacheSequenceNum:           4
+Date Initialized:           2026-11-04 13:01 (POSIX 1793797266, 𝛥 2hrs 5min 55secs)
+xcode-select Version:       2416
+Path:                       /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0/com.apple.LaunchServices.dv/com.apple.LaunchServices-20971545-v2.csstore
+DB Object:                  <LSDatabase 0x300445c10> { userID = 0, path = '/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0/com.apple.LaunchServices.dv/com.apple.LaunchServices-20971545-v2.csstore' }
+DB Bundle:                  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework (v 1141.1)
+Store Object:               <_CSStore 0x300446310> { p = 0x300dec000, gen = 101418, length = 2752512/2736180/2736180 }
+Bundle:                            596 ( 596 bytes) 1 units
+Type:                            91276 (     91 KB) 1201 units (≅76 bytes/unit)
+
+# lshost: who the requests came from (pid ver), counted
+     15 2764992 2764992
+      6 2819366 2819366

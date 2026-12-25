@@ -1,0 +1,92 @@
+=== setup lsregister
+exit 0
+=== stapler CatalystLab-maccatalyst-adhoc
+Processing: $TMP/CatalystLab-maccatalyst-adhoc/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 65
+=== stapler CatalystLab-maccatalyst-adhoc-min26
+Processing: $TMP/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 65
+=== stapler CatalystLab-maccatalyst-adhoc-min26-idiom-mac
+Processing: $TMP/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 65
+=== stapler CatalystLab-maccatalyst-devid-notarised
+Processing: $TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app
+error is Error Domain=NSURLErrorDomain Code=-1003 "A server with the specified hostname could not be found." UserInfo={_kCFStreamErrorCodeKey=-72000, NSUnderlyingError=0x700c18a50 {Error Domain=kCFErrorDomainCFNetwork Code=-1003 "(null)" UserInfo={_kCFStreamErrorDomainKey=10, _kCFStreamErrorCodeKey=-72000, _NSURLErrorNWResolutionReportKey=Resolved 0 endpoints in 16ms using unknown from query, _NSURLErrorNWPathKey=unsatisfied (No network route)}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <95EA3011-5107-4192-9C0F-DA3765F093DA>.<1>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <95EA3011-5107-4192-9C0F-DA3765F093DA>.<1>"
+), NSLocalizedDescription=A server with the specified hostname could not be found., NSErrorFailingURLStringKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, NSErrorFailingURLKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, _kCFStreamErrorDomainKey=10}
+CloudKit's response is inconsistent with expections: (null)
+The validate action failed! Error 68.
+exit 68
+=== stapler CatalystLab-maccatalyst-devid-notarised-min26
+Processing: $TMP/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app
+error is Error Domain=NSURLErrorDomain Code=-1003 "A server with the specified hostname could not be found." UserInfo={_kCFStreamErrorCodeKey=-72000, NSUnderlyingError=0x7010105a0 {Error Domain=kCFErrorDomainCFNetwork Code=-1003 "(null)" UserInfo={_kCFStreamErrorDomainKey=10, _kCFStreamErrorCodeKey=-72000, _NSURLErrorNWResolutionReportKey=Resolved 0 endpoints in 20ms using unknown from query, _NSURLErrorNWPathKey=unsatisfied (No network route)}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <A4FE5D2D-C92D-4E4D-9A20-32430F73B707>.<1>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <A4FE5D2D-C92D-4E4D-9A20-32430F73B707>.<1>"
+), NSLocalizedDescription=A server with the specified hostname could not be found., NSErrorFailingURLStringKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, NSErrorFailingURLKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, _kCFStreamErrorDomainKey=10}
+CloudKit's response is inconsistent with expections: (null)
+The validate action failed! Error 68.
+exit 68
+=== quarantine-write adhoc
+exit 0
+=== quarantine-read adhoc
+0083;69a00000;Safari;
+exit 0
+=== spctl-quarantined adhoc
+$TMP/q/IOSLab.app: rejected
+exit 3
+=== quarantine-write devid-notarised
+exit 0
+=== spctl-quarantined devid-notarised
+$TMP/qn/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit 0
+=== stapler dmg
+Processing: $TMP/dmg/CatalystLab-notarised.dmg
+error is Error Domain=NSURLErrorDomain Code=-1003 "A server with the specified hostname could not be found." UserInfo={_kCFStreamErrorCodeKey=-72000, NSUnderlyingError=0x701014ba0 {Error Domain=kCFErrorDomainCFNetwork Code=-1003 "(null)" UserInfo={_kCFStreamErrorDomainKey=10, _kCFStreamErrorCodeKey=-72000, _NSURLErrorNWResolutionReportKey=Resolved 0 endpoints in 16ms using unknown from query, _NSURLErrorNWPathKey=unsatisfied (No network route)}}, _NSURLErrorFailingURLSessionTaskErrorKey=LocalDataTask <FF744815-C863-4014-80F3-28EFB678D0D3>.<1>, _NSURLErrorRelatedURLSessionTaskErrorKey=(
+    "LocalDataTask <FF744815-C863-4014-80F3-28EFB678D0D3>.<1>"
+), NSLocalizedDescription=A server with the specified hostname could not be found., NSErrorFailingURLStringKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, NSErrorFailingURLKey=https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup, _kCFStreamErrorDomainKey=10}
+CloudKit's response is inconsistent with expections: (null)
+The validate action failed! Error 68.
+exit 68
+=== quarantine-write dmg
+exit 0
+=== spctl-open dmg
+$TMP/dmg/CatalystLab-notarised.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit 0
+=== hdiutil-verify dmg
+Checksumming Driver Descriptor Map (DDM : 0)\U2026
+     Driver Descriptor Map (DDM : 0): verified   CRC32 $6A56B9FF
+Checksumming Apple (Apple_partition_map : 1)\U2026
+     Apple (Apple_partition_map : 1): verified   CRC32 $3C75E4B6
+Checksumming Macintosh (Apple_Driver_ATAPI : 2)\U2026
+  Macintosh (Apple_Driver_ATAPI : 2): verified   CRC32 $C71C0011
+Checksumming Mac_OS_X (Apple_HFS : 3)\U2026
+            Mac_OS_X (Apple_HFS : 3): verified   CRC32 $DCDEFBE2
+Checksumming  (Apple_Free : 4)\U2026
+                    (Apple_Free : 4): verified   CRC32 $00000000
+verified   CRC32 $47146623
+hdiutil: verify: checksum of "$TMP/dmg/CatalystLab-notarised.dmg" is VALID
+exit 0
+=== hdiutil-attach dmg
+hdiutil: attach failed - Device not configured
+exit 1
+=== codesign dmg-app
+$TMP/dmgapp/IOSLab.app: valid on disk
+$TMP/dmgapp/IOSLab.app: satisfies its Designated Requirement
+exit 0
+=== arch-x86_64 no-rosetta
+arch: posix_spawnp: /usr/bin/xattr: Bad CPU type in executable
+exit 1
+=== spctl CatalystLab-maccatalyst-devid-notarised
+$TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: accepted
+source=Notarized Developer ID
+exit 0
+=== spctl CatalystLab-maccatalyst-devid-notarised-min26
+$TMP/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: accepted
+source=Notarized Developer ID
+exit 0

@@ -1,0 +1,80 @@
+=== INIX-661 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk
+27.0
+build exit 0 -> /tmp/nslog661
+/tmp/nslog661: Mach-O 64-bit executable arm64
+--- entitlements/signature of the test binary (what csops op 7/16 would return)
+Executable=/private/tmp/nslog661
+warning: Specifying ':' in the path is deprecated and will not work in a future release
+Executable=/private/tmp/nslog661
+Identifier=nslog661
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=385 flags=0x20002(adhoc,linker-signed) hashes=9+0 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=ded9138f4baa78379c0352d5f4f53271599c3193
+CandidateCDHashFull sha256=ded9138f4baa78379c0352d5f4f53271599c3193fa655575b8b347daa693bf11
+Hash choices=sha256
+CMSDigest=ded9138f4baa78379c0352d5f4f53271599c3193fa655575b8b347daa693bf11
+CMSDigestType=2
+CDHash=ded9138f4baa78379c0352d5f4f53271599c3193
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements=none
+udid 194FE8AF-5CBB-4AF8-A050-096BE03F4273
+bootstatus exit 0
+=== INIX-661 SPAWN DEFAULT (does NSLog reach the spawn stderr?)
+before
+spawn exit 0
+2026-11-02 22:11:57.292 nslog661[2433:13262] nslog-661: hello 42
+=== INIX-661 SPAWN OS_ACTIVITY_DT_MODE=1
+after
+before
+2026-11-02 22:12:00.165930-0800 nslog661[2458:13502] nslog-661: hello 42
+spawn exit 0
+2026-11-02 22:12:00.166252-0800 nslog661[2458:13502] oslog-661: world
+=== INIX-661 SPAWN OS_ACTIVITY_MODE=disable
+after
+before
+2026-11-02 22:12:01.700 nslog661[2471:13623] nslog-661: hello 42
+spawn exit 0
+after
+=== INIX-661 LOGD PROCESSES
+2338	0	com.apple.modelcatalogd
+2077	0	com.apple.syslogd
+-	0	com.apple.logd_reporter
+ 2060  2052 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd
+ 2077  2052 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin/syslogd
+ 2117  2052 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/diagnosticd
+ 2118  2052 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/logd_helper
+ 2338  2052 /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+=== INIX-661 UNIFIED LOG (did the two lines land in logd?)
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-02 22:11:57.292 Df nslog661[2433:33ce] nslog-661: hello 42
+2026-11-02 22:11:57.292 Df nslog661[2433:33ce] oslog-661: world
+2026-11-02 22:12:00.165 Df nslog661[2458:34be] nslog-661: hello 42
+2026-11-02 22:12:00.166 Df nslog661[2458:34be] oslog-661: world
+2026-11-02 22:12:44.524 Df log[2800:0] [com.apple.log:] log run noninteractively, parent: 2052 (launchd_sim), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "nslog-661" OR eventMessage CONTAINS "oslog-661"'
+--- host log
+Timestamp               Ty Process[PID:TID]
+2026-11-02 22:12:46.807 Df log[2813:3cc0] [com.apple.log:] log run noninteractively, parent: 2811 (bash), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "nslog-661" OR eventMessage CONTAINS "oslog-661"'
+=== INIX-661 SYSCALL/MACH PATTERN (best effort; needs SIP-relaxed runner)
+--- ktrace fallback
+=== INIX-661 LOGD SERVICE NAME (what os_log connects to)
+		    2118      - 	com.apple.logd_helper
+		    2060      - 	com.apple.logd
+		  0x7f13    M   A   com.apple.logd.events
+		  0x7c03    M   A   com.apple.logd
+		 0x18903    M   A   com.apple.logd_helper
+		  0x5707    M   A   com.apple.logd.cachedelete
+		  0x7e03    M   A   com.apple.logd.realtime
+		  0x7d03    M   A   com.apple.logd.admin
+=== INIX-661 END

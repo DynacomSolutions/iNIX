@@ -1,0 +1,474 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-055",
+ "created_utc": "2026-10-18T10:30:46Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "5bae3213145c3d53f7686a2c14018fb793fc19a0",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [],
+ "commands": [
+  {
+   "id": "ios-lab-cold",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T09:27:13Z",
+   "log_sha256": "bc13e3399c8ee363abef29984db19bc7b00b9519f32234fe390140d465cac076",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-warm",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T09:34:11Z",
+   "log_sha256": "7fd5f0baae74383f70abd442b6158d154f5c381dbb8e588c7bfb9c94836985b3",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-poison",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-18T09:40:46Z",
+   "log_sha256": "60f6a7b25c9fdb6dca39754182d7001d527d8dabfc637397faab82f8bbca8297",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-lab-cold2",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T09:46:37Z",
+   "log_sha256": "cd567264daa5f3b6acc1c5e35c7207bdbc0f6236d43b3c64a850b3f0ddc03ad1",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-cold",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T15:05:24Z",
+   "log_sha256": "3e780171fa14eb45ff689bf154a10299002a07a958965f59f4225b9d348c0c21",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-warm",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T15:11:53Z",
+   "log_sha256": "0f5e38ae2542402e05e7c0c6fad395553f3ca488dc78f6fae541dbc521b1a6d5",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-poison",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-25T15:19:43Z",
+   "log_sha256": "1376ef6072ee009bb22f53b2a4ca32ed6ce8c54101a0bdb9fe13bf1c09bf0e8e",
+   "log_sanitised": true
+  },
+  {
+   "id": "macos-lab-cold2",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-25T15:19:44Z",
+   "log_sha256": "b53e693c24384be2b0ef6663e78946c43f79d5ba194b95fb6cc9937e522b412f",
+   "log_sanitised": true
+  },
+  {
+   "id": "spm-build-cold",
+   "argv": [
+    "bash",
+    "-c",
+    "export PATH={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH\nset -e\ncd {repo}/examples/shared-core\nswift build --swift-sdk arm64-apple-ios --scratch-path {cache}/build --cache-path {cache}/spm --build-system native -c release --product ShareCore --disable-sandbox\nmkdir -p {out}/products && cp -a {cache}/build/arm64-apple-ios/release/ShareCore.build {out}/products/"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:16:56Z",
+   "log_sha256": "9a9b317f6070d0586b37f07784a3985fd18f9a3164815ad9166f78fdf7941d68",
+   "log_sanitised": true
+  },
+  {
+   "id": "spm-build-warm",
+   "argv": [
+    "bash",
+    "-c",
+    "export PATH={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH\nset -e\ncd {repo}/examples/shared-core\nswift build --swift-sdk arm64-apple-ios --scratch-path {cache}/build --cache-path {cache}/spm --build-system native -c release --product ShareCore --disable-sandbox\nmkdir -p {out}/products && cp -a {cache}/build/arm64-apple-ios/release/ShareCore.build {out}/products/"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:18:01Z",
+   "log_sha256": "4762ee39b9cddc8c2142289928df3b1787d9b3c0687924dd07f002fb7b1e9529",
+   "log_sanitised": true
+  },
+  {
+   "id": "spm-build-poison",
+   "argv": [
+    "bash",
+    "-c",
+    "export PATH={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH\nset -e\ncd {repo}/examples/shared-core\nswift build --swift-sdk arm64-apple-ios --scratch-path {cache}/build --cache-path {cache}/spm --build-system native -c release --product ShareCore --disable-sandbox\nmkdir -p {out}/products && cp -a {cache}/build/arm64-apple-ios/release/ShareCore.build {out}/products/"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-18T08:18:06Z",
+   "log_sha256": "82e494ee01eb99796031c8da8dca62006acdc76550de44769bbfc23715120aca",
+   "log_sanitised": true
+  },
+  {
+   "id": "spm-build-cold2",
+   "argv": [
+    "bash",
+    "-c",
+    "export PATH={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH\nset -e\ncd {repo}/examples/shared-core\nswift build --swift-sdk arm64-apple-ios --scratch-path {cache}/build --cache-path {cache}/spm --build-system native -c release --product ShareCore --disable-sandbox\nmkdir -p {out}/products && cp -a {cache}/build/arm64-apple-ios/release/ShareCore.build {out}/products/"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:18:11Z",
+   "log_sha256": "eeeefbbdfc8d39fedb5094803692ee2488385e3ea92478b19a3652fd891023c0",
+   "log_sanitised": true
+  },
+  {
+   "id": "asset-compile-cold",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import importlib.util, shutil, subprocess, sys, os\nrepo, out, act = sys.argv[1:4]\nsp = importlib.util.spec_from_file_location(\"lab\", repo + \"/scripts/ios-lab/run.py\"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\nshutil.copytree(repo + \"/examples/ios-ipados-lab/Resources/Assets.xcassets\", out + \"/Assets.xcassets\"); m.fill_images(out + \"/Assets.xcassets\")\nfor plat in (\"iphoneos\", \"iphonesimulator\"):\n    os.makedirs(out + \"/car-\" + plat)\n    subprocess.run([\"python3\", \"-I\", repo + \"/scripts/swiftbuild/standins/actool.py\", out + \"/Assets.xcassets\", \"--compile\", out + \"/car-\" + plat, \"--platform\", plat,\n        \"--minimum-deployment-target\", \"27.0\", \"--app-icon\", \"AppIcon\", \"--target-device\", \"iphone\", \"--target-device\", \"ipad\", \"--output-format\", \"human-readable-text\",\n        \"--output-partial-info-plist\", out + \"/car-\" + plat + \"/partial.plist\"], check=True)",
+    "{repo}",
+    "{out}",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:19:30Z",
+   "log_sha256": "6248fee1ec926a74c3741444bc5d5da9d3794d3c67ba7fdea26553398425c9cd",
+   "log_sanitised": true
+  },
+  {
+   "id": "asset-compile-warm",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import importlib.util, shutil, subprocess, sys, os\nrepo, out, act = sys.argv[1:4]\nsp = importlib.util.spec_from_file_location(\"lab\", repo + \"/scripts/ios-lab/run.py\"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\nshutil.copytree(repo + \"/examples/ios-ipados-lab/Resources/Assets.xcassets\", out + \"/Assets.xcassets\"); m.fill_images(out + \"/Assets.xcassets\")\nfor plat in (\"iphoneos\", \"iphonesimulator\"):\n    os.makedirs(out + \"/car-\" + plat)\n    subprocess.run([\"python3\", \"-I\", repo + \"/scripts/swiftbuild/standins/actool.py\", out + \"/Assets.xcassets\", \"--compile\", out + \"/car-\" + plat, \"--platform\", plat,\n        \"--minimum-deployment-target\", \"27.0\", \"--app-icon\", \"AppIcon\", \"--target-device\", \"iphone\", \"--target-device\", \"ipad\", \"--output-format\", \"human-readable-text\",\n        \"--output-partial-info-plist\", out + \"/car-\" + plat + \"/partial.plist\"], check=True)",
+    "{repo}",
+    "{out}",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:19:32Z",
+   "log_sha256": "f6f28b9f703ac948f46c8eea9ca430995f10f8fdb2318feb1f474446b11f9a92",
+   "log_sanitised": true
+  },
+  {
+   "id": "asset-compile-poison",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import importlib.util, shutil, subprocess, sys, os\nrepo, out, act = sys.argv[1:4]\nsp = importlib.util.spec_from_file_location(\"lab\", repo + \"/scripts/ios-lab/run.py\"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\nshutil.copytree(repo + \"/examples/ios-ipados-lab/Resources/Assets.xcassets\", out + \"/Assets.xcassets\"); m.fill_images(out + \"/Assets.xcassets\")\nfor plat in (\"iphoneos\", \"iphonesimulator\"):\n    os.makedirs(out + \"/car-\" + plat)\n    subprocess.run([\"python3\", \"-I\", repo + \"/scripts/swiftbuild/standins/actool.py\", out + \"/Assets.xcassets\", \"--compile\", out + \"/car-\" + plat, \"--platform\", plat,\n        \"--minimum-deployment-target\", \"27.0\", \"--app-icon\", \"AppIcon\", \"--target-device\", \"iphone\", \"--target-device\", \"ipad\", \"--output-format\", \"human-readable-text\",\n        \"--output-partial-info-plist\", out + \"/car-\" + plat + \"/partial.plist\"], check=True)",
+    "{repo}",
+    "{out}",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:19:33Z",
+   "log_sha256": "7ea0cf66a2574a779c7e3706313eb344c9ebb926f7c3eb2867764852f43510c0",
+   "log_sanitised": true
+  },
+  {
+   "id": "asset-compile-cold2",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import importlib.util, shutil, subprocess, sys, os\nrepo, out, act = sys.argv[1:4]\nsp = importlib.util.spec_from_file_location(\"lab\", repo + \"/scripts/ios-lab/run.py\"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\nshutil.copytree(repo + \"/examples/ios-ipados-lab/Resources/Assets.xcassets\", out + \"/Assets.xcassets\"); m.fill_images(out + \"/Assets.xcassets\")\nfor plat in (\"iphoneos\", \"iphonesimulator\"):\n    os.makedirs(out + \"/car-\" + plat)\n    subprocess.run([\"python3\", \"-I\", repo + \"/scripts/swiftbuild/standins/actool.py\", out + \"/Assets.xcassets\", \"--compile\", out + \"/car-\" + plat, \"--platform\", plat,\n        \"--minimum-deployment-target\", \"27.0\", \"--app-icon\", \"AppIcon\", \"--target-device\", \"iphone\", \"--target-device\", \"ipad\", \"--output-format\", \"human-readable-text\",\n        \"--output-partial-info-plist\", out + \"/car-\" + plat + \"/partial.plist\"], check=True)",
+    "{repo}",
+    "{out}",
+    "{viraptor}"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-18T08:19:34Z",
+   "log_sha256": "8f5efc7d09ae4aa9160770d6a866ca64d358e0e9b8a22eff708a307901ce04a2",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "report",
+   "path": "docs/research/artifacts/inix-055-perf-report.json",
+   "sha256": "4aedd05d7faf9cce3cd2a4d621e0d5f3f8f4de419e8e7236d2c7ed524b541db6"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-cold",
+    "ios-lab-warm",
+    "ios-lab-poison",
+    "ios-lab-cold2",
+    "macos-lab-cold",
+    "macos-lab-warm",
+    "macos-lab-poison",
+    "macos-lab-cold2",
+    "spm-build-cold",
+    "spm-build-warm",
+    "spm-build-poison",
+    "spm-build-cold2",
+    "asset-compile-cold",
+    "asset-compile-warm",
+    "asset-compile-poison",
+    "asset-compile-cold2"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-cold",
+    "ios-lab-warm",
+    "ios-lab-poison",
+    "ios-lab-cold2",
+    "macos-lab-cold",
+    "macos-lab-warm",
+    "macos-lab-poison",
+    "macos-lab-cold2",
+    "spm-build-cold",
+    "spm-build-warm",
+    "spm-build-poison",
+    "spm-build-cold2",
+    "asset-compile-cold",
+    "asset-compile-warm",
+    "asset-compile-poison",
+    "asset-compile-cold2"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-cold",
+    "ios-lab-warm",
+    "ios-lab-poison",
+    "ios-lab-cold2",
+    "macos-lab-cold",
+    "macos-lab-warm",
+    "macos-lab-poison",
+    "macos-lab-cold2",
+    "spm-build-cold",
+    "spm-build-warm",
+    "spm-build-poison",
+    "spm-build-cold2",
+    "asset-compile-cold",
+    "asset-compile-warm",
+    "asset-compile-poison",
+    "asset-compile-cold2"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "ios-lab-cold",
+    "ios-lab-warm",
+    "ios-lab-poison",
+    "ios-lab-cold2",
+    "macos-lab-cold",
+    "macos-lab-warm",
+    "macos-lab-poison",
+    "macos-lab-cold2",
+    "spm-build-cold",
+    "spm-build-warm",
+    "spm-build-poison",
+    "spm-build-cold2",
+    "asset-compile-cold",
+    "asset-compile-warm",
+    "asset-compile-poison",
+    "asset-compile-cold2"
+   ],
+   "output_ids": [
+    "report"
+   ]
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "Nothing is executed on an Apple platform."
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "perf.py measures existing harnesses and builds nothing itself."
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-poisoned-cache-false-pass",
+   "stage": "compile",
+   "description": "a cell whose output follows a poisoned cache is reported FALSE-PASS",
+   "command_id": "ios-lab-cold",
+   "expected_failure": "FALSE-PASS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-nondeterministic-cell",
+   "stage": "compile",
+   "description": "a cell whose output differs between cold and warm is reported DIFFERENT",
+   "command_id": "ios-lab-cold",
+   "expected_failure": "DIFFERENT",
+   "result": "pass"
+  },
+  {
+   "id": "neg-failing-cold-run",
+   "stage": "compile",
+   "description": "a cell that fails its cold run is bad and gets no warm or poison run",
+   "command_id": "ios-lab-cold",
+   "expected_failure": "cold_ok",
+   "result": "pass"
+  },
+  {
+   "id": "neg-cache-unused",
+   "stage": "compile",
+   "description": "a cell with an empty cache is flagged cache-unused instead of passing isolation silently",
+   "command_id": "ios-lab-cold",
+   "expected_failure": "cache-unused",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "ios-lab: byte-equal, isolation failed-loudly; macos-lab: byte-equal, isolation failed-loudly, max load1 102.8 NOISY; spm-build: byte-equal, isolation failed-loudly; asset-compile: byte-equal, isolation unchanged (cache-unused: the cell keeps no state outside its output dir, so poisoning proves nothing). Host load before 74.5 on 128 CPUs. The negatives are proven offline by perf.py --self-test."
+ }
+}

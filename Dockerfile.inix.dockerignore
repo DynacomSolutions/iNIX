@@ -1,0 +1,24 @@
+**
+!Dockerfile.inix
+!go.mod
+!go.sum
+!main.go
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!.github
+!.github/actions
+!.github/actions/setup
+!.github/actions/setup/swift_librarian.py
+!cmd
+!cmd/**
+!internal
+!internal/**
+!scripts
+!scripts/**
+# Exclude internal OSS hygiene and public-CI cutover helpers that hold private identifiers as test/scan patterns.
+scripts/ci/check_oss_hygiene.py
+scripts/ci/selftest_oss_hygiene.py
+scripts/ci/selftest_public_ci.py
+scripts/ci/switch-to-public-ci.sh
+**/__pycache__
+**/*.pyc

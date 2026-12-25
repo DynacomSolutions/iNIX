@@ -1,0 +1,1751 @@
+=== INIX-746 ENV
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+27.0
+/Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/safari-web-extension-converter
+
+=== INIX-746 HELP
+This tool will package your Web Extension into an app that can be built and run in Safari and distributed through the App Store. It will generate a default Xcode project based on the manifest.json file.
+
+Usage: safari-web-extension-packager [options] [path/to/web-extension]
+
+Options:
+    --project-location    The location to put the created Xcode project.
+    --rebuild-project     The location of an existing Safari Web Extension Xcode project to rebuild with different options or platforms.
+    --app-name            The name of the generated app.
+    --bundle-identifier   The bundle identifier for the generated app.
+    --swift               Use Swift in the generated app.
+    --objc                Use Objective-C in the generated app.
+    --ios-only            Create an iOS only project.
+    --macos-only          Create a macOS only project.
+
+Additional flags:
+    --copy-resources   Copy the extension files to the generated project. If not specified, the project will reference the original extension files.
+    --no-open          Do not open the generated Xcode project when complete.
+    --no-prompt        Do not show the confirmation prompt.
+    --force            Force overwriting the output directory if it exists.
+    --help             Print this help text.
+
+
+=== INIX-746 CONVERT
+Xcode Project Location: <runner-temp>/oracle746/out1
+App Name: Acorn Browser Connector
+App Bundle Identifier: dev.acorn.Acorn-Browser-Connector
+Platform: macOS
+Language: Swift
+Warning: The following keys in your manifest.json are not supported by your current version of Safari. If these are critical to your extension, you should review your code to see if you need to make changes to support Safari:
+	persistent
+exit 0
+
+=== INIX-746 FILES
+./Acorn Browser Connector/Acorn Browser Connector Extension/Info.plist
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/_locales/en/messages.json
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/background.js
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/content.js
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-128.png
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-48.png
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-96.png
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/manifest.json
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/popup.html
+./Acorn Browser Connector/Acorn Browser Connector Extension/Resources/popup.js
+./Acorn Browser Connector/Acorn Browser Connector Extension/SafariWebExtensionHandler.swift
+./Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj
+./Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+./Acorn Browser Connector/Acorn Browser Connector/AppDelegate.swift
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AccentColor.colorset/Contents.json
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/Contents.json
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-128@1x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-128@2x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-16@1x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-16@2x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-256@1x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-256@2x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-32@1x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-32@2x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-512@1x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-512@2x.png
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/Contents.json
+./Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/LargeIcon.imageset/Contents.json
+./Acorn Browser Connector/Acorn Browser Connector/Base.lproj/Main.storyboard
+./Acorn Browser Connector/Acorn Browser Connector/Info.plist
+./Acorn Browser Connector/Acorn Browser Connector/Resources/Base.lproj/Main.html
+./Acorn Browser Connector/Acorn Browser Connector/Resources/Icon.png
+./Acorn Browser Connector/Acorn Browser Connector/Resources/Script.js
+./Acorn Browser Connector/Acorn Browser Connector/Resources/Style.css
+./Acorn Browser Connector/Acorn Browser Connector/ViewController.swift
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Info.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.Safari.web-extension</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).SafariWebExtensionHandler</string>
+	</dict>
+</dict>
+</plist>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/_locales/en/messages.json
+{
+  "extName": { "message": "iNIX Safari Fixture" },
+  "extDescription": { "message": "A small Manifest V3 extension that tests the Safari Web Extension converter." }
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/background.js
+// Background script of the fixture extension.
+browser.runtime.onInstalled.addListener(() => {
+  console.log("iNIX Safari fixture installed");
+});
+
+browser.runtime.onMessage.addListener((message) => {
+  if (message && message.type === "ping") {
+    return Promise.resolve({ type: "pong" });
+  }
+  return undefined;
+});
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/content.js
+// Content script of the fixture extension.
+document.documentElement.dataset.inixFixture = "1";
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/manifest.json
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "1.0.0",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
+  "icons": { "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" },
+  "permissions": ["storage"],
+  "background": { "scripts": ["background.js"], "persistent": false },
+  "content_scripts": [
+    { "matches": ["https://example.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "action": {
+    "default_title": "__MSG_extName__",
+    "default_popup": "popup.html",
+    "default_icon": { "48": "icons/icon-48.png", "96": "icons/icon-96.png" }
+  }
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/popup.html
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>iNIX Safari Fixture</title>
+</head>
+<body>
+  <p id="status">Waiting.</p>
+  <script src="popup.js"></script>
+</body>
+</html>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/Resources/popup.js
+// Popup script of the fixture extension.
+browser.runtime.sendMessage({ type: "ping" }).then((reply) => {
+  document.getElementById("status").textContent = reply && reply.type === "pong" ? "Ready." : "No reply.";
+});
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector Extension/SafariWebExtensionHandler.swift
+//
+//  SafariWebExtensionHandler.swift
+//  Acorn Browser Connector Extension
+//
+//  Created by admin on 21/11/2026.
+//
+
+import SafariServices
+import os.log
+
+class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
+
+    func beginRequest(with context: NSExtensionContext) {
+        let request = context.inputItems.first as? NSExtensionItem
+
+        let profile: UUID?
+        if #available(iOS 17.0, macOS 14.0, *) {
+            profile = request?.userInfo?[SFExtensionProfileKey] as? UUID
+        } else {
+            profile = request?.userInfo?["profile"] as? UUID
+        }
+
+        let message: Any?
+        if #available(iOS 15.0, macOS 11.0, *) {
+            message = request?.userInfo?[SFExtensionMessageKey]
+        } else {
+            message = request?.userInfo?["message"]
+        }
+
+        os_log(.default, "Received message from browser.runtime.sendNativeMessage: %@ (profile: %@)", String(describing: message), profile?.uuidString ?? "none")
+
+        let response = NSExtensionItem()
+        if #available(iOS 15.0, macOS 11.0, *) {
+            response.userInfo = [ SFExtensionMessageKey: [ "echo": message ] ]
+        } else {
+            response.userInfo = [ "message": [ "echo": message ] ]
+        }
+
+        context.completeRequest(returningItems: [ response ], completionHandler: nil)
+    }
+
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		84629F3030B29E73006D4912 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F2F30B29E73006D4912 /* AppDelegate.swift */; };
+		84629F3430B29E73006D4912 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3230B29E73006D4912 /* Main.html */; };
+		84629F3630B29E73006D4912 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3530B29E73006D4912 /* Icon.png */; };
+		84629F3830B29E73006D4912 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3730B29E73006D4912 /* Style.css */; };
+		84629F3A30B29E73006D4912 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3930B29E73006D4912 /* Script.js */; };
+		84629F3C30B29E73006D4912 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F3B30B29E73006D4912 /* ViewController.swift */; };
+		84629F3F30B29E73006D4912 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3D30B29E73006D4912 /* Main.storyboard */; };
+		84629F4130B29E76006D4912 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 84629F4030B29E76006D4912 /* Assets.xcassets */; };
+		84629F4830B29E76006D4912 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		84629F4D30B29E76006D4912 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F4C30B29E76006D4912 /* SafariWebExtensionHandler.swift */; };
+		84629F6030B29E77006D4912 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5930B29E77006D4912 /* popup.js */; };
+		84629F6130B29E77006D4912 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5A30B29E77006D4912 /* background.js */; };
+		84629F6230B29E77006D4912 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5B30B29E77006D4912 /* popup.html */; };
+		84629F6330B29E77006D4912 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5C30B29E77006D4912 /* icons */; };
+		84629F6430B29E77006D4912 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5D30B29E77006D4912 /* manifest.json */; };
+		84629F6530B29E77006D4912 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5E30B29E77006D4912 /* _locales */; };
+		84629F6630B29E77006D4912 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5F30B29E77006D4912 /* content.js */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		84629F4930B29E76006D4912 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 84629F2430B29E73006D4912 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 84629F4630B29E76006D4912;
+			remoteInfo = "Acorn Browser Connector Extension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		84629F5430B29E76006D4912 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				84629F4830B29E76006D4912 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		84629F2C30B29E73006D4912 /* Acorn Browser Connector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Acorn Browser Connector.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		84629F2F30B29E73006D4912 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		84629F3330B29E73006D4912 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		84629F3530B29E73006D4912 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		84629F3730B29E73006D4912 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		84629F3930B29E73006D4912 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		84629F3B30B29E73006D4912 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		84629F3E30B29E73006D4912 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		84629F4030B29E76006D4912 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		84629F4230B29E76006D4912 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Acorn Browser Connector Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		84629F4C30B29E76006D4912 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		84629F4E30B29E76006D4912 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		84629F5930B29E77006D4912 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = Resources/popup.js; sourceTree = "<group>"; };
+		84629F5A30B29E77006D4912 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = Resources/background.js; sourceTree = "<group>"; };
+		84629F5B30B29E77006D4912 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = Resources/popup.html; sourceTree = "<group>"; };
+		84629F5C30B29E77006D4912 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = Resources/icons; sourceTree = "<group>"; };
+		84629F5D30B29E77006D4912 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
+		84629F5E30B29E77006D4912 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = Resources/_locales; sourceTree = "<group>"; };
+		84629F5F30B29E77006D4912 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = Resources/content.js; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		84629F2930B29E73006D4912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		84629F4430B29E76006D4912 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		84629F2330B29E73006D4912 = {
+			isa = PBXGroup;
+			children = (
+				84629F2E30B29E73006D4912 /* Acorn Browser Connector */,
+				84629F4B30B29E76006D4912 /* Acorn Browser Connector Extension */,
+				84629F2D30B29E73006D4912 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		84629F2D30B29E73006D4912 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				84629F2C30B29E73006D4912 /* Acorn Browser Connector.app */,
+				84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		84629F2E30B29E73006D4912 /* Acorn Browser Connector */ = {
+			isa = PBXGroup;
+			children = (
+				84629F2F30B29E73006D4912 /* AppDelegate.swift */,
+				84629F3B30B29E73006D4912 /* ViewController.swift */,
+				84629F3D30B29E73006D4912 /* Main.storyboard */,
+				84629F4030B29E76006D4912 /* Assets.xcassets */,
+				84629F4230B29E76006D4912 /* Info.plist */,
+				84629F3130B29E73006D4912 /* Resources */,
+			);
+			path = "Acorn Browser Connector";
+			sourceTree = "<group>";
+		};
+		84629F3130B29E73006D4912 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				84629F3230B29E73006D4912 /* Main.html */,
+				84629F3530B29E73006D4912 /* Icon.png */,
+				84629F3730B29E73006D4912 /* Style.css */,
+				84629F3930B29E73006D4912 /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		84629F4B30B29E76006D4912 /* Acorn Browser Connector Extension */ = {
+			isa = PBXGroup;
+			children = (
+				84629F5830B29E77006D4912 /* Resources */,
+				84629F4C30B29E76006D4912 /* SafariWebExtensionHandler.swift */,
+				84629F4E30B29E76006D4912 /* Info.plist */,
+			);
+			path = "Acorn Browser Connector Extension";
+			sourceTree = "<group>";
+		};
+		84629F5830B29E77006D4912 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				84629F5930B29E77006D4912 /* popup.js */,
+				84629F5A30B29E77006D4912 /* background.js */,
+				84629F5B30B29E77006D4912 /* popup.html */,
+				84629F5C30B29E77006D4912 /* icons */,
+				84629F5D30B29E77006D4912 /* manifest.json */,
+				84629F5E30B29E77006D4912 /* _locales */,
+				84629F5F30B29E77006D4912 /* content.js */,
+			);
+			name = Resources;
+			path = "Acorn Browser Connector Extension";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		84629F2B30B29E73006D4912 /* Acorn Browser Connector */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 84629F5530B29E76006D4912 /* Build configuration list for PBXNativeTarget "Acorn Browser Connector" */;
+			buildPhases = (
+				84629F2830B29E73006D4912 /* Sources */,
+				84629F2930B29E73006D4912 /* Frameworks */,
+				84629F2A30B29E73006D4912 /* Resources */,
+				84629F5430B29E76006D4912 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				84629F4A30B29E76006D4912 /* PBXTargetDependency */,
+			);
+			name = "Acorn Browser Connector";
+			productName = "Acorn Browser Connector";
+			productReference = 84629F2C30B29E73006D4912 /* Acorn Browser Connector.app */;
+			productType = "com.apple.product-type.application";
+		};
+		84629F4630B29E76006D4912 /* Acorn Browser Connector Extension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 84629F5130B29E76006D4912 /* Build configuration list for PBXNativeTarget "Acorn Browser Connector Extension" */;
+			buildPhases = (
+				84629F4330B29E76006D4912 /* Sources */,
+				84629F4430B29E76006D4912 /* Frameworks */,
+				84629F4530B29E76006D4912 /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Acorn Browser Connector Extension";
+			productName = "Acorn Browser Connector Extension";
+			productReference = 84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		84629F2430B29E73006D4912 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					84629F2B30B29E73006D4912 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					84629F4630B29E76006D4912 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 84629F2730B29E73006D4912 /* Build configuration list for PBXProject "Acorn Browser Connector" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 84629F2330B29E73006D4912;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 84629F2D30B29E73006D4912 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				84629F2B30B29E73006D4912 /* Acorn Browser Connector */,
+				84629F4630B29E76006D4912 /* Acorn Browser Connector Extension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		84629F2A30B29E73006D4912 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				84629F3630B29E73006D4912 /* Icon.png in Resources */,
+				84629F3F30B29E73006D4912 /* Main.storyboard in Resources */,
+				84629F3A30B29E73006D4912 /* Script.js in Resources */,
+				84629F3430B29E73006D4912 /* Main.html in Resources */,
+				84629F4130B29E76006D4912 /* Assets.xcassets in Resources */,
+				84629F3830B29E73006D4912 /* Style.css in Resources */,
+			);
+		};
+		84629F4530B29E76006D4912 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				84629F6530B29E77006D4912 /* _locales in Resources */,
+				84629F6130B29E77006D4912 /* background.js in Resources */,
+				84629F6330B29E77006D4912 /* icons in Resources */,
+				84629F6430B29E77006D4912 /* manifest.json in Resources */,
+				84629F6230B29E77006D4912 /* popup.html in Resources */,
+				84629F6630B29E77006D4912 /* content.js in Resources */,
+				84629F6030B29E77006D4912 /* popup.js in Resources */,
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		84629F2830B29E73006D4912 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				84629F3C30B29E73006D4912 /* ViewController.swift in Sources */,
+				84629F3030B29E73006D4912 /* AppDelegate.swift in Sources */,
+			);
+		};
+		84629F4330B29E76006D4912 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				84629F4D30B29E76006D4912 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		84629F4A30B29E76006D4912 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 84629F4630B29E76006D4912 /* Acorn Browser Connector Extension */;
+			targetProxy = 84629F4930B29E76006D4912 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		84629F3230B29E73006D4912 /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				84629F3330B29E73006D4912 /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		84629F3D30B29E73006D4912 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				84629F3E30B29E73006D4912 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		84629F4F30B29E76006D4912 /* Debug configuration for PBXProject "Acorn Browser Connector" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		84629F5030B29E76006D4912 /* Release configuration for PBXProject "Acorn Browser Connector" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		84629F5230B29E76006D4912 /* Debug configuration for PBXNativeTarget "Acorn Browser Connector Extension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Acorn Browser Connector Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acorn Browser Connector Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.acorn.Acorn-Browser-Connector.Extension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		84629F5330B29E76006D4912 /* Release configuration for PBXNativeTarget "Acorn Browser Connector Extension" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Acorn Browser Connector Extension/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acorn Browser Connector Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.acorn.Acorn-Browser-Connector.Extension";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		84629F5630B29E76006D4912 /* Debug configuration for PBXNativeTarget "Acorn Browser Connector" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Acorn Browser Connector/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acorn Browser Connector";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.acorn.Acorn-Browser-Connector";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		84629F5730B29E76006D4912 /* Release configuration for PBXNativeTarget "Acorn Browser Connector" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Acorn Browser Connector/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acorn Browser Connector";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_NSViewGestureRecognizerIsExclusive = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "dev.acorn.Acorn-Browser-Connector";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		84629F2730B29E73006D4912 /* Build configuration list for PBXProject "Acorn Browser Connector" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84629F4F30B29E76006D4912 /* Debug configuration for PBXProject "Acorn Browser Connector" */,
+				84629F5030B29E76006D4912 /* Release configuration for PBXProject "Acorn Browser Connector" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		84629F5130B29E76006D4912 /* Build configuration list for PBXNativeTarget "Acorn Browser Connector Extension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84629F5230B29E76006D4912 /* Debug configuration for PBXNativeTarget "Acorn Browser Connector Extension" */,
+				84629F5330B29E76006D4912 /* Release configuration for PBXNativeTarget "Acorn Browser Connector Extension" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		84629F5530B29E76006D4912 /* Build configuration list for PBXNativeTarget "Acorn Browser Connector" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				84629F5630B29E76006D4912 /* Debug configuration for PBXNativeTarget "Acorn Browser Connector" */,
+				84629F5730B29E76006D4912 /* Release configuration for PBXNativeTarget "Acorn Browser Connector" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 84629F2430B29E73006D4912 /* Project object */;
+	validationLevel = 1;
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace
+   version = "1.0">
+   <FileRef
+      location = "self:">
+   </FileRef>
+</Workspace>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/AppDelegate.swift
+//
+//  AppDelegate.swift
+//  Acorn Browser Connector
+//
+//  Created by admin on 21/11/2026.
+//
+
+import Cocoa
+
+@main
+class AppDelegate: NSObject, NSApplicationDelegate {
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Override point for customization after application launch.
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        return true
+    }
+
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AccentColor.colorset/Contents.json
+{
+  "colors" : [
+    {
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/Contents.json
+{
+  "images" : [
+    {
+      "size" : "16x16",
+      "idiom" : "mac",
+      "filename" : "mac-icon-16@1x.png",
+      "scale" : "1x"
+    },
+    {
+      "size" : "16x16",
+      "idiom" : "mac",
+      "filename" : "mac-icon-16@2x.png",
+      "scale" : "2x"
+    },
+    {
+      "size" : "32x32",
+      "idiom" : "mac",
+      "filename" : "mac-icon-32@1x.png",
+      "scale" : "1x"
+    },
+    {
+      "size" : "32x32",
+      "idiom" : "mac",
+      "filename" : "mac-icon-32@2x.png",
+      "scale" : "2x"
+    },
+    {
+      "size" : "128x128",
+      "idiom" : "mac",
+      "filename" : "mac-icon-128@1x.png",
+      "scale" : "1x"
+    },
+    {
+      "size" : "128x128",
+      "idiom" : "mac",
+      "filename" : "mac-icon-128@2x.png",
+      "scale" : "2x"
+    },
+    {
+      "size" : "256x256",
+      "idiom" : "mac",
+      "filename" : "mac-icon-256@1x.png",
+      "scale" : "1x"
+    },
+    {
+      "size" : "256x256",
+      "idiom" : "mac",
+      "filename" : "mac-icon-256@2x.png",
+      "scale" : "2x"
+    },
+    {
+      "size" : "512x512",
+      "idiom" : "mac",
+      "filename" : "mac-icon-512@1x.png",
+      "scale" : "1x"
+    },
+    {
+      "size" : "512x512",
+      "idiom" : "mac",
+      "filename" : "mac-icon-512@2x.png",
+      "scale" : "2x"
+    }
+  ],
+  "info" : {
+    "version" : 1,
+    "author" : "xcode"
+  }
+}
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/Contents.json
+{
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/LargeIcon.imageset/Contents.json
+{
+  "images" : [
+    {
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Base.lproj/Main.storyboard
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="19085" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="B8D-0N-5wS">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="19085"/>
+        <plugIn identifier="com.apple.WebKit2IBPlugin" version="19085"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Application-->
+        <scene sceneID="JPo-4y-FX3">
+            <objects>
+                <application id="hnw-xV-0zn" sceneMemberID="viewController">
+                    <menu key="mainMenu" title="Main Menu" systemMenu="main" id="AYu-sK-qS6">
+                        <items>
+                            <menuItem title="Acorn Browser Connector" id="1Xt-HY-uBw">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Acorn Browser Connector" systemMenu="apple" id="uQy-DD-JDr">
+                                    <items>
+                                        <menuItem title="About Acorn Browser Connector" id="5kV-Vb-QxS">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="orderFrontStandardAboutPanel:" target="Ady-hI-5gd" id="Exp-CZ-Vem"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="VOq-y0-SEH"/>
+                                        <menuItem title="Hide Acorn Browser Connector" keyEquivalent="h" id="Olw-nP-bQN">
+                                            <connections>
+                                                <action selector="hide:" target="Ady-hI-5gd" id="PnN-Uc-m68"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Hide Others" keyEquivalent="h" id="Vdr-fp-XzO">
+                                            <modifierMask key="keyEquivalentModifierMask" option="YES" command="YES"/>
+                                            <connections>
+                                                <action selector="hideOtherApplications:" target="Ady-hI-5gd" id="VT4-aY-XCT"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem title="Show All" id="Kd2-mp-pUS">
+                                            <modifierMask key="keyEquivalentModifierMask"/>
+                                            <connections>
+                                                <action selector="unhideAllApplications:" target="Ady-hI-5gd" id="Dhg-Le-xox"/>
+                                            </connections>
+                                        </menuItem>
+                                        <menuItem isSeparatorItem="YES" id="kCx-OE-vgT"/>
+                                        <menuItem title="Quit Acorn Browser Connector" keyEquivalent="q" id="4sb-4s-VLi">
+                                            <connections>
+                                                <action selector="terminate:" target="Ady-hI-5gd" id="Te7-pn-YzF"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                            <menuItem title="Help" id="wpr-3q-Mcd">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <menu key="submenu" title="Help" systemMenu="help" id="F2S-fz-NVQ">
+                                    <items>
+                                        <menuItem title="Acorn Browser Connector Help" keyEquivalent="?" id="FKE-Sm-Kum">
+                                            <connections>
+                                                <action selector="showHelp:" target="Ady-hI-5gd" id="y7X-2Q-9no"/>
+                                            </connections>
+                                        </menuItem>
+                                    </items>
+                                </menu>
+                            </menuItem>
+                        </items>
+                    </menu>
+                    <connections>
+                        <outlet property="delegate" destination="Voe-Tx-rLC" id="PrD-fu-P6m"/>
+                    </connections>
+                </application>
+                <customObject id="Voe-Tx-rLC" customClass="AppDelegate" customModuleProvider="target"/>
+                <customObject id="YLy-65-1bz" customClass="NSFontManager"/>
+                <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="76" y="-134"/>
+        </scene>
+        <!--Window Controller-->
+        <scene sceneID="R2V-B0-nI4">
+            <objects>
+                <windowController showSeguePresentationStyle="single" id="B8D-0N-5wS" sceneMemberID="viewController">
+                    <window key="window" title="Acorn Browser Connector" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" restorable="NO" releasedWhenClosed="NO" animationBehavior="default" id="IQv-IB-iLA">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES"/>
+                        <windowCollectionBehavior key="collectionBehavior" fullScreenNone="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="425" height="325"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1680" height="1027"/>
+                        <connections>
+                            <outlet property="delegate" destination="B8D-0N-5wS" id="98r-iN-zZc"/>
+                        </connections>
+                    </window>
+                    <connections>
+                        <segue destination="XfG-lQ-9wD" kind="relationship" relationship="window.shadowedContentViewController" id="cq2-FE-JQM"/>
+                    </connections>
+                </windowController>
+                <customObject id="Oky-zY-oP4" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="250"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="hIz-AP-VOD">
+            <objects>
+                <viewController id="XfG-lQ-9wD" customClass="ViewController" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="m2S-Jp-Qdl">
+                        <rect key="frame" x="0.0" y="0.0" width="425" height="325"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <wkWebView wantsLayer="YES" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="eOr-cG-IQY">
+                                <rect key="frame" x="0.0" y="0.0" width="425" height="325"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                                <wkWebViewConfiguration key="configuration">
+                                    <audiovisualMediaTypes key="mediaTypesRequiringUserActionForPlayback" none="YES"/>
+                                    <wkPreferences key="preferences"/>
+                                </wkWebViewConfiguration>
+                            </wkWebView>
+                        </subviews>
+                    </view>
+                    <connections>
+                        <outlet property="webView" destination="eOr-cG-IQY" id="GFe-mU-dBY"/>
+                    </connections>
+                </viewController>
+                <customObject id="rPt-NT-nkU" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="75" y="655"/>
+        </scene>
+    </scenes>
+</document>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Info.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SFSafariWebExtensionConverterVersion</key>
+	<string>27.0</string>
+</dict>
+</plist>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Resources/Base.lproj/Main.html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+    <link rel="stylesheet" href="../Style.css">
+    <script src="../Script.js" defer></script>
+</head>
+<body>
+    <img src="../Icon.png" width="128" height="128" alt="Acorn Browser Connector Icon">
+    <p class="state-unknown">You can turn on Acorn Browser Connector’s extension in Safari Extensions preferences.</p>
+    <p class="state-on">Acorn Browser Connector’s extension is currently on. You can turn it off in Safari Extensions preferences.</p>
+    <p class="state-off">Acorn Browser Connector’s extension is currently off. You can turn it on in Safari Extensions preferences.</p>
+    <button class="open-preferences">Quit and Open Safari Extensions Preferences…</button>
+</body>
+</html>
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Resources/Script.js
+function show(enabled, useSettingsInsteadOfPreferences) {
+    if (useSettingsInsteadOfPreferences) {
+        document.getElementsByClassName('state-on')[0].innerText = "Acorn Browser Connector’s extension is currently on. You can turn it off in the Extensions section of Safari Settings.";
+        document.getElementsByClassName('state-off')[0].innerText = "Acorn Browser Connector’s extension is currently off. You can turn it on in the Extensions section of Safari Settings.";
+        document.getElementsByClassName('state-unknown')[0].innerText = "You can turn on Acorn Browser Connector’s extension in the Extensions section of Safari Settings.";
+        document.getElementsByClassName('open-preferences')[0].innerText = "Quit and Open Safari Settings…";
+    }
+
+    if (typeof enabled === "boolean") {
+        document.body.classList.toggle(`state-on`, enabled);
+        document.body.classList.toggle(`state-off`, !enabled);
+    } else {
+        document.body.classList.remove(`state-on`);
+        document.body.classList.remove(`state-off`);
+    }
+}
+
+function openPreferences() {
+    webkit.messageHandlers.controller.postMessage("open-preferences");
+}
+
+document.querySelector("button.open-preferences").addEventListener("click", openPreferences);
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/Resources/Style.css
+* {
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    cursor: default;
+}
+
+:root {
+    color-scheme: light dark;
+
+    --spacing: 20px;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+
+    gap: var(--spacing);
+    margin: 0 calc(var(--spacing) * 2);
+    height: 100%;
+
+    font: -apple-system-short-body;
+    text-align: center;
+}
+
+body:not(.state-on, .state-off) :is(.state-on, .state-off) {
+    display: none;
+}
+
+body.state-on :is(.state-off, .state-unknown) {
+    display: none;
+}
+
+body.state-off :is(.state-on, .state-unknown) {
+    display: none;
+}
+
+button {
+    font-size: 1em;
+}
+
+=== INIX-746 TEXT Acorn Browser Connector/Acorn Browser Connector/ViewController.swift
+//
+//  ViewController.swift
+//  Acorn Browser Connector
+//
+//  Created by admin on 21/11/2026.
+//
+
+import Cocoa
+import SafariServices
+import WebKit
+
+let extensionBundleIdentifier = "dev.acorn.Acorn-Browser-Connector.Extension"
+
+class ViewController: NSViewController, WKNavigationDelegate, WKScriptMessageHandler {
+
+    @IBOutlet var webView: WKWebView!
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        self.webView.navigationDelegate = self
+
+        self.webView.configuration.userContentController.add(self, name: "controller")
+
+        self.webView.loadFileURL(Bundle.main.url(forResource: "Main", withExtension: "html")!, allowingReadAccessTo: Bundle.main.resourceURL!)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { (state, error) in
+            guard let state = state, error == nil else {
+                // Insert code to inform the user that something went wrong.
+                return
+            }
+
+            DispatchQueue.main.async {
+                if #available(macOS 13, *) {
+                    webView.evaluateJavaScript("show(\(state.isEnabled), true)")
+                } else {
+                    webView.evaluateJavaScript("show(\(state.isEnabled), false)")
+                }
+            }
+        }
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        if (message.body as! String != "open-preferences") {
+            return;
+        }
+
+        SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
+            DispatchQueue.main.async {
+                NSApplication.shared.terminate(nil)
+            }
+        }
+    }
+
+}
+
+=== INIX-746 BINARY
+15a46b61a5519060f9d3e2ce76bf215298c6867ed55515c3e9bf7ccbb0fb2ab8  Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-128.png
+daeac17288b597e7f502a4eb1d6b2d3999ec5f4e7d5c0718502256ec09b3cfaa  Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-48.png
+ce1c3270f0933987b1223ede241b7e16c435e3051e8b342220d9a87e92130b1a  Acorn Browser Connector/Acorn Browser Connector Extension/Resources/icons/icon-96.png
+aa92f2fe8784b2c3a0ba4590ec3d39b808f5ac027cf3b09ff5b81f814248d5ca  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-128@1x.png
+e653c2c88dfffada9ecccfa597b6455822caed94534fdd4cad43b16aad0537d6  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-128@2x.png
+a94d793b15d420588568e65484c6ab741a1b03b6690590fac2e47e4753b6f0c6  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-16@1x.png
+648d2cdb7b9ec4b4f278c769ea900adc98f55891cc1390461a7688c87bea9b71  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-16@2x.png
+e653c2c88dfffada9ecccfa597b6455822caed94534fdd4cad43b16aad0537d6  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-256@1x.png
+f93b656d9f2570cff6b2aa099197cb3146cb2837e6d4d1171c7010f8cf939d54  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-256@2x.png
+648d2cdb7b9ec4b4f278c769ea900adc98f55891cc1390461a7688c87bea9b71  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-32@1x.png
+44cdea682386cd22954fd5a2a9586914bcccaebd6a1af3e604ce49001558951f  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-32@2x.png
+f93b656d9f2570cff6b2aa099197cb3146cb2837e6d4d1171c7010f8cf939d54  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-512@1x.png
+62b0d285f3aaf9b68728bf756e781cd9fdc0ce124999d760215d2b8488076bd5  Acorn Browser Connector/Acorn Browser Connector/Assets.xcassets/AppIcon.appiconset/mac-icon-512@2x.png
+15a46b61a5519060f9d3e2ce76bf215298c6867ed55515c3e9bf7ccbb0fb2ab8  Acorn Browser Connector/Acorn Browser Connector/Resources/Icon.png
+
+=== INIX-746 DIFF2
+second run exit 0
+Files <runner-temp>/oracle746/out1/Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj and <runner-temp>/oracle746/out2/Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj differ
+diff -rq exit 1
+diff -r <runner-temp>/oracle746/out1/Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj <runner-temp>/oracle746/out2/Acorn Browser Connector/Acorn Browser Connector.xcodeproj/project.pbxproj
+10,26c10,26
+< 		84629F3030B29E73006D4912 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F2F30B29E73006D4912 /* AppDelegate.swift */; };
+< 		84629F3430B29E73006D4912 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3230B29E73006D4912 /* Main.html */; };
+< 		84629F3630B29E73006D4912 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3530B29E73006D4912 /* Icon.png */; };
+< 		84629F3830B29E73006D4912 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3730B29E73006D4912 /* Style.css */; };
+< 		84629F3A30B29E73006D4912 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3930B29E73006D4912 /* Script.js */; };
+< 		84629F3C30B29E73006D4912 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F3B30B29E73006D4912 /* ViewController.swift */; };
+< 		84629F3F30B29E73006D4912 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 84629F3D30B29E73006D4912 /* Main.storyboard */; };
+< 		84629F4130B29E76006D4912 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 84629F4030B29E76006D4912 /* Assets.xcassets */; };
+< 		84629F4830B29E76006D4912 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+< 		84629F4D30B29E76006D4912 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84629F4C30B29E76006D4912 /* SafariWebExtensionHandler.swift */; };
+< 		84629F6030B29E77006D4912 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5930B29E77006D4912 /* popup.js */; };
+< 		84629F6130B29E77006D4912 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5A30B29E77006D4912 /* background.js */; };
+< 		84629F6230B29E77006D4912 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5B30B29E77006D4912 /* popup.html */; };
+< 		84629F6330B29E77006D4912 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5C30B29E77006D4912 /* icons */; };
+< 		84629F6430B29E77006D4912 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5D30B29E77006D4912 /* manifest.json */; };
+< 		84629F6530B29E77006D4912 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5E30B29E77006D4912 /* _locales */; };
+< 		84629F6630B29E77006D4912 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 84629F5F30B29E77006D4912 /* content.js */; };
+---
+> 		843C8CE030B29E78007225A2 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843C8CDF30B29E78007225A2 /* AppDelegate.swift */; };
+> 		843C8CE430B29E78007225A2 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CE230B29E78007225A2 /* Main.html */; };
+> 		843C8CE630B29E78007225A2 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CE530B29E78007225A2 /* Icon.png */; };
+> 		843C8CE830B29E78007225A2 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CE730B29E78007225A2 /* Style.css */; };
+> 		843C8CEA30B29E78007225A2 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CE930B29E78007225A2 /* Script.js */; };
+> 		843C8CEC30B29E78007225A2 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843C8CEB30B29E78007225A2 /* ViewController.swift */; };
+> 		843C8CEF30B29E78007225A2 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CED30B29E78007225A2 /* Main.storyboard */; };
+> 		843C8CF130B29E79007225A2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 843C8CF030B29E79007225A2 /* Assets.xcassets */; };
+> 		843C8CF830B29E79007225A2 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 843C8CF730B29E79007225A2 /* Acorn Browser Connector Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+> 		843C8CFD30B29E79007225A2 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843C8CFC30B29E79007225A2 /* SafariWebExtensionHandler.swift */; };
+> 		843C8D1030B29E79007225A2 /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0930B29E79007225A2 /* popup.js */; };
+> 		843C8D1130B29E79007225A2 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0A30B29E79007225A2 /* background.js */; };
+> 		843C8D1230B29E79007225A2 /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0B30B29E79007225A2 /* popup.html */; };
+> 		843C8D1330B29E79007225A2 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0C30B29E79007225A2 /* icons */; };
+> 		843C8D1430B29E79007225A2 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0D30B29E79007225A2 /* manifest.json */; };
+> 		843C8D1530B29E79007225A2 /* _locales in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0E30B29E79007225A2 /* _locales */; };
+> 		843C8D1630B29E79007225A2 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 843C8D0F30B29E79007225A2 /* content.js */; };
+30c30
+< 		84629F4930B29E76006D4912 /* PBXContainerItemProxy */ = {
+---
+> 		843C8CF930B29E79007225A2 /* PBXContainerItemProxy */ = {
+32c32
+< 			containerPortal = 84629F2430B29E73006D4912 /* Project object */;
+---
+> 			containerPortal = 843C8CD430B29E78007225A2 /* Project object */;
+34c34
+< 			remoteGlobalIDString = 84629F4630B29E76006D4912;
+---
+> 			remoteGlobalIDString = 843C8CF630B29E79007225A2;
+40c40
+< 		84629F5430B29E76006D4912 /* Embed Foundation Extensions */ = {
+---
+> 		843C8D0430B29E79007225A2 /* Embed Foundation Extensions */ = {
+45c45
+< 				84629F4830B29E76006D4912 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */,
+---
+> 				843C8CF830B29E79007225A2 /* Acorn Browser Connector Extension.appex in Embed Foundation Extensions */,
+52,71c52,71
+< 		84629F2C30B29E73006D4912 /* Acorn Browser Connector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Acorn Browser Connector.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+< 		84629F2F30B29E73006D4912 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+< 		84629F3330B29E73006D4912 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+< 		84629F3530B29E73006D4912 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+< 		84629F3730B29E73006D4912 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+< 		84629F3930B29E73006D4912 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+< 		84629F3B30B29E73006D4912 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+< 		84629F3E30B29E73006D4912 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+< 		84629F4030B29E76006D4912 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+< 		84629F4230B29E76006D4912 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+< 		84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Acorn Browser Connector Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+< 		84629F4C30B29E76006D4912 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+< 		84629F4E30B29E76006D4912 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+< 		84629F5930B29E77006D4912 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = Resources/popup.js; sourceTree = "<group>"; };
+< 		84629F5A30B29E77006D4912 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = Resources/background.js; sourceTree = "<group>"; };
+< 		84629F5B30B29E77006D4912 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = Resources/popup.html; sourceTree = "<group>"; };
+< 		84629F5C30B29E77006D4912 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = Resources/icons; sourceTree = "<group>"; };
+< 		84629F5D30B29E77006D4912 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
+< 		84629F5E30B29E77006D4912 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = Resources/_locales; sourceTree = "<group>"; };
+< 		84629F5F30B29E77006D4912 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = Resources/content.js; sourceTree = "<group>"; };
+---
+> 		843C8CDC30B29E78007225A2 /* Acorn Browser Connector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Acorn Browser Connector.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+> 		843C8CDF30B29E78007225A2 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+> 		843C8CE330B29E78007225A2 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+> 		843C8CE530B29E78007225A2 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+> 		843C8CE730B29E78007225A2 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+> 		843C8CE930B29E78007225A2 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+> 		843C8CEB30B29E78007225A2 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+> 		843C8CEE30B29E78007225A2 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+> 		843C8CF030B29E79007225A2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+> 		843C8CF230B29E79007225A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+> 		843C8CF730B29E79007225A2 /* Acorn Browser Connector Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Acorn Browser Connector Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+> 		843C8CFC30B29E79007225A2 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+> 		843C8CFE30B29E79007225A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+> 		843C8D0930B29E79007225A2 /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = Resources/popup.js; sourceTree = "<group>"; };
+> 		843C8D0A30B29E79007225A2 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = Resources/background.js; sourceTree = "<group>"; };
+> 		843C8D0B30B29E79007225A2 /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = Resources/popup.html; sourceTree = "<group>"; };
+> 		843C8D0C30B29E79007225A2 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = Resources/icons; sourceTree = "<group>"; };
+> 		843C8D0D30B29E79007225A2 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
+> 		843C8D0E30B29E79007225A2 /* _locales */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _locales; path = Resources/_locales; sourceTree = "<group>"; };
+> 		843C8D0F30B29E79007225A2 /* content.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = content.js; path = Resources/content.js; sourceTree = "<group>"; };
+75c75
+< 		84629F2930B29E73006D4912 /* Frameworks */ = {
+---
+> 		843C8CD930B29E78007225A2 /* Frameworks */ = {
+80c80
+< 		84629F4430B29E76006D4912 /* Frameworks */ = {
+---
+> 		843C8CF430B29E79007225A2 /* Frameworks */ = {
+88c88
+< 		84629F2330B29E73006D4912 = {
+---
+> 		843C8CD330B29E78007225A2 = {
+91,93c91,93
+< 				84629F2E30B29E73006D4912 /* Acorn Browser Connector */,
+< 				84629F4B30B29E76006D4912 /* Acorn Browser Connector Extension */,
+< 				84629F2D30B29E73006D4912 /* Products */,
+---
+> 				843C8CDE30B29E78007225A2 /* Acorn Browser Connector */,
+> 				843C8CFB30B29E79007225A2 /* Acorn Browser Connector Extension */,
+> 				843C8CDD30B29E78007225A2 /* Products */,
+97c97
+< 		84629F2D30B29E73006D4912 /* Products */ = {
+---
+> 		843C8CDD30B29E78007225A2 /* Products */ = {
+100,101c100,101
+< 				84629F2C30B29E73006D4912 /* Acorn Browser Connector.app */,
+< 				84629F4730B29E76006D4912 /* Acorn Browser Connector Extension.appex */,
+---
+> 				843C8CDC30B29E78007225A2 /* Acorn Browser Connector.app */,
+> 				843C8CF730B29E79007225A2 /* Acorn Browser Connector Extension.appex */,
+106c106
+< 		84629F2E30B29E73006D4912 /* Acorn Browser Connector */ = {
+---
+> 		843C8CDE30B29E78007225A2 /* Acorn Browser Connector */ = {
+109,114c109,114
+< 				84629F2F30B29E73006D4912 /* AppDelegate.swift */,
+< 				84629F3B30B29E73006D4912 /* ViewController.swift */,
+< 				84629F3D30B29E73006D4912 /* Main.storyboard */,
+< 				84629F4030B29E76006D4912 /* Assets.xcassets */,
+< 				84629F4230B29E76006D4912 /* Info.plist */,
+< 				84629F3130B29E73006D4912 /* Resources */,
+---
+> 				843C8CDF30B29E78007225A2 /* AppDelegate.swift */,
+> 				843C8CEB30B29E78007225A2 /* ViewController.swift */,
+> 				843C8CED30B29E78007225A2 /* Main.storyboard */,
+> 				843C8CF030B29E79007225A2 /* Assets.xcassets */,
+> 				843C8CF230B29E79007225A2 /* Info.plist */,
+> 				843C8CE130B29E78007225A2 /* Resources */,
+119c119
+< 		84629F3130B29E73006D4912 /* Resources */ = {
+---
+diff: stdout: Broken pipe
+
+=== INIX-746 BUILD
+project Acorn Browser Connector/Acorn Browser Connector.xcodeproj
+** BUILD SUCCEEDED **
+2026-11-21 19:52:42.154 appintentsmetadataprocessor[2925:14458] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-11-21 19:52:46.408 appintentsmetadataprocessor[3023:14857] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+exit 0
+
+=== INIX-746 BUILD STEPS
+CompileStoryboard W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Base.lproj/Main.storyboard (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/PlugIns/Acorn\ Browser\ Connector\ Extension.appex W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn_Browser_Connector.swiftsourceinfo (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.abi.json W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn_Browser_Connector.abi.json (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.swiftdoc W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn_Browser_Connector.swiftdoc (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.swiftmodule W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn_Browser_Connector.swiftmodule (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector_Extension.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn_Browser_Connector_Extension.swiftsourceinfo (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.abi.json W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn_Browser_Connector_Extension.abi.json (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.swiftdoc W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn_Browser_Connector_Extension.swiftdoc (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Copy W/dd/Build/Products/Debug/Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.swiftmodule W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn_Browser_Connector_Extension.swiftmodule (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CopySwiftLibs W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/Resources/Base.lproj/Main.html W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Resources/Base.lproj/Main.html (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/Resources/Script.js W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Resources/Script.js (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/Resources/Style.css W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Resources/Style.css (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/_locales W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/_locales (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/background.js W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/background.js (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/content.js W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/content.js (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/icons W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/icons (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/manifest.json W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/manifest.json (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/popup.html W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/popup.html (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CpResource W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Resources/popup.js W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Resources/popup.js (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+CreateBuildDirectory W/dd/Build/Intermediates.noindex
+CreateBuildDirectory W/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+CreateBuildDirectory W/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+CreateBuildDirectory W/dd/Build/Intermediates.noindex/PrecompiledHeaders
+CreateBuildDirectory W/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+CreateBuildDirectory W/dd/Build/Products
+CreateBuildDirectory W/dd/Build/Products/Debug
+CreateBuildDirectory W/dd/CompilationCache.noindex
+CreateBuildDirectory W/dd/ModuleCache.noindex
+CreateBuildDirectory W/dd/SDKExplicitPrecompiledModules
+ExtractAppIntentsMetadata (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+ExtractAppIntentsMetadata (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+GenerateAssetSymbols W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Assets.xcassets (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/MacOS/Acorn\ Browser\ Connector normal (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/MacOS/Acorn\ Browser\ Connector.debug.dylib normal (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/MacOS/__preview.dylib normal (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/MacOS/Acorn\ Browser\ Connector\ Extension normal (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/MacOS/Acorn\ Browser\ Connector\ Extension.debug.dylib normal (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Ld W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/MacOS/__preview.dylib normal (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+LinkStoryboards (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+ProcessInfoPlistFile W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/Info.plist W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/Info.plist (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+ProcessInfoPlistFile W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex/Contents/Info.plist W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/Info.plist (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+RegisterExecutionPolicyException W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+RegisterExecutionPolicyException W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/AppDelegate.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 Compiling\ GeneratedAssetSymbols.swift W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 Compiling\ SafariWebExtensionHandler.swift W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/SafariWebExtensionHandler.swift (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 Compiling\ ViewController.swift W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/ViewController.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/AppDelegate.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector/ViewController.swift (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftCompile normal arm64 W/out1/Acorn\ Browser\ Connector/Acorn\ Browser\ Connector\ Extension/SafariWebExtensionHandler.swift (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+SwiftDriver Acorn\ Browser\ Connector normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftDriver Acorn\ Browser\ Connector\ Extension normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Acorn_Browser_Connector (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Acorn_Browser_Connector_Extension (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Touch W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+Touch W/dd/Build/Products/Debug/Acorn\ Browser\ Connector\ Extension.appex (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+Validate W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+ValidateEmbeddedBinary W/dd/Build/Products/Debug/Acorn\ Browser\ Connector.app/Contents/PlugIns/Acorn\ Browser\ Connector\ Extension.appex (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector-a4a65ffff8e850a3c51f2f388b73d7ca-VFS/all-product-headers.yaml
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-DebugDylibInstallName-normal-arm64.txt (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-DebugDylibPath-normal-arm64.txt (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-all-non-framework-target-headers.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-all-target-headers.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-generated-files.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-own-target-headers.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector-project-headers.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector.DependencyMetadataFileList (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector.DependencyStaticMetadataFileList (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Acorn\ Browser\ Connector.hmap (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn\ Browser\ Connector-OutputFileMap.json (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn\ Browser\ Connector.LinkFileList (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn\ Browser\ Connector.SwiftConstValuesFileList (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn\ Browser\ Connector.SwiftFileList (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector.build/Objects-normal/arm64/Acorn\ Browser\ Connector_const_extract_protocols.json (in target 'Acorn Browser Connector' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-DebugDylibInstallName-normal-arm64.txt (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-DebugDylibPath-normal-arm64.txt (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-DebugEntryPoint-normal-arm64.txt (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-all-non-framework-target-headers.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-all-target-headers.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-generated-files.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-own-target-headers.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension-project-headers.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension.DependencyMetadataFileList (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension.DependencyStaticMetadataFileList (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Acorn\ Browser\ Connector\ Extension.hmap (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn\ Browser\ Connector\ Extension-OutputFileMap.json (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn\ Browser\ Connector\ Extension.LinkFileList (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn\ Browser\ Connector\ Extension.SwiftConstValuesFileList (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn\ Browser\ Connector\ Extension.SwiftFileList (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+WriteAuxiliaryFile W/dd/Build/Intermediates.noindex/Acorn\ Browser\ Connector.build/Debug/Acorn\ Browser\ Connector\ Extension.build/Objects-normal/arm64/Acorn\ Browser\ Connector\ Extension_const_extract_protocols.json (in target 'Acorn Browser Connector Extension' from project 'Acorn Browser Connector')
+
+=== INIX-746 PRODUCTS
+.
+./Acorn Browser Connector Extension.appex
+./Acorn Browser Connector Extension.appex/Contents
+./Acorn Browser Connector Extension.appex/Contents/Info.plist
+./Acorn Browser Connector Extension.appex/Contents/MacOS
+./Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension
+./Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension.debug.dylib
+./Acorn Browser Connector Extension.appex/Contents/MacOS/__preview.dylib
+./Acorn Browser Connector Extension.appex/Contents/Resources
+./Acorn Browser Connector Extension.appex/Contents/Resources/_locales
+./Acorn Browser Connector Extension.appex/Contents/Resources/_locales/en
+./Acorn Browser Connector Extension.appex/Contents/Resources/_locales/en/messages.json
+./Acorn Browser Connector Extension.appex/Contents/Resources/background.js
+./Acorn Browser Connector Extension.appex/Contents/Resources/content.js
+./Acorn Browser Connector Extension.appex/Contents/Resources/icons
+./Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-128.png
+./Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-48.png
+./Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-96.png
+./Acorn Browser Connector Extension.appex/Contents/Resources/manifest.json
+./Acorn Browser Connector Extension.appex/Contents/Resources/popup.html
+./Acorn Browser Connector Extension.appex/Contents/Resources/popup.js
+./Acorn Browser Connector.app
+./Acorn Browser Connector.app/Contents
+./Acorn Browser Connector.app/Contents/Info.plist
+./Acorn Browser Connector.app/Contents/MacOS
+./Acorn Browser Connector.app/Contents/MacOS/Acorn Browser Connector
+./Acorn Browser Connector.app/Contents/MacOS/Acorn Browser Connector.debug.dylib
+./Acorn Browser Connector.app/Contents/MacOS/__preview.dylib
+./Acorn Browser Connector.app/Contents/PkgInfo
+./Acorn Browser Connector.app/Contents/PlugIns
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Info.plist
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension.debug.dylib
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/__preview.dylib
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/_locales
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/_locales/en
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/_locales/en/messages.json
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/background.js
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/content.js
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/icons
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-128.png
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-48.png
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/icons/icon-96.png
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/manifest.json
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/popup.html
+./Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/Resources/popup.js
+./Acorn Browser Connector.app/Contents/Resources
+./Acorn Browser Connector.app/Contents/Resources/AppIcon.icns
+./Acorn Browser Connector.app/Contents/Resources/Assets.car
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.html
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.storyboardc
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.storyboardc/Info.plist
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.storyboardc/MainMenu.nib
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.storyboardc/NSWindowController-B8D-0N-5wS.nib
+./Acorn Browser Connector.app/Contents/Resources/Base.lproj/Main.storyboardc/XfG-lQ-9wD-view-m2S-Jp-Qdl.nib
+./Acorn Browser Connector.app/Contents/Resources/Icon.png
+./Acorn Browser Connector.app/Contents/Resources/Script.js
+./Acorn Browser Connector.app/Contents/Resources/Style.css
+./Acorn_Browser_Connector.swiftmodule
+./Acorn_Browser_Connector.swiftmodule/Project
+./Acorn_Browser_Connector.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+./Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.abi.json
+./Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.swiftdoc
+./Acorn_Browser_Connector.swiftmodule/arm64-apple-macos.swiftmodule
+./Acorn_Browser_Connector_Extension.swiftmodule
+./Acorn_Browser_Connector_Extension.swiftmodule/Project
+./Acorn_Browser_Connector_Extension.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+./Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.abi.json
+./Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.swiftdoc
+./Acorn_Browser_Connector_Extension.swiftmodule/arm64-apple-macos.swiftmodule
+
+=== INIX-746 APP INFO
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>25F71</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Acorn Browser Connector</string>
+	<key>CFBundleExecutable</key>
+	<string>Acorn Browser Connector</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.acorn.Acorn-Browser-Connector</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Acorn Browser Connector</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>26A425</string>
+	<key>DTPlatformName</key>
+	<string>macosx</string>
+	<key>DTPlatformVersion</key>
+	<string>27.0</string>
+	<key>DTSDKBuild</key>
+	<string>26A425</string>
+	<key>DTSDKName</key>
+	<string>macosx27.0</string>
+	<key>DTXcode</key>
+	<string>2700</string>
+	<key>DTXcodeBuild</key>
+	<string>27A266a</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.5</string>
+	<key>NSMainStoryboardFile</key>
+	<string>Main</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSViewGestureRecognizerIsExclusive</key>
+	<false/>
+	<key>SFSafariWebExtensionConverterVersion</key>
+	<string>27.0</string>
+</dict>
+</plist>
+
+=== INIX-746 APPEX INFO
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BuildMachineOSBuild</key>
+	<string>25F71</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Acorn Browser Connector Extension</string>
+	<key>CFBundleExecutable</key>
+	<string>Acorn Browser Connector Extension</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.acorn.Acorn-Browser-Connector.Extension</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Acorn Browser Connector Extension</string>
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>DTCompiler</key>
+	<string>com.apple.compilers.llvm.clang.1_0</string>
+	<key>DTPlatformBuild</key>
+	<string>26A425</string>
+	<key>DTPlatformName</key>
+	<string>macosx</string>
+	<key>DTPlatformVersion</key>
+	<string>27.0</string>
+	<key>DTSDKBuild</key>
+	<string>26A425</string>
+	<key>DTSDKName</key>
+	<string>macosx27.0</string>
+	<key>DTXcode</key>
+	<string>2700</string>
+	<key>DTXcodeBuild</key>
+	<string>27A266a</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.Safari.web-extension</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>Acorn_Browser_Connector_Extension.SafariWebExtensionHandler</string>
+	</dict>
+</dict>
+</plist>
+
+=== INIX-746 MACHO
+--- Acorn Browser Connector.app/Contents/MacOS/Acorn Browser Connector
+<runner-temp>/oracle746/dd/Build/Products/Debug/Acorn Browser Connector.app/Contents/MacOS/Acorn Browser Connector: Mach-O 64-bit executable arm64
+- LC_BUILD_VERSION
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 1
+    minos 26.5
+      sdk 27.0
+- otool -L
+	@rpath/Acorn Browser Connector.debug.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+--- Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension
+<runner-temp>/oracle746/dd/Build/Products/Debug/Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension: Mach-O 64-bit executable arm64
+- LC_BUILD_VERSION
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 1
+    minos 12.0
+      sdk 27.0
+- otool -L
+	@rpath/Acorn Browser Connector Extension.debug.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+--- codesign -dv Acorn Browser Connector.app
+Executable=<runner-temp>/oracle746/dd/Build/Products/Debug/Acorn Browser Connector.app/Contents/MacOS/Acorn Browser Connector
+Identifier=Acorn Browser Connector
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=432 flags=0x20002(adhoc,linker-signed) hashes=10+0 location=embedded
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements=none
+--- codesign -dv Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex
+Executable=<runner-temp>/oracle746/dd/Build/Products/Debug/Acorn Browser Connector.app/Contents/PlugIns/Acorn Browser Connector Extension.appex/Contents/MacOS/Acorn Browser Connector Extension
+Identifier=Acorn Browser Connector Extension
+Format=bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=442 flags=0x20002(adhoc,linker-signed) hashes=10+0 location=embedded
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements=none
+
+=== INIX-746 END

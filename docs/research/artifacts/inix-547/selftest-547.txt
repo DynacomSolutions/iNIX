@@ -1,0 +1,1212 @@
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/cases-532-x26.json' mode='r' encoding='UTF-8'>
+  cases = json.load(open(os.path.join(ROOT, f"examples/metal-wine-corpus/cases-532-x{xv}.json")))["cases"]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/macos-lab/Resources/Lab.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/ios-ipados-lab/Resources/Lab.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-pipeline/Shaders.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/media-hw-probes/probes/metal/Probe.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/appletools-fixtures/Shader.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/compute.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/render.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/argbuf.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/fconst.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:35: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/mesh.metal' mode='r' encoding='UTF-8'>
+  try: air, lib = msl.compile_library_native(open(os.path.join(ROOT, c["src"])).read(), plat, os.path.basename(c["src"]), driver=(name, None))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/metal-wine-corpus/cases-532-x27.json' mode='r' encoding='UTF-8'>
+  cases = json.load(open(os.path.join(ROOT, f"examples/metal-wine-corpus/cases-532-x{xv}.json")))["cases"]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-macosx-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-iphoneos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-appletvos-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-xros-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-iphonesimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-appletvsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:34: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-xrsimulator-driver.metallib'>
+  want = open(path, "rb").read(); plat = c["id"].rsplit("-", 1)[1] + ("27" if xv == "27" else "")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/argbuf-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/compute-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/fconst-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/lab-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/labios-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/mesh-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/pipeline-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/probe-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/render-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-fattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-fattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-fconst-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-fconst-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kargbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kargbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kmore-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-kmore-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-ktex-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-ktex-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vfunc-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vfunc-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vlayer-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vlayer-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vstage-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp-vstage-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp32-mesh-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp32-mesh-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp4-kattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp4-kattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp4-vfunc-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/rp4-vfunc-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode26/shader-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/argbuf-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/compute-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/fconst-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/lab-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/labios-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/mesh-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/pipeline-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/probe-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/render-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-fattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-fattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-fconst-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-fconst-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kargbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kargbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kbuf-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kbuf-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kmore-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-kmore-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-ktex-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-ktex-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vfunc-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vfunc-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vstage-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp-vstage-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp32-mesh-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp32-mesh-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp4-kattrs-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp4-kattrs-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp4-vfunc-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/rp4-vfunc-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-appletvos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-appletvsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-iphonesimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-xros-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/shader-xrsimulator-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_chars-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_chars-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_const-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_const-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_float4s-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_float4s-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_halves-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_halves-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_ints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_ints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_shorts-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_shorts-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_uchars-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_uchars-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_uints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_uints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_ushorts-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-add_ushorts-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-copy_texture-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-copy_texture-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_arrays-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_arrays-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_halves-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_halves-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_ints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_ints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_uints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-div_uints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_arrays-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_arrays-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_halves-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_halves-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_ints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_ints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_shorts-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_shorts-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_swapped-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_swapped-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_uints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-mul_uints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-scale_floats-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-scale_floats-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-scale_ints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-scale_ints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_arrays-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_arrays-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_ints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_ints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_shorts-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_shorts-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_swapped-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_swapped-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_uints-iphoneos-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bytes_547.py:46: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-547/oracle-xcode27/wide-sub_uints-macosx-driver.metallib'>
+  want = open(os.path.join(oracle_dir(xv), f), "rb").read(); p = metal.parse(want); fs = p.get("functions") or [p]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.....s.............s...<worktree-root>/inix-547/iNIX/scripts/appletools/bisect_414.py:83: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../docs/research/artifacts/inix-021/oracle/shader-macosx.metallib'>
+  a, l = open(b246.APPLE, "rb").read(), open(b246.LINUX, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+<worktree-root>/inix-547/iNIX/scripts/appletools/bisect_414.py:83: ResourceWarning: unclosed file <_io.BufferedReader name='<worktree-root>/inix-547/iNIX/scripts/appletools/../../examples/vm-runtime-fixtures/bisect/linux.metallib'>
+  a, l = open(b246.APPLE, "rb").read(), open(b246.LINUX, "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..s
+----------------------------------------------------------------------
+Ran 28 tests in 83.175s
+
+OK (skipped=3)
+bisect_414 checks ok: attribute rule maps Apple<->LLVM 22 groups exactly; pointer edit leaves attributes alone; attribute edit leaves types alone; variants re-write

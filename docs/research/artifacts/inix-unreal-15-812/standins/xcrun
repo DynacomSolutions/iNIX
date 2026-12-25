@@ -1,0 +1,20 @@
+#!/bin/sh
+# 15.812 measurement stand-in for /usr/bin/xcrun: maps tool names to the iNIX Linux LLVM and the Xcode 27.1 SDK.
+sdk=macosx; find=; show=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdk|-sdk) sdk=$2; shift 2 ;;
+    --show-sdk-path|-show-sdk-path) show=path; shift ;;
+    --show-sdk-version|-show-sdk-version) show=version; shift ;;
+    --find|-find) find=$2; shift 2 ;;
+    --toolchain|-toolchain|--log|-log|--verbose|-v|--no-cache|-n) shift ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+case "$show" in path) echo "$INIX_SDK_MACOSX"; exit 0 ;; version) echo 27.0; exit 0 ;; esac
+tool() { case "$1" in clang|clang++|cc|c++|gcc|g++) echo "$INIX_CLANG" ;; ld|ld64) echo "$INIX_LD64_LLD" ;; libtool|lipo|nm|objdump|strip|ar|ranlib|dsymutil|install_name_tool|otool|size|strings) [ -x "$INIX_LLVM_BIN/llvm-$1" ] && echo "$INIX_LLVM_BIN/llvm-$1" || echo "$INIX_LLVM_BIN/$1" ;; *) echo "$INIX_LLVM_BIN/$1" ;; esac; }
+if [ -n "$find" ]; then p=$(tool "$find"); [ -x "$p" ] && { echo "$p"; exit 0; }; echo "xcrun: error: unable to find utility \"$find\", not a developer tool or in PATH" >&2; exit 72; fi
+[ $# -gt 0 ] || exit 1
+t=$1; shift; p=$(tool "$t"); [ -x "$p" ] || p=$t
+exec "$p" "$@"

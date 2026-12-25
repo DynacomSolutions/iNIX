@@ -1,0 +1,407 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-098",
+  "created_utc": "2026-10-17T11:31:22Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "5ca217da9a55d296ab7e492cee554b7da4c8e278",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "swift-sdk-bundle-xcode-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool Darwin Swift SDK bundle over the Xcode 27.0 SDKs (3.INIX-007); swift-sdk.json hash only, read-only use, copied by the scripts",
+        "retrieved_utc": "2026-10-17T11:31:22Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "apple-macros-plugin-binary",
+      "kind": "dependency",
+      "sha256": "c3123ce9dc9b9f70bd78b5fd4c1e46d3d53c33e0d0cdb018fd1e188bf527c7ac",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "release build of scripts/apple-macros from 3.INIX-085, copied into the bundle",
+        "retrieved_utc": "2026-10-17T11:31:22Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "macro-plugin-load-scripts",
+      "kind": "source",
+      "sha256": "f7f53d51a76dbf4a29562814b23ea4462e619ffa7547d80cf8060e0d515c9a37",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/macro-plugin-load (git index listing hash): bundle writer, dispatcher, cells",
+        "retrieved_utc": "2026-10-17T11:31:22Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-apple-macros",
+      "kind": "fixture",
+      "sha256": "0941792bba096bfe6e39604a42ff7180e7b37bfbba97d26afd66bf651e01e7b9",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/apple-macros (git index listing hash), unchanged",
+        "retrieved_utc": "2026-10-17T11:31:22Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "patched-swift-build",
+      "kind": "toolchain",
+      "sha256": "2aa890c3cb437ff47d9cb3d8f49da436ff93f1a4cdcbcc1458c3c4d6b12ac015",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "swift-build 6.4.1 with the 3.INIX-077 patches 0001 and 0002; backend of cells b-*",
+        "retrieved_utc": "2026-10-17T11:31:22Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "a-ios-debug",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-a-ios-debug",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "0ebd4a73921264076a99c6201d1a24288691eff6bd73089a8e1cb4405a2bb61e",
+      "log_sanitised": true
+    },
+    {
+      "id": "a-mac-release",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-a-mac-release",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "df68752855d6f302c0800295d2316268c7b2f9970e7a2b993551daf5ede77ad4",
+      "log_sanitised": true
+    },
+    {
+      "id": "b-ios-debug",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-b-ios-debug",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "57298e07b1cb6d87356bf2f6bdfa149cc19eb57d6bf8af97520e86f490ee3199",
+      "log_sanitised": true
+    },
+    {
+      "id": "b-mac-release",
+      "argv": [
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "swiftbuild",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-b-mac-release",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "5253300db3f7f337a0b306a583f3b6b64885e2142da69f116eab586cf8718ac7",
+      "log_sanitised": true
+    },
+    {
+      "id": "c-ingest",
+      "argv": [
+        "python3",
+        "-I",
+        "ingest_cell.py",
+        "--sdkroot",
+        "<bundle",
+        "iPhoneOS27.0.sdk>",
+        "--resource-dir",
+        "<bundle>/resources/swift",
+        "--work",
+        "<scratch>/c"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "0abee2e60a525a90ed644841621893dee794225c903f335af63491552bba8fdb",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-c-ingest",
+      "argv": [
+        "python3",
+        "-I",
+        "ingest_cell.py",
+        "--sdkroot",
+        "<no-markers",
+        "bundle",
+        "iPhoneOS27.0.sdk>",
+        "--resource-dir",
+        "<bundle>/resources/swift",
+        "--work",
+        "<scratch>/c-neg"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "618c3eada7f3b6c05e338d1214b06a11d798ae871decbf148eaf337b0398548a",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-no-binary",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/neg-no-binary",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-neg-no-binary",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v",
+        "--target",
+        "AppleMacrosFixture"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "60f24ed1a2ce7446febaf131e1240c2c6af016fa7f6e2b70473e534528434b6e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-no-markers",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-098/neg-no-markers",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-098/b-neg-no-markers",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v",
+        "--target",
+        "AppleMacrosFixture"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T11:31:22Z",
+      "log_sha256": "33ccc29ca147f335a89fb6d0c14b38e6557b7b7e2b795f58aa796286d72f155a",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "exe-a-ios-debug",
+      "path": "b-a-ios-debug/arm64-apple-ios/debug/FixtureApp",
+      "sha256": "a5ee0654e5219f4caa4979e53bc0460d38d2b1d4c91894aeb90029f11d6d823a"
+    },
+    {
+      "id": "exe-a-mac-release",
+      "path": "b-a-mac-release/arm64-apple-macosx/release/FixtureApp",
+      "sha256": "ae8c7c84560e3fbee72c9017b9b72fb271a1100b17ce0db2a36ce79c3d3bdf6e"
+    },
+    {
+      "id": "exe-b-ios-debug",
+      "path": "b-b-ios-debug/out/Products/Debug-iphoneos/FixtureApp",
+      "sha256": "8a8217171a718ff1491415f0af8443f31ba3df0a09dade0d518b229fc30f16fd"
+    },
+    {
+      "id": "exe-b-mac-release",
+      "path": "b-b-mac-release/out/Products/Release/FixtureApp",
+      "sha256": "68da5e54ddf531c182d8ac4af6f18540f005e3dc495468f0b3684a88149a4da4"
+    },
+    {
+      "id": "obj-c-ingest-core",
+      "path": "c/fixture/Core.o",
+      "sha256": "d27bfd8298d1bfc5045a963d987c1e3fd3fa61fe1432c3c7438271050f9a6939"
+    },
+    {
+      "id": "bundle-dispatch-config",
+      "path": "sdks/darwin.artifactbundle/macro-dispatch.json",
+      "sha256": "4b96ce5ad4e72fa4215234a3a39dbbccc7d70526e1f513b5f75790f1bdd7f1cc"
+    },
+    {
+      "id": "bundle-dispatcher",
+      "path": "sdks/darwin.artifactbundle/macro-dispatch",
+      "sha256": "cea027fe5f4bf6aa0c8414da2fb7b8aeb6bb5d74c04ad3294270eea61e4d654a"
+    },
+    {
+      "id": "bundle-ios-markers",
+      "path": "sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins/libSwiftDataMacros.so",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "mechanism read from swift-driver, swift and swift-syntax 6.4.1 sources (cited in the research note); no recorded command"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "a-ios-debug",
+        "a-mac-release",
+        "b-ios-debug",
+        "b-mac-release",
+        "c-ingest"
+      ],
+      "output_ids": [
+        "obj-c-ingest-core",
+        "bundle-dispatch-config",
+        "bundle-dispatcher",
+        "bundle-ios-markers"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "a-ios-debug",
+        "a-mac-release",
+        "b-ios-debug",
+        "b-mac-release"
+      ],
+      "output_ids": [
+        "exe-a-ios-debug",
+        "exe-a-mac-release",
+        "exe-b-ios-debug",
+        "exe-b-mac-release"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the Swift Build cells use the 3.INIX-077 stand-in actool and xcstringstool; nothing here tests resources"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "executables only"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-no-markers",
+      "stage": "compile",
+      "description": "copied bundle without the lib<Module>.so markers; same flag-free native build",
+      "command_id": "neg-no-markers",
+      "expected_failure": "plugin for module 'SwiftDataMacros' not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-binary",
+      "stage": "compile",
+      "description": "copied bundle with markers but without the AppleMacrosPlugin binary; the dispatcher cannot start its backend",
+      "command_id": "neg-no-binary",
+      "expected_failure": "failed to receive result from plugin",
+      "result": "pass"
+    },
+    {
+      "id": "neg-c-ingest",
+      "stage": "compile",
+      "description": "ingested Core target, swiftc vector against the no-marker bundle",
+      "command_id": "neg-c-ingest",
+      "expected_failure": "plugin for module 'SwiftDataMacros' not found",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "A copied Swift SDK bundle (scripts/macro-plugin-load/make_macro_bundle.py) holds empty lib<Module>.so markers for SwiftDataMacros, TipKitMacros, AppIntentsMacros and FoundationMacros in every platform plugin directory and a swift-plugin-server that routes those modules to the Linux plugin and the rest to OpenAppleMacrosServer. The examples/apple-macros fixture builds with no plugin flag for iOS arm64 debug and macOS arm64 release through the native build system and the patched Swift Build backend, and an ingested Xcode project target compiles with the plan's own swiftc vector (zero plugin flags). Removing the markers gives 'plugin for module ... not found'. Nothing ran on a device; the bundle is not installed globally."
+  }
+}

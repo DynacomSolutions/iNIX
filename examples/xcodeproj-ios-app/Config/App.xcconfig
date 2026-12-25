@@ -1,0 +1,5 @@
+// 3.INIX-151: settings that live in an xcconfig, as in a typical Xcode project
+PRODUCT_BUNDLE_IDENTIFIER = org.inix.$(TARGET_NAME:lower)
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+CODE_SIGN_IDENTITY = -
+CODE_SIGN_IDENTITY[sdk=iphoneos*] = iPhone Developer

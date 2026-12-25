@@ -1,0 +1,32 @@
+=== RUN   TestNoSenders
+--- PASS: TestNoSenders (0.40s)
+=== RUN   TestSendOnceNotification
+--- PASS: TestSendOnceNotification (0.20s)
+=== RUN   TestMoveOrdering
+--- PASS: TestMoveOrdering (0.40s)
+=== RUN   TestMoveChain
+--- PASS: TestMoveChain (0.40s)
+=== RUN   TestMoveIntoMovingPort
+--- PASS: TestMoveIntoMovingPort (0.20s)
+=== RUN   TestMoveOldOwnerDies
+--- PASS: TestMoveOldOwnerDies (0.20s)
+=== RUN   TestDropKillsCarriedReceive
+--- PASS: TestDropKillsCarriedReceive (0.00s)
+=== RUN   TestGiftAdopt
+--- PASS: TestGiftAdopt (0.20s)
+=== RUN   TestForwardRawAccounting
+--- PASS: TestForwardRawAccounting (0.00s)
+=== RUN   TestRouteAndReply
+--- PASS: TestRouteAndReply (0.20s)
+=== RUN   TestOrderPerSender
+--- PASS: TestOrderPerSender (0.02s)
+=== RUN   TestUnknownAndBadRights
+--- PASS: TestUnknownAndBadRights (0.20s)
+=== RUN   TestMoveReceive
+--- PASS: TestMoveReceive (0.30s)
+=== RUN   TestDeadNameOnDestroyAndExit
+--- PASS: TestDeadNameOnDestroyAndExit (0.00s)
+=== RUN   TestBadAttach
+--- PASS: TestBadAttach (0.00s)
+PASS
+ok  	inix/inix/scripts/darwinuser/machbroker	3.763s

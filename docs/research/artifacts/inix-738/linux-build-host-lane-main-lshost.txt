@@ -1,0 +1,42 @@
+===== RBS738 BEGIN =====
+== linux sim-launch rc 0
+== probe
+== rblaunch
+rblaunch: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rblaunch: execute failed handle (nil) error Error Domain=RBSRequestErrorDomain Code=5 "Launch failed." UserInfo={NSLocalizedFailureReason=Launch failed., NSUnderlyingError=0x3024102d0 {Error Domain=OSLaunchdErrorDomain Code=5 "Input/output error" UserInfo={NSLocalizedFailureReason=Input/output error}}}
+== lshost
+crashes 0
+===== RBS738 END =====
+== rbs738_eq.py (lshost of origin/main 14a1fa91a)
+EQ    runningboardd stays up: crashes 0, 0 service exits
+DIFF  launchd attrs answer sent (0x2c8): 0
+DIFF  RBLaunchRequest: failed handle (nil) error Error Domain=RBSRequestErrorDomain Code=5 "Launch failed." UserInfo={NSLocalizedFailureReason=Launch failed., NSUnderlyingError=0x3024
+DIFF  rbs currentProcess: '[app<uk.co.dynacom.inix.rbsprobe((null))>:PID]' vs '(missing)'
+DIFF  rbs handleForIdentifier: '[app<uk.co.dynacom.inix.rbsprobe((null))>:PID] error none' vs '(missing)'
+DIFF  rbs identity: 'app<uk.co.dynacom.inix.rbsprobe((null))>' vs '(missing)'
+DIFF  rbs bundle: 'identifier uk.co.dynacom.inix.rbsprobe' vs '(missing)'
+DIFF  rbs pid: 'is self yes' vs '(missing)'
+DIFF  osl classes: 'job yes properties yes' vs '(missing)'
+DIFF  osl properties: '<LASSProperties4RB: ADDR> error none' vs '(missing)'
+DIFF  prop additionalProperties: '<OS_xpc_dictionary: <dictionary: ADDR> { count = 1, transaction: 0, voucher = 0x0, contents = \t"RunningBoard" => <dictionary: ADDR> { count = 3, transaction: 0, voucher = 0x0, contents = \t\t"Managed" =' vs '(missing)'
+DIFF  prop enablePressuredExit: '0' vs '(missing)'
+DIFF  prop enableTransactions: '0' vs '(missing)'
+DIFF  prop endpoints: '<OS_xpc_array: <array: ADDR> { count = 0, capacity = 0, contents = }>' vs '(missing)'
+DIFF  prop hostPID: '0' vs '(missing)'
+DIFF  prop instance: '(nil)' vs '(missing)'
+DIFF  prop keepAlive: '0' vs '(missing)'
+DIFF  prop label: 'UIKitApplication:uk.co.dynacom.inix.rbsprobe[TAG][rb-legacy]' vs '(missing)'
+DIFF  prop path: '(nil)' vs '(missing)'
+DIFF  prop processType: '256' vs '(missing)'
+DIFF  prop program: 'APP/RBSProbe' vs '(missing)'
+DIFF  prop requestedJetsamPriority: '0' vs '(missing)'
+DIFF  prop runAtLoad: '0' vs '(missing)'
+DIFF  prop serviceType: '4' vs '(missing)'
+DIFF  prop xpcBundle: '0' vs '(missing)'
+DIFF  wire 0x2c8: no record
+KNOWN rbs taskState: Mac 4, Linux None: FrontBoard's assertions (14.INIX-809)
+KNOWN osl managed error: Mac Error Domain=OSLaunchdErrorDomain Code=144 "Requestor lacks required entitlement" UserInfo, Linux None: refused to an unentitled app on the Mac, dropped by lshost (14.INIX-826; 0x2ce: 10.INIX-694)
+KNOWN wire 0x3f0: Mac ('0', '"error" => <int64: 0x8e311ea43271a24f>: 144 }'), Linux None: refused to an unentitled app on the Mac, dropped by lshost (14.INIX-826; 0x2ce: 10.INIX-694)
+KNOWN wire 0x2ce: Mac ('0', '"error" => <int64: 0x8e311ea43271a547>: 113 }'), Linux None: refused to an unentitled app on the Mac, dropped by lshost (14.INIX-826; 0x2ce: 10.INIX-694)
+rbs738: 1 EQ, 4 KNOWN, 25 DIFF
+eq rc 1

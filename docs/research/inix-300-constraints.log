@@ -1,0 +1,795 @@
+^[[36;1mecho "=====INIX-300-RESULTS-BEGIN====="^[[0m
+^[[36;1mINIX_REPO="$PWD" bash scripts/signing/vm_codesign_constraints.sh^[[0m
+^[[36;1mecho "=====INIX-300-RESULTS-END====="^[[0m
+=====INIX-300-RESULTS-BEGIN=====
+ProductName:		macOS
+ProductVersion:		26.0
+BuildVersion:		25A354
+       codesign --validate-constraint path ... # check the supplied constraint plist
+VALIDATE signing-identifier rc=0 msg=''
+CASE signing-identifier self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<95 bytes, in constraint-oracle.json>
+CASE signing-identifier self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE signing-identifier library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<95 bytes, in constraint-oracle.json>
+CASE signing-identifier library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE team-identifier rc=0 msg=''
+CASE team-identifier self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<89 bytes, in constraint-oracle.json>
+CASE team-identifier self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE team-identifier library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<89 bytes, in constraint-oracle.json>
+CASE team-identifier library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE cdhash rc=0 msg=''
+CASE cdhash self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<90 bytes, in constraint-oracle.json>
+CASE cdhash self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE cdhash library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<90 bytes, in constraint-oracle.json>
+CASE cdhash library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE validation-category rc=0 msg=''
+CASE validation-category self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE validation-category self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE validation-category library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE validation-category library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE launch-type rc=0 msg=''
+CASE launch-type self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE launch-type self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE launch-type library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE launch-type library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE is-init-proc rc=0 msg=''
+CASE is-init-proc self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<77 bytes, in constraint-oracle.json>
+CASE is-init-proc self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE is-init-proc library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<77 bytes, in constraint-oracle.json>
+CASE is-init-proc library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE on-system-volume rc=0 msg=''
+CASE on-system-volume self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE on-system-volume self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE on-system-volume library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE on-system-volume library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE on-authorized-authapfs-volume rc=0 msg=''
+CASE on-authorized-authapfs-volume self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<94 bytes, in constraint-oracle.json>
+CASE on-authorized-authapfs-volume self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE on-authorized-authapfs-volume library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<94 bytes, in constraint-oracle.json>
+CASE on-authorized-authapfs-volume library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE is-sip-protected rc=0 msg=''
+CASE is-sip-protected self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE is-sip-protected self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE is-sip-protected library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE is-sip-protected library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE apple-encryption-supported rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: apple-encryption-supported" \nConstraint validation failed'
+CASE apple-encryption-supported self enforce=0 rc=0 err='1:Error: Unknown Key, Context: apple-encryption-supported' der=<91 bytes, in constraint-oracle.json>
+CASE apple-encryption-supported self enforce=1 rc=1 err='1:Error: Unknown Key, Context: apple-encryption-supported' der=
+CASE apple-encryption-supported library enforce=0 rc=0 err='1:Error: Unknown Key, Context: apple-encryption-supported' der=<91 bytes, in constraint-oracle.json>
+CASE apple-encryption-supported library enforce=1 rc=1 err='1:Error: Unknown Key, Context: apple-encryption-supported' der=
+VALIDATE is-init-proc-false rc=0 msg=''
+CASE is-init-proc-false self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<77 bytes, in constraint-oracle.json>
+CASE is-init-proc-false self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE is-init-proc-false library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<77 bytes, in constraint-oracle.json>
+CASE is-init-proc-false library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE two-keys rc=0 msg=''
+CASE two-keys self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<116 bytes, in constraint-oracle.json>
+CASE two-keys self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE two-keys library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<116 bytes, in constraint-oracle.json>
+CASE two-keys library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE or rc=0 msg=''
+CASE or self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<114 bytes, in constraint-oracle.json>
+CASE or self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE or library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<114 bytes, in constraint-oracle.json>
+CASE or library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE and rc=0 msg=''
+CASE and self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<115 bytes, in constraint-oracle.json>
+CASE and self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE and library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<115 bytes, in constraint-oracle.json>
+CASE and library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in rc=0 msg=''
+CASE in self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<97 bytes, in constraint-oracle.json>
+CASE in self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<97 bytes, in constraint-oracle.json>
+CASE in library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-team rc=0 msg=''
+CASE in-team self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<112 bytes, in constraint-oracle.json>
+CASE in-team self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-team library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<112 bytes, in constraint-oracle.json>
+CASE in-team library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE not rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $not" \nConstraint validation failed'
+CASE not self enforce=0 rc=0 err='1:Error: Unknown Key, Context: $not' der=<93 bytes, in constraint-oracle.json>
+CASE not self enforce=1 rc=1 err='1:Error: Unknown Key, Context: $not' der=
+CASE not library enforce=0 rc=0 err='1:Error: Unknown Key, Context: $not' der=<93 bytes, in constraint-oracle.json>
+CASE not library enforce=1 rc=1 err='1:Error: Unknown Key, Context: $not' der=
+VALIDATE optional rc=0 msg=''
+CASE optional self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE optional self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE optional library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE or-array rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $or" \nConstraint validation failed'
+CASE or-array self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: $or' der=<118 bytes, in constraint-oracle.json>
+CASE or-array self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: $or' der=
+CASE or-array library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: $or' der=<118 bytes, in constraint-oracle.json>
+CASE or-array library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: $or' der=
+VALIDATE entitlement-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: com.apple.security.cs.allow-jit" \nConstraint validation failed'
+CASE entitlement-bool self enforce=0 rc=0 err='1:Error: Unknown Key, Context: com.apple.security.cs.allow-jit' der=<96 bytes, in constraint-oracle.json>
+CASE entitlement-bool self enforce=1 rc=1 err='1:Error: Unknown Key, Context: com.apple.security.cs.allow-jit' der=
+CASE entitlement-bool library enforce=0 rc=0 err='1:Error: Unknown Key, Context: com.apple.security.cs.allow-jit' der=<96 bytes, in constraint-oracle.json>
+CASE entitlement-bool library enforce=1 rc=1 err='1:Error: Unknown Key, Context: com.apple.security.cs.allow-jit' der=
+VALIDATE entitlement-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: com.apple.developer.team-identifier" \nConstraint validation failed'
+CASE entitlement-string self enforce=0 rc=0 err='1:Error: Unknown Key, Context: com.apple.developer.team-identifier' der=<100 bytes, in constraint-oracle.json>
+CASE entitlement-string self enforce=1 rc=1 err='1:Error: Unknown Key, Context: com.apple.developer.team-identifier' der=
+CASE entitlement-string library enforce=0 rc=0 err='1:Error: Unknown Key, Context: com.apple.developer.team-identifier' der=<100 bytes, in constraint-oracle.json>
+CASE entitlement-string library enforce=1 rc=1 err='1:Error: Unknown Key, Context: com.apple.developer.team-identifier' der=
+VALIDATE entitlement-ent rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $ent:com.apple.security.cs.allow-jit" \nConstraint validation failed'
+CASE entitlement-ent self enforce=0 rc=0 err='1:Error: Unknown Key, Context: $ent:com.apple.security.cs.allow-jit' der=<101 bytes, in constraint-oracle.json>
+CASE entitlement-ent self enforce=1 rc=1 err='1:Error: Unknown Key, Context: $ent:com.apple.security.cs.allow-jit' der=
+CASE entitlement-ent library enforce=0 rc=0 err='1:Error: Unknown Key, Context: $ent:com.apple.security.cs.allow-jit' der=<101 bytes, in constraint-oracle.json>
+CASE entitlement-ent library enforce=1 rc=1 err='1:Error: Unknown Key, Context: $ent:com.apple.security.cs.allow-jit' der=
+VALIDATE unknown-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: no-such-key" \nConstraint validation failed'
+CASE unknown-key self enforce=0 rc=0 err='1:Error: Unknown Key, Context: no-such-key' der=<76 bytes, in constraint-oracle.json>
+CASE unknown-key self enforce=1 rc=1 err='1:Error: Unknown Key, Context: no-such-key' der=
+CASE unknown-key library enforce=0 rc=0 err='1:Error: Unknown Key, Context: no-such-key' der=<76 bytes, in constraint-oracle.json>
+CASE unknown-key library enforce=1 rc=1 err='1:Error: Unknown Key, Context: no-such-key' der=
+VALIDATE unknown-dollar rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $bogus" \nConstraint validation failed'
+CASE unknown-dollar self enforce=0 rc=0 err='1:Error: Unknown Key, Context: $bogus' der=<95 bytes, in constraint-oracle.json>
+CASE unknown-dollar self enforce=1 rc=1 err='1:Error: Unknown Key, Context: $bogus' der=
+CASE unknown-dollar library enforce=0 rc=0 err='1:Error: Unknown Key, Context: $bogus' der=<95 bytes, in constraint-oracle.json>
+CASE unknown-dollar library enforce=1 rc=1 err='1:Error: Unknown Key, Context: $bogus' der=
+VALIDATE string-for-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-init-proc" \nConstraint validation failed'
+CASE string-for-bool self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: is-init-proc' der=<79 bytes, in constraint-oracle.json>
+CASE string-for-bool self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: is-init-proc' der=
+CASE string-for-bool library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<79 bytes, in constraint-oracle.json>
+CASE string-for-bool library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE string-for-int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: validation-category" \nConstraint validation failed'
+CASE string-for-int self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: validation-category' der=<84 bytes, in constraint-oracle.json>
+CASE string-for-int self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: validation-category' der=
+CASE string-for-int library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: validation-category' der=<84 bytes, in constraint-oracle.json>
+CASE string-for-int library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: validation-category' der=
+VALIDATE int-for-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: signing-identifier" \nConstraint validation failed'
+CASE int-for-string self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier' der=<83 bytes, in constraint-oracle.json>
+CASE int-for-string self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+CASE int-for-string library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier' der=<83 bytes, in constraint-oracle.json>
+CASE int-for-string library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+VALIDATE string-for-data rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: cdhash" \nConstraint validation failed'
+CASE string-for-data self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: cdhash' der=<74 bytes, in constraint-oracle.json>
+CASE string-for-data self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: cdhash' der=
+CASE string-for-data library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: cdhash' der=<74 bytes, in constraint-oracle.json>
+CASE string-for-data library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: cdhash' der=
+VALIDATE short-cdhash rc=0 msg=''
+CASE short-cdhash self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<72 bytes, in constraint-oracle.json>
+CASE short-cdhash self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE short-cdhash library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<72 bytes, in constraint-oracle.json>
+CASE short-cdhash library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE float rc=0 msg=''
+CASE float self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE float self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE float library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE float library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE negative-int rc=0 msg=''
+CASE negative-int self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE negative-int self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE negative-int library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE negative-int library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE empty rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=12 "Error: Dictionary does not specify any constraints, Context: " \nConstraint validation failed'
+CASE empty self enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: ' der=<58 bytes, in constraint-oracle.json>
+CASE empty self enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: ' der=
+CASE empty library enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: ' der=<58 bytes, in constraint-oracle.json>
+CASE empty library enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: ' der=
+VALIDATE nested-in-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> team-identifier" \nConstraint validation failed'
+CASE nested-in-key self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> team-identifier' der=<104 bytes, in constraint-oracle.json>
+CASE nested-in-key self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> team-identifier' der=
+CASE nested-in-key library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> team-identifier' der=<104 bytes, in constraint-oracle.json>
+CASE nested-in-key library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> team-identifier' der=
+VALIDATE wrapper-ccat rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: comp" \nConstraint validation failed'
+CASE wrapper-ccat self enforce=0 rc=0 err='1:Error: Unknown Key, Context: comp' der=<126 bytes, in constraint-oracle.json>
+CASE wrapper-ccat self enforce=1 rc=1 err='1:Error: Unknown Key, Context: comp' der=
+CASE wrapper-ccat library enforce=0 rc=0 err='1:Error: Unknown Key, Context: comp' der=<126 bytes, in constraint-oracle.json>
+CASE wrapper-ccat library enforce=1 rc=1 err='1:Error: Unknown Key, Context: comp' der=
+VALIDATE wrapper-reqs rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: reqs" \nConstraint validation failed'
+CASE wrapper-reqs self enforce=0 rc=0 err='1:Error: Unknown Key, Context: reqs' der=<93 bytes, in constraint-oracle.json>
+CASE wrapper-reqs self enforce=1 rc=1 err='1:Error: Unknown Key, Context: reqs' der=
+CASE wrapper-reqs library enforce=0 rc=0 err='1:Error: Unknown Key, Context: reqs' der=<93 bytes, in constraint-oracle.json>
+CASE wrapper-reqs library enforce=1 rc=1 err='1:Error: Unknown Key, Context: reqs' der=
+VALIDATE array-root rc=1 msg='Error reading constraint from c.plist'
+CASE array-root self enforce=0 rc=1 err='Error reading constraint from c.plist' der=
+CASE array-root self enforce=1 rc=1 err='Error reading constraint from c.plist' der=
+CASE array-root library enforce=0 rc=1 err='Error reading constraint from c.plist' der=
+CASE array-root library enforce=1 rc=1 err='Error reading constraint from c.plist' der=
+VALIDATE string-root rc=1 msg='Error reading constraint from c.plist'
+CASE string-root self enforce=0 rc=1 err='Error reading constraint from c.plist' der=
+CASE string-root self enforce=1 rc=1 err='Error reading constraint from c.plist' der=
+CASE string-root library enforce=0 rc=1 err='Error reading constraint from c.plist' der=
+CASE string-root library enforce=1 rc=1 err='Error reading constraint from c.plist' der=
+VALIDATE date rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: signing-identifier" \nConstraint validation failed'
+CASE date self enforce=0 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+CASE date self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+CASE date library enforce=0 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+CASE date library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+VALIDATE or-one rc=0 msg=''
+CASE or-one self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<92 bytes, in constraint-oracle.json>
+CASE or-one self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE or-one library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<92 bytes, in constraint-oracle.json>
+CASE or-one library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE or-empty rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=12 "Error: Dictionary does not specify any constraints, Context: $or" \nConstraint validation failed'
+CASE or-empty self enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: $or' der=<67 bytes, in constraint-oracle.json>
+CASE or-empty self enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: $or' der=
+CASE or-empty library enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: $or' der=<67 bytes, in constraint-oracle.json>
+CASE or-empty library enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: $or' der=
+VALIDATE and-empty rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=12 "Error: Dictionary does not specify any constraints, Context: $and" \nConstraint validation failed'
+CASE and-empty self enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: $and' der=<68 bytes, in constraint-oracle.json>
+CASE and-empty self enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: $and' der=
+CASE and-empty library enforce=0 rc=0 err='12:Error: Dictionary does not specify any constraints, Context: $and' der=<68 bytes, in constraint-oracle.json>
+CASE and-empty library enforce=1 rc=1 err='12:Error: Dictionary does not specify any constraints, Context: $and' der=
+VALIDATE or-in-and rc=0 msg=''
+CASE or-in-and self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<158 bytes, in constraint-oracle.json>
+CASE or-in-and self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE or-in-and library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<158 bytes, in constraint-oracle.json>
+CASE or-in-and library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE or-in-or rc=0 msg=''
+CASE or-in-or self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<101 bytes, in constraint-oracle.json>
+CASE or-in-or self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE or-in-or library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<101 bytes, in constraint-oracle.json>
+CASE or-in-or library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE depth-4 rc=0 msg=''
+CASE depth-4 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<121 bytes, in constraint-oracle.json>
+CASE depth-4 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE depth-4 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<121 bytes, in constraint-oracle.json>
+CASE depth-4 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: signing-identifier -> $in" \nConstraint validation failed'
+CASE in-string self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=<92 bytes, in constraint-oracle.json>
+CASE in-string self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=
+CASE in-string library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=<92 bytes, in constraint-oracle.json>
+CASE in-string library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=
+VALIDATE in-empty rc=0 msg=''
+CASE in-empty self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<91 bytes, in constraint-oracle.json>
+CASE in-empty self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-empty library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<91 bytes, in constraint-oracle.json>
+CASE in-empty library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-ints rc=0 msg=''
+CASE in-ints self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE in-ints self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-ints library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE in-ints library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-mixed rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=5 "Error: Unexpected type for array, Context: signing-identifier -> $in -> Array" \nConstraint validation failed'
+CASE in-mixed self enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=<97 bytes, in constraint-oracle.json>
+CASE in-mixed self enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=
+CASE in-mixed library enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=<97 bytes, in constraint-oracle.json>
+CASE in-mixed library enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=
+VALIDATE in-in-dict rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: signing-identifier -> $in" \nConstraint validation failed'
+CASE in-in-dict self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=<99 bytes, in constraint-oracle.json>
+CASE in-in-dict self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=
+CASE in-in-dict library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=<99 bytes, in constraint-oracle.json>
+CASE in-in-dict library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier -> $in' der=
+VALIDATE in-with-other rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=8 "Error: Too many keys for dictionary, Context: signing-identifier -> team-identifier" \nConstraint validation failed'
+CASE in-with-other self enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: signing-identifier -> team-identifier' der=<116 bytes, in constraint-oracle.json>
+CASE in-with-other self enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: signing-identifier -> team-identifier' der=
+CASE in-with-other library enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: signing-identifier -> team-identifier' der=<116 bytes, in constraint-oracle.json>
+CASE in-with-other library enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: signing-identifier -> team-identifier' der=
+VALIDATE optional-unknown rc=0 msg=''
+CASE optional-unknown self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<91 bytes, in constraint-oracle.json>
+CASE optional-unknown self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-unknown library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<91 bytes, in constraint-oracle.json>
+CASE optional-unknown library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE optional-valid rc=0 msg=''
+CASE optional-valid self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE optional-valid self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-valid library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<98 bytes, in constraint-oracle.json>
+CASE optional-valid library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE optional-beside rc=0 msg=''
+CASE optional-beside self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<116 bytes, in constraint-oracle.json>
+CASE optional-beside self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-beside library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<116 bytes, in constraint-oracle.json>
+CASE optional-beside library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE optional-only-launch-key-library rc=0 msg=''
+CASE optional-only-launch-key-library self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<92 bytes, in constraint-oracle.json>
+CASE optional-only-launch-key-library self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-only-launch-key-library library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: $optional -> is-init-proc' der=<92 bytes, in constraint-oracle.json>
+CASE optional-only-launch-key-library library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: $optional -> is-init-proc' der=
+VALIDATE optional-nested-or rc=0 msg=''
+CASE optional-nested-or self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<125 bytes, in constraint-oracle.json>
+CASE optional-nested-or self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-nested-or library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<125 bytes, in constraint-oracle.json>
+CASE optional-nested-or library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE optional-scalar rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $optional" \nConstraint validation failed'
+CASE optional-scalar self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: $optional' der=<74 bytes, in constraint-oracle.json>
+CASE optional-scalar self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: $optional' der=
+CASE optional-scalar library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: $optional' der=<74 bytes, in constraint-oracle.json>
+CASE optional-scalar library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: $optional' der=
+VALIDATE empty-string rc=0 msg=''
+CASE empty-string self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<82 bytes, in constraint-oracle.json>
+CASE empty-string self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE empty-string library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<82 bytes, in constraint-oracle.json>
+CASE empty-string library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-0 rc=0 msg=''
+CASE vc-0 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-0 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-0 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-0 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-2 rc=0 msg=''
+CASE vc-2 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-2 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-2 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-2 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-3 rc=0 msg=''
+CASE vc-3 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-3 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-3 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE vc-3 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-255 rc=0 msg=''
+CASE vc-255 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<85 bytes, in constraint-oracle.json>
+CASE vc-255 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-255 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<85 bytes, in constraint-oracle.json>
+CASE vc-255 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-65536 rc=0 msg=''
+CASE vc-65536 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<86 bytes, in constraint-oracle.json>
+CASE vc-65536 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-65536 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<86 bytes, in constraint-oracle.json>
+CASE vc-65536 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE vc-huge rc=0 msg=''
+CASE vc-huge self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<89 bytes, in constraint-oracle.json>
+CASE vc-huge self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE vc-huge library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<89 bytes, in constraint-oracle.json>
+CASE vc-huge library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE lt-0 rc=0 msg=''
+CASE lt-0 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE lt-0 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-0 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE lt-0 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE lt-1 rc=0 msg=''
+CASE lt-1 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE lt-1 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-1 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE lt-1 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE lt-2 rc=0 msg=''
+CASE lt-2 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE lt-2 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-2 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE lt-2 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE lt-4 rc=0 msg=''
+CASE lt-4 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE lt-4 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-4 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE lt-4 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE lt-99 rc=0 msg=''
+CASE lt-99 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE lt-99 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-99 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<76 bytes, in constraint-oracle.json>
+CASE lt-99 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE cdhash-32 rc=0 msg=''
+CASE cdhash-32 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<102 bytes, in constraint-oracle.json>
+CASE cdhash-32 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE cdhash-32 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<102 bytes, in constraint-oracle.json>
+CASE cdhash-32 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE cdhash-empty rc=0 msg=''
+CASE cdhash-empty self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<70 bytes, in constraint-oracle.json>
+CASE cdhash-empty self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE cdhash-empty library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<70 bytes, in constraint-oracle.json>
+CASE cdhash-empty library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE bool-as-int rc=0 msg=''
+CASE bool-as-int self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE bool-as-int self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE bool-as-int library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<84 bytes, in constraint-oracle.json>
+CASE bool-as-int library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE int-as-bool rc=0 msg=''
+CASE int-as-bool self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<77 bytes, in constraint-oracle.json>
+CASE int-as-bool self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE int-as-bool library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<77 bytes, in constraint-oracle.json>
+CASE int-as-bool library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE data-as-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: signing-identifier" \nConstraint validation failed'
+CASE data-as-string self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier' der=<85 bytes, in constraint-oracle.json>
+CASE data-as-string self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+CASE data-as-string library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: signing-identifier' der=<85 bytes, in constraint-oracle.json>
+CASE data-as-string library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: signing-identifier' der=
+VALIDATE int-key-bool rc=0 msg=''
+CASE int-key-bool self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE int-key-bool self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE int-key-bool library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<81 bytes, in constraint-oracle.json>
+CASE int-key-bool library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE init-in-or rc=0 msg=''
+CASE init-in-or self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<111 bytes, in constraint-oracle.json>
+CASE init-in-or self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE init-in-or library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: $or -> is-init-proc' der=<111 bytes, in constraint-oracle.json>
+CASE init-in-or library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: $or -> is-init-proc' der=
+VALIDATE apple-internal rc=0 msg=''
+CASE apple-internal self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE apple-internal self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE apple-internal library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE apple-internal library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE is-main-binary rc=0 msg=''
+CASE is-main-binary self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE is-main-binary self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE is-main-binary library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE is-main-binary library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE is-main-binary-false rc=0 msg=''
+CASE is-main-binary-false self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE is-main-binary-false self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE is-main-binary-false library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<79 bytes, in constraint-oracle.json>
+CASE is-main-binary-false library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE platform-1 rc=0 msg=''
+CASE platform-1 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<73 bytes, in constraint-oracle.json>
+CASE platform-1 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE platform-1 library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: platform' der=<73 bytes, in constraint-oracle.json>
+CASE platform-1 library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: platform' der=
+VALIDATE platform-bool rc=0 msg=''
+CASE platform-bool self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<73 bytes, in constraint-oracle.json>
+CASE platform-bool self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE platform-bool library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: platform' der=<73 bytes, in constraint-oracle.json>
+CASE platform-bool library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: platform' der=
+VALIDATE platform-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: platform" \nConstraint validation failed'
+CASE platform-string self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: platform' der=<73 bytes, in constraint-oracle.json>
+CASE platform-string self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: platform' der=
+CASE platform-string library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: platform' der=<73 bytes, in constraint-oracle.json>
+CASE platform-string library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: platform' der=
+VALIDATE ent-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> com.apple.security.cs.allow-jit" \nConstraint validation failed'
+CASE ent-bool self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> com.apple.security.cs.allow-jit' der=<114 bytes, in constraint-oracle.json>
+CASE ent-bool self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> com.apple.security.cs.allow-jit' der=
+CASE ent-bool library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<114 bytes, in constraint-oracle.json>
+CASE ent-bool library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> com.apple.x" \nConstraint validation failed'
+CASE ent-string self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=<94 bytes, in constraint-oracle.json>
+CASE ent-string self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=
+CASE ent-string library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<94 bytes, in constraint-oracle.json>
+CASE ent-string library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> com.apple.x" \nConstraint validation failed'
+CASE ent-int self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=<94 bytes, in constraint-oracle.json>
+CASE ent-int self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=
+CASE ent-int library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<94 bytes, in constraint-oracle.json>
+CASE ent-int library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-in rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> com.apple.x" \nConstraint validation failed'
+CASE ent-in self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=<108 bytes, in constraint-oracle.json>
+CASE ent-in self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> com.apple.x' der=
+CASE ent-in library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<108 bytes, in constraint-oracle.json>
+CASE ent-in library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-or rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> $or" \nConstraint validation failed'
+CASE ent-or self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> $or' der=<101 bytes, in constraint-oracle.json>
+CASE ent-or self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> $or' der=
+CASE ent-or library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<101 bytes, in constraint-oracle.json>
+CASE ent-or library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-two rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> a" \nConstraint validation failed'
+CASE ent-two self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> a' der=<92 bytes, in constraint-oracle.json>
+CASE ent-two self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> a' der=
+CASE ent-two library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<92 bytes, in constraint-oracle.json>
+CASE ent-two library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-empty rc=0 msg=''
+CASE ent-empty self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<76 bytes, in constraint-oracle.json>
+CASE ent-empty self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE ent-empty library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<76 bytes, in constraint-oracle.json>
+CASE ent-empty library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-lt rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: entitlements -> a" \nConstraint validation failed'
+CASE ent-lt self enforce=0 rc=0 err='4:Error: Unexpected key, Context: entitlements -> a' der=<93 bytes, in constraint-oracle.json>
+CASE ent-lt self enforce=1 rc=1 err='4:Error: Unexpected key, Context: entitlements -> a' der=
+CASE ent-lt library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<93 bytes, in constraint-oracle.json>
+CASE ent-lt library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-query-str rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+CASE ent-query-str self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: entitlements -> $query -> Query Array' der=<89 bytes, in constraint-oracle.json>
+CASE ent-query-str self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: entitlements -> $query -> Query Array' der=
+CASE ent-query-str library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<89 bytes, in constraint-oracle.json>
+CASE ent-query-str library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-query-dict rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+CASE ent-query-dict self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: entitlements -> $query -> Query Array' der=<96 bytes, in constraint-oracle.json>
+CASE ent-query-dict self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: entitlements -> $query -> Query Array' der=
+CASE ent-query-dict library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<96 bytes, in constraint-oracle.json>
+CASE ent-query-dict library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-query-array rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+CASE ent-query-array self enforce=0 rc=0 err='2:Error: Unexpected Type, Context: entitlements -> $query -> Query Array' der=<91 bytes, in constraint-oracle.json>
+CASE ent-query-array self enforce=1 rc=1 err='2:Error: Unexpected Type, Context: entitlements -> $query -> Query Array' der=
+CASE ent-query-array library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<91 bytes, in constraint-oracle.json>
+CASE ent-query-array library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-array rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: entitlements" \nConstraint validation failed'
+CASE ent-array self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: entitlements' der=<79 bytes, in constraint-oracle.json>
+CASE ent-array self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: entitlements' der=
+CASE ent-array library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<79 bytes, in constraint-oracle.json>
+CASE ent-array library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE ent-string-value rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: entitlements" \nConstraint validation failed'
+CASE ent-string-value self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: entitlements' der=<77 bytes, in constraint-oracle.json>
+CASE ent-string-value self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: entitlements' der=
+CASE ent-string-value library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: entitlements' der=<77 bytes, in constraint-oracle.json>
+CASE ent-string-value library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: entitlements' der=
+VALIDATE lt-vc rc=0 msg=''
+CASE lt-vc self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE lt-vc self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-vc library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE lt-vc library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE gt-vc rc=0 msg=''
+CASE gt-vc self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE gt-vc self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE gt-vc library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE gt-vc library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE lt-type rc=0 msg=''
+CASE lt-type self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<85 bytes, in constraint-oracle.json>
+CASE lt-type self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-type library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<85 bytes, in constraint-oracle.json>
+CASE lt-type library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE lt-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> $lt" \nConstraint validation failed'
+CASE lt-string self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> $lt' der=<92 bytes, in constraint-oracle.json>
+CASE lt-string self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> $lt' der=
+CASE lt-string library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> $lt' der=<92 bytes, in constraint-oracle.json>
+CASE lt-string library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: signing-identifier -> $lt' der=
+VALIDATE in-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-init-proc" \nConstraint validation failed'
+CASE in-bool self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: is-init-proc' der=<88 bytes, in constraint-oracle.json>
+CASE in-bool self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: is-init-proc' der=
+CASE in-bool library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<88 bytes, in constraint-oracle.json>
+CASE in-bool library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE in-data rc=0 msg=''
+CASE in-data self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<101 bytes, in constraint-oracle.json>
+CASE in-data self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-data library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<101 bytes, in constraint-oracle.json>
+CASE in-data library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-dicts rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=5 "Error: Unexpected type for array, Context: signing-identifier -> $in -> Array" \nConstraint validation failed'
+CASE in-dicts self enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=<101 bytes, in constraint-oracle.json>
+CASE in-dicts self enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=
+CASE in-dicts library enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=<101 bytes, in constraint-oracle.json>
+CASE in-dicts library enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: signing-identifier -> $in -> Array' der=
+VALIDATE optional-bad-type rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $optional -> is-init-proc" \nConstraint validation failed'
+CASE optional-bad-type self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: $optional -> is-init-proc' der=<92 bytes, in constraint-oracle.json>
+CASE optional-bad-type self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: $optional -> is-init-proc' der=
+CASE optional-bad-type library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: $optional -> is-init-proc' der=<92 bytes, in constraint-oracle.json>
+CASE optional-bad-type library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: $optional -> is-init-proc' der=
+VALIDATE optional-optional rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $optional" \nConstraint validation failed'
+CASE optional-optional self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $optional' der=<106 bytes, in constraint-oracle.json>
+CASE optional-optional self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $optional' der=
+CASE optional-optional library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $optional' der=<106 bytes, in constraint-oracle.json>
+CASE optional-optional library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $optional' der=
+VALIDATE optional-empty rc=0 msg=''
+CASE optional-empty self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<73 bytes, in constraint-oracle.json>
+CASE optional-empty self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-empty library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<73 bytes, in constraint-oracle.json>
+CASE optional-empty library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE or-unknown rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $or -> no-such-key" \nConstraint validation failed'
+CASE or-unknown self enforce=0 rc=0 err='1:Error: Unknown Key, Context: $or -> no-such-key' der=<85 bytes, in constraint-oracle.json>
+CASE or-unknown self enforce=1 rc=1 err='1:Error: Unknown Key, Context: $or -> no-such-key' der=
+CASE or-unknown library enforce=0 rc=0 err='1:Error: Unknown Key, Context: $or -> no-such-key' der=<85 bytes, in constraint-oracle.json>
+CASE or-unknown library enforce=1 rc=1 err='1:Error: Unknown Key, Context: $or -> no-such-key' der=
+VALIDATE or-and-same-level rc=0 msg=''
+CASE or-and-same-level self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<124 bytes, in constraint-oracle.json>
+CASE or-and-same-level self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE or-and-same-level library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<124 bytes, in constraint-oracle.json>
+CASE or-and-same-level library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE depth-9 rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=13 "Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and" \nConstraint validation failed'
+CASE depth-9 self enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<161 bytes, in constraint-oracle.json>
+CASE depth-9 self enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+CASE depth-9 library enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<161 bytes, in constraint-oracle.json>
+CASE depth-9 library enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+VALIDATE true-only rc=0 msg=''
+CASE true-only self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<141 bytes, in constraint-oracle.json>
+CASE true-only self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE true-only library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<141 bytes, in constraint-oracle.json>
+CASE true-only library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-team-and-id rc=0 msg=''
+CASE in-team-and-id self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<119 bytes, in constraint-oracle.json>
+CASE in-team-and-id self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-team-and-id library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<119 bytes, in constraint-oracle.json>
+CASE in-team-and-id library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE nest-1 rc=0 msg=''
+CASE nest-1 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE nest-1 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE nest-1 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE nest-1 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE nest-2 rc=0 msg=''
+CASE nest-2 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<102 bytes, in constraint-oracle.json>
+CASE nest-2 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE nest-2 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<102 bytes, in constraint-oracle.json>
+CASE nest-2 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE nest-3 rc=0 msg=''
+CASE nest-3 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<112 bytes, in constraint-oracle.json>
+CASE nest-3 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE nest-3 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<112 bytes, in constraint-oracle.json>
+CASE nest-3 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE nest-4 rc=0 msg=''
+CASE nest-4 self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<121 bytes, in constraint-oracle.json>
+CASE nest-4 self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE nest-4 library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<121 bytes, in constraint-oracle.json>
+CASE nest-4 library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE nest-5 rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=13 "Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and" \nConstraint validation failed'
+CASE nest-5 self enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<131 bytes, in constraint-oracle.json>
+CASE nest-5 self enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+CASE nest-5 library enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<131 bytes, in constraint-oracle.json>
+CASE nest-5 library enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+VALIDATE nest-6 rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=13 "Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or" \nConstraint validation failed'
+CASE nest-6 self enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=<141 bytes, in constraint-oracle.json>
+CASE nest-6 self enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=
+CASE nest-6 library enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=<141 bytes, in constraint-oracle.json>
+CASE nest-6 library enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=
+VALIDATE nest-7 rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=13 "Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and" \nConstraint validation failed'
+CASE nest-7 self enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<152 bytes, in constraint-oracle.json>
+CASE nest-7 self enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+CASE nest-7 library enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=<152 bytes, in constraint-oracle.json>
+CASE nest-7 library enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $and -> $or -> $and -> $or -> $and' der=
+VALIDATE nest-8 rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=13 "Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or" \nConstraint validation failed'
+CASE nest-8 self enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=<161 bytes, in constraint-oracle.json>
+CASE nest-8 self enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=
+CASE nest-8 library enforce=0 rc=0 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=<161 bytes, in constraint-oracle.json>
+CASE nest-8 library enforce=1 rc=1 err='13:Error: Constraint is too deeply nested, Context: $or -> $and -> $or -> $and -> $or' der=
+VALIDATE in-launch-type rc=0 msg=''
+CASE in-launch-type self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<90 bytes, in constraint-oracle.json>
+CASE in-launch-type self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-launch-type library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: launch-type' der=<90 bytes, in constraint-oracle.json>
+CASE in-launch-type library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: launch-type' der=
+VALIDATE in-platform rc=0 msg=''
+CASE in-platform self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<87 bytes, in constraint-oracle.json>
+CASE in-platform self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE in-platform library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: platform' der=<87 bytes, in constraint-oracle.json>
+CASE in-platform library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: platform' der=
+VALIDATE in-sip rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-sip-protected" \nConstraint validation failed'
+CASE in-sip self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: is-sip-protected' der=<92 bytes, in constraint-oracle.json>
+CASE in-sip self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: is-sip-protected' der=
+CASE in-sip library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: is-sip-protected' der=<92 bytes, in constraint-oracle.json>
+CASE in-sip library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: is-sip-protected' der=
+VALIDATE in-internal rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: apple-internal" \nConstraint validation failed'
+CASE in-internal self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: apple-internal' der=<90 bytes, in constraint-oracle.json>
+CASE in-internal self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: apple-internal' der=
+CASE in-internal library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: apple-internal' der=<90 bytes, in constraint-oracle.json>
+CASE in-internal library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: apple-internal' der=
+VALIDATE ge-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: validation-category -> $ge" \nConstraint validation failed'
+CASE ge-vc self enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $ge' der=<93 bytes, in constraint-oracle.json>
+CASE ge-vc self enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $ge' der=
+CASE ge-vc library enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $ge' der=<93 bytes, in constraint-oracle.json>
+CASE ge-vc library enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $ge' der=
+VALIDATE le-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: validation-category -> $le" \nConstraint validation failed'
+CASE le-vc self enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $le' der=<93 bytes, in constraint-oracle.json>
+CASE le-vc self enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $le' der=
+CASE le-vc library enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $le' der=<93 bytes, in constraint-oracle.json>
+CASE le-vc library enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $le' der=
+VALIDATE eq-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: validation-category -> $eq" \nConstraint validation failed'
+CASE eq-vc self enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $eq' der=<93 bytes, in constraint-oracle.json>
+CASE eq-vc self enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $eq' der=
+CASE eq-vc library enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $eq' der=<93 bytes, in constraint-oracle.json>
+CASE eq-vc library enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $eq' der=
+VALIDATE ne-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: validation-category -> $ne" \nConstraint validation failed'
+CASE ne-vc self enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $ne' der=<93 bytes, in constraint-oracle.json>
+CASE ne-vc self enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $ne' der=
+CASE ne-vc library enforce=0 rc=0 err='1:Error: Unknown Key, Context: validation-category -> $ne' der=<93 bytes, in constraint-oracle.json>
+CASE ne-vc library enforce=1 rc=1 err='1:Error: Unknown Key, Context: validation-category -> $ne' der=
+VALIDATE gt-lt-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=8 "Error: Too many keys for dictionary, Context: validation-category -> $lt" \nConstraint validation failed'
+CASE gt-lt-vc self enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=<103 bytes, in constraint-oracle.json>
+CASE gt-lt-vc self enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=
+CASE gt-lt-vc library enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=<103 bytes, in constraint-oracle.json>
+CASE gt-lt-vc library enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=
+VALIDATE lt-str-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: validation-category -> $lt" \nConstraint validation failed'
+CASE lt-str-vc self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: validation-category -> $lt' der=<93 bytes, in constraint-oracle.json>
+CASE lt-str-vc self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: validation-category -> $lt' der=
+CASE lt-str-vc library enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: validation-category -> $lt' der=<93 bytes, in constraint-oracle.json>
+CASE lt-str-vc library enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: validation-category -> $lt' der=
+VALIDATE lt-float-vc rc=0 msg=''
+CASE lt-float-vc self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE lt-float-vc self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE lt-float-vc library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<93 bytes, in constraint-oracle.json>
+CASE lt-float-vc library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE in-lt-vc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=8 "Error: Too many keys for dictionary, Context: validation-category -> $lt" \nConstraint validation failed'
+CASE in-lt-vc self enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=<105 bytes, in constraint-oracle.json>
+CASE in-lt-vc self enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=
+CASE in-lt-vc library enforce=0 rc=0 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=<105 bytes, in constraint-oracle.json>
+CASE in-lt-vc library enforce=1 rc=1 err='8:Error: Too many keys for dictionary, Context: validation-category -> $lt' der=
+VALIDATE gt-platform rc=0 msg=''
+CASE gt-platform self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<82 bytes, in constraint-oracle.json>
+CASE gt-platform self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE gt-platform library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: platform' der=<82 bytes, in constraint-oracle.json>
+CASE gt-platform library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: platform' der=
+VALIDATE lt-bool-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-init-proc" \nConstraint validation failed'
+CASE lt-bool-key self enforce=0 rc=0 err='3:Error: Unexpected type for key, Context: is-init-proc' der=<86 bytes, in constraint-oracle.json>
+CASE lt-bool-key self enforce=1 rc=1 err='3:Error: Unexpected type for key, Context: is-init-proc' der=
+CASE lt-bool-key library enforce=0 rc=0 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=<86 bytes, in constraint-oracle.json>
+CASE lt-bool-key library enforce=1 rc=1 err='9:Error: Key not supported for the specified category, Context: is-init-proc' der=
+VALIDATE lt-team rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: team-identifier -> $lt" \nConstraint validation failed'
+CASE lt-team self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: team-identifier -> $lt' der=<89 bytes, in constraint-oracle.json>
+CASE lt-team self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: team-identifier -> $lt' der=
+CASE lt-team library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: team-identifier -> $lt' der=<89 bytes, in constraint-oracle.json>
+CASE lt-team library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: team-identifier -> $lt' der=
+VALIDATE in-lt-cdhash rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: cdhash -> $lt" \nConstraint validation failed'
+CASE in-lt-cdhash self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: cdhash -> $lt' der=<80 bytes, in constraint-oracle.json>
+CASE in-lt-cdhash self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: cdhash -> $lt' der=
+CASE in-lt-cdhash library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: cdhash -> $lt' der=<80 bytes, in constraint-oracle.json>
+CASE in-lt-cdhash library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: cdhash -> $lt' der=
+VALIDATE in-team-ints rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=5 "Error: Unexpected type for array, Context: team-identifier -> $in -> Array" \nConstraint validation failed'
+CASE in-team-ints self enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: team-identifier -> $in -> Array' der=<91 bytes, in constraint-oracle.json>
+CASE in-team-ints self enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: team-identifier -> $in -> Array' der=
+CASE in-team-ints library enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: team-identifier -> $in -> Array' der=<91 bytes, in constraint-oracle.json>
+CASE in-team-ints library enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: team-identifier -> $in -> Array' der=
+VALIDATE in-cdhash-strings rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=5 "Error: Unexpected type for array, Context: cdhash -> $in -> Array" \nConstraint validation failed'
+CASE in-cdhash-strings self enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: cdhash -> $in -> Array' der=<82 bytes, in constraint-oracle.json>
+CASE in-cdhash-strings self enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: cdhash -> $in -> Array' der=
+CASE in-cdhash-strings library enforce=0 rc=0 err='5:Error: Unexpected type for array, Context: cdhash -> $in -> Array' der=<82 bytes, in constraint-oracle.json>
+CASE in-cdhash-strings library enforce=1 rc=1 err='5:Error: Unexpected type for array, Context: cdhash -> $in -> Array' der=
+VALIDATE or-in-optional rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=6 "Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $or" \nConstraint validation failed'
+CASE or-in-optional self enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $or' der=<100 bytes, in constraint-oracle.json>
+CASE or-in-optional self enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $or' der=
+CASE or-in-optional library enforce=0 rc=0 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $or' der=<100 bytes, in constraint-oracle.json>
+CASE or-in-optional library enforce=1 rc=1 err='6:Error: Sub dictionary violated a precondition set by the parent dictionary, Context: $optional -> $or' der=
+VALIDATE optional-in-or-in-optional rc=0 msg=''
+CASE optional-in-or-in-optional self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<129 bytes, in constraint-oracle.json>
+CASE optional-in-or-in-optional self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-in-or-in-optional library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<129 bytes, in constraint-oracle.json>
+CASE optional-in-or-in-optional library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE optional-lib-ok-key rc=0 msg=''
+CASE optional-lib-ok-key self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<95 bytes, in constraint-oracle.json>
+CASE optional-lib-ok-key self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE optional-lib-ok-key library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<95 bytes, in constraint-oracle.json>
+CASE optional-lib-ok-key library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE key-and-or rc=0 msg=''
+CASE key-and-or self enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<148 bytes, in constraint-oracle.json>
+CASE key-and-or self enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+CASE key-and-or library enforce=0 rc=0 err='thin.bin: not disturbing embedded signature' der=<148 bytes, in constraint-oracle.json>
+CASE key-and-or library enforce=1 rc=0 err='thin.bin: not disturbing embedded signature' der=
+VALIDATE probe:apple-internal rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: apple-internal" \nConstraint validation failed'
+VALIDATE probe:is-apple-internal rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: is-apple-internal" \nConstraint validation failed'
+VALIDATE probe:platform-binary rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: platform-binary" \nConstraint validation failed'
+VALIDATE probe:is-os-binary rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: is-os-binary" \nConstraint validation failed'
+VALIDATE probe:is-sip-protected rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-sip-protected" \nConstraint validation failed'
+VALIDATE probe:is-init-proc rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-init-proc" \nConstraint validation failed'
+VALIDATE probe:on-system-volume rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: on-system-volume" \nConstraint validation failed'
+VALIDATE probe:on-authorized-authapfs-volume rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: on-authorized-authapfs-volume" \nConstraint validation failed'
+VALIDATE probe:on-ssv rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: on-ssv" \nConstraint validation failed'
+VALIDATE probe:on-cryptex rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: on-cryptex" \nConstraint validation failed'
+VALIDATE probe:on-data-volume rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: on-data-volume" \nConstraint validation failed'
+VALIDATE probe:on-boot-volume rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: on-boot-volume" \nConstraint validation failed'
+VALIDATE probe:signing-identifier rc=0 msg=''
+VALIDATE probe:team-identifier rc=0 msg=''
+VALIDATE probe:cdhash rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: cdhash" \nConstraint validation failed'
+VALIDATE probe:validation-category rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: validation-category" \nConstraint validation failed'
+VALIDATE probe:launch-type rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: launch-type" \nConstraint validation failed'
+VALIDATE probe:entitlements rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: entitlements" \nConstraint validation failed'
+VALIDATE probe:entitlement rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: entitlement" \nConstraint validation failed'
+VALIDATE probe:is-main-binary rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: is-main-binary" \nConstraint validation failed'
+VALIDATE probe:is-library rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: is-library" \nConstraint validation failed'
+VALIDATE probe:platform rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: platform" \nConstraint validation failed'
+VALIDATE probe:executable-path rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: executable-path" \nConstraint validation failed'
+VALIDATE probe:is-apple-signed rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: is-apple-signed" \nConstraint validation failed'
+VALIDATE probe:embedded-entitlements rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: embedded-entitlements" \nConstraint validation failed'
+VALIDATE probe:has-entitlement rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: has-entitlement" \nConstraint validation failed'
+VALIDATE probe:platform-identifier rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: platform-identifier" \nConstraint validation failed'
+VALIDATE probe:developer-id rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: developer-id" \nConstraint validation failed'
+VALIDATE probe:is-app-store rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: is-app-store" \nConstraint validation failed'
+VALIDATE probe:legacy-platform rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: legacy-platform" \nConstraint validation failed'
+VALIDATE probe:$or rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $or" \nConstraint validation failed'
+VALIDATE probe:$and rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $and" \nConstraint validation failed'
+VALIDATE probe:$in rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: $in" \nConstraint validation failed'
+VALIDATE probe:$optional rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=3 "Error: Unexpected type for key, Context: $optional" \nConstraint validation failed'
+VALIDATE probe:$not rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $not" \nConstraint validation failed'
+VALIDATE probe:$query rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: $query" \nConstraint validation failed'
+VALIDATE probe:$lt rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: $lt" \nConstraint validation failed'
+VALIDATE probe:$gt rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=4 "Error: Unexpected key, Context: $gt" \nConstraint validation failed'
+VALIDATE probe:$le rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $le" \nConstraint validation failed'
+VALIDATE probe:$ge rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $ge" \nConstraint validation failed'
+VALIDATE probe:$eq rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $eq" \nConstraint validation failed'
+VALIDATE probe:$ne rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $ne" \nConstraint validation failed'
+VALIDATE probe:$nin rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $nin" \nConstraint validation failed'
+VALIDATE probe:$exists rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $exists" \nConstraint validation failed'
+VALIDATE probe:$ent rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=1 "Error: Unknown Key, Context: $ent" \nConstraint validation failed'
+VALIDATE q:empty rc=0 msg=''
+VALIDATE q:empty-array rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=0 "Error: Success, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE q:empty-dict rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:data rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:select rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:ent rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:plain rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:and rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:match rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:nested rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE q:two-strings rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:string-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:string-string rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:dict-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:op-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:op-int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:kv rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:value rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:ints rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:any rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:or rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE q:in rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array" \nConstraint validation failed'
+VALIDATE t:empty rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=0 "Error: Success, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:dict rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:dict-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-str rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:bool rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=0 "Error: Success, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:int rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=0 "Error: Success, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:data rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:list rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:list-str rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:dollar-key rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-op rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-eq rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:dict-eq rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-dict rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-list rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:two-dicts rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:key-value rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+VALIDATE t:str-in rc=0 msg='error: Lightweight Code requirement failed validation for category Launch\n\tError Domain=LWCRVerificationError Code=2 "Error: Unexpected Type, Context: entitlements -> $query -> Query Array -> Query Tuple" \nConstraint validation failed'
+=====INIX-300-RESULTS-END=====

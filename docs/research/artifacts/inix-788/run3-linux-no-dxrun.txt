@@ -1,0 +1,27 @@
+# lnx788 (plain aarch64 Linux, no dxrun) under $QEMU -cpu neoverse-n2,pauth-impdef=on (run3.sh), <ci-node>, 2026-11-21 15:00 ICT. Times in microseconds.
+linux N=1 mode=6 maxwin_us 1029711 maxmid_us 1009424 total_us 1032924
+rc=0
+linux N=1 mode=6 maxwin_us 121475 maxmid_us 100818 total_us 133581
+linux N=1 mode=6 maxwin_us 103673 maxmid_us 83420 total_us 105985
+linux N=1 mode=6 maxwin_us 130260 maxmid_us 110013 total_us 132371
+linux N=4 mode=6 maxwin_us 259599 maxmid_us 239458 total_us 264999
+linux N=4 mode=6 maxwin_us 193245 maxmid_us 173016 total_us 195839
+linux N=4 mode=6 maxwin_us 762362 maxmid_us 742158 total_us 766495
+linux N=8 mode=6 maxwin_us 147904 maxmid_us 127752 total_us 159744
+linux N=8 mode=6 maxwin_us 322083 maxmid_us 301939 total_us 334376
+linux N=8 mode=6 maxwin_us 440536 maxmid_us 420389 total_us 451425
+linux N=16 mode=6 maxwin_us 194868 maxmid_us 166799 total_us 207256
+linux N=16 mode=6 maxwin_us 1104113 maxmid_us 1083919 total_us 1133739
+linux N=16 mode=6 maxwin_us 138635 maxmid_us 118355 total_us 179849
+linux N=1 mode=3 maxwin_us 115122 maxmid_us 94834 total_us 117440
+linux N=1 mode=3 maxwin_us 102887 maxmid_us 82653 total_us 105261
+linux N=1 mode=3 maxwin_us 105179 maxmid_us 84947 total_us 107349
+linux N=4 mode=3 maxwin_us 125228 maxmid_us 104759 total_us 128747
+linux N=4 mode=3 maxwin_us 144086 maxmid_us 123473 total_us 147660
+linux N=4 mode=3 maxwin_us 165411 maxmid_us 145177 total_us 168993
+linux N=8 mode=3 maxwin_us 134290 maxmid_us 114101 total_us 139892
+linux N=8 mode=3 maxwin_us 150412 maxmid_us 129791 total_us 153873
+linux N=8 mode=3 maxwin_us 134099 maxmid_us 113811 total_us 138067
+linux N=16 mode=3 maxwin_us 186958 maxmid_us 166659 total_us 194684
+linux N=16 mode=3 maxwin_us 238082 maxmid_us 217805 total_us 245541
+linux N=16 mode=3 maxwin_us 441235 maxmid_us 419919 total_us 446977

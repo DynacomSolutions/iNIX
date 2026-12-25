@@ -1,0 +1,1956 @@
+{
+ "host": {
+  "arch": {
+   "exit": 0,
+   "out": "arm64"
+  },
+  "llvm-cov": {
+   "exit": 0,
+   "out": "Apple LLVM version 17.0.0\n  Optimized build."
+  },
+  "llvm-profdata": {
+   "exit": 0,
+   "out": "Apple LLVM version 17.0.0\n  Optimized build."
+  },
+  "rosetta": {
+   "exit": 0,
+   "out": ""
+  },
+  "sw_vers": {
+   "exit": 0,
+   "out": "ProductName:\t\tmacOS\nProductVersion:\t\t26.0\nBuildVersion:\t\t25A354"
+  },
+  "xcode": {
+   "exit": 0,
+   "out": "Xcode 26.0\nBuild version 17A324"
+  }
+ },
+ "removed_legacy_runtimes": [
+  "<mac-home>/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS",
+  "14.5.simruntime"
+ ],
+ "runs": {
+  "iossim-arm64": {
+   "iOS 26.0": {
+    "linux": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==4595==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000107a006d9 at pc 0x000104d18934 bp 0x00016b0e6020 sp 0x00016b0e6018",
+       "WRITE of size 1 at 0x000107a006d9 thread T0",
+       "    #0 0x000104d18930 in main+0x90 (asan:arm64+0x100000930)",
+       "    #1 0x000104dc93cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x000105078d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 7",
+       "    minos 14.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                             Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                      4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                 7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    },
+    "verdict": {
+     "asan": "match",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "match",
+     "backdeploy-ran": "yes",
+     "cov-c": "match",
+     "cov-swift": "match",
+     "ubsan": "match"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==4730==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x0001074006d9 at pc 0x0001047689cc bp 0x00016b696020 sp 0x00016b696018",
+       "WRITE of size 1 at 0x0001074006d9 thread T0",
+       "    #0 0x0001047689c8 in main+0x90 (asan:arm64+0x1000009c8)",
+       "    #1 0x0001048153cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x000104a9cd50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 7",
+       "    minos 14.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                 Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                          4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                                     7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    }
+   }
+  },
+  "iossim-x86_64": {
+   "iOS 26.0": {
+    "linux": {
+     "asan": {
+      "head": [
+       "dyld[6742]: could not use 'dyld_sim' because it is not a compatible arch",
+       "Child process terminated with signal 6: Abort trap"
+      ],
+      "sig": {
+       "access": null,
+       "error": null,
+       "exit": 134,
+       "region": null,
+       "summary_function": null
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 7",
+       "    minos 13.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility51",
+       "_swift_FORCE_LOAD_$_swiftCompatibility51_",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 134,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "dyld[6826]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "cov-c": {
+      "coverage": "no .profraw written",
+      "exit": 134,
+      "stdout": "dyld[6763]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "cov-swift": {
+      "coverage": "no .profraw written",
+      "exit": 134,
+      "stdout": "dyld[6768]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "ubsan": {
+      "head": [
+       "dyld[6755]: could not use 'dyld_sim' because it is not a compatible arch",
+       "Child process terminated with signal 6: Abort trap"
+      ],
+      "sig": {
+       "continues": false,
+       "exit": 134,
+       "location": null,
+       "message": null
+      }
+     }
+    },
+    "verdict": {
+     "asan": "no report from either build",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "match",
+     "backdeploy-ran": "no, exit 134",
+     "cov-c": "not compared",
+     "cov-swift": "not compared",
+     "ubsan": "no report from either build"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "dyld[6867]: could not use 'dyld_sim' because it is not a compatible arch",
+       "Child process terminated with signal 6: Abort trap"
+      ],
+      "sig": {
+       "access": null,
+       "error": null,
+       "exit": 134,
+       "region": null,
+       "summary_function": null
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 7",
+       "    minos 13.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility51",
+       "_swift_FORCE_LOAD_$_swiftCompatibility51_",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 134,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "dyld[6896]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "cov-c": {
+      "coverage": "no .profraw written",
+      "exit": 134,
+      "stdout": "dyld[6883]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "cov-swift": {
+      "coverage": "no .profraw written",
+      "exit": 134,
+      "stdout": "dyld[6889]: could not use 'dyld_sim' because it is not a compatible arch\nChild process terminated with signal 6: Abort trap"
+     },
+     "ubsan": {
+      "head": [
+       "dyld[6876]: could not use 'dyld_sim' because it is not a compatible arch",
+       "Child process terminated with signal 6: Abort trap"
+      ],
+      "sig": {
+       "continues": false,
+       "exit": 134,
+       "location": null,
+       "message": null
+      }
+     }
+    }
+   }
+  },
+  "macos-x86_64": {
+   "host": {
+    "linux": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==3989==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000000d9 at pc 0x00010093e8fa bp 0x0003057885f0 sp 0x0003057885e8",
+       "WRITE of size 1 at 0x6020000000d9 thread T0",
+       "    #0 0x00010093e8f9 in main+0x69 (asan:x86_64+0x1000008f9)",
+       "    #1 0x000200d33780  (<unknown module>)",
+       ""
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": -6,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 1",
+       "    minos 11.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftIOKit.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                             Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                      4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                 7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    },
+    "verdict": {
+     "asan": "match",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "match",
+     "backdeploy-ran": "yes",
+     "cov-c": "match",
+     "cov-swift": "match",
+     "ubsan": "match"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==4054==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6020000000d9 at pc 0x00010442892a bp 0x00030cc88680 sp 0x00030cc88678",
+       "WRITE of size 1 at 0x6020000000d9 thread T0",
+       "    #0 0x000104428929 in main+0x69 (asan:x86_64+0x100000929)",
+       "    #1 0x000204749780  (<unknown module>)",
+       ""
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": -6,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 1",
+       "    minos 11.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftIOKit.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                 Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                          4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                                     7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    }
+   }
+  },
+  "tvossim-arm64": {
+   "tvOS 26.0": {
+    "linux": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==7213==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000103b006d9 at pc 0x000100f00934 bp 0x00016eefe1a0 sp 0x00016eefe198",
+       "WRITE of size 1 at 0x000103b006d9 thread T0",
+       "    #0 0x000100f00930 in main+0x90 (asan:arm64+0x100000930)",
+       "    #1 0x00010114d3cc  (<unknown module>)",
+       "    #2 0x000100f84d50 in start+0x1c0c (dyld:arm64+0x8d50)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 8",
+       "    minos 14.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                             Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                      4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                 7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    },
+    "verdict": {
+     "asan": "match",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "DIFFERENT",
+     "backdeploy-ran": "yes",
+     "cov-c": "match",
+     "cov-swift": "match",
+     "ubsan": "match"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==7272==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000102d006d9 at pc 0x0001000a09cc bp 0x00016fd5e1a0 sp 0x00016fd5e198",
+       "WRITE of size 1 at 0x000102d006d9 thread T0",
+       "    #0 0x0001000a09c8 in main+0x90 (asan:arm64+0x1000009c8)",
+       "    #1 0x00010014d3cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x0001002a4d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 8",
+       "    minos 14.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                 Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                          4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                                     7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    }
+   }
+  },
+  "watchossim-arm64": {
+   "watchOS 26.0": {
+    "linux": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==7748==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x0001081006d9 at pc 0x000104fec93c bp 0x00016ae12130 sp 0x00016ae12128",
+       "WRITE of size 1 at 0x0001081006d9 thread T0",
+       "    #0 0x000104fec938 in main+0x90 (asan:arm64+0x100000938)",
+       "    #1 0x00010509d3cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x000105398d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 9",
+       "    minos 7.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                             Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                      4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                 7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    },
+    "verdict": {
+     "asan": "match",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "DIFFERENT",
+     "backdeploy-ran": "yes",
+     "cov-c": "match",
+     "cov-swift": "match",
+     "ubsan": "match"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==7807==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000107a006d9 at pc 0x0001049549cc bp 0x00016b4aa130 sp 0x00016b4aa128",
+       "WRITE of size 1 at 0x000107a006d9 thread T0",
+       "    #0 0x0001049549c8 in main+0x90 (asan:arm64+0x1000009c8)",
+       "    #1 0x000104a013cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x000104cb8d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 9",
+       "    minos 7.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [
+       "_swift_FORCE_LOAD_$_swiftCompatibility56",
+       "_swift_FORCE_LOAD_$_swiftCompatibility56_",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency",
+       "_swift_FORCE_LOAD_$_swiftCompatibilityConcurrency_"
+      ],
+      "exit": 0,
+      "libs": [
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libc++.1.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftFoundation.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "@rpath/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                 Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                          4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                                     7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    }
+   }
+  },
+  "xrossim-arm64": {
+   "visionOS 26.0": {
+    "linux": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==8305==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x000105b006d9 at pc 0x000102eec834 bp 0x00016cf12190 sp 0x00016cf12188",
+       "WRITE of size 1 at 0x000105b006d9 thread T0",
+       "    #0 0x000102eec830 in main+0x90 (asan:arm64+0x100000830)",
+       "    #1 0x000102f9d3cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x0001032a0d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 12",
+       "    minos 1.0",
+       "      sdk 27.0"
+      ],
+      "compat_symbols": [],
+      "exit": 0,
+      "libs": [
+       "/System/Library/Frameworks/Foundation.framework/Foundation",
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswiftXPC.dylib",
+       "/usr/lib/swift/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                             Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                      4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "../vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                        Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "../vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                 7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    },
+    "verdict": {
+     "asan": "match",
+     "backdeploy": "match",
+     "backdeploy-linked-libraries": "DIFFERENT",
+     "backdeploy-ran": "yes",
+     "cov-c": "match",
+     "cov-swift": "match",
+     "ubsan": "match"
+    },
+    "xcode": {
+     "asan": {
+      "head": [
+       "=================================================================",
+       "==8349==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x0001076006d9 at pc 0x0001049f88bc bp 0x00016b406190 sp 0x00016b406188",
+       "WRITE of size 1 at 0x0001076006d9 thread T0",
+       "    #0 0x0001049f88b8 in main+0x90 (asan:arm64+0x1000008b8)",
+       "    #1 0x000104aa53cc in start_sim+0x10 (dyld_sim:arm64+0x13cc)",
+       "    #2 0x000104db8d50  (<unknown module>)"
+      ],
+      "sig": {
+       "access": "WRITE of size 1",
+       "error": "heap-buffer-overflow",
+       "exit": 134,
+       "region": "1 bytes after 8-byte region",
+       "summary_function": "main"
+      }
+     },
+     "backdeploy": {
+      "build_version": [
+       " platform 12",
+       "    minos 1.0",
+       "      sdk 26.0"
+      ],
+      "compat_symbols": [],
+      "exit": 0,
+      "libs": [
+       "/System/Library/Frameworks/Foundation.framework/Foundation",
+       "/usr/lib/libSystem.B.dylib",
+       "/usr/lib/libobjc.A.dylib",
+       "/usr/lib/swift/libswiftCore.dylib",
+       "/usr/lib/swift/libswiftCoreFoundation.dylib",
+       "/usr/lib/swift/libswiftDarwin.dylib",
+       "/usr/lib/swift/libswiftDispatch.dylib",
+       "/usr/lib/swift/libswiftObjectiveC.dylib",
+       "/usr/lib/swift/libswift_Concurrency.dylib"
+      ],
+      "stdout": "1 24"
+     },
+     "cov-c": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 224,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                 Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/cov.c           4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%",
+        "----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                          4                 1    75.00%           1                 0   100.00%           4                 0   100.00%           2                 1    50.00%"
+       ],
+       "totals": {
+        "functions": [
+         1,
+         1
+        ],
+        "lines": [
+         4,
+         4
+        ],
+        "regions": [
+         4,
+         3
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "few"
+     },
+     "cov-swift": {
+      "coverage": {
+       "files": [
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift"
+       ],
+       "merge": "ok",
+       "profraw": {
+        "magic_ok": true,
+        "size": 640,
+        "version": 10
+       },
+       "report": [
+        "Filename                                                                                            Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "<runner-workspace>/examples/vm-runtime-fixtures/src/backdeploy.swift           7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -",
+        "---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------",
+        "TOTAL                                                                                                     7                 0   100.00%           5                 0   100.00%           7                 0   100.00%           0                 0         -"
+       ],
+       "totals": {
+        "functions": [
+         5,
+         5
+        ],
+        "lines": [
+         7,
+         7
+        ],
+        "regions": [
+         7,
+         7
+        ]
+       }
+      },
+      "exit": 0,
+      "stdout": "1 24"
+     },
+     "ubsan": {
+      "head": [
+       "-2147483648",
+       "../vm-runtime-fixtures/src/ubsan.c:6:7: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+       "SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior ../vm-runtime-fixtures/src/ubsan.c:6:7"
+      ],
+      "sig": {
+       "continues": true,
+       "exit": 0,
+       "location": "ubsan.c:6:7",
+       "message": "signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'"
+      }
+     }
+    }
+   }
+  }
+ },
+ "runtimes_seen": [
+  {
+   "availabilityError": "The iOS 14.5 simulator runtime is not supported on hosts after macOS 13.3.99.",
+   "bundlePath": "<mac-home>/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 14.5.simruntime",
+   "isAvailable": false,
+   "name": "iOS 14.5",
+   "version": "14.5"
+  },
+  {
+   "availabilityError": null,
+   "bundlePath": "/Library/Developer/CoreSimulator/Volumes/iOS_23A343/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.0.simruntime",
+   "isAvailable": true,
+   "name": "iOS 26.0",
+   "version": "26.0"
+  },
+  {
+   "availabilityError": null,
+   "bundlePath": "/Library/Developer/CoreSimulator/Volumes/tvOS_23J352/Library/Developer/CoreSimulator/Profiles/Runtimes/tvOS 26.0.simruntime",
+   "isAvailable": true,
+   "name": "tvOS 26.0",
+   "version": "26.0"
+  },
+  {
+   "availabilityError": null,
+   "bundlePath": "/Library/Developer/CoreSimulator/Volumes/watchOS_23R353/Library/Developer/CoreSimulator/Profiles/Runtimes/watchOS 26.0.simruntime",
+   "isAvailable": true,
+   "name": "watchOS 26.0",
+   "version": "26.0"
+  },
+  {
+   "availabilityError": null,
+   "bundlePath": "/Library/Developer/CoreSimulator/Volumes/xrOS_23M336/Library/Developer/CoreSimulator/Profiles/Runtimes/xrOS 26.0.simruntime",
+   "isAvailable": true,
+   "name": "visionOS 26.0",
+   "version": "26.0"
+  }
+ ],
+ "swiftxpc": {
+  "iossim-arm64": {
+   "autolink": {
+    "CoreFoundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Darwin": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Dispatch": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Foundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftFoundation",
+     "swiftObjectiveC",
+     "swiftObservation",
+     "swiftSwiftOnoneSupport",
+     "swiftSystem",
+     "swiftXPC",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "ObjectiveC": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ]
+   },
+   "libswiftXPC.tbd": true,
+   "sdk_version": "26.0",
+   "swiftXPC_from": [
+    "Foundation"
+   ]
+  },
+  "tvossim-arm64": {
+   "autolink": {
+    "CoreFoundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Darwin": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Dispatch": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Foundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftFoundation",
+     "swiftObjectiveC",
+     "swiftObservation",
+     "swiftSwiftOnoneSupport",
+     "swiftSystem",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "ObjectiveC": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ]
+   },
+   "libswiftXPC.tbd": false,
+   "sdk_version": "26.0",
+   "swiftXPC_from": []
+  },
+  "watchossim-arm64": {
+   "autolink": {
+    "CoreFoundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Darwin": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Dispatch": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Foundation": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftFoundation",
+     "swiftObjectiveC",
+     "swiftObservation",
+     "swiftSwiftOnoneSupport",
+     "swiftSystem",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "ObjectiveC": [
+     "objc",
+     "swiftCompatibility56",
+     "swiftCompatibilityConcurrency",
+     "swiftCompatibilityPacks",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ]
+   },
+   "libswiftXPC.tbd": false,
+   "sdk_version": "26.0",
+   "swiftXPC_from": []
+  },
+  "xrossim-arm64": {
+   "autolink": {
+    "CoreFoundation": [
+     "objc",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Darwin": [
+     "objc",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Dispatch": [
+     "objc",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "Foundation": [
+     "objc",
+     "swiftCore",
+     "swiftCoreFoundation",
+     "swiftDarwin",
+     "swiftDispatch",
+     "swiftFoundation",
+     "swiftObjectiveC",
+     "swiftObservation",
+     "swiftSwiftOnoneSupport",
+     "swiftSystem",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ],
+    "ObjectiveC": [
+     "objc",
+     "swiftCore",
+     "swiftDarwin",
+     "swiftObjectiveC",
+     "swiftSwiftOnoneSupport",
+     "swift_Builtin_float",
+     "swift_Concurrency",
+     "swift_DarwinFoundation1",
+     "swift_DarwinFoundation2",
+     "swift_DarwinFoundation3",
+     "swift_StringProcessing"
+    ]
+   },
+   "libswiftXPC.tbd": false,
+   "sdk_version": "26.0",
+   "swiftXPC_from": []
+  }
+ }
+}

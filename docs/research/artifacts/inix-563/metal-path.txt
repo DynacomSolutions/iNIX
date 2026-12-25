@@ -1,0 +1,40 @@
+# 563f: actool of sq-base under dxrun with softmtl (DYLD_INSERT_LIBRARIES via DXRUN_CHILD_ENV) and mtlhost on RADV; actool: 'Exception Raised during asset import (2)'
+## mtlhost library counts and refusal reasons (counts of functions)
+mtlhost: library 1: 109 functions, 17 translated, 92 refused
+mtlhost: library 2: 14 functions, 1 translated, 13 refused
+     60 function constant type uint4
+     22 mtlhost: library 1 refused RB::stitch::NAME: stitchable function RB::stitch::NAME not found
+     10 stitchable parameter ptr addrspace(2) noundef readonly captures(none) %N
+      5 indirect call %N
+      3 air.fwidth.f16 outside a fragment function
+      1 stitchable parameter ptr addrspace(2) noundef readonly %N
+      1 stitchable parameter ptr addrspace(2) noundef readnone captures(none) %N
+      1 stitchable parameter %N"struct.metal::texture2d.2" %N
+      1 stitchable parameter <3 x float> noundef %N
+      1 spirv-val: error: line 206: Expected arithmetic operands to be of Result Type: FAdd operand index 3 |   %N = OpFAdd %Nv4half %N %N |  | 
+## softmtl lines in the agent's stderr (sizes folded)
+     20 softmtl: gpu: not executed: 0 dispatches and 0 draws in command buffer RBDrawable: texture NxN format 65 not on the host: texture pixel format 65 is not supported
+      4 softmtl: gpu: render pipeline not on the host: render pipeline plane__vertex+filter_distance_fragment: filter_distance_fragment cannot run on this runtime: function constant type uint4
+      4 softmtl: gpu: not executed: indexed draw with pipeline primitive_image: write mask on colour attachment 1
+      4 softmtl: gpu: not executed: indexed draw with pipeline filter_distance: render pipeline plane__vertex+filter_distance_fragment: filter_distance_fragment cannot run on this runtime: function constant type uint4
+      4 softmtl: buffer-backed texture is a copy, not a view of the buffer
+      2 softmtl: gpu: render pipeline not on the host: render pipeline plane__vertex+filter_blur_fragment: filter_blur_fragment cannot run on this runtime: function constant type uint4
+      2 softmtl: gpu: not executed: indexed draw with pipeline plane_color: write mask on colour attachment 1
+      2 softmtl: gpu: not executed: indexed draw with pipeline filter_distance: write mask on colour attachment 1
+      2 softmtl: gpu: not executed: indexed draw with pipeline filter_blur: render pipeline plane__vertex+filter_blur_fragment: filter_blur_fragment cannot run on this runtime: function constant type uint4
+      1 softmtl: miss INXQueue getGPUPriority (not in MTLCommandQueue)
+      1 softmtl: miss INXQueue getGPUPriority
+      1 softmtl: miss INXQueue getBackgroundGPUPriority (not in MTLCommandQueue)
+      1 softmtl: miss INXQueue getBackgroundGPUPriority
+      1 softmtl: miss INXDevice isFramebufferReadSupported (not in MTLDevice)
+      1 softmtl: miss INXDevice isFramebufferReadSupported
+      1 softmtl: gpu: not executed: indexed draw with pipeline primitive_image: blending on colour attachment 1
+      1 softmtl: gpu: not executed: indexed draw with pipeline primitive_color: write mask on colour attachment 1
+      1 softmtl: gpu: not executed: indexed draw with pipeline filter_color: write mask on colour attachment 1
+      1 softmtl: gpu: not executed: indexed draw with pipeline filter_blur: write mask on colour attachment 1
+      1 softmtl: gpu: not executed: indexed draw with pipeline custom_effect:clampToEdges_v1: write mask on colour attachment 1
+      1 softmtl: gpu: ignored setScissorRect (the runtime uses its fixed state)
+      1 softmtl: gpu: bridge to mtlhost on iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201))
+      1 softmtl: device iNIX software Metal device (softmtl, shaders on Vulkan: iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)))
+## agent
+AssetCatalogAgent-AssetRuntime[1223188:1223188] asset import didn't finish Got exception *** -[__NSArrayM insertObject:atIndex:]: object cannot be nil

@@ -1,0 +1,1149 @@
+[
+{
+"error": "",
+"functions": [
+{
+"name": "dynamic_system_ootf_decimate",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "std_vert0_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "std_vert1_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "std_vert2_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "upsample_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "downsample_blur_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "asg_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "variable_blur_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "sdf_filter_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "buffer_image_blit_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "stroke_line_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "stroke_arc_instanced_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "image_rect_blit_vert_lpf",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "upsample_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "resolve_blur_weight_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_4_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_8_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_6_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_75_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_50_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_blur_2_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_blur_4_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_7_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_11_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_15_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_19_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_23_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_27_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "single_pass_blur_3_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_downsample_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_clamp_downsample_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "axial_shading_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_shading_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_2ep_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_complex_shading_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "conic_shading_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "chromatic_aberration_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "displacement_map_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "chromatic_aberration_map_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_smooth_threshold_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_threshold_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "p3_clamp_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "edr_clamp_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "color_edr_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_linear_premultiply_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "home_affordance_base_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "simple_rim_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_init_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_jump_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "sdf_gen_field_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "sdf_gen_gradients_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_outline_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "rim_outline_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "edr_scale_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "luma_boost_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_minimal_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_e_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_r_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_re_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_c_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_ce_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_cr_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_all_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_minimal_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_e_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_r_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_re_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_c_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_ce_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_cr_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_all_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_foreground_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_foreground_sdf_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "buffer_image_blit_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "attachment_clear_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "inplace_copy_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_line_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_arc_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_arc_instanced_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "apply_apl_dimming_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "image_rect_blit_frag_lpf",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "blur_copy_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_blur_2_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_blur_4_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_4_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_6_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_8_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_4_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "downsample_8_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_7_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_7_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_11_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_11_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_15_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_15_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_19_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_19_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_23_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_23_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_27_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "narrow_blur_27_compute_final",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "variable_blur_copy_base_mip_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "variable_blur_downsample_compute",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "variable_blur_downsample_compute_agx2",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "read_write_surf_compute",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "compute_apl",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "compute_apl_fast",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "sum_apl_and_compute_dimming_factor",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "rgb_to_420f",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "compute_average_luma",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "compute_sum_luma",
+"reason": "",
+"stage": "kernel"
+},
+{
+"name": "tile_downsample_1",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_downsample_2",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_downsample_4",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_downsample_8",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_27",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_23",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_19",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_15",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_11",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_7",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_simd_blur_5",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_27",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_23",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_19",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_15",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_11",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_7",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_simd_blur_5",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_average_luma",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "tile_average_luma_quad",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "compute_clear",
+"reason": "argument kind air.imageblock",
+"stage": "unsupported"
+},
+{
+"name": "std_vert0_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "std_vert1_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "std_vert2_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "upsample_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "downsample_blur_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "asg_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "variable_blur_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "sdf_filter_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "buffer_image_blit_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "stroke_line_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "stroke_arc_instanced_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "image_rect_blit_vert_lph",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "read_surf_vert",
+"reason": "",
+"stage": "vertex"
+},
+{
+"name": "upsample_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "resolve_blur_weight_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_4_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_8_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_6_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_75_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "asg_50_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_blur_2_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "downsample_blur_4_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_7_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_11_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_15_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_19_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_23_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "narrow_blur_27_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "single_pass_blur_3_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_downsample_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_clamp_downsample_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "variable_blur_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "axial_shading_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_shading_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_2ep_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "radial_complex_shading_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "conic_shading_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "chromatic_aberration_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "displacement_map_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "chromatic_aberration_map_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_smooth_threshold_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_threshold_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "p3_clamp_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "edr_clamp_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "color_edr_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "alpha_linear_premultiply_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "home_affordance_base_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "simple_rim_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_init_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_jump_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "sdf_gen_field_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "sdf_gen_gradients_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "brim_outline_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "rim_outline_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "edr_scale_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "luma_boost_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_minimal_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_e_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_r_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_re_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_c_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_ce_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_cr_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_all_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_minimal_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_e_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_r_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_re_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_c_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_ce_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_cr_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_background_sdf_all_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_foreground_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "glass_foreground_sdf_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "buffer_image_blit_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "attachment_clear_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "inplace_copy_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_line_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_arc_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "stroke_arc_instanced_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "apply_apl_dimming_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "image_rect_blit_frag_lph",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "read_surf_frag",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "read_surf_frag_rg_uint",
+"reason": "",
+"stage": "fragment"
+},
+{
+"name": "backdrop_capture_compute_tile_lph",
+"reason": "pointer 1056 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "backdrop_capture_compute_tile_lpf",
+"reason": "pointer 1032 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "fixed_vert_lph_spc",
+"reason": "pointer 13 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "fixed_vert_lph_gen",
+"reason": "pointer 83 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "fixed_vert_lpf_spc",
+"reason": "pointer 13 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "fixed_vert_lpf_gen",
+"reason": "pointer 85 mixes {'addr64', 'global'}",
+"stage": "unsupported"
+},
+{
+"name": "fixed_frag_lph_cph",
+"reason": "unsupported constant 'getelementptr'",
+"stage": "unsupported"
+},
+{
+"name": "fixed_frag_lph_cpf",
+"reason": "unsupported constant 'getelementptr'",
+"stage": "unsupported"
+},
+{
+"name": "fixed_frag_lpf_cpf",
+"reason": "unsupported constant 'getelementptr'",
+"stage": "unsupported"
+}
+],
+"library": "QuartzCore__sim@iphonesimulator.metallib",
+"rc": 0
+}
+]

@@ -1,0 +1,62 @@
+diff -ru a/linux-user/exit.c b/linux-user/exit.c
+--- a/linux-user/exit.c
++++ b/linux-user/exit.c
+@@ -27,8 +27,16 @@
+ extern void __gcov_dump(void);
+ #endif
+ 
++extern uint64_t inix_ls_acq, inix_ls_cont, inix_ls_wait_ns, inix_ls_hold_ns;
++
+ void preexit_cleanup(CPUArchState *env, int code)
+ {
++        if (getenv("QEMU_INIX_LOCKSTAT")) {
++            fprintf(stderr, "lockstat acq %" PRIu64 " contended %" PRIu64
++                    " wait_us %" PRIu64 " hold_us %" PRIu64 "\n",
++                    inix_ls_acq, inix_ls_cont, inix_ls_wait_ns / 1000,
++                    inix_ls_hold_ns / 1000);
++        }
+ #ifdef CONFIG_GCOV
+         __gcov_dump();
+ #endif
+diff -ru a/linux-user/mmap.c b/linux-user/mmap.c
+--- a/linux-user/mmap.c
++++ b/linux-user/mmap.c
+@@ -37,10 +37,29 @@
+ static pthread_mutex_t mmap_mutex = PTHREAD_MUTEX_INITIALIZER;
+ static __thread int mmap_lock_count;
+ 
++/* inix-883 diagnostic only (not shipped): mmap_lock wait and hold time. */
++uint64_t inix_ls_acq, inix_ls_cont, inix_ls_wait_ns, inix_ls_hold_ns;
++static __thread uint64_t inix_ls_t0;
++static uint64_t inix_ls_now(void)
++{
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return t.tv_sec * 1000000000ull + t.tv_nsec;
++}
++
+ void mmap_lock(void)
+ {
+     if (mmap_lock_count++ == 0) {
+-        pthread_mutex_lock(&mmap_mutex);
++        if (pthread_mutex_trylock(&mmap_mutex) != 0) {
++            uint64_t a = inix_ls_now();
++            pthread_mutex_lock(&mmap_mutex);
++            inix_ls_t0 = inix_ls_now();
++            inix_ls_cont++;
++            inix_ls_wait_ns += inix_ls_t0 - a;
++        } else {
++            inix_ls_t0 = inix_ls_now();
++        }
++        inix_ls_acq++;
+     }
+ }
+ 
+@@ -48,6 +67,7 @@
+ {
+     assert(mmap_lock_count > 0);
+     if (--mmap_lock_count == 0) {
++        inix_ls_hold_ns += inix_ls_now() - inix_ls_t0;
+         pthread_mutex_unlock(&mmap_mutex);
+     }
+ }

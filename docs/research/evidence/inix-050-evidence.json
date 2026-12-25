@@ -1,0 +1,106 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-050",
+  "created_utc": "2026-10-18T08:15:41Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "74af59ec05cd64953f9f385ce8f9c747975a9f3a",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [],
+  "commands": [
+    {
+      "id": "cited-paths-exist",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$WORK/chk.py",
+        "docs/research/inix-050-compat-decision.md"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-18T08:15:41Z",
+      "log_sha256": "70385ca14113e45875455c2bf4cecd23e232577c1686ce02629bf1e87a489f13",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o-decision",
+      "path": "docs/research/inix-050-compat-decision.md",
+      "sha256": "4fcf5e9952f39f94b213bfa305a4f6f4501d0b19a28adb2992096c6bd4eefa6d"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "cited-paths-exist"
+      ],
+      "output_ids": [
+        "o-decision"
+      ],
+      "reason": "decision synthesised from the committed evidence of 9.INIX-045 to 048 and 4.INIX-018, 019, 021, 168 to 170; every cited path exists"
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document, nothing compiled"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document"
+    },
+    "packaging": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Darling, QEMU or macOS guest was run in this task; 9.INIX-049 not attempted"
+    },
+    "distribution": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "decision document"
+    }
+  },
+  "negative_tests": [],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "No compatibility route fills an Apple-host-only gap on x86-64 Linux except Wine for the Windows-shipped Metal tools; other classes stay with native reimplementation and a Mac oracle for reference. Synthesis only, nothing emulated; see docs/research/inix-050-compat-decision.md."
+  }
+}

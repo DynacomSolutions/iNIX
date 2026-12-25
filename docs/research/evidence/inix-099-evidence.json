@@ -1,0 +1,222 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-099",
+ "created_utc": "2026-10-17T09:40:48Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "17716ae58b7f486934f585b1036a3f665345dd6d",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "swift",
+   "version": "6.4.1",
+   "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47"
+  },
+  {
+   "name": "macro-oracle",
+   "version": "swift-build 495f728 + main.swift",
+   "sha256": "d39cbec6870ca265a1d98d2ffadcbd56cfb2ffa4bb0553fd82f47eb1903fdcf9"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "swift-build-swbmacro",
+   "kind": "source",
+   "sha256": "9eace31db319f669e0435258b94a5a2417c88bd4363c080c310b0125d5b6e42d",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "github.com/swiftlang/swift-build Sources/SWBMacro at base 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 (checkout HEAD e673b0e5a2fc168f604685c5a6f7506011bf98e3, SWBCore-only patches)",
+    "retrieved_utc": "2026-10-17T07:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "oracle-fixtures",
+   "kind": "fixture",
+   "sha256": "7f834401170beccf63cdf19d80d769e193b9334833d4910d1f06de020b612e60",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/xcodeproj-fixtures (incl. oracle/), hand-written",
+    "retrieved_utc": "2026-10-17T09:40:48Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "oracle-diff",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/xcodeproj-ingest/oracle_diff.py",
+    "--oracle",
+    "$ORACLE_DIR/macro-oracle",
+    "--record"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T09:40:42Z",
+   "log_sha256": "96977da005f81b297e5f22b68e8aa9aa42905c6c394c476fb42a07f948b685bc",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/xcodeproj-ingest/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T09:40:48Z",
+   "log_sha256": "a8709c3d88c06d964176b8a17ad15ebda5372eb03772460a7951d79656db0151",
+   "log_sanitised": true
+  },
+  {
+   "id": "mutant-layer-order",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-c",
+    "import sys; sys.path.insert(0, '$REPO/scripts/xcodeproj-ingest'); import ingest, oracle_diff as o; f = ingest.resolve_layers; ingest.resolve_layers = lambda l, c: f(l[::-1], c); n, d = o.run(); print(n, len(d)); sys.exit(0 if d else 1)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T09:40:48Z",
+   "log_sha256": "2424b1101b1215b86af2c79e8fc2ba9cd60d641e64fe8693bf888040409bd47d",
+   "log_sanitised": true
+  },
+  {
+   "id": "mutant-sdk-binding",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-c",
+    "import sys; sys.path.insert(0, '$REPO/scripts/xcodeproj-ingest'); import ingest, oracle_diff as o; ingest.bind_sdk = lambda l, v: l; n, d = o.run(); print(n, len(d)); sys.exit(0 if d else 1)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T09:40:48Z",
+   "log_sha256": "037a64b2b73d0e52f3b6c571905cb12e4f1cb5963fc184a3dfe8df7fc9154bd1",
+   "log_sanitised": true
+  },
+  {
+   "id": "oracle-sdk-version-probe",
+   "argv": [
+    "$ORACLE_DIR/macro-oracle",
+    "<",
+    "scenario: cond-keys, sdk=[iphonesimulator26.0, iphonesimulator]"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T09:40:48Z",
+   "log_sha256": "ef8b0d0eb4910ab3192983bf9931b686b38a98dec6d1ce389c717b5af71a19b7",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "expected-json",
+   "path": "examples/xcodeproj-fixtures/oracle/expected.json",
+   "sha256": "ad342063ffd8d6d529a4c629f5759c45c2c6a7ee22e8f634d602709bd18bb2f3"
+  },
+  {
+   "id": "plan",
+   "path": "docs/research/artifacts/inix-014-plan.json",
+   "sha256": "27e7fea66dfcee8b775af0bfdf041dcdcf7578bafb03bcfd3780799a6f297fa7"
+  },
+  {
+   "id": "oracle-binary",
+   "path": "macro-oracle (scratch build, not committed)",
+   "sha256": "d39cbec6870ca265a1d98d2ffadcbd56cfb2ffa4bb0553fd82f47eb1903fdcf9"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "oracle-diff",
+    "selftest",
+    "mutant-layer-order",
+    "mutant-sdk-binding",
+    "oracle-sdk-version-probe"
+   ],
+   "output_ids": [
+    "expected-json",
+    "plan"
+   ]
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "settings-resolution investigation; nothing compiled"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not a build"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not a build"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not a build"
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not a build"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-mutant-layer-order",
+   "stage": "source_inspection",
+   "description": "ingest.py with reversed layer order disagrees with the oracle corpus",
+   "command_id": "mutant-layer-order",
+   "expected_failure": "differences reported by oracle_diff.run()",
+   "result": "pass"
+  },
+  {
+   "id": "neg-mutant-sdk-binding",
+   "stage": "source_inspection",
+   "description": "ingest.py without per-setting SDK binding disagrees with the oracle on the sdk_forms scenarios",
+   "command_id": "mutant-sdk-binding",
+   "expected_failure": "differences reported by oracle_diff.run()",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "ingest.py setting resolution agrees with swift-build's SWBMacro on the corpus (oracle_diff: 3324 comparisons, 0 differences), now including SDK-version [sdk=] binding (versioned name first, one condition value per setting per layer, SDKSettings.json fallback names). Oracle is swift-build's resolver, not xcodebuild; no real xcodebuild -showBuildSettings output was compared. Not modelled: platform default settings and ARCHS defaults."
+ }
+}

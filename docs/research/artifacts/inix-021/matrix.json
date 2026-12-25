@@ -1,0 +1,65 @@
+{
+  "schema": "inix-021-capability-matrix-v1",
+  "oracle_run": "https://github.com/DynacomSolutions/iNIX/actions/runs/39033163965",
+  "rows": [
+    {
+      "tool": "metal (MSL to AIR)",
+      "compiled_on_linux": "fixture kernel shape only (template; no MSL front end)",
+      "structurally_equal_to_oracle": "yes, for that shape, after canonical metadata comparison (compiler ident and source path ignored)",
+      "impossible_on_linux": "general MSL: no open source or Linux-hosted MSL front end exists; Apple's is closed",
+      "tests": [
+        "test_prototype_matches_metal_after_canonicalisation",
+        "test_unsupported_msl_rejected"
+      ],
+      "tests_passed": true
+    },
+    {
+      "tool": "metallib (AIR to library)",
+      "compiled_on_linux": "container pack and parse, general; link step for the fixture only",
+      "structurally_equal_to_oracle": "container byte-exact from Apple's own bitcode; linked module equal after canonicalisation; bitcode bytes differ (host LLVM writer)",
+      "impossible_on_linux": "loading or validating the library: needs a Metal device (macOS)",
+      "tests": [
+        "test_container_roundtrip_byte_exact",
+        "test_prototype_matches_metal_after_canonicalisation",
+        "test_corruption_detected"
+      ],
+      "tests_passed": true
+    },
+    {
+      "tool": "momc (.xcdatamodeld to .momd)",
+      "compiled_on_linux": ".mom for String attributes and relationships",
+      "structurally_equal_to_oracle": "object graph equal for both fixture versions (not byte equal: dictionary order is NSDictionary hash order)",
+      "impossible_on_linux": "not reproduced, format unknown: VersionInfo.plist and entity version hashes, .omo optimised model",
+      "tests": [
+        "test_graph_equals_momc",
+        "test_cli_writes_momd",
+        "test_unsupported_model_rejected",
+        "test_changed_input_changes_graph"
+      ],
+      "tests_passed": true
+    },
+    {
+      "tool": "mapc (mapping models)",
+      "compiled_on_linux": "inferred mapping model only (the oracle ran NSMappingModel.inferredMappingModel); .xcmappingmodel is not covered",
+      "structurally_equal_to_oracle": "graph equal to the Swift API output with the entity version hashes masked",
+      "impossible_on_linux": "mapc itself: oracle gave usage text only, no .xcmappingmodel fixture was run; version hashes not reproduced",
+      "tests": [
+        "test_inferred_mapping_equals_swift_api",
+        "test_inference_rejects_added_entity"
+      ],
+      "tests_passed": true
+    },
+    {
+      "tool": "coremlc (.mlmodel to .mlmodelc)",
+      "compiled_on_linux": "one-layer neural network of the oracle shape (names and weight values free)",
+      "structurally_equal_to_oracle": "byte-identical, all 8 files",
+      "impossible_on_linux": "coremltools 9.0 compile_model and predict: macOS only (libcoremlpython absent on Linux); ML Program and .mlpackage not covered (no oracle output for them yet)",
+      "tests": [
+        "test_byte_equal_to_coremlc",
+        "test_changed_weights_change_blob_and_hashes",
+        "test_unsupported_mlmodel_rejected"
+      ],
+      "tests_passed": true
+    }
+  ]
+}

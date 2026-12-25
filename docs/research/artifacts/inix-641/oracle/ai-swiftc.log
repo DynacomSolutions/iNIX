@@ -1,0 +1,9 @@
+<runner-workspace>/out641/ai/IntentFixture.swift:11:9: warning: 'init(intent:phrases:shortTitle:systemImageName:)' was deprecated in macOS 14.0: Please provide a shortTitle and systemImageName [#DeprecatedDeclaration]
+ 9 | struct PingShortcuts: AppShortcutsProvider {
+10 |     static var appShortcuts: [AppShortcut] {
+11 |         AppShortcut(intent: PingIntent(), phrases: ["Ping with \(.applicationName)"])
+   |         `- warning: 'init(intent:phrases:shortTitle:systemImageName:)' was deprecated in macOS 14.0: Please provide a shortTitle and systemImageName [#DeprecatedDeclaration]
+12 |     }
+13 | }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

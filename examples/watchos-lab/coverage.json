@@ -1,0 +1,174 @@
+{
+ "schema_version": "watchos-lab-coverage-v1",
+ "package": "examples/watchos-lab",
+ "inventory": "docs/research/inix-003-api-inventory.csv",
+ "owner": "7.INIX-035",
+ "evidence": "docs/research/evidence/inix-035-evidence.json",
+ "slices": {
+  "device-arm64_32": {
+   "output": "watch-dev-arm64_32-WatchLab",
+   "note": "deployment target 10.0; Objective-C objects link only with -fno-objc-msgsend-selector-stubs"
+  },
+  "device-arm64": {
+   "output": "watch-dev-arm64-WatchLab",
+   "note": "deployment target clamped by the compiler to watchOS 26.0"
+  },
+  "sim-arm64": {
+   "output": "watch-sim-arm64-WatchLab"
+  },
+  "sim-x86_64": {
+   "output": "watch-sim-x86_64-WatchLab"
+  }
+ },
+ "features": [
+  {
+   "id": "watchkit",
+   "summary": "WKInterfaceDevice haptic from the SwiftUI app; WKApplication in Info.plist",
+   "symbols": [
+    {
+     "name": "WKInterfaceDevice",
+     "file": "Sources/WatchLab/CrownView.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   },
+   "csv_id": "watchkit"
+  },
+  {
+   "id": "digital-crown",
+   "summary": "digitalCrownRotation bound to a value",
+   "symbols": [
+    {
+     "name": "digitalCrownRotation",
+     "file": "Sources/WatchLab/CrownView.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   },
+   "csv_id": "digital-crown"
+  },
+  {
+   "id": "healthkit",
+   "summary": "HKWorkoutSession with a live workout builder",
+   "symbols": [
+    {
+     "name": "HKWorkoutSession",
+     "file": "Sources/WatchLab/WorkoutView.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   },
+   "csv_id": "healthkit"
+  },
+  {
+   "id": "watchos-arm64_32",
+   "summary": "the whole lab (app, complication, canaries) as an ILP32 slice",
+   "symbols": [
+    {
+     "name": "WatchLabApp",
+     "file": "Sources/WatchLab/WatchLabApp.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "runtime": "not-run"
+   },
+   "csv_id": "watchos-arm64_32",
+   "note": "links with NSObject delegates and the ObjC canary; clang objects need -fno-objc-msgsend-selector-stubs"
+  },
+  {
+   "id": "notifications",
+   "summary": "Local UNNotificationRequest through UNUserNotificationCenter",
+   "symbols": [
+    {
+     "name": "UNUserNotificationCenter",
+     "file": "Sources/WatchLab/NotificationView.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   }
+  },
+  {
+   "id": "connectivity",
+   "summary": "WCSession activation only; messaging belongs to 7.INIX-036",
+   "symbols": [
+    {
+     "name": "WCSession",
+     "file": "Sources/WatchLab/ConnectivityView.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   }
+  },
+  {
+   "id": "complication",
+   "summary": "WidgetKit accessory-family complication (.appex in the watch app PlugIns)",
+   "symbols": [
+    {
+     "name": "WidgetBundle",
+     "file": "Sources/WatchLabComplication/Complication.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   }
+  },
+  {
+   "id": "shared-core",
+   "summary": "ShareCore Counter, Ledger and DateTools used by the app and the complication",
+   "symbols": [
+    {
+     "name": "ShareCore",
+     "file": "Sources/WatchLab/LabModel.swift"
+    }
+   ],
+   "status": {
+    "device-arm64_32": "cross-compiled",
+    "device-arm64": "cross-compiled",
+    "sim-arm64": "cross-compiled",
+    "sim-x86_64": "cross-compiled",
+    "runtime": "not-run"
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "row": "INIX-140",
+   "what": "ld64.lld 23.1.3 cannot synthesise objc_msgSend$<selector> stubs for arm64_32; workaround -fno-objc-msgsend-selector-stubs",
+   "negative": "gap-arm64_32-objc-selector-stubs"
+  },
+  {
+   "row": "INIX-123",
+   "what": "no Xcode-built watchOS bundle to compare the layout with"
+  }
+ ]
+}

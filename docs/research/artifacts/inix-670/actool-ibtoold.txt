@@ -1,0 +1,15 @@
+# ac.sh: lsd, lsregister -f Icon Composer.app, then actool --compile of AppIcon.icon (DXRUN_LAUNCHD set, TR=2), run e14
+rc=0 secs=149 car=no
+lshost: spawned /usr/libexec/lsd pid 3653607
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 3748554
+lshost: pid 3748554 exited status 0x0
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/actool pid 3777822
+lshost: pid 3777822 exited status 0x85
+qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped
+# unimplemented calls in actool/ibtoold's trace
+      1 dxrun: BSD syscall 242 not implemented
+      2 dxrun: BSD syscall 306 not implemented
+      1 dxrun: BSD syscall 308 not implemented
+      8 dxrun: BSD syscall 38 not implemented
+    109 dxrun: BSD syscall 550 not implemented
+      2 dxrun: MIG id 4822 on kernel object 0x103 not implemented

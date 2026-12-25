@@ -1,0 +1,11 @@
+UnitTests rc=0 lines=15 oracle=15 EQ
+  Executed 3 tests, with 0 failures (0 unexpected) in 0.054 (0.198) seconds
+SwiftTests rc=0 lines=3 oracle=3 EQ
+  Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.108) seconds
+UITests rc=0 lines=12 oracle=12 EQ
+  Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.097 (0.223) seconds
+Control rc=1 FAILS AS IT SHOULD
+  probe: operatingSystemVersionString=Version 27.0 (Build 24A434)
+  probe: NSObject image=/var/tmp/inix-597/sim/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+  probe: UIDevice iOS 27.0 iPhone
+ok

@@ -1,0 +1,95 @@
+{
+ "cases": [
+  {
+   "alive_after_3s": true,
+   "bundle_id": "uk.co.dynacom.inix.ioslab",
+   "case": "ios-sim",
+   "codesign_verify": {
+    "exit": 0,
+    "output": "$TMP/Payload/IOSLab.app: valid on disk\n$TMP/Payload/IOSLab.app: satisfies its Designated Requirement"
+   },
+   "container": true,
+   "expect": "install",
+   "install": {
+    "exit": 0,
+    "output": ""
+   },
+   "ipa_sha256": "7127dac4800a65949a4e5ad994ee2ac9aff2ad8ff16405074072aba4bc47b99d",
+   "launch": {
+    "exit": 0,
+    "output": "uk.co.dynacom.inix.ioslab: 1752"
+   },
+   "met": true,
+   "pid": 1752,
+   "platform": "ios",
+   "removed": true
+  },
+  {
+   "alive_after_3s": false,
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "case": "tvos-sim",
+   "codesign_verify": {
+    "exit": 0,
+    "output": "$TMP/Payload/TVLab.app: valid on disk\n$TMP/Payload/TVLab.app: satisfies its Designated Requirement"
+   },
+   "container": true,
+   "expect": "install",
+   "install": {
+    "exit": 0,
+    "output": ""
+   },
+   "ipa_sha256": "46df7edd6d14b117b2501b9fab4dd3bf09e5ca2e4808455ff99eaaf8b8ab3f00",
+   "launch": {
+    "exit": 0,
+    "output": "uk.co.dynacom.inix.tvoslab: 2259"
+   },
+   "met": true,
+   "pid": 2259,
+   "platform": "tvos",
+   "removed": true
+  },
+  {
+   "bundle_id": "uk.co.dynacom.inix.iosext",
+   "case": "ios-device-dev",
+   "codesign_verify": {
+    "exit": 1,
+    "output": "$TMP/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "expect": "refuse",
+   "install": {
+    "exit": 16,
+    "output": "$STAGING/extracted/IOSExt.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201cIOSExt\u201d Requires a Newer Version of iOS\n\tYou need to update this iPhone to iOS 27.0 to install this app."
+   },
+   "ipa_sha256": "4bac8396249ae44e35a700ebdf7f43c111f6f02a995fd5e10c9aeb45a204d3a3",
+   "met": true,
+   "platform": "ios"
+  },
+  {
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "case": "tvos-device-dev",
+   "codesign_verify": {
+    "exit": 1,
+    "output": "$TMP/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "expect": "refuse",
+   "install": {
+    "exit": 16,
+    "output": "$STAGING/extracted/TVLab.app. Have 26.0; need 27.0\nUnderlying error (domain=IXUserPresentableErrorDomain, code=16):\n\t\u201ctvOS Lab\u201d Requires a Newer Version of tvOS\n\tYou need to update this Apple TV to tvOS 27.0 to install this app."
+   },
+   "ipa_sha256": "0daf043caea37ec2cb98577d55fedac28812ed3c42be092d26e761c66a67ff14",
+   "met": true,
+   "platform": "tvos"
+  }
+ ],
+ "devices": {
+  "ios": "iOS 26.0 26.0, iPhone 17",
+  "tvos": "tvOS 26.0 26.0, Apple TV 4K (3rd generation)"
+ },
+ "host": "26.0",
+ "run": {
+  "commit": "b4dff3e",
+  "run_id": 39091364003,
+  "workflow": "install-sim.yml (via a temporary carrier branch, deleted)"
+ },
+ "xcode": "Xcode 26.0 Build version 17A324"
+}

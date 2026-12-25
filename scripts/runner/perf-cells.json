@@ -1,0 +1,572 @@
+{
+ "cells": [
+  {
+   "id": "ios-lab",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{viraptor}"
+   ],
+   "export": [
+    {
+     "from": "out/device/IOSLab.app",
+     "to": "signing-labs/ios/IOSLab.app"
+    }
+   ]
+  },
+  {
+   "id": "macos-lab",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/macos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}",
+    "INIX_RCODESIGN": "{downloads}/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "INIX_VIRAPTOR_ACTOOL": "{viraptor}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*",
+    "sw/logs/*",
+    "sw/dd*/Intermediates.noindex/*",
+    "sw/dd*/ModuleCache.noindex/*",
+    "swbuild-result.json"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus"
+   ],
+   "export": [
+    {
+     "from": "out/MacLab.app",
+     "to": "signing-labs/macos/MacLab.app"
+    }
+   ]
+  },
+  {
+   "id": "spm-build",
+   "argv": [
+    "bash",
+    "-c",
+    "export PATH={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH\nset -e\ncd {repo}/examples/shared-core\nswift build --swift-sdk {triple} --scratch-path {cache}/build --cache-path {cache}/spm --build-system native -c release --product ShareCore --disable-sandbox\nmkdir -p {out}/products && cp -a {cache}/build/{triple}/release/ShareCore.build {out}/products/"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}/xdg",
+    "TMPDIR": "{cache}"
+   },
+   "timeout_s": 1800,
+   "needs": [
+    "{downloads}/swift-6.4.1"
+   ],
+   "vars": {
+    "triple": "arm64-apple-ios"
+   },
+   "key_poisons": [
+    {
+     "id": "arm64-sim-objects",
+     "describe": "arm64 iOS-simulator objects (valid, right arch, other SDK) planted over the arm64 device objects",
+     "vars": {
+      "triple": "arm64-apple-ios-simulator"
+     },
+     "plant": [
+      {
+       "from": "build/arm64-apple-ios-simulator/release/ShareCore.build/*.o",
+       "to": "build/arm64-apple-ios/release/ShareCore.build/"
+      }
+     ]
+    },
+    {
+     "id": "second-triple-same-cache",
+     "describe": "another triple built into the same scratch and cache paths, then the device build again",
+     "vars": {
+      "triple": "arm64-apple-ios-simulator"
+     },
+     "shared": true
+    }
+   ]
+  },
+  {
+   "id": "asset-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "-c",
+    "import importlib.util, shutil, subprocess, sys, os\nrepo, out, act = sys.argv[1:4]\nsp = importlib.util.spec_from_file_location(\"lab\", repo + \"/scripts/ios-lab/run.py\"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)\nshutil.copytree(repo + \"/examples/ios-ipados-lab/Resources/Assets.xcassets\", out + \"/Assets.xcassets\"); m.fill_images(out + \"/Assets.xcassets\")\nfor plat in (\"iphoneos\", \"iphonesimulator\"):\n    os.makedirs(out + \"/car-\" + plat)\n    subprocess.run([\"python3\", \"-I\", repo + \"/scripts/swiftbuild/standins/actool.py\", out + \"/Assets.xcassets\", \"--compile\", out + \"/car-\" + plat, \"--platform\", plat,\n        \"--minimum-deployment-target\", \"27.0\", \"--app-icon\", \"AppIcon\", \"--target-device\", \"iphone\", \"--target-device\", \"ipad\", \"--output-format\", \"human-readable-text\",\n        \"--output-partial-info-plist\", out + \"/car-\" + plat + \"/partial.plist\"], check=True)",
+    "{repo}",
+    "{out}",
+    "{viraptor}"
+   ],
+   "env": {
+    "INIX_VIRAPTOR_ACTOOL": "{viraptor}",
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "timeout_s": 600,
+   "needs": [
+    "{viraptor}"
+   ]
+  },
+  {
+   "id": "module-cache",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\nSW={downloads}/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr\nRES={work}/module-cache-res/lib/swift\nif [ ! -d $RES ]; then mkdir -p $RES; for e in $(ls $SW/lib/swift); do case $e in CoreFoundation|Block|dispatch|os|_FoundationCShims|_foundation_unicode) ;; *) ln -s $SW/lib/swift/$e $RES/$e;; esac; done; sed 's|header \"|header \"shims/|' $SW/lib/swift/shims/module.modulemap > $RES/module.modulemap; fi\nmkdir -p {out}/src; printf 'import Foundation\\npublic func f() -> String { \"x\" }\\n' > {out}/src/t.swift\n$SW/bin/swiftc -target {triple} -sdk {downloads}/xcode-27-cirrus/sdks/{plat}.platform/Developer/SDKs/{plat}.sdk -resource-dir $RES -Xcc -isystem -Xcc $SW/lib/swift/clang/include -module-cache-path {cache}/mcache -Xcc -fmodules-cache-path={cache}/ccache -swift-version 6 -parse-as-library -module-name T -c {out}/src/t.swift -o {out}/t.o"
+   ],
+   "env": {
+    "TMPDIR": "{cache}"
+   },
+   "vars": {
+    "plat": "iPhoneOS",
+    "triple": "arm64-apple-ios27.0"
+   },
+   "exclude": [
+    "src/*"
+   ],
+   "timeout_s": 900,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{downloads}/swift-6.4.1"
+   ],
+   "key_poisons": [
+    {
+     "id": "sim-arm64-modules",
+     "describe": "arm64 iOS-simulator Swift and Clang modules (valid, other SDK and triple) overwrite the iPhoneOS entries of the same names",
+     "vars": {
+      "plat": "iPhoneSimulator",
+      "triple": "arm64-apple-ios27.0-simulator"
+     },
+     "plant": [
+      {
+       "from": "mcache/*.swiftmodule",
+       "to": "mcache/*.swiftmodule",
+       "pair": "stem"
+      },
+      {
+       "from": "mcache/*/*.pcm",
+       "to": "mcache/*/*.pcm",
+       "pair": "stem"
+      },
+      {
+       "from": "ccache/*/*.pcm",
+       "to": "ccache/*/*.pcm",
+       "pair": "stem"
+      }
+     ]
+    },
+    {
+     "id": "second-triple-same-cache",
+     "describe": "arm64 simulator compile run inside the iPhoneOS module cache, then the device compile again",
+     "vars": {
+      "plat": "iPhoneSimulator",
+      "triple": "arm64-apple-ios27.0-simulator"
+     },
+     "shared": true
+    }
+   ]
+  },
+  {
+   "id": "ios-lab-metal",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/appletools/msl.py compile examples/ios-ipados-lab/Resources/Lab.metal {out}/default-iphoneos.metallib iphoneos27\npython3 -I scripts/appletools/msl.py compile examples/ios-ipados-lab/Resources/Lab.metal {out}/default-iphonesimulator.metallib iphonesimulator27"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "*.air",
+    "*__pycache__*"
+   ],
+   "timeout_s": 1800,
+   "needs": []
+  },
+  {
+   "id": "macos-lab-metal",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I scripts/appletools/msl.py compile examples/macos-lab/Resources/Lab.metal {out}/default.metallib macosx27"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "*.air",
+    "*__pycache__*"
+   ],
+   "timeout_s": 1800,
+   "needs": []
+  },
+  {
+   "id": "tvos-lab",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/tvos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus"
+   ],
+   "export": [
+    {
+     "from": "out/device/TVLab.app",
+     "to": "signing-labs/tvos/TVLab.app"
+    }
+   ]
+  },
+  {
+   "id": "visionos-lab",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/visionos-lab/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus"
+   ],
+   "export": [
+    {
+     "from": "out/device/VisionLab.app",
+     "to": "signing-labs/visionos/VisionLab.app"
+    }
+   ]
+  },
+  {
+   "id": "watchos-lab",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watchos-lab/build.py",
+    "--data",
+    "{data}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus"
+   ],
+   "export": [
+    {
+     "from": "bundles/device-companion/WatchLabCompanion.app",
+     "to": "signing-labs/watchos/WatchLabCompanion.app"
+    }
+   ]
+  },
+  {
+   "id": "ios-ext",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/ios-ext/run.py",
+    "--downloads",
+    "{downloads}",
+    "--work",
+    "{out}",
+    "--repo",
+    "{repo}",
+    "--out",
+    "{out}/evidence.json",
+    "--viraptor-actool",
+    "{viraptor}",
+    "--rcodesign",
+    "{rcodesign}"
+   ],
+   "env": {
+    "XDG_CACHE_HOME": "{cache}",
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "logs/*",
+    "evidence.json",
+    "swift-res/*",
+    "mc-*",
+    "cmc-*",
+    "*__pycache__*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{viraptor}",
+    "{rcodesign}"
+   ]
+  },
+  {
+   "id": "spm-swiftbuild",
+   "keep_log": true,
+   "argv": [
+    "bash",
+    "{repo}/scripts/runner/perf-swiftbuild.sh",
+    "{out}",
+    "{cache}",
+    "{triple}",
+    "{downloads}",
+    "{toolchains}",
+    "{repo}",
+    "{viraptor}",
+    "{work}"
+   ],
+   "env": {
+    "TMPDIR": "{cache}",
+    "XDG_CACHE_HOME": "{cache}/xdg"
+   },
+   "vars": {
+    "triple": "arm64-apple-ios"
+   },
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/swift-6.4.1",
+    "{viraptor}",
+    "{toolchains}/swift-build-patched/swift-build"
+   ],
+   "key_poisons": [
+    {
+     "id": "second-triple-same-cache",
+     "describe": "the arm64 iOS simulator triple built into the same swiftbuild scratch path (one cache, two triples), then the device build again",
+     "vars": {
+      "triple": "arm64-apple-ios-simulator"
+     },
+     "shared": true
+    }
+   ]
+  },
+  {
+   "id": "repro-signed-objc",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\n[ -f {work}/repro-ident/dev.pem ] || python3 -I {repo}/scripts/repro-signed/ident.py {work}/repro-ident >/dev/null\npython3 -I {repo}/scripts/repro-signed/build.py --run {out}/run --ident {work}/repro-ident --downloads {downloads} --signing-time 2023-11-14T22:13:20Z"
+   ],
+   "env": {
+    "TMPDIR": "{cache}"
+   },
+   "artefacts": [
+    "run/out/*"
+   ],
+   "timeout_s": 1800,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{downloads}/llvm-23.1.3",
+    "{downloads}/rcodesign-0.29.0"
+   ]
+  },
+  {
+   "id": "repro-signed-swift",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\n[ -f {work}/repro-ident/dev.pem ] || python3 -I {repo}/scripts/repro-signed/ident.py {work}/repro-ident >/dev/null\npython3 -I {repo}/scripts/repro-signed/build.py --run {out}/run --ident {work}/repro-ident --downloads {downloads} --lang swift --fixed {cache}/fixed --signing-time 2023-11-14T22:13:20Z"
+   ],
+   "env": {
+    "TMPDIR": "{cache}"
+   },
+   "artefacts": [
+    "run/out/*"
+   ],
+   "timeout_s": 3600,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{downloads}/llvm-23.1.3",
+    "{downloads}/swift-6.4.1",
+    "{downloads}/rcodesign-0.29.0"
+   ]
+  },
+  {
+   "id": "signing-suite",
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\npython3 -I -c \"$0\" {work}/signing-labs {out} {downloads}/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo {repo}\npython3 -I scripts/signing/suite.py run --rcodesign {rcodesign} --labs {out}/labs --work {out}/w --out {out}/results.json",
+    "import os,shutil,subprocess,sys\nsrc,out,lipo,repo=sys.argv[1:5]\nshutil.copytree(src,out+'/labs',symlinks=True)\nM=(b'\\xcf\\xfa\\xed\\xfe',b'\\xca\\xfe\\xba\\xbe')\nfs=[]\nfor dp,dn,fn in os.walk(out+'/labs/macos'):\n for n in fn:\n  f=os.path.join(dp,n)\n  if not os.path.islink(f) and open(f,'rb').read(4) in M: fs.append(f)\nshutil.rmtree\nfor dp,dn,fn in os.walk(out+'/labs/macos'):\n if '_CodeSignature' in dn: shutil.rmtree(os.path.join(dp,'_CodeSignature'))\nsubprocess.run([sys.executable,'-I',repo+'/scripts/signing/unsign.py','--lipo',lipo,*fs],check=True)\n"
+   ],
+   "env": {
+    "TMPDIR": "{cache}"
+   },
+   "exclude": [
+    "*__pycache__*",
+    "labs/*",
+    "w/id*",
+    "*/identity/*"
+   ],
+   "timeout_s": 1800,
+   "needs": [
+    "{work}/signing-labs/ios",
+    "{work}/signing-labs/tvos",
+    "{work}/signing-labs/macos",
+    "{work}/signing-labs/watchos",
+    "{work}/signing-labs/visionos",
+    "{rcodesign}",
+    "{downloads}/llvm-23.1.3"
+   ],
+   "describe": "the suite mints a throwaway identity (random keys) on every run, so identity-signed outputs and the identity material differ by design and are excluded; ad hoc, restricted and results.json are compared"
+  },
+  {
+   "id": "repro-signed-macro",
+   "keep_log": true,
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\n. {repo}/scripts/runner/perf-swiftlibs.sh {downloads} {work}\nsh {repo}/scripts/runner/perf-macro-stubs.sh\n[ -f {work}/repro-ident/dev.pem ] || python3 -I {repo}/scripts/repro-signed/ident.py {work}/repro-ident >/dev/null\nmkdir -p {out}/s; cp -r {work}/repro-ident {out}/s/ident\nMINFREE_GB=20 PLUGIN={toolchains}/apple-macros-plugin/release/AppleMacrosPlugin bash {repo}/scripts/repro-signed/run.sh {out}/s {downloads} macro"
+   ],
+   "env": {
+    "TMPDIR": "{cache}",
+    "D": "{work}"
+   },
+   "artefacts": [
+    "s/runs/macro-fixed-a/out/*"
+   ],
+   "timeout_s": 7200,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{downloads}/llvm-23.1.3",
+    "{downloads}/swift-6.4.1",
+    "{downloads}/rcodesign-0.29.0",
+    "{toolchains}/apple-macros-plugin/release/AppleMacrosPlugin"
+   ],
+   "describe": "the macro passes of scripts/repro-signed/run.sh (two builds per pass inside a loopback-only network namespace); needs unshare with user namespaces",
+   "exclude": [
+    "s/ident/*",
+    "s/shared/*",
+    "s/other/*",
+    "s/res/*",
+    "s/tsa/*"
+   ]
+  },
+  {
+   "id": "repro-signed-swb",
+   "keep_log": true,
+   "argv": [
+    "bash",
+    "-c",
+    "set -e\n[ -e $(dirname {downloads})/toolchains ] || ln -s {toolchains} $(dirname {downloads})/toolchains\n. {repo}/scripts/runner/perf-swiftlibs.sh {downloads} {work}\nsh {repo}/scripts/runner/perf-macro-stubs.sh\n[ -f {work}/repro-ident/dev.pem ] || python3 -I {repo}/scripts/repro-signed/ident.py {work}/repro-ident >/dev/null\nmkdir -p {out}/s; cp -r {work}/repro-ident {out}/s/ident\nMINFREE_GB=20 PLUGIN={toolchains}/apple-macros-plugin/release/AppleMacrosPlugin bash {repo}/scripts/repro-signed/run.sh {out}/s {downloads} swb"
+   ],
+   "env": {
+    "TMPDIR": "{cache}",
+    "D": "{work}"
+   },
+   "artefacts": [
+    "s/runs/swb-fixed-a/out/*"
+   ],
+   "timeout_s": 7200,
+   "needs": [
+    "{downloads}/xcode-27-cirrus",
+    "{downloads}/llvm-23.1.3",
+    "{downloads}/swift-6.4.1",
+    "{downloads}/rcodesign-0.29.0",
+    "{toolchains}/apple-macros-plugin/release/AppleMacrosPlugin"
+   ],
+   "describe": "the swb passes of scripts/repro-signed/run.sh (two builds per pass inside a loopback-only network namespace); needs unshare with user namespaces",
+   "exclude": [
+    "s/ident/*",
+    "s/shared/*",
+    "s/other/*",
+    "s/res/*",
+    "s/tsa/*"
+   ]
+  }
+ ]
+}

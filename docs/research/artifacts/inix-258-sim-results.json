@@ -1,0 +1,177 @@
+{
+ "host": "macOS 26.5 (25F71) arm64, Xcode 27.0 (27A266a), runner [apple-builder, apple-xcode27]",
+ "runs": {
+  "40652298765": {
+   "lines": [
+    "ProductVersion:\t\t26.5",
+    "Xcode 27.0",
+    "PASS    ios27-sim-lifecycle-api (57233 ms)",
+    "FAIL    tvos27-sim-lifecycle-api (23498 ms) - exit code 1",
+    "FAIL    watchos27-sim-lifecycle-api (44951 ms) - exit code 1",
+    "FAIL    watchos-sim-probes (70188 ms) - exit code 1",
+    "FAIL cell tvos27-sim-lifecycle-api",
+    "FAIL cell watchos27-sim-lifecycle-api",
+    "FAIL cell watchos-sim-probes",
+    "mh-avfoundation-watch-sim spawn vm_limit",
+    "mh-corebluetooth-watch-sim spawn pass",
+    "mh-coregraphics-watch-sim spawn pass",
+    "mh-corelocation-watch-sim spawn pass",
+    "mh-coreml-watch-sim spawn inconclusive",
+    "mh-coremotion-watch-sim spawn inconclusive",
+    "pn-coredata-watch-sim spawn pass",
+    "pn-cryptokit-watch-sim spawn pass",
+    "pn-filemanager-watch-sim spawn pass",
+    "pn-keychain-watch-sim spawn pass",
+    "pn-network-watch-sim spawn pass",
+    "pn-sqlite-watch-sim spawn pass",
+    "pn-swiftdata-watch-sim spawn pass",
+    "pn-urlsession-watch-sim spawn pass",
+    "ws-system-stat-watch-sim spawn pass",
+    "ws-uikit-nstexttable-watch-sim spawn pass",
+    "xs-app-groups-watch-sim spawn pass",
+    "xs-storekit-watch-sim spawn pass",
+    "xs-universal-links-watch-sim spawn pass",
+    "ui-swiftui-prog-watch-sim launch pass",
+    "ui-swiftui-res-watch-sim launch pass",
+    "ProductVersion:\t\t26.5",
+    "Xcode 27.0",
+    "\t\t<key>IsXCTRunnerHostedTestBundle</key>",
+    "Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (8.748 seconds).",
+    "\t Executed 1 test, with 0 failures (0 unexpected) in 8.748 (8.751) seconds",
+    "\t Executed 1 test, with 0 failures (0 unexpected) in 8.748 (8.753) seconds",
+    "\t Executed 1 test, with 0 failures (0 unexpected) in 8.748 (8.754) seconds",
+    "** TEST EXECUTE SUCCEEDED **",
+    "ProductVersion:\t\t26.5",
+    "Xcode 27.0",
+    "Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.001 seconds).",
+    "Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).",
+    "Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.000 seconds).",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.005) seconds",
+    "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds",
+    "Test Case '-[UITests.UITests testVoiceOverNavigation]' skipped (0.017 seconds).",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.017 (0.018) seconds",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.017 (0.018) seconds",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.017 (0.019) seconds",
+    "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds",
+    "runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0 devicetype com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+    "sim xctest: /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest",
+    "XCTRunner.app",
+    "Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).",
+    "Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).",
+    "Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.001 seconds).",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.005) seconds",
+    "\t Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.008) seconds",
+    "\t Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds",
+    "Test Case '-[UITests.UITests testVoiceOverNavigation]' skipped (0.042 seconds).",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.042 (0.044) seconds",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.042 (0.044) seconds",
+    "\t Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.042 (0.047) seconds"
+   ],
+   "only": "ios27,tvos27,watchos27 cells, watchos-sim-probes, xctest=true",
+   "records": [
+    {
+     "artefact_sha256": "5a2c467a482e7ab4ebc4efd8a533824eaf191cc4b33299e7a55982852e2d730a",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "fail"
+     },
+     "device_model": "Apple TV 4K (3rd generation) (simulator)",
+     "os_version": "tvOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "fail"
+     },
+     "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+     "os_version": "watchOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c",
+     "asserts": {
+      "api": "fail"
+     },
+     "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+     "os_version": "watchOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "10b3c3614d57a4ccf32c07fc52eb99b57578798fe3bb1cda4eb6fb1c2073ee6f",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "pass"
+     },
+     "device_model": "iPhone 17 (simulator)",
+     "os_version": "iOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "5a2c467a482e7ab4ebc4efd8a533824eaf191cc4b33299e7a55982852e2d730a",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "fail"
+     },
+     "device_model": "Apple TV 4K (3rd generation) (simulator)",
+     "os_version": "tvOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "51e5303365eeea9120cba95051edc009770cc9013526f2f49fd0538448427c1c",
+     "asserts": {
+      "api": "fail"
+     },
+     "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+     "os_version": "watchOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "fail"
+     },
+     "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+     "os_version": "watchOS 27.0 27.0"
+    }
+   ]
+  },
+  "40657526030": {
+   "lines": [
+    "PASS    ios27-sim-lifecycle-api (65055 ms)",
+    "PASS    tvos27-sim-lifecycle-api (23539 ms)",
+    "PASS    watchos27-sim-lifecycle-api (48671 ms)",
+    "3 pass, 0 fail, 0 skipped; <runner-temp>/r.json"
+   ],
+   "only": "ios27,tvos27,watchos27 cells (after the launch pid parse fix)",
+   "records": [
+    {
+     "artefact_sha256": "10b3c3614d57a4ccf32c07fc52eb99b57578798fe3bb1cda4eb6fb1c2073ee6f",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "pass"
+     },
+     "device_model": "iPhone 17 (simulator)",
+     "os_version": "iOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "5a2c467a482e7ab4ebc4efd8a533824eaf191cc4b33299e7a55982852e2d730a",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "pass"
+     },
+     "device_model": "Apple TV 4K (3rd generation) (simulator)",
+     "os_version": "tvOS 27.0 27.0"
+    },
+    {
+     "artefact_sha256": "eaed930a89f7b25f45426a79a4041f636bc6165a5b9a095f6a59113e476150a0",
+     "asserts": {
+      "api": "pass",
+      "lifecycle": "pass"
+     },
+     "device_model": "Apple Watch Series 11 (46mm) (simulator)",
+     "os_version": "watchOS 27.0 27.0"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 9/10] SWBCore: drop the clang-only -fapplication-extension from a swiftc link
+
+---
+ Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift b/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
+index df54d54..f96d52e 100644
+--- a/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
++++ b/Sources/SWBCore/SpecImplementations/Tools/LinkerTools.swift
+@@ -614,7 +614,11 @@ public final class LdLinkerSpec : GenericLinkerSpec, SpecIdentifierType, @unchec
+         }
+ 
+         // Deduplicate the linker args array using ordered set.
+-        let additionalLinkerArgs = OrderedSet(additionalLinkerArgsArray).flatMap({ $0 })
++        var additionalLinkerArgs = OrderedSet(additionalLinkerArgsArray).flatMap({ $0 })
++        // The specs write -fapplication-extension for the link (it is a clang flag); the swiftc link driver rejects it, and the compile already carries -application-extension.
++        if resolvedLinkerDriver == .swiftc {
++            additionalLinkerArgs.removeAll { $0 == "-fapplication-extension" }
++        }
+         let additionalLinkerArgsExpr = cbc.scope.namespace.parseLiteralStringList(additionalLinkerArgs)
+ 
+         // See related:

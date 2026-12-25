@@ -1,0 +1,5 @@
+#!/bin/sh
+# 10.INIX-781: `idevicesyslog` (a device tool) for `tauri ios init` on Linux: cargo-mobile2 only checks that it is on PATH (and else installs it
+# with brew). Building never runs it; running on a device is not served here.
+case "${1:-}" in --version|-V|-h|--help) echo "idevicesyslog (iNIX stand-in, no device support)"; exit 0 ;; esac
+echo "idevicesyslog (iNIX stand-in): device commands are not served on Linux" >&2; exit 1

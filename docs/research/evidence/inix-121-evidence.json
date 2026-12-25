@@ -1,0 +1,723 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-121",
+  "created_utc": "2026-10-17T15:10:19Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "3918487e881941989a8a6ac44f373e9562b747d1",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "swbuild + SWBBuildServiceBundle from swift-build 6.4.1 with patches 0001, 0002, 0004, 0005",
+      "version": "swiftlang/swift-build 495f7280 + patches",
+      "sha256": "bd74ed2fd4594f98259527859b89eb88874d41ab86da858235fd55cb3baed02d"
+    },
+    {
+      "name": "rcodesign",
+      "version": "apple-codesign 0.29.0",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+    },
+    {
+      "name": "viraptor/actool",
+      "version": "2.2.4 (e7a65f308dea3aa25cf885d2ae33a0caec4448bb)",
+      "sha256": "31a23dbeefdfcbe5a714f14a0e0b29bfd673dbcfb4de71439f45eb100c8c2d49"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "2d64914e39d16e06d20184b1b1abff430b0232c14b0c875a319efe4e4e88108c",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007), copy made by make_swift_sdk.py (INIX-077); swift-sdk.json hash only, bundle used read-only",
+        "retrieved_utc": "2026-10-17T15:10:19Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swiftbuild-app",
+      "kind": "fixture",
+      "sha256": "aebf59410a06ace35a9c593a4d4ec4acae2c8eaaf2cfff5e130e5de94efd66af",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/swiftbuild-app (main.swift) and the resources of examples/swiftpm-resources (git index listing hash)",
+        "retrieved_utc": "2026-10-17T15:10:19Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-build-source-6.4.1",
+      "kind": "source",
+      "sha256": "60ca969f37e3e521c7ca10543ed9396ce74fcba5c3c23d078ed7bf652c3b3c91",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-build tag swift-6.4.1-RELEASE (sha256 is of the commit id)",
+        "retrieved_utc": "2026-10-17T15:10:19Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "rcodesign-0.29.0",
+      "kind": "dependency",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "apple-codesign 0.29.0 x86_64-unknown-linux-musl release binary (MPL-2.0), checked against the published .sha256 in INIX-078",
+        "retrieved_utc": "2026-10-17T15:10:19Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "build-ios",
+      "argv": [
+        "swbuild",
+        "build",
+        "--target",
+        "ResApp",
+        "--buildParametersFile",
+        "$DATA/scratch/inix-121/p-ios/params.json",
+        "--derivedDataPath",
+        "$DATA/scratch/inix-121/dd-ios",
+        "$DATA/scratch/inix-121/p-ios/pif.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "3b84b5ff801ec5a91bf3c95958aa32ab76700172176ac162f595e063a71ef1f9",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-sim",
+      "argv": [
+        "swbuild",
+        "build",
+        "--target",
+        "ResApp",
+        "--buildParametersFile",
+        "$DATA/scratch/inix-121/p-sim/params.json",
+        "--derivedDataPath",
+        "$DATA/scratch/inix-121/dd-sim",
+        "$DATA/scratch/inix-121/p-sim/pif.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "9428d2cc913ca176708511aec5f41699ec7bd1145863a525e715f6cc50dc3c13",
+      "log_sanitised": true
+    },
+    {
+      "id": "build-nocodesign",
+      "argv": [
+        "swbuild",
+        "build",
+        "--target",
+        "ResApp",
+        "--buildParametersFile",
+        "$DATA/scratch/inix-121/p-nocodesign/params.json",
+        "--derivedDataPath",
+        "$DATA/scratch/inix-121/dd-nocodesign",
+        "$DATA/scratch/inix-121/p-nocodesign/pif.json"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "cc9b337c700540d364fa39c27bad13ddb95e1ddba715135db6697bd8f2cd8c73",
+      "log_sanitised": true
+    },
+    {
+      "id": "assert-ios",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/e2e_sign_assert.py",
+        "--log",
+        "logs/app-ios.log"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "7b692aa01ae410aba55cda531a3e220486d1e3e9782da9585740c2e5913ea142",
+      "log_sanitised": true
+    },
+    {
+      "id": "assert-sim",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/e2e_sign_assert.py",
+        "--log",
+        "logs/app-sim.log"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "f8db7f3cd0fa2218e142863f23c350e44cb3771508264dc83cf15fd930f70eb7",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-developer-dir",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-standins",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/selftest.py"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "cdd77db909048012fc4cd7e9c160f6ec3912f62c077d734eab8052f8695af6a2",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-app-pif",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/swiftbuild/standins/app_pif.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-adhoc",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/signing/adhoc.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "patches-apply",
+      "argv": [
+        "git",
+        "apply",
+        "0001",
+        "0002",
+        "0004",
+        "0005"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "296df37976c79c5298d244af97e0453344de66d41e38957fdb89abe9359e401a",
+      "log_sanitised": true
+    },
+    {
+      "id": "source-codesign-lookup",
+      "argv": [
+        "grep",
+        "-rn",
+        "CODESIGN / computeExecutablePath / ExecPath",
+        "CodeSign.swift",
+        "CodeSign.xcspec"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T15:10:19Z",
+      "log_sha256": "0dd77a011d246d8356177dceccc0c93a1b498622831f02511a717c8abd6cc9b4",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "src-swift-build-CodeSign.swift",
+      "path": "swift-build/Sources/SWBCore/SpecImplementations/Tools/CodeSign.swift",
+      "sha256": "1e4a0149d3b4383933f8d3cc7591be3db07ab47b071610540ddfb19b4603bc57"
+    },
+    {
+      "id": "app-ios-AppIcon60x60@2x.png",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/AppIcon60x60@2x.png",
+      "sha256": "d33eb5cfab3d751f17aec847739865d5d99c95e646b7d2e38f1704bea7ec4d8a"
+    },
+    {
+      "id": "app-ios-AppIcon76x76@2x~ipad.png",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/AppIcon76x76@2x~ipad.png",
+      "sha256": "838e6b13ec58c3e985a43c0508b60a704ffef9416b01ff52b280d7b821532ea9"
+    },
+    {
+      "id": "app-ios-Assets.car",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/Assets.car",
+      "sha256": "4438348eafb673d77df83db14fde2627c646201ee4068d12b0c53e458566f722"
+    },
+    {
+      "id": "app-ios-BadgeView.nib",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/BadgeView.nib",
+      "sha256": "bf8379f4dc20a7efce774d25b3bbbdf4eda3f634187fdd4869d3bc2ecbe21430"
+    },
+    {
+      "id": "app-ios-Info.plist",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/Info.plist",
+      "sha256": "6faa8a64e20eecf01cce103cf6b4e127af059878d1ce94242ded6aa879a6d24f"
+    },
+    {
+      "id": "app-ios-PkgInfo",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "app-ios-ResApp",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/ResApp",
+      "sha256": "ace20f58bfa52bb5afe9ab55259569f2e20a1aa64024283b662ef70d852f8032"
+    },
+    {
+      "id": "app-ios-_CodeSignature/CodeResources",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/_CodeSignature/CodeResources",
+      "sha256": "738de45d813fee8b5aca0133e7f257504fedeb53a9ee01b8d66344d9d014e2d7"
+    },
+    {
+      "id": "app-ios-ar.lproj/Localizable.strings",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/ar.lproj/Localizable.strings",
+      "sha256": "7be53f97bade88a555586e8336947ceb32b1b10a40709b25275e96e3dc5f848a"
+    },
+    {
+      "id": "app-ios-ar.lproj/Localizable.stringsdict",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/ar.lproj/Localizable.stringsdict",
+      "sha256": "69ef51681372560cbbc13b78372d12df576eab1957ea6e29cc5a62b301081249"
+    },
+    {
+      "id": "app-ios-en.lproj/Localizable.strings",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/en.lproj/Localizable.strings",
+      "sha256": "34441dd9f2ae457d8410e6651278e05030d9c5a361043b9c907d19f397591f31"
+    },
+    {
+      "id": "app-ios-en.lproj/Localizable.stringsdict",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/en.lproj/Localizable.stringsdict",
+      "sha256": "2ca6f789d077558f24170d803bd0934361f03e6c1f49a4cac6b7539d349c5731"
+    },
+    {
+      "id": "app-ios-fr.lproj/Localizable.strings",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/fr.lproj/Localizable.strings",
+      "sha256": "5b60afab134f59043ccaf0d5a8272dcc5b43531e02ab51450f2e7313d71d02e6"
+    },
+    {
+      "id": "app-ios-fr.lproj/Localizable.stringsdict",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/fr.lproj/Localizable.stringsdict",
+      "sha256": "72279c545eeaac65064f2e5760563e557950d33092b710927234cbf15063b8ff"
+    },
+    {
+      "id": "app-ios-ja.lproj/Localizable.strings",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/ja.lproj/Localizable.strings",
+      "sha256": "8c31d89f08a85d0a15339fb33e8ea0df5e87ae3b9f274f5f7c5cb3ce3f7cd962"
+    },
+    {
+      "id": "app-ios-ja.lproj/Localizable.stringsdict",
+      "path": "dd-ios/Debug-iphoneos/ResApp.app/ja.lproj/Localizable.stringsdict",
+      "sha256": "9058c88f775b26d72292b5e6c2369f9ee29a6ff717603c8e48feb46332e9fbea"
+    },
+    {
+      "id": "app-sim-AppIcon60x60@2x.png",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/AppIcon60x60@2x.png",
+      "sha256": "d33eb5cfab3d751f17aec847739865d5d99c95e646b7d2e38f1704bea7ec4d8a"
+    },
+    {
+      "id": "app-sim-AppIcon76x76@2x~ipad.png",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/AppIcon76x76@2x~ipad.png",
+      "sha256": "838e6b13ec58c3e985a43c0508b60a704ffef9416b01ff52b280d7b821532ea9"
+    },
+    {
+      "id": "app-sim-Assets.car",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/Assets.car",
+      "sha256": "4438348eafb673d77df83db14fde2627c646201ee4068d12b0c53e458566f722"
+    },
+    {
+      "id": "app-sim-BadgeView.nib",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/BadgeView.nib",
+      "sha256": "bf8379f4dc20a7efce774d25b3bbbdf4eda3f634187fdd4869d3bc2ecbe21430"
+    },
+    {
+      "id": "app-sim-Info.plist",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/Info.plist",
+      "sha256": "166f9bb7a8017d00835fc60576f2990705221a700b5728d0ed28ca6aee06beb9"
+    },
+    {
+      "id": "app-sim-PkgInfo",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "app-sim-ResApp",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/ResApp",
+      "sha256": "8be89eb267e5823a945efab3037e845277d4220a3474f76b81a3890bff03bd07"
+    },
+    {
+      "id": "app-sim-_CodeSignature/CodeResources",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/_CodeSignature/CodeResources",
+      "sha256": "2e143a072ec754ebabe8a797412d995f454569301d3d6fdd567cef0d8eeed7d2"
+    },
+    {
+      "id": "app-sim-ar.lproj/Localizable.strings",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/ar.lproj/Localizable.strings",
+      "sha256": "7be53f97bade88a555586e8336947ceb32b1b10a40709b25275e96e3dc5f848a"
+    },
+    {
+      "id": "app-sim-ar.lproj/Localizable.stringsdict",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/ar.lproj/Localizable.stringsdict",
+      "sha256": "07cc380578eade716070649272908fd908ab33a6fc181df77bd27d1c0c503bf0"
+    },
+    {
+      "id": "app-sim-en.lproj/Localizable.strings",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/en.lproj/Localizable.strings",
+      "sha256": "34441dd9f2ae457d8410e6651278e05030d9c5a361043b9c907d19f397591f31"
+    },
+    {
+      "id": "app-sim-en.lproj/Localizable.stringsdict",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/en.lproj/Localizable.stringsdict",
+      "sha256": "d71e302b8145d2130f4f7621aa0e0561551cc6d82ae44e04b311188e415faae3"
+    },
+    {
+      "id": "app-sim-fr.lproj/Localizable.strings",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/fr.lproj/Localizable.strings",
+      "sha256": "15de528c09e8bb8d5529f624f987a0795ee093c58d1f215c5d5a8168a675878f"
+    },
+    {
+      "id": "app-sim-fr.lproj/Localizable.stringsdict",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/fr.lproj/Localizable.stringsdict",
+      "sha256": "f9fe57056c45a62f5d342a0357e7b112dca25c7562f6c4fa24f8cfc8e7a43a55"
+    },
+    {
+      "id": "app-sim-ja.lproj/Localizable.strings",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/ja.lproj/Localizable.strings",
+      "sha256": "8c31d89f08a85d0a15339fb33e8ea0df5e87ae3b9f274f5f7c5cb3ce3f7cd962"
+    },
+    {
+      "id": "app-sim-ja.lproj/Localizable.stringsdict",
+      "path": "dd-sim/Debug-iphonesimulator/ResApp.app/ja.lproj/Localizable.stringsdict",
+      "sha256": "9058c88f775b26d72292b5e6c2369f9ee29a6ff717603c8e48feb46332e9fbea"
+    },
+    {
+      "id": "src-0005-SWBTaskConstruction-find-derq-on-the-executable-search-p.patch",
+      "path": "scripts/swiftbuild/patches/0005-SWBTaskConstruction-find-derq-on-the-executable-search-p.patch",
+      "sha256": "2e4c02567a9c0fac9c4951aae54018d78b12957449c01eb3dfbf949cf0304a39"
+    },
+    {
+      "id": "src-actool.py",
+      "path": "scripts/swiftbuild/standins/actool.py",
+      "sha256": "60eb867218394e2c274b5d4a2fc839c1dd4127b591ae38139f7fe15c70d118b4"
+    },
+    {
+      "id": "src-app_pif.py",
+      "path": "scripts/swiftbuild/standins/app_pif.py",
+      "sha256": "29d181e183269d412cbd9a16873a790128322602677f4de71868b26ac1e431ea"
+    },
+    {
+      "id": "src-codesign.py",
+      "path": "scripts/swiftbuild/standins/codesign.py",
+      "sha256": "f252c7b9a26643ffa2a50f6d339ac1b76b07d353ebf61ab22a0b0dd8013f58c5"
+    },
+    {
+      "id": "src-common.py",
+      "path": "scripts/swiftbuild/standins/common.py",
+      "sha256": "70117c1f1c28ba333b79f7b9b542f6eaf82b2c9a04c2a0927bea53106c2ba121"
+    },
+    {
+      "id": "src-derq.py",
+      "path": "scripts/swiftbuild/standins/derq.py",
+      "sha256": "854b5af412175bbf0dc6d61b1d76397add08978c2d6769d5660b1811ab378615"
+    },
+    {
+      "id": "src-e2e_assert.py",
+      "path": "scripts/swiftbuild/standins/e2e_assert.py",
+      "sha256": "97c41b869fdd3f4c0d1a3a4a5db471389f7185c0c84a166d95c2d3e918211197"
+    },
+    {
+      "id": "src-e2e_sign_assert.py",
+      "path": "scripts/swiftbuild/standins/e2e_sign_assert.py",
+      "sha256": "a1881cad7d50967b3ca7b08ac6851ee422a5ebcb1c9c3b386cc1a20a4309b79b"
+    },
+    {
+      "id": "src-ibtool.py",
+      "path": "scripts/swiftbuild/standins/ibtool.py",
+      "sha256": "4a994523294bc139103ffe4a8efd7ae2f51f2ddb8b2bfd317eeacce12fa5e3a3"
+    },
+    {
+      "id": "src-selftest.py",
+      "path": "scripts/swiftbuild/standins/selftest.py",
+      "sha256": "fc5b87ae91cbd13beb30679463b4b60287fd77d9c1cf3668fd54beb5b334b26e"
+    },
+    {
+      "id": "src-xcstringstool.py",
+      "path": "scripts/swiftbuild/standins/xcstringstool.py",
+      "sha256": "9d62f40539efd444a1628885ec808495a3e451de1d809c8edb8e41cad51bf1f9"
+    },
+    {
+      "id": "src-adhoc.py",
+      "path": "scripts/signing/adhoc.py",
+      "sha256": "0e9c3db0f9d1a39a906e461dd524e71875c3244f62997d5d1f42c2650acf3e67"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "source-codesign-lookup"
+      ],
+      "output_ids": [
+        "src-swift-build-CodeSign.swift"
+      ],
+      "reason": "swift-build source read: CodesignToolSpec.computeExecutablePath uses the CODESIGN build setting; the derq command line is hard coded"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim"
+      ],
+      "output_ids": [
+        "app-ios-ResApp",
+        "app-sim-ResApp"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim"
+      ],
+      "output_ids": [
+        "app-ios-ResApp",
+        "app-sim-ResApp"
+      ]
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim"
+      ],
+      "output_ids": [
+        "app-ios-Assets.car",
+        "app-ios-BadgeView.nib",
+        "app-ios-ar.lproj/Localizable.strings",
+        "app-ios-ar.lproj/Localizable.stringsdict",
+        "app-ios-en.lproj/Localizable.strings",
+        "app-ios-en.lproj/Localizable.stringsdict",
+        "app-ios-fr.lproj/Localizable.strings",
+        "app-ios-fr.lproj/Localizable.stringsdict",
+        "app-ios-ja.lproj/Localizable.strings",
+        "app-ios-ja.lproj/Localizable.stringsdict",
+        "app-sim-Assets.car",
+        "app-sim-BadgeView.nib",
+        "app-sim-ar.lproj/Localizable.strings",
+        "app-sim-ar.lproj/Localizable.stringsdict",
+        "app-sim-en.lproj/Localizable.strings",
+        "app-sim-en.lproj/Localizable.stringsdict",
+        "app-sim-fr.lproj/Localizable.strings",
+        "app-sim-fr.lproj/Localizable.stringsdict",
+        "app-sim-ja.lproj/Localizable.strings",
+        "app-sim-ja.lproj/Localizable.stringsdict"
+      ],
+      "reason": "the 3.INIX-078 stand-ins on an app target; supported subset only"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim"
+      ],
+      "output_ids": [
+        "app-ios-Info.plist",
+        "app-sim-Info.plist"
+      ],
+      "reason": "unsigned-layout .app bundles assembled by Swift Build; no .ipa"
+    },
+    "signing": {
+      "status": "pass",
+      "command_ids": [
+        "build-ios",
+        "build-sim",
+        "assert-ios",
+        "assert-sim",
+        "build-nocodesign",
+        "patches-apply",
+        "selftest-adhoc"
+      ],
+      "output_ids": [
+        "app-ios-_CodeSignature/CodeResources",
+        "app-sim-_CodeSignature/CodeResources"
+      ],
+      "reason": "ad hoc only, by rcodesign through the CODESIGN setting; checked by scripts/signing/adhoc.py (rcodesign verify rejects ad hoc signatures and bundles). Nothing was run on a device"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-stand-in-missing",
+      "stage": "signing",
+      "description": "DEVELOPER_DIR without usr/bin/codesign",
+      "command_id": "build-nocodesign",
+      "expected_failure": "unable to spawn process '.../usr/bin/codesign' (No such file or directory)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-tamper-resource",
+      "stage": "signing",
+      "description": "ios: tamper-resource on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "sealed file changed: Assets.car",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-tamper-strings",
+      "stage": "signing",
+      "description": "ios: tamper-strings on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "sealed file changed: en.lproj/Localizable.strings",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-tamper-executable",
+      "stage": "signing",
+      "description": "ios: tamper-executable on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "executable pages differ",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-tamper-coderesources",
+      "stage": "signing",
+      "description": "ios: tamper-coderesources on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "Resources slot differs",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-tamper-infoplist",
+      "stage": "signing",
+      "description": "ios: tamper-infoplist on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "Info slot differs",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-added-file",
+      "stage": "signing",
+      "description": "ios: added-file on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "files not sealed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-ios-removed-resource",
+      "stage": "signing",
+      "description": "ios: removed-resource on a copy of the signed app",
+      "command_id": "assert-ios",
+      "expected_failure": "sealed file missing: Assets.car",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-tamper-resource",
+      "stage": "signing",
+      "description": "sim: tamper-resource on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "sealed file changed: Assets.car",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-tamper-strings",
+      "stage": "signing",
+      "description": "sim: tamper-strings on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "sealed file changed: en.lproj/Localizable.strings",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-tamper-executable",
+      "stage": "signing",
+      "description": "sim: tamper-executable on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "executable pages differ",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-tamper-coderesources",
+      "stage": "signing",
+      "description": "sim: tamper-coderesources on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "Resources slot differs",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-tamper-infoplist",
+      "stage": "signing",
+      "description": "sim: tamper-infoplist on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "Info slot differs",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-added-file",
+      "stage": "signing",
+      "description": "sim: added-file on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "files not sealed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-sim-removed-resource",
+      "stage": "signing",
+      "description": "sim: removed-resource on a copy of the signed app",
+      "command_id": "assert-sim",
+      "expected_failure": "sealed file missing: Assets.car",
+      "result": "pass"
+    },
+    {
+      "id": "neg-codesign-identity-refused",
+      "stage": "signing",
+      "description": "codesign stand-in with a non-ad-hoc identity (selftest)",
+      "command_id": "selftest-standins",
+      "expected_failure": "only the ad-hoc identity",
+      "result": "pass"
+    },
+    {
+      "id": "neg-derq-unsupported-value",
+      "stage": "signing",
+      "description": "derq stand-in with a data value (selftest)",
+      "command_id": "selftest-standins",
+      "expected_failure": "unsupported entitlement value type bytes",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Swift Build's CodeSign task reaches the Linux codesign stand-in with no root access through the CODESIGN build setting, which make_developer_dir.py --standins writes into each platform's Info.plist (no patch needed for codesign). One extra patch (0005) lets the DER entitlements step find a derq stand-in. A hand-written PIF app target built with swbuild for iOS device and simulator gets an ad hoc signature (_CodeSignature/CodeResources, sealed resources, CodeDirectory) that scripts/signing/adhoc.py accepts; a missing stand-in and seven tamper cases fail. SwiftPM package builds still never sign iOS products; nothing ran on a device."
+  }
+}

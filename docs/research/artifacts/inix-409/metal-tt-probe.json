@@ -1,0 +1,248 @@
+{
+ "runs": [
+  {
+   "id": "metal-version",
+   "exe": "metal.exe",
+   "args": [
+    "--version"
+   ],
+   "rc": 0,
+   "log": "Apple metal version 32023.850 (metalfe-custom-windows)\nTarget: air64-apple-darwin19.0.0\nThread model: posix\nInstalledDir: <unpack>/metal/32023/bin",
+   "as_recorded": true
+  },
+  {
+   "id": "compile-air-14.0",
+   "exe": "metal.exe",
+   "args": [
+    "-c",
+    "-target",
+    "air64-apple-macos14.0",
+    "$WORK/k.metal",
+    "-o",
+    "$WORK/k14.0.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "as_recorded": true
+  },
+  {
+   "id": "compile-ll-14.0",
+   "exe": "metal.exe",
+   "args": [
+    "-S",
+    "-emit-llvm",
+    "-target",
+    "air64-apple-macos14.0",
+    "$WORK/k.metal",
+    "-o",
+    "$WORK/k14.0.ll"
+   ],
+   "rc": 0,
+   "log": "",
+   "as_recorded": true
+  },
+  {
+   "id": "compile-air-26.0",
+   "exe": "metal.exe",
+   "args": [
+    "-c",
+    "-target",
+    "air64-apple-macos26.0",
+    "$WORK/k.metal",
+    "-o",
+    "$WORK/k26.0.air"
+   ],
+   "rc": 0,
+   "log": "",
+   "as_recorded": true
+  },
+  {
+   "id": "compile-ll-26.0",
+   "exe": "metal.exe",
+   "args": [
+    "-S",
+    "-emit-llvm",
+    "-target",
+    "air64-apple-macos26.0",
+    "$WORK/k.metal",
+    "-o",
+    "$WORK/k26.0.ll"
+   ],
+   "rc": 0,
+   "log": "",
+   "as_recorded": true
+  },
+  {
+   "id": "airnt-version",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "--version"
+   ],
+   "rc": 0,
+   "log": "AIR-NT 32023.850 (metalfe-custom-windows)",
+   "as_recorded": true
+  },
+  {
+   "id": "airnt-archs",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-archs"
+   ],
+   "rc": 0,
+   "log": "applegpu_g17g applegpu_g14p applegpu_g15d applegpu_g9g applegpu_g13p applegpu_g14s applegpu_g16g applegpu_g11p applegpu_g13s applegpu_g15p applegpu_g17p applegpu_g13d applegpu_g15s applegpu_g9p applegpu_g18p applegpu_g12p applegpu_g14g applegpu_g16p applegpu_g10p applegpu_g13g applegpu_g14d applegpu_g16s applegpu_g15g applegpu_g5p amdgpu_gfx802 amdgpu_gfx1012 amdgpu_gfx904 amdgpu_gfx1032 amdgpu_gfx1010_nsgc amdgpu_gfx803 amdgpu_gfx1011 amdgpu_gfx900 amdgpu_gfx1030 amdgpu_gfx906 amdgpu_gfx1010 intelgpu_kbl_gt2r2 intelgpu_kbl_gt3r6 intelgpu_kbl_gt2r4 intelgpu_kbl_gt3r1 intelgpu_kbl_gt2r0 intelgpu_icl_1x8x8r7 intelgpu_icl_1x6x8r7",
+   "as_recorded": true
+  },
+  {
+   "id": "airnt-plugins",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-i"
+   ],
+   "rc": 0,
+   "log": "<lib>/wrapper-nt.dll:\n  Vendor: Apple\n  Kind: Wrapper\n  Path: <lib>/applegpu-nt.dll\n    Platform: macOS\n    MinVersion: 26.0\n    Archs: applegpu_g17g applegpu_g14p applegpu_g15d applegpu_g13p applegpu_g14s applegpu_g16g applegpu_g13s applegpu_g15p applegpu_g17p applegpu_g13d applegpu_g15s applegpu_g18p applegpu_g14g applegpu_g16p applegpu_g13g applegpu_g14d applegpu_g16s applegpu_g15g\n  Path: <lib>/applegpu-nt.dll\n    Platform: iOS\n    MinVersion: 26.0\n    Archs: applegpu_g17g applegpu_g14p applegpu_g15d applegpu_g13p applegpu_g14s applegpu_g16g applegpu_g13s applegpu_g15p applegpu_g17p applegpu_g13d applegpu_g15s applegpu_g18p applegpu_g14g applegpu_g16p applegpu_g13g applegpu_g14d applegpu_g16s applegpu_g15g\n  Path: <lib>/applegpu-nt.dll\n    Platform: tvOS\n    MinVersion: 26.0\n    Archs: applegpu_g17g applegpu_g14p applegpu_g15d applegpu_g13p applegpu_g14s applegpu_g16g applegpu_g13s applegpu_g15p applegpu_g17p applegpu_g13d applegpu_g15s applegpu_g18p applegpu_g14g applegpu_g16p applegpu_g13g applegpu_g14d applegpu_g16s applegpu_g15g\n  Path: <lib>/applegpu-nt.dll\n    Platform: watchOS\n    MinVersion: 26.0\n    Archs: applegpu_g17g applegpu_g14p applegpu_g15d applegpu_g13p applegpu_g14s applegpu_g16g applegpu_g13s applegpu_g15p applegpu_g17p applegpu_g13d applegpu_g15s applegpu_g18p applegpu_g14g applegpu_g16p applegpu_g13g applegpu_g14d applegpu_g16s applegpu_g15g\n  Path: <lib>/applegpu-nt.dll\n    Platform: xrOS\n    MinVersion: 26.0\n    Archs: applegpu_g17g applegpu_g14p ap",
+   "as_recorded": true
+  },
+  {
+   "id": "tt-applegpu_g14g",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-target",
+    "air64-apple-macos26.0",
+    "-arch",
+    "applegpu_g14g",
+    "$WORK/k26.0.air",
+    "-o",
+    "$WORK/applegpu_g14g.metallib"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: note: [AGX] Plugin interface not implemented: AIRNTEmitObject\r\nair-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit object\r\nmetal-tt.exe: applegpu-nt.exe command failed",
+   "as_recorded": true
+  },
+  {
+   "id": "nt-asm-applegpu_g14g",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-arch",
+    "applegpu_g14g",
+    "-platform_version",
+    "macos",
+    "26.0",
+    "26.0",
+    "-S",
+    "-o",
+    "$WORK/applegpu_g14g.s",
+    "$WORK/k26.0.ll"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: note: [AGX] Plugin interface not implemented: AIRNTEmitAssembly\r\nair-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+   "as_recorded": true
+  },
+  {
+   "id": "tt-applegpu_g13g",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-target",
+    "air64-apple-macos14.0",
+    "-arch",
+    "applegpu_g13g",
+    "$WORK/k14.0.air",
+    "-o",
+    "$WORK/applegpu_g13g.metallib"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: note: [AGX] Plugin interface not implemented: AIRNTEmitObject\r\nair-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit object\r\nmetal-tt.exe: applegpu-nt.exe command failed",
+   "as_recorded": true
+  },
+  {
+   "id": "nt-asm-applegpu_g13g",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-arch",
+    "applegpu_g13g",
+    "-platform_version",
+    "macos",
+    "14.0",
+    "14.0",
+    "-S",
+    "-o",
+    "$WORK/applegpu_g13g.s",
+    "$WORK/k14.0.ll"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: note: [AGX] Plugin interface not implemented: AIRNTEmitAssembly\r\nair-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+   "as_recorded": true
+  },
+  {
+   "id": "tt-amdgpu_gfx1030",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-target",
+    "air64-apple-macos14.0",
+    "-arch",
+    "amdgpu_gfx1030",
+    "$WORK/k14.0.air",
+    "-o",
+    "$WORK/amdgpu_gfx1030.metallib"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit object\r\nmetal-tt.exe: amdgpu-nt.exe command failed",
+   "as_recorded": true
+  },
+  {
+   "id": "nt-asm-amdgpu_gfx1030",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-arch",
+    "amdgpu_gfx1030",
+    "-platform_version",
+    "macos",
+    "14.0",
+    "14.0",
+    "-S",
+    "-o",
+    "$WORK/amdgpu_gfx1030.s",
+    "$WORK/k14.0.ll"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+   "as_recorded": true
+  },
+  {
+   "id": "tt-intelgpu_icl_1x8x8r7",
+   "exe": "metal-tt.exe",
+   "args": [
+    "-target",
+    "air64-apple-macos14.0",
+    "-arch",
+    "intelgpu_icl_1x8x8r7",
+    "$WORK/k14.0.air",
+    "-o",
+    "$WORK/intelgpu_icl_1x8x8r7.metallib"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: error: plugin '<lib>/MTLIGCCompilerPlugin.dll' cannot emit object\r\nmetal-tt.exe: intelgpu-nt.exe command failed",
+   "as_recorded": true
+  },
+  {
+   "id": "nt-asm-intelgpu_icl_1x8x8r7",
+   "exe": "../metal/32023/bin/air-nt.exe",
+   "args": [
+    "-arch",
+    "intelgpu_icl_1x8x8r7",
+    "-platform_version",
+    "macos",
+    "14.0",
+    "14.0",
+    "-S",
+    "-o",
+    "$WORK/intelgpu_icl_1x8x8r7.s",
+    "$WORK/k14.0.ll"
+   ],
+   "rc": 1,
+   "log": "air-nt.exe: error: plugin '<lib>/MTLIGCCompilerPlugin.dll' cannot emit assembly",
+   "as_recorded": true
+  }
+ ],
+ "gpu_outputs_written": [],
+ "unexpected": []
+}

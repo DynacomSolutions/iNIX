@@ -1,0 +1,23 @@
+Forge: translated 7 (kernel 7, vertex 0, fragment 0), refused 4, failed libraries 0
+GPUImage3: translated 80 (kernel 0, vertex 5, fragment 75), refused 0, failed libraries 1
+Inferno: translated 0 (kernel 0, vertex 0, fragment 0), refused 34, failed libraries 0
+MetalPetal: translated 84 (kernel 8, vertex 3, fragment 73), refused 5, failed libraries 0
+llama.cpp: translated 219 (kernel 219, vertex 0, fragment 0), refused 845, failed libraries 1
+mlx: translated 6917 (kernel 6917, vertex 0, fragment 0), refused 344, failed libraries 0
+sample-metal: translated 21 (kernel 4, vertex 2, fragment 15), refused 6, failed libraries 0
+total: translated 7328, refused 1238, failed libraries 2, libraries 176
+  426  spirv-val: error: line N: Expected both objects to be of Result Type: Select |   %x = OpSelect %x %x %x %x |  |   {'llama.cpp': 426}
+  279  vector layout ('vec', N, ('float',))  {'llama.cpp': 279}
+  194  spirv-val: error: line N: block <ID> 'N[%x]' exits the selection headed by <ID> 'N[%x]', but not via a structured exit |  {'llama.cpp': 36, 'mlx': 158}
+  107  vector of N  {'llama.cpp': 98, 'mlx': 9}
+  104  spirv-val: error: line N: Back-edges ('N[%x]' -> 'N[%x]') can only be formed between a block and a loop header. |   %x =  {'llama.cpp': 1, 'mlx': 103}
+   74  spirv-val: error: line N: Expected input to have the same total bit width as Result Type: Bitcast |   %x = OpBitcast %x   {'mlx': 74}
+   34  module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_traits_implIDvN_fENcop  {'Inferno': 34}
+    4  function constant type ushortN  {'Forge': 4}
+    4  argument kind air.render_target  {'MetalPetal': 4}
+    4  spirv-val: error: line N: [VUID-StandaloneSpirv-PhysicalStorageBufferN-N] Memory accesses Aligned operand value N is too  {'llama.cpp': 4}
+    4  argument kind air.vertex_input  {'sample-metal': 4}
+    2  library: metal.Unsupported: a library without functions  {'GPUImage3': 1, 'llama.cpp': 1}
+    2  pointer argument air.patch_control_point_input  {'sample-metal': 2}
+    1  argument kind air.point_coord  {'MetalPetal': 1}
+    1  loop at BN leaves to N different blocks  {'llama.cpp': 1}

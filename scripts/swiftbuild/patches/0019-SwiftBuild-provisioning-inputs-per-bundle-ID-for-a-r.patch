@@ -1,0 +1,43 @@
+From 5927534f8c11ed47b33ba6c9d0b64da7859e25d7 Mon Sep 17 00:00:00 2001
+From: iNIX <inix@dynacom.solutions>
+Date: Sat, 31 Oct 2026 09:00:00 +0700
+Subject: [PATCH 19/19] SwiftBuild: provisioning inputs per bundle ID for a
+ real identity
+
+3.INIX-609, on patch 0012. With INIX_PROVISIONING_DIR, DIR/<bundle id>/inputs.json is read when present (a build of several signed targets, one profile each); a framework, bundle or library is signed with the identity alone (no profile, no entitlements), as Xcode does; AppIdentifierPrefix and TeamIdentifierPrefix end with a dot.
+---
+ .../SWBServiceConsoleBuildCommand.swift               | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+index 59763fd..db1371d 100644
+--- a/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
++++ b/Sources/SwiftBuild/ConsoleCommands/SWBServiceConsoleBuildCommand.swift
+@@ -516,9 +516,16 @@ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sen
+         } else if identity.isEmpty {
+             return SWBProvisioningTaskInputs()
+-        } else if let dir = ProcessInfo.processInfo.environment["INIX_PROVISIONING_DIR"] {
++        } else if var dir = ProcessInfo.processInfo.environment["INIX_PROVISIONING_DIR"] {
+             // 8.INIX-220: a real identity. scripts/signing/provisioning_inputs.py decoded the profile into DIR/inputs.json; the build setting names must match it.
+             do {
++                // 3.INIX-609: one inputs folder per bundle identifier (DIR/<bundle id>/inputs.json), for a build of several signed targets; else DIR/inputs.json.
++                let per = dir + "/" + provisioningSourceData.bundleIdentifier
++                if FileManager.default.fileExists(atPath: per + "/inputs.json") { dir = per }
+                 let j = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: dir + "/inputs.json"))) as? [String: Any] ?? [:]
+                 let want = j["profileSpecifier"] as? String ?? ""
++                if !provisioningSourceData.supportsEntitlements && identity == (j["codeSignIdentity"] as? String ?? "") {
++                    // 3.INIX-609: a framework, bundle or library is signed with the identity alone, as Xcode does: no profile, no entitlements.
++                    return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, identityName: j["identityName"] as? String, profileName: nil, profileUUID: nil, profilePath: nil, signedEntitlements: [:], simulatedEntitlements: [:], appIdentifierPrefix: (j["teamID"] as? String).map { $0 + "." }, teamIdentifierPrefix: (j["teamID"] as? String).map { $0 + "." }, errors: [], warnings: [])
++                }
+                 if identity != (j["codeSignIdentity"] as? String ?? "") || provisioningSourceData.provisioningProfileSpecifier != want {
+                     return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, errors: [["description": "CODE_SIGN_IDENTITY=\(identity) PROVISIONING_PROFILE_SPECIFIER=\(provisioningSourceData.provisioningProfileSpecifier) do not match \(dir)/inputs.json"]])
+@@ -526,5 +533,5 @@ private final class PlanningOperationDelegate: SWBPlanningOperationDelegate, Sen
+                 guard case .plDict(let profileEntitlements) = try SWBPropertyListItem(unsafePropertyList: j["entitlements"] ?? [:]) else { throw StubError.error("entitlements is not a dictionary") }
+                 let signed = provisioningSourceData.productTypeEntitlements.merging(profileEntitlements, uniquingKeysWith: { _, new in new }).merging(provisioningSourceData.projectEntitlements ?? [:], uniquingKeysWith: { _, new in new })
+-                return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, identityName: j["identityName"] as? String, profileName: j["profileName"] as? String, profileUUID: j["profileUUID"] as? String, profilePath: dir + "/profile.mobileprovision", signedEntitlements: signed, simulatedEntitlements: [:], appIdentifierPrefix: j["teamID"] as? String, teamIdentifierPrefix: j["teamID"] as? String, errors: [], warnings: [])
++                return SWBProvisioningTaskInputs(identityHash: j["identityHash"] as? String, identityName: j["identityName"] as? String, profileName: j["profileName"] as? String, profileUUID: j["profileUUID"] as? String, profilePath: dir + "/profile.mobileprovision", signedEntitlements: signed, simulatedEntitlements: [:], appIdentifierPrefix: (j["teamID"] as? String).map { $0 + "." }, teamIdentifierPrefix: (j["teamID"] as? String).map { $0 + "." }, errors: [], warnings: [])
+             } catch {
+                 return SWBProvisioningTaskInputs(identityHash: "-", errors: [["description": "cannot read \(dir)/inputs.json: \(error)"]])
+-- 
+2.56.0
+

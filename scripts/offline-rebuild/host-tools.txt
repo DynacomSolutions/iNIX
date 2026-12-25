@@ -1,0 +1,7 @@
+# Host executables the offline build may use (2.INIX-113). Anything else is absent from PATH and fails closed.
+# One name per line; resolved on the build host and linked into a private bin directory by hosttools.py.
+# shell and coreutils the harness and the OSXCross scripts call
+bash sh env cat cp mv rm ln ls mkdir rmdir touch chmod stat realpath readlink basename dirname mktemp tee head tail sort uniq tr
+gunzip zcat bzip2 xz cut wc date pwd printf test [ sha256sum nice timeout uname true false echo expr dd diff cmp install sleep nproc hostname id getconf which xargs find sed grep awk gawk tar gzip file patch
+# build tools: OSXCross (cmake/make/gcc/pkg-config/python) and SwiftPM (git)
+git cmake make gcc g++ cc c++ as ld ar ranlib nm objdump strip pkg-config xml2-config python python3

@@ -1,0 +1,1234 @@
+{
+ "row": "8.INIX-268",
+ "date": "2026-10-23",
+ "host": "26.0",
+ "xcode": "Xcode 26.0 Build version 17A324",
+ "runs": {
+  "compare": "https://github.com/DynacomSolutions/iNIX/actions/runs/39911934513",
+  "minos_probe": [
+   "https://github.com/DynacomSolutions/iNIX/actions/runs/39913505663",
+   "https://github.com/DynacomSolutions/iNIX/actions/runs/39916691614",
+   "https://github.com/DynacomSolutions/iNIX/actions/runs/39917638183"
+  ]
+ },
+ "note": "simulators and Xcode builds on the macOS VM; Linux packages signed with the real Dynacom Apple Distribution identity and App Store profiles of dev.inix.throwaway and its existing child dev.inix.throwaway.watchkitapp; nothing uploaded",
+ "xcode_adhoc_device_signing": {
+  "VisionProbe-visionOS": "Ad Hoc code signing is not allowed with SDK 'visionOS 26.0'. (in target 'VisionProbe' from project 'VisionProbe')",
+  "WatchCompanion-iOS": "Ad Hoc code signing is not allowed with SDK 'watchOS 26.0'. (in target 'CompanionWatch' from project 'WatchCompanion')",
+  "WatchIndependent-watchOS": "Ad Hoc code signing is not allowed with SDK 'watchOS 26.0'. (in target 'WatchIndependent' from project 'WatchIndependent')",
+  "WatchOnly-watchOS": "Ad Hoc code signing is not allowed with SDK 'watchOS 26.0'. (in target 'WatchOnly' from project 'WatchOnly')"
+ },
+ "xcode_products": {
+  "VisionProbe-visionOS": {
+   "signed_by": "codesign after an unsigned build",
+   "build_exit": 0,
+   "products": [
+    "VisionProbe.app"
+   ]
+  },
+  "VisionProbe-visionOS_Simulator": {
+   "signed_by": "xcodebuild",
+   "build_exit": 0,
+   "products": [
+    "VisionProbe.app"
+   ]
+  },
+  "WatchCompanion-iOS": {
+   "signed_by": "codesign after an unsigned build",
+   "build_exit": 0,
+   "products": [
+    "CompanionWatch.app",
+    "WatchCompanion.app"
+   ]
+  },
+  "WatchCompanion-iOS_Simulator": {
+   "signed_by": "xcodebuild",
+   "build_exit": 0,
+   "products": [
+    "CompanionWatch.app",
+    "WatchCompanion.app"
+   ]
+  },
+  "WatchIndependent-watchOS": {
+   "signed_by": "codesign after an unsigned build",
+   "build_exit": 0,
+   "products": [
+    "WatchIndependent.app"
+   ]
+  },
+  "WatchIndependent-watchOS_Simulator": {
+   "signed_by": "xcodebuild",
+   "build_exit": 0,
+   "products": [
+    "WatchIndependent.app"
+   ]
+  },
+  "WatchOnly-watchOS": {
+   "signed_by": "codesign after an unsigned build",
+   "build_exit": 0,
+   "products": [
+    "WatchOnly.app"
+   ]
+  },
+  "WatchOnly-watchOS_Simulator": {
+   "signed_by": "xcodebuild",
+   "build_exit": 0,
+   "products": [
+    "WatchOnly.app"
+   ]
+  }
+ },
+ "comparison": {
+  "watch-only": {
+   "linux": true,
+   "xcode": true,
+   "xcode_build_exit": 0,
+   "info_plist": {
+    "only_linux": [
+     "CFBundleDisplayName",
+     "CFBundleIcons",
+     "ITSAppUsesNonExemptEncryption"
+    ],
+    "only_xcode": [
+     "BuildMachineOSBuild",
+     "MinimumOSVersion~ipad"
+    ],
+    "differ": {
+     "MinimumOSVersion": [
+      "26.0",
+      "10.0"
+     ]
+    }
+   },
+   "codedirectory": {
+    "linux": {
+     "CompanionWatch": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ]
+     ]
+    },
+    "apple_codesign_over_linux_bytes": {
+     "CompanionWatch": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    },
+    "xcode": {
+     "WatchOnly": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "companion": {
+   "linux": true,
+   "xcode": true,
+   "xcode_build_exit": 0,
+   "info_plist": {
+    "only_linux": [
+     "CFBundleDisplayName",
+     "CFBundleIcons",
+     "CFBundleIcons~ipad",
+     "ITSAppUsesNonExemptEncryption",
+     "UILaunchScreen",
+     "UISupportedInterfaceOrientations",
+     "UISupportedInterfaceOrientations~ipad"
+    ],
+    "only_xcode": [
+     "BuildMachineOSBuild",
+     "LSRequiresIPhoneOS"
+    ],
+    "differ": {}
+   },
+   "info_plist_watch_app": {
+    "only_linux": [
+     "CFBundleDisplayName",
+     "CFBundleIcons"
+    ],
+    "only_xcode": [
+     "BuildMachineOSBuild",
+     "MinimumOSVersion~ipad"
+    ],
+    "differ": {
+     "WKCompanionAppBundleIdentifier": [
+      "dev.inix.throwaway",
+      "com.example.companion"
+     ],
+     "MinimumOSVersion": [
+      "26.0",
+      "10.0"
+     ]
+    }
+   },
+   "codedirectory": {
+    "linux": {
+     "CompanionPhone": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ]
+     ],
+     "Watch/CompanionWatch.app/CompanionWatch": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ]
+     ]
+    },
+    "apple_codesign_over_linux_bytes": {
+     "CompanionPhone": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ],
+     "Watch/CompanionWatch.app/CompanionWatch": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    },
+    "xcode": {
+     "Watch/CompanionWatch.app/CompanionWatch": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ],
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        1,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ],
+       [
+        "0x1000",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ],
+     "WatchCompanion": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "visionos": {
+   "linux": true,
+   "xcode": true,
+   "xcode_build_exit": 0,
+   "info_plist": {
+    "only_linux": [
+     "CFBundleDisplayName",
+     "CFBundleIcons",
+     "ITSAppUsesNonExemptEncryption",
+     "NSHandsTrackingUsageDescription",
+     "NSWorldSensingUsageDescription",
+     "UIApplicationSceneManifest",
+     "UIRequiredDeviceCapabilities"
+    ],
+    "only_xcode": [
+     "BuildMachineOSBuild"
+    ],
+    "differ": {
+     "MinimumOSVersion": [
+      "27.0",
+      "1.0"
+     ]
+    }
+   },
+   "codedirectory": {
+    "linux": {
+     "VisionLab": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        12,
+        [],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3",
+         "5",
+         "7"
+        ]
+       ]
+      ]
+     ]
+    },
+    "apple_codesign_over_linux_bytes": {
+     "VisionLab": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    },
+    "xcode": {
+     "VisionProbe": [
+      [
+       [
+        "CodeDirectory",
+        "0x20400",
+        2,
+        14,
+        [
+         "adhoc"
+        ],
+        "0x1",
+        [
+         "1",
+         "2",
+         "3"
+        ]
+       ]
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "apple_codesign_resign_of_linux_bytes": {
+  "companion": {
+   "verify_exit": 0,
+   "codedirectories": {
+    "CompanionPhone": [
+     [
+      [
+       "CodeDirectory",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ]
+    ],
+    "Watch/CompanionWatch.app/CompanionWatch": [
+     [
+      [
+       "CodeDirectory",
+       1,
+       14,
+       [
+        "adhoc"
+       ]
+      ],
+      [
+       "0x1000",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ],
+     [
+      [
+       "CodeDirectory",
+       1,
+       14,
+       [
+        "adhoc"
+       ]
+      ],
+      [
+       "0x1000",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  "visionos": {
+   "verify_exit": 0,
+   "codedirectories": {
+    "VisionLab": [
+     [
+      [
+       "CodeDirectory",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ]
+    ]
+   }
+  },
+  "watchonly": {
+   "verify_exit": 0,
+   "codedirectories": {
+    "CompanionWatch": [
+     [
+      [
+       "CodeDirectory",
+       1,
+       14,
+       [
+        "adhoc"
+       ]
+      ],
+      [
+       "0x1000",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ],
+     [
+      [
+       "CodeDirectory",
+       1,
+       14,
+       [
+        "adhoc"
+       ]
+      ],
+      [
+       "0x1000",
+       2,
+       14,
+       [
+        "adhoc"
+       ]
+      ]
+     ]
+    ]
+   }
+  }
+ },
+ "linux_signed_codesign_verify": {
+  "companion": 0,
+  "visionos": 0,
+  "watchonly": 0
+ },
+ "minos_probe_codedirectories": {
+  "watchos-arm64_32-7.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-9.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-10.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-11.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-26.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-27.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-7.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-9.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-10.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-11.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-26.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-27.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-10.0": [
+   [
+    [
+     "CodeDirectory",
+     1,
+     14
+    ],
+    [
+     "0x1000",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-12.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-14.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-15.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-17.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-26.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-12.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-13.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-14.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-16.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-18.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-20.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-22.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-24.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64_32-25.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-12.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-13.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-14.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-16.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-18.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-20.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-22.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-24.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "watchos-arm64-25.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ],
+  "ios-arm64-11.0": [
+   [
+    [
+     "CodeDirectory",
+     2,
+     14
+    ]
+   ]
+  ]
+ },
+ "apple_issued_profiles": {
+  "source": "App Store Connect API, read only, plus the stored App Store profiles of dev.inix.throwaway (8.INIX-266)",
+  "platform_values": {
+   "iOS app profile (dev.inix.throwaway, also the visionOS app)": [
+    "iOS",
+    "xrOS",
+    "visionOS"
+   ],
+   "watch app profile (dev.inix.throwaway.watchkitapp)": [
+    "iOS",
+    "xrOS",
+    "visionOS"
+   ],
+   "tvOS profile": [
+    "tvOS"
+   ]
+  },
+  "profile_types_in_account": {
+   "IOS_APP_STORE": 15,
+   "TVOS_APP_STORE": 4,
+   "MAC_APP_STORE": 1,
+   "watchOS or visionOS profile type": 0
+  },
+  "app_store_profile_device_list": "absent (no ProvisionedDevices, ProvisionsAllDevices absent)",
+  "registered_devices_in_account": 0,
+  "development_profile_device_list_shape": "not seen: needs a registered device and a development profile, both new objects (not approved)"
+ }
+}

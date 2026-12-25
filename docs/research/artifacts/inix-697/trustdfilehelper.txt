@@ -1,0 +1,57 @@
+# 12.INIX-697: trustd's SIGSEGV with trustdFileHelper beside it (693 item 7), DXRUN_TRACE=4, services lsd, trustd, trustdFileHelper, securityd -i, syspolicyd
+
+## 1. before: trustd stops on a guest SIGSEGV
+dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x1801d8628, fault address 0x28, insn 0x0
+  x0=0x1 x1=0x0 x2=0x0 x3=0xfffffc088
+  x4=0x700d6cc80 x5=0x0 x6=0xffffffffbfc007ff x7=0xfffff0003ffff800
+  x8=0x0 x9=0x0 x10=0x0 x11=0x4000000000
+  x12=0x400000000 x13=0x80000000000000 x14=0x4000000001 x15=0x60000400001201
+  x16=0x18036b400 x17=0x1ee57d078 x18=0x0 x19=0x700d94058
+  x20=0x700c3c3c0 x21=0x701048100 x22=0x0 x23=0x7011e0128
+  x24=0x7010740a0 x25=0x7010a8038 x26=0x7f04f827b180 x27=0x7f04f827b0e0
+  x28=0x1ecf42388 x29=0x7f04f8272660 x30=0x1801d8620 x31=0x7f04f82725c0
+  #0 pc 0x1801d8628
+  #1 lr 0x1801d8620
+  #2    0x1801d8cc8
+  #3    0x18035d4f8
+  #4    0x18035fe94
+  #5    0x18034be98
+  #6    0x180360bec
+  #7    0x18034dec8
+  #8    0x180356e34
+  #9    0x180356734
+  #10    0x1804fbec0
+  #11    0x1804fac10
+# the frames by symbol table only (simsym.py over the root's dyld cache and its .map; no code read):
+0x1801d8628 libxpc.dylib`__xpc_connection_unpack_message+0xc4
+0x1801d8cc8 libxpc.dylib`__xpc_connection_mach_event+0x5bc
+0x18035d4f8 libdispatch.dylib`__dispatch_client_callout4+0x10
+0x18035fe94 libdispatch.dylib`__dispatch_mach_msg_invoke+0x1e0
+0x18034be98 libdispatch.dylib`__dispatch_lane_serial_drain+0x14c
+0x1804fbec0 libsystem_pthread.dylib`__pthread_wqthread+0x124
+# the message it was unpacking: an XPC request (5732 bytes) from syspolicyd
+dxrun: mach_msg received id 1073741824 size 5732 on 0x1f03
+dxrun: received bits 0x1112 remote 0x2103 local 0x1f03 from pid 1166301 ver 1166301
+
+## 2. what went before: trustd asked trustdFileHelper to fixFiles before the helper had checked in. lshost held the message, then
+# passed it on when the helper checked in (BK_FORWARD), which made lshost (audit pid 1) its sender:
+dxrun: mach_msg forward id 1999646836 size 52 to gid 4: 0x0
+dxrun: mach_msg forward id 1073741824 size 220 to gid 5: 0x0
+# trustdFileHelper read the code signature of pid 1 (csops_audittoken pid 0x1), failed, and rejected the connection:
+[1166167] csops_audittoken(170) 0x11cb57 0x10 0x7f2f8a6781e0 0x408 lr 0x1801ceb94
+[1168141] csops_audittoken(170) 0x1 0x0 0x7f2f89c663b4 0x4 lr 0x184024fc4
+dxrun: syslog (175 bytes): G.......%1.94S..W.......W.......W ... Peer connection was rejected by the listener (xp
+# trustd's fixFiles request then ends with a send-once notification (id 71) instead of a reply:
+dxrun: gid 5 is a dead name
+dxrun: mach_msg received id 71 size 24 on 0xc03
+dxrun: received bits 0x1200 remote 0x0 local 0xc03 from pid 0 ver 0
+
+## 3. after: a queued message keeps its sender's identity when its receive right moves (BK_FORWARD_FROM); the helper checks trustd's own pid
+dxrun: mach_msg forward id 1999646836 size 52 to gid 4: 0x0
+dxrun: mach_msg forward id 1073741824 size 220 to gid 5: 0x0
+dxrun: mach_msg forward id 1999646836 size 52 to gid 14: 0x0
+dxrun: mach_msg forward id 1073741824 size 5732 to gid 15: 0x0
+[1447739] csops_audittoken(170) 0x160cf9 0x0 0x7fd820d323b4 0x4 lr 0x184024fc4
+[1447739] csops_audittoken(170) 0x160cf9 0x10 0x7fd820d323c0 0x8 lr 0x184024fc4
+# trustd pid in that run: lshost: spawned /usr/libexec/trustd pid 1445113
+# no SIGSEGV, no rejected peer; the live run (lshost.log) keeps all five services up to the last client

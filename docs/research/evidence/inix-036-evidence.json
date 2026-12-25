@@ -1,0 +1,2589 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-036",
+ "created_utc": "2026-10-30T11:00:14Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0a9c68471fee4fb9f78a3ff7df0142435d7b3773",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) WatchOS SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) WatchSimulator SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) iPhoneOS SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "671a2a8278d172b5026d8d0aac7360d0e3390709c285ba3109f235b0b7addd46",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) iPhoneSimulator SDK extracted from the THIRD-PARTY public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash from inspect.json; no Apple signature checked",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watch-companion-sources",
+   "kind": "source",
+   "sha256": "a1253ebf97514dfec805c7695f8f6d08885715ca3fef039b75270f2ee95b9638",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/watch-companion and examples/shared-core Sources and Tests in this repository (concatenated file contents in path order)",
+    "retrieved_utc": "2026-10-30T11:00:14Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "open-apple-macros-server",
+   "kind": "toolchain",
+   "sha256": "bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "OpenAppleMacrosServer from the global darwin.artifactbundle (xtool open reimplementation of the SwiftUI macros, docs/research/inix-016-macros-plugins.md section 4); read only; sha256 of the file",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "linux-swift-test",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift",
+    "test",
+    "--package-path",
+    "$REPO/examples/shared-core",
+    "--scratch-path",
+    "$WORK/swift-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "8da808d319f73fb178890790a2ea588fe3180bfd1378ab0c2af828e0ed9f6b51",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-codec-accepts-malformed",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift",
+    "test",
+    "--package-path",
+    "$WORK/mut-core",
+    "--scratch-path",
+    "$WORK/swift-test-mut"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:50:42Z",
+   "log_sha256": "3a01c4224a0c66e0d85f3e977fe1ba04cb4325c29e93c3ad64a637c5c9aa9e7d",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64_32",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64_32-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-dev-arm64_32/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:53Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64_32",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64_32-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-dev-arm64_32/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/watch-dev-arm64_32",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:46Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-fno-objc-msgsend-selector-stubs",
+    "-fno-objc-msgsend-class-selector-stubs",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:47Z",
+   "log_sha256": "5100b28c3b2801a5af7879030218d070fabf255dbbcbbb125b56e771ece082bb",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-fno-objc-msgsend-selector-stubs",
+    "-fno-objc-msgsend-class-selector-stubs",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64_32",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64_32-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionWatch",
+    "-I",
+    "$WORK/out/watch-dev-arm64_32",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionWatch/WatchApp.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:47Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64_32-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=/var/tmp/inix-573/lld/build/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-dev-arm64_32/app.o",
+    "$WORK/out/watch-dev-arm64_32/CompanionLink.o",
+    "$WORK/out/watch-dev-arm64_32/ShareCore.o",
+    "$WORK/out/watch-dev-arm64_32/probe.o",
+    "$WORK/out/watch-dev-arm64_32/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/CompanionWatch"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:27Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-dev-arm64/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:28Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-dev-arm64/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/watch-dev-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/watch-dev-arm64/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/watch-dev-arm64/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionWatch",
+    "-I",
+    "$WORK/out/watch-dev-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionWatch/WatchApp.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:20Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-dev-arm64-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-dev-arm64/app.o",
+    "$WORK/out/watch-dev-arm64/CompanionLink.o",
+    "$WORK/out/watch-dev-arm64/ShareCore.o",
+    "$WORK/out/watch-dev-arm64/probe.o",
+    "$WORK/out/watch-dev-arm64/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-dev-arm64/CompanionWatch"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-sim-arm64/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/watch-sim-arm64/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:53:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-sim-arm64/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/watch-sim-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/watch-sim-arm64/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/watch-sim-arm64/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/watch-sim-arm64/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:49Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionWatch",
+    "-I",
+    "$WORK/out/watch-sim-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionWatch/WatchApp.swift",
+    "-o",
+    "$WORK/out/watch-sim-arm64/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:50Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-arm64-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-sim-arm64/app.o",
+    "$WORK/out/watch-sim-arm64/CompanionLink.o",
+    "$WORK/out/watch-sim-arm64/ShareCore.o",
+    "$WORK/out/watch-sim-arm64/probe.o",
+    "$WORK/out/watch-sim-arm64/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-sim-arm64/CompanionWatch"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:29Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-x86_64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-sim-x86_64/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-x86_64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/watch-sim-x86_64/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/watch-sim-x86_64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-x86_64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionWatch",
+    "-I",
+    "$WORK/out/watch-sim-x86_64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionWatch/WatchApp.swift",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "watch-sim-x86_64-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-watchos10.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-sim-x86_64/app.o",
+    "$WORK/out/watch-sim-x86_64/CompanionLink.o",
+    "$WORK/out/watch-sim-x86_64/ShareCore.o",
+    "$WORK/out/watch-sim-x86_64/probe.o",
+    "$WORK/out/watch-sim-x86_64/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-sim-x86_64/CompanionWatch"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/ios-dev-arm64/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/ios-dev-arm64/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:10Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/ios-dev-arm64/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/ios-dev-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/ios-dev-arm64/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/ios-dev-arm64/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/ios-dev-arm64/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:05Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionPhone",
+    "-I",
+    "$WORK/out/ios-dev-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionPhone/PhoneApp.swift",
+    "-o",
+    "$WORK/out/ios-dev-arm64/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:05Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-dev-arm64-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/ios-dev-arm64/app.o",
+    "$WORK/out/ios-dev-arm64/CompanionLink.o",
+    "$WORK/out/ios-dev-arm64/ShareCore.o",
+    "$WORK/out/ios-dev-arm64/probe.o",
+    "$WORK/out/ios-dev-arm64/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/ios-dev-arm64/CompanionPhone"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-core",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/ios-sim-arm64/ShareCore.swiftmodule",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/ios-sim-arm64/ShareCore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-link-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionLink",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/ios-sim-arm64/CompanionLink.swiftmodule",
+    "-I",
+    "$WORK/out/ios-sim-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionLink/SessionLink.swift",
+    "-o",
+    "$WORK/out/ios-sim-arm64/CompanionLink.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:59:30Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-shim",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-fobjc-arc",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/ios-sim-arm64/shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:59:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-probe-objc",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/ios-sim-arm64/probe.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:59:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-app-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "CompanionPhone",
+    "-I",
+    "$WORK/out/ios-sim-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/CompanionPhone/PhoneApp.swift",
+    "-o",
+    "$WORK/out/ios-sim-arm64/app.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:59:31Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ios-sim-arm64-app-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/ios-sim-arm64/app.o",
+    "$WORK/out/ios-sim-arm64/CompanionLink.o",
+    "$WORK/out/ios-sim-arm64/ShareCore.o",
+    "$WORK/out/ios-sim-arm64/probe.o",
+    "$WORK/out/ios-sim-arm64/shim.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/ios-sim-arm64/CompanionPhone"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:08Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/device-companion/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:09Z",
+   "log_sha256": "28dc868f6417836e986955f291a131bca2ee62a95f3c2d89676f09392a29b637",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/device-companion/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "9846a7904abc489703c323c78cbeeca184922ccc03cd039b04030a7cd463284c",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionPhone",
+    "$WORK/signed/device-companion/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "267cd7142317d2305c8c27b6b6e10e4725d3a8e474c5b112444a617472453fe0",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-adhoc-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionWatch",
+    "$WORK/signed/device-companion/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "7d3105bc6ab3886362b45da144711b259f878fa30b8185596160a62411f7fa07",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-id-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/device-companion/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "aeb9a189beaf02bc186196bd9a8436f49880555de6af1326ff575beaa56e30ed",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/device-companion/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "e71fb13b1b62b0519d58d43499235aee0deb784574d92d080ba2f80a1017c5ed",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/device-companion/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "5a58f7bddf6361f59b49e447c67a2fc5b262eb3d3e28cfefd8b8291219561173",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-companion-sign-id-check-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/device-companion/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "d697350e79a85c58f115dd14557a9430a29b37c207c5734475edc743d993785e",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/device-independent/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "9c4bf5c4bfdfae645d95c627bf014e7706d4b41d0ff16a893e984a8609e3d898",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/device-independent/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:10Z",
+   "log_sha256": "10047f46616097e6bf4c55af8fb014f579adc445bfa24440fc7fb8928ab8b0db",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionPhone",
+    "$WORK/signed/device-independent/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "0287d610f3f6e809680354a499f04654705b5ee912c2f463257732ade48c5f2b",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-adhoc-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionWatch",
+    "$WORK/signed/device-independent/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "70244e900d251770960868af0b4f07f4be8523b410abb8aaa37623609ba9b1f2",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-id-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/device-independent/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "183d18e5e3f4fe21c5690cfc7d0f53d877659af80a1c9e14f958a33a7013db9c",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/device-independent/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "68de5aeb923c278dfe52ff501cb92903aca3d87d8237782d6d6241e8755ac7f1",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/device-independent/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "eb9f1a0536cb4e05d7a241acf23ea5e594478665fdb64b03f97ab1a7e09551e5",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-independent-sign-id-check-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/device-independent/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "35c98bcfd739318d36c5088658ff78a78fec8c3bc100872d1ae984fee0a4a45e",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/sim-companion/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "b453d1a9760a8840c09fb67df6d5d45b79631092c690529ad831e20ada284a74",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/sim-companion/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "e25a358019cf86fddee0c7af6b84a22b247740003040e803b81f8c29cf1820ea",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionPhone",
+    "$WORK/signed/sim-companion/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:11Z",
+   "log_sha256": "d79dc16e8a1ddb0ed430f710c168bc7928d2cd56cc750d49326dc7a5ece9b977",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-adhoc-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionWatch",
+    "$WORK/signed/sim-companion/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "a5898604ec59aa14445e41acd7b2ee62b3fbc63d67033d4a73c037051df89990",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-id-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/sim-companion/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "63a75403c3d7bd1bcf488709d8694fc4f5f25bd3dc0bd20e198924f65d22fe3c",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/sim-companion/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "8cd24353a83c3b8e96ed42766456b8320767c15c5b2a7ed91433417e974e7634",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/sim-companion/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "594f6f23ac5cb5bb7f8702f0c5ccbaadb090ac573a782e5273d178975478ae4e",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-companion-sign-id-check-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/sim-companion/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "62b88c5b1f530c110f575c51fe05e932e99703a6947fc6a03309d63e97a9e5a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/sim-independent/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "49274b2c9cb837334a914a74837d09eb51510ebc97cd307159bbe1a26120e271",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/signed/sim-independent/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "d47dbaa274e49139f3f417bda338e017ba2d149daa3c3433d5e31b59418f1557",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionPhone",
+    "$WORK/signed/sim-independent/CompanionPhone.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "6b19d75ff35e3b94875a10a0a0cf6b95391b5f0afd59174aef8c671d2e62773c",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-adhoc-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--executable",
+    "CompanionWatch",
+    "$WORK/signed/sim-independent/CompanionPhone.app/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "83496ab46404fa56e05d629dcc38ebaac2619944aa83fa153af02ad0a5a1b0c3",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-id-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/sim-independent/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:12Z",
+   "log_sha256": "6607eada88f589e2e0d2d2917ff9bac23367c02b6e3a36622df54f0a99e912a3",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/signed/sim-independent/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "e56aff21fdbb0a3da82cbbf790f5c5056a7bf687563d0e8c602787f788dafbce",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/sim-independent/CompanionPhone.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "3ba6a7915d5cb0f55dcf00de43e77b011345bbba1d1e916d1317d37ad8f5bd60",
+   "log_sanitised": true
+  },
+  {
+   "id": "sim-independent-sign-id-check-CompanionWatch",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$RCODESIGN",
+    "$WORK/signed/sim-independent/CompanionPhone.app-id/Watch/CompanionWatch.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "e09ef3adc1565043ed0acfc1b95b6176b6e2586802aa2a38e2338700fa361ea4",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-companion-id-mismatch",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/neg-companion-id-mismatch/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "a7f65f6ac556499fe60a52c5c44788c4842d4bfdd45a3be10275d0cafe3aa1e3",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-companion-id-mismatch-independent",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-companion/verify.py",
+    "$WORK/neg-companion-id-mismatch-independent/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "4e9333142f7e4375188bb21cf468bc6423fc1a315c1022674d2456520344ba5a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-watch-key-missing-wkapplication",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-companion/verify.py",
+    "$WORK/neg-watch-key-missing-wkapplication/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "5274addcee2325dfa8e65cd45bb284a838e24562d84d24c833d4ee0c40a9c23e",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-independent-flag-missing",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-companion/verify.py",
+    "$WORK/neg-independent-flag-missing/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "81fe5042f226977acff0a0bffd1d961afa265ff5c0a96b275b6b5f74bf822519",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-watch-app-in-plugins",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/neg-watch-app-in-plugins/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "baeecd74bda7b71303b196cb9afa1aab0ffede89bcd93e2ee3ca459a082e39ed",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-watch-app-in-frameworks",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/neg-watch-app-in-frameworks/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "cbe87d1216ef9f1e6f152bc48994ecbdc34ae490030946ad04dfc987cdc38233",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-watch-app-at-root",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/check.py",
+    "$WORK/neg-watch-app-at-root/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "c0c3cd065649666f32d36fcd19650c4a6c21866d3ea7fcea30bba358f08d486a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-watch-app-outside-watch-verify",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/watch-companion/verify.py",
+    "$WORK/neg-watch-app-outside-watch-verify/CompanionPhone.app"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "186f0e12d1b2a15e33ccbd71e41f997a93a3fcb046a207db2133d88dbda46c2b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-embed-pairing",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/bundle/assemble.py",
+    "(spec: watchsimulator app in an iphoneos app)"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "a77878a1f17362bddfb931b31ab829510e8c97545f320518addb2e0804158735",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-watch-dev-arm64",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "Bad",
+    "-I",
+    "$WORK/out/watch-dev-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Negative/watch_uses_ios_only.swift",
+    "-o",
+    "$WORK/out/watch-dev-arm64/bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "f8702b4f162670d8d185cc14766fb490d5865fb1c0a8006df0ec1d292ffbf7f0",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-watch-sim-arm64",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-watchos10.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchSimulator.platform/Developer/SDKs/WatchSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-WatchSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-WatchSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "Bad",
+    "-I",
+    "$WORK/out/watch-sim-arm64",
+    "-c",
+    "$REPO/examples/watch-companion/Negative/watch_uses_ios_only.swift",
+    "-o",
+    "$WORK/out/watch-sim-arm64/bad.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "33a96c6da55ec0b411e6c102d36ea90a172f7b32813832eca6734e0cb29a2a5a",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios-only-ios-dev-arm64",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneOS-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneOS-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "Bad",
+    "-c",
+    "$REPO/examples/watch-companion/Negative/watch_uses_ios_only.swift",
+    "-o",
+    "$WORK/out/ios-dev-arm64/bad.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios-only-ios-sim-arm64",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios17.0-simulator",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-external-plugin-path",
+    "$WORK/plugins#$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer",
+    "-module-cache-path",
+    "$WORK/mc-iPhoneSimulator-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/mc-iPhoneSimulator-arm64-c",
+    "-parse-as-library",
+    "-wmo",
+    "-module-name",
+    "Bad",
+    "-c",
+    "$REPO/examples/watch-companion/Negative/watch_uses_ios_only.swift",
+    "-o",
+    "$WORK/out/ios-sim-arm64/bad.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:13Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "gap-objc-stubs-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "-fobjc-arc",
+    "-mlinker-version=1000",
+    "-c",
+    "$REPO/examples/watch-companion/Sources/Probe/wcsession_probe.m",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/probe-stubs.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:14Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "gap-objc-stubs-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=/var/tmp/inix-573/lld/build/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-dev-arm64_32/probe-stubs.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/probe-stubs",
+    "-Wl,-e,_inix_wcsession_probe"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T11:00:14Z",
+   "log_sha256": "57407b8b0aeb7f93988a78f396fea8ac9af2703aed73cf53526f49ec55f7e20f",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-objc-nostubs-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64_32-apple-watchos10.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk",
+    "--ld-path=/var/tmp/inix-573/lld/build/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/watch-dev-arm64_32/probe.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/WatchOS.platform/Developer/SDKs/WatchOS.sdk/usr/lib/swift",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "WatchConnectivity",
+    "-Wl,-rpath,@executable_path/Frameworks",
+    "-o",
+    "$WORK/out/watch-dev-arm64_32/probe-nostubs",
+    "-Wl,-e,_inix_wcsession_probe"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T11:00:14Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "linux-swift-test-log",
+   "path": "logs/linux-swift-test.log",
+   "sha256": "8da808d319f73fb178890790a2ea588fe3180bfd1378ab0c2af828e0ed9f6b51"
+  },
+  {
+   "id": "watch-dev-arm64_32-CompanionWatch",
+   "path": "out/watch-dev-arm64_32/CompanionWatch",
+   "sha256": "b0cb6402287038e3b5bcea7f8756a487bf25134c8e23c8d506fee23a72707d38"
+  },
+  {
+   "id": "watch-dev-arm64_32-CompanionLink.o",
+   "path": "out/watch-dev-arm64_32/CompanionLink.o",
+   "sha256": "ce6e6af191fe8a46e042e6f26d27b028ffb3bfdaf723e0fa3ce2c2109072f720"
+  },
+  {
+   "id": "watch-dev-arm64-CompanionWatch",
+   "path": "out/watch-dev-arm64/CompanionWatch",
+   "sha256": "754b9f2a0beeceb5df4f6dd2f0387ace62a7d001591e4d7f0e9cea6c50e1ba89"
+  },
+  {
+   "id": "watch-dev-arm64-CompanionLink.o",
+   "path": "out/watch-dev-arm64/CompanionLink.o",
+   "sha256": "292db4c7ce9bcb5e0073f98e883721bbd0512954bf33d996f1d710a8c63ff108"
+  },
+  {
+   "id": "watch-sim-arm64-CompanionWatch",
+   "path": "out/watch-sim-arm64/CompanionWatch",
+   "sha256": "db502adeb77ef6da7eddd41c848b3ef33f0505e1e39d59a9d666b2219dbb90df"
+  },
+  {
+   "id": "watch-sim-arm64-CompanionLink.o",
+   "path": "out/watch-sim-arm64/CompanionLink.o",
+   "sha256": "bbe3f072ede36cc1438a9b350d4a44e993dc739a76bb6899f83f68502ab963bc"
+  },
+  {
+   "id": "watch-sim-x86_64-CompanionWatch",
+   "path": "out/watch-sim-x86_64/CompanionWatch",
+   "sha256": "0874d6c1f45854c4d81293e8eb7e0044bcba2d16e3b1c6c39047ed7d134b14e8"
+  },
+  {
+   "id": "watch-sim-x86_64-CompanionLink.o",
+   "path": "out/watch-sim-x86_64/CompanionLink.o",
+   "sha256": "6df8b114acbe2bed2ee144cdf15c433f05e9423e2786a71bc4e0bfd6da8fb6f1"
+  },
+  {
+   "id": "ios-dev-arm64-CompanionPhone",
+   "path": "out/ios-dev-arm64/CompanionPhone",
+   "sha256": "1a2f32aa4c1dab78d41b6c216843a9f63ca15e0e617c0491a645e310e25593a5"
+  },
+  {
+   "id": "ios-dev-arm64-CompanionLink.o",
+   "path": "out/ios-dev-arm64/CompanionLink.o",
+   "sha256": "48b8e5fc4068cb4cb26c1ecf5e555e5704add08ff5a826ef78087058a63217ab"
+  },
+  {
+   "id": "ios-sim-arm64-CompanionPhone",
+   "path": "out/ios-sim-arm64/CompanionPhone",
+   "sha256": "6e7da6f0a6e0acb48b8333a2df0ce11b18cd96c79e9dc6f941dfcb45ef68c11c"
+  },
+  {
+   "id": "ios-sim-arm64-CompanionLink.o",
+   "path": "out/ios-sim-arm64/CompanionLink.o",
+   "sha256": "2f505f57bbba303ef281c242a166f67ec6fa10850ef906f7cd121ac0d33d2005"
+  },
+  {
+   "id": "bundle-device-companion",
+   "path": "bundles/device-companion/CompanionPhone.app",
+   "sha256": "e4990e16aca32fae07989d060d323b8602f0f871f30ea8f869db64f315667653"
+  },
+  {
+   "id": "ipa-device-companion",
+   "path": "bundles/device-companion.ipa",
+   "sha256": "ef327dec5a3a3b1f47830c8ac6c60fedd239b36a62e10a021c105db7cf1792b3"
+  },
+  {
+   "id": "signed-device-companion",
+   "path": "signed/device-companion/CompanionPhone.app",
+   "sha256": "90474b0b1b7b4d7b2c0f92473797be2dfced649d25b360760fe9ecf6a2bfb20e"
+  },
+  {
+   "id": "bundle-device-independent",
+   "path": "bundles/device-independent/CompanionPhone.app",
+   "sha256": "69c428e2fc150a9160af1aab02d89f8c649fd7d99eae4ce710b7cc5d20c887ec"
+  },
+  {
+   "id": "ipa-device-independent",
+   "path": "bundles/device-independent.ipa",
+   "sha256": "3ab5379d1bbd26f39d98895b0dc297af6f2e7ab49ea0fe8f6a97b91b1dbfc2c8"
+  },
+  {
+   "id": "signed-device-independent",
+   "path": "signed/device-independent/CompanionPhone.app",
+   "sha256": "a130fec28b2e58101c524492ed8727b0c72ec11c0c99a38d2ad9264f63e26491"
+  },
+  {
+   "id": "bundle-sim-companion",
+   "path": "bundles/sim-companion/CompanionPhone.app",
+   "sha256": "ed2abb1fe590043d1a12daf9debba9a7f9e32fe0b387ef19370f24e8d2ed2c52"
+  },
+  {
+   "id": "ipa-sim-companion",
+   "path": "bundles/sim-companion.ipa",
+   "sha256": "04610c7873fb298ad6561decd11b6ba1b3cd3ea98b40a9aa0cf76e043c0c35fc"
+  },
+  {
+   "id": "signed-sim-companion",
+   "path": "signed/sim-companion/CompanionPhone.app",
+   "sha256": "52d2a65134a666d40e64e293cc5db816d42e28fa8235796f0bec0031b8d1cda5"
+  },
+  {
+   "id": "bundle-sim-independent",
+   "path": "bundles/sim-independent/CompanionPhone.app",
+   "sha256": "b49583fae78151fb4ae154bf1865362b716d9a12ef19ff3aef7175ec5cc2f915"
+  },
+  {
+   "id": "ipa-sim-independent",
+   "path": "bundles/sim-independent.ipa",
+   "sha256": "404c565aa710fa4ed6b04de0af74e85cea668c12720e55c14adb4c57e42a0388"
+  },
+  {
+   "id": "signed-sim-independent",
+   "path": "signed/sim-independent/CompanionPhone.app",
+   "sha256": "24397a016746a0d03aa11b02535acf1acc9b3233218c5c6b2f6a6e7595ac66fb"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab is new code; its API choices are checked by compiling against the 27.0 SDKs"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "watch-dev-arm64_32-core",
+    "watch-dev-arm64_32-link-compile",
+    "watch-dev-arm64_32-shim",
+    "watch-dev-arm64_32-probe-objc",
+    "watch-dev-arm64_32-app-compile",
+    "watch-dev-arm64-core",
+    "watch-dev-arm64-link-compile",
+    "watch-dev-arm64-shim",
+    "watch-dev-arm64-probe-objc",
+    "watch-dev-arm64-app-compile",
+    "watch-sim-arm64-core",
+    "watch-sim-arm64-link-compile",
+    "watch-sim-arm64-shim",
+    "watch-sim-arm64-probe-objc",
+    "watch-sim-arm64-app-compile",
+    "watch-sim-x86_64-core",
+    "watch-sim-x86_64-link-compile",
+    "watch-sim-x86_64-shim",
+    "watch-sim-x86_64-probe-objc",
+    "watch-sim-x86_64-app-compile",
+    "ios-dev-arm64-core",
+    "ios-dev-arm64-link-compile",
+    "ios-dev-arm64-shim",
+    "ios-dev-arm64-probe-objc",
+    "ios-dev-arm64-app-compile",
+    "ios-sim-arm64-core",
+    "ios-sim-arm64-link-compile",
+    "ios-sim-arm64-shim",
+    "ios-sim-arm64-probe-objc",
+    "ios-sim-arm64-app-compile"
+   ],
+   "output_ids": [
+    "watch-dev-arm64_32-CompanionLink.o",
+    "watch-dev-arm64-CompanionLink.o",
+    "watch-sim-arm64-CompanionLink.o",
+    "watch-sim-x86_64-CompanionLink.o",
+    "ios-dev-arm64-CompanionLink.o",
+    "ios-sim-arm64-CompanionLink.o"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "watch-dev-arm64_32-app-link",
+    "watch-dev-arm64-app-link",
+    "watch-sim-arm64-app-link",
+    "watch-sim-x86_64-app-link",
+    "ios-dev-arm64-app-link",
+    "ios-sim-arm64-app-link"
+   ],
+   "output_ids": [
+    "watch-dev-arm64_32-CompanionWatch",
+    "watch-dev-arm64-CompanionWatch",
+    "watch-sim-arm64-CompanionWatch",
+    "watch-sim-x86_64-CompanionWatch",
+    "ios-dev-arm64-CompanionPhone",
+    "ios-sim-arm64-CompanionPhone"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab has no asset catalogue; icons and complications are INIX-035 and INIX-141"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "neg-companion-id-mismatch",
+    "neg-companion-id-mismatch-independent",
+    "neg-watch-key-missing-wkapplication",
+    "neg-independent-flag-missing",
+    "neg-watch-app-in-plugins",
+    "neg-watch-app-in-frameworks",
+    "neg-watch-app-at-root",
+    "neg-watch-app-outside-watch-verify",
+    "neg-embed-pairing"
+   ],
+   "output_ids": [
+    "bundle-device-companion",
+    "ipa-device-companion",
+    "bundle-device-independent",
+    "ipa-device-independent",
+    "bundle-sim-companion",
+    "ipa-sim-companion",
+    "bundle-sim-independent",
+    "ipa-sim-independent"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "device-companion-sign-CompanionWatch",
+    "device-companion-sign-app",
+    "device-companion-adhoc-app",
+    "device-companion-adhoc-CompanionWatch",
+    "device-companion-sign-id-CompanionWatch",
+    "device-companion-sign-id-app",
+    "device-companion-sign-id-check-app",
+    "device-companion-sign-id-check-CompanionWatch",
+    "device-independent-sign-CompanionWatch",
+    "device-independent-sign-app",
+    "device-independent-adhoc-app",
+    "device-independent-adhoc-CompanionWatch",
+    "device-independent-sign-id-CompanionWatch",
+    "device-independent-sign-id-app",
+    "device-independent-sign-id-check-app",
+    "device-independent-sign-id-check-CompanionWatch",
+    "sim-companion-sign-CompanionWatch",
+    "sim-companion-sign-app",
+    "sim-companion-adhoc-app",
+    "sim-companion-adhoc-CompanionWatch",
+    "sim-companion-sign-id-CompanionWatch",
+    "sim-companion-sign-id-app",
+    "sim-companion-sign-id-check-app",
+    "sim-companion-sign-id-check-CompanionWatch",
+    "sim-independent-sign-CompanionWatch",
+    "sim-independent-sign-app",
+    "sim-independent-adhoc-app",
+    "sim-independent-adhoc-CompanionWatch",
+    "sim-independent-sign-id-CompanionWatch",
+    "sim-independent-sign-id-app",
+    "sim-independent-sign-id-check-app",
+    "sim-independent-sign-id-check-CompanionWatch"
+   ],
+   "output_ids": [
+    "signed-device-companion",
+    "signed-device-independent",
+    "signed-sim-companion",
+    "signed-sim-independent"
+   ]
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple hardware or simulator; no message was sent between a paired iPhone and Watch"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no archive or upload"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-codec-accepts-malformed",
+   "stage": "compile",
+   "description": "unit tests must fail against a codec that accepts extra fields and negative sequences",
+   "command_id": "neg-codec-accepts-malformed",
+   "expected_failure": "XCTAssertThrowsError failed: did not throw an error",
+   "result": "pass"
+  },
+  {
+   "id": "neg-companion-id-mismatch",
+   "stage": "packaging",
+   "description": "rejected: companion id mismatch",
+   "command_id": "neg-companion-id-mismatch",
+   "expected_failure": "watch app has WKApplication true and WKCompanionAppBundleIdentifier of the host",
+   "result": "pass"
+  },
+  {
+   "id": "neg-companion-id-mismatch-independent",
+   "stage": "packaging",
+   "description": "rejected: companion id mismatch independent",
+   "command_id": "neg-companion-id-mismatch-independent",
+   "expected_failure": "WKCompanionAppBundleIdentifier 'com.example.other' !=",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-key-missing-wkapplication",
+   "stage": "packaging",
+   "description": "rejected: watch key missing wkapplication",
+   "command_id": "neg-watch-key-missing-wkapplication",
+   "expected_failure": "WKApplication is not true",
+   "result": "pass"
+  },
+  {
+   "id": "neg-independent-flag-missing",
+   "stage": "packaging",
+   "description": "rejected: independent flag missing",
+   "command_id": "neg-independent-flag-missing",
+   "expected_failure": "WKRunsIndependentlyOfCompanionApp is not true",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-app-in-plugins",
+   "stage": "packaging",
+   "description": "rejected: watch app in plugins",
+   "command_id": "neg-watch-app-in-plugins",
+   "expected_failure": "sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-app-in-frameworks",
+   "stage": "packaging",
+   "description": "rejected: watch app in frameworks",
+   "command_id": "neg-watch-app-in-frameworks",
+   "expected_failure": "sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-app-at-root",
+   "stage": "packaging",
+   "description": "rejected: watch app at root",
+   "command_id": "neg-watch-app-at-root",
+   "expected_failure": "sits in",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-app-outside-watch-verify",
+   "stage": "packaging",
+   "description": "rejected: watch app outside watch verify",
+   "command_id": "neg-watch-app-outside-watch-verify",
+   "expected_failure": "app bundle outside Watch/",
+   "result": "pass"
+  },
+  {
+   "id": "neg-embed-pairing",
+   "stage": "packaging",
+   "description": "assembler refuses a watchsimulator app inside a device iPhone app",
+   "command_id": "neg-embed-pairing",
+   "expected_failure": "cannot hold app/watchsimulator",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-watch-dev-arm64",
+   "stage": "compile",
+   "description": "iOS-only WCSession.isPaired/isWatchAppInstalled must fail to compile for watch-dev-arm64",
+   "command_id": "neg-ios-only-watch-dev-arm64",
+   "expected_failure": "unavailable in watchOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-watch-sim-arm64",
+   "stage": "compile",
+   "description": "iOS-only WCSession.isPaired/isWatchAppInstalled must fail to compile for watch-sim-arm64",
+   "command_id": "neg-ios-only-watch-sim-arm64",
+   "expected_failure": "unavailable in watchOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-arm64_32-objc-selector-stubs",
+   "stage": "link",
+   "description": "KNOWN GAP (row INIX-140): without objc_stub_flags the WatchConnectivity ObjC probe cannot link for arm64_32",
+   "command_id": "gap-objc-stubs-link",
+   "expected_failure": "ld64.lld: error: TODO: implement this",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watchconnectivity",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "watch-packaging",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "examples/watch-companion (WatchConnectivity sendMessage, transferUserInfo, updateApplicationContext and transferFile around the ShareCore CompanionMessage codec) linked for watchOS arm64_32, arm64 and simulator arm64 and x86_64 and for iOS device and simulator against the stable (Xcode 27.1 image) SDKs; every slice passed the Mach-O platform, minos and sdk assertions. The codec round-trips and rejects malformed input in 29 swift test cases on Linux. Companion and independent-companion bundles and IPAs with Watch/ pass the INIX-022 checker and the INIX-036 key assertions (WKApplication, WKCompanionAppBundleIdentifier, WKRunsIndependentlyOfCompanionApp). A mismatched companion bundle id, a watch app outside Watch/, iOS-only WCSession API in a watch target and a codec that accepts malformed payloads are all rejected. Not shown: delivery or lifecycle between a paired iPhone and Watch, reachability, signing, installation (row INIX-178 onward)."
+ }
+}

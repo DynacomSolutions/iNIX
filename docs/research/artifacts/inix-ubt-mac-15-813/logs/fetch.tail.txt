@@ -1,0 +1,11 @@
+agent-run: session run-7a68261a10-c-53e68404f9 on <ci-node> (exec, worktree $REPOS/.worktrees/DynacomSolutions/t3-h-5d354a0a892f/iNIX)
+agent-run: the child gets class graphics, memory limit 8Gi (lowered by --memory)
+env present:
+  BTS_CONTENT_S3_URL set
+  BTS_CONTENT_BUCKET set
+  BTS_CONTENT_READ_TOKEN MISSING
+  BTS_CONTENT_TOKEN set
+/dev/nvme0n1p1  1.8T  1.7T   93G  95% $REPOS/.data/DynacomSolutions/iNIX
+ENGINE_FETCH_OK id=ue-5.9-mac-arm64-cl60738873-build files=279317 destination=$W/engine/UE_5.9-mac
+fetch rc=0
+agent-run exit 0

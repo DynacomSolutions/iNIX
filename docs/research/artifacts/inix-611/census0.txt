@@ -1,0 +1,48 @@
+Forge: ok 0 refused 11
+GPUImage3: ok 1 refused 79
+Inferno: ok 0 refused 34
+MetalPetal: ok 28 refused 61
+llama.cpp: ok 80 refused 984
+mlx: ok 6233 refused 1028
+sample-metal: ok 8 refused 19
+
+719 unknown type token 'bfloat' {'mlx': 719}
+572 unexpected end of line {'llama.cpp': 567, 'Forge': 4, 'MetalPetal': 1}
+89 spirv-val: error: line N: block <ID> 'N[%x]' exits the selection headed by <ID> 'N[%x]', but not via a structu {'llama.cpp': 16, 'mlx': 73}
+55 spirv-val: error: line N: Expected input to have different bit width from Result Type: UConvert |   %x = OpUCo {'GPUImage3': 49, 'sample-metal': 5, 'MetalPetal': 1}
+48 call air.dot.vNfN {'GPUImage3': 26, 'MetalPetal': 7, 'sample-metal': 4, 'llama.cpp': 11}
+48 spirv-val: error: line N: Expected input to be int scalar or vector: ConvertUToF |   %x = OpConvertUToF %x %x  {'mlx': 40, 'llama.cpp': 8}
+36 sub-word store to threadgroup memory (would race) {'mlx': 26, 'llama.cpp': 10}
+36 module defines ['kernel_mul_mv_mma_qN_N_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLconsta {'llama.cpp': 36}
+36 call air.fmod.fN {'mlx': 36}
+36 call air.fast_fmod.fN {'mlx': 36}
+34 module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_traits_implI {'Inferno': 34}
+28 vector layout ('vec', N, ('float',)) {'llama.cpp': 28}
+27 call air.fast_saturate.vNfN {'MetalPetal': 27}
+25 call air.get_width_texture_Nd {'Forge': 6, 'MetalPetal': 16, 'sample-metal': 3}
+22 module defines ['kernel_mul_mv_mma_qN_K_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLconsta {'llama.cpp': 22}
+22 call air.simd_shuffle_down.u.iN {'mlx': 22}
+19 call air.simd_sum.fN {'mlx': 2, 'llama.cpp': 17}
+17 spirv-val: error: line N: Expected unsigned int scalar or vector type as Result Type: ConvertFToU |   %x = OpC {'mlx': 14, 'llama.cpp': 3}
+16 call air.simd_shuffle_xor.fN {'llama.cpp': 16}
+12 vector of N {'mlx': 6, 'llama.cpp': 6}
+12 module defines ['kernel_mul_mv_mma_fN_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLconstant {'llama.cpp': 12}
+12 module defines ['kernel_mul_mv_mma_iqN_s_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLconst {'llama.cpp': 12}
+12 call air.simd_max.fN {'llama.cpp': 10, 'mlx': 2}
+10 module defines ['kernel_mul_mm_qN_K_fN', '_ZNdequantize_qN_KINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKNblock {'llama.cpp': 10}
+10 module defines ['kernel_mul_mm_id_qN_K_fN', '_ZNdequantize_qN_KINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKNbl {'llama.cpp': 10}
+9 call llvm.memcpy.pN.pN.iN {'llama.cpp': 9}
+8 module defines ['kernel_mul_mv_mma_qN_K_fN_ntN_rtN', '_ZNdequantize_qN_KINNmetalNmatrixIfLiNELiNEvEEEvPUNMTLde {'llama.cpp': 8}
+8 module defines ['kernel_mul_mv_mma_iqN_xxs_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLcon {'llama.cpp': 8}
+8 module defines ['kernel_mul_mv_mma_iqN_xs_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLcons {'llama.cpp': 8}
+8 module defines ['kernel_set_rows_fN_iN_qN_N', '_ZNquantize_qN_NPUNMTLdeviceKfRUNMTLdeviceNblock_qN_N'] {'llama.cpp': 8}
+6 module defines ['kernel_mul_mv_mma_qN_N_fN_ntN_rtN', '_ZNdequantize_qN_NINNmetalNmatrixIfLiNELiNEvEEEvPUNMTLde {'llama.cpp': 6}
+6 module defines ['kernel_mul_mv_mma_iqN_s_fN_ntN_rtN', '_ZNdequantize_iqN_sINNmetalNmatrixIfLiNELiNEvEEEvPUNMTL {'llama.cpp': 6}
+6 module defines ['kernel_mul_mv_mma_iqN_nl_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLcons {'llama.cpp': 6}
+6 module defines ['kernel_mul_mv_mma_tqN_N_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__AT__AN_fRUNMTLconst {'llama.cpp': 6}
+6 module defines ['kernel_mul_mm_qN_N_fN', '_ZNdequantize_qN_NINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKNblock {'llama.cpp': 6}
+6 module defines ['kernel_mul_mm_iqN_s_fN', '_ZNdequantize_iqN_sINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKNblo {'llama.cpp': 6}
+6 module defines ['kernel_mul_mm_id_qN_N_fN', '_ZNdequantize_qN_NINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKNbl {'llama.cpp': 6}
+6 module defines ['kernel_mul_mm_id_iqN_s_fN', '_ZNdequantize_iqN_sINNmetalNmatrixIDhLiNELiNEvEEEvPUNMTLdeviceKN {'llama.cpp': 6}
+5 module defines ['kernel_cpy_fN_qN_N', '_ZNquantize_qN_NPUNMTLdeviceKfRUNMTLdeviceNblock_qN_N'] {'llama.cpp': 5}
+5 module defines ['kernel_get_rows_qN_K', '_ZNdequantize_qN_KINNmetalNmatrixIfLiNELiNEvEEEvPUNMTLdeviceKNblock_q {'llama.cpp': 5}

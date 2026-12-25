@@ -1,0 +1,33 @@
+# win788b under dxrun (run2.sh), <ci-node>, 2026-11-21. mode 3 fresh code (all 4000), 4 warm code, 5 300 warm getppid, 6 fresh 1/N slice per thread.
+N= 1 mode=3 maxwin  97.48 maxmid  76.61 create 2.45 ms/thread
+N= 1 mode=3 maxwin  97.89 maxmid  77.26 create 2.57 ms/thread
+N= 4 mode=3 maxwin 108.27 maxmid  87.31 create 1.92 ms/thread
+N= 4 mode=3 maxwin 103.93 maxmid  82.36 create 2.00 ms/thread
+N= 8 mode=3 maxwin 121.81 maxmid 100.53 create 14.45 ms/thread
+N= 8 mode=3 maxwin 113.49 maxmid  91.72 create 4.81 ms/thread
+N=16 mode=3 maxwin 115.64 maxmid  93.96 create 7.99 ms/thread
+N=16 mode=3 maxwin 110.31 maxmid  88.37 create 7.56 ms/thread
+N= 1 mode=4 maxwin  22.13 maxmid   1.47 create 2.83 ms/thread
+N= 1 mode=4 maxwin  22.36 maxmid   1.70 create 2.59 ms/thread
+N= 4 mode=4 maxwin  22.40 maxmid   1.72 create 2.25 ms/thread
+N= 4 mode=4 maxwin  22.68 maxmid   1.65 create 2.06 ms/thread
+N= 8 mode=4 maxwin  22.61 maxmid   1.54 create 2.14 ms/thread
+N= 8 mode=4 maxwin  23.47 maxmid   1.97 create 2.08 ms/thread
+N=16 mode=4 maxwin  23.90 maxmid   2.07 create 2.15 ms/thread
+N=16 mode=4 maxwin  22.58 maxmid   1.52 create 2.25 ms/thread
+N= 1 mode=5 maxwin  22.42 maxmid   1.46 create 2.79 ms/thread
+N= 1 mode=5 maxwin  22.62 maxmid   1.51 create 2.79 ms/thread
+N= 4 mode=5 maxwin  23.46 maxmid   2.03 create 1.98 ms/thread
+N= 4 mode=5 maxwin  22.49 maxmid   1.51 create 2.06 ms/thread
+N= 8 mode=5 maxwin  23.67 maxmid   2.03 create 2.00 ms/thread
+N= 8 mode=5 maxwin  23.80 maxmid   1.80 create 2.00 ms/thread
+N=16 mode=5 maxwin  23.88 maxmid   2.70 create 2.26 ms/thread
+N=16 mode=5 maxwin  22.95 maxmid   1.99 create 2.17 ms/thread
+N= 1 mode=6 maxwin 112.48 maxmid  91.70 create 2.76 ms/thread
+N= 1 mode=6 maxwin  87.99 maxmid  66.97 create 2.70 ms/thread
+N= 4 mode=6 maxwin 106.80 maxmid  86.60 create 2.25 ms/thread
+N= 4 mode=6 maxwin 117.25 maxmid  97.05 create 2.42 ms/thread
+N= 8 mode=6 maxwin 106.83 maxmid  86.63 create 12.66 ms/thread
+N= 8 mode=6 maxwin 104.38 maxmid  84.20 create 13.78 ms/thread
+N=16 mode=6 maxwin  54.14 maxmid  33.96 create 6.38 ms/thread
+N=16 mode=6 maxwin  59.34 maxmid  33.56 create 6.95 ms/thread

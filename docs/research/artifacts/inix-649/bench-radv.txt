@@ -1,0 +1,42 @@
+# run 1 (before stdout flush in bench649.c: the device line repeats once per library load)
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 vv_Addfloat32  median 5.309 ms  min 5.172 ms  max 5.506 ms per dispatch
+b0 gather         median 1.175 ms  min 1.170 ms  max 1.228 ms per dispatch
+b0 RESULT ok status 0
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 vv_Addfloat32  median 5.413 ms  min 5.213 ms  max 5.969 ms per dispatch
+b1 gather         median 2.339 ms  min 2.258 ms  max 3.048 ms per dispatch
+b1 RESULT ok status 0
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+b0 vv_Addfloat32  median 5.267 ms  min 5.174 ms  max 6.210 ms per dispatch
+b0 gather         median 1.173 ms  min 1.169 ms  max 1.213 ms per dispatch
+b0 RESULT ok status 0
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+b1 vv_Addfloat32  median 5.471 ms  min 5.211 ms  max 6.146 ms per dispatch
+b1 gather         median 2.327 ms  min 2.262 ms  max 2.368 ms per dispatch
+b1 RESULT ok status 0
+# run 2 (final runtime with guards)
+bounds=0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+bounds=0 vv_Addfloat32  median 5.643 ms  min 5.199 ms  max 6.222 ms per dispatch
+bounds=0 gather         median 1.177 ms  min 1.171 ms  max 1.229 ms per dispatch
+bounds=0 RESULT ok status 0
+bounds=1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+bounds=1 vv_Addfloat32  median 5.290 ms  min 5.158 ms  max 5.475 ms per dispatch
+bounds=1 gather         median 2.308 ms  min 2.258 ms  max 2.389 ms per dispatch
+bounds=1 RESULT ok status 0
+bounds=0 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 0 MiB
+bounds=0 vv_Addfloat32  median 5.578 ms  min 5.371 ms  max 7.296 ms per dispatch
+bounds=0 gather         median 1.178 ms  min 1.168 ms  max 2.052 ms per dispatch
+bounds=0 RESULT ok status 0
+bounds=1 device iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)), bounds arena 512 MiB
+bounds=1 vv_Addfloat32  median 5.610 ms  min 5.370 ms  max 6.003 ms per dispatch
+bounds=1 gather         median 2.328 ms  min 2.265 ms  max 2.360 ms per dispatch
+bounds=1 RESULT ok status 0

@@ -1,0 +1,64 @@
+@__swiftmacro_11PreviewsKit0025UIKitMisplacedswift_jqFBgfMX4_4_33_535818BC2546523FF4AA1AA940EB03C8Ll7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025UIKitMisplacedswift_jqFBgfMX4_4_33_535818BC2546523FF4AA1AA940EB03C8Ll7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/UIKitMisplaced.swift"
+    }
+    static var line: Int {
+        5
+    }
+    static var column: Int {
+        5
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("In a type") {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                    UIView()
+                }
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0025UIKitMisplacedswift_jqFBgfMX10_4_7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0025UIKitMisplacedswift_jqFBgfMX10_4_7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/UIKitMisplaced.swift"
+    }
+    static var line: Int {
+        11
+    }
+    static var column: Int {
+        5
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("In a function") {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                    content
+                }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                    UIView()
+                }
+        }
+    }
+}
+------------------------------
+rc=0
+

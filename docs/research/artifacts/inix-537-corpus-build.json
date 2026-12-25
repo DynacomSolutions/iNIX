@@ -1,0 +1,445 @@
+{
+ "schema": "xcodeproj-corpus-build-v1",
+ "task": "3.INIX-537",
+ "date": "2026-10-30",
+ "pins": "examples/xcodeproj-corpus/pins.json",
+ "sandbox": "bubblewrap 0.11.2 (scripts/xcodeproj-ingest/sandbox.sh): unprivileged user namespace, --unshare-all (no network, only lo), CapEff 0",
+ "note": "results: Xcode 27 rules (a deployment target below the SDK range is an error). next_with_deployment_warning: where the same target stopped in the run that downgraded that error to a warning.",
+ "results": [
+  {
+   "project": "Alamofire",
+   "xcodeproj": "Example/iOS Example.xcodeproj",
+   "target": "iOS Example",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only plain view controllers are supported inside a tab bar or split view controller",
+    "$W/src/Alamofire/Example/Resources/Base.lproj/Main.storyboard: error: cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only plain view controllers are supported inside a tab bar or split view controller"
+   ],
+   "product": "iOS Example.app"
+  },
+  {
+   "project": "Alamofire",
+   "xcodeproj": "watchOS Example/watchOS Example.xcodeproj",
+   "target": "watchOS Example WatchKit App",
+   "kind": "watch app",
+   "sdks": [
+    "watchos",
+    "watchsimulator"
+   ],
+   "triple": "arm64-apple-watchos-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "unable to create tasks to copy stub binary: can't determine architectures of binary: $W/dev/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/Library/Application Support/WatchKit/WK: Cannot open file handle for file at path: $W/dev/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/Library/Application Support/WatchKit/WK: The operation could not be completed. (SWBUtil.BinaryReaderError error 1.)",
+    "The watchOS Simulator deployment target 'WATCHOS_DEPLOYMENT_TARGET' is set to 6.0, but the range of supported deployment target versions is 9.0 to 27.0.x."
+   ]
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x.",
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0, but the range of supported deployment target versions is 15.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported button type None",
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <textView>",
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <slider>"
+    ]
+   }
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+   "target": "ChartsDemo-iOS-Swift",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0, but the range of supported deployment target versions is 15.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported element <slider>",
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported attribute ['clearsContextBeforeDrawing'] on <view>",
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: unsupported button type None"
+    ]
+   }
+  },
+  {
+   "project": "Charts",
+   "xcodeproj": "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj",
+   "target": "ChartsDemo-macOS",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The macOS deployment target 'MACOSX_DEPLOYMENT_TARGET' is set to 10.13, but the range of supported deployment target versions is 12.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "cannot find type 'UIRectCorner' in scope",
+     "$W/src/Charts/Source/Charts/Data/Interfaces/BarChartDataSetProtocol.swift:51:25: error: cannot find type 'UIRectCorner' in scope",
+     "   |                         `- error: cannot find type 'UIRectCorner' in scope"
+    ]
+   }
+  },
+  {
+   "project": "Eureka",
+   "xcodeproj": "Example.xcodeproj",
+   "target": "Example",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: no top-level view",
+     "cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only system symbol images are supported (no image catalog has reference output)",
+     "$W/src/Eureka/Example/Example/CustomDesign/SwitchCell.xib: error: cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: no top-level view"
+    ]
+   }
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-Demo",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "unsupported --generate-swift-asset-symbol-extensions (absent, the tool default is YES): only NO (the Swift Build default) is verified against Xcode 26.0 (INIX-122)",
+    "$W/src/Kingfisher/Demo/Demo/Kingfisher-Demo/Images.xcassets: error: unsupported --generate-swift-asset-symbol-extensions (absent, the tool default is YES): only NO (the Swift Build default) is verified against Xcode 26.0 (INIX-122)"
+   ],
+   "product": "Kingfisher-Demo.app"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-tvOS-Demo",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator"
+   ],
+   "triple": "arm64-apple-tvos-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "unsupported option --leaderboard-identifier-prefix (INIX-078 stand-in)",
+    "actool: error: unsupported option --leaderboard-identifier-prefix (INIX-078 stand-in)"
+   ],
+   "product": "Kingfisher-tvOS-Demo.app"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-macOS-Demo",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "unsupported app icon for platform macosx: only the legacy iOS .appiconset is supported",
+    "$W/src/Kingfisher/Demo/Demo/Kingfisher-macOS-Demo/Assets.xcassets/AppIcon.appiconset: error: unsupported app icon for platform macosx: only the legacy iOS .appiconset is supported"
+   ],
+   "product": "Kingfisher-macOS-Demo.app"
+  },
+  {
+   "project": "Kingfisher",
+   "xcodeproj": "Demo/Kingfisher-Demo.xcodeproj",
+   "target": "Kingfisher-watchOS-Demo",
+   "kind": "watch app",
+   "sdks": [
+    "watchos",
+    "watchsimulator"
+   ],
+   "triple": "arm64-apple-watchos-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "unable to create tasks to copy stub binary: can't determine architectures of binary: $W/dev/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/Library/Application Support/WatchKit/WK: Cannot open file handle for file at path: $W/dev/Platforms/WatchSimulator.platform/Developer/SDKs/WatchSimulator27.0.sdk/Library/Application Support/WatchKit/WK: The operation could not be completed. (SWBUtil.BinaryReaderError error 1.)"
+   ]
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example (Multiplatform)",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator",
+    "iphoneos",
+    "iphonesimulator",
+    "macosx",
+    "xros",
+    "xrsimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "packages",
+   "reason": "SwiftPM did not write a PIF: error: failed downloading 'https://github.com/calda/SwiftFormat-nightly/releases/download/2025-12-20/SwiftFormat.artifactbundle.zip' which is required by binary target 'swiftformat': downloadError(\"Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com, NSUnderlyingError=Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com}, NSErrorFailingURLKey=https://github.com/calda/SwiftFormat-nightly/releases/download/2025-12-20/SwiftFormat.artifactbundle.zip, NSErrorFailingURLStringKey=https://github.com/calda/SwiftFormat-nightly/releases/download/2025-12-20/SwiftFormat.artifactbundle.zip}\") | error: failed downloading 'https://github.com/realm/SwiftLint/releases/download/0.55.1/SwiftLintBinary-macos.artifactbundle.zip' which is required by binary target 'SwiftLintBinary': downloadError(\"Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSUnderlyingError=Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com}, NSErrorFailingURLKey=https://github.com/realm/SwiftLint/releases/download/0.55.1/SwiftLintBinary-macos.artifactbundle.zip, NSLocalizedDescription=Could not resolve host: github.com, NSErrorFailingURLStringKey=https://github.com/realm/SwiftLint/releases/download/0.55.1/SwiftLintBinary-macos.artifactbundle.zip}\")"
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/SizeTest/SizeTest.xcodeproj",
+   "target": "SizeTest",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "packages",
+   "reason": "SwiftPM did not write a PIF: error: Invalid manifest (compiled with: [\"<data-dir>/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc\", \"-vfsoverlay\", \"/tmp/TemporaryDirectory.fhMYb6/vfs.yaml\", \"-L\", \"<data-dir>/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/pm/ManifestAPI\", \"-lPackageDescription\", \"-Xlinker\", \"-rpath\", \"-Xlinker\", \"<data-dir>/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/pm/ManifestAPI\", \"-swift-version\", \"5\", \"-I\", \"<data-dir>/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/pm/ManifestAPI\", \"-package-description-version\", \"5.6.0\", \"$W/pkgs/swift/Package.swift\", \"-o\", \"/tmp/TemporaryDirectory.R8lkgw/swift-manifest\"]) | $W/pkgs/swift/Package.swift:53:8: error: Linux is currently not supported |    |        `- error: Linux is currently not supported"
+  },
+  {
+   "project": "lottie-ios",
+   "xcodeproj": "script/test-carthage/CarthageTest.xcodeproj",
+   "target": "CarthageTest",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator",
+    "iphoneos",
+    "iphonesimulator",
+    "macosx",
+    "xros",
+    "xrsimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "There is no XCFramework found at '$W/src/lottie-ios/script/test-carthage/Carthage/Build/Lottie.xcframework'."
+   ]
+  },
+  {
+   "project": "Maccy",
+   "xcodeproj": "Maccy.xcodeproj",
+   "target": "Maccy",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "failed",
+   "stage": "packages",
+   "reason": "SwiftPM did not write a PIF: error: failed downloading 'https://github.com/sparkle-project/Sparkle/releases/download/2.10.0/Sparkle-for-Swift-Package-Manager.zip' which is required by binary target 'Sparkle': downloadError(\"Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSErrorFailingURLStringKey=https://github.com/sparkle-project/Sparkle/releases/download/2.10.0/Sparkle-for-Swift-Package-Manager.zip, NSLocalizedDescription=Could not resolve host: github.com, NSErrorFailingURLKey=https://github.com/sparkle-project/Sparkle/releases/download/2.10.0/Sparkle-for-Swift-Package-Manager.zip, NSUnderlyingError=Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com}}\")"
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "failed",
+   "stage": "packages",
+   "reason": "SwiftPM did not write a PIF: error: failed downloading 'https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip' which is required by binary target 'Sparkle': downloadError(\"Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSErrorFailingURLKey=https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip, NSErrorFailingURLStringKey=https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip, NSLocalizedDescription=Could not resolve host: github.com, NSUnderlyingError=Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com}}\")"
+  },
+  {
+   "project": "NetNewsWire",
+   "xcodeproj": "NetNewsWire.xcodeproj",
+   "target": "NetNewsWire-iOS",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "packages",
+   "reason": "SwiftPM did not write a PIF: error: failed downloading 'https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip' which is required by binary target 'Sparkle': downloadError(\"Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSErrorFailingURLStringKey=https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip, NSLocalizedDescription=Could not resolve host: github.com, NSUnderlyingError=Error Domain=NSURLErrorDomain Code=-1003 \\\"(null)\\\"UserInfo={NSLocalizedDescription=Could not resolve host: github.com}, NSErrorFailingURLKey=https://github.com/sparkle-project/Sparkle/releases/download/2.9.5/Sparkle-for-Swift-Package-Manager.zip}\")"
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeTestsHost",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator",
+    "driverkit",
+    "iphoneos",
+    "iphonesimulator",
+    "macosx",
+    "watchos",
+    "watchsimulator",
+    "xros",
+    "xrsimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+    "$W/src/Nuke/Sources/NukeUI/ImageLoader+Previews.swift:18:1: error: OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+    "    | `- error: OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')"
+   ],
+   "product": "NukeTestsHost.app"
+  },
+  {
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeDemo",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator",
+    "macosx"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+    "$W/src/Nuke/Sources/NukeUI/ImageLoader+Previews.swift:18:1: error: OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')",
+    "    | `- error: OpenAppleMacros: Could not find macro 'KitViewMacro' in module 'PreviewsMacros' (from macro 'Preview')"
+   ],
+   "product": "NukeDemo.app"
+  },
+  {
+   "status": "refused",
+   "reason": "ingest: a file the project needs is not there: $W/src/ReactiveSwift/Carthage/Checkouts/xcconfigs/Base/Configurations/Debug.xcconfig",
+   "project": "ReactiveSwift",
+   "xcodeproj": "ReactiveSwift.xcodeproj"
+  },
+  {
+   "project": "SnapKit",
+   "xcodeproj": "Example-iOS/Example-iOS.xcodeproj",
+   "target": "Example-iOS",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 11.0, but the range of supported deployment target versions is 15.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only custom generic grey colours are supported",
+     "$W/src/SnapKit/Example-iOS/Base.lproj/LaunchScreen.storyboard: error: cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): ValueError: only custom generic grey colours are supported"
+    ]
+   }
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "Stats",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "$W/stats__Stats.xcodeproj/Stats/dd/Intermediates.noindex/Stats.build/Debug/WidgetsExtension.build/Script-5CC0857F2C419E4B00910F90.sh: line 3: /usr/libexec/PlistBuddy: No such file or directory",
+    "$W/stats__Stats.xcodeproj/Stats/dd/Intermediates.noindex/Stats.build/Debug/WidgetsExtension.build/Script-5CC0857F2C419E4B00910F90.sh: line 4: /usr/libexec/PlistBuddy: No such file or directory",
+    "$W/stats__Stats.xcodeproj/Stats/dd/Intermediates.noindex/Stats.build/Debug/WidgetsExtension.build/Script-5CC0857F2C419E4B00910F90.sh: line 5: /usr/libexec/PlistBuddy: No such file or directory"
+   ],
+   "product": "Stats.app"
+  },
+  {
+   "project": "stats",
+   "xcodeproj": "Stats.xcodeproj",
+   "target": "LaunchAtLogin",
+   "kind": "app",
+   "sdks": [
+    "macosx"
+   ],
+   "triple": "arm64-apple-macosx",
+   "status": "built",
+   "product": "LaunchAtLogin.app"
+  },
+  {
+   "project": "SwiftyJSON",
+   "xcodeproj": "Example/Example.xcodeproj",
+   "target": "Example",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "status": "failed",
+   "stage": "build",
+   "errors": [
+    "The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 8.0, but the range of supported deployment target versions is 15.0 to 27.0.x."
+   ],
+   "next_with_deployment_warning": {
+    "status": "failed",
+    "stage": "build",
+    "errors": [
+     "unsupported option --launch-image (INIX-078 stand-in)",
+     "$W/src/SwiftyJSON/Example/Example/Images.xcassets: error: unsupported option --launch-image (INIX-078 stand-in)"
+    ]
+   }
+  },
+  {
+   "status": "refused",
+   "reason": "ingest: a file the project needs is not there: $W/src/wikipedia-ios/Configurations/OpenSourceDebug.xcconfig",
+   "project": "wikipedia-ios",
+   "xcodeproj": "Wikipedia.xcodeproj"
+  }
+ ]
+}

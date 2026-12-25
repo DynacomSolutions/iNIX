@@ -1,0 +1,61 @@
+=== WS899 JOIN HOST (background)
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Darwin mac-vm-apple-xcode27-runner-w8szj-39e242ac 25.5.0 Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE arm64
+1
+VirtualMac2,1
+uid 501 user admin
+session: Background
+session of the probe: Background
+=== WS899 JOIN RUN
+--- wsprobe-nolog
+wsprobe: phase list
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: display 1 bounds 0,0 1920x1200 rotation 0 main 1 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x0 model 0x0 serial 0x12345678 unit 0 uuid 89E2E232-D03D-43A9-A07B-50B184A60375 ioport 0
+wsprobe: current mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: modes 13 with-duplicates 13
+wsprobe: all mode 800x500 pixels 800x500 refresh 60.000 io 0 flags 0x3 usable 1
+wsprobe: all mode 800x600 pixels 800x600 refresh 60.000 io 1 flags 0x3 usable 1
+wsprobe: all mode 960x600 pixels 960x600 refresh 60.000 io 2 flags 0x3 usable 1
+wsprobe: all mode 1024x640 pixels 1024x640 refresh 60.000 io 3 flags 0x3 usable 1
+wsprobe: all mode 1024x768 pixels 1024x768 refresh 60.000 io 4 flags 0x3 usable 1
+wsprobe: all mode 1280x800 pixels 1280x800 refresh 60.000 io 5 flags 0x3 usable 1
+wsprobe: all mode 1280x960 pixels 1280x960 refresh 60.000 io 6 flags 0x3 usable 1
+wsprobe: all mode 1344x840 pixels 1344x840 refresh 60.000 io 7 flags 0x3 usable 1
+wsprobe: all mode 1344x1008 pixels 1344x1008 refresh 60.000 io 8 flags 0x3 usable 1
+wsprobe: all mode 1600x1000 pixels 1600x1000 refresh 60.000 io 9 flags 0x3 usable 1
+wsprobe: all mode 1600x1200 pixels 1600x1200 refresh 60.000 io 10 flags 0x3 usable 1
+wsprobe: all mode 1920x1200 pixels 1920x1200 refresh 60.000 io 11 flags 0x2000007 usable 1
+wsprobe: all mode 640x480 pixels 640x480 refresh 60.000 io 12 flags 0x1 usable 0
+wsprobe: phase callback-register
+wsprobe: register err 0
+wsprobe: phase virtual-display
+wsprobe: classes 1 1 1 1
+wsprobe: virtual created 1 applied 1 id 3
+wsprobe: main 1 online err 0 count 2 active err 0 count 2
+wsprobe: online[0] 1
+wsprobe: online[1] 3
+wsprobe: display 3 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 189F1542-4801-4361-B22D-6AB612EE4C4A ioport 0
+wsprobe: modes -1 with-duplicates -1
+wsprobe: phase virtual-ops
+wsprobe: no second mode
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: complete err 0
+wsprobe: callbacks 0
+wsprobe: display 3 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 189F1542-4801-4361-B22D-6AB612EE4C4A ioport 0
+wsprobe: begin err 0
+wsprobe: configure origin err 0
+wsprobe: complete err 0
+wsprobe: callbacks 0
+wsprobe: display 3 bounds 1920,0 1920x1080 rotation 0 main 0 builtin 0 active 1 asleep 0 online 1 mirrors 0 vendor 0x4046 model 0x4046 serial 0x1 unit 1 uuid 189F1542-4801-4361-B22D-6AB612EE4C4A ioport 0
+wsprobe: phase virtual-released
+wsprobe: main 1 online err 0 count 1 active err 0 count 1
+wsprobe: online[0] 1
+wsprobe: phase session
+wsprobe: session dictionary CGSSessionUniqueSessionUUID,kCGSSessionAuditIDKey,kCGSSessionGroupIDKey,kCGSSessionLoginwindowSafeLogin,kCGSSessionOnConsoleKey,kCGSSessionSystemSafeBoot,kCGSSessionUserIDKey,kCGSSessionUserNameKey,kCGSessionLoginDoneKey,kCGSessionLongUserNameKey,kSCSecuritySessionID
+wsprobe: phase end
+--- wsprobe-nolog exit 0
+=== WS899 JOIN END

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/sdk-request-v1.schema.json",
+  "title": "iNIX sdk stage request, version 1",
+  "description": "Extract or inspect Apple SDK inputs on Linux (scripts/sdk/sdkextract.py). Relative paths resolve against the request file's directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "op"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdk-request-v1"
+    },
+    "backend": {
+      "enum": [
+        "linux",
+        "macos-ssh"
+      ],
+      "description": "Stage backend; absent means linux. macos-ssh is frozen and refused by every stage (exit 2)."
+    },
+    "op": {
+      "enum": [
+        "cltools",
+        "xip",
+        "inspect"
+      ]
+    },
+    "work": {
+      "type": "string",
+      "minLength": 1
+    },
+    "xip": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expect_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

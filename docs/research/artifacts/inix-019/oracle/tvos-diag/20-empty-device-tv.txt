@@ -1,0 +1,2 @@
++ ibtool --errors --warnings --notices --output-format human-readable-text --compile c-empty-device-tv/Empty.storyboardc Empty.storyboard --target-device tv --minimum-deployment-target 17.0
+exit=255

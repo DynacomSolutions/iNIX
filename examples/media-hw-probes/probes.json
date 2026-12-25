@@ -1,0 +1,250 @@
+{
+ "apis": [
+  {
+   "id": "avfoundation",
+   "csv_id": "avfoundation",
+   "name": "AVFoundationProbe",
+   "framework": "AVFoundation",
+   "symbol": "AVCaptureSession",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {
+    "NSCameraUsageDescription": "The probe opens the camera to prove capture compiles.",
+    "NSMicrophoneUsageDescription": "The probe records audio to prove recording compiles."
+   },
+   "background_modes": [
+    "audio"
+   ],
+   "device_caps": [],
+   "entitlements": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.device.camera": true,
+    "com.apple.security.device.audio-input": true
+   },
+   "resources": {}
+  },
+  {
+   "id": "photos",
+   "csv_id": "photos",
+   "name": "PhotosProbe",
+   "framework": "Photos",
+   "symbol": "PHPhotoLibrary",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {
+    "NSPhotoLibraryUsageDescription": "The probe reads the photo library to prove PhotoKit compiles."
+   },
+   "background_modes": [],
+   "device_caps": [],
+   "entitlements": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.personal-information.photos-library": true
+   },
+   "resources": {}
+  },
+  {
+   "id": "coregraphics",
+   "csv_id": "coregraphics",
+   "name": "CoreGraphicsProbe",
+   "framework": "CoreGraphics",
+   "symbol": "CGContext",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {},
+   "background_modes": [],
+   "device_caps": [],
+   "entitlements": {},
+   "resources": {}
+  },
+  {
+   "id": "coreimage",
+   "csv_id": "coreimage",
+   "name": "CoreImageProbe",
+   "framework": "CoreImage",
+   "symbol": "CIFilter",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {},
+   "background_modes": [],
+   "device_caps": [],
+   "entitlements": {},
+   "resources": {}
+  },
+  {
+   "id": "metal",
+   "csv_id": "metal",
+   "name": "MetalProbe",
+   "framework": "Metal",
+   "symbol": "MTLCreateSystemDefaultDevice",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {},
+   "background_modes": [],
+   "device_caps": [
+    "metal"
+   ],
+   "entitlements": {},
+   "resources": {
+    "default.metallib": [
+     "ios",
+     "iossimulator",
+     "macos"
+    ]
+   },
+   "metallib_functions": [
+    "add_arrays:kernel",
+    "fill_colour:fragment"
+   ]
+  },
+  {
+   "id": "coreml",
+   "csv_id": "coreml",
+   "name": "CoreMLProbe",
+   "framework": "CoreML",
+   "symbol": "MLModel",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {},
+   "background_modes": [],
+   "device_caps": [],
+   "entitlements": {},
+   "resources": {
+    "Tiny.mlmodelc": [
+     "ios",
+     "iossimulator",
+     "tvos",
+     "macos"
+    ]
+   }
+  },
+  {
+   "id": "corelocation",
+   "csv_id": "corelocation",
+   "name": "CoreLocationProbe",
+   "framework": "CoreLocation",
+   "symbol": "CLLocationManager",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {
+    "NSLocationWhenInUseUsageDescription": "The probe reads the location to prove CoreLocation compiles."
+   },
+   "background_modes": [
+    "location"
+   ],
+   "device_caps": [
+    "location-services"
+   ],
+   "entitlements": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.personal-information.location": true
+   },
+   "resources": {}
+  },
+  {
+   "id": "corebluetooth",
+   "csv_id": "corebluetooth",
+   "name": "CoreBluetoothProbe",
+   "framework": "CoreBluetooth",
+   "symbol": "CBCentralManager",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "tvos",
+    "macos"
+   ],
+   "usage": {
+    "NSBluetoothAlwaysUsageDescription": "The probe scans for peripherals to prove CoreBluetooth compiles."
+   },
+   "background_modes": [
+    "bluetooth-central"
+   ],
+   "device_caps": [
+    "bluetooth-le"
+   ],
+   "entitlements": {
+    "com.apple.security.app-sandbox": true,
+    "com.apple.security.device.bluetooth": true
+   },
+   "resources": {}
+  },
+  {
+   "id": "coremotion",
+   "csv_id": "coremotion",
+   "name": "CoreMotionProbe",
+   "framework": "CoreMotion",
+   "symbol": "CMMotionManager",
+   "platforms": [
+    "ios",
+    "iossimulator",
+    "macos"
+   ],
+   "usage": {
+    "NSMotionUsageDescription": "The probe reads motion data to prove CoreMotion compiles."
+   },
+   "background_modes": [],
+   "device_caps": [
+    "accelerometer"
+   ],
+   "entitlements": {},
+   "resources": {}
+  }
+ ],
+ "negatives": [
+  {
+   "id": "neg-unavailable-tvos-coremotion",
+   "api": "coremotion",
+   "platform": "tvos",
+   "source": "probes/neg/coremotion_tvos.swift",
+   "expect": "no such module 'CoreMotion'"
+  },
+  {
+   "id": "neg-unavailable-macos-cmmotionmanager",
+   "api": "coremotion",
+   "platform": "macos",
+   "source": "probes/neg/motionmanager_macos.swift",
+   "expect": "'CMMotionManager' is unavailable in macOS"
+  },
+  {
+   "id": "neg-unavailable-tvos-startupdatinglocation",
+   "api": "corelocation",
+   "platform": "tvos",
+   "source": "probes/neg/startupdating_tvos.swift",
+   "expect": "'startUpdatingLocation()' is unavailable in tvOS"
+  },
+  {
+   "id": "neg-unavailable-tvos-arkit",
+   "api": null,
+   "platform": "tvos",
+   "source": "probes/neg/arkit.swift",
+   "expect": "no such module 'ARKit'"
+  }
+ ]
+}

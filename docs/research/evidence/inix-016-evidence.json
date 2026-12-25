@@ -1,0 +1,817 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-016",
+  "created_utc": "2026-10-17T06:56:15Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "28d12ca39ccdf09772cb41fdc6eae54e86b7af45",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM, Swift Build)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, read-only use, symlink overlay supplies clang builtin headers",
+        "retrieved_utc": "2026-10-17T06:56:15Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "open-apple-macros-server",
+      "kind": "toolchain",
+      "sha256": "bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "OpenAppleMacrosServer inside the xtool Darwin SDK bundle; static x86-64 ELF used as swift-plugin-server",
+        "retrieved_utc": "2026-10-17T06:56:15Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "macros-plugins",
+      "kind": "fixture",
+      "sha256": "a5da2967922ddb13be68848ac3ca4434b2105810c003a13905250078456ec24d",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/macros-plugins (git index listing hash)",
+        "retrieved_utc": "2026-10-17T06:56:15Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-syntax-604.0.0",
+      "kind": "dependency",
+      "sha256": "519a3c9e84285317da9504a05119878026ad60dca979011fcc42f2e286b152b2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-syntax tag 604.0.0 (sha256 is of the resolved revision string 050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf)",
+        "retrieved_utc": "2026-10-17T06:56:15Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "host-core",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-host-core",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "AppCore"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "bfc4e40252685e121dd3d07fad12b17488c8dc8f71281b615103f2b97f9dbe3e",
+      "log_sanitised": true
+    },
+    {
+      "id": "host-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-host-native",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "8cbb9140aa0820ee4bd6cf170537944c22e471401d384f2f69a9c0ad90ed33ee",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-native-rel",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-ios-native-rel",
+        "--build-system",
+        "native",
+        "-c",
+        "release",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "47b10c2326fe1158eb1c02f83137561389eda9a58a409b36777221fac5deb997",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-ios-native",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "-Xswiftc",
+        "-Xfrontend",
+        "-Xswiftc",
+        "-dump-macro-expansions"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "ad61756101763e048ff0ac2888e4665ca838371ddf4106f0a1d417234fd9ab37",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-swb",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-ios-swb",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "22ac76c9cb212cd90f73cb805307ec3459a655d3bc555cedf9222835af8f2db0",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-native-rel",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-mac-native-rel",
+        "--build-system",
+        "native",
+        "-c",
+        "release",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "39f9b173946150d8f9088690692241c61d662dc08c134de5637af359996fed12",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-native-stub",
+      "argv": [
+        "env[PATH has a logging codesign stub]",
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-mac-native-stub",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "b1b4cedb448696609d412ef9fc8484a434779cf745101f782edd6b33c1f96da1",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-mac-native",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "998533dc4e7e6eda5c02d8e8a7c71345ea1def5c1edc8dec99a5daf4ca5aa962",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-swb",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-mac-swb",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "9df625dd12cb25b226a422e41713491f3d5bffd61c4806e2b05f04d24adc7804",
+      "log_sanitised": true
+    },
+    {
+      "id": "plugin-host",
+      "argv": [
+        "swift",
+        "package",
+        "--scratch-path",
+        "b-host-core",
+        "plugin",
+        "host-info"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "3f4f69e0efc9ef8e3c33c8650eabe4747390348d0489ff1f8e5f8344c20b485e",
+      "log_sanitised": true
+    },
+    {
+      "id": "plugin-ios-native",
+      "argv": [
+        "swift",
+        "package",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "b-ios-native",
+        "plugin",
+        "host-info"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "554b30071ed84e255130313f97c913355c5d56d61d8c27587cd6d5459a174570",
+      "log_sanitised": true
+    },
+    {
+      "id": "plugin-ios",
+      "argv": [
+        "swift",
+        "package",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "b-ios-native",
+        "plugin",
+        "host-info"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "2709cd22e0ca99ec72fa85e421bd16ba682e622b41d9a0214da1f552a56db7c6",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-AppIntents-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeAppIntents"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "99ac8b85af9b33682b6b4df40f5b9d5b3cb7a932ee889b445196adf4d24235be",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-AppIntents-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeAppIntents"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "95d62b8f226f0a404a3750ce236dad8f292d69ab3449c9ea45ae6556c9e960a8",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-Foundation-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeFoundation"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "13b289e4dae034c1d42487f8c6e9819617c7dbe8388438425bb5107f8c932192",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-Foundation-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeFoundation"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "21450fe8216b0ab6d303a64dcfb1df1e4af89d91bd26496980298ff176c51195",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-FoundationModels-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeFoundationModels"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "da4f86fc219b0b90f0503d678a65d60447b3f46bb001dfce20822c445168d146",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-FoundationModels-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeFoundationModels"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "daad91c65ef45482a1c857ece1df75053f2c5237f1c7ec5d697d0cdf3ce1e6b6",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-SwiftData-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeSwiftData"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "9d534b854b793531182c151c35cb5c448ef4bc22adf5fa94b3abc93938461a8c",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-SwiftData-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeSwiftData"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "fde7991e068e3fb1eaf2bb0b56e3f0b3c381fd85f9a035b0e909d5e5a240d521",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-SwiftMacros-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeSwiftMacros"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "500b66ffba08e6735d06f88d95450d19399bcff53d60200981355fa4ccaf2d3c",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-SwiftMacros-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeSwiftMacros"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "680060e97a646515920e9febe398bc3112777a64f0570d1503486c4cc31fae02",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-TipKit-ios",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-ios",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeTipKit"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "e3e5a7da3053ab8fc90cbeb045e7cb22286ebcecbcc7323ca58d9489978572cb",
+      "log_sanitised": true
+    },
+    {
+      "id": "probe-TipKit-mac",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-probe-mac",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v",
+        "--target",
+        "ProbeTipKit"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "39be62385e0e4118c460868711f49f16965288fd4caa30a3caafaa5886444dfb",
+      "log_sanitised": true
+    },
+    {
+      "id": "sim-native",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-016/sdks",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--scratch-path",
+        "$DATA/scratch/inix-016/b-sim-native",
+        "--build-system",
+        "native",
+        "-c",
+        "debug",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "04d905f2f5f840fbdb4e5266fd6834382b76d8026906f4e23271343ecfe2213f",
+      "log_sanitised": true
+    },
+    {
+      "id": "strace",
+      "argv": [
+        "strace",
+        "-f",
+        "-e",
+        "trace=execve",
+        "swift",
+        "build",
+        "--swift-sdks-path",
+        "..",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--target",
+        "AppUI"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T06:56:15Z",
+      "log_sha256": "21c7bfad7de1fe6b5401721ea9d381cbbea002d8c83221e6be3e5c50d375e525",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "obj-ios-appui",
+      "path": "b-ios-native/arm64-apple-ios/debug/AppUI.build/Views.swift.o",
+      "sha256": "b0128aca80ba4e48347d7adadd9b69d8f07c16c303be286e1527740d4f924779"
+    },
+    {
+      "id": "obj-ios-appcore",
+      "path": "b-ios-native/arm64-apple-ios/debug/AppCore.build/Model.swift.o",
+      "sha256": "a3567c246a40d7a714ae538037c3a1f08a6b5dfa83ec9b957481f57ffbb32b86"
+    },
+    {
+      "id": "exe-ios-codegen-target",
+      "path": "b-ios-native/arm64-apple-ios/debug/Codegen",
+      "sha256": "2318ddeaedca9113b544f0fb575ab18b91e4156095c8d35c83e097897e9af070"
+    },
+    {
+      "id": "obj-mac-rel-appui",
+      "path": "b-mac-native-rel/arm64-apple-macosx/release/AppUI.build/Views.swift.o",
+      "sha256": "03e94dd27f815e0e3cfb3aeb0fdaef24ea57a06d0d61ef520344fa85665c13ca"
+    },
+    {
+      "id": "obj-sim-appui",
+      "path": "b-sim-native/arm64-apple-ios-simulator/debug/AppUI.build/Views.swift.o",
+      "sha256": "fd3dcb462185ef71db1a9ac78799a68a5df7c4ad46172fec65b5d81cbc7e889d"
+    },
+    {
+      "id": "host-macro-impl-elf",
+      "path": "b-ios-native/x86_64-unknown-linux-gnu/debug/MacroImpl-tool",
+      "sha256": "eeadaf446fe2b7f399c68797634a34e6a4f0e1d732a52fe60f04b650e256d789"
+    },
+    {
+      "id": "host-codegen-elf",
+      "path": "b-ios-native/x86_64-unknown-linux-gnu/debug/Codegen-tool",
+      "sha256": "83808993050e5a492078df774713ff7303a56df94d55ddc298a36385cd9baf46"
+    },
+    {
+      "id": "host-build-plugin-elf",
+      "path": "b-ios-native/plugins/cache/CodegenPlugin",
+      "sha256": "4e70eb9c485b717dbe4b0f6bdc6d3068246ff346999d16dd2516710073fd173c"
+    },
+    {
+      "id": "host-command-plugin-elf",
+      "path": "b-ios-native/plugins/cache/HostInfoPlugin",
+      "sha256": "a58fe904ccbb39a9ccdcb369c0f8f3ab2be650aecfcd3f7823a50660850f8a62"
+    },
+    {
+      "id": "generated-source",
+      "path": "b-ios-native/plugins/outputs/macros-plugins/AppCore/destination/CodegenPlugin/Generated.swift",
+      "sha256": "fe77d699b4fef31a1df817c230dc9fe1fe4d3492960137223a34758ffa6a408f"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "SDK macro declarations and toolchain plugins inventoried in the research note, not by a recorded command"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "ios-native",
+        "ios-native-rel",
+        "sim-native",
+        "mac-native-rel",
+        "mac-native-stub"
+      ],
+      "output_ids": [
+        "obj-ios-appui",
+        "obj-ios-appcore",
+        "obj-mac-rel-appui",
+        "obj-sim-appui",
+        "host-macro-impl-elf"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "ios-native"
+      ],
+      "output_ids": [
+        "exe-ios-codegen-target"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "fixture has no resources"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "libraries only; no .app assembled"
+    },
+    "signing": {
+      "status": "fail",
+      "command_ids": [
+        "mac-native"
+      ],
+      "output_ids": [],
+      "reason": "macOS debug link runs codesign for entitlements; it is missing on Linux (unable to spawn process 'codesign'); passes only with a stub"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-probe-SwiftData-ios",
+      "stage": "compile",
+      "description": "@Model (SwiftData) on iOS arm64",
+      "command_id": "probe-SwiftData-ios",
+      "expected_failure": "plugin for module 'SwiftDataMacros' not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-probe-TipKit-ios",
+      "stage": "compile",
+      "description": "@Parameter and #Rule (TipKit) on iOS arm64",
+      "command_id": "probe-TipKit-ios",
+      "expected_failure": "plugin for module 'TipKitMacros' not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-probe-AppIntents-ios",
+      "stage": "compile",
+      "description": "@ComputedProperty (App Intents) on iOS arm64",
+      "command_id": "probe-AppIntents-ios",
+      "expected_failure": "plugin for module 'AppIntentsMacros' not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-probe-Foundation-ios",
+      "stage": "compile",
+      "description": "#Predicate and #Expression (Linux libFoundationMacros) on iOS arm64",
+      "command_id": "probe-Foundation-ios",
+      "expected_failure": "cannot find 'FoundationEssentials' in scope",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Native SwiftPM cross-builds a package with a swift-syntax macro, @Observable, SwiftUI @State/@Entry/#Preview/@Previewable, a build tool plugin and a command plugin for macOS arm64, iOS arm64 and the iOS simulator on Linux. Plugins and macro implementations run as Linux x86-64 ELF; the Apple targets are Mach-O arm64. SwiftUI, Previews and FoundationModels macros come from OpenAppleMacrosServer in the xtool bundle, Observation and Swift macros from the OSS toolchain. SwiftDataMacros, TipKitMacros and AppIntentsMacros have no Linux implementation, and the OSS Foundation macros (#Predicate, #Expression) emit FoundationEssentials references the Apple SDK cannot resolve. macOS debug needs a codesign stand-in; Swift Build fails; the global bundle lacks clang builtin headers."
+  }
+}

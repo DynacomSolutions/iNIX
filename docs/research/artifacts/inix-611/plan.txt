@@ -1,0 +1,1509 @@
+skip GPUImage3__Sources__GPUImage__Operations__BlendShaderTypes.metal@macosx:* library: a library without functions
+case Forge__Examples__MNIST__MNIST__Shaders.metal@macosx:preprocessMNIST kernel Forge__Examples__MNIST__MNIST__Shaders.metal@macosx.metallib preprocessMNIST grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+end
+case Forge__Examples__MobileNets__MobileNets__Shaders.metal@macosx:preprocess kernel Forge__Examples__MobileNets__MobileNets__Shaders.metal@macosx.metallib preprocess grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+end
+case Forge__Forge__Forge__Shaders.metal@macosx:rgb2Gray kernel Forge__Forge__Forge__Shaders.metal@macosx.metallib rgb2Gray grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+end
+case Forge__Forge__Forge__Shaders.metal@macosx:rgb2bgr kernel Forge__Forge__Forge__Shaders.metal@macosx.metallib rgb2bgr grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+end
+case Forge__Forge__Forge__Shaders.metal@macosx:subtractMeanColor kernel Forge__Forge__Forge__Shaders.metal@macosx.metallib subtractMeanColor grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+  buf k 0 8 0 8 0:8:f16
+end
+skip Forge__Forge__Forge__Shaders.metal@macosx:conv3x3 function constant of type ushort2
+skip Forge__Forge__Forge__Shaders.metal@macosx:conv3x3_array function constant of type ushort2
+skip Forge__Forge__Forge__Shaders.metal@macosx:depthwiseConv3x3 function constant of type ushort2
+skip Forge__Forge__Forge__Shaders.metal@macosx:depthwiseConv3x3_array function constant of type ushort2
+case Forge__Forge__Forge__Shaders.metal@macosx:transposeChannels kernel Forge__Forge__Forge__Shaders.metal@macosx.metallib transposeChannels grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+  buf k 0 16384 0 2 0:2:i16
+end
+case Forge__Forge__Forge__Shaders.metal@macosx:transposeChannels_array kernel Forge__Forge__Forge__Shaders.metal@macosx.metallib transposeChannels_array grid 8 8 8 tg 4 4 4
+  tex k 0 32 32 70 0 3 1 2
+  tex k 1 32 32 70 1 3 1 2
+  buf k 0 16384 0 2 0:2:i16
+end
+case GPUImage3__Sources__GPUImage__Operations__AdaptiveThreshold.metal@macosx:adaptiveThresholdFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__AdaptiveThreshold.metal@macosx.metallib adaptiveThresholdFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__AddBlend.metal@macosx:addBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__AddBlend.metal@macosx.metallib addBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__AlphaBlend.metal@macosx:alphaBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__AlphaBlend.metal@macosx.metallib alphaBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__BrightnessAdjustment.metal@macosx:brightnessFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__BrightnessAdjustment.metal@macosx.metallib brightnessFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__BulgeDistortion.metal@macosx:bulgeDistortionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__BulgeDistortion.metal@macosx.metallib bulgeDistortionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 24 0 24 0:4:f32,4:4:f32,8:8:f32,16:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ChromaKey.metal@macosx:ChromaKeyFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ChromaKey.metal@macosx.metallib ChromaKeyFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 32 0 32 0:4:f32,4:4:f32,16:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ChromaKeyBlend.metal@macosx:chromaKeyBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__ChromaKeyBlend.metal@macosx.metallib chromaKeyBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 32 0 32 0:4:f32,4:4:f32,16:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorBurnBlend.metal@macosx:colorBurnBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__ColorBurnBlend.metal@macosx.metallib colorBurnBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorDodgeBlend.metal@macosx:colorDodgeBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__ColorDodgeBlend.metal@macosx.metallib colorDodgeBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorLocalBinaryPattern.metal@macosx:colorLocalBinaryPatternFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__ColorLocalBinaryPattern.metal@macosx.metallib colorLocalBinaryPatternFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorMatrixFilter.metal@macosx:colorMatrixFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorMatrixFilter.metal@macosx.metallib colorMatrixFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 80 0 80 0:4:f32,16:64:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ColorSwizzle.metal@macosx:colorSwizzleFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorSwizzle.metal@macosx.metallib colorSwizzleFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx:colourFASTDecriptorFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ContrastAdjustment.metal@macosx:contrastFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ContrastAdjustment.metal@macosx.metallib contrastFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Convolution3x3.metal@macosx:convolution3x3 render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__Convolution3x3.metal@macosx.metallib convolution3x3 target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 48 0 48 0:48:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__DarkenBlend.metal@macosx:darkenBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__DarkenBlend.metal@macosx.metallib darkenBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__DifferenceBlend.metal@macosx:differenceBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__DifferenceBlend.metal@macosx.metallib differenceBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__DissolveBlend.metal@macosx:dissolveBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__DissolveBlend.metal@macosx.metallib dissolveBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__DivideBlend.metal@macosx:divideBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__DivideBlend.metal@macosx.metallib divideBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ExclusionBlend.metal@macosx:exclusionBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__ExclusionBlend.metal@macosx.metallib exclusionBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__ExposureAdjustment.metal@macosx:exposureFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ExposureAdjustment.metal@macosx.metallib exposureFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__FalseColor.metal@macosx:falseColorFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__FalseColor.metal@macosx.metallib falseColorFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 32 0 32 0:16:f32,16:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__GammaAdjustment.metal@macosx:gammaFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__GammaAdjustment.metal@macosx.metallib gammaFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__GlassSphere.metal@macosx:glassSphereFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__GlassSphere.metal@macosx.metallib glassSphereFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 24 0 24 0:4:f32,4:4:f32,8:8:f32,16:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__HardLightBlend.metal@macosx:hardLightBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__HardLightBlend.metal@macosx.metallib hardLightBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__Haze.metal@macosx:hazeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Haze.metal@macosx.metallib hazeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__HighlightAndShadowTint.metal@macosx:highlightShadowTintFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__HighlightAndShadowTint.metal@macosx.metallib highlightShadowTintFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 48 0 48 0:4:f32,4:4:f32,16:16:f32,32:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__HighlightsAndShadows.metal@macosx:highlightShadowFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__HighlightsAndShadows.metal@macosx.metallib highlightShadowFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__HueAdjustment.metal@macosx:hueFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__HueAdjustment.metal@macosx.metallib hueFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__KuwaharaFilter.metal@macosx:kuwaharaFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__KuwaharaFilter.metal@macosx.metallib kuwaharaFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__KuwaharaRadius3Filter.metal@macosx:kuwaharaRadius3Fragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__KuwaharaRadius3Filter.metal@macosx.metallib kuwaharaRadius3Fragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__Laplacian.metal@macosx:laplacianFilter render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__Laplacian.metal@macosx.metallib laplacianFilter target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__LevelsAdjustment.metal@macosx:levelsFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__LevelsAdjustment.metal@macosx.metallib levelsFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 80 0 80 0:16:f32,16:16:f32,32:16:f32,48:16:f32,64:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__LightenBlend.metal@macosx:lightenBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__LightenBlend.metal@macosx.metallib lightenBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__LinearBurnBlend.metal@macosx:linearBurnBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__LinearBurnBlend.metal@macosx.metallib linearBurnBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__LocalBinaryPattern.metal@macosx:localBinaryPatternFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__LocalBinaryPattern.metal@macosx.metallib localBinaryPatternFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__LookupFilter.metal@macosx:lookupFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__LookupFilter.metal@macosx.metallib lookupFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Luminance.metal@macosx:luminanceFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Luminance.metal@macosx.metallib luminanceFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__LuminanceRangeReduction.metal@macosx:luminanceRangeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__LuminanceRangeReduction.metal@macosx.metallib luminanceRangeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__LuminanceThreshold.metal@macosx:thresholdFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__LuminanceThreshold.metal@macosx.metallib thresholdFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__MedianFilter.metal@macosx:medianFilter render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__MedianFilter.metal@macosx.metallib medianFilter target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__MonochromeFilter.metal@macosx:monochromeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__MonochromeFilter.metal@macosx.metallib monochromeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 32 0 32 0:4:f32,16:16:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__MotionBlur.metal@macosx:motionBlurFragment render GPUImage3__Sources__GPUImage__Operations__MotionBlur.metal@macosx.metallib motionBlurVertex GPUImage3__Sources__GPUImage__Operations__MotionBlur.metal@macosx.metallib motionBlurFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__MultiplyBlend.metal@macosx:multiplyBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__MultiplyBlend.metal@macosx.metallib multiplyBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__NormalBlend.metal@macosx:normalBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__NormalBlend.metal@macosx.metallib normalBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__OpacityAdjustment.metal@macosx:opacityFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__OpacityAdjustment.metal@macosx.metallib opacityFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__OverlayBlend.metal@macosx:overlayBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__OverlayBlend.metal@macosx.metallib overlayBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__PinchDistortion.metal@macosx:pinchDistortionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__PinchDistortion.metal@macosx.metallib pinchDistortionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 24 0 24 0:4:f32,4:4:f32,8:8:f32,16:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Posterize.metal@macosx:posterizeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Posterize.metal@macosx.metallib posterizeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__PrewittEdgeDetection.metal@macosx:prewittEdgeDetectionFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__PrewittEdgeDetection.metal@macosx.metallib prewittEdgeDetectionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__RGBAdjustment.metal@macosx:rgbAdjustmentFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__RGBAdjustment.metal@macosx.metallib rgbAdjustmentFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 12 0 12 0:4:f32,4:4:f32,8:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__SaturationAdjustment.metal@macosx:saturationFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__SaturationAdjustment.metal@macosx.metallib saturationFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ScreenBlend.metal@macosx:screenBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__ScreenBlend.metal@macosx.metallib screenBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__Sharpen.metal@macosx:sharpenFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__Sharpen.metal@macosx.metallib sharpenFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Sketch.metal@macosx:sketchFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__Sketch.metal@macosx.metallib sketchFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__SobelEdgeDetection.metal@macosx:sobelEdgeDetectionFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__SobelEdgeDetection.metal@macosx.metallib sobelEdgeDetectionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__SoftLightBlend.metal@macosx:softLightBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__SoftLightBlend.metal@macosx.metallib softLightBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__Solarize.metal@macosx:solarizeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Solarize.metal@macosx.metallib solarizeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__SourceOverBlend.metal@macosx:sourceOverBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__SourceOverBlend.metal@macosx.metallib sourceOverBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__SphereRefraction.metal@macosx:sphereRefractionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__SphereRefraction.metal@macosx.metallib sphereRefractionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 24 0 24 0:4:f32,4:4:f32,8:8:f32,16:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__StretchDistortion.metal@macosx:stretchDistortionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__StretchDistortion.metal@macosx.metallib stretchDistortionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:8:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__SubtractBlend.metal@macosx:subtractBlendFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__SubtractBlend.metal@macosx.metallib subtractBlendFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+end
+case GPUImage3__Sources__GPUImage__Operations__SwirlDistortion.metal@macosx:swirlFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__SwirlDistortion.metal@macosx.metallib swirlFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 16 0 16 0:4:f32,4:4:f32,8:8:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ThresholdSketch.metal@macosx:thresholdSketchFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__ThresholdSketch.metal@macosx.metallib thresholdSketchFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ThresholdSobelEdgeDetection.metal@macosx:thresholdSobelEdgeDetectionFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__ThresholdSobelEdgeDetection.metal@macosx.metallib thresholdSobelEdgeDetectionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__TiltShift.metal@macosx:tiltShiftFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__Operations__TiltShift.metal@macosx.metallib tiltShiftFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 12 0 12 0:4:f32,4:4:f32,8:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ToonFilter.metal@macosx:toonFragment render GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx.metallib colourFASTDecriptorVertex GPUImage3__Sources__GPUImage__Operations__ToonFilter.metal@macosx.metallib toonFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Vibrance.metal@macosx:vibranceFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Vibrance.metal@macosx.metallib vibranceFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 4 0 4 0:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__Vignette.metal@macosx:vignetteFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Vignette.metal@macosx.metallib vignetteFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 48 0 48 0:8:f32,16:16:f32,32:4:f32,36:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__WhiteBalance.metal@macosx:whiteBalanceFragmentShader render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__WhiteBalance.metal@macosx.metallib whiteBalanceFragmentShader target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 8 0 8 0:4:f32,4:4:f32
+end
+case GPUImage3__Sources__GPUImage__Operations__ZoomBlur.metal@macosx:zoomBlurFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ZoomBlur.metal@macosx.metallib zoomBlurFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  buf f 1 16 0 16 0:8:f32,8:4:f32
+end
+case GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx:yuvConversionFullRangeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx.metallib yuvConversionFullRangeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 48 0 48 0:48:f32
+end
+case GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx:yuvConversionVideoRangeFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib twoInputVertex GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx.metallib yuvConversionVideoRangeFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  buf v 2 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 1 48 0 48 0:48:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::normalBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::normalBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::darkenBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::darkenBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::multiplyBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::multiplyBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorBurnBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::colorBurnBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::linearBurnBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::linearBurnBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::darkerColorBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::darkerColorBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::lightenBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::lightenBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::screenBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::screenBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorDodgeBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::colorDodgeBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::addBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::addBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::lighterColorBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::lighterColorBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::overlayBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::overlayBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::softLightBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::softLightBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hardLightBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::hardLightBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::vividLightBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::vividLightBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::linearLightBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::linearLightBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::pinLightBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::pinLightBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hardMixBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::hardMixBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::differenceBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::differenceBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::exclusionBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::exclusionBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::subtractBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::subtractBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::divideBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::divideBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hueBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::hueBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::saturationBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::saturationBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::colorBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::luminosityBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx.metallib metalpetal::luminosityBlend target 32 32 70
+  fc 1024 bool 1
+  fc 1025 bool 1
+  fc 1026 bool 1
+  fc 1027 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHEGenerateLUT kernel MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx.metallib metalpetal::clahe::CLAHEGenerateLUT grid 1024 1 1 tg 64 1 1
+  tex k 0 32 32 70 1
+  buf k 0 16384 1 4 0:4:i32
+  buf k 1 16 0 16 0:4:i32,4:4:i32,8:4:i32,12:4:i32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHERGB2Lightness render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx.metallib metalpetal::clahe::CLAHERGB2Lightness target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 8 0 8 0:8:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHEColorLookup render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx.metallib metalpetal::clahe::CLAHEColorLookup target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 8 0 8 0:8:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx:metalpetal::yuv2rgbconvert::colorConversion kernel MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx.metallib metalpetal::yuv2rgbconvert::colorConversion grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 0
+  tex k 2 32 32 70 1
+  buf k 0 64 0 64 0:48:f32,48:16:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx:metalpetal::yuv2rgbconvert::colorConversionFragment render MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx.metallib metalpetal::yuv2rgbconvert::colorConversionVertex MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx.metallib metalpetal::yuv2rgbconvert::colorConversionFragment target 32 32 70
+  buf v 0 64 0 16 0:8:qpos2,8:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  buf f 0 64 0 64 0:48:f32,48:16:f32
+  buf f 1 1 0 1 0:1:i8
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx:metalpetal::halftone::colorHalftone render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx.metallib metalpetal::halftone::colorHalftone target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 1 4 0 4 0:4:f32
+  buf f 2 16 0 16 0:16:f32
+  buf f 3 1 0 1 0:1:i8
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx:metalpetal::halftone::dotScreen render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx.metallib metalpetal::halftone::dotScreen target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 4 0 4 0:4:f32
+  buf f 2 16 0 16 0:12:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx:metalpetal::highPassSkinSmoothingGBChannelOverlay render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx.metallib metalpetal::highPassSkinSmoothingGBChannelOverlay target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx:metalpetal::highPassSkinSmoothingMaskProcessAndComposite render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx.metallib metalpetal::highPassSkinSmoothingMaskProcessAndComposite target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  tex f 2 32 32 70 0
+  smp f 2
+  tex f 3 32 32 70 0
+  smp f 3
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurPre render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx.metallib metalpetal::hexagonalbokeh::hexagonalBokehBlurPre target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 4 0 4 0:4:i32
+  buf f 2 1 0 1 0:1:i8
+end
+skip MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurAlpha fragment output other than one colour
+case MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurBravoCharlie render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx.metallib metalpetal::hexagonalbokeh::hexagonalBokehBlurBravoCharlie target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 8 0 8 0:8:f32
+  buf f 1 8 0 8 0:8:f32
+  buf f 2 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:mti_haveColorArguments kernel MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib mti_haveColorArguments grid 32 32 1 tg 8 8 1
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::histogramDisplayFindMax kernel MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::histogramDisplayFindMax grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 73 0
+  tex k 1 32 32 73 1
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DSquareTo3D kernel MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookupTable2DSquareTo3D grid 8 8 8 tg 4 4 4
+  tex k 0 32 32 70 0
+  tex k 1 8 8 70 1 7 8 1
+  buf k 0 4 0 4 0:4:i32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DStripVerticalTo3D kernel MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookupTable2DStripVerticalTo3D grid 8 8 8 tg 4 4 4
+  tex k 0 32 32 70 0
+  tex k 1 8 8 70 1 7 8 1
+  buf k 0 4 0 4 0:4:i32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DStripHorizontalTo3D kernel MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookupTable2DStripHorizontalTo3D grid 8 8 8 tg 4 4 4
+  tex k 0 32 32 70 0
+  tex k 1 8 8 70 1 7 8 1
+  buf k 0 4 0 4 0:4:i32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlpha render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::unpremultiplyAlpha target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaWithSRGBToLinearRGB render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::unpremultiplyAlphaWithSRGBToLinearRGB target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthroughToColorAttachmentOne render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughToColorAttachmentOne target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaToColorAttachmentOne render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::unpremultiplyAlphaToColorAttachmentOne target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::premultiplyAlpha render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::premultiplyAlpha target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::alphaToOne render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::alphaToOne target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+skip MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::alphaToOneInPlace argument kind air.render_target
+skip MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::premultiplyAlphaInPlace argument kind air.render_target
+skip MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaInPlace argument kind air.render_target
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertSRGBToLinearRGB render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::convertSRGBToLinearRGB target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertLinearRGBToSRGB render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::convertLinearRGBToSRGB target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertITUR709RGBToLinearRGB render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::convertITUR709RGBToLinearRGB target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertITUR709RGBToSRGB render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::convertITUR709RGBToSRGB target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgbColorSpaceConvert render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::rgbColorSpaceConvert target 32 32 70
+  fc 1032 bool 1
+  fc 1033 short 1
+  fc 1034 short 1
+  fc 1035 bool 1
+  fc 1036 bool 1
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorMatrixProjection render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorMatrixProjection target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 80 0 80 0:64:f32,64:16:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DSquare render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookup2DSquare target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:i32
+  buf f 1 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup512x512Blend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookup512x512Blend target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+skip MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::multilayerCompositeColorLookup512x512Blend_programmableBlending no vertex function in the project writes the fragment inputs
+skip MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::multilayerCompositeColorLookup512x512Blend no vertex function in the project writes the fragment inputs
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DHorizontalStrip render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookup2DHorizontalStrip target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:i32
+  buf f 1 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DVerticalStrip render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookup2DVerticalStrip target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:i32
+  buf f 1 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::blendWithMask render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::blendWithMask target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  tex f 2 32 32 70 0
+  smp f 0
+  smp f 1
+  smp f 2
+  buf f 0 4 0 4 0:4:i32
+  buf f 1 1 0 1 0:1:i8
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::vibranceAdjust render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::vibranceAdjust target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 16 0 16 0:16:f32
+  buf f 2 1 0 1 0:1:i8
+  buf f 3 16 0 16 0:12:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rToMonochrome render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::rToMonochrome target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 1 0 1 0:1:i8
+  buf f 1 1 0 1 0:1:i8
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgToMonochrome render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::rgToMonochrome target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 4 0 4 0:4:i32
+  buf f 1 1 0 1 0:1:i8
+  buf f 2 1 0 1 0:1:i8
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::chromaKeyBlend render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::chromaKeyBlend target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 16 0 16 0:16:f32
+  buf f 1 4 0 4 0:4:f32
+  buf f 2 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::pixellate render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::pixellate target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 8 0 8 0:8:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgbToneCurveAdjust render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::rgbToneCurveAdjust target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::usm::usmSecondPass render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::usm::usmSecondPass target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::histogramDisplay render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::histogramDisplay target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 73 0
+  tex f 1 32 32 73 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup3D render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::colorLookup3D target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 8 8 70 0 7 8 1
+  smp f 0
+  smp f 1
+  buf f 1 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::bulgeDistortion render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::bulgeDistortion target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 4 0 4 0:4:f32
+  buf f 2 8 0 8 0:8:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::definition::clarity render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::definition::clarity target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  tex f 1 32 32 70 0
+  smp f 0
+  smp f 1
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::circularCorner render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::circularCorner target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  buf f 0 16 0 16 0:16:f32
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::continuousCorner render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::continuousCorner target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  buf f 0 16 0 16 0:16:f32
+  tex f 0 32 32 70 0
+  smp f 0
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:bouncingBallCompute kernel MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib bouncingBallCompute grid 1024 1 1 tg 64 1 1
+  tex k 0 32 32 70 1
+  buf k 0 24576 1 24 0:8:f32,8:8:f32,16:4:f32
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:rgUVGradient render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib rgUVGradient target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:rgUVB1Gradient render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib rgUVB1Gradient target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:radialGradient render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib radialGradient target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:imagePow render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib imagePow target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  buf f 0 4 0 4 0:4:f32
+end
+case MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:imageConvolution render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx.metallib imageConvolution target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+  tex f 1 32 32 70 0
+  smp f 1
+  tex f 2 32 32 70 0
+  smp f 2
+  buf f 0 4 0 4 0:4:f32
+  buf f 1 4 0 4 0:4:f32
+end
+skip MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:bouncingBallFragment argument kind air.point_coord
+case sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx:kernel_triangle kernel sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle grid 1024 1 1 tg 64 1 1
+  buf k 0 4 0 4 0:4:f32
+  buf k 1 4 0 4 0:4:f32
+  buf k 2 16384 1 8 0:2:f16,6:2:f16
+end
+case sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx:kernel_quad kernel sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad grid 1024 1 1 tg 64 1 1
+  buf k 0 4 0 4 0:4:f32
+  buf k 1 4 0 4 0:4:f32
+  buf k 2 16380 1 12 0:2:f16,8:2:f16
+end
+skip sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx:fragment_both argument kind air.patch_control_point_input
+case sample-metal__Metal%20By%20Example__Drawing%20in%202D__Shader.metal@macosx:main_fragment render sample-metal__Metal%20By%20Example__Drawing%20in%202D__Shader.metal@macosx.metallib main_vertex sample-metal__Metal%20By%20Example__Drawing%20in%202D__Shader.metal@macosx.metallib main_fragment target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:16:f32
+end
+case sample-metal__Metal%20By%20Example__Drawing%20in%203D__Shader.metal@macosx:main_fragment render sample-metal__Metal%20By%20Example__Drawing%20in%203D__Shader.metal@macosx.metallib main_vertex sample-metal__Metal%20By%20Example__Drawing%20in%203D__Shader.metal@macosx.metallib main_fragment target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:16:f32
+  buf v 1 256 0 64 0:64:f32
+end
+skip sample-metal__Metal%20By%20Example__Lighting__Shader.metal@macosx:main_fragment argument kind air.vertex_input
+skip sample-metal__Metal%20By%20Example__Texturing__Shader.metal@macosx:main_fragment argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__FirstPass.metal@macosx:firstPassFragment argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_passthrough argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_mirror argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_symmetry argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_rotation argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_zoom argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_zoomDistortion argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_repetitions argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_spiral argument kind air.vertex_input
+skip sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_thunder argument kind air.vertex_input
+case sample-metal__Terminal__GrayScale__GrayScale.metal@macosx:grayscale kernel sample-metal__Terminal__GrayScale__GrayScale.metal@macosx.metallib grayscale grid 32 32 1 tg 8 8 1
+  tex k 0 32 32 70 0
+  tex k 1 32 32 70 1
+end
+case sample-metal__Terminal__Inspector__Empty.metal@macosx:empty kernel sample-metal__Terminal__Inspector__Empty.metal@macosx.metallib empty grid 32 32 1 tg 8 8 1
+end
+case state__alpha__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 4 5 0 1 5 0 15
+end
+case state__additive__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 0 1 1 0 15
+end
+case state__subtract__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 2 1 1 1 15
+end
+case state__minmax__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 3 1 1 4 15
+end
+case state__constant__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 11 12 0 13 14 0 15
+blendcolor 0.25 0.5 0.75 0.5
+end
+case state__dstcolour__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 6 9 0 8 7 0 15
+end
+case state__saturate__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 10 1 0 1 0 0 15
+end
+case state__mask__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 0 0 1 0 0 10
+end
+case state__depthpass__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 1 1 1.0
+end
+case state__depthfail__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 4 1 0.5
+end
+case state__depthread__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib passthroughFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 3 0 0.0
+end
+case state__alpha__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 4 5 0 1 5 0 15
+end
+case state__additive__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 0 1 1 0 15
+end
+case state__subtract__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 2 1 1 1 15
+end
+case state__minmax__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 3 1 1 4 15
+end
+case state__constant__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 11 12 0 13 14 0 15
+blendcolor 0.25 0.5 0.75 0.5
+end
+case state__dstcolour__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 6 9 0 8 7 0 15
+end
+case state__saturate__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 10 1 0 1 0 0 15
+end
+case state__mask__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+blend 1 0 0 1 0 0 10
+end
+case state__depthpass__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 1 1 1.0
+end
+case state__depthfail__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 4 1 0.5
+end
+case state__depthread__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment render GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx.metallib oneInputVertex GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx.metallib colorInversionFragment target 32 32 70
+  buf v 0 32 0 8 0:8:qpos2
+  buf v 1 32 0 8 0:8:quv
+  tex f 0 32 32 70 0
+clear 0.25 0.5 0.75 0.5
+depth 3 0 0.0
+end
+case state__alpha__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 4 5 0 1 5 0 15
+end
+case state__additive__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 0 1 1 0 15
+end
+case state__subtract__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 2 1 1 1 15
+end
+case state__minmax__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 1 1 3 1 1 4 15
+end
+case state__constant__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 11 12 0 13 14 0 15
+blendcolor 0.25 0.5 0.75 0.5
+end
+case state__dstcolour__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 6 9 0 8 7 0 15
+end
+case state__saturate__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 10 1 0 1 0 0 15
+end
+case state__mask__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+blend 1 0 0 1 0 0 10
+end
+case state__depthpass__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+depth 1 1 1.0
+end
+case state__depthfail__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+depth 4 1 0.5
+end
+case state__depthread__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough render MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthroughVertex MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx.metallib metalpetal::passthrough target 32 32 70
+  buf v 0 128 0 32 0:16:qpos4,16:8:quv
+  tex f 0 32 32 70 0
+  smp f 0
+clear 0.25 0.5 0.75 0.5
+depth 3 0 0.0
+end
+case state__blit@macosx:blit0 blit
+buf k 0 4096 0 4 0:4:u8
+buf k 1 4096 1 4 0:4:u8
+buf k 2 4096 1 4 0:4:u8
+buf k 3 4096 1 4 0:4:u8
+tex k 0 32 32 70 1
+tex k 1 32 32 70 1
+end
+case state__blit@macosx:blit1 blit
+buf k 0 4096 0 4 0:4:u8
+buf k 1 4096 1 4 0:4:u8
+buf k 2 4096 1 4 0:4:u8
+buf k 3 4096 1 4 0:4:u8
+tex k 0 32 32 70 1
+tex k 1 32 32 70 1
+end
+case state__blit@macosx:blit2 blit
+buf k 0 4096 0 4 0:4:u8
+buf k 1 4096 1 4 0:4:u8
+buf k 2 4096 1 4 0:4:u8
+buf k 3 4096 1 4 0:4:u8
+tex k 0 32 32 70 1
+tex k 1 32 32 70 1
+end
+case fx@macosx:fx_simd kernel fx611.metallib fx_simd grid 32 32 1 tg 8 8 1
+  buf k 0 4096 1 4 0:4:i32
+end
+case fx@macosx:fx_atomic kernel fx611.metallib fx_atomic grid 32 32 1 tg 8 8 1
+  buf k 0 64 1 4 0:4:u8
+  buf k 1 16 1 4 0:4:i32
+  buf k 2 4096 1 4 0:4:i32
+  tgm 0 400
+end
+case fx@macosx:fx_bfloat kernel fx611.metallib fx_bfloat grid 1024 1 1 tg 64 1 1
+  buf k 0 8192 0 4 0:4:f32
+  buf k 1 12288 1 2 0:2:i16
+  buf k 2 8192 1 4 0:4:f32
+end
+case fx@macosx:fx_flow kernel fx611.metallib fx_flow grid 1024 1 1 tg 64 1 1
+  buf k 0 4096 0 4 0:1:u8,1:1:u8
+  buf k 1 4096 1 4 0:4:i32
+  buf k 2 1536 1 12 0:4:f32,4:4:i32,8:2:i16,10:1:u8
+end
+case fx@macosx:fx_subword kernel fx611.metallib fx_subword grid 32 32 1 tg 8 8 1
+  buf k 0 4096 1 4 0:4:i32
+  tgm 0 64
+  tgm 1 128
+end

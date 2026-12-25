@@ -1,0 +1,349 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-048",
+  "created_utc": "2026-10-17T02:45:54Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "d5a238f76f71f2a999f0ae522beea466c7eba686",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "ipsw (blacktop, v3.1.739 built from source)",
+      "version": "v3.1.739 commit 1f8b657858d7510219f59bf9ba183bf4c0a59104",
+      "sha256": "a98ea931b31cb5698e72f51e7a76cb6f947f13344335c528a464690284115582"
+    },
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "ipsw-27.0.1-26A434",
+      "kind": "dependency",
+      "sha256": "2f016638293c3e641b8b25391a76fbc16563b3711915a5551cf8aa0f5598a5c1",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw (listed by mesu.apple.com com_apple_macOSIPSW.xml for VirtualMac2,1); only range reads, hash is the published one",
+        "retrieved_utc": "2026-10-17T02:45:54Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "buildmanifest",
+      "kind": "dependency",
+      "sha256": "2585e3bd35a2491773bdf8c40803e0b10aa6ed222a27c790b34d25b5fa6842af",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "BuildManifest.plist member of the IPSW above, via HTTP range read",
+        "retrieved_utc": "2026-10-17T02:45:54Z",
+        "authenticated": false,
+        "archive_sha256": "2f016638293c3e641b8b25391a76fbc16563b3711915a5551cf8aa0f5598a5c1"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "zip-selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/ipsw_zip.py",
+        "selftest"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:45Z",
+      "log_sha256": "8cdae19fafa1e644564f08896cfe9b60b8234a98229d7b594a881f5c2aab48d5",
+      "log_sanitised": true
+    },
+    {
+      "id": "vm-selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/vmidentity.py",
+        "selftest"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:45Z",
+      "log_sha256": "8cdae19fafa1e644564f08896cfe9b60b8234a98229d7b594a881f5c2aab48d5",
+      "log_sanitised": true
+    },
+    {
+      "id": "list-members",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/ipsw_zip.py",
+        "list",
+        "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:45Z",
+      "log_sha256": "2484257d0b0c6021b1fcd3304f30a05b6454f74c7653d50b8c3b74f6d7ce7e54",
+      "log_sanitised": true
+    },
+    {
+      "id": "get-buildmanifest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/ipsw_zip.py",
+        "get",
+        "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw",
+        "BuildManifest.plist",
+        "$WORK/BuildManifest.plist"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:46Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "prefix-baseaea",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/ipsw_zip.py",
+        "prefix",
+        "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw",
+        "022-20292-678.dmg.aea",
+        "$WORK/base.prefix.aea",
+        "67108864"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:48Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "aea-key",
+      "argv": [
+        "$IPSW",
+        "fw",
+        "aea",
+        "--key",
+        "$WORK/base.prefix.aea"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:50Z",
+      "log_sha256": "67b750578cefd20f270f108fbc2589fc18c6a645f58f70596abdf1f01e2c971a",
+      "log_sanitised": true
+    },
+    {
+      "id": "aea-decrypt-prefix",
+      "argv": [
+        "$IPSW",
+        "fw",
+        "aea",
+        "--key-val",
+        "CGiYpb1bvbXcmaX5yZzWxpgKzEe2deDkw5V9uJqUcQk=",
+        "-o",
+        "$WORK/dec",
+        "$WORK/base.prefix.aea"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:45:50Z",
+      "log_sha256": "b3c42f42c1a7493a4365145ec256083d073ef2a33340cf0650d04b16726dc1c6",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-wrong-key",
+      "argv": [
+        "$IPSW",
+        "fw",
+        "aea",
+        "--key-val",
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "-o",
+        "$WORK/dec2",
+        "$WORK/base.prefix.aea"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:45:50Z",
+      "log_sha256": "99a1ca4c16aa51c019bbdf81c4cbeea0edc4bfb1aa3abc2c6f51b85f021e057d",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-cap",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/ipsw_zip.py",
+        "get",
+        "https://updates.cdn-apple.com/2026FallFCS/59241290-5d51-4ca8-9df4-31624b9a4eac/UniversalMac_27.0.1_26A434_Restore.ipsw",
+        "022-20292-678.dmg.aea",
+        "$WORK/never"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T02:45:50Z",
+      "log_sha256": "1290b0e5f0afc42a3bfaab2faf0652b9254c6227c8729a6bc09a0c370705e72e",
+      "log_sanitised": true
+    },
+    {
+      "id": "hwmodel",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/vmidentity.py",
+        "hwmodel",
+        "$WORK/BuildManifest.plist",
+        "$WORK/hw.bin"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:51Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "ecid",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/vmidentity.py",
+        "ecid",
+        "$WORK/ecid.bin"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:54Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "disk",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/guest-bootstrap/vmidentity.py",
+        "disk",
+        "$WORK/disk.img",
+        "64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T02:45:54Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "o-get-buildmanifest",
+      "path": "BuildManifest.plist",
+      "sha256": "2585e3bd35a2491773bdf8c40803e0b10aa6ed222a27c790b34d25b5fa6842af"
+    },
+    {
+      "id": "o-prefix-baseaea",
+      "path": "base.prefix.aea",
+      "sha256": "19b75b8d744125cd2c821d1350e5d675cac6dffc152277e3c9e3b6353fc09616"
+    },
+    {
+      "id": "o-decrypted-prefix",
+      "path": "dec/base.prefix",
+      "sha256": "4ad6a36f49b389f8a25640988ba596aa37dfb3249c422f433f2882b4c909be03"
+    },
+    {
+      "id": "o-hwmodel",
+      "path": "hw.bin",
+      "sha256": "976e66740c64041cf9f127588f93eabf7efb9e7d3cbaee9582bcded88ba5e8d3"
+    },
+    {
+      "id": "o-ecid",
+      "path": "ecid.bin",
+      "sha256": "2af411405db43bb57261c7ca10c4f6812e1414c78ec08346eb841e60dbca4f7f"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "list-members",
+        "get-buildmanifest",
+        "aea-key",
+        "aea-decrypt-prefix",
+        "hwmodel",
+        "ecid",
+        "disk"
+      ],
+      "output_ids": [
+        "o-get-buildmanifest",
+        "o-decrypted-prefix",
+        "o-hwmodel",
+        "o-ecid"
+      ],
+      "reason": "inspection and Linux-side data generation only; no guest installed or booted"
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bootstrap investigation, nothing compiled"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bootstrap investigation"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bootstrap investigation"
+    },
+    "packaging": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bootstrap investigation"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "Apple personalisation (TSS) request not sent: blocked by the agent permission policy, see the INIX-048 document"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no guest booted; no Apple silicon, upstream vmapple needs HVF"
+    },
+    "distribution": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bootstrap investigation"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-wrong-key",
+      "stage": "source_inspection",
+      "description": "Decrypt with a wrong symmetric key must fail",
+      "command_id": "neg-wrong-key",
+      "expected_failure": "non-zero exit",
+      "result": "pass"
+    },
+    {
+      "id": "neg-cap",
+      "stage": "source_inspection",
+      "description": "Fetching a member over the size cap must be refused before any download",
+      "command_id": "neg-cap",
+      "expected_failure": "non-zero exit",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "Extraction (range reads), AEA key retrieval and decryption, hardware model, machine identifier and blank disk work on x86-64 Linux with no Mac. Aux storage, AVPBooter firmware, Apple personalisation and the installer are blocked; see docs/research/inix-048-linux-guest-bootstrap.md."
+  }
+}

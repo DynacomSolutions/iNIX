@@ -1,0 +1,40 @@
+agent-run: session run-7a68261a10-c-a04ad60ff5 on <ci-node> (exec, worktree $REPOS/.worktrees/DynacomSolutions/t3-h-5d354a0a892f/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+Log file: $REPOS/.worktrees/DynacomSolutions/t3-h-5d354a0a892f/iNIX/Epic/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (64 physical cores, 64 logical cores)
+  Executing up to 64 processes, one per physical core
+UbaStorageServer - FileMapping backing: anonymous shm
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Creating makefile for HelloGame (build metadata has changed)
+Compiling with non-standard Xcode: $W/root3/Applications/Xcode_27.1.app/Contents/Developer
+Compiling with Mac SDK 27.0, minimum Target OS version 14.00
+Building HelloGame...
+===== Toolchain Information =====
+Using Clang compiler 21.1.6 ($W/root3/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+  clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: $REPOS/.data/DynacomSolutions/iNIX/roots/inix-866-home/xcode-inputs/cache/69c4a9f1c2b3d06d6b273adbf2ff801c-0fab00a4/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin
+Using Clang archiver ($W/root3/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc) Target: x86_64-unknown-linux-gnu Thread model: posix InstalledDir: $REPOS/.data/DynacomSolutions/iNIX/roots/inix-866-home/xcode-inputs/cache/69c4a9f1c2b3d06d6b273adbf2ff801c-0fab00a4/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 6 action(s)
+  CPU 64 physical cores, 64 logical cores
+  Memory 251.49 GB physical, 0 B/251.49 GB committed
+  UBA Storage capacity 40 GB
+[1/6] Compile [Apple] SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.h [NoUba]
+In file included from $W/proj/Hello/Intermediate/Build/Mac/arm64/HelloGame/Development/Engine/SharedPCH.Engine.Project.ValApi.ValExpApi.Cpp20.h:4:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Engine/Public/EngineSharedPCH.h:5:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Slate/Public/SlateSharedPCH.h:5:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/CoreUObject/Public/CoreUObjectSharedPCH.h:5:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Core/Public/CoreSharedPCH.h:6:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Core/Public/Algo/Reverse.h:5:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Core/Public/CoreTypes.h:10:
+In file included from $W/engine/UE_5.9-mac/Engine/Source/Runtime/Core/Public/HAL/Platform.h:133:
+In file included from $REPOS/.data/DynacomSolutions/iNIX/roots/inix-866-home/xcode-inputs/cache/69c4a9f1c2b3d06d6b273adbf2ff801c-0fab00a4/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/include/c++/v1/stddef.h:30:
+$REPOS/.data/DynacomSolutions/iNIX/roots/inix-866-home/xcode-inputs/cache/69c4a9f1c2b3d06d6b273adbf2ff801c-0fab00a4/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/include/c++/v1/__config:13:10: fatal error: '__config_site' file not found
+   13 | #include <__config_site>
+      |          ^~~~~~~~~~~~~~~
+1 error generated.
+Total time in Unreal Build Accelerator local executor: 9.30 seconds
+
+Result: Failed (OtherCompilationError)
+ubt rc=6 elapsed=85s
+agent-run exit 0

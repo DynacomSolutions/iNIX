@@ -1,0 +1,35 @@
+host x86_64 qemu qemu-aarch64 version 11.0.3
+=== pac probe rc=0
+  out pac676 sign: signed pointer differs from raw
+  out pac676 strip: xpaci gives the raw pointer
+  out pac676 auth: autia with the right modifier gives the raw pointer
+  out pac676 call: blraa reached fn, retab returns
+  out pac676 modifier: another modifier gives another code
+  out pac676 pacga: the generic code depends on the modifier
+  out pac676 ldraa: load through a DA-signed pointer
+  out pac676 ok
+=== pac tamper-call rc=132
+  out pac676 tamper call: blraa with a wrong modifier
+  err dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1000040ec, fault address 0x1000040ec, insn 0xd73f0ab8
+  err   x0=0x30 x1=0x100004322 x2=0x30 x3=0x0
+  err   x4=0x0 x5=0x0 x6=0x0 x7=0x0
+  err   x8=0x0 x9=0x0 x10=0x0 x11=0x0
+  err   x12=0x0 x13=0x0 x14=0x0 x15=0x0
+  err   x16=0x4 x17=0x0 x18=0x0 x19=0x10000415c
+=== pac tamper-ret rc=132
+  out pac676 tamper return: retab with another sp
+  err dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x10000417c, fault address 0x10000417c, insn 0xd65f0fff
+  err   x0=0x2c x1=0x10000436d x2=0x2c x3=0x0
+  err   x4=0x0 x5=0x0 x6=0x0 x7=0x0
+  err   x8=0x0 x9=0x0 x10=0x0 x11=0x0
+  err   x12=0x0 x13=0x0 x14=0x0 x15=0x0
+  err   x16=0x4 x17=0x0 x18=0x0 x19=0x10000415c
+=== unpac probe rc=2
+  out pac676 FAIL sign: pacia left the pointer unchanged (no keys)
+=== unpac tamper-call rc=3
+  out pac676 tamper call: blraa with a wrong modifier
+  out pac676 call: blraa reached fn, retab returns
+  out pac676 tamper NOT caught
+=== unpac tamper-ret rc=4
+  out pac676 tamper return: retab with another sp
+  out pac676 tamper return NOT caught

@@ -1,0 +1,189 @@
+{
+ "schema": "xcodeproj-corpus-v1",
+ "projects": [
+  {
+   "name": "Alamofire",
+   "url": "https://github.com/Alamofire/Alamofire.git",
+   "commit": "bda9ed57d72988a3a2ada33d824583541f86eac6",
+   "license": "MIT",
+   "projects": [
+    "Alamofire.xcodeproj",
+    "Example/iOS Example.xcodeproj",
+    "watchOS Example/watchOS Example.xcodeproj"
+   ]
+  },
+  {
+   "name": "Charts",
+   "url": "https://github.com/ChartsOrg/Charts.git",
+   "commit": "1bad5469f57628782110b05996d4fa00473abf06",
+   "license": "Apache-2.0",
+   "projects": [
+    "Charts.xcodeproj",
+    "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj",
+    "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj"
+   ],
+   "resolved": {
+    "Charts.xcodeproj": "Charts.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+    "ChartsDemo-iOS/ChartsDemo-iOS.xcodeproj": "Charts.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+    "ChartsDemo-macOS/ChartsDemo-macOS.xcodeproj": "Charts.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+   }
+  },
+  {
+   "name": "Eureka",
+   "url": "https://github.com/xmartlabs/Eureka.git",
+   "commit": "028ef8e3191a256b8f6b8bb6b9496efcb0762dbc",
+   "license": "MIT",
+   "projects": [
+    "Eureka.xcodeproj",
+    "Example.xcodeproj"
+   ]
+  },
+  {
+   "name": "Kingfisher",
+   "url": "https://github.com/onevcat/Kingfisher.git",
+   "commit": "7406a99571034568b6ca4ba875c01842607e03d9",
+   "license": "MIT",
+   "projects": [
+    "Demo/Kingfisher-Demo.xcodeproj",
+    "Kingfisher.xcodeproj"
+   ]
+  },
+  {
+   "name": "lottie-ios",
+   "url": "https://github.com/airbnb/lottie-ios.git",
+   "commit": "1fb4d7d5b45b0e81239c0c0cab95136a10153762",
+   "license": "Apache-2.0",
+   "projects": [
+    "Example/Example.xcodeproj",
+    "Lottie.xcodeproj",
+    "script/SizeTest/SizeTest.xcodeproj",
+    "script/test-carthage/CarthageTest.xcodeproj"
+   ],
+   "resolved": {
+    "script/SizeTest/SizeTest.xcodeproj": "Package.resolved"
+   },
+   "generated_inputs": [
+    {
+     "projects": [
+      "script/test-carthage/CarthageTest.xcodeproj"
+     ],
+     "refuse": "Carthage/Build/Lottie.xcframework is built by `carthage build --use-xcframeworks` (Rakefile task test:carthage), which runs xcodebuild on the Lottie scheme through Carthage; there is no Carthage on Linux",
+     "documented": "Rakefile task test:carthage"
+    }
+   ]
+  },
+  {
+   "name": "Maccy",
+   "url": "https://github.com/p0deje/Maccy.git",
+   "commit": "f0b571e32e4031d7b91ba811f50d0f33e8e5548b",
+   "license": "MIT",
+   "projects": [
+    "Maccy.xcodeproj"
+   ]
+  },
+  {
+   "name": "NetNewsWire",
+   "url": "https://github.com/Ranchero-Software/NetNewsWire.git",
+   "commit": "70c5dce656487bdab9e0226c318acc1a15071cf4",
+   "license": "MIT",
+   "projects": [
+    "NetNewsWire.xcodeproj"
+   ],
+   "generated_inputs": [
+    {
+     "run": [
+      "./buildscripts/updateSecrets.sh"
+     ],
+     "outputs": [
+      "Modules/Secrets/Sources/Secrets/SecretKey.swift"
+     ],
+     "documented": ".github/workflows/ci.yml step 'Generate Secrets Sources' (PROJECT_DIR=$GITHUB_WORKSPACE ./buildscripts/updateSecrets.sh, no secrets in the environment); CLAUDE.md: API keys are managed through buildscripts/updateSecrets.sh"
+    }
+   ]
+  },
+  {
+   "name": "Nuke",
+   "url": "https://github.com/kean/Nuke.git",
+   "commit": "138d64dbe1c28537a7a67abea0b808c1f7c1467b",
+   "license": "MIT",
+   "projects": [
+    "Nuke.xcodeproj"
+   ]
+  },
+  {
+   "name": "ReactiveSwift",
+   "url": "https://github.com/ReactiveCocoa/ReactiveSwift.git",
+   "commit": "a44317ce38b5bcce173b03f5d36cfdc939e1768b",
+   "license": "MIT",
+   "projects": [
+    "ReactiveSwift.xcodeproj"
+   ],
+   "submodules": [
+    {
+     "path": "Carthage/Checkouts/Nimble",
+     "url": "https://github.com/Quick/Nimble.git",
+     "commit": "efe11bbca024b57115260709b5c05e01131470d0"
+    },
+    {
+     "path": "Carthage/Checkouts/Quick",
+     "url": "https://github.com/Quick/Quick.git",
+     "commit": "6d01974d236f598633cac58280372c0c8cfea5bc"
+    },
+    {
+     "path": "Carthage/Checkouts/xcconfigs",
+     "url": "https://github.com/xcconfigs/xcconfigs.git",
+     "commit": "4ced0ad5a971220917994a4edfa6abf9702e3818"
+    }
+   ]
+  },
+  {
+   "name": "SnapKit",
+   "url": "https://github.com/SnapKit/SnapKit.git",
+   "commit": "250529bec615066185ff328984855101820fcbee",
+   "license": "MIT",
+   "projects": [
+    "Example-iOS/Example-iOS.xcodeproj"
+   ]
+  },
+  {
+   "name": "stats",
+   "url": "https://github.com/exelban/stats.git",
+   "commit": "21f866bb3e8ba606c9c01769f558accbcf1fa27c",
+   "license": "MIT",
+   "projects": [
+    "Stats.xcodeproj"
+   ]
+  },
+  {
+   "name": "SwiftyJSON",
+   "url": "https://github.com/SwiftyJSON/SwiftyJSON.git",
+   "commit": "3d2544101a03f22b2217d464dc7d359eeb86e159",
+   "license": "MIT",
+   "projects": [
+    "Example/Example.xcodeproj",
+    "SwiftyJSON.xcodeproj"
+   ]
+  },
+  {
+   "name": "wikipedia-ios",
+   "url": "https://github.com/wikimedia/wikipedia-ios.git",
+   "commit": "293abeeb7c55a33c09d034f7ad5804247e8f130c",
+   "license": "MIT",
+   "projects": [
+    "Wikipedia.xcodeproj"
+   ],
+   "generated_inputs": [
+    {
+     "run": [
+      "scripts/setup_bundle_id",
+      "ci"
+     ],
+     "outputs": [
+      "Configurations/OpenSourceDebug.xcconfig"
+     ],
+     "documented": "ci_scripts/ci_pre_xcodebuild.sh (Xcode Cloud): ../scripts/setup_bundle_id ci; README.md: scripts/setup, which runs scripts/setup_bundle_id"
+    }
+   ]
+  }
+ ]
+}

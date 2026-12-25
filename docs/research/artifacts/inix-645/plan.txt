@@ -1,0 +1,298 @@
+# 4.INIX-645: tessellation (drawPatches) on the sample-metal Tessellation sample. metalcorpus611 `tess` cases: the sample's kernel writes the factors, the post-tessellation
+# vertex function draws the patches. Libraries: docs/research/artifacts/inix-617/libs. Partition: 0 pow2, 1 integer, 2 fractionalOdd, 3 fractionalEven; winding 0 cw, 1 ccw;
+# step: 0 constant, 1 perPatch.
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2 tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_round tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_integer tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+partition 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_fodd tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 2
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_feven tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 3
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_ccw tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+partition 1
+winding 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_max tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 12 12 1
+partition 1
+maxfactor 8
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_two tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 2 3 2
+partition 1
+cp -0.9 -0.9 0 1
+cp 0.0 -0.9 0 1
+cp -0.45 0.9 0 1
+cp 0.1 -0.5 0 1
+cp 0.9 -0.5 0 1
+cp 0.5 0.9 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_one tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 1 1 1
+partition 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2 tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_round tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_integer tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+partition 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_fodd tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 2
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_feven tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 3
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_ccw tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+partition 1
+winding 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_const tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 2 6 2
+partition 1
+step 0
+cp -0.9 0.9 0 1
+cp -0.1 0.9 0 1
+cp -0.1 -0.9 0 1
+cp -0.9 -0.9 0 1
+cp 0.1 0.6 0 1
+cp 0.9 0.6 0 1
+cp 0.9 -0.6 0 1
+cp 0.1 -0.6 0 1
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_two tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 6 2 2
+partition 1
+cp -0.9 0.9 0 1
+cp -0.1 0.9 0 1
+cp -0.1 -0.9 0 1
+cp -0.9 -0.9 0 1
+cp 0.1 0.6 0 1
+cp 0.9 0.6 0 1
+cp 0.9 -0.6 0 1
+cp 0.1 -0.6 0 1
+end
+# Coverage twins: the same draws with `coverage`, so the gate also compares which pixels the tessellated patches cover. Which vertex of each tessellated
+# triangle provokes the flat colour is the tessellator's choice (Vulkan leaves the primitive order to the implementation), so the coloured cases above can differ.
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_pow2_round_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_integer_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+partition 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_fodd_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 2
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_feven_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 3
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_ccw_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+partition 1
+winding 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_max_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 12 12 1
+partition 1
+maxfactor 8
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_two_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 2 3 2
+partition 1
+cp -0.9 -0.9 0 1
+cp 0.0 -0.9 0 1
+cp -0.45 0.9 0 1
+cp 0.1 -0.5 0 1
+cp 0.9 -0.5 0 1
+cp 0.5 0.9 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:tri_one_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_triangle sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 1 1 1
+partition 1
+cp -0.8 -0.8 0 1
+cp 0.8 -0.8 0 1
+cp 0.0 0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_pow2_round_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_integer_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3 5 1
+partition 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_fodd_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 2
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_feven_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 3.5 2.5 1
+partition 3
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_ccw_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 4 4 1
+partition 1
+winding 1
+cp -0.8 0.8 0 1
+cp 0.8 0.8 0 1
+cp 0.8 -0.8 0 1
+cp -0.8 -0.8 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_const_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 2 6 2
+partition 1
+step 0
+cp -0.9 0.9 0 1
+cp -0.1 0.9 0 1
+cp -0.1 -0.9 0 1
+cp -0.9 -0.9 0 1
+cp 0.1 0.6 0 1
+cp 0.9 0.6 0 1
+cp 0.9 -0.6 0 1
+cp 0.1 -0.6 0 1
+coverage
+end
+case sample-metal__Apple%20Samples__Tessellation@macosx:quad_two_coverage tess sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib kernel_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib vertex_quad sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx.metallib fragment_both target 64 64 70
+tessfactors 6 2 2
+partition 1
+cp -0.9 0.9 0 1
+cp -0.1 0.9 0 1
+cp -0.1 -0.9 0 1
+cp -0.9 -0.9 0 1
+cp 0.1 0.6 0 1
+cp 0.9 0.6 0 1
+cp 0.9 -0.6 0 1
+cp 0.1 -0.6 0 1
+coverage
+end

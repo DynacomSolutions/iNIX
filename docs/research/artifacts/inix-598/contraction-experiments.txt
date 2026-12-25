@@ -1,0 +1,24 @@
+# Contraction and division experiments before the final policy (all 53 Mac cases; gate598 lines, older gate without the ULP exception)
+## radv: gate598: 53 same, 2 different or missing, 53 Mac cases
+DIFF wide.div_arrays: 176 bytes differ in 175 words/pixels; first at byte 16: fab1e23f (Mac) vs f8b1e23f (Linux)
+DIFF wide.div_halves: 285 bytes differ in 242 words/pixels; first at byte 20: 7fbd313c (Mac) vs 80bd313c (Linux)
+## lavapipe: gate598: 52 same, 3 different or missing, 53 Mac cases
+DIFF fconst.scaled.RB: 353 bytes differ in 348 words/pixels; first at byte 8: 0f708fbe (Mac) vs 10708fbe (Linux)
+DIFF pipeline.scale_add.R: 338 bytes differ in 336 words/pixels; first at byte 0: ddf1f33f (Mac) vs def1f33f (Linux)
+DIFF wide.div_arrays: 298 bytes differ in 297 words/pixels; first at byte 0: 2122a4be (Mac) vs 2022a4be (Linux)
+## radv-none: gate598: 51 same, 4 different or missing, 53 Mac cases
+DIFF fconst.scaled.RB: 353 bytes differ in 348 words/pixels; first at byte 8: 0f708fbe (Mac) vs 10708fbe (Linux)
+DIFF pipeline.scale_add.R: 338 bytes differ in 336 words/pixels; first at byte 0: ddf1f33f (Mac) vs def1f33f (Linux)
+DIFF wide.div_arrays: 176 bytes differ in 175 words/pixels; first at byte 16: fab1e23f (Mac) vs f8b1e23f (Linux)
+DIFF wide.div_halves: 285 bytes differ in 242 words/pixels; first at byte 20: 7fbd313c (Mac) vs 80bd313c (Linux)
+## lvp-none: gate598: 52 same, 3 different or missing, 53 Mac cases
+DIFF fconst.scaled.RB: 353 bytes differ in 348 words/pixels; first at byte 8: 0f708fbe (Mac) vs 10708fbe (Linux)
+DIFF pipeline.scale_add.R: 338 bytes differ in 336 words/pixels; first at byte 0: ddf1f33f (Mac) vs def1f33f (Linux)
+DIFF wide.div_arrays: 298 bytes differ in 297 words/pixels; first at byte 0: 2122a4be (Mac) vs 2022a4be (Linux)
+## radv-fuse: gate598: 53 same, 2 different or missing, 53 Mac cases
+DIFF wide.div_arrays: 176 bytes differ in 175 words/pixels; first at byte 16: fab1e23f (Mac) vs f8b1e23f (Linux)
+DIFF wide.div_halves: 285 bytes differ in 242 words/pixels; first at byte 20: 7fbd313c (Mac) vs 80bd313c (Linux)
+## lvp-fuse: gate598: 52 same, 3 different or missing, 53 Mac cases
+DIFF fconst.scaled.RB: 353 bytes differ in 348 words/pixels; first at byte 8: 0f708fbe (Mac) vs 10708fbe (Linux)
+DIFF pipeline.scale_add.R: 338 bytes differ in 336 words/pixels; first at byte 0: ddf1f33f (Mac) vs def1f33f (Linux)
+DIFF wide.div_arrays: 298 bytes differ in 297 words/pixels; first at byte 0: 2122a4be (Mac) vs 2022a4be (Linux)

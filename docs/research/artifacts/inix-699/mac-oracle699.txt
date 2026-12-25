@@ -1,0 +1,27 @@
+=== INIX-699 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+runtime com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+udid C57AA3A9-ACBF-4CAD-85D9-D625D17B8D84
+=== INIX-699 LAUNCH
+--- install-tvlab
+--- install-tvlab stderr
+--- install-tvlab exit 0
+--- launch-tvlab
+uk.co.dynacom.inix.tvoslab: 1978
+--- launch-tvlab stderr
+--- launch-tvlab exit 0
+--- alive-tvlab
+ 1978
+--- alive-tvlab stderr
+--- alive-tvlab exit 0
+--- terminate-tvlab
+--- terminate-tvlab stderr
+--- terminate-tvlab exit 0
+--- gone-tvlab
+--- gone-tvlab stderr
+--- gone-tvlab exit 1
+=== INIX-699 CLEANUP
+=== INIX-699 END

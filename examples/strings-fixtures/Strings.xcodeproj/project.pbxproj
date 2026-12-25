@@ -1,0 +1,49 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		A57400020000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Ascii.strings; sourceTree = "<group>"; };
+		A57400040000000000000000 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Ascii.strings; sourceTree = "<group>"; };
+		A57400010000000000000000 /* Ascii.strings */ = {isa = PBXVariantGroup; children = (A57400020000000000000000, A57400040000000000000000); name = Ascii.strings; sourceTree = "<group>"; };
+		A57400030000000000000000 /* Ascii.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400010000000000000000; };
+		A57400120000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Unicode.strings; sourceTree = "<group>"; };
+		A57400110000000000000000 /* Unicode.strings */ = {isa = PBXVariantGroup; children = (A57400120000000000000000); name = Unicode.strings; sourceTree = "<group>"; };
+		A57400130000000000000000 /* Unicode.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400110000000000000000; };
+		A57400220000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Bom.strings; sourceTree = "<group>"; };
+		A57400210000000000000000 /* Bom.strings */ = {isa = PBXVariantGroup; children = (A57400220000000000000000); name = Bom.strings; sourceTree = "<group>"; };
+		A57400230000000000000000 /* Bom.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400210000000000000000; };
+		A57400320000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Utf16le.strings; sourceTree = "<group>"; };
+		A57400310000000000000000 /* Utf16le.strings */ = {isa = PBXVariantGroup; children = (A57400320000000000000000); name = Utf16le.strings; sourceTree = "<group>"; };
+		A57400330000000000000000 /* Utf16le.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400310000000000000000; };
+		A57400420000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Utf16be.strings; sourceTree = "<group>"; };
+		A57400410000000000000000 /* Utf16be.strings */ = {isa = PBXVariantGroup; children = (A57400420000000000000000); name = Utf16be.strings; sourceTree = "<group>"; };
+		A57400430000000000000000 /* Utf16be.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400410000000000000000; };
+		A57400520000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Empty.strings; sourceTree = "<group>"; };
+		A57400510000000000000000 /* Empty.strings */ = {isa = PBXVariantGroup; children = (A57400520000000000000000); name = Empty.strings; sourceTree = "<group>"; };
+		A57400530000000000000000 /* Empty.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400510000000000000000; };
+		A57400620000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Whitespace.strings; sourceTree = "<group>"; };
+		A57400610000000000000000 /* Whitespace.strings */ = {isa = PBXVariantGroup; children = (A57400620000000000000000); name = Whitespace.strings; sourceTree = "<group>"; };
+		A57400630000000000000000 /* Whitespace.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400610000000000000000; };
+		A57400720000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A57400710000000000000000 /* InfoPlist.strings */ = {isa = PBXVariantGroup; children = (A57400720000000000000000); name = InfoPlist.strings; sourceTree = "<group>"; };
+		A57400730000000000000000 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400710000000000000000; };
+		A57400820000000000000000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Crlf.strings; sourceTree = "<group>"; };
+		A57400810000000000000000 /* Crlf.strings */ = {isa = PBXVariantGroup; children = (A57400820000000000000000); name = Crlf.strings; sourceTree = "<group>"; };
+		A57400830000000000000000 /* Crlf.strings in Resources */ = {isa = PBXBuildFile; fileRef = A57400810000000000000000; };
+		A57400FA0000000000000000 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A57400F30000000000000000 /* Strings.bundle */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Strings.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
+		A57400F10000000000000000 = {isa = PBXGroup; children = (A57400FA0000000000000000, A57400010000000000000000, A57400110000000000000000, A57400210000000000000000, A57400310000000000000000, A57400410000000000000000, A57400510000000000000000, A57400610000000000000000, A57400710000000000000000, A57400810000000000000000, A57400F20000000000000000); sourceTree = "<group>"; };
+		A57400F20000000000000000 /* Products */ = {isa = PBXGroup; children = (A57400F30000000000000000); name = Products; sourceTree = "<group>"; };
+		A57400F50000000000000000 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A57400030000000000000000, A57400130000000000000000, A57400230000000000000000, A57400330000000000000000, A57400430000000000000000, A57400530000000000000000, A57400630000000000000000, A57400730000000000000000, A57400830000000000000000); runOnlyForDeploymentPostprocessing = 0; };
+		A57400F40000000000000000 /* Strings */ = {isa = PBXNativeTarget; buildConfigurationList = A57400F70000000000000000; buildPhases = (A57400F50000000000000000); buildRules = (); dependencies = (); name = Strings; productName = Strings; productReference = A57400F30000000000000000; productType = "com.apple.product-type.bundle"; };
+		A57400F00000000000000000 /* Project object */ = {isa = PBXProject; attributes = {LastUpgradeCheck = 1500; }; buildConfigurationList = A57400F60000000000000000; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, de, Base); mainGroup = A57400F10000000000000000; productRefGroup = A57400F20000000000000000; projectDirPath = ""; projectRoot = ""; targets = (A57400F40000000000000000); };
+		A57400F80000000000000000 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 13.0; }; name = Debug; };
+		A57400F90000000000000000 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {INFOPLIST_FILE = Info.plist; PRODUCT_BUNDLE_IDENTIFIER = dev.inix.strings; PRODUCT_NAME = "$(TARGET_NAME)"; WRAPPER_EXTENSION = bundle; CODE_SIGNING_ALLOWED = NO; }; name = Debug; };
+		A57400F60000000000000000 = {isa = XCConfigurationList; buildConfigurations = (A57400F80000000000000000); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A57400F70000000000000000 = {isa = XCConfigurationList; buildConfigurations = (A57400F90000000000000000); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+	};
+	rootObject = A57400F00000000000000000 /* Project object */;
+}

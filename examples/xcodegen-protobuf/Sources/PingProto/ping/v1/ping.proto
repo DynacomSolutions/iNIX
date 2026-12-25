@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package ping.v1;
+
+message Ping {
+  uint32 major = 1;
+  uint32 minor = 2;
+  string text = 3;
+}

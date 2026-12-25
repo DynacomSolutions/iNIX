@@ -1,0 +1,43 @@
+base build rc=0 in 53.18 s
+f-BC1 build rc=0 in 50.42 s, 2 TextureConverter runs
+f-BC1 ktx2 ok
+f-BC1 phase ran
+f-BC7 build rc=0 in 51.83 s, 2 TextureConverter runs
+f-BC7 ktx2 ok
+f-BC7 phase ran
+f-ASTC4x4 build rc=0 in 51.92 s, 2 TextureConverter runs
+f-ASTC4x4 ktx2 ok
+f-ASTC4x4 phase ran
+f-ASTC6x6 build rc=0 in 53.00 s, 2 TextureConverter runs
+f-ASTC6x6 ktx2 ok
+f-ASTC6x6 phase ran
+f-ASTC8x8 build rc=0 in 52.04 s, 2 TextureConverter runs
+f-ASTC8x8 ktx2 ok
+f-ASTC8x8 phase ran
+f-ETC2_RGB8 build rc=0 in 50.32 s, 2 TextureConverter runs
+f-ETC2_RGB8 ktx2 ok
+f-ETC2_RGB8 phase ran
+incremental-unchanged ok (no TextureConverter run)
+incremental-source ok (tool ran, output changed)
+incremental-format ok (BC7 to ASTC6x6)
+flags ok (one mip level)
+neg-bc7-nvtt ok (exit code 3, no swatch.ktx2)
+macos build rc=0
+macos ktx2 ok (Contents/Resources)
+iossimulator build rc=0
+iossimulator ktx2 ok (.)
+tvos build rc=0
+tvos ktx2 ok (.)
+visionos build rc=0
+visionos ktx2 ok (.)
+neg-guard ok
+neg-nostandin ok
+all 132 wine runs offline ok
+name	format	sources_png_bytes	ktx2_bytes	bundle_bytes	build_seconds	tc_runs
+base	-	0	0	82318	53.18	0
+f-BC1	BC1	21051	8176	90502	50.42	2
+f-BC7	BC7	21051	15488	97814	51.83	2
+f-ASTC4x4	ASTC4x4	21051	15488	97822	51.92	2
+f-ASTC6x6	ASTC6x6	21051	7760	90094	53.00	2
+f-ASTC8x8	ASTC8x8	21051	4928	87262	52.04	2
+f-ETC2_RGB8	ETC2_RGB8	21051	8192	90526	50.32	2

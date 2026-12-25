@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "2600" version = "1.7">
+   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+      <PreActions>
+         <ExecutionAction ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent title = "Record environment" scriptText = "mkdir -p &quot;$OBJROOT&quot;&#10;{ env | sed 's/=.*//' | LC_ALL=C sort | sed 's/^/name /'&#10;  for v in ACTION CONFIGURATION PLATFORM_NAME EFFECTIVE_PLATFORM_NAME SDK_NAME TARGET_NAME PRODUCT_NAME FULL_PRODUCT_NAME WRAPPER_NAME EXECUTABLE_NAME PROJECT_NAME SRCROOT PROJECT_DIR PROJECT_FILE_PATH BUILT_PRODUCTS_DIR OBJROOT SYMROOT TARGET_BUILD_DIR ARCHS SCHEME_NAME SCHEME_ACTION_NAME WORKSPACE_PATH; do eval &quot;printf 'value %s=%s\n' $v \&quot;\${$v-&lt;unset&gt;}\&quot;&quot;; done&#10;  echo &quot;cwd $(pwd)&quot;&#10;} &gt; &quot;$OBJROOT/scheme-pre-env.txt&quot;&#10;" shellToInvoke = "/bin/sh">
+               <EnvironmentBuildable>
+                  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AB0019T00000000000000000" BuildableName = "MultiApp.app" BlueprintName = "MultiApp" ReferencedContainer = "container:Multi.xcodeproj"></BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
+      <PostActions>
+         <ExecutionAction ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent title = "Record environment after build" scriptText = "mkdir -p &quot;$OBJROOT&quot;&#10;{ env | sed 's/=.*//' | LC_ALL=C sort | sed 's/^/name /'&#10;  for v in ACTION CONFIGURATION PLATFORM_NAME EFFECTIVE_PLATFORM_NAME SDK_NAME TARGET_NAME PRODUCT_NAME FULL_PRODUCT_NAME WRAPPER_NAME EXECUTABLE_NAME PROJECT_NAME SRCROOT PROJECT_DIR PROJECT_FILE_PATH BUILT_PRODUCTS_DIR OBJROOT SYMROOT TARGET_BUILD_DIR ARCHS SCHEME_NAME SCHEME_ACTION_NAME WORKSPACE_PATH; do eval &quot;printf 'value %s=%s\n' $v \&quot;\${$v-&lt;unset&gt;}\&quot;&quot;; done&#10;  echo &quot;cwd $(pwd)&quot;&#10;  test -f &quot;$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME/Info.plist&quot; &amp;&amp; echo &quot;product present&quot; || echo &quot;product absent&quot;&#10;} &gt; &quot;$OBJROOT/scheme-post-env.txt&quot;&#10;" shellToInvoke = "/bin/sh">
+               <EnvironmentBuildable>
+                  <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AB0019T00000000000000000" BuildableName = "MultiApp.app" BlueprintName = "MultiApp" ReferencedContainer = "container:Multi.xcodeproj"></BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PostActions>
+      <BuildActionEntries>
+         <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AB0019T00000000000000000" BuildableName = "MultiApp.app" BlueprintName = "MultiApp" ReferencedContainer = "container:Multi.xcodeproj"></BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <LaunchAction buildConfiguration = "Debug" launchStyle = "0" useCustomWorkingDirectory = "NO">
+      <BuildableProductRunnable runnableDebuggingMode = "0">
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "AB0019T00000000000000000" BuildableName = "MultiApp.app" BlueprintName = "MultiApp" ReferencedContainer = "container:Multi.xcodeproj"></BuildableReference>
+      </BuildableProductRunnable>
+   </LaunchAction>
+   <ArchiveAction buildConfiguration = "Release" revealArchiveInOrganizer = "YES"></ArchiveAction>
+</Scheme>

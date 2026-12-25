@@ -1,0 +1,85 @@
+#!/bin/sh
+# 10.INIX-745: the `codesign` Tauri's bundler calls (tauri-macos-sign keychain.rs), on Linux, with rcodesign:
+#   codesign --force -s IDENTITY [--options runtime] [--keychain K] [--entitlements FILE] PATH
+# IDENTITY "-" signs ad hoc, as codesign does. Any other identity needs a certificate file, as rcodesign has no keychain:
+# INIX_CODESIGN_P12 (a .p12) and INIX_CODESIGN_P12_PASSWORD_FILE; it is then signed with that certificate whatever the name says.
+# Also: `codesign --verify [...] PATH` (rcodesign verify) and `codesign -d [...] PATH` (rcodesign print-signature-info).
+# Nested code is not re-signed (rcodesign --shallow), as codesign without --deep; Tauri signs inner code first.
+# 10.INIX-802: rcodesign keeps the entitlements, flags and identifier of an existing signature that the command line does not set, Apple codesign --force
+# starts from nothing. A sign without --entitlements therefore starts from an unsigned copy (inix-unsign.py strips the main executable), so the old
+# entitlements, and with them the old flags and identifier, are not kept. Remaining difference: with --entitlements, rcodesign still keeps old flags (no -o) and identifier (no -i).
+set -eu
+rc=${INIX_RCODESIGN:-rcodesign}
+id=; ident=; flags=; ent=; mode=sign; path=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -s|--sign) id=$2; shift 2 ;;
+    -o|--options) flags=$2; shift 2 ;;
+    --entitlements) ent=$2; shift 2 ;;
+    -i|--identifier) ident=$2; shift 2 ;;
+    --keychain|--prefix) shift 2 ;;
+    -f|--force|--timestamp|--timestamp=*|--deep|--strict|--generate-entitlement-der|-v|--verbose*) shift ;;
+    --verify) mode=verify; shift ;;
+    -d|-dv|-dvv|--display) mode=display; shift ;;
+    -r-|-r) shift ;;
+    -*) echo "codesign (iNIX, rcodesign): option $1 is not served" >&2; exit 2 ;;
+    *) path=$1; shift ;;
+  esac
+done
+[ -n "$path" ] || { echo "codesign (iNIX): no path" >&2; exit 2; }
+# 10.INIX-755: `codesign --verify --deep --strict APP.app` of a bundle: rcodesign verify reads Mach-O files only, so a bundle goes to scripts/signing/adhoc.py
+# (inix-adhoc.py): the main executable's CodeDirectory, the sealed files of CodeResources, the nested code. Ad hoc first, then an identity signature.
+verify_bundle() {
+  here=$(cd "$(dirname "$0")" && pwd -P)
+  [ -f "$here/inix-adhoc.py" ] || { echo "codesign (iNIX): $path is a bundle and inix-adhoc.py is not next to this stand-in" >&2; exit 2; }
+  if out=$(python3 -I "$here/inix-adhoc.py" --rcodesign "$rc" "$path" 2>&1); then echo "$path: valid on disk"; exit 0; fi
+  case $out in
+    *"not ad hoc"*)
+      # an identity signature: adhoc.py checks the hashes and seals only, so rcodesign also checks the CMS signature of the main executable
+      if out2=$(python3 -I "$here/inix-adhoc.py" --identity --rcodesign "$rc" "$path" 2>&1); then
+        exe=
+        if [ -f "$path/Contents/Info.plist" ]; then
+          exe=$(python3 -I -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb")).get("CFBundleExecutable") or "")' "$path/Contents/Info.plist" 2>/dev/null) || exe=
+        fi
+        if [ -n "$exe" ] && [ -f "$path/Contents/MacOS/$exe" ]; then
+          if out2=$("$rc" verify "$path/Contents/MacOS/$exe" 2>&1); then echo "$path: valid on disk"; exit 0; fi
+          out="CMS signature of $exe: $out2"
+        else
+          echo "$path: valid on disk"; exit 0
+        fi
+      else out=$out2; fi ;;
+  esac
+  printf '%s\n' "$path: a sealed resource or signature is invalid or missing: ${out##*REJECT: }" >&2
+  exit 1
+}
+case $mode in
+  verify) if [ -d "$path" ]; then verify_bundle; fi; exec "$rc" verify "$path" ;;
+  display) exec "$rc" print-signature-info "$path" ;;
+esac
+[ -n "$id" ] || { echo "codesign (iNIX): no -s identity" >&2; exit 2; }
+if [ -z "$ent" ]; then
+  here=$(dirname "$0"); target=
+  if [ -f "$path" ]; then target=$path
+  elif [ -d "$path" ]; then
+    plist=; sub=
+    if [ -f "$path/Contents/Info.plist" ]; then plist=$path/Contents/Info.plist; sub=Contents/MacOS/
+    elif [ -f "$path/Info.plist" ]; then plist=$path/Info.plist; fi
+    if [ -n "$plist" ]; then
+      exe=$(python3 -I -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb")).get("CFBundleExecutable") or "")' "$plist" 2>/dev/null) || exe=
+      if [ -n "$exe" ] && [ -f "$path/$sub$exe" ]; then target=$path/$sub$exe; fi
+    fi
+  fi
+  if [ -n "$target" ]; then
+    python3 -I "$here/inix-unsign.py" --lipo "$here/lipo" "$target" || { echo "codesign (iNIX): cannot strip the old signature of $target" >&2; exit 1; }
+  fi
+fi
+set -- sign --shallow
+[ -n "$flags" ] && set -- "$@" --code-signature-flags "$flags"
+[ -n "$ent" ] && set -- "$@" --entitlements-xml-file "$ent"
+[ -n "$ident" ] && set -- "$@" --binary-identifier "$ident"
+if [ "$id" != - ]; then
+  [ -n "${INIX_CODESIGN_P12:-}" ] && [ -n "${INIX_CODESIGN_P12_PASSWORD_FILE:-}" ] || {
+    echo "codesign (iNIX): identity '$id' needs INIX_CODESIGN_P12 and INIX_CODESIGN_P12_PASSWORD_FILE (rcodesign has no keychain); use \"-\" for ad hoc" >&2; exit 2; }
+  set -- "$@" --p12-file "$INIX_CODESIGN_P12" --p12-password-file "$INIX_CODESIGN_P12_PASSWORD_FILE"
+fi
+exec "$rc" "$@" "$path"

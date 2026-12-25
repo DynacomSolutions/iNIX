@@ -1,0 +1,32 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-004",
+  "created_utc": "2026-10-17T05:30:00Z",
+  "host": {"os": "Linux", "arch": "x86_64", "kernel": "7.1.5-arch1-2", "container": "linux/amd64", "apple_build_execution": false},
+  "source": {"repository": "DynacomSolutions/iNIX", "revision": "504609b0000000000000000000000000000000aa", "dirty": false},
+  "tools": [{"name": "clang", "version": "22.1.8", "sha256": "1111111111111111111111111111111111111111111111111111111111111111"}],
+  "inputs": [{
+    "id": "macos-sdk", "kind": "sdk",
+    "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "produced_on": "upstream-download",
+    "provenance": {"origin": "https://example.invalid/CommandLineTools.pkg", "retrieved_utc": "2026-10-16T10:00:00Z", "authenticated": false, "archive_sha256": "3333333333333333333333333333333333333333333333333333333333333333"}
+  }],
+  "commands": [
+    {"id": "c1", "argv": ["clang", "-c", "canary.m"], "exit_code": 0, "started_utc": "2026-10-17T05:20:00Z", "log_sha256": "4444444444444444444444444444444444444444444444444444444444444444", "log_sanitised": true},
+    {"id": "c2", "argv": ["clang", "-c", "canary_bad.m"], "exit_code": 1, "started_utc": "2026-10-17T05:21:00Z", "log_sha256": "5555555555555555555555555555555555555555555555555555555555555555", "log_sanitised": true}
+  ],
+  "outputs": [{"id": "o1", "path": "out/canary.o", "sha256": "6666666666666666666666666666666666666666666666666666666666666666"}],
+  "stages": {
+    "source_inspection": {"status": "not_run", "command_ids": [], "output_ids": [], "reason": "not part of this record"},
+    "compile": {"status": "pass", "command_ids": ["c1"], "output_ids": ["o1"]},
+    "link": {"status": "not_run", "command_ids": [], "output_ids": [], "reason": "compile-only canary"},
+    "resource_processing": {"status": "not_applicable", "command_ids": [], "output_ids": [], "reason": "no resources"},
+    "packaging": {"status": "not_run", "command_ids": [], "output_ids": [], "reason": "compile-only canary"},
+    "signing": {"status": "not_run", "command_ids": [], "output_ids": [], "reason": "compile-only canary"},
+    "runtime": {"status": "unverified", "command_ids": [], "output_ids": [], "reason": "no Apple device available"},
+    "distribution": {"status": "unverified", "command_ids": [], "output_ids": [], "reason": "no distribution identity available"}
+  },
+  "negative_tests": [{"id": "n1", "stage": "compile", "description": "Source using a 27.0 API must fail against SDK 26.0", "command_id": "c2", "expected_failure": "use of undeclared identifier", "result": "pass"}],
+  "coverage": [{"csv_id": "foundation", "platform": "macOS", "assertion": "compile", "result": "pass"}],
+  "conclusion": {"result": "partial", "statement": "Compile passed for one canary. Link, packaging, signing, runtime and distribution are not demonstrated."}
+}

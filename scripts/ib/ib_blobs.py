@@ -1,0 +1,52 @@
+"""Constant binary blobs the AppKit compiler needs (macnib.py). Provenance: docs/research/inix-115-xib-compiler.md."""
+import base64, hashlib, zlib
+
+# NSColorSpace ICC profile of the calibrated gray colour space (4508 bytes), taken from the ibtool 24127 reference
+# Window.storyboardc view nib. ibtool embeds it verbatim in every catalog colour fallback.
+GRAY_ICC_SHA256 = "73d504558e7d03ef4ff2676ba62c7553ee5bd856b45da2d330e33e012ad61fb3"
+GRAY_ICC = zlib.decompress(base64.b64decode(
+    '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'
+    'Ms92Xtm8rvkR83cu0FyQu+DHUkbpytI/FqYtbC6zKJtf9vCLiC92l9PKpeU3F/kv2vIl/qXwy4uLxy5ev/hdBa/ifCWjsqry7RLu'
+    'kvNfeXy17qv3S7OWXlzmvWzzcuJy8fIbK4JW7Fypu7J45cNVE1c1rKavrlj9x5rpa85VjavaslZzrWJtx7qYdY3r7dYvX/92g2BD'
+    'e/WE6r0bzTcu3vhyE2/T1c3Bm+u3WGyp3PLma+HXt7ZGbG2ocaip2kbcVrDtl+2p21u/YX5TV2tWW1n75w7xjo6diTtP1fnU1e0y'
+    '37VsN7pbsbtnz5Q9l78N/bax3q1+616jvZX7wD7FvsffZX53Y3/0/pYDzAP139t/v/Gg/sGKBqShqKHvkOBQR2N645WmqKaWZv/m'
+    'gz+4/7DjsPXh6iOGR5Yd1TxadvT9seJj/cclx3tPZJ942DK95e7JSSevn0o4dfF09OmzZ8LPnGxltR47G3D28Dm/c03nmecPXfC+'
+    '0NDm1XbwR68fD170vthwyedS42Xfy81Xxl85ejXo6olrodfOXGdfv9Ae237lRsqNWzen3Oy4xbvVfVt0+9mdgjsDd+fDi33FfZ37'
+    'VQ/MH9T8a/S/9nZ4dxzpDO1s+ynpp7sPuQ+f/Cz7+W1X2S/UX6oeWT2q6/bsPtwT3nP58eTHXU8kTwZ6y3/V/XXjU6en3/8W/Ftb'
+    '36S+rmfSZ+9/X/Lc9PmOP8b90dIf3//gRd6LgZcVr0xf7XzNfN36Ju3No4FZb0lv1/05+s/md9Hv7r3Pe//+3wkP+GI='))
+assert hashlib.sha256(GRAY_ICC).hexdigest() == GRAY_ICC_SHA256

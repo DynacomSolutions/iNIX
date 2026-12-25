@@ -1,0 +1,879 @@
+{
+ "cells": [
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 391,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__iphoneos.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 392,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__iphoneos.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__iphonesimulator.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__iphonesimulator.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 136,
+   "match": 364,
+   "missing": 0,
+   "refused": {
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SUPPORTED_PLATFORMS": "Mac Catalyst: swift-build appends macosx to the macOS platform's SUPPORTED_PLATFORMS (Settings.swift:1520-1527), which gives 'macosx macosx'; xcodebuild shows 'macosx' once"
+   },
+   "sdk": "maccatalyst",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__dest_macosx__Alamofire_iOS.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 136,
+   "match": 365,
+   "missing": 0,
+   "refused": {
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SUPPORTED_PLATFORMS": "Mac Catalyst: swift-build appends macosx to the macOS platform's SUPPORTED_PLATFORMS (Settings.swift:1520-1527), which gives 'macosx macosx'; xcodebuild shows 'macosx' once"
+   },
+   "sdk": "maccatalyst",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__dest_macosx__Alamofire_iOS.json",
+   "target": "Alamofire iOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 86,
+   "match": 399,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__macosx.json",
+   "target": "Alamofire macOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 86,
+   "match": 400,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__macosx.json",
+   "target": "Alamofire macOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 387,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvos",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__appletvos.json",
+   "target": "Alamofire tvOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 388,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvos",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__appletvos.json",
+   "target": "Alamofire tvOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__appletvsimulator.json",
+   "target": "Alamofire tvOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 386,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__appletvsimulator.json",
+   "target": "Alamofire tvOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchos",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__watchos.json",
+   "target": "Alamofire watchOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_armv7k": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchos",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__watchos.json",
+   "target": "Alamofire watchOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__watchsimulator.json",
+   "target": "Alamofire watchOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 386,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__watchsimulator.json",
+   "target": "Alamofire watchOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 386,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xros",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__xros.json",
+   "target": "Alamofire visionOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 387,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xros",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__xros.json",
+   "target": "Alamofire visionOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xrsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Debug__xrsimulator.json",
+   "target": "Alamofire visionOS",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xrsimulator",
+   "source": "Alamofire__Alamofire.xcodeproj__Release__xrsimulator.json",
+   "target": "Alamofire visionOS",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 390,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Nuke__Nuke.xcodeproj__Debug__iphoneos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 391,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Nuke__Nuke.xcodeproj__Release__iphoneos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Nuke__Nuke.xcodeproj__Debug__iphonesimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Nuke__Nuke.xcodeproj__Release__iphonesimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 87,
+   "match": 398,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "Nuke__Nuke.xcodeproj__Debug__macosx.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 87,
+   "match": 399,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "Nuke__Nuke.xcodeproj__Release__macosx.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 386,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvos",
+   "source": "Nuke__Nuke.xcodeproj__Debug__appletvos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 387,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvos",
+   "source": "Nuke__Nuke.xcodeproj__Release__appletvos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Debug__appletvsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "appletvsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Release__appletvsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 383,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchos",
+   "source": "Nuke__Nuke.xcodeproj__Debug__watchos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64_32": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchos",
+   "source": "Nuke__Nuke.xcodeproj__Release__watchos.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Debug__watchsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "watchsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Release__watchsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 386,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xros",
+   "source": "Nuke__Nuke.xcodeproj__Debug__xros.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 387,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xros",
+   "source": "Nuke__Nuke.xcodeproj__Release__xros.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 89,
+   "match": 384,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xrsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Debug__xrsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 89,
+   "match": 385,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "xrsimulator",
+   "source": "Nuke__Nuke.xcodeproj__Release__xrsimulator.json",
+   "target": "Nuke",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 397,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Debug__iphoneos.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 400,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphoneos",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Release__iphoneos.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 88,
+   "match": 393,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Debug__iphonesimulator.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 88,
+   "match": 396,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "iphonesimulator",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Release__iphonesimulator.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 136,
+   "match": 374,
+   "missing": 0,
+   "refused": {
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)"
+   },
+   "sdk": "maccatalyst",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Debug__dest_macosx__Kingfisher_Demo.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 136,
+   "match": 377,
+   "missing": 0,
+   "refused": {
+    "PACKAGE_TYPE": "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)"
+   },
+   "sdk": "maccatalyst",
+   "source": "Kingfisher__Demo_Kingfisher-Demo.xcodeproj__Release__dest_macosx__Kingfisher_Demo.json",
+   "target": "Kingfisher-Demo",
+   "xcode": 26
+  },
+  {
+   "config": "Debug",
+   "differs": {},
+   "host": 86,
+   "match": 344,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "SwiftyJSON__SwiftyJSON.xcodeproj__Debug__macosx.json",
+   "target": "SwiftLint",
+   "xcode": 26
+  },
+  {
+   "config": "Release",
+   "differs": {},
+   "host": 86,
+   "match": 345,
+   "missing": 0,
+   "refused": {
+    "LINK_FILE_LIST_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LINK_FILE_LIST_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "LM_AUX_CONST_METADATA_LIST_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_arm64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)",
+    "SWIFT_RESPONSE_FILE_PATH_normal_x86_64": "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)"
+   },
+   "sdk": "macosx",
+   "source": "SwiftyJSON__SwiftyJSON.xcodeproj__Release__macosx.json",
+   "target": "SwiftLint",
+   "xcode": 26
+  }
+ ],
+ "totals": {
+  "cells": 46,
+  "compared": 17963,
+  "differs": 0,
+  "host": 4246,
+  "match": 17701,
+  "missing": 0,
+  "missing_settings": [],
+  "refused": 262,
+  "refused_by_reason": {
+   "Mac Catalyst: swift-build appends macosx to the macOS platform's SUPPORTED_PLATFORMS (Settings.swift:1520-1527), which gives 'macosx macosx'; xcodebuild shows 'macosx' once": 2,
+   "set by Xcode's own (closed) build system, not by swift-build 495f7280 (no swift-build spec or code names it)": 44,
+   "set by Xcode's own (closed) build system, not by swift-build 495f7280: per-variant, per-architecture tool files that -showBuildSettings lists (swift-build's script environment leaves them as a FIXME, SWBCore/ShellScript.swift:170-175)": 216
+  }
+ }
+}

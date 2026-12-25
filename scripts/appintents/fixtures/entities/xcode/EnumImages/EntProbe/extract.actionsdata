@@ -1,0 +1,222 @@
+{
+ "actions": {
+  "ShapeIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ShapeIntent",
+   "identifier": "ShapeIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe11ShapeIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11ShapeIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "shape",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Shape"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "Shape"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Shape"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "image": {
+       "systemImageName": {
+        "_0": "circle"
+       }
+      },
+      "imageV2": {
+       "systemImageName": {
+        "_0": "circle"
+       }
+      },
+      "title": {
+       "alternatives": [],
+       "key": "Circle"
+      }
+     },
+     "identifier": "circle"
+    },
+    {
+     "displayRepresentation": {
+      "image": {
+       "systemImageName": {
+        "_0": "square"
+       }
+      },
+      "imageV2": {
+       "systemImageName": {
+        "_0": "square"
+       }
+      },
+      "subtitle": {
+       "alternatives": [],
+       "key": "Four sides"
+      },
+      "title": {
+       "alternatives": [],
+       "key": "Square"
+      }
+     },
+     "identifier": "square"
+    },
+    {
+     "displayRepresentation": {
+      "image": {
+       "imageName": {
+        "_0": "triangle-asset",
+        "displayStyle": 0
+       }
+      },
+      "imageV2": {
+       "imageName": {
+        "_0": "triangle-asset",
+        "displayStyle": 0
+       }
+      },
+      "title": {
+       "alternatives": [],
+       "key": "Triangle"
+      }
+     },
+     "identifier": "triangle"
+    },
+    {
+     "displayRepresentation": {
+      "image": {
+       "imageName": {
+        "_0": "star-asset",
+        "displayStyle": 0
+       }
+      },
+      "imageV2": {
+       "imageName": {
+        "_0": "star-asset",
+        "displayStyle": 0
+       }
+      },
+      "synonyms": [
+       {
+        "alternatives": [],
+        "key": "spark"
+       }
+      ],
+      "title": {
+       "alternatives": [],
+       "key": "Star"
+      }
+     },
+     "identifier": "star"
+    },
+    {
+     "displayRepresentation": {
+      "image": {
+       "imageName": {
+        "_0": "round-asset",
+        "displayStyle": 0
+       }
+      },
+      "imageV2": {
+       "imageName": {
+        "_0": "round-asset",
+        "displayStyle": 0
+       }
+      },
+      "title": {
+       "alternatives": [],
+       "key": "Round"
+      }
+     },
+     "identifier": "round"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Plain"
+      }
+     },
+     "identifier": "plain"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Shape"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.Shape",
+   "identifier": "Shape",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe5ShapeO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

@@ -1,0 +1,324 @@
+=====BEGIN iphonesimulator-unset.txt=====
+rc=0
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = binary
+# copy commands
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Utf16be.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Whitespace.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Utf16le.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Unicode.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Empty.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Crlf.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Bom.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Ascii.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug-iphonesimulator/Strings.bundle/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Ascii.strings --outdir $W/build/Debug-iphonesimulator/Strings.bundle/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Info.plist sha256=e34cd545e303f2ad26e223b99bf3acc4124f851b0c3e843665dd7ac7682e1e65
+./de.lproj/Ascii.strings YnBsaXN0MDDRAQJTa2V5ZgBXAGUAcgB0ACAA5AgLDwAAAAAAAAEBAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAc
+./en.lproj/Ascii.strings YnBsaXN0MDDSAQIDBFNrZXlVcXVvdGVVdmFsdWVYc2F5ICJoaSIIDREXHQAAAAAAAAEBAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAm
+./en.lproj/Bom.strings YnBsaXN0MDDRAQJTYm9tbxAeAFUAVABGAC0AOAAgAHcAaQB0AGgAIABhACAAYgB5AHQAZQAtAG8AcgBkAGUAcgAgAG0AYQByAGsAIADpCAsPAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAE4=
+./en.lproj/Crlf.strings YnBsaXN0MDDSAQIDBFFhUWJRMVEyCA0PERMAAAAAAAABAQAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAFQ==
+./en.lproj/Empty.strings YnBsaXN0MDDQCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ
+./en.lproj/InfoPlist.strings YnBsaXN0MDDRAQJcQ0ZCdW5kbGVOYW1lV1N0cmluZ3MICxgAAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAIA==
+./en.lproj/Unicode.strings YnBsaXN0MDDSAQIDBFVhcnJvd1hncmVldGluZ2EhkmwARwByAPwA3wBlACwAIE4WdUwAINg834kIDRMcHwAAAAAAAAEBAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAA4
+./en.lproj/Utf16be.strings YnBsaXN0MDDRAQJSYmVqAFUAVABGAC0AMQA2AEIARQAgAOkICw4AAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAIw==
+./en.lproj/Utf16le.strings YnBsaXN0MDDRAQJSbGVtAFUAVABGAC0AMQA2AEwARQAgAOkAINg834kICw4AAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAKQ==
+./en.lproj/Whitespace.strings YnBsaXN0MDDQCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ
+
+=====END iphonesimulator-unset.txt=====
+=====BEGIN macosx-UTF-16.txt=====
+rc=0
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-16
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-16
+# copy commands
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Utf16be.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Whitespace.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Utf16le.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Unicode.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename InfoPlist.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Empty.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Crlf.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Bom.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Contents/Info.plist sha256=eecec514e60246395e70a0bf0c4bc84b9b1aebf82329a62e3632db0fcb465bd1
+./Contents/Resources/de.lproj/Ascii.strings //4iAGsAZQB5ACIAIAA9ACAAIgBXAGUAcgB0ACAA5AAiADsACgA=
+./Contents/Resources/en.lproj/Ascii.strings //4vACoAIABwAGwAYQBpAG4AIABBAFMAQwBJAEkAIAAqAC8ACgAiAGsAZQB5ACIAIAA9ACAAIgB2AGEAbAB1AGUAIgA7AAoAIgBxAHUAbwB0AGUAIgAgAD0AIAAiAHMAYQB5ACAAXAAiAGgAaQBcACIAIgA7AAoA
+./Contents/Resources/en.lproj/Bom.strings //4iAGIAbwBtACIAIAA9ACAAIgBVAFQARgAtADgAIAB3AGkAdABoACAAYQAgAGIAeQB0AGUALQBvAHIAZABlAHIAIABtAGEAcgBrACAA6QAiADsACgA=
+./Contents/Resources/en.lproj/Crlf.strings //4iAGEAIgAgAD0AIAAiADEAIgA7AA0ACgAiAGIAIgAgAD0AIAAiADIAIgA7AA0ACgA=
+./Contents/Resources/en.lproj/Empty.strings 
+./Contents/Resources/en.lproj/InfoPlist.strings //4iAEMARgBCAHUAbgBkAGwAZQBOAGEAbQBlACIAIAA9ACAAIgBTAHQAcgBpAG4AZwBzACIAOwAKAA==
+./Contents/Resources/en.lproj/Unicode.strings //4vACoAIABVAFQARgAtADgALAAgAG4AbwBuAC0AQQBTAEMASQBJACAAKgAvAAoAIgBnAHIAZQBlAHQAaQBuAGcAIgAgAD0AIAAiAEcAcgD8AN8AZQAsACAAFk5MdSAAPNiJ3yIAOwAKACIAYQByAHIAbwB3ACIAIAA9ACAAIgCSISIAOwAKAA==
+./Contents/Resources/en.lproj/Utf16be.strings //4iAGIAZQAiACAAPQAgACIAVQBUAEYALQAxADYAQgBFACAA6QAiADsACgA=
+./Contents/Resources/en.lproj/Utf16le.strings //4iAGwAZQAiACAAPQAgACIAVQBUAEYALQAxADYATABFACAA6QAgADzYid8iADsACgA=
+./Contents/Resources/en.lproj/Whitespace.strings //4KACAAIAAKAA==
+
+=====END macosx-UTF-16.txt=====
+=====BEGIN macosx-UTF-32.txt=====
+rc=0
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-32
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-32
+# copy commands
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Utf16le.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Utf16be.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Whitespace.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Unicode.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename InfoPlist.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Empty.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Crlf.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Bom.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-32 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Contents/Info.plist sha256=eecec514e60246395e70a0bf0c4bc84b9b1aebf82329a62e3632db0fcb465bd1
+./Contents/Resources/de.lproj/Ascii.strings //4AACIAAABrAAAAZQAAAHkAAAAiAAAAIAAAAD0AAAAgAAAAIgAAAFcAAABlAAAAcgAAAHQAAAAgAAAA5AAAACIAAAA7AAAACgAAAA==
+./Contents/Resources/en.lproj/Ascii.strings //4AAC8AAAAqAAAAIAAAAHAAAABsAAAAYQAAAGkAAABuAAAAIAAAAEEAAABTAAAAQwAAAEkAAABJAAAAIAAAACoAAAAvAAAACgAAACIAAABrAAAAZQAAAHkAAAAiAAAAIAAAAD0AAAAgAAAAIgAAAHYAAABhAAAAbAAAAHUAAABlAAAAIgAAADsAAAAKAAAAIgAAAHEAAAB1AAAAbwAAAHQAAABlAAAAIgAAACAAAAA9AAAAIAAAACIAAABzAAAAYQAAAHkAAAAgAAAAXAAAACIAAABoAAAAaQAAAFwAAAAiAAAAIgAAADsAAAAKAAAA
+./Contents/Resources/en.lproj/Bom.strings //4AACIAAABiAAAAbwAAAG0AAAAiAAAAIAAAAD0AAAAgAAAAIgAAAFUAAABUAAAARgAAAC0AAAA4AAAAIAAAAHcAAABpAAAAdAAAAGgAAAAgAAAAYQAAACAAAABiAAAAeQAAAHQAAABlAAAALQAAAG8AAAByAAAAZAAAAGUAAAByAAAAIAAAAG0AAABhAAAAcgAAAGsAAAAgAAAA6QAAACIAAAA7AAAACgAAAA==
+./Contents/Resources/en.lproj/Crlf.strings //4AACIAAABhAAAAIgAAACAAAAA9AAAAIAAAACIAAAAxAAAAIgAAADsAAAANAAAACgAAACIAAABiAAAAIgAAACAAAAA9AAAAIAAAACIAAAAyAAAAIgAAADsAAAANAAAACgAAAA==
+./Contents/Resources/en.lproj/Empty.strings 
+./Contents/Resources/en.lproj/InfoPlist.strings //4AACIAAABDAAAARgAAAEIAAAB1AAAAbgAAAGQAAABsAAAAZQAAAE4AAABhAAAAbQAAAGUAAAAiAAAAIAAAAD0AAAAgAAAAIgAAAFMAAAB0AAAAcgAAAGkAAABuAAAAZwAAAHMAAAAiAAAAOwAAAAoAAAA=
+./Contents/Resources/en.lproj/Unicode.strings //4AAC8AAAAqAAAAIAAAAFUAAABUAAAARgAAAC0AAAA4AAAALAAAACAAAABuAAAAbwAAAG4AAAAtAAAAQQAAAFMAAABDAAAASQAAAEkAAAAgAAAAKgAAAC8AAAAKAAAAIgAAAGcAAAByAAAAZQAAAGUAAAB0AAAAaQAAAG4AAABnAAAAIgAAACAAAAA9AAAAIAAAACIAAABHAAAAcgAAAPwAAADfAAAAZQAAACwAAAAgAAAAFk4AAEx1AAAgAAAAifMBACIAAAA7AAAACgAAACIAAABhAAAAcgAAAHIAAABvAAAAdwAAACIAAAAgAAAAPQAAACAAAAAiAAAAkiEAACIAAAA7AAAACgAAAA==
+./Contents/Resources/en.lproj/Utf16be.strings //4AACIAAABiAAAAZQAAACIAAAAgAAAAPQAAACAAAAAiAAAAVQAAAFQAAABGAAAALQAAADEAAAA2AAAAQgAAAEUAAAAgAAAA6QAAACIAAAA7AAAACgAAAA==
+./Contents/Resources/en.lproj/Utf16le.strings //4AACIAAABsAAAAZQAAACIAAAAgAAAAPQAAACAAAAAiAAAAVQAAAFQAAABGAAAALQAAADEAAAA2AAAATAAAAEUAAAAgAAAA6QAAACAAAACJ8wEAIgAAADsAAAAKAAAA
+./Contents/Resources/en.lproj/Whitespace.strings //4AAAoAAAAgAAAAIAAAAAoAAAA=
+
+=====END macosx-UTF-32.txt=====
+=====BEGIN macosx-UTF-8.txt=====
+rc=0
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-8
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-8
+# copy commands
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Utf16le.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Whitespace.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Utf16be.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Unicode.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename InfoPlist.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Empty.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Crlf.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Bom.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-8 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Contents/Info.plist sha256=eecec514e60246395e70a0bf0c4bc84b9b1aebf82329a62e3632db0fcb465bd1
+./Contents/Resources/de.lproj/Ascii.strings ImtleSIgPSAiV2VydCDDpCI7Cg==
+./Contents/Resources/en.lproj/Ascii.strings LyogcGxhaW4gQVNDSUkgKi8KImtleSIgPSAidmFsdWUiOwoicXVvdGUiID0gInNheSBcImhpXCIiOwo=
+./Contents/Resources/en.lproj/Bom.strings ImJvbSIgPSAiVVRGLTggd2l0aCBhIGJ5dGUtb3JkZXIgbWFyayDDqSI7Cg==
+./Contents/Resources/en.lproj/Crlf.strings ImEiID0gIjEiOw0KImIiID0gIjIiOw0K
+./Contents/Resources/en.lproj/Empty.strings 
+./Contents/Resources/en.lproj/InfoPlist.strings IkNGQnVuZGxlTmFtZSIgPSAiU3RyaW5ncyI7Cg==
+./Contents/Resources/en.lproj/Unicode.strings LyogVVRGLTgsIG5vbi1BU0NJSSAqLwoiZ3JlZXRpbmciID0gIkdyw7zDn2UsIOS4lueVjCDwn46JIjsKImFycm93IiA9ICLihpIiOwo=
+./Contents/Resources/en.lproj/Utf16be.strings ImJlIiA9ICJVVEYtMTZCRSDDqSI7Cg==
+./Contents/Resources/en.lproj/Utf16le.strings ImxlIiA9ICJVVEYtMTZMRSDDqSDwn46JIjsK
+./Contents/Resources/en.lproj/Whitespace.strings CiAgCg==
+
+=====END macosx-UTF-8.txt=====
+=====BEGIN macosx-binary.txt=====
+rc=0
+    STRINGS_FILE_OUTPUT_ENCODING = binary
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = binary
+# copy commands
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Utf16le.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Whitespace.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Utf16be.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Unicode.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename InfoPlist.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Empty.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Crlf.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Bom.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding binary --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Contents/Info.plist sha256=eecec514e60246395e70a0bf0c4bc84b9b1aebf82329a62e3632db0fcb465bd1
+./Contents/Resources/de.lproj/Ascii.strings YnBsaXN0MDDRAQJTa2V5ZgBXAGUAcgB0ACAA5AgLDwAAAAAAAAEBAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAc
+./Contents/Resources/en.lproj/Ascii.strings YnBsaXN0MDDSAQIDBFNrZXlVcXVvdGVVdmFsdWVYc2F5ICJoaSIIDREXHQAAAAAAAAEBAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAm
+./Contents/Resources/en.lproj/Bom.strings YnBsaXN0MDDRAQJTYm9tbxAeAFUAVABGAC0AOAAgAHcAaQB0AGgAIABhACAAYgB5AHQAZQAtAG8AcgBkAGUAcgAgAG0AYQByAGsAIADpCAsPAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAE4=
+./Contents/Resources/en.lproj/Crlf.strings YnBsaXN0MDDSAQIDBFFhUWJRMVEyCA0PERMAAAAAAAABAQAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAFQ==
+./Contents/Resources/en.lproj/Empty.strings YnBsaXN0MDDQCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ
+./Contents/Resources/en.lproj/InfoPlist.strings YnBsaXN0MDDRAQJcQ0ZCdW5kbGVOYW1lV1N0cmluZ3MICxgAAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAIA==
+./Contents/Resources/en.lproj/Unicode.strings YnBsaXN0MDDSAQIDBFVhcnJvd1hncmVldGluZ2EhkmwARwByAPwA3wBlACwAIE4WdUwAINg834kIDRMcHwAAAAAAAAEBAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAA4
+./Contents/Resources/en.lproj/Utf16be.strings YnBsaXN0MDDRAQJSYmVqAFUAVABGAC0AMQA2AEIARQAgAOkICw4AAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAIw==
+./Contents/Resources/en.lproj/Utf16le.strings YnBsaXN0MDDRAQJSbGVtAFUAVABGAC0AMQA2AEwARQAgAOkAINg834kICw4AAAAAAAABAQAAAAAAAAADAAAAAAAAAAAAAAAAAAAAKQ==
+./Contents/Resources/en.lproj/Whitespace.strings YnBsaXN0MDDQCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ
+
+=====END macosx-binary.txt=====
+=====BEGIN macosx-unset.txt=====
+rc=0
+    STRINGS_FILE_INFOPLIST_RENAME = YES
+    STRINGS_FILE_OUTPUT_ENCODING = UTF-16
+# copy commands
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Whitespace.strings $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Whitespace.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Whitespace.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16be.strings $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Utf16be.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16be.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Utf16le.strings $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Utf16le.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Utf16le.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Unicode.strings $REPO/examples/strings-fixtures/en.lproj/Unicode.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Unicode.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Unicode.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/InfoPlist.strings $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename InfoPlist.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Empty.strings $REPO/examples/strings-fixtures/en.lproj/Empty.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Empty.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Empty.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Crlf.strings $REPO/examples/strings-fixtures/en.lproj/Crlf.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Crlf.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Crlf.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Bom.strings $REPO/examples/strings-fixtures/en.lproj/Bom.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Bom.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Bom.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj/Ascii.strings $REPO/examples/strings-fixtures/en.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/en.lproj -- $REPO/examples/strings-fixtures/en.lproj/Ascii.strings
+CopyStringsFile $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj/Ascii.strings $REPO/examples/strings-fixtures/de.lproj/Ascii.strings (in target 'Strings' from project 'Strings')
+    builtin-copyStrings --validate --outputencoding UTF-16 --outfilename Ascii.strings --outdir $W/build/Debug/Strings.bundle/Contents/Resources/de.lproj -- $REPO/examples/strings-fixtures/de.lproj/Ascii.strings
+# notes
+$REPO/examples/strings-fixtures/de.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Ascii.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Bom.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Crlf.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/InfoPlist.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Unicode.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16be.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Utf16le.strings:1:1: note: detected encoding of input file as Unicode (UTF-16) (in target 'Strings' from project 'Strings')
+$REPO/examples/strings-fixtures/en.lproj/Whitespace.strings:1:1: note: detected encoding of input file as Unicode (UTF-8) (in target 'Strings' from project 'Strings')
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Strings' from project 'Strings')
+# files
+./Contents/Info.plist sha256=eecec514e60246395e70a0bf0c4bc84b9b1aebf82329a62e3632db0fcb465bd1
+./Contents/Resources/de.lproj/Ascii.strings //4iAGsAZQB5ACIAIAA9ACAAIgBXAGUAcgB0ACAA5AAiADsACgA=
+./Contents/Resources/en.lproj/Ascii.strings //4vACoAIABwAGwAYQBpAG4AIABBAFMAQwBJAEkAIAAqAC8ACgAiAGsAZQB5ACIAIAA9ACAAIgB2AGEAbAB1AGUAIgA7AAoAIgBxAHUAbwB0AGUAIgAgAD0AIAAiAHMAYQB5ACAAXAAiAGgAaQBcACIAIgA7AAoA
+./Contents/Resources/en.lproj/Bom.strings //4iAGIAbwBtACIAIAA9ACAAIgBVAFQARgAtADgAIAB3AGkAdABoACAAYQAgAGIAeQB0AGUALQBvAHIAZABlAHIAIABtAGEAcgBrACAA6QAiADsACgA=
+./Contents/Resources/en.lproj/Crlf.strings //4iAGEAIgAgAD0AIAAiADEAIgA7AA0ACgAiAGIAIgAgAD0AIAAiADIAIgA7AA0ACgA=
+./Contents/Resources/en.lproj/Empty.strings 
+./Contents/Resources/en.lproj/InfoPlist.strings //4iAEMARgBCAHUAbgBkAGwAZQBOAGEAbQBlACIAIAA9ACAAIgBTAHQAcgBpAG4AZwBzACIAOwAKAA==
+./Contents/Resources/en.lproj/Unicode.strings //4vACoAIABVAFQARgAtADgALAAgAG4AbwBuAC0AQQBTAEMASQBJACAAKgAvAAoAIgBnAHIAZQBlAHQAaQBuAGcAIgAgAD0AIAAiAEcAcgD8AN8AZQAsACAAFk5MdSAAPNiJ3yIAOwAKACIAYQByAHIAbwB3ACIAIAA9ACAAIgCSISIAOwAKAA==
+./Contents/Resources/en.lproj/Utf16be.strings //4iAGIAZQAiACAAPQAgACIAVQBUAEYALQAxADYAQgBFACAA6QAiADsACgA=
+./Contents/Resources/en.lproj/Utf16le.strings //4iAGwAZQAiACAAPQAgACIAVQBUAEYALQAxADYATABFACAA6QAgADzYid8iADsACgA=
+./Contents/Resources/en.lproj/Whitespace.strings //4KACAAIAAKAA==
+
+=====END macosx-unset.txt=====
+=====BEGIN xcodebuild-version.txt=====
+Xcode 26.0
+Build version 17A324
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+
+=====END xcodebuild-version.txt=====

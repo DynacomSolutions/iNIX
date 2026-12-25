@@ -1,0 +1,257 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-547",
+ "created_utc": "2026-10-29T21:00:49Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "cc0ffdd0b46535c673ffda4a73dee830daa100a5",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "reflection-writer",
+   "kind": "source",
+   "sha256": "38a4a339d2092a8ee47f566bbdbbaf53355b69b266c82a06a668a85be2e4dfd5",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "git index listing of the writer and the oracle script; the Xcode libraries it is compared with are in `oracles` and docs/research/artifacts/inix-547",
+    "retrieved_utc": "2026-10-29T21:00:49Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "bytes-547",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/appletools/bytes_547.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T21:00:49Z",
+   "log_sha256": "300500d7147cd3d185c86033cb64d439d53a0eeccc375ed57dda7a37427aaa69",
+   "log_sanitised": true
+  },
+  {
+   "id": "selftest-547",
+   "argv": [
+    "python3",
+    "scripts/appletools/selftest.py",
+    "Native547"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T21:00:49Z",
+   "log_sha256": "1066cd5c463cccfa57166e690649c417012640d57045c9e4d8ce34ec330aa2b6",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "bytes-547-log",
+   "path": "docs/research/artifacts/inix-547/bytes-547.txt",
+   "sha256": "300500d7147cd3d185c86033cb64d439d53a0eeccc375ed57dda7a37427aaa69"
+  },
+  {
+   "id": "selftest-547-log",
+   "path": "docs/research/artifacts/inix-547/selftest-547.txt",
+   "sha256": "1066cd5c463cccfa57166e690649c417012640d57045c9e4d8ce34ec330aa2b6"
+  },
+  {
+   "id": "log-40935980125",
+   "path": "docs/research/artifacts/inix-547/log-x26-40935980125.txt",
+   "sha256": "768f5fae74f6e6fc654e741412f0f94e9730c9da5e5d9204e810dd4cecb7b10f"
+  },
+  {
+   "id": "log-40931693439",
+   "path": "docs/research/artifacts/inix-547/log-x27-40931693439.txt",
+   "sha256": "11242e997b2db60abcc9508fed6209bb8fa6fdc5664bc28870b3b46506cd114c"
+  },
+  {
+   "id": "log-40937790287",
+   "path": "docs/research/artifacts/inix-547/log-toolchain-40937790287.txt",
+   "sha256": "31221a8468d34be9f7fe136633492fe198d1e76cf11318a2185da3e738533347"
+  },
+  {
+   "id": "log-40947512886",
+   "path": "docs/research/artifacts/inix-547/log-sha-40947512886.txt",
+   "sha256": "b9d1ee2e10870ecd2a4e5f9a0042346bdbb379325f4e680c47b2e0b52b5ca06f"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the format was read from the oracle libraries"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source compiled for Apple targets"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no link in this row"
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "bytes-547",
+    "selftest-547"
+   ],
+   "output_ids": [
+    "bytes-547-log",
+    "selftest-547-log"
+   ],
+   "reason": "default.metallib: the 70 libraries of the 532 corpus are byte-equal to `metal -o` on Xcode 26.0 and 27.0 from MSL source, and the reflection of all 566 functions of 248 oracle libraries is byte-equal; the 16 byte library UUID is computed from the SHA-256 calls of air-lld that an interposer logged on the Mac"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no bundle assembled"
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing"
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not run"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution"
+  }
+ },
+ "negative_tests": [],
+ "coverage": [
+  {
+   "csv_id": "metal",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40935980125",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/metal-wine/oracle547.sh",
+     "version": "Xcode 26.0, Metal toolchain from xcodebuild -downloadComponent MetalToolchain"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-547/log-x26-40935980125.txt",
+     "sha256": "768f5fae74f6e6fc654e741412f0f94e9730c9da5e5d9204e810dd4cecb7b10f"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40931693439",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/metal-wine/oracle547.sh",
+     "version": "Xcode 27.0, Metal toolchain from xcodebuild -downloadComponent MetalToolchain"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-547/log-x27-40931693439.txt",
+     "sha256": "11242e997b2db60abcc9508fed6209bb8fa6fdc5664bc28870b3b46506cd114c"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40937790287",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/metal-wine/oracle547_bin.sh",
+     "version": "Xcode 26.0, Metal toolchain from xcodebuild -downloadComponent MetalToolchain"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-547/log-toolchain-40937790287.txt",
+     "sha256": "31221a8468d34be9f7fe136633492fe198d1e76cf11318a2185da3e738533347"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40947512886",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/metal-wine/oracle547_sha.sh",
+     "version": "Xcode 26.0, Metal toolchain from xcodebuild -downloadComponent MetalToolchain"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-547/log-sha-40947512886.txt",
+     "sha256": "b9d1ee2e10870ecd2a4e5f9a0042346bdbb379325f4e680c47b2e0b52b5ca06f"
+    }
+   ]
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Reflection section (RBUF, RFLT, VATT, VATY, LAYR, HDYN, RLST) and the UUID of the driver library written without Apple tools, byte-equal on 248 oracle libraries of Xcode 26.0 and 27.0. icns resampler: model pinned to premultiplied linear-light Lanczos-3 with clamped edges, 90 to 98 percent of the pixels equal and never more than 2 levels off on the structured probes (7 on noise); scaled entries are refused unless INIX_ICNS_APPROXIMATE=1. See docs/research/inix-547-reflection-and-icns.md."
+ }
+}

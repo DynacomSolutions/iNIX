@@ -1,0 +1,26 @@
+== notarised hdiutil attach ==
+Checksumming Driver Descriptor Map (DDM : 0)…
+     Driver Descriptor Map (DDM : 0): verified   CRC32 $6A56B9FF
+Checksumming Apple (Apple_partition_map : 1)…
+     Apple (Apple_partition_map : 1): verified   CRC32 $3C75E4B6
+Checksumming Macintosh (Apple_Driver_ATAPI : 2)…
+  Macintosh (Apple_Driver_ATAPI : 2): verified   CRC32 $C71C0011
+Checksumming Mac_OS_X (Apple_HFS : 3)…
+            Mac_OS_X (Apple_HFS : 3): verified   CRC32 $DCDEFBE2
+Checksumming  (Apple_Free : 4)…
+                    (Apple_Free : 4): verified   CRC32 $00000000
+verified   CRC32 $47146623
+/dev/diskN          	Apple_partition_scheme         	
+/dev/diskNs1        	Apple_partition_map            	
+/dev/diskNs2        	Apple_Driver_ATAPI             	
+/dev/diskNs3        	Apple_HFS                      	$W/mnt
+exit: 0
+== notarised launch from dmg ==
+notarised launch from dmg: ALIVE after 5 s
+notarised launch from dmg: exit after SIGTERM 143
+exit: 0
+== notarised launch from dmg output ==
+exit: 0
+== notarised detach ==
+"diskN" ejected.
+exit: 0

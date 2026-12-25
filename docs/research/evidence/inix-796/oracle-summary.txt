@@ -1,0 +1,52 @@
+# run 44834056564
+os: ProductName:		macOS
+os: ProductVersion:		26.5
+session: user=admin
+session: manager=Background
+session: console=admin
+session: 369 Finder
+session: 162 WindowServer
+verify: hdiutil: verify: checksum of "scripts/distribute/fixtures/layout796.dmg" is VALID
+fsck: ** /dev/rdisk8s3 (NO WRITE)
+fsck: ** Checking non-journaled HFS Plus Volume.
+fsck: ** Checking extents overflow file.
+fsck: ** Checking catalog file.
+fsck: ** Checking multi-linked files.
+fsck: ** Checking catalog hierarchy.
+fsck: ** Checking extended attributes file.
+fsck: ** Checking volume bitmap.
+fsck: ** Checking volume information.
+fsck: ** The volume LayoutDemo appears to be OK.
+attach exit: 0
+open exit: 0
+windows: 7 finder, 29 total
+window pick: 37
+shot full: 1 could not create image from display
+shot window: 1 could not create image from window
+finder: blocked (exit 142, no Automation grant for Finder)
+# run 44834063767
+os: ProductName:		macOS
+os: ProductVersion:		26.5
+session: user=admin
+session: manager=Background
+session: console=admin
+session: 374 Finder
+session: 162 WindowServer
+verify: hdiutil: verify: checksum of "scripts/distribute/fixtures/layout796.dmg" is VALID
+fsck: ** /dev/rdisk16s3 (NO WRITE)
+fsck: ** Checking non-journaled HFS Plus Volume.
+fsck: ** Checking extents overflow file.
+fsck: ** Checking catalog file.
+fsck: ** Checking multi-linked files.
+fsck: ** Checking catalog hierarchy.
+fsck: ** Checking extended attributes file.
+fsck: ** Checking volume bitmap.
+fsck: ** Checking volume information.
+fsck: ** The volume LayoutDemo appears to be OK.
+attach exit: 0
+open exit: 0
+windows: 7 finder, 29 total
+window pick: 37
+shot full: 1 could not create image from display
+shot window: 1 could not create image from window
+finder: blocked (exit 142, no Automation grant for Finder)

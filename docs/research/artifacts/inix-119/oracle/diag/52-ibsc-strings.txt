@@ -1,0 +1,43 @@
++ bash -c D=$(xcode-select -p); for f in $(xcrun -f ibtool) $(find "$D/.." -maxdepth 6 \( -name "IBFoundation*" -o -name "IBAutolayoutFoundation*" -o -name "IBCocoaTouchToolFoundation*" -o -name "IDEInterfaceBuilder*" -o -name "IBDocuments*" -o -name "IBToolsCore*" -o -name "IBAgent*" -o -name "ibtool*" \) -type f 2>/dev/null | head -60); do printf "== %s\n" "$f"; strings -a "$f" 2>/dev/null | grep -o -E "IBSC_[A-Za-z0-9_]+|IB_[A-Z_]{6,}" | sort -u | head -50; done
+== /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/ibtool
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Developer/usr/bin/ibtool
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Developer/usr/bin/ibtool3
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Developer/usr/bin/ibtoold
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Developer/usr/share/man/man1/ibtool.1
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation
+IB_LAYOUT_RULE_PATHS
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaIntegration.framework/Versions/A/IDEInterfaceBuilderCocoaIntegration
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaIntegration.framework/Versions/A/Resources/IDEInterfaceBuilderCocoaIntegration.ibsearchdata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaIntegration.framework/Versions/A/Resources/IDEInterfaceBuilderCocoaIntegration.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/IDEInterfaceBuilderCocoaTouchIntegration
+IB_DOCUMENT_COMPILATION_MODE
+IB_IS_USING_BOOTED_SIMDEVICE
+IB_USE_IOSURFACES
+IB_USE_RENDER_SERVER
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderCocoaTouchIntegration.framework/Versions/A/Resources/IDEInterfaceBuilderCocoaTouchIntegration.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderDFRSupport.ideplugin/Contents/MacOS/IDEInterfaceBuilderDFRSupport
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderDFRSupport.ideplugin/Contents/Resources/IDEInterfaceBuilderDFRSupport.classdescriptions
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderDFRSupport.ideplugin/Contents/Resources/IDEInterfaceBuilderDFRSupport.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderDFRSupport.ideplugin/Contents/Resources/IDEInterfaceBuilderDFRSupportLibrary.nib
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderEditorDFRSupport.ideplugin/Contents/MacOS/IDEInterfaceBuilderEditorDFRSupport
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderEditorDFRSupport.ideplugin/Contents/Resources/IDEInterfaceBuilderEditorDFRSupport.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSIntegration.ideplugin/Contents/MacOS/IDEInterfaceBuilderiOSIntegration
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSIntegration.ideplugin/Contents/Resources/IDEInterfaceBuilderiOSIntegration.ibsearchdata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSIntegration.ideplugin/Contents/Resources/IDEInterfaceBuilderiOSIntegration.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSMacIntegration.ideplugin/Contents/MacOS/IDEInterfaceBuilderiOSMacIntegration
+IB_RENDER_MODE_IDIOM
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderiOSMacIntegration.ideplugin/Contents/Resources/IDEInterfaceBuilderiOSMacIntegration.xcplugindata
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit
+IB_AUTO_ATTACH_ENABLED
+IB_AUTO_ATTACH_HOST_XCODE_PID
+IB_AUTO_ATTACH_PIPE_NAME
+IB_DESIGNABLE
+IB_SCALE_FACTOR
+IB_THREAD_NAME
+IB_TRAP_PLATFORM_TOOL_FOR_SECONDS
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/Resources/IDEInterfaceBuilderKit.xcplugindata
+IB_AUTO_ATTACH_ENABLED_
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../SharedFrameworks/Localization.framework/Versions/A/Resources/ibtool_export_html.plist
+== /Volumes/Xcode/Xcode.app/Contents/Developer/../SharedFrameworks/Localization.framework/Versions/A/Resources/ibtool_export_rtf.plist
+exit=0

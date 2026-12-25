@@ -1,0 +1,21 @@
+coremlc Bias rc=0 33s EQ
+coremlc DeepMixed rc=0 4s EQ
+coremlc Deep rc=0 3s EQ
+coremlc DeepNoBias rc=0 6s EQ
+coremlc NoBias rc=0 6s EQ
+coremlc Odd rc=0 9s EQ
+coremlc Tall rc=0 7s EQ
+coremlc Wide rc=0 7s EQ
+mapc MapBare rc=0 30s EQ
+mapc MapEmpty rc=0 23s EQ
+mapc MapType0 rc=0 11s EQ
+mapc MapType1 rc=0 10s EQ
+mapc MapType2 rc=0 15s EQ
+TextureConverter conv-base rc=0 2s EQ
+TextureConverter cmp-BC7 rc=0 9s EQ
+TextureConverter cmp-ASTC4x4 rc=0 3s EQ
+TextureConverter cmp-ASTC4x4_HDR-hdr rc=0 3s EQ
+ibtool ios BadgeView rc=0 95s EQ
+ibtool ios Buttons rc=0 72s EQ
+ibtool ios Cells rc=0 70s EQ
+DONE

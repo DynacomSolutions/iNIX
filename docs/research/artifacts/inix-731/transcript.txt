@@ -1,0 +1,28 @@
+== spctl assess (setup) ==
+$W/mnt/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== log show syspolicyd ==
+Df syspolicyd[758978:b94c2] [com.apple.network:path] nw_path_evaluator_start [00000000-0000-0000-0000-000000000000 Hostname#edea3472:0 generic, attribution: developer]
+A  syspolicyd[758978:b94c2] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b965c] (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[758978:b965e] [com.apple.syspolicy.kext:default] Starting kext evaluation queue.
+Df syspolicyd[758978:b94c2] [com.apple.syspolicy.exec:default] Global YARA scan aggregation: enabled
+Df syspolicyd[758978:b94c2] [com.apple.syspolicy.exec:default] GK Migration Compatibility Date: Tue Aug 18 16:09:56 2026
+Df syspolicyd[758978:b94c2] [com.apple.syspolicy.exec:default] GK Skip Seen Software: ENABLED
+Df syspolicyd[758978:b960d] [com.apple.syspolicy.exec:default] GK Is MDM System: 0
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[758978:b9865] [com.apple.securityd:SecError] Error checking with notarization daemon: 51
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[758978:b9865] [com.apple.securityd:SecError] Error checking with notarization daemon: 3
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[758978:b9865] (Security) SecTrustEvaluateIfNecessary
+exit: 0

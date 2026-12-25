@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+if [ -f scripts/ci/check_oss_hygiene.py ]; then
+  python3 -I scripts/ci/check_oss_hygiene.py --staged
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner --redact
+else
+  echo "warning: gitleaks is not installed; skipping staged secret scan" >&2
+fi

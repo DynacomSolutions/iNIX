@@ -1,0 +1,18 @@
+iphoneos  1895  1894 bash scripts/metal-wine/texture_actool_trace_mac.sh <runner-workspace>/examples/texture-fixtures <runner-workspace>/out
+iphoneos  1933  1895 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform iphoneos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/o
+iphoneos  1933  1895 xcrun actool --output-format human-readable-text --notices --warnings --errors --platform iphoneos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-iphoneos --output-partial-info-plist /Users
+iphoneos  1938  1933 sh -c /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find actool 2> /dev/null
+iphoneos  1939  1938 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find actool
+iphoneos  2419  2019 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-2019/IB/1B2E6D3B-3549-4F69-BCBB-E69F69A8310B.HostToRemote --remoteT
+macosx  2612  1895 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform macosx --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-m
+macosx  2617  2019 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-2019/IB/F9D01AB5-D160-4194-8735-5A2C10DAC6C4.HostToRemote --remoteToH
+appletvos  2770  1895 (actool)
+appletvos  2770  1895 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform appletvos --minimum-deployment-target 17.0 --compile <runner-workspace>/out
+appletvos  2775  2019 (AssetCatalogAgen)
+appletvos  2775  2019 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-2019/IB/700F9BA1-CB46-40CD-9B69-2BFF5305D4CD.HostToRemote --remote
+xros  2924  1895 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform xros --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-xros 
+xros  2930  2019 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-2019/IB/7D0DA43A-9EC8-41C5-AF4C-F893AD0DEBDC.HostToRemote --remoteToHos
+watchos  3094  1895 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform watchos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out
+watchos  3101  2019 (AssetCatalogAgen)
+watchos  3101  2019 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-2019/IB/486AF3C9-8421-4E8F-8CF2-FB264B6AB88E.HostToRemote --remoteTo
+

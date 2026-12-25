@@ -1,0 +1,189 @@
+{
+ "entities": {
+  "AlphaEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "OracleApp.AlphaEntityQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Alpha"
+   },
+   "effectiveBundleIdentifiers": [],
+   "entitySyncMetadata": {
+    "entitySyncType": 0
+   },
+   "fullyQualifiedTypeName": "OracleApp.AlphaEntity",
+   "mangledTypeName": "9OracleApp11AlphaEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "AlphaEntity",
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "BetaEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "OracleApp.BetaEntityQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Beta"
+   },
+   "effectiveBundleIdentifiers": [],
+   "entitySyncMetadata": {
+    "entitySyncType": 0
+   },
+   "fullyQualifiedTypeName": "OracleApp.BetaEntity",
+   "mangledTypeName": "9OracleApp10BetaEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "BetaEntity",
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "One"
+      }
+     },
+     "identifier": "one"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Two"
+      }
+     },
+     "identifier": "two"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Three"
+      }
+     },
+     "identifier": "three"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Four"
+      }
+     },
+     "identifier": "four"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Mode"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "OracleApp.ModeAppEnum",
+   "identifier": "ModeAppEnum",
+   "isSystem": false,
+   "mangledTypeName": "9OracleApp04ModeB4EnumO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "systemProtocolMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "queries": {
+  "AlphaEntityQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 70,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "AlphaEntity",
+   "fullyQualifiedIdentifier": "OracleApp.AlphaEntityQuery",
+   "identifier": "AlphaEntityQuery",
+   "mangledTypeName": "9OracleApp16AlphaEntityQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "AlphaEntityQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "AlphaEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "BetaEntityQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 70,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "BetaEntity",
+   "fullyQualifiedIdentifier": "OracleApp.BetaEntityQuery",
+   "identifier": "BetaEntityQuery",
+   "mangledTypeName": "9OracleApp15BetaEntityQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "BetaEntityQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "BetaEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ }
+}

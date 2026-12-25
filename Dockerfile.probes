@@ -1,0 +1,42 @@
+ARG BASE_IMAGE=ubuntu:24.04
+ARG BASE_IMAGE_DIGEST=sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
+FROM --platform=linux/amd64 ${BASE_IMAGE}@${BASE_IMAGE_DIGEST} AS probe
+
+ARG LLVM_MAJOR=22
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /src
+
+RUN set -eu; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg; \
+    key_file=/tmp/llvm-snapshot.gpg.key; \
+    curl --fail --silent --show-error --location https://apt.llvm.org/llvm-snapshot.gpg.key --output "$key_file"; \
+    echo '8b2a587ffd672c4687e7581dad4b2f6c1bb2ad6b480cd9771ba2ff48e0b8c75d  /tmp/llvm-snapshot.gpg.key' | sha256sum --check --status; \
+    primary_fingerprint="$(gpg --batch --show-keys --with-colons "$key_file" | awk -F: '$1 == "pub" { check_primary = 1; next } check_primary && $1 == "fpr" { print $10; exit }')"; \
+    test "$primary_fingerprint" = 6084F3CF814B57C1CF12EFD515CF4D18AF4F7421; \
+    gpg --batch --yes --dearmor --output /usr/share/keyrings/llvm-archive-keyring.gpg "$key_file"; \
+    printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-%s main\n' "$LLVM_MAJOR" > /etc/apt/sources.list.d/llvm.list; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        clang-${LLVM_MAJOR} \
+        lld-${LLVM_MAJOR} \
+        llvm-${LLVM_MAJOR} \
+        python3 \
+        ca-certificates \
+    ; \
+    rm -f "$key_file"; \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/usr/lib/llvm-${LLVM_MAJOR}/bin:${PATH}"
+COPY scripts/probes/ scripts/probes/
+COPY examples/compiler-smoke/ examples/compiler-smoke/
+
+RUN python3 -m unittest discover -s scripts/probes -p 'test_*.py' \
+    && sh -n scripts/probes/run-probes.sh \
+    && mkdir -p /probe-output \
+    && sh scripts/probes/run-probes.sh --output-dir /probe-output
+
+# Export this target with BuildKit's local output exporter. It contains the
+# structured evidence and generated smoke binaries, not a runnable image.
+FROM scratch AS evidence
+COPY --from=probe /probe-output /

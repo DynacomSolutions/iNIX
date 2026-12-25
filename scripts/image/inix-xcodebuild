@@ -1,0 +1,74 @@
+#!/bin/sh
+# mo-v3vqcw: `inix-xcodebuild` of the public image (Dockerfile.inix): `inix run -- inix-xcodebuild ...` with a root of `inix pull`.
+# The image holds the open-source tools. What depends on the Apple root (the Darwin SDK bundle, its iNIX copy, the developer folder: links and small
+# files) is made here at first use by developer_root.sh, the code that .github/actions/setup uses, in
+#   INIX_CACHE_DIR (default $XDG_CACHE_HOME/inix or $HOME/.cache/inix)/xcodebuild-KEY
+# KEY covers the image, the tool paths, the root and the cache path, because the made files hold absolute paths. A lock lets two containers share the cache.
+# Exit 64: a usage error, or a root that is missing or incomplete.
+set -eu
+SELF=$(realpath "$0"); REPO=$(dirname "$(dirname "$(dirname "$SELF")")")
+XCB=$REPO/scripts/xcodeproj-ingest/inix_xcodebuild.py
+die() { echo "inix-xcodebuild: error: $*" >&2; exit 64; }
+
+python3 -I "$XCB" --check-args "$@"
+
+ROOT=${INIX_ROOT:-${INIX_LOCAL_ROOT:-/inix-root}}
+[ -d "$ROOT" ] || die "no Apple root at $ROOT. Run 'inix pull <user@host>' or 'inix pull <archive>' on the host, then 'inix run -- inix-xcodebuild ...', which mounts it."
+ROOT=$(realpath "$ROOT"); X=$ROOT/xcode-inputs
+need() { [ -e "$X/$1" ] || die "the Apple root $ROOT has no xcode-inputs/$1. It comes with the component 'sdks': run 'inix pull --components sdks <user@host>' on the host."; }
+for p in MacOSX iPhoneOS iPhoneSimulator; do need "sdks/$p.platform/Info.plist"; need "sdks/$p.platform/Developer/SDKs/$p.sdk"; done
+need toolchain/usr/lib/swift; need toolchain/usr/lib/swift_static; need meta/version.plist
+
+INIX_VIRAPTOR_ACTOOL=${INIX_VIRAPTOR_ACTOOL:-$REPO/scripts/image/no-viraptor/actool}
+for v in INIX_SWIFT_BIN INIX_LLVM_BIN INIX_RCODESIGN INIX_OPENAPPLEMACROS INIX_SWBUILD INIX_SWIFT_BUILD INIX_VIRAPTOR_ACTOOL; do
+  eval "p=\${$v:-}"; [ -n "$p" ] && [ -e "$p" ] || die "$v ('$p') does not name a tool of the image"
+done
+
+# tvOS, visionOS and watchOS: make_swift_sdk.py and make_developer_dir.py want the six platforms or none
+extra=$X/sdks
+for p in AppleTVOS AppleTVSimulator XROS XRSimulator WatchOS WatchSimulator; do
+  found=
+  for s in "$X/sdks/$p.platform/Developer/SDKs/$p"[0-9]*.sdk; do [ ! -d "$s" ] || found=1; done
+  [ -n "$found" ] && [ -f "$X/sdks/$p.platform/Info.plist" ] || extra=
+done
+sim=$ROOT/simroot/Developer; [ -d "$sim" ] || sim=
+
+cache=${INIX_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/inix}
+mkdir -p "$cache" 2>/dev/null && [ -w "$cache" ] || die "cannot write the cache folder $cache. Set INIX_CACHE_DIR to a writable folder."
+cache=$(realpath "$cache")
+# IMAGE_ID is written by Dockerfile.inix. The root's part: the files that are copied into generated files, and the names that are linked.
+key=$({
+  cat "$REPO/IMAGE_ID" 2>/dev/null || echo "no IMAGE_ID: a checkout"
+  printf '%s\n' "$cache" "$ROOT" "$INIX_SWIFT_BIN" "$INIX_LLVM_BIN" "$INIX_RCODESIGN" "$INIX_OPENAPPLEMACROS" "$INIX_VIRAPTOR_ACTOOL" "$extra" "$sim"
+  cat "$X/meta/version.plist" "$X"/sdks/*.platform/Info.plist "$X"/sdks/*.platform/Developer/SDKs/*.sdk/SDKSettings.json 2>/dev/null || :
+  ls "$X"/sdks/*.platform/Developer/SDKs "$X/toolchain/usr/lib" "$X"/toolchain/usr/lib/*
+  [ -z "$sim" ] || find "$sim" -maxdepth 3 | LC_ALL=C sort
+} | sha256sum | cut -c1-32)
+C=$cache/xcodebuild-$key
+
+if [ ! -f "$C/.ready" ]; then
+  (
+    exec 9>"$C.lock"; flock -w 900 9 || die "another container has held $C.lock for 15 minutes"
+    [ ! -f "$C/.ready" ] || exit 0
+    echo "inix-xcodebuild: preparing the Apple root $ROOT (first use, cache $C)" >&2
+    [ -n "$extra" ] || echo "inix-xcodebuild: note: the root does not hold all tvOS, visionOS and watchOS SDKs, so targets for those platforms do not build" >&2
+    . "$REPO/scripts/xcodeproj-ingest/developer_root.sh"
+    # a folder without .ready is the rest of a run that stopped
+    rm -rf "$C"; mkdir -p "$C"
+    dr_link_downloads "$C/downloads" "$X" "$(dirname "$INIX_SWIFT_BIN")" "$INIX_LLVM_BIN" "$INIX_RCODESIGN"
+    ln -s "$INIX_OPENAPPLEMACROS" "$C/downloads/openapplemacros/OpenAppleMacrosServer"
+    DR_XCODE_SDKS=$extra
+    dr_sdk_bundle "$C/downloads" "$C/swift-sdks/darwin.artifactbundle" "$INIX_LLVM_BIN"
+    dr_xcodeproj "$C/swift-sdks/darwin.artifactbundle" "$X" "$INIX_SWIFT_BIN" "$INIX_LLVM_BIN" "$INIX_RCODESIGN" "$INIX_VIRAPTOR_ACTOOL" \
+      "$C/xcodeproj-sdks" "$C/developer" "$sim"
+    : > "$C/.ready"
+  )
+fi
+
+export INIX_SWIFT_BIN INIX_LLVM_BIN INIX_RCODESIGN INIX_SWBUILD INIX_SWIFT_BUILD INIX_VIRAPTOR_ACTOOL
+export INIX_DEVELOPER_DIR="$C/developer" INIX_XCODEPROJ_SDKS="$C/xcodeproj-sdks" INIX_XCODE_VERSION_PLIST="$X/meta/version.plist"
+[ -z "$sim" ] || export INIX_SIM_DEVELOPER="$sim"
+case " $* " in *" -derivedDataPath "* | *" -list "*) ;; *)
+  [ -z "${INIX_IN_CONTAINER:-}" ] || echo "inix-xcodebuild: note: without -derivedDataPath the products stay in the container. Name a folder in the workspace to keep them." >&2 ;;
+esac
+exec python3 -I "$XCB" "$@"

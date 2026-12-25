@@ -1,0 +1,476 @@
+{
+ "actions": {
+  "PairsIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.PairsIntent",
+   "identifier": "PairsIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe11PairsIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11PairsIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pOne",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P one"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Alpha"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pTwo",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P two"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Alpha"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pThree",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P three"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Beta"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pFour",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P four"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Beta"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pFive",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P five"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "five"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pSix",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P six"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "six"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pSeven",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P seven"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Delta"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pEight",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P eight"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Delta"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pNine",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P nine"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Eps"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "pTen",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "P ten"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "ten"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "PairKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tA",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "T a"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Same"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "TripleKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tB",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "T b"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Same"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "TripleKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tC",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "T c"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "Same"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "TripleKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tD",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "T d"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "d"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "TripleKind"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 1,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "tE",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "T e"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeSpecificMetadataKeyDefaultValue",
+      {
+       "string": {
+        "wrapper": "e"
+       }
+      }
+     ],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "TripleKind"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Pairs"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {},
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {},
+ "shortcutTileColor": 14,
+ "version": 1
+}

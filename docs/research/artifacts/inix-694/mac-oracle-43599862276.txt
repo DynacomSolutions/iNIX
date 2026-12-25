@@ -1,0 +1,91 @@
+# 10.INIX-694: Mac oracle 43599862276 (scripts/darwinuser/oracle694d.sh at e3c9f23a, xcode27, iOS 27.0). The 0x2ce merge rule: XPCService {EnableTransactions false, RunLoopType NSRunLoop, ServiceType System}.
+=== INIX-694d begin
+26.5
+Xcode 27.0
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+--- build-xpc
+--- build-xpc exit 0
+--- build-client
+--- build-client exit 0
+--- bundle-plist
+{
+  "CFBundleExecutable" => "xpc694"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.xpc694"
+  "CFBundleName" => "xpc694"
+  "CFBundlePackageType" => "XPC!"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "XPCService" => {
+    "EnableTransactions" => false
+    "RunLoopType" => "NSRunLoop"
+    "ServiceType" => "System"
+  }
+}
+--- bundle-plist exit 0
+--- boot
+Monitoring boot status for inix-694d (6DDB7FDE-A004-4C5E-80A5-6DFB4D8797BF).
+Booting device...
+[2026-11-14 13:31:13 +0000] Status=0, isTerminal=NO, Elapsed=00:00.
+	Booting
+[2026-11-14 13:31:18 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+[2026-11-14 13:31:19 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+[2026-11-14 13:31:19 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+[2026-11-14 13:31:20 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+[2026-11-14 13:31:21 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+[2026-11-14 13:31:22 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+[2026-11-14 13:31:23 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+[2026-11-14 13:31:24 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+[2026-11-14 13:31:26 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+[2026-11-14 13:31:26 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+[2026-11-14 13:31:27 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+[2026-11-14 13:31:28 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+[2026-11-14 13:31:29 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+[2026-11-14 13:31:30 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+[2026-11-14 13:31:31 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+[2026-11-14 13:31:32 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+[2026-11-14 13:31:33 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+[2026-11-14 13:31:34 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+[2026-11-14 13:31:35 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+[2026-11-14 13:31:36 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+[2026-11-14 13:31:37 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+[2026-11-14 13:31:38 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+[2026-11-14 13:31:39 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+[2026-11-14 13:31:42 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+[2026-11-14 13:31:48 +0000] Status=2, isTerminal=NO, Elapsed=00:34.
+[2026-11-14 13:31:49 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:36.
+	Finished
+--- boot exit 0
+--- bootstrap
+assertion failed: 25F71 24A434: launchctl + 41664 [4FA0BDCA-1ACF-3114-A593-8C6DA0DFAAA5]: 0x15Warning: Please switch from 'system' domain specifier to 'user/foreground' (rdar://78126471)
+--- bootstrap exit 0
+--- kickstart
+2546
+--- kickstart exit 0
+--- client-mach
+xpcclient694: event <dictionary: 0x222423f50> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x2224240d0> { string cache = 0x0, length = 22, contents = "Connection interrupted" }
+}
+xpcclient694: mach reply <dictionary: 0x222423f50> { count = 1, transaction: 0, voucher = 0x0, contents = 	"XPCErrorDescription" => <string: 0x2224240d0> { string cache = 0x0, length = 22, contents = "Connection interrupted" } }
+--- client-mach exit 1
+--- xpc694-out
+xpc694: started pid 2546 ppid 2134
+xpc694: env XPC_SERVICE_NAME uk.co.dynacom.inix.xpc694
+xpc694: env XPC_FLAGS 0x0
+xpc694: pipe yes routine yes
+xpc694: 0x2ce rc 0
+xpc694: 0x2ce reply <dictionary: 0x1011e8b80> { count = 2, transaction: 0, voucher = 0x0, contents = 	"identifier" => <string: 0x101c08000> { string cache = 0x0, length = 25, contents = "uk.co.dynacom.inix.xpc694" } 	"xpcservice-dict" => <dictionary: 0x1011e96c0> { count = 4, transaction: 0, voucher = 0x0, contents = 		"EnableTransactions" => <bool: 0x222423a90>: false 		"RunLoopType" => <string: 0x101c08030> { string cache = 0x0, length = 9, contents = "NSRunLoop" } 		"EnablePressuredExit" => <bool: 0x222423a90>: false 		"ServiceType" => <string: 0x101c08060> { string cache = 0x0, length = 6, contents = "System" } 	} }
+xpc694: key identifier type string
+xpc694: key xpcservice-dict type dictionary
+xpc694: xpc_main
+--- xpc694-out exit 0
+--- print
+	type = XPCService
+	state = not running
+		SIMULATOR_CAPABILITIES => /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype/Contents/Resources/capabilities.plist
+	spawn type = adaptive (6)
+	properties = partial import | xpc bundle | supports transactions | exponential throttling | tle system
+--- print exit 0
+--- bootout
+--- bootout exit 0
+=== INIX-694d end

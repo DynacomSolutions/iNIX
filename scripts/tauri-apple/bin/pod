@@ -1,0 +1,18 @@
+#!/bin/sh
+# 10.INIX-781/794: `pod` for `tauri ios init` on Linux. cargo-mobile2 checks that `pod` is on PATH (and else installs CocoaPods with brew or gem);
+# Tauri runs `pod install` only when tauri.conf.json or a plugin declares iOS pods. This runs the real CocoaPods when one is on PATH after this
+# folder (the setup action's cocoapods component: CocoaPods 1.16.2 with its pinned Ruby, 10.INIX-794). Without one, a project with pods stops
+# with a message instead of producing an app without them.
+self=$(cd "$(dirname "$0")" && pwd -P)
+IFS=:
+for d in $PATH; do
+  [ -n "$d" ] && [ -x "$d/pod" ] && [ ! -d "$d/pod" ] || continue
+  [ "$(cd "$d" 2>/dev/null && pwd -P)" = "$self" ] && continue
+  unset IFS; exec "$d/pod" "$@"
+done
+unset IFS
+case "${1:-}" in
+  --version) echo "1.16.2 (iNIX stand-in: no CocoaPods)" ;;
+  install|update) echo "pod (iNIX): this project declares CocoaPods pods and no CocoaPods is on PATH; add the setup action's cocoapods component (10.INIX-794)" >&2; exit 1 ;;
+  *) echo "pod (iNIX stand-in): '$*' is not served without CocoaPods; add the setup action's cocoapods component" >&2; exit 1 ;;
+esac

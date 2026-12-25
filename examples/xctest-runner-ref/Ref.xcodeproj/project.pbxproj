@@ -1,0 +1,265 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0000000000000000000B001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000B001 /* AppDelegate.swift */; };
+		B0000000000000000000B002 /* LaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0000000000000000000B002 /* LaunchUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		X0000000000000000000B001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = P0000000000000000000B001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A0000000000000000000B001;
+			remoteInfo = UIProbe;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F0000000000000000000B001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		F0000000000000000000B002 /* LaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LaunchUITests.swift; path = ../xctest-probe/Tests/LaunchUITests.swift; sourceTree = SOURCE_ROOT; };
+		F0000000000000000000B003 /* UIProbe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UIProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0000000000000000000B004 /* LaunchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LaunchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		E0000000000000000000B003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0000000000000000000B004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D0000000000000000000B001 = {
+			isa = PBXGroup;
+			children = (
+				D0000000000000000000B002 /* App */,
+				F0000000000000000000B002 /* LaunchUITests.swift */,
+				D0000000000000000000B003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D0000000000000000000B002 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000B001 /* AppDelegate.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D0000000000000000000B003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F0000000000000000000B003 /* UIProbe.app */,
+				F0000000000000000000B004 /* LaunchUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A0000000000000000000B001 /* UIProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0000000000000000000B002 /* Build configuration list for PBXNativeTarget "UIProbe" */;
+			buildPhases = (
+				E0000000000000000000B001 /* Sources */,
+				E0000000000000000000B003 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = UIProbe;
+			productName = UIProbe;
+			productReference = F0000000000000000000B003 /* UIProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A0000000000000000000B002 /* LaunchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0000000000000000000B003 /* Build configuration list for PBXNativeTarget "LaunchUITests" */;
+			buildPhases = (
+				E0000000000000000000B002 /* Sources */,
+				E0000000000000000000B004 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				Y0000000000000000000B001 /* PBXTargetDependency */,
+			);
+			name = LaunchUITests;
+			productName = LaunchUITests;
+			productReference = F0000000000000000000B004 /* LaunchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P0000000000000000000B001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				TargetAttributes = {
+					A0000000000000000000B002 = {
+						TestTargetID = A0000000000000000000B001;
+					};
+				};
+			};
+			buildConfigurationList = C0000000000000000000B001 /* Build configuration list for PBXProject "Ref" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D0000000000000000000B001;
+			productRefGroup = D0000000000000000000B003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0000000000000000000B001 /* UIProbe */,
+				A0000000000000000000B002 /* LaunchUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		E0000000000000000000B001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000B001 /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E0000000000000000000B002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0000000000000000000B002 /* LaunchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		Y0000000000000000000B001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0000000000000000000B001 /* UIProbe */;
+			targetProxy = X0000000000000000000B001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		G0000000000000000000B001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		G0000000000000000000B002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		G0000000000000000000B003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.dynacom.inix.uiprobe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		G0000000000000000000B004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.dynacom.inix.uiprobe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		G0000000000000000000B005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.dynacom.inix.uiprobe.LaunchUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = UIProbe;
+			};
+			name = Debug;
+		};
+		G0000000000000000000B006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.dynacom.inix.uiprobe.LaunchUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = UIProbe;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0000000000000000000B001 /* Build configuration list for PBXProject "Ref" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G0000000000000000000B001 /* Debug */,
+				G0000000000000000000B002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C0000000000000000000B002 /* Build configuration list for PBXNativeTarget "UIProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G0000000000000000000B003 /* Debug */,
+				G0000000000000000000B004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C0000000000000000000B003 /* Build configuration list for PBXNativeTarget "LaunchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				G0000000000000000000B005 /* Debug */,
+				G0000000000000000000B006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = P0000000000000000000B001 /* Project object */;
+}

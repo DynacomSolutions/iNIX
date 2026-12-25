@@ -1,0 +1,719 @@
+--- a/include/exec/plugin-gen.h
++++ b/include/exec/plugin-gen.h
+@@ -20,6 +20,9 @@
+ 
+ bool plugin_gen_tb_start(CPUState *cpu, const struct DisasContextBase *db);
+ void plugin_gen_tb_end(CPUState *cpu, size_t num_insns);
++bool plugin_gen_tb_end_collect(CPUState *cpu, size_t num_insns,
++                               bool check_rw_regs_replay);
++void plugin_gen_tb_end_replay(CPUState *cpu, size_t num_insns);
+ void plugin_gen_insn_start(CPUState *cpu, const struct DisasContextBase *db);
+ void plugin_gen_insn_end(void);
+ 
+@@ -43,6 +46,15 @@
+ static inline void plugin_gen_tb_end(CPUState *cpu, size_t num_insns)
+ { }
+ 
++static inline bool plugin_gen_tb_end_collect(CPUState *cpu, size_t num_insns,
++                                             bool check_rw_regs_replay)
++{
++    return false;
++}
++
++static inline void plugin_gen_tb_end_replay(CPUState *cpu, size_t num_insns)
++{ }
++
+ static inline void plugin_gen_disable_mem_helpers(void)
+ { }
+ 
+--- a/include/exec/translator.h
++++ b/include/exec/translator.h
+@@ -74,6 +74,9 @@
+     int max_insns;
+     bool plugin_enabled;
+     bool fake_insn;
++    bool plugin_replay;
++    bool plugin_used_intra_tb_state;
++    bool plugin_rw_regs_need_replay;
+     uint8_t code_mmuidx;
+     struct TCGOp *insn_start;
+     void *host_addr[2];
+@@ -151,6 +154,11 @@
+                      vaddr pc, void *host_pc, const TranslatorOps *ops,
+                      DisasContextBase *db, TCGType addr_type);
+ 
++void translator_loop_plugin_replay(CPUState *cpu, TranslationBlock *tb,
++                                   int *max_insns, vaddr pc, void *host_pc,
++                                   const TranslatorOps *ops,
++                                   DisasContextBase *db, TCGType addr_type);
++
+ /**
+  * translator_use_goto_tb
+  * @db: Disassembly context
+--- a/accel/tcg/plugin-gen.c
++++ b/accel/tcg/plugin-gen.c
+@@ -411,10 +411,68 @@
+     }
+ }
+ 
++static bool plugin_cb_arr_has_rw_regs(const GArray *cbs)
++{
++    if (!cbs) {
++        return false;
++    }
++    for (guint i = 0; i < cbs->len; i++) {
++        const struct qemu_plugin_dyn_cb *cb =
++            &g_array_index(cbs, struct qemu_plugin_dyn_cb, i);
++        switch (cb->type) {
++        case PLUGIN_CB_REGULAR:
++        case PLUGIN_CB_MEM_REGULAR:
++            if (!(cb->regular.info->flags &
++                  (TCG_CALL_NO_RWG | TCG_CALL_NO_WG))) {
++                return true;
++            }
++            break;
++        case PLUGIN_CB_COND:
++            /*
++             * Conditional callbacks inject an internal branch + set_label,
++             * which ends the EBB and would invalidate live TEMP_EBB temps
++             * (as well as potentially mutating guest registers if RW_REGS).
++             */
++            return true;
++        case PLUGIN_CB_INLINE_ADD_U64:
++        case PLUGIN_CB_INLINE_STORE_U64:
++            break;
++        default:
++            g_assert_not_reached();
++        }
++    }
++    return false;
++}
++
++static bool plugin_tb_has_rw_regs_cb(const struct qemu_plugin_tb *ptb)
++{
++    if (plugin_cb_arr_has_rw_regs(ptb->cbs)) {
++        return true;
++    }
++    for (size_t i = 0; i < ptb->n; i++) {
++        const struct qemu_plugin_insn *insn = g_ptr_array_index(ptb->insns, i);
++        if (plugin_cb_arr_has_rw_regs(insn->insn_cbs) ||
++            plugin_cb_arr_has_rw_regs(insn->mem_cbs)) {
++            return true;
++        }
++    }
++    return false;
++}
++
+ bool plugin_gen_tb_start(CPUState *cpu, const DisasContextBase *db)
+ {
+     struct qemu_plugin_tb *ptb;
+ 
++    if (db->plugin_replay) {
++        tcg_ctx->plugin_db = db;
++        tcg_ctx->plugin_insn = NULL;
++        ptb = tcg_ctx->plugin_tb;
++        g_assert(ptb != NULL);
++        ptb->mem_helper = false;
++        tcg_gen_plugin_cb(PLUGIN_GEN_FROM_TB);
++        return true;
++    }
++
+     if (!test_bit(QEMU_PLUGIN_EV_VCPU_TB_TRANS,
+                   cpu->plugin_state->event_mask)) {
+         return false;
+@@ -448,6 +506,16 @@
+     size_t n = db->num_insns;
+     vaddr pc;
+ 
++    if (db->plugin_replay) {
++        assert(n >= 1 && n <= ptb->n);
++        insn = g_ptr_array_index(ptb->insns, n - 1);
++        tcg_ctx->plugin_insn = insn;
++        insn->calls_helpers = false;
++        insn->mem_helper = false;
++        tcg_gen_plugin_cb(PLUGIN_GEN_FROM_INSN);
++        return;
++    }
++
+     assert(n >= 1);
+     ptb->n = n;
+     if (n <= ptb->insns->len) {
+@@ -490,7 +558,8 @@
+  * do any clean-up here and make sure things are reset in
+  * plugin_gen_tb_start.
+  */
+-void plugin_gen_tb_end(CPUState *cpu, size_t num_insns)
++bool plugin_gen_tb_end_collect(CPUState *cpu, size_t num_insns,
++                               bool check_rw_regs_replay)
+ {
+     struct qemu_plugin_tb *ptb = tcg_ctx->plugin_tb;
+ 
+@@ -501,10 +570,41 @@
+     /* collect instrumentation requests */
+     qemu_plugin_tb_trans_cb(cpu, ptb);
+ 
++    if (unlikely(check_rw_regs_replay && plugin_tb_has_rw_regs_cb(ptb))) {
++        /*
++         * Preserve collected callbacks on ptb for the replay pass so the
++         * plugin's tb_trans_cb is never invoked twice for the same TB.
++         */
++        tcg_ctx->plugin_db = NULL;
++        tcg_ctx->plugin_insn = NULL;
++        return true;
++    }
++
+     /* inject the instrumentation at the appropriate places */
+     plugin_gen_inject(ptb);
+ 
+     /* reset plugin translation state (plugin_tb is reused between blocks) */
+     tcg_ctx->plugin_db = NULL;
+     tcg_ctx->plugin_insn = NULL;
++    return false;
++}
++
++void plugin_gen_tb_end_replay(CPUState *cpu, size_t num_insns)
++{
++    struct qemu_plugin_tb *ptb = tcg_ctx->plugin_tb;
++
++    g_assert(num_insns <= ptb->n);
++    ptb->n = num_insns;
++
++    /* inject the already-collected instrumentation */
++    plugin_gen_inject(ptb);
++
++    /* reset plugin translation state (plugin_tb is reused between blocks) */
++    tcg_ctx->plugin_db = NULL;
++    tcg_ctx->plugin_insn = NULL;
++}
++
++void plugin_gen_tb_end(CPUState *cpu, size_t num_insns)
++{
++    plugin_gen_tb_end_collect(cpu, num_insns, false);
+ }
+--- a/accel/tcg/translator.c
++++ b/accel/tcg/translator.c
+@@ -132,9 +132,11 @@
+ #endif
+ }
+ 
+-void translator_loop(CPUState *cpu, TranslationBlock *tb, int *max_insns,
+-                     vaddr pc, void *host_pc, const TranslatorOps *ops,
+-                     DisasContextBase *db, TCGType addr_type)
++static void translator_loop_common(CPUState *cpu, TranslationBlock *tb,
++                                   int *max_insns, vaddr pc, void *host_pc,
++                                   const TranslatorOps *ops,
++                                   DisasContextBase *db, TCGType addr_type,
++                                   bool plugin_replay)
+ {
+     uint32_t cflags = tb_cflags(tb);
+     TCGOp *icount_start_insn;
+@@ -154,6 +156,9 @@
+     db->max_insns = *max_insns;
+     db->insn_start = NULL;
+     db->fake_insn = false;
++    db->plugin_replay = plugin_replay;
++    db->plugin_used_intra_tb_state = false;
++    db->plugin_rw_regs_need_replay = false;
+     db->host_addr[0] = host_pc;
+     db->host_addr[1] = NULL;
+     db->record_start = 0;
+@@ -214,7 +219,8 @@
+ 
+         /* Stop translation if the output buffer is full,
+            or we have executed all of the allowed instructions.  */
+-        if (tcg_op_buf_full() || db->num_insns >= db->max_insns) {
++        if ((!db->plugin_replay && tcg_op_buf_full()) ||
++            db->num_insns >= db->max_insns) {
+             db->is_jmp = DISAS_TOO_MANY;
+             break;
+         }
+@@ -246,7 +252,13 @@
+     tb->icount = db->num_insns;
+ 
+     if (plugin_enabled) {
+-        plugin_gen_tb_end(cpu, db->num_insns);
++        if (db->plugin_replay) {
++            plugin_gen_tb_end_replay(cpu, db->num_insns);
++        } else if (plugin_gen_tb_end_collect(cpu, db->num_insns,
++                                             db->plugin_used_intra_tb_state)) {
++            db->plugin_rw_regs_need_replay = true;
++            return;
++        }
+     }
+ 
+     if (qemu_loglevel_mask(CPU_LOG_TB_IN_ASM)
+@@ -266,6 +278,23 @@
+     }
+ }
+ 
++void translator_loop(CPUState *cpu, TranslationBlock *tb, int *max_insns,
++                     vaddr pc, void *host_pc, const TranslatorOps *ops,
++                     DisasContextBase *db, TCGType addr_type)
++{
++    translator_loop_common(cpu, tb, max_insns, pc, host_pc, ops, db,
++                           addr_type, false);
++}
++
++void translator_loop_plugin_replay(CPUState *cpu, TranslationBlock *tb,
++                                   int *max_insns, vaddr pc, void *host_pc,
++                                   const TranslatorOps *ops,
++                                   DisasContextBase *db, TCGType addr_type)
++{
++    translator_loop_common(cpu, tb, max_insns, pc, host_pc, ops, db,
++                           addr_type, true);
++}
++
+ static bool translator_ld(CPUArchState *env, DisasContextBase *db,
+                           void *dest, vaddr pc, size_t len)
+ {
+--- a/target/arm/tcg/translate.h
++++ b/target/arm/tcg/translate.h
+@@ -207,6 +207,29 @@
+     uint8_t fpmr_el;
+     /* Offset from VNCR_EL2 when FEAT_NV2 redirects this reg to memory */
+     uint32_t nv2_redirect_offset;
++#ifdef CONFIG_USER_ONLY
++    /*
++     * Per-TB register tagging analysis (14.806 Wave 25):
++     * - untagged_regs: bit r set iff cpu_X[r] is provably untagged
++     *   ([63:56] == 0) at the current TB point. Bit 31 (SP) stays set.
++     * - untagged_base_regs: subset of untagged_regs containing only
++     *   non-chaining safe bases (SP and in-range ADR/ADRP constants, plus
++     *   0-offset copies) from which one 64-bit ADD_i/ADDS_i may safely
++     *   propagate untagged_regs without risking bit-56 overflow.
++     * - clean_base_valid: bit r set iff clean_base[r] holds TBI-stripped
++     *   cpu_X[r] within the current basic block.
++     * - untagged_pending_rd: register [0..30] proved untagged by the current
++     *   instruction (applied after post-insn IR invalidation), or -1.
++     * - untagged_pending_is_base: true iff untagged_pending_rd also qualifies
++     *   for untagged_base_regs.
++     */
++    uint32_t untagged_regs;
++    uint32_t untagged_base_regs;
++    uint32_t clean_base_valid;
++    int8_t untagged_pending_rd;
++    bool untagged_pending_is_base;
++    TCGv_i64 clean_base[32];
++#endif
+ } DisasContext;
+ 
+ typedef struct DisasCompare {
+--- a/target/arm/tcg/translate-a64.c
++++ b/target/arm/tcg/translate-a64.c
+@@ -30,6 +30,9 @@
+ #include "qemu/log.h"
+ #include "semihosting/semihost.h"
+ #include "cpregs.h"
++#ifdef CONFIG_USER_ONLY
++#include "tcg/helper-info.h"
++#endif
+ 
+ #if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
+ extern bool inix_user_bti_used;
+@@ -102,6 +105,9 @@
+                                           offsetof(CPUARMState, xregs[i]),
+                                           regnames[i]);
+     }
++#ifdef CONFIG_USER_ONLY
++    tcg_debug_assert(tcgv_i64_temp(cpu_X[31]) == tcgv_i64_temp(cpu_X[0]) + 31);
++#endif
+ 
+     cpu_exclusive_high = tcg_global_mem_new_i64(tcg_env,
+         offsetof(CPUARMState, exclusive_high), "exclusive_high");
+@@ -300,7 +306,11 @@
+ {
+     TCGv_i64 clean = tcg_temp_new_i64();
+ #ifdef CONFIG_USER_ONLY
+-    if (rn == 31 && !s->mte_active[0]) {
++    if ((unsigned)rn < 32 && (s->untagged_regs & (1u << rn)) &&
++        !s->mte_active[0]) {
++        if (rn < 31) {
++            s->base.plugin_used_intra_tb_state = true;
++        }
+         tcg_gen_mov_i64(clean, addr);
+     } else {
+         gen_top_byte_ignore(s, clean, addr, s->tbid);
+@@ -311,6 +321,76 @@
+     return clean;
+ }
+ 
++#ifdef CONFIG_USER_ONLY
++/*
++ * Fast-path clean address builder for immediate-offset loads/stores in user
++ * mode when MTE is inactive:
++ * - Part A: elide TBI stripping when rn is provably untagged (for non-SP rn,
++ *   require eff_offset >= 0 so subtraction cannot underflow below 0).
++ * - Part B: for non-negative effective offsets on a possibly-tagged rn, hoist
++ *   clean_data_tbi(cpu_X[rn]) into s->clean_base[rn] for the current basic
++ *   block and compute clean_base[rn] + eff_offset. Always returns a fresh
++ *   temporary in *clean_addr so callers (e.g. trans_STP_v/trans_LDP_v) may
++ *   mutate *clean_addr without clobbering s->clean_base[rn].
++ */
++static bool inix_user_op_addr_imm(DisasContext *s, int rn, uint64_t offset,
++                                  bool post_index, bool writeback,
++                                  TCGv_i64 *clean_addr, TCGv_i64 *dirty_addr)
++{
++    int64_t eff_offset = post_index ? 0 : (int64_t)offset;
++
++    if ((s->untagged_regs & (1u << rn)) && (rn == 31 || eff_offset >= 0)) {
++        if (rn < 31) {
++            s->base.plugin_used_intra_tb_state = true;
++        }
++        if (writeback) {
++            *dirty_addr = read_cpu_reg_sp(s, rn, 1);
++            if (!post_index && offset != 0) {
++                tcg_gen_addi_i64(*dirty_addr, *dirty_addr, offset);
++            }
++            *clean_addr = tcg_temp_new_i64();
++            tcg_gen_mov_i64(*clean_addr, *dirty_addr);
++        } else {
++            *dirty_addr = NULL;
++            *clean_addr = tcg_temp_new_i64();
++            if (eff_offset != 0) {
++                tcg_gen_addi_i64(*clean_addr, cpu_reg_sp(s, rn), eff_offset);
++            } else {
++                tcg_gen_mov_i64(*clean_addr, cpu_reg_sp(s, rn));
++            }
++        }
++        return true;
++    }
++
++    if (!s->base.plugin_replay && eff_offset >= 0 && rn < 31 &&
++        ((s->clean_base_valid & (1u << rn)) || !writeback)) {
++        if (!(s->clean_base_valid & (1u << rn))) {
++            s->clean_base[rn] = clean_data_tbi(s, cpu_reg_sp(s, rn));
++            s->clean_base_valid |= (1u << rn);
++        } else {
++            s->base.plugin_used_intra_tb_state = true;
++        }
++        *clean_addr = tcg_temp_new_i64();
++        if (eff_offset != 0) {
++            tcg_gen_addi_i64(*clean_addr, s->clean_base[rn], eff_offset);
++        } else {
++            tcg_gen_mov_i64(*clean_addr, s->clean_base[rn]);
++        }
++        if (writeback) {
++            *dirty_addr = read_cpu_reg_sp(s, rn, 1);
++            if (!post_index && offset != 0) {
++                tcg_gen_addi_i64(*dirty_addr, *dirty_addr, offset);
++            }
++        } else {
++            *dirty_addr = NULL;
++        }
++        return true;
++    }
++
++    return false;
++}
++#endif
++
+ /* Insert a zero tag into src, with the result at dst. */
+ static void gen_address_with_allocation_tag0(TCGv_i64 dst, TCGv_i64 src)
+ {
+@@ -369,8 +449,15 @@
+                                   bool is_write, bool tag_checked,
+                                   MemOp memop, int rn)
+ {
++    bool elide = false;
++#ifdef CONFIG_USER_ONLY
++    elide = (unsigned)rn < 32 && (s->untagged_regs & (1u << rn));
++    if (elide && rn < 31 && !s->mte_active[0]) {
++        s->base.plugin_used_intra_tb_state = true;
++    }
++#endif
+     return gen_mte_check1_mmuidx(s, addr, is_write, tag_checked, memop,
+-                                 false, get_mem_index(s), rn == 31);
++                                 false, get_mem_index(s), elide);
+ }
+ 
+ TCGv_i64 gen_mte_check1(DisasContext *s, TCGv_i64 addr, bool is_write,
+@@ -406,7 +493,11 @@
+         return ret;
+     }
+ #ifdef CONFIG_USER_ONLY
+-    if (rn == 31 && !s->mte_active[0]) {
++    if ((unsigned)rn < 32 && (s->untagged_regs & (1u << rn)) &&
++        !s->mte_active[0]) {
++        if (rn < 31) {
++            s->base.plugin_used_intra_tb_state = true;
++        }
+         TCGv_i64 clean = tcg_temp_new_i64();
+         tcg_gen_mov_i64(clean, addr);
+         return clean;
+@@ -3948,6 +4039,14 @@
+         gen_check_sp_alignment(s);
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    if (!s->mte_active[0] &&
++        inix_user_op_addr_imm(s, a->rn, offset, a->p, a->w,
++                              clean_addr, dirty_addr)) {
++        return;
++    }
++#endif
++
+     *dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     if (!a->p) {
+         tcg_gen_addi_i64(*dirty_addr, *dirty_addr, offset);
+@@ -3955,7 +4054,7 @@
+ 
+     *clean_addr = gen_mte_checkN_rn(s, *dirty_addr, is_store,
+                                     (a->w || a->rn != 31), 2 << a->sz, mop,
+-                                    a->rn);
++                                    a->rn == 31 ? 31 : -1);
+ }
+ 
+ static void op_addr_ldstpair_post(DisasContext *s, arg_ldstpair *a,
+@@ -4176,6 +4275,14 @@
+         gen_check_sp_alignment(s);
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    if (!s->mte_active[a->unpriv] &&
++        inix_user_op_addr_imm(s, a->rn, offset, a->p, a->w,
++                              clean_addr, dirty_addr)) {
++        return;
++    }
++#endif
++
+     *dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     if (!a->p) {
+         tcg_gen_addi_i64(*dirty_addr, *dirty_addr, offset);
+@@ -4546,7 +4653,8 @@
+     mop = check_ordered_align(s, a->rn, a->imm, false, mop);
+     dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     tcg_gen_addi_i64(dirty_addr, dirty_addr, a->imm);
+-    clean_addr = clean_data_tbi_rn(s, dirty_addr, a->rn);
++    clean_addr = clean_data_tbi_rn(s, dirty_addr,
++                                   (a->rn == 31 || a->imm >= 0) ? a->rn : -1);
+ 
+     /*
+      * Load-AcquirePC semantics: RCpc orders against subsequent loads/stores
+@@ -4577,7 +4685,8 @@
+     mop = check_ordered_align(s, a->rn, a->imm, true, mop);
+     dirty_addr = read_cpu_reg_sp(s, a->rn, 1);
+     tcg_gen_addi_i64(dirty_addr, dirty_addr, a->imm);
+-    clean_addr = clean_data_tbi_rn(s, dirty_addr, a->rn);
++    clean_addr = clean_data_tbi_rn(s, dirty_addr,
++                                   (a->rn == 31 || a->imm >= 0) ? a->rn : -1);
+ 
+     /* Store-Release semantics (RCsc ST_LD barrier moved after store) */
+     tcg_gen_mb(TCG_MO_LD_ST | TCG_MO_ST_ST | TCG_BAR_STRL);
+@@ -5266,6 +5375,27 @@
+     return true;
+ }
+ 
++static bool gen_add_rri(DisasContext *s, arg_rri_sf *a,
++                        bool rd_sp, bool rn_sp, ArithTwoOp *fn)
++{
++    gen_rri(s, a, rd_sp, rn_sp, fn);
++#ifdef CONFIG_USER_ONLY
++    /*
++     * 64-bit ADD/ADDS immediate preserves untagged status only when rn is SP
++     * or a non-chaining safe base (in-range ADR/ADRP). Non-zero immediates do
++     * not set untagged_base_regs on rd, preventing chained ADDs from carrying
++     * into the TBI top byte [63:56].
++     */
++    if (!s->base.plugin_replay && a->sf && a->rd < 31 &&
++        (a->rn == 31 || ((s->untagged_regs & (1u << a->rn)) &&
++                         (s->untagged_base_regs & (1u << a->rn))))) {
++        s->untagged_pending_rd = a->rd;
++        s->untagged_pending_is_base = (a->imm == 0);
++    }
++#endif
++    return true;
++}
++
+ /*
+  * PC-rel. addressing
+  */
+@@ -5273,6 +5403,16 @@
+ static bool trans_ADR(DisasContext *s, arg_ri *a)
+ {
+     gen_pc_plus_diff(s, cpu_reg(s, a->rd), a->imm);
++#ifdef CONFIG_USER_ONLY
++    if (!s->base.plugin_replay && a->rd < 31 &&
++        !(tb_cflags(s->base.tb) & CF_PCREL)) {
++        uint64_t target = s->pc_curr + (uint64_t)(int64_t)a->imm;
++        if (target >= 0x10000ULL && target < 0x00ff000000000000ULL) {
++            s->untagged_pending_rd = a->rd;
++            s->untagged_pending_is_base = true;
++        }
++    }
++#endif
+     return true;
+ }
+ 
+@@ -5283,15 +5423,25 @@
+     /* The page offset is ok for CF_PCREL. */
+     offset -= s->pc_curr & 0xfff;
+     gen_pc_plus_diff(s, cpu_reg(s, a->rd), offset);
++#ifdef CONFIG_USER_ONLY
++    if (!s->base.plugin_replay && a->rd < 31 &&
++        !(tb_cflags(s->base.tb) & CF_PCREL)) {
++        uint64_t target = s->pc_curr + (uint64_t)offset;
++        if (target >= 0x10000ULL && target < 0x00ff000000000000ULL) {
++            s->untagged_pending_rd = a->rd;
++            s->untagged_pending_is_base = true;
++        }
++    }
++#endif
+     return true;
+ }
+ 
+ /*
+  * Add/subtract (immediate)
+  */
+-TRANS(ADD_i, gen_rri, a, 1, 1, tcg_gen_add_i64)
++TRANS(ADD_i, gen_add_rri, a, 1, 1, tcg_gen_add_i64)
+ TRANS(SUB_i, gen_rri, a, 1, 1, tcg_gen_sub_i64)
+-TRANS(ADDS_i, gen_rri, a, 0, 1, a->sf ? gen_add64_CC : gen_add32_CC)
++TRANS(ADDS_i, gen_add_rri, a, 0, 1, a->sf ? gen_add64_CC : gen_add32_CC)
+ TRANS(SUBS_i, gen_rri, a, 0, 1, a->sf ? gen_sub64_CC : gen_sub32_CC)
+ 
+ /*
+@@ -9310,6 +9460,14 @@
+         } else {
+             if (a->sf) {
+                 tcg_gen_mov_i64(tcg_rd, tcg_rm);
++#ifdef CONFIG_USER_ONLY
++                if (!s->base.plugin_replay && a->rd < 31 && a->rm < 31 &&
++                    (s->untagged_regs & (1u << a->rm))) {
++                    s->untagged_pending_rd = a->rd;
++                    s->untagged_pending_is_base =
++                        (s->untagged_base_regs & (1u << a->rm)) != 0;
++                }
++#endif
+             } else {
+                 tcg_gen_ext32u_i64(tcg_rd, tcg_rm);
+             }
+@@ -11229,6 +11387,11 @@
+ #ifdef CONFIG_USER_ONLY
+     /* In sve_probe_page, we assume TBI is enabled. */
+     tcg_debug_assert(dc->tbid & 1);
++    dc->untagged_regs = (1u << 31);
++    dc->untagged_base_regs = (1u << 31);
++    dc->clean_base_valid = 0;
++    dc->untagged_pending_rd = -1;
++    dc->untagged_pending_is_base = false;
+ #endif
+ 
+     dc->lse2 = dc_isar_feature(aa64_lse2, dc);
+@@ -11278,6 +11441,69 @@
+     dc->insn_start_updated = false;
+ }
+ 
++#ifdef CONFIG_USER_ONLY
++static void inix_update_untagged_after_insn(DisasContext *s, TCGOp *prev_op)
++{
++    TCGOp *op = prev_op ? QTAILQ_NEXT(prev_op, link)
++                        : QTAILQ_FIRST(&tcg_ctx->ops);
++    TCGTemp *x0 = tcgv_i64_temp(cpu_X[0]);
++    bool reset_all = false;
++    uint32_t clobbered = 0;
++
++    for (; op != NULL; op = QTAILQ_NEXT(op, link)) {
++        TCGOpcode opc = op->opc;
++        const TCGOpDef *def = &tcg_op_defs[opc];
++        int nb_oargs;
++
++        if (opc == INDEX_op_call) {
++            int nb_iargs = TCGOP_CALLI(op);
++            const TCGHelperInfo *info;
++
++            nb_oargs = TCGOP_CALLO(op);
++            info = (const TCGHelperInfo *)(uintptr_t)
++                op->args[nb_oargs + nb_iargs + 1];
++            if (!(info->flags & (TCG_CALL_NO_WRITE_GLOBALS |
++                                 TCG_CALL_NO_READ_GLOBALS))) {
++                reset_all = true;
++                break;
++            }
++        } else if (def->flags & TCG_OPF_BB_END) {
++            reset_all = true;
++            break;
++        } else {
++            nb_oargs = def->nb_oargs;
++        }
++
++        for (int i = 0; i < nb_oargs; i++) {
++            TCGTemp *ts = arg_temp(op->args[i]);
++            if (ts >= x0 && ts < x0 + 31) {
++                clobbered |= 1u << (ts - x0);
++            }
++        }
++    }
++
++    if (s->base.plugin_replay || reset_all) {
++        s->untagged_regs = (1u << 31);
++        s->untagged_base_regs = (1u << 31);
++        s->clean_base_valid = 0;
++    } else {
++        s->untagged_regs = (s->untagged_regs & ~clobbered) | (1u << 31);
++        s->untagged_base_regs =
++            (s->untagged_base_regs & ~clobbered) | (1u << 31);
++        s->clean_base_valid &= ~clobbered;
++        if (s->untagged_pending_rd >= 0 && s->untagged_pending_rd < 31) {
++            uint32_t bit = 1u << s->untagged_pending_rd;
++            s->untagged_regs |= bit;
++            if (s->untagged_pending_is_base) {
++                s->untagged_base_regs |= bit;
++            }
++        }
++    }
++    s->untagged_pending_rd = -1;
++    s->untagged_pending_is_base = false;
++}
++#endif
++
+ static void aarch64_tr_translate_insn(DisasContextBase *dcbase, CPUState *cpu)
+ {
+     DisasContext *s = container_of(dcbase, DisasContext, base);
+@@ -11370,12 +11596,22 @@
+         disas_sme_fa64(s, insn);
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    TCGOp *prev_op = tcg_last_op();
++    s->untagged_pending_rd = -1;
++    s->untagged_pending_is_base = false;
++#endif
++
+     if (!disas_a64(s, insn) &&
+         !disas_sme(s, insn) &&
+         !disas_sve(s, insn)) {
+         unallocated_encoding(s);
+     }
+ 
++#ifdef CONFIG_USER_ONLY
++    inix_update_untagged_after_insn(s, prev_op);
++#endif
++
+     /*
+      * After execution of most insns, btype is reset to 0.
+      * Note that we set btype == -1 when the insn sets btype.
+@@ -11466,8 +11702,20 @@
+ void aarch64_translate_code(CPUState *cpu, TranslationBlock *tb,
+                             int *max_insns, vaddr pc, void *host_pc)
+ {
+-     DisasContext dc = {};
+-     translator_loop(cpu, tb, max_insns, pc, host_pc,
+-                     &aarch64_translator_ops, &dc.base,
+-                     TCG_TYPE_VA);
++    DisasContext dc = {};
++
++    translator_loop(cpu, tb, max_insns, pc, host_pc,
++                    &aarch64_translator_ops, &dc.base,
++                    TCG_TYPE_VA);
++#if defined(CONFIG_USER_ONLY) && defined(CONFIG_PLUGIN)
++    if (unlikely(dc.base.plugin_rw_regs_need_replay)) {
++        int replay_max_insns = tb->icount;
++        tcg_func_start(tcg_ctx);
++        dc = (DisasContext){};
++        translator_loop_plugin_replay(cpu, tb, &replay_max_insns, pc, host_pc,
++                                      &aarch64_translator_ops, &dc.base,
++                                      TCG_TYPE_VA);
++        *max_insns = replay_max_insns;
++    }
++#endif
+ }

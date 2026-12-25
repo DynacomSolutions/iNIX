@@ -1,0 +1,47 @@
+{
+ "cells": [
+  {
+   "arch": "arm64",
+   "class": "portable",
+   "command": [
+    "python3",
+    "-I",
+    "scripts/vm-runtime-sim/run.py",
+    "oldos",
+    "--work",
+    "{tmp}/vm-runtime-sim-oldos",
+    "--remove",
+    "iOS 14.5.simruntime"
+   ],
+   "duration_ms": 15207,
+   "exit_code": 0,
+   "harness": "scripts/vm-runtime-sim/run.py",
+   "id": "vm-runtime-sim-oldos",
+   "kind": "toolchain",
+   "output_sha256": "80a80e6ddb1d779f7d3c7f00ae5114afb2a60bde4fbe5bedb01e2fc652fac4f0",
+   "platform": "iOS",
+   "sdk": "xcode-26.0",
+   "started_utc": "2026-10-25T02:02:57Z",
+   "status": "pass"
+  }
+ ],
+ "created_utc": "2026-10-25T02:03:12Z",
+ "digest": "b6b527f1e49b54817f77d9845733f68365d58ec0f2d004f193101ecff0e710c3",
+ "host": {
+  "arch": "arm64",
+  "kernel": "25.5.0",
+  "os": "Darwin"
+ },
+ "mode": "all",
+ "schema_version": "runner-results-v1",
+ "source": {
+  "dirty": false,
+  "revision": "587cfcb846d5878576012901fdb8b9f3261017ad"
+ },
+ "strict": false,
+ "summary": {
+  "fail": 0,
+  "pass": 1,
+  "skipped": 0
+ }
+}

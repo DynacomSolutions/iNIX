@@ -1,0 +1,4 @@
+#include "levels-project.xcconfig"
+V = $(inherited) t-x
+W[sdk=iphonesimulator*] = $(inherited) t-x-sim
+Z = $(inherited) t-x

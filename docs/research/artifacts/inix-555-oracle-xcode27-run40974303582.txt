@@ -1,0 +1,300 @@
+=====BEGIN fixture-ws-diagnostics.txt=====
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'App' from project 'App')
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'Core' from project 'App')
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')
+
+=====END fixture-ws-diagnostics.txt=====
+=====BEGIN fixture-ws-files.txt=====
+
+=====END fixture-ws-files.txt=====
+=====BEGIN fixture-ws-log-tail.txt=====
+        ➜ Explicit dependency on target 'LocalKit-product' in project 'LocalKit'
+    Target 'LocalKit-product' in project 'LocalKit'
+        ➜ Explicit dependency on target 'LocalKit' in project 'LocalKit'
+    Target 'LocalKit' in project 'LocalKit' (no dependencies)
+    Target 'Core' in project 'App' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.0.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 52ea64410cfd70f72bc88d7e01db938c
+Build description path: /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/fixture-ws/Build/Intermediates.noindex/XCBuildData/52ea64410cfd70f72bc88d7e01db938c.xcbuilddata
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'App' from project 'App')
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'App' from project 'App')
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'App' from project 'App')
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'App' from project 'App')
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'Core' from project 'App')
+error: Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended). (in target 'Core' from project 'App')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	Building workspace Fixture with scheme App
+(1 failure)
+
+=====END fixture-ws-log-tail.txt=====
+=====BEGIN fixture-ws-rc.txt=====
+rc=65
+
+=====END fixture-ws-rc.txt=====
+=====BEGIN multiapp-Info.json=====
+{"CFBundleName":"MultiApp","DTSDKName":"iphonesimulator27.0","DTXcode":"2700","DTSDKBuild":"24A430","CFBundleDevelopmentRegion":"en","CFBundleVersion":"1","BuildMachineOSBuild":"25F71","DTPlatformName":"iphonesimulator","CFBundlePackageType":"APPL","CFBundleShortVersionString":"1.0","CFBundleSupportedPlatforms":["iPhoneSimulator"],"UILaunchScreen":{},"CFBundleInfoDictionaryVersion":"6.0","CFBundleExecutable":"MultiApp","DTCompiler":"com.apple.compilers.llvm.clang.1_0","MinimumOSVersion":"17.0","CFBundleIdentifier":"org.inix.multi.app","UIDeviceFamily":[1,2],"DTPlatformVersion":"27.0","DTXcodeBuild":"27A266a","LSRequiresIPhoneOS":true,"UIApplicationSceneManifest":{"UIApplicationSupportsMultipleScenes":true,"UISceneConfigurations":{}},"DTPlatformBuild":"24A430"}
+=====END multiapp-Info.json=====
+=====BEGIN multiapp-diagnostics.txt=====
+2026-10-29 18:08:59.338 appintentsmetadataprocessor[1929:10375] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-10-29 18:09:07.364 appintentsmetadataprocessor[2202:11291] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+warning: Building targets in manual order is deprecated - check "Parallelize build for command-line builds" in the project editor, or set DISABLE_MANUAL_TARGET_ORDER_BUILD_WARNING in any of the targets in the current build to suppress this warning
+
+=====END multiapp-diagnostics.txt=====
+=====BEGIN multiapp-files.txt=====
+.
+./Frameworks
+./Frameworks/MultiKit.framework
+./Frameworks/MultiKit.framework/Info.plist
+./Frameworks/MultiKit.framework/MultiKit
+./Frameworks/MultiKit.framework/_CodeSignature
+./Frameworks/MultiKit.framework/_CodeSignature/CodeResources
+./Info.plist
+./MultiApp
+./PkgInfo
+./PlugIns
+./PlugIns/MultiExt.appex
+./PlugIns/MultiExt.appex/Info.plist
+./PlugIns/MultiExt.appex/MultiExt
+./PlugIns/MultiExt.appex/_CodeSignature
+./PlugIns/MultiExt.appex/_CodeSignature/CodeResources
+./_CodeSignature
+./_CodeSignature/CodeResources
+
+=====END multiapp-files.txt=====
+=====BEGIN multiapp-log-tail.txt=====
+
+CodeSign /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app (in target 'MultiApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app
+
+ValidateEmbeddedBinary /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app/PlugIns/MultiExt.appex (in target 'MultiApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/embeddedBinaryValidationUtility /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app/PlugIns/MultiExt.appex -signing-cert - -info-plist-path /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app/Info.plist
+
+RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app (in target 'MultiApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    builtin-RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app
+
+Validate /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app (in target 'MultiApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    builtin-validationUtility /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app (in target 'MultiApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    /usr/bin/touch -c /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/build/Debug-iphonesimulator/MultiApp.app
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/obj/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multiapp/obj/SwiftExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
+
+=====END multiapp-log-tail.txt=====
+=====BEGIN multiapp-rc.txt=====
+rc=0
+
+=====END multiapp-rc.txt=====
+=====BEGIN multipkgapp-Info.json=====
+{"CFBundleName":"MultiPkgApp","DTSDKName":"iphonesimulator27.0","DTXcode":"2700","DTSDKBuild":"24A430","CFBundleDevelopmentRegion":"en","CFBundleVersion":"1","BuildMachineOSBuild":"25F71","DTPlatformName":"iphonesimulator","CFBundlePackageType":"APPL","CFBundleShortVersionString":"1.0","CFBundleSupportedPlatforms":["iPhoneSimulator"],"UILaunchScreen":{},"CFBundleInfoDictionaryVersion":"6.0","CFBundleExecutable":"MultiPkgApp","DTCompiler":"com.apple.compilers.llvm.clang.1_0","MinimumOSVersion":"15.0","CFBundleIdentifier":"org.inix.multi.pkgapp","UIDeviceFamily":[1,2],"DTPlatformVersion":"27.0","DTXcodeBuild":"27A266a","LSRequiresIPhoneOS":true,"DTPlatformBuild":"24A430"}
+=====END multipkgapp-Info.json=====
+=====BEGIN multipkgapp-diagnostics.txt=====
+2026-10-29 18:09:12.110 appintentsmetadataprocessor[2291:11799] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+warning: Building targets in manual order is deprecated - check "Parallelize build for command-line builds" in the project editor, or set DISABLE_MANUAL_TARGET_ORDER_BUILD_WARNING in any of the targets in the current build to suppress this warning
+warning: Conditional compilation flags do not have values in Swift; they are either present or absent (rather than '_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG') (in target 'Greeter' from project 'Greeter')
+
+=====END multipkgapp-diagnostics.txt=====
+=====BEGIN multipkgapp-files.txt=====
+.
+./Info.plist
+./MultiPkgApp
+./PkgInfo
+./_CodeSignature
+./_CodeSignature/CodeResources
+
+=====END multipkgapp-files.txt=====
+=====BEGIN multipkgapp-log-tail.txt=====
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app/Info.plist --temp-dir-path /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/obj/Multi.build/Debug-iphonesimulator/MultiPkgApp.build/ssu --bundle-id org.inix.multi.pkgapp --product-path /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app --extracted-metadata-path /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app/Metadata.appintents --metadata-file-list /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/obj/Multi.build/Debug-iphonesimulator/MultiPkgApp.build/MultiPkgApp.DependencyMetadataFileList --source-file /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app/Info.plist --archive-ssu-assets
+2026-10-29 18:09:12.126 appintentsnltrainingprocessor[2293:11803] Parsing options for appintentsnltrainingprocessor
+2026-10-29 18:09:12.127 appintentsnltrainingprocessor[2293:11803] Starting AppIntents SSU YAML Generation
+2026-10-29 18:09:12.127 appintentsnltrainingprocessor[2293:11803] No AppShortcuts found - Skipping.
+
+CodeSign /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app (in target 'MultiPkgApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app
+
+RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app (in target 'MultiPkgApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    builtin-RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app
+
+Validate /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app (in target 'MultiPkgApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    builtin-validationUtility /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app (in target 'MultiPkgApp' from project 'Multi')
+    cd <runner-workspace>/examples/xcodeproj-multi
+    /usr/bin/touch -c /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/build/Debug-iphonesimulator/MultiPkgApp.app
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/obj/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/multipkgapp/obj/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+
+
+=====END multipkgapp-log-tail.txt=====
+=====BEGIN multipkgapp-rc.txt=====
+rc=0
+
+=====END multipkgapp-rc.txt=====
+=====BEGIN resapp-Info.json=====
+{"CFBundleName":"ResApp","DTSDKName":"iphonesimulator27.0","DTXcode":"2700","CFBundleIcons~ipad":{"CFBundlePrimaryIcon":{"CFBundleIconFiles":["AppIcon60x60","AppIcon76x76"],"CFBundleIconName":"AppIcon"}},"DTSDKBuild":"24A430","CFBundleDevelopmentRegion":"en","BuildMachineOSBuild":"25F71","DTPlatformName":"iphonesimulator","CFBundlePackageType":"APPL","CFBundleSupportedPlatforms":["iPhoneSimulator"],"UILaunchScreen":{},"CFBundleInfoDictionaryVersion":"6.0","CFBundleExecutable":"ResApp","DTCompiler":"com.apple.compilers.llvm.clang.1_0","MinimumOSVersion":"17.0","CFBundleIdentifier":"org.inix.resapp","UIDeviceFamily":[1,2],"DTPlatformVersion":"27.0","DTXcodeBuild":"27A266a","CFBundleIcons":{"CFBundlePrimaryIcon":{"CFBundleIconFiles":["AppIcon60x60"],"CFBundleIconName":"AppIcon"}},"LSRequiresIPhoneOS":true,"DTPlatformBuild":"24A430"}
+=====END resapp-Info.json=====
+=====BEGIN resapp-diagnostics.txt=====
+<runner-workspace>/examples/swiftpm-resources/Sources/ResApp/Resources/Assets.xcassets:./AppIcon.appiconset/(null)[2d][76x76@3.png]: warning: The app icon set "AppIcon" has an unassigned child.
+<runner-workspace>/examples/swiftpm-resources/Sources/ResApp/Resources/Assets.xcassets:./AppIcon.appiconset: warning: A 83.5x83.5@2x app icon is required for iPad apps targeting iOS 9.0 and later
+2026-10-29 18:09:15.913 appintentsmetadataprocessor[2395:12215] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'ResApp' from project 'App')
+
+=====END resapp-diagnostics.txt=====
+=====BEGIN resapp-files.txt=====
+.
+./AppIcon60x60@2x.png
+./AppIcon76x76@2x~ipad.png
+./Assets.car
+./BadgeView.nib
+./Info.plist
+./PkgInfo
+./ResApp
+./_CodeSignature
+./_CodeSignature/CodeResources
+./ar.lproj
+./ar.lproj/Localizable.strings
+./ar.lproj/Localizable.stringsdict
+./en.lproj
+./en.lproj/Localizable.strings
+./en.lproj/Localizable.stringsdict
+./fr.lproj
+./fr.lproj/Localizable.strings
+./fr.lproj/Localizable.stringsdict
+./ja.lproj
+./ja.lproj/Localizable.strings
+./ja.lproj/Localizable.stringsdict
+
+=====END resapp-files.txt=====
+=====BEGIN resapp-log-tail.txt=====
+2026-10-29 18:09:15.930 appintentsnltrainingprocessor[2397:12217] Parsing options for appintentsnltrainingprocessor
+2026-10-29 18:09:15.930 appintentsnltrainingprocessor[2397:12217] Starting AppIntents SSU YAML Generation
+2026-10-29 18:09:15.930 appintentsnltrainingprocessor[2397:12217] No AppShortcuts found - Skipping.
+
+CodeSign /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app (in target 'ResApp' from project 'App')
+    cd <runner-workspace>/examples/xcodeproj-ios-app
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app
+
+RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app (in target 'ResApp' from project 'App')
+    cd <runner-workspace>/examples/xcodeproj-ios-app
+    builtin-RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app
+
+Validate /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app (in target 'ResApp' from project 'App')
+    cd <runner-workspace>/examples/xcodeproj-ios-app
+    builtin-validationUtility /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app (in target 'ResApp' from project 'App')
+    cd <runner-workspace>/examples/xcodeproj-ios-app
+    /usr/bin/touch -c /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/build/Debug-iphonesimulator/ResApp.app
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/obj/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/resapp/obj/ExplicitPrecompiledModules
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'ResApp' from project 'App')
+** BUILD SUCCEEDED **
+
+
+=====END resapp-log-tail.txt=====
+=====BEGIN resapp-rc.txt=====
+rc=0
+
+=====END resapp-rc.txt=====
+=====BEGIN uiprobe-Info.json=====
+{"CFBundleName":"UIProbe","DTSDKName":"iphonesimulator27.0","DTXcode":"2700","DTSDKBuild":"24A430","CFBundleDevelopmentRegion":"en","BuildMachineOSBuild":"25F71","DTPlatformName":"iphonesimulator","CFBundlePackageType":"APPL","CFBundleSupportedPlatforms":["iPhoneSimulator"],"UILaunchScreen":{},"CFBundleInfoDictionaryVersion":"6.0","CFBundleExecutable":"UIProbe","DTCompiler":"com.apple.compilers.llvm.clang.1_0","MinimumOSVersion":"17.0","CFBundleIdentifier":"uk.co.dynacom.inix.uiprobe","UIDeviceFamily":[1,2],"DTPlatformVersion":"27.0","DTXcodeBuild":"27A266a","LSRequiresIPhoneOS":true,"DTPlatformBuild":"24A430"}
+=====END uiprobe-Info.json=====
+=====BEGIN uiprobe-diagnostics.txt=====
+2026-10-29 18:09:23.501 appintentsmetadataprocessor[2581:13031] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'UIProbe' from project 'Ref')
+
+=====END uiprobe-diagnostics.txt=====
+=====BEGIN uiprobe-files.txt=====
+.
+./Info.plist
+./PkgInfo
+./UIProbe
+./_CodeSignature
+./_CodeSignature/CodeResources
+
+=====END uiprobe-files.txt=====
+=====BEGIN uiprobe-log-tail.txt=====
+2026-10-29 18:09:23.520 appintentsnltrainingprocessor[2583:13035] No AppShortcuts found - Skipping.
+
+CodeSign /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app (in target 'UIProbe' from project 'Ref')
+    cd <runner-workspace>/examples/xctest-runner-ref
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app
+
+RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app (in target 'UIProbe' from project 'Ref')
+    cd <runner-workspace>/examples/xctest-runner-ref
+    builtin-RegisterExecutionPolicyException /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app
+
+Validate /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app (in target 'UIProbe' from project 'Ref')
+    cd <runner-workspace>/examples/xctest-runner-ref
+    builtin-validationUtility /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app (in target 'UIProbe' from project 'Ref')
+    cd <runner-workspace>/examples/xctest-runner-ref
+    /usr/bin/touch -c /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Products/Debug-iphonesimulator/UIProbe.app
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.q0ZYQPHi2h/uiprobe/SDKExplicitPrecompiledModules
+
+warning: Traditional headermap style is no longer supported; please migrate to using separate headermaps and set 'ALWAYS_SEARCH_USER_PATHS' to NO. (in target 'UIProbe' from project 'Ref')
+** BUILD SUCCEEDED **
+
+
+=====END uiprobe-log-tail.txt=====
+=====BEGIN uiprobe-rc.txt=====
+rc=0
+
+=====END uiprobe-rc.txt=====
+=====BEGIN xcodebuild-version.txt=====
+Xcode 27.0
+Build version 27A266a
+
+=====END xcodebuild-version.txt=====

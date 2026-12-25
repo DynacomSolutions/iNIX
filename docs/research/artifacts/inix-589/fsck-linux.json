@@ -1,0 +1,68 @@
+{
+ "images": {
+  "pure-hfsx-label.dmg": {
+   "controls": {
+    "catalog-node": {
+     "exit": 8,
+     "last_lines": [
+      "SearchTree(247):  height 1 != level -1",
+      "SearchTree(247):  height 1 != level -1",
+      "SearchTree(247):  height 1 != level -1"
+     ],
+     "verdict": "damaged"
+    },
+    "header-signature": {
+     "exit": 8,
+     "last_lines": [
+      "\tVolumeObject flags = 0x05 ",
+      "\ttotal sectors for volume = 16384 0x4000 ",
+      "\ttotal sectors for embedded volume = 0 0x00 "
+     ],
+     "verdict": "damaged"
+    }
+   },
+   "exit": 0,
+   "image_sha256": "60329c04202819f890da8c5a37c94435affd0899ad75880b119f9a06a14f5d26",
+   "last_lines": [
+    "** Checking volume bitmap.",
+    "** Checking volume information.",
+    "** The volume INIX appears to be OK."
+   ],
+   "verdict": "ok",
+   "volume_sha256": "3782c4ecbdb24f3e2dc624b36a4a84c9ce412a8f3799434bc1440dfba96b4759"
+  },
+  "pure.dmg": {
+   "controls": {
+    "catalog-node": {
+     "exit": 8,
+     "last_lines": [
+      "SearchTree(247):  height 1 != level -1",
+      "SearchTree(247):  height 1 != level -1",
+      "SearchTree(247):  height 1 != level -1"
+     ],
+     "verdict": "damaged"
+    },
+    "header-signature": {
+     "exit": 8,
+     "last_lines": [
+      "\tVolumeObject flags = 0x05 ",
+      "\ttotal sectors for volume = 16384 0x4000 ",
+      "\ttotal sectors for embedded volume = 0 0x00 "
+     ],
+     "verdict": "damaged"
+    }
+   },
+   "exit": 0,
+   "image_sha256": "9b8f71a0fd07f0b079888d7a230e7c98e9064dab116f4cd48d448df3c7b04f21",
+   "last_lines": [
+    "** Checking volume bitmap.",
+    "** Checking volume information.",
+    "** The volume INIX appears to be OK."
+   ],
+   "verdict": "ok",
+   "volume_sha256": "3782c4ecbdb24f3e2dc624b36a4a84c9ce412a8f3799434bc1440dfba96b4759"
+  }
+ },
+ "tarball_sha256": "b01b203a97f9a3bf36a027c13ddfc59292730552e62722d690d33bd5c24f5497",
+ "tool": "fsck_hfs of hfsprogs 540.1.linux3, built by scripts/hfsdmg/fsck_check.py"
+}

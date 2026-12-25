@@ -1,0 +1,30 @@
+#!/bin/sh
+# 10.INIX-744: xcrun stand-in for build scripts (cc-rs, others) on Linux: --show-sdk-path, --show-sdk-version, --show-sdk-platform-path,
+# --find/-f TOOL, for --sdk macosx|iphoneos|iphonesimulator (default macosx; SDKROOT wins as on a Mac). SDK paths from scripts/cargo-apple/env.sh.
+set -eu
+sdk=macosx; act=; tool=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdk|-sdk) sdk=$2; shift 2 ;;
+    --show-sdk-path|--show-sdk-version|--show-sdk-platform-path|--show-sdk-build-version) act=$1; shift ;;
+    --find|-f|-find) act=find; tool=$2; shift 2 ;;
+    -*) shift ;;
+    *) [ -z "$act" ] && { act=run; break; }; shift ;;
+  esac
+done
+case "$(echo "$sdk" | tr A-Z a-z)" in
+  macosx*) p=${CARGO_APPLE_SDK_MACOSX:-} ;; iphoneos*) p=${CARGO_APPLE_SDK_IPHONEOS:-} ;; iphonesimulator*) p=${CARGO_APPLE_SDK_IPHONESIMULATOR:-} ;;
+  /*) p=$sdk ;; *) p= ;;
+esac
+[ -n "${SDKROOT:-}" ] && [ "$sdk" = macosx ] && p=$SDKROOT
+[ -n "$p" ] || { echo "xcrun (cargo-apple): no SDK for '$sdk'" >&2; exit 1; }
+case "$act" in
+  --show-sdk-path) echo "$p" ;;
+  --show-sdk-platform-path) dirname "$(dirname "$(dirname "$p")")" ;;
+  --show-sdk-version|--show-sdk-build-version)
+    k=Version; [ "$act" = --show-sdk-build-version ] && k=ProductBuildVersion
+    python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get(sys.argv[2]) or d.get("Version"))' "$p/SDKSettings.json" "$k" ;;
+  find) case "$tool" in clang|cc) echo "${CARGO_APPLE_CLANG:-$(command -v clang)}" ;; ld) echo "${CARGO_APPLE_LD64_LLD:-$(command -v ld64.lld)}" ;;
+          *) d=$(dirname "${CARGO_APPLE_CLANG:-$(command -v clang)}"); [ -x "$d/$tool" ] && echo "$d/$tool" || command -v "$tool" || { [ -x "$d/llvm-$tool" ] && echo "$d/llvm-$tool"; } || exit 1 ;; esac ;;
+  *) echo "xcrun (cargo-apple): only --show-sdk-path, --show-sdk-version, --show-sdk-platform-path and --find are served" >&2; exit 1 ;;
+esac

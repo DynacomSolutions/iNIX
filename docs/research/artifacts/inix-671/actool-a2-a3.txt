@@ -1,0 +1,86 @@
+# a2: ac.sh with psynch rw + EAGAIN mapping, TR=2 (traced), and a3: the same untraced
+## a2
+rc=0 (actool exit, see stdout) secs=160 car=yes
+lshost: spawned /usr/libexec/lsd pid 1318617
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 1372452
+lshost: pid 1372452 exited status 0x0
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/actool pid 1381709
+lshost: pid 1381709 exited status 0x0
+/* com.apple.actool.compilation-results */
+<mac-home>/w671/out/a2/AppIcon60x60@2x.png
+<mac-home>/w671/out/a2/AppIcon76x76@2x~ipad.png
+<mac-home>/w671/out/a2/Assets.car
+<mac-home>/w671/out/a2/p.plist
+
+## a3
+rc=0 secs=149 car=yes rb=
+lshost: spawned /usr/libexec/lsd pid 1849103
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 1868510
+lshost: pid 1868510 exited status 0x0
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/actool pid 1871449
+lshost: pid 1871449 exited status 0x0
+/* com.apple.actool.compilation-results */
+<mac-home>/w671/out/a3/AppIcon60x60@2x.png
+<mac-home>/w671/out/a3/AppIcon76x76@2x~ipad.png
+<mac-home>/w671/out/a3/Assets.car
+<mac-home>/w671/out/a3/p.plist
+
+## actool's children (a2 trace of actool)
+dxrun: posix_spawn /Applications/Xcode_27.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool -> pid 1433461
+dxrun: posix_spawn /Applications/Xcode_27.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime -> pid 1444407
+## outputs (a2 vs a3)
+a2 8e5b323738a2ac10 4722 AppIcon60x60@2x.png  120 x 120
+a2 2eeadf2a0a29f65c 6668 AppIcon76x76@2x~ipad.png  152 x 152
+a2 fe4e5c8aa2c9af7b 1429624 Assets.car Mac OS X bill of materials (BOM) file
+a3 8e5b323738a2ac10 4722 AppIcon60x60@2x.png  120 x 120
+a3 2eeadf2a0a29f65c 6668 AppIcon76x76@2x~ipad.png  152 x 152
+a3 c86458269b957736 1429624 Assets.car Mac OS X bill of materials (BOM) file
+## p.plist (a3)
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIcon60x60</string>
+			</array>
+			<key>CFBundleIconName</key>
+			<string>AppIcon</string>
+		</dict>
+	</dict>
+	<key>CFBundleIcons~ipad</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleIconFiles</key>
+			<array>
+				<string>AppIcon60x60</string>
+				<string>AppIcon76x76</string>
+			</array>
+			<key>CFBundleIconName</key>
+			<string>AppIcon</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
+## render path (a3 stderr, RB_PRINT_TREE): 'render-cg' lines 10; Metal device lookup in AssetCatalogAgent-AssetRuntime:
+      4 AssetCatalogAgent-AssetRuntime[1969988:1969988] -[MTLIOAccelServiceGlobalContext init]: IOServiceAddMatchingNotification failed fffffed1
+## unimplemented calls, a2 (all traces + stderr; counts include duplicates between a trace and stderr)
+    147 dxrun: BSD syscall 550 not implemented
+     28 dxrun: BSD syscall 38 not implemented
+     16 dxrun: iokit MIG 2809 size 64 not implemented
+     14 dxrun: BSD syscall 545 not implemented
+     14 dxrun: BSD syscall 242 not implemented
+      7 dxrun: MIG id 4822 on kernel object 0x103 not implemented
+      4 dxrun: iokit MIG 2884 size 156 not implemented
+      3 dxrun: BSD syscall 165 not implemented
+      2 dxrun: iokit MIG 2884 size 176 not implemented
+      2 dxrun: BSD syscall 268 not implemented
+      2 dxrun: BSD syscall 245 not implemented
+      2 dxrun: BSD syscall 229 not implemented
+      1 dxrun: iokit MIG 2884 size 160 not implemented
+      1 dxrun: iokit MIG 2809 size 52 not implemented

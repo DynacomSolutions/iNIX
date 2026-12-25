@@ -1,0 +1,43 @@
+{
+ "artifacts": [
+  {
+   "file": "CatalystLab.zip",
+   "sha256": "d1cb66205e9e8ff2c532f8a3fe5c25da672d500ab41706f818872673ee82bd05",
+   "submit_exit": 0,
+   "tail": [
+    "notary log>     }",
+    "notary log>   ],",
+    "notary log>   \"uploadDate\": \"2026-10-29T09:55:13.068Z\"",
+    "notary log> }"
+   ],
+   "status": "Accepted",
+   "summary": "Ready for distribution",
+   "issues": [],
+   "log_exit": 0
+  },
+  {
+   "file": "CatalystLab.dmg",
+   "sha256": "f99446a01d18240722224e92dbeb32cc5264382e6526bdea79890b87cc39fcf3",
+   "submit_exit": 0,
+   "tail": [
+    "looking up notarization ticket for 2/2/<id>",
+    "found notarization ticket; proceeding with stapling",
+    "stapling DMG with 1695 byte notarization ticket",
+    "writing 11108 byte signature"
+   ],
+   "status": "Accepted",
+   "summary": "Ready for distribution",
+   "issues": [],
+   "log_exit": 0
+  }
+ ],
+ "staple_app": {
+  "exit": 0,
+  "ticket_present": true,
+  "tail": [
+   "looking up notarization ticket for 2/2/<id>",
+   "writing notarization ticket to <out>/IOSLab.app/Contents/CodeResources"
+  ]
+ },
+ "result": "accepted"
+}

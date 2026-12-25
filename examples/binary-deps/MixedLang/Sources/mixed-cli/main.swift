@@ -1,0 +1,3 @@
+import MixedSwift
+
+print(mixedReport())

@@ -1,0 +1,227 @@
+{
+"bundles": [
+{
+"executable": "Contents/MacOS/CoreGraphicsProbe",
+"ext": ".app",
+"info": {
+"CFBundleExecutable": "CoreGraphicsProbe",
+"CFBundleIdentifier": "uk.co.dynacom.inix.mhw.coregraphics",
+"CFBundleName": "CoreGraphicsProbe",
+"CFBundlePackageType": "APPL",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"MacOSX"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "macosx",
+"LSMinimumSystemVersion": "14.0",
+"extension_point": null,
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "d2825dca2f0e7e8068d6b668fdefd432fa3dc10e",
+"sha256": "0371ff549921fcef2ce9ae5ffe4a05100c956d69795d871858dc3899ad967927",
+"sha384": "62b3f60e3b06feefc35297fdb6f2f732f47620dcdf10e3e0f54638a82dafc3427b9f7a698f6f29a06eb63c43e67d6000"
+},
+"macos_layout": true,
+"path": "",
+"profile": null,
+"resources_digest": {
+"sha1": "630a08873072069616cdcc31f55e6d7423086d78",
+"sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b",
+"sha384": "c5b4ffdde9c12fb28642bba0aa31202745c6941d59e311cdc8fe6352e69416e9df2f7c66ad2ced40e2777e3875e7255c"
+}
+}
+],
+"links": {},
+"machos": {
+"Contents/MacOS/CoreGraphicsProbe": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "weak",
+"name": "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftIOKit.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+}
+],
+"encrypted": false,
+"exports": [],
+"filetype": "execute",
+"flags": 2097285,
+"id": null,
+"imports": [
+[
+2,
+"_objc_release",
+false
+],
+[
+3,
+"_CGBitmapContextCreateImage",
+false
+],
+[
+2,
+"_objc_retain",
+false
+],
+[
+3,
+"_CGContextFillRect",
+false
+],
+[
+3,
+"_CGContextSetFillColorWithColor",
+false
+],
+[
+3,
+"_CGColorCreateGenericRGB",
+false
+],
+[
+3,
+"_CGColorSpaceCreateDeviceRGB",
+false
+],
+[
+3,
+"_CGBitmapContextCreate",
+false
+],
+[
+5,
+"_$sytWV",
+false
+],
+[
+1,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+7,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+6,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+11,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftIOKit",
+true
+]
+],
+"main": true,
+"minos": "14.0",
+"platform": "macos",
+"ptrauth_abi": null,
+"rpaths": [],
+"sdk": "27.0",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "uk.co.dynacom.inix.mhw.coregraphics",
+"info_plist_hash": "0371ff549921fcef2ce9ae5ffe4a05100c956d69795d871858dc3899ad967927",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Development: Created via API (JLTC4D7562)",
+"sha1": "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": null,
+"entitlements": null,
+"identifier": "uk.co.dynacom.inix.mhw.coregraphics",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+]
+},
+"metallibs": {},
+"name": "media_hw_probes-mac",
+"schema": "inix-593-facts-v1",
+"source_sha256": null
+}

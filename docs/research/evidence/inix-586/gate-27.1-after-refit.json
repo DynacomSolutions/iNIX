@@ -1,0 +1,340 @@
+{
+ "actool": {
+  "tool": "actool",
+  "writers": [
+   "scripts/assets/car.py",
+   "scripts/assets/watchcar.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/usr/bin/actool",
+    "fitted": "sha256:c59e4bc8731ec90a1b482fc34fe7ffab655b3427a760718c2e333403c5f00738",
+    "candidate": "sha256:039431cb759a61d92c00d0939e792fbaaaf103fb49b0ea077a65ef3a9902e767"
+   },
+   {
+    "file": "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation",
+    "fitted": "sha256:3fd0a95cad2fef52f77ad3bf426d5a455a3eb7b0b8559ca82c721bbd559bef0c",
+    "candidate": "sha256:b55b5c38b1a3626eefa697fcb08bf86cbbf6c704a920e80ee5e88ca66041901e"
+   },
+   {
+    "file": "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/AssetCatalogAppleWatchFoundation",
+    "fitted": "sha256:c168d227c1e22d99fac57dc473ccef18bda562cceea0696207a71da8308419d0",
+    "candidate": "sha256:5d00bd9184a0f2bba78216135eace562ad1e5a2e0ed01890d82c390fac398d22"
+   },
+   {
+    "file": "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation",
+    "fitted": "sha256:079a7184ac037fda2c1d0d21c179501832f784b00a51dfddf37cf0203c4a706e",
+    "candidate": "sha256:821de422fcacdb5777f846fa5e201c3fda6f0df677a5e14d1ea55bd2a3c9a5f2"
+   },
+   {
+    "file": "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/AssetCatalogCocoaTouchKit",
+    "fitted": "sha256:95af7240bbc1e87e698f2eacad5579f8c1c5560e455c6a697861283103d5b146",
+    "candidate": "sha256:c4560c9fb4aaaf1126afd88ec3fecd302090375e3000c17d61358acd08358256"
+   },
+   {
+    "file": "Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation",
+    "fitted": "sha256:434d8629d4d5fd9a6cd693a0f31bf34d7db98c6806f1e16cd3ca4b3c84530e9b",
+    "candidate": "sha256:b6ba4190af61d31d8addd002129e23cd00fe8808e45b85eabc0c76fa1baf4222"
+   },
+   {
+    "file": "Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit",
+    "fitted": "sha256:1eafe7472ab2ab15749088bc9e2d519f06c59be681db7204c940d59730bc3f28",
+    "candidate": "sha256:49b5e8d52976e414e1b7700ffc18bb5f3bb8e1301295ce6aa5089d57f893ac22"
+   },
+   {
+    "file": "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/AssetCatalogVisionExtensions",
+    "fitted": "sha256:0a76fc676c1e81eec19c633efe1191642129d333ffd53b237eec0e75c38e951c",
+    "candidate": "sha256:6c91e8e69dfcd247819ae45ff68b287513a2cfa96f7d9632f78071a52a93c00a"
+   },
+   {
+    "file": "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation",
+    "fitted": "sha256:0af56460ec2c67d7cf8671905513056c36fe1b42986120cdc99dd8d7a0057bc1",
+    "candidate": "sha256:453539667f2edcb88076652276fcc681d913edd3c6dadbd1f1966e131b6a9a27"
+   }
+  ],
+  "detail": "actool: tool hash changed against fitted Xcode 27.0 (9 of 9 binaries; first Developer/usr/bin/actool). The Linux writers (scripts/assets/car.py, scripts/assets/watchcar.py) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool actool --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component actool --version <candidate> --refit REPORT.json`."
+ },
+ "app-intents": {
+  "tool": "appintentsmetadataprocessor, intentbuilderc, ssu-cli",
+  "writers": [
+   "scripts/appintents/appintentsmeta.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "5 binaries identical to fitted Xcode 27.1"
+ },
+ "coremlc": {
+  "tool": "coremlc",
+  "writers": [
+   "scripts/appletools/coreml.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ },
+ "coreui": {
+  "tool": "CoreUI and CoreThemeDefinition (macOS dyld cache)",
+  "writers": [
+   "scripts/assets/car.py",
+   "scripts/assets/watchcar.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.0",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.0"
+ },
+ "ibtool": {
+  "tool": "ibtool",
+  "writers": [
+   "scripts/ib/xib2nib.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/usr/bin/ibtool",
+    "fitted": "sha256:53e8a797a9be19679bdc40daecba5dff7758b1a2a7dd05182a0a0e1ceb4b0b41",
+    "candidate": "sha256:0ad987b61dc0832d0409897c4e171dc0992b018d70cbf26c3e8309cfbdaf4e73"
+   },
+   {
+    "file": "Developer/usr/bin/ibtoold",
+    "fitted": "sha256:8eaa0e735a9bf6cd211bbfdb82d02f9c6449a14ec7134383051c91455d95c0a9",
+    "candidate": "sha256:e7596f96cc8301a59b4d01fb6dce056aa4b0ca98787b0be462c3df1ed95ea781"
+   },
+   {
+    "file": "Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation",
+    "fitted": "sha256:451b0cc2271161b3b7a633ef34918c82e305af3edeeeb4c959998df48fe29f55",
+    "candidate": "sha256:38b59fae1e8e54b3f4836db38c6829eed863b1099ec3c7942d43d0c12f346021"
+   },
+   {
+    "file": "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation",
+    "fitted": "sha256:88cf02f0a35b712ecde66e830503311914735f8a502453d44c057f98486cc2e9",
+    "candidate": "sha256:735871af00ed99fdd523cec2887e25510445edfca851458e8e58c79deaf128f5"
+   },
+   {
+    "file": "PlugIns/IBBuildSupport.ideplugin/Contents/MacOS/IBBuildSupport",
+    "fitted": "sha256:378cadd0a3a0230ebe4c4bcb05386d42fada09623f7fb3a8c4a0d1ddb46f5813",
+    "candidate": "sha256:cd29897e01e554fe57625ca5141ff7a70a016b5b4646b09ac0064a6f812fa002"
+   },
+   {
+    "file": "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/MacOS/IBCocoaBuildSupport",
+    "fitted": "sha256:1437398959f7cbcc6390f341d0098e8b95255e175f7c782c33ae21df278ff1f2",
+    "candidate": "sha256:807194aa1590254fe9c5c00ee111c8ca5d40c4f2b9dfcbad2ccd7b771965772b"
+   },
+   {
+    "file": "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit",
+    "fitted": "sha256:cf75820b7fb72f08fd024d6a2ea8c9350a0362000f8d7a100ae2b33e2d75dea8",
+    "candidate": "sha256:781c5a10bb52914372525d413257ea80c63db30732585c5e182b39cc8061883a"
+   }
+  ],
+  "detail": "ibtool: tool hash changed against fitted Xcode 27.0 (7 of 7 binaries; first Developer/usr/bin/ibtool). The Linux writers (scripts/ib/xib2nib.py) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool ibtool --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component ibtool --version <candidate> --refit REPORT.json`."
+ },
+ "ictool": {
+  "tool": "ictool (Icon Composer: IconRendering, RenderBox)",
+  "writers": [
+   "scripts/assets/rbcpu.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "8 binaries identical to fitted Xcode 27.1"
+ },
+ "llvm-lld": {
+  "tool": "clang, ld, swift-frontend, lipo, dsymutil",
+  "writers": [
+   "scripts/lld-arm64e",
+   "scripts/llvm-x1"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang",
+    "fitted": "sha256:5922f5f7843fee699497c45cc98134b6686e0a5e2fa8a5866ab74c5482fa87a5",
+    "candidate": "sha256:06e3d64f541c65a93acd176690bdaae13a3d7db092c8b98b392d4c6d0d03f176"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil",
+    "fitted": "sha256:cb0361180dd38cca317f77d94f45213250551e2100d4cbd887194e31f60baace",
+    "candidate": "sha256:701016fe853933e8bd4d0d52d07c5c54f0eb298031af1eb55c9bdeef2476802a"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info",
+    "fitted": "sha256:ecf9f01ace6d87538c5f10eaa1478044c6733c00cde79af50a0da6a6a0a85289",
+    "candidate": "sha256:85edd88bcaabd3b1f7ceece2d793c1516a406f952770509fc9567f4d43e6d64e"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld",
+    "fitted": "sha256:4a255704671030b367319b5bd4d3ed78f9571c8f3f0ef96bf86d183c29bb1138",
+    "candidate": "sha256:58d1a357fb0ce0940a2b8afb1d1531e8e858ee1bfa6b93122c1c87758cfa2103"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool",
+    "fitted": "sha256:2ac5db348672f8b2e639b9d7f1b8b2fb474400c01202ff54e41f4bd0986679a2",
+    "candidate": "sha256:3065bbf15d6f61764801afdb75f6285d7f4dac239b023131d3aecea176470439"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo",
+    "fitted": "sha256:c52b611d5813f9a494cd09d691675ce0838e58bc36c5390576e470250dbd5d38",
+    "candidate": "sha256:56ece142c01d2cf1a5a246d0ad7ba1df507d58d335d00865f5e21f03ec18aaa2"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver",
+    "fitted": "sha256:5e43669988dba31e925ffc9e9ddf33da073bdd97496afffcb2a12a4ff2545b48",
+    "candidate": "sha256:484512d7621c7ef428b986f6e7500056e6d4802d399696b742392bac009f03f6"
+   },
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend",
+    "fitted": "sha256:84b410d8143298f90ab0b721d488dab90e2fdbf23577ae6186162832a1155cb7",
+    "candidate": "sha256:d54d5ca10dc4fcb4d29cab20630e176747659074f7bebe2f4c1dfc5cf45dd59e"
+   }
+  ],
+  "detail": "clang, ld, swift-frontend, lipo, dsymutil: tool hash changed against fitted Xcode 27.0 (8 of 8 binaries; first Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang). The Linux writers (scripts/lld-arm64e, scripts/llvm-x1) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool llvm-lld --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component llvm-lld --version <candidate> --refit REPORT.json`."
+ },
+ "mapc": {
+  "tool": "mapc",
+  "writers": [
+   "scripts/appletools/coredata.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "1 binary identical to fitted Xcode 27.1"
+ },
+ "momc": {
+  "tool": "momc",
+  "writers": [
+   "scripts/appletools/coredata.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ },
+ "realitytool": {
+  "tool": "realitytool",
+  "writers": [
+   "scripts/reality/usdz.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/usr/bin/realitytool",
+    "fitted": "sha256:fa2a192d29e0d1ac122a8305bac7c019acdb33668692858effe5811cec7a48a5",
+    "candidate": "sha256:7e8ed275dc8f5cb821d0f92675375b55c7c048e581d6cc94a16c36e2661c50c8"
+   },
+   {
+    "file": "SharedFrameworks/RealityKitAdditions.framework/Versions/A/RealityKitAdditions",
+    "fitted": "sha256:47578c0bf38ce72fa778f0539708b0717e59f3203510e5e0dd991508c11405c5",
+    "candidate": "sha256:44cc1f8ad5d4c4127d31f379d4cddab2e4ea37199f8e0eb59d01d667eae79f28"
+   },
+   {
+    "file": "SharedFrameworks/RealityToolKit.framework/Versions/A/RealityToolKit",
+    "fitted": "sha256:f15a6cd46457a94edeca4df6362b173aa57d6b9085a42ca1905992090daaa154",
+    "candidate": "sha256:00d1669e42740c4d10c0f508e99f0d8ed304edd3b0f8ec521b405bc1711be2f1"
+   }
+  ],
+  "detail": "realitytool: tool hash changed against fitted Xcode 27.0 (3 of 3 binaries; first Developer/usr/bin/realitytool). The Linux writers (scripts/reality/usdz.py) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool realitytool --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component realitytool --version <candidate> --refit REPORT.json`."
+ },
+ "signing": {
+  "tool": "codesign_allocate, stapler, notarytool, xarsigner, xcsigningtool",
+  "writers": [
+   "scripts/signing/adhoc.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate",
+    "fitted": "sha256:b55e2aaa0b588c1b8198642c1ecf49cc5b62af1df8eef232b119b04e13ebeecd",
+    "candidate": "sha256:6f23d7a979b10304615614a505059faf58c57cc123d36f9f70c2e40b61d024ce"
+   },
+   {
+    "file": "Developer/usr/bin/notarytool",
+    "fitted": "sha256:db77a262afd22f4fac29fa5322425806dc2d73fc0934e63038da81a452b2b505",
+    "candidate": "sha256:fee93f2d328d6d657b7c07ca7bb977fed30165229f3bd755b912b61ec4022b24"
+   },
+   {
+    "file": "Developer/usr/bin/stapler",
+    "fitted": "sha256:8ae6781a8e7c0e5671298db4add76bccc84bdfe09f70351935b782f0b8805d14",
+    "candidate": "sha256:93811b125a3582e4aff6f411439bb4975465a1398e97fa48ad99748e26097e67"
+   },
+   {
+    "file": "Developer/usr/bin/xarsigner",
+    "fitted": "sha256:e8798e7a2eeb22fdd27af71b1e899b6746dc77690c064d8a7ca55e0eb64e54fb",
+    "candidate": "sha256:9a1ff65f3e3cd745baf4515b80148d3edcf2b6148e818203eed868536eafbf86"
+   },
+   {
+    "file": "Developer/usr/bin/xcsigningtool",
+    "fitted": "sha256:ec4658a1bc7105b106ebb8002b8dc598827248a6f2b2c7063c466396eda0d685",
+    "candidate": "sha256:d7c67250fb455798eee25dfadad1213743136b7d3b370c04060b55acb84deb51"
+   }
+  ],
+  "detail": "codesign_allocate, stapler, notarytool, xarsigner, xcsigningtool: tool hash changed against fitted Xcode 27.0 (5 of 5 binaries; first Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate). The Linux writers (scripts/signing/adhoc.py) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool signing --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component signing --version <candidate> --refit REPORT.json`."
+ },
+ "swift-build": {
+  "tool": "Swift Build (SwiftBuild, XCBuild, SwiftPM, xcodebuild)",
+  "writers": [
+   "scripts/xcodeproj-ingest/ingest.py",
+   "scripts/swiftbuild"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "REFUSED",
+  "fit": null,
+  "changed": [
+   {
+    "file": "Developer/usr/bin/xcodebuild",
+    "fitted": "sha256:252ff0f0d9fd7f48cd146d5c68fb8da9bfb6210c4e79b2d9eea9bb8a20247723",
+    "candidate": "sha256:f1c058333e9483ac9d24ca0dda3654d4918ac060aa97809e84086b669a3883e9"
+   },
+   {
+    "file": "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/IDEXCBuildSupportCore",
+    "fitted": "sha256:e373a6aaaff6e8985907e355442e6561e3fafecbce85d519c16841d986d808fd",
+    "candidate": "sha256:7e3a2715ab7a12fa07b1b7c995998176bc56db6a6dad1065aca747aebede270d"
+   },
+   {
+    "file": "SharedFrameworks/SwiftBuild.framework/Versions/A/SwiftBuild",
+    "fitted": "sha256:bdbf4cfc5a24837e08f9a7501c0cff715a8d02b5d9d84267ace0df51fee6bd95",
+    "candidate": "sha256:41cd615be95b15b216d27f51632423556605868abcaf9ec538c69210aaddca5e"
+   },
+   {
+    "file": "SharedFrameworks/SwiftPM.framework/Versions/A/SwiftPM",
+    "fitted": "sha256:9eae40999e598d20bb25e7d84f9ff5ae11ce47efb9c0b59a3d2ee9c59c0ca843",
+    "candidate": "sha256:a9087910c02b0de650fbc417a57149a6d8a010020957609fee469049597f518b"
+   },
+   {
+    "file": "SharedFrameworks/XCBuild.framework/Versions/A/XCBuild",
+    "fitted": "sha256:98589542cabe4011cf3e0e2a4ec417bbb1258f28dac135e6e4d49c292317a937",
+    "candidate": "sha256:956b12bea6767aa7c14b46344a92c11f8b12a11d53b4481a14f7e2e45a682333"
+   }
+  ],
+  "detail": "Swift Build (SwiftBuild, XCBuild, SwiftPM, xcodebuild): tool hash changed against fitted Xcode 27.0 (5 of 5 binaries; first Developer/usr/bin/xcodebuild). The Linux writers (scripts/xcodeproj-ingest/ingest.py, scripts/swiftbuild) are not fitted to this build: re-fit from the binary with `python3 -I scripts/sdk/refit.py diff --tool swift-build --old 27.0 --new <candidate> --work DIR --out REPORT.json --functions` (scripts/sdk/refit.py (INIX-587)), then record it with `gate.py accept --component swift-build --version <candidate> --refit REPORT.json`."
+ },
+ "xcstringstool": {
+  "tool": "xcstringstool",
+  "writers": [
+   "scripts/l10n/l10n.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ }
+}

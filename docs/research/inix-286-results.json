@@ -1,0 +1,278 @@
+{
+ "rows": [
+  "8.INIX-286",
+  "8.INIX-266",
+  "8.INIX-179"
+ ],
+ "date": "2026-10-22",
+ "mac": "macOS 26.0 (25A354), Xcode 26.0, altool 26.0.18; validation only, nothing uploaded, submitted or released",
+ "app_record": "iNIX (dev.inix.throwaway), team EXAMPLE001; no app record created",
+ "child_bundle_ids": [
+  {
+   "id": "dev.inix.throwaway.share",
+   "profile": "iNIX throwaway share",
+   "type": "IOS_APP_STORE",
+   "used_by": "ios-ext"
+  },
+  {
+   "id": "dev.inix.throwaway.widget",
+   "profile": "iNIX throwaway widget",
+   "type": "IOS_APP_STORE",
+   "used_by": "ios-ext"
+  },
+  {
+   "id": "dev.inix.throwaway.notifsvc",
+   "profile": "iNIX throwaway notifsvc",
+   "type": "IOS_APP_STORE",
+   "used_by": "ios-ext"
+  },
+  {
+   "id": "dev.inix.throwaway.topshelf",
+   "profile": "iNIX throwaway topshelf",
+   "type": "TVOS_APP_STORE",
+   "used_by": "tvos"
+  },
+  {
+   "id": "dev.inix.throwaway.watchkitapp",
+   "profile": "iNIX throwaway watchkitapp",
+   "type": "IOS_APP_STORE",
+   "used_by": "companion, watchonly-stub"
+  }
+ ],
+ "extra_profiles": [
+  {
+   "name": "iNIX throwaway tvOS App Store (Dynacom cert)",
+   "type": "TVOS_APP_STORE",
+   "for": "dev.inix.throwaway",
+   "why": "the 8.INIX-274 tvOS profile was made with another distribution certificate"
+  }
+ ],
+ "ids_not_needed": [
+  "macOS XPC service, login item and helper (signed with the sandbox entitlements only; validated with no child ID or profile)",
+  "visionOS (no nested bundle)"
+ ],
+ "altool": {
+  "ios-ext (Share, Widget, NotificationService extensions)": "VALID",
+  "tvos (Top Shelf extension)": "VALID",
+  "macos (XPC service, login item, helper) .pkg": "VALID",
+  "companion (iPhone app + watch app with arm64 and arm64_32)": "VALID",
+  "visionos": "VALID",
+  "watchonly-stub (legacy watch-only container: iPhone placeholder with LSApplicationLaunchProhibited and ITSWatchOnlyContainer, watch app with WKWatchOnly)": "VALID",
+  "watchonly (watchOS-only IPA, Payload holds the watchOS app)": "not validated: altool 'Cannot determine the platform; please specify --platform' with -t watchos and -t ios",
+  "watchonly-plain (same without WKWatchOnly)": "not validated: same message"
+ },
+ "refusals_recorded": [
+  "Missing Code Signing Entitlements for every nested bundle signed without entitlements",
+  "Invalid Bundle: 64-bit slice needs UIRequiredDeviceCapabilities arm64 (extensions)",
+  "Missing Info.plist value CFBundleDisplayName (extensions)",
+  "Missing architecture arm64_32 in the watch app",
+  "Invalid Code Signing Entitlements: parent profile does not allow application-identifier of a nested bundle (child ID and profile needed)",
+  "Invalid Bundle: root bundle needs LSApplicationLaunchProhibited and ITSWatchOnlyContainer when the watch app has WKWatchOnly"
+ ],
+ "linux_checks": {
+  "ios-ext--ios.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    },
+    "PlugIns/NotificationService.appex": {
+     "id": "dev.inix.throwaway.notifsvc",
+     "profile": "iNIX throwaway notifsvc",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.notifsvc"
+    },
+    "PlugIns/Share.appex": {
+     "id": "dev.inix.throwaway.share",
+     "profile": "iNIX throwaway share",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.share"
+    },
+    "PlugIns/Widget.appex": {
+     "id": "dev.inix.throwaway.widget",
+     "profile": "iNIX throwaway widget",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.widget"
+    }
+   },
+   "seal": {
+    "sealed_files": 15,
+    "nested_sealed_as_files": [
+     "PlugIns/NotificationService.appex",
+     "PlugIns/Share.appex",
+     "PlugIns/Widget.appex"
+    ]
+   },
+   "negatives": [
+    {
+     "nested": "PlugIns/NotificationService.appex",
+     "case": "executable changed",
+     "rejected": "sealed file changed: PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "nested": "PlugIns/NotificationService.appex",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: PlugIns/NotificationService.appex/_CodeSignature/CodeResources"
+    },
+    {
+     "nested": "PlugIns/Share.appex",
+     "case": "executable changed",
+     "rejected": "sealed file changed: PlugIns/Share.appex/Share"
+    },
+    {
+     "nested": "PlugIns/Share.appex",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: PlugIns/Share.appex/_CodeSignature/CodeResources"
+    },
+    {
+     "nested": "PlugIns/Widget.appex",
+     "case": "executable changed",
+     "rejected": "sealed file changed: PlugIns/Widget.appex/Widget"
+    },
+    {
+     "nested": "PlugIns/Widget.appex",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: PlugIns/Widget.appex/_CodeSignature/CodeResources"
+    }
+   ]
+  },
+  "companion--ios.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    },
+    "Watch/CompanionWatch.app": {
+     "id": "dev.inix.throwaway.watchkitapp",
+     "profile": "iNIX throwaway watchkitapp",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.watchkitapp"
+    }
+   },
+   "seal": {
+    "sealed_files": 8,
+    "nested_sealed_as_files": [
+     "Watch/CompanionWatch.app"
+    ]
+   },
+   "negatives": [
+    {
+     "nested": "Watch/CompanionWatch.app",
+     "case": "executable changed",
+     "rejected": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch"
+    },
+    {
+     "nested": "Watch/CompanionWatch.app",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: Watch/CompanionWatch.app/_CodeSignature/CodeResources"
+    }
+   ]
+  },
+  "tvos--appletvos.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "iNIX throwaway tvOS App Store (Dynacom cert)",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    },
+    "PlugIns/TopShelf.appex": {
+     "id": "dev.inix.throwaway.topshelf",
+     "profile": "iNIX throwaway topshelf",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.topshelf"
+    }
+   },
+   "seal": {
+    "sealed_files": 7,
+    "nested_sealed_as_files": [
+     "PlugIns/TopShelf.appex"
+    ]
+   },
+   "negatives": [
+    {
+     "nested": "PlugIns/TopShelf.appex",
+     "case": "executable changed",
+     "rejected": "sealed file changed: PlugIns/TopShelf.appex/TopShelf"
+    },
+    {
+     "nested": "PlugIns/TopShelf.appex",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: PlugIns/TopShelf.appex/_CodeSignature/CodeResources"
+    }
+   ]
+  },
+  "visionos--visionos.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    }
+   },
+   "seal": {
+    "sealed_files": 4,
+    "nested_sealed_as_files": []
+   },
+   "negatives": []
+  },
+  "watchonly--watchos.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    }
+   },
+   "seal": "not run: CompanionWatch: SHA-1 CodeDirectory (only SHA-256 is accepted)",
+   "negatives": []
+  },
+  "watchonly-plain--watchos.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    }
+   },
+   "seal": "not run: CompanionWatch: SHA-1 CodeDirectory (only SHA-256 is accepted)",
+   "negatives": []
+  },
+  "watchonly-stub--ios.ipa": {
+   "bundles": {
+    ".": {
+     "id": "dev.inix.throwaway",
+     "profile": "Dynacom iNIX Throwaway App Store",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway"
+    },
+    "Watch/CompanionWatch.app": {
+     "id": "dev.inix.throwaway.watchkitapp",
+     "profile": "iNIX throwaway watchkitapp",
+     "application-identifier": "EXAMPLE001.dev.inix.throwaway.watchkitapp"
+    }
+   },
+   "seal": {
+    "sealed_files": 8,
+    "nested_sealed_as_files": [
+     "Watch/CompanionWatch.app"
+    ]
+   },
+   "negatives": [
+    {
+     "nested": "Watch/CompanionWatch.app",
+     "case": "executable changed",
+     "rejected": "sealed file changed: Watch/CompanionWatch.app/CompanionWatch"
+    },
+    {
+     "nested": "Watch/CompanionWatch.app",
+     "case": "nested seal rewritten after the parent was signed",
+     "rejected": "sealed file changed: Watch/CompanionWatch.app/_CodeSignature/CodeResources"
+    }
+   ]
+  }
+ },
+ "sha256_of_validated_artefacts": {
+  "companion--ios.ipa": "f45ed496a3e5cb2f611a36dcf5512783cebf25bcf1bb469ec0fa707e1297ce5e",
+  "ios-ext--ios.ipa": "ec8b1ff96709cf3e3d0a895de41710d26184817344aca8812f7ba1f856c35715",
+  "macos--macos.pkg": "9d126e254957c1e2166f9adf1579fbdaee5ce9f8f60943c2e84614215882e3a3",
+  "tvos--appletvos.ipa": "b2e96103a8083fb45f309b76507176bfca81a68344bef2c691eae1439c17381c",
+  "visionos--visionos.ipa": "3ea4e187e43498f3cc59bc559e4be0927aa71d20ef7f898ffd3c1659fd3e82e1",
+  "watchonly-stub--ios.ipa": "5fd629c5679903d5d6273d4f685b4425c6214bb566ae9350e827b351ff751086"
+ }
+}

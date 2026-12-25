@@ -1,0 +1,3 @@
++ launchctl asuser 501 ibtool --errors --warnings --notices --compile c-gui/Empty.storyboardc Empty.storyboard --target-device tv --minimum-deployment-target 17.0
+Could not switch to audit session 0x186a2: 1: Operation not permitted
+exit=1

@@ -1,0 +1,103 @@
+10.INIX-711: Mac oracle, run 42146518206 (workflow xctest-oracle.yml, runner xcode27, ref inix-711 05c9ad38, script
+scripts/darwinuser/oracle688.sh with the 711 captures). Excerpt: the host; containermanagerd's Container.User.Data.plist as the Mac has it;
+the Sandbox profile the root lacked; each app's lifecycle (MacLab now re-signed ad hoc, entitlements dropped); secinitd and containermanagerd
+lines while the Catalyst app starts; the app's data container afterwards. Observed behaviour only.
+
+=== INIX-688 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Darwin mac-vm-apple-xcode27-runner-6gwkj-c5a63a76 25.5.0 Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE arm64
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+session: Background
+
+=== INIX-711 CONTAINERMANAGER CONFIG (excerpt)
+-rw-r--r--   1 root  wheel   103 Apr 30  2026 Container.User.Data.plist
+--- Container.User.Data.plist 103 bytes, first bytes 62706c6973743030
+{
+  "#Include" => "Container.User"
+  "containsUserGeneratedData" => true
+}
+-rw-r--r--  1 root  wheel  44539 Apr 30  2026 /System/Library/Sandbox/Profiles/frameworks.sb
+
+=== INIX-688 LOG catalyst (lifecycle)
+alive after 5 s
+scripts/darwinuser/oracle688.sh: line 54:  2061 Terminated: 15          "$exe" > "$W/$n.out" 2>&1
+exit 143
+
+=== INIX-711 LOG catalyst (excerpt: secinitd and containermanagerd, securityd lines left out)
+2026-11-05 18:40:05.043 A  IOSLab[2061:291b] (libsystem_secinit.dylib) AppSandbox
+2026-11-05 18:40:05.044 I  secinitd[380:8ef] IOSLab[2061]: AppSandbox request
+2026-11-05 18:40:05.044 Df secinitd[380:8ef] IOSLab[2061]: root path for bundle "<private>" of main executable "<private>"
+2026-11-05 18:40:05.045 Db secinitd[380:8ef] <private>: system profile: /System/Library/Sandbox/Profiles/application.sb
+2026-11-05 18:40:05.046 Db secinitd[380:8ef] <private>: system profile: /System/Library/Sandbox/Profiles/frameworks.sb
+2026-11-05 18:40:05.046 Db secinitd[380:8ef] <private>: system profile: /System/Library/Sandbox/Profiles/system.sb
+2026-11-05 18:40:05.046 Db secinitd[380:8ef] <private>: system profile: /System/Library/Sandbox/Profiles/appsandbox-common.sb
+2026-11-05 18:40:05.046 Db secinitd[380:8ef] <private>: system profile: /System/Library/Sandbox/Profiles/contacts.sb
+2026-11-05 18:40:05.047 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(<mac-home>)
+2026-11-05 18:40:05.047 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/private/tmp/inix-688.nv650H/catalyst/IOSLab.app)
+2026-11-05 18:40:05.056 Db containermanagerd[360:1b28] [com.apple.containermanager:fs] Read [<mac-home>/Library/Containers/uk.co.dynacom.inix.ioslab/.com.apple.containermanagerd.metadata.plist], length = 576, options = 0x2
+2026-11-05 18:40:05.058 Db secinitd[380:8ef] [com.apple.CFBundle:loading] dlfcn check load bundle CFBundle 0xcb8da1340 </System/Library/PrivateFrameworks/AppSandbox.framework> (not loaded), dlopen of /System/Library/PrivateFrameworks/AppSan
+2026-11-05 18:40:05.058 Db secinitd[380:8ef] [com.apple.CFBundle:plugin] PlugIn CFBundle 0xcb8da1340 </System/Library/PrivateFrameworks/AppSandbox.framework> (framework, loaded) is now unscheduled for unloading
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(<mac-home>/Library/Containers/uk.co.dynacom.inix.ioslab/Data)
+2026-11-05 18:40:05.068 Df secinitd[380:8ef] (AppSandbox) initializing owners for container ~/Library/Containers/uk.co.dynacom.inix.ioslab/Data with <<uk.co.dynacom.inix.ioslab; signer:none>>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/.AddressBookLocks)
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/0/)
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/)
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/C/)
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) AppSandboxUtilRealPathForUTF8StringPath(/tmp/inix-688.nv650H/catalyst/IOSLab.app)
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) [<private>] application_dyld_paths: adding <private> (<private>)
+2026-11-05 18:40:05.068 E  secinitd[380:270b] (AppSandbox) Failed to set LS data container personality info: <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox profile 0: /System/Library/Sandbox/Profiles/application.sb
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox profile 1: /System/Library/Sandbox/Profiles/frameworks.sb
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: application_bundle = <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: application_container = <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: application_addressbook_lock_dir = <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: application_darwin_temp_dir = <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: _UID = <private>
+2026-11-05 18:40:05.068 Db secinitd[380:8ef] (AppSandbox) sandbox param: application_container_id = <private>
+
+--- data container
+<mac-home>/Library/Containers/uk.co.dynacom.inix.ioslab:
+total 64
+drwx------@   4 admin  staff    128 Nov  5 18:40 .
+drwx------  290 admin  staff   9280 Nov  5 18:40 ..
+-rw-r--r--    1 admin  staff  32737 Nov  5 18:40 .com.apple.containermanagerd.metadata.plist
+drwx------   12 admin  staff    384 Nov  5 18:40 Data
+
+<mac-home>/Library/Containers/uk.co.dynacom.inix.ioslab/Data:
+total 0
+drwx------  12 admin  staff  384 Nov  5 18:40 .
+drwx------@  4 admin  staff  128 Nov  5 18:40 ..
+lrwxr-xr-x   1 admin  staff   31 Nov  5 18:40 .CFUserTextEncoding -> ../../../../.CFUserTextEncoding
+lrwxr-xr-x   1 admin  staff   19 Nov  5 18:40 Desktop -> ../../../../Desktop
+drwx------   2 admin  staff   64 Nov  5 18:40 Documents
+lrwxr-xr-x   1 admin  staff   21 Nov  5 18:40 Downloads -> ../../../../Downloads
+drwx------  30 admin  staff  960 Nov  5 18:40 Library
+lrwxr-xr-x   1 admin  staff   18 Nov  5 18:40 Movies -> ../../../../Movies
+lrwxr-xr-x   1 admin  staff   17 Nov  5 18:40 Music -> ../../../../Music
+lrwxr-xr-x   1 admin  staff   20 Nov  5 18:40 Pictures -> ../../../../Pictures
+drwx------   2 admin  staff   64 Nov  5 18:40 SystemData
+drwx------   3 admin  staff   96 Nov  5 18:40 tmp
+{
+  "MCMMetadataActiveDPClass" => -1
+  "MCMMetadataContentClass" => 2
+  "MCMMetadataCreator" => "uk.co.dynacom.inix.ioslab"
+  "MCMMetadataIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "MCMMetadataInfo" => {
+    "com.apple.MobileInstallation.ContentProtectionClass" => -1
+    "Owners" => "[{"signingIdentifier":"uk.co.dynacom.inix.ioslab","validationCategory":"none"}]"
+    "SandboxProfileData" => {length = 25747, bytes = 0x00001501c60100000000000007000000 ... 6e795f7575696400}
+    "SandboxProfileDataValidationInfo" => {
+      "Entitlements" => {
+        "com.apple.security.app-sandbox" => true
+        "com.apple.security.network.client" => true
+      }
+      "Parameters" => {
+
+=== INIX-688 LOG maclab (lifecycle)
+/tmp/inix-688.nv650H/maclab/MacLab.app: replacing existing signature
+Executable=/private/tmp/inix-688.nv650H/maclab/MacLab.app/Contents/MacOS/MacLab
+alive after 5 s
+scripts/darwinuser/oracle688.sh: line 54:  2224 Terminated: 15          "$exe" > "$W/$n.out" 2>&1
+exit 143

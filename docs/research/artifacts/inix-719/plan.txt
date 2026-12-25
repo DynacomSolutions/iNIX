@@ -1,0 +1,106 @@
+# 10.INIX-719: fixtures for unpack and pack, cube reads, coord::pixel gathers, indirect dispatches and draws, and multisample passes with colour and depth resolves
+# (examples/vm-runtime-fixtures/src/fx719[ab].metal). Same plan format as 4.INIX-611, plus `msaa N`, `depthresolve F` and `indirect` (metalcorpus611.swift).
+case fx719@macosx:fx_unpack kernel fx719a.metallib fx_unpack grid 1024 1 1 tg 64 1 1
+  buf k 0 49152 1 16 0:16:f32
+  buf k 1 4096 0 4 0:4:u8
+end
+case fx719@macosx:fx_unpack_h kernel fx719a.metallib fx_unpack_h grid 1024 1 1 tg 64 1 1
+  buf k 0 24576 1 8 0:8:f16
+  buf k 1 4096 0 4 0:4:u8
+end
+case fx719@macosx:fx_pack kernel fx719a.metallib fx_pack grid 1024 1 1 tg 64 1 1
+  buf k 0 16384 1 16 0:16:f32
+  buf k 1 16384 0 16 0:16:rf32_-1.25_1.25
+end
+case fx719@macosx:fx_pack_h kernel fx719a.metallib fx_pack_h grid 1024 1 1 tg 64 1 1
+  buf k 0 16384 1 16 0:16:f32
+  buf k 1 16384 0 16 0:16:rf32_-1.25_1.25
+end
+case fx719@macosx:fx_cube_read kernel fx719a.metallib fx_cube_read grid 1920 1 1 tg 64 1 1
+  tex k 0 16 16 70 0 5 1 1 2
+  buf k 0 30720 1 16 0:16:f32
+end
+case fx719@macosx:fx_cube_read_h kernel fx719a.metallib fx_cube_read_h grid 1536 1 1 tg 64 1 1
+  tex k 0 16 16 115 0 5 1 1 1
+  buf k 0 12288 1 8 0:8:f16
+end
+case fx719@macosx:fx_cube_read_u kernel fx719a.metallib fx_cube_read_u grid 1536 1 1 tg 64 1 1
+  tex k 0 16 16 73 0 5 1 1 1
+  buf k 0 24576 1 16 0:16:f32
+end
+case fx719@macosx:fx_gather_px kernel fx719a.metallib fx_gather_px grid 1024 1 1 tg 64 1 1
+  tex k 0 16 16 70 1
+  buf k 0 65536 1 16 0:16:f32
+  buf k 1 8192 0 8 0:8:f32
+end
+case fx719@macosx:fx_indirect kernel fx719a.metallib fx_indirect grid 12 8 1 tg 4 4 1
+  indirect
+  buf k 0 1536 1 16 0:16:f32
+end
+case fx719@macosx:fx_noaa render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+end
+case fx719@macosx:fx_draw_indirect render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+  indirect
+end
+case fx719@macosx:fx_fcidx0 render fx719b.metallib vs719 fx719b.metallib fs719_fcidx target 32 32 70
+  clear 0.1 0.3 0.7 1
+  mrt 2
+  fc 0 int 0
+end
+case fx719@macosx:fx_fcidx1 render fx719b.metallib vs719 fx719b.metallib fs719_fcidx target 32 32 70
+  clear 0.1 0.3 0.7 1
+  mrt 2
+  fc 0 int 1
+end
+case fx719@macosx:fx_read1 render fx719b.metallib vs719 fx719b.metallib fs719_read1 target 32 32 70
+  clear 0.1 0.3 0.7 1
+  mrt 2
+end
+case fx719@macosx:fx_msaa4 render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+  msaa 4
+end
+case fx719@macosx:fx_msaa4_odd render fx719b.metallib vs719 fx719b.metallib fs719_odd target 32 32 70
+  clear 0.1 0.3 0.7 1
+  msaa 4
+end
+case fx719@macosx:fx_msaa4_h render fx719b.metallib vs719 fx719b.metallib fs719_odd target 32 32 115
+  clear 0.1 0.3 0.7 1
+  msaa 4
+end
+case fx719@macosx:fx_msaa4_sample render fx719b.metallib vs719 fx719b.metallib fs719_sample target 32 32 70
+  clear 0 0 0 0
+  msaa 4
+end
+case fx719@macosx:fx_msaa4_dz0 render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+  msaa 4
+  depth 1 1 1.0
+  depthresolve 0
+end
+case fx719@macosx:fx_msaa4_dzmin render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+  msaa 4
+  depth 1 1 1.0
+  depthresolve 1
+end
+case fx719@macosx:fx_msaa4_dzmax render fx719b.metallib vs719 fx719b.metallib fs719 target 32 32 70
+  clear 0 0 0 0
+  msaa 4
+  depth 1 1 1.0
+  depthresolve 2
+end
+case fx719@macosx:fx_bicubic_imp kernel fx719a.metallib fx_bicubic_imp grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 70 0 impulse
+  buf k 0 65536 1 16 0:16:f32
+end
+case fx719@macosx:fx_bicubic_imp_h kernel fx719a.metallib fx_bicubic_imp_h grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 115 0 impulse
+  buf k 0 32768 1 8 0:8:f16
+end
+case fx719@macosx:fx_linear_imp_h kernel fx719a.metallib fx_linear_imp_h grid 4096 1 1 tg 64 1 1
+  tex k 0 16 16 115 0 impulse
+  buf k 0 32768 1 8 0:8:f16
+end

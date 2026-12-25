@@ -1,0 +1,19 @@
+functions: 228
+m2v translated 222, refused 6
+air2spv translated 175, refused 53
+overlap (m2v, air2spv): count
+  refused, translated: 6
+  translated, refused: 53
+  translated, translated: 169
+m2v refusal reasons:
+    4  error: unsupported: UnmatchedVarying; needs NotRepresentable (with vertex V)
+    2  spirv-val fail: error: line N: [VUID-RuntimeSpirv-Offset-N] Image Operand Offset can only be used with OpImage*Gather operations.
+air2spv refusal reasons:
+   44  argument kind air.imageblock
+    6  pointer N mixes {'addrN', 'global'}
+    3  unsupported constant 'getelementptr'
+spirv-val without layout features (strict): m2v files 224, m2v strict ok 19, air2spv files 175, air2spv strict ok 175
+by stage (m2v translated/total, air2spv translated/total):
+  fragment: m2v 139/145, air2spv 142/145
+  kernel: m2v 54/54, air2spv 8/54
+  vertex: m2v 29/29, air2spv 25/29

@@ -1,0 +1,234 @@
+{
+ "default": {
+  "identical": [
+   "Demo.xcarchive/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+   "Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+   "Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+   "export/ExportOptions.plist",
+   "mac/Demo.app/Contents/Info.plist",
+   "mac/Demo.app/Contents/PkgInfo",
+   "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+  ],
+  "different": {
+   "Demo-mac.zip": [
+    "  Demo.app/Contents/MacOS/Demo: differs in CRC, compress_size"
+   ],
+   "Demo.dmg": [
+    "code signature blob 0x0: DIFFERS",
+    "code signature blob 0x2: identical",
+    "code signature blob 0x10000: DIFFERS",
+    "  (the CodeDirectory hashes the data fork, which holds the executable with the differing signature)",
+    "  differing CMS lines before unsignedAttrs: {'signingTime attribute': 1, 'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "  signing times UTCTIME:Oct 17 21:53:10 2026 GMT / UTCTIME:Oct 17 21:53:18 2026 GMT",
+    "raw images: 509952 vs 509952 bytes, differ",
+    "  4 differing ranges, 4 inside the extent of a signed executable, 0 elsewhere: []"
+   ],
+   "Demo.xcarchive/Products/Applications/Demo.app/Demo": [
+    "slice 0: bytes before the signature identical (66656 bytes)",
+    "  CodeDirectory: identical (871 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  Entitlements: identical (387 bytes)",
+    "  DER entitlements: identical (141 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'signingTime attribute': 1, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "    signing times UTCTIME:Oct 17 21:53:09 2026 GMT / UTCTIME:Oct 17 21:53:17 2026 GMT"
+   ],
+   "export/Demo.ipa": [
+    "  Payload/Demo.app/Demo: differs in CRC, compress_size"
+   ],
+   "mac/Demo.app/Contents/MacOS/Demo": [
+    "slice 0: bytes before the signature identical (17504 bytes)",
+    "  CodeDirectory: identical (367 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'signingTime attribute': 1, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "    signing times UTCTIME:Oct 17 21:53:09 2026 GMT / UTCTIME:Oct 17 21:53:17 2026 GMT",
+    "slice 1: bytes before the signature identical (50272 bytes)",
+    "  CodeDirectory: identical (623 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'signingTime attribute': 1, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "    signing times UTCTIME:Oct 17 21:53:09 2026 GMT / UTCTIME:Oct 17 21:53:17 2026 GMT"
+   ]
+  },
+  "only_one_side": []
+ },
+ "fixed": {
+  "identical": [
+   "Demo-mac.zip",
+   "Demo.dmg",
+   "Demo.xcarchive/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/Demo",
+   "Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+   "Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+   "Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+   "export/Demo.ipa",
+   "export/ExportOptions.plist",
+   "mac/Demo.app/Contents/Info.plist",
+   "mac/Demo.app/Contents/MacOS/Demo",
+   "mac/Demo.app/Contents/PkgInfo",
+   "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+  ],
+  "different": {},
+  "only_one_side": []
+ },
+ "tsa": {
+  "identical": [
+   "Demo.xcarchive/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+   "Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+   "Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+   "export/ExportOptions.plist",
+   "mac/Demo.app/Contents/Info.plist",
+   "mac/Demo.app/Contents/PkgInfo",
+   "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+  ],
+  "different": {
+   "Demo-mac.zip": [
+    "  Demo.app/Contents/MacOS/Demo: differs in CRC, compress_size"
+   ],
+   "Demo.dmg": [
+    "code signature blob 0x0: DIFFERS",
+    "code signature blob 0x2: identical",
+    "code signature blob 0x10000: DIFFERS",
+    "  (the CodeDirectory hashes the data fork, which holds the executable with the differing signature)",
+    "  differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "  unsignedAttrs (RFC 3161 time-stamp token: TSTInfo serial, genTime and nonce, TSA signed attributes and signature) differs: 166 vs 166 lines",
+    "raw images: 534528 vs 534528 bytes, differ",
+    "  8 differing ranges, 8 inside the extent of a signed executable, 0 elsewhere: []"
+   ],
+   "Demo.xcarchive/Products/Applications/Demo.app/Demo": [
+    "slice 0: bytes before the signature identical (66656 bytes)",
+    "  CodeDirectory: identical (871 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  Entitlements: identical (387 bytes)",
+    "  DER entitlements: identical (141 bytes)",
+    "  CMS signature: DIFFERS (5409 vs 5408 bytes)",
+    "    unsignedAttrs (RFC 3161 time-stamp token: TSTInfo serial, genTime and nonce, TSA signed attributes and signature) differs: 166 vs 166 lines"
+   ],
+   "export/Demo.ipa": [
+    "  Payload/Demo.app/Demo: differs in CRC, compress_size"
+   ],
+   "mac/Demo.app/Contents/MacOS/Demo": [
+    "slice 0: bytes before the signature identical (17504 bytes)",
+    "  CodeDirectory: identical (367 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (5408 vs 5408 bytes)",
+    "    unsignedAttrs (RFC 3161 time-stamp token: TSTInfo serial, genTime and nonce, TSA signed attributes and signature) differs: 166 vs 166 lines",
+    "slice 1: bytes before the signature identical (50272 bytes)",
+    "  CodeDirectory: identical (623 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (5408 vs 5408 bytes)",
+    "    unsignedAttrs (RFC 3161 time-stamp token: TSTInfo serial, genTime and nonce, TSA signed attributes and signature) differs: 166 vs 166 lines"
+   ]
+  },
+  "only_one_side": []
+ },
+ "naive": {
+  "identical": [
+   "Demo.xcarchive/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/Demo",
+   "Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+   "Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+   "Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+   "export/Demo.ipa",
+   "export/ExportOptions.plist",
+   "mac/Demo.app/Contents/Info.plist",
+   "mac/Demo.app/Contents/MacOS/Demo",
+   "mac/Demo.app/Contents/PkgInfo",
+   "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+  ],
+  "different": {
+   "Demo-mac.zip": [
+    "  Demo.app/: differs in date_time, extra",
+    "  Demo.app/Contents/: differs in date_time, extra",
+    "  Demo.app/Contents/_CodeSignature/: differs in date_time, extra",
+    "  Demo.app/Contents/_CodeSignature/CodeResources: differs in date_time, extra",
+    "  Demo.app/Contents/Resources/: differs in date_time, extra",
+    "  Demo.app/Contents/PkgInfo: differs in date_time, extra",
+    "  Demo.app/Contents/MacOS/: differs in date_time, extra",
+    "  Demo.app/Contents/MacOS/Demo: differs in date_time, extra",
+    "  Demo.app/Contents/Info.plist: differs in date_time, extra"
+   ],
+   "Demo.dmg": [
+    "code signature blob 0x0: DIFFERS",
+    "code signature blob 0x2: identical",
+    "code signature blob 0x10000: DIFFERS",
+    "  (the CodeDirectory hashes the data fork, which holds the executable with the differing signature)",
+    "  differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "raw images: 509952 vs 509952 bytes, differ",
+    "  60 differing ranges, 0 inside the extent of a signed executable, 60 elsewhere: [(32947, 32948), (33594, 33595), (33611, 33612), (36887, 36888), (36951, 36966), (37019, 37020)]"
+   ]
+  },
+  "only_one_side": []
+ },
+ "nomap": {
+  "identical": [
+   "Demo.xcarchive/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+   "Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+   "Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+   "Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+   "export/ExportOptions.plist",
+   "mac/Demo.app/Contents/Info.plist",
+   "mac/Demo.app/Contents/PkgInfo",
+   "mac/Demo.app/Contents/_CodeSignature/CodeResources"
+  ],
+  "different": {
+   "Demo-mac.zip": [
+    "  Demo.app/Contents/MacOS/Demo: differs in CRC, compress_size"
+   ],
+   "Demo.dmg": [
+    "code signature blob 0x0: DIFFERS",
+    "code signature blob 0x2: identical",
+    "code signature blob 0x10000: DIFFERS",
+    "  (the CodeDirectory hashes the data fork, which holds the executable with the differing signature)",
+    "  differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "raw images: 509952 vs 509952 bytes, differ",
+    "  20 differing ranges, 20 inside the extent of a signed executable, 0 elsewhere: []"
+   ],
+   "Demo.xcarchive/Products/Applications/Demo.app/Demo": [
+    "slice 0: bytes before the signature DIFFER (66752 bytes)",
+    "  CodeDirectory: DIFFERS (871 vs 871 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  Entitlements: identical (387 bytes)",
+    "  DER entitlements: identical (141 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}"
+   ],
+   "Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo": [
+    "slice 0: no code signature; differs: True"
+   ],
+   "export/Demo.ipa": [
+    "  Payload/Demo.app/Demo: differs in CRC, compress_size"
+   ],
+   "mac/Demo.app/Contents/MacOS/Demo": [
+    "slice 0: bytes before the signature DIFFER (17600 bytes)",
+    "  CodeDirectory: DIFFERS (367 vs 367 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}",
+    "slice 1: bytes before the signature DIFFER (50368 bytes)",
+    "  CodeDirectory: DIFFERS (623 vs 623 bytes)",
+    "  Requirements: identical (92 bytes)",
+    "  CMS signature: DIFFERS (2883 vs 2883 bytes)",
+    "    differing CMS lines before unsignedAttrs: {'CodeDirectory digest attributes (messageDigest, cdhashes: follow the differing CodeDirectory)': 7, 'signerInfo signature value (RSA over the signed attributes)': 18}"
+   ]
+  },
+  "only_one_side": []
+ }
+}

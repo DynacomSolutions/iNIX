@@ -1,0 +1,8 @@
+# 10.INIX-690: WatchLab launch under the fixed dxrun with DXRUN_TRACE=1 (scripts: simctl.py launch); the lines of its launch log that matter, with line numbers
+4990:dxrun: TLV lookup at pc 0x1800a6ad4, key 258: thread pointer supplied (1)
+5220:    path /var/tmp/inix-690/t/lab.yjUG/home/Library/Developer/CoreSimulator/Devices/98E8D581-DCFF-4551-AA5D-5E3D1A28A8D2/data/var/run/memory_warning_simulation
+5222:    kevent change ident 0x5 filter -4 flags 0x3a5 fflags 0x8
+5287:dxrun: syslog (181 bytes): -. ......U...R..sJ......sJ......sJ......................................................................BUG in libdispatch: 25G83 24R362 - 589 - 0xf.com.apple.libsystem.libdispatch.
+5323:[215667] abort_with_payload(521) 0x16 0x1 0x0 0x0 lr 0x3007cec28
+5324:dxrun: abort_with_payload ns=22 code=0x1 reason=Condition failed:"NO". Unexpected app type 0. Can't launch. currentBundleRecord: (null) applicationDelegateClassName: SwiftUI.ExtensionDelegate
+5325:qemu: uncaught target signal 6 (Aborted) - core dumped

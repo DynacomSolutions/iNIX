@@ -1,0 +1,423 @@
+{
+ "rows": [
+  "8.INIX-424",
+  "7.INIX-178 (trace)"
+ ],
+ "date": "2026-10-22",
+ "simulator_not_device": true,
+ "mac": "Xcode 26.0 Build version 17A324, macOS 26.0",
+ "control_8_INIX_041_ioslab": {
+  "bundle": "uk.co.dynacom.inix.ioslab",
+  "install": 0,
+  "launch": 0,
+  "output": "uk.co.dynacom.inix.ioslab: 2407"
+ },
+ "bisect_launch_of_the_iphone_app": [
+  {
+   "signer": "rcodesign (Linux), Apple Distribution identity",
+   "entitlements": "application-identifier, team identifier (profile-backed)",
+   "launch": "refused, LaunchdSimError 162 Codesigning issue",
+   "run": "39788601661 (8.INIX-179)"
+  },
+  {
+   "signer": "rcodesign, ad hoc",
+   "entitlements": "stale entitlements kept from an earlier signature",
+   "launch": "refused 162",
+   "run": "39788601661"
+  },
+  {
+   "signer": "rcodesign, ad hoc",
+   "entitlements": "get-task-allow",
+   "launch": "refused 162",
+   "run": "39805775720, 39809128517"
+  },
+  {
+   "signer": "Apple codesign on the VM, ad hoc",
+   "entitlements": "get-task-allow",
+   "launch": "refused 162",
+   "run": "39805775720"
+  },
+  {
+   "signer": "Apple codesign on the VM, ad hoc",
+   "entitlements": "none",
+   "launch": "launches",
+   "run": "39805775720"
+  },
+  {
+   "signer": "rcodesign, ad hoc",
+   "entitlements": "none",
+   "launch": "launches (iPhone app and watch app)",
+   "run": "39823836450"
+  },
+  {
+   "signer": "codesign stand-in (scripts/swiftbuild/standins/codesign.py), ad hoc",
+   "entitlements": "none",
+   "launch": "launches (iPhone app and watch app), companion and independent",
+   "run": "39823836450"
+  }
+ ],
+ "signature_diff_rcodesign_entitled_vs_apple_unentitled_phone": {
+  "lc_code_signature.size": [
+   9216,
+   19008
+  ],
+  "superblob.blobs[0].execSeg.flags": [
+   "0x11",
+   "0x1"
+  ],
+  "superblob.blobs[0].hashOffset": [
+   331,
+   203
+  ],
+  "superblob.blobs[0].length": [
+   3179,
+   939
+  ],
+  "superblob.blobs[0].nCodeSlots": [
+   89,
+   23
+  ],
+  "superblob.blobs[0].nSpecialSlots": [
+   7,
+   3
+  ],
+  "superblob.blobs[0].offset": [
+   52,
+   36
+  ],
+  "superblob.blobs[0].pageSize_log2": [
+   12,
+   14
+  ],
+  "superblob.blobs[0].special.3": [
+   "aa0dff684ebbb0e097eeefb0657540f9d9f6b3dbe9848d682192317b82e900cd",
+   "8cf63515a6347621f48bb502e6646776d8fa447ee1e2be28733727a807512bcd"
+  ],
+  "superblob.blobs[0].special.5": [
+   "adea2675562421d85cc35e2c909ae27f33846eeb3b2b7c68017abd1b4b02f624",
+   null
+  ],
+  "superblob.blobs[0].special.7": [
+   "4d9925d24f1357a00429379f31f567cedfaa8101d58442e7864f923bfb708794",
+   null
+  ],
+  "superblob.blobs[2].length": [
+   231,
+   8
+  ],
+  "superblob.blobs[2].magic": [
+   "0xfade7171",
+   "0xfade0b01"
+  ],
+  "superblob.blobs[2].offset": [
+   3243,
+   987
+  ],
+  "superblob.blobs[2].slot": [
+   "Entitlements",
+   "CMS"
+  ],
+  "superblob.blobs[2].xml.get-task-allow": [
+   true,
+   null
+  ],
+  "superblob.blobs[3].hex": [
+   "fade717200000024701a020101b01530130c0e6765742d7461736b2d616c6c6f770101ff",
+   null
+  ],
+  "superblob.blobs[3].length": [
+   36,
+   null
+  ],
+  "superblob.blobs[3].magic": [
+   "0xfade7172",
+   null
+  ],
+  "superblob.blobs[3].offset": [
+   3474,
+   null
+  ],
+  "superblob.blobs[3].slot": [
+   "DEREntitlements",
+   null
+  ]
+ },
+ "signature_diff_rcodesign_entitled_vs_apple_entitled_phone": {
+  "lc_code_signature.size": [
+   9216,
+   19408
+  ],
+  "superblob.blobs[0].length": [
+   3179,
+   1067
+  ],
+  "superblob.blobs[0].nCodeSlots": [
+   89,
+   23
+  ],
+  "superblob.blobs[0].pageSize_log2": [
+   12,
+   14
+  ],
+  "superblob.blobs[0].special.3": [
+   "aa0dff684ebbb0e097eeefb0657540f9d9f6b3dbe9848d682192317b82e900cd",
+   "8cf63515a6347621f48bb502e6646776d8fa447ee1e2be28733727a807512bcd"
+  ],
+  "superblob.blobs[0].special.5": [
+   "adea2675562421d85cc35e2c909ae27f33846eeb3b2b7c68017abd1b4b02f624",
+   "5e0d951237bedfee269217a268ac00ccd46c6994b48387b0ccf43f5ab6e73be2"
+  ]
+ },
+ "sha1_hypothesis": "not the cause: every simulator signature in these runs has one CodeDirectory with hash type 2 (SHA-256) and no alternate directory; the launching and the refused ones are all SHA-256. rcodesign 0.29.0 writes a SHA-1 primary only for device watchOS executables (8.INIX-266).",
+ "cases": {
+  "pair-adhoc-companion": {
+   "steps": {
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "exit": 1,
+     "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+     "alive_after_3s": false
+    },
+    "launch_watch": {
+     "exit": 1,
+     "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+     "alive_after_3s": false
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    },
+    "apple_resigned_launch_phone": {
+     "install": 0,
+     "launch": 0,
+     "output": "dev.inix.throwaway: 3018"
+    },
+    "apple_entitled_launch_phone": {
+     "install": 0,
+     "launch": 1,
+     "output": "=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace)."
+    }
+   },
+   "wc": {}
+  },
+  "pair-adhoc-noents": {
+   "steps": {
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "exit": 0,
+     "output": "dev.inix.throwaway: 3374",
+     "alive_after_3s": true
+    },
+    "launch_watch": {
+     "exit": 0,
+     "output": "dev.inix.throwaway.watchkitapp: 3461",
+     "alive_after_3s": true
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "wc": {
+    "phone": {
+     "counts": {
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=watch seq=11"
+     ]
+    },
+    "watch": {
+     "counts": {
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=phone seq=11"
+     ]
+    }
+   }
+  },
+  "pair-standin-independent": {
+   "steps": {
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "exit": 0,
+     "output": "dev.inix.throwaway: 4216",
+     "alive_after_3s": true
+    },
+    "launch_watch": {
+     "exit": 0,
+     "output": "dev.inix.throwaway.watchkitapp: 4224",
+     "alive_after_3s": true
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 47
+    }
+   },
+   "wc": {
+    "phone": {
+     "counts": {
+      "error Code=7006 \"Watch app is not installed.\"": 1,
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+      "(Foundation) INIX-WC reachable=1"
+     ]
+    },
+    "watch": {
+     "counts": {
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=phone seq=11"
+     ]
+    }
+   }
+  },
+  "pair-standin": {
+   "steps": {
+    "install_phone": {
+     "exit": 0,
+     "output": ""
+    },
+    "install_watch_directly": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_phone": {
+     "exit": 0,
+     "output": "dev.inix.throwaway: 4989",
+     "alive_after_3s": true
+    },
+    "launch_watch": {
+     "exit": 0,
+     "output": "dev.inix.throwaway.watchkitapp: 4998",
+     "alive_after_3s": true
+    },
+    "watch_app_on_paired_watch_after_phone_install": {
+     "present": false,
+     "waited_s": 48
+    }
+   },
+   "wc": {
+    "phone": {
+     "counts": {
+      "error Code=7006 \"Watch app is not installed.\"": 1,
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC error Error Domain=WCErrorDomain Code=7006 \"Watch app is not installed.\" UserInfo={NSLocalizedDescription=Watch app is not installed., NSLocalizedRecoverySuggestion=Install the Watch app.}",
+      "(Foundation) INIX-WC reachable=1"
+     ]
+    },
+    "watch": {
+     "counts": {
+      "received context": 6,
+      "received message": 6,
+      "send context": 6,
+      "send file": 6,
+      "send message": 6,
+      "send userInfo": 6
+     },
+     "first_lines": [
+      "(Foundation) INIX-WC activation state=2 reachable=0 error=nil",
+      "(Foundation) INIX-WC reachable=1",
+      "(Foundation) INIX-WC received channel=context id=phone seq=11"
+     ]
+    }
+   }
+  }
+ },
+ "earlier_entitled_cases": {
+  "pair-adhoc-companion": {
+   "install_phone": {
+    "exit": 0,
+    "output": ""
+   },
+   "install_watch_directly": {
+    "exit": 0,
+    "output": ""
+   },
+   "launch_phone": {
+    "exit": 1,
+    "output": "MainWorkspace). Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace).",
+    "alive_after_3s": false
+   },
+   "launch_watch": {
+    "exit": 1,
+    "output": "Underlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway.watchkitapp\" failed. \tThe request was denied by service delegate (IOSSHLMainWorkspace).",
+    "alive_after_3s": false
+   },
+   "watch_app_on_paired_watch_after_phone_install": {
+    "present": false,
+    "waited_s": 48
+   },
+   "apple_resigned_launch_phone": {
+    "install": 0,
+    "launch": 0,
+    "output": "dev.inix.throwaway: 2858"
+   },
+   "apple_entitled_launch_phone": {
+    "install": 0,
+    "launch": 1,
+    "output": "=FBSOpenApplicationServiceErrorDomain, code=1): \tThe request to open \"dev.inix.throwaway\" failed. \tThe request was denied by service delegate (SBMainWorkspace)."
+   }
+  }
+ }
+}

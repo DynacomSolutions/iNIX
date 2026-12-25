@@ -1,0 +1,71 @@
+{
+ "source": "GitHub Actions run 39164991935 (xcode-bundles-oracle.yml), Xcode 26.0 on the mac-vm-apple runner, Release builds of scripts/bundle/xcode_projects.py projects, otool -l of the app executable",
+ "xcode_sdk": "26.0",
+ "records": [
+  {
+   "platform": "tvos",
+   "project": "TvProbe",
+   "platform_id": 3,
+   "minos": "17.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "tvossimulator",
+   "project": "TvProbe",
+   "platform_id": 8,
+   "minos": "17.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "visionos",
+   "project": "VisionProbe",
+   "platform_id": 11,
+   "minos": "1.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "visionossimulator",
+   "project": "VisionProbe",
+   "platform_id": 12,
+   "minos": "1.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "ios",
+   "project": "ExtensionHost",
+   "platform_id": 2,
+   "minos": "17.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "iossimulator",
+   "project": "ExtensionHost",
+   "platform_id": 7,
+   "minos": "17.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "watchos",
+   "project": "WatchIndependent",
+   "platform_id": 4,
+   "minos": "10.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "watchossimulator",
+   "project": "WatchIndependent",
+   "platform_id": 9,
+   "minos": "10.0",
+   "sdk": "26.0"
+  },
+  {
+   "platform": "macos",
+   "project": "MacProbe",
+   "platform_id": 1,
+   "minos": "14.0",
+   "sdk": "26.0",
+   "slices": "arm64, x86_64",
+   "run": "39718176908 (xcode-dt-macos-oracle.yml, Xcode 26.0, Release and Debug)"
+  }
+ ]
+}

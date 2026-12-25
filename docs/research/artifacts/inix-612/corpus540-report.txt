@@ -1,0 +1,85 @@
+inix	ALL	all	8566	6350	231
+inix	ALL	fragment	168	24	23
+inix	ALL	kernel	8348	6320	205
+inix	ALL	vertex	16	6	3
+inix	ALL	visible	34	0	0
+inix	Forge	kernel	11	0	0
+inix	GPUImage3	fragment	75	0	0
+inix	GPUImage3	vertex	5	1	0
+inix	Inferno	visible	34	0	0
+inix	MetalPetal	fragment	78	21	21
+inix	MetalPetal	kernel	8	4	4
+inix	MetalPetal	vertex	3	3	1
+inix	llama.cpp	kernel	1064	80	80
+inix	mlx	kernel	7261	6233	118
+inix	sample-metal	fragment	15	3	2
+inix	sample-metal	kernel	4	3	3
+inix	sample-metal	vertex	8	2	2
+m2v	ALL	all	8566	8530	8363
+m2v	ALL	fragment	168	168	154
+m2v	ALL	kernel	8348	8348	8200
+m2v	ALL	vertex	16	14	9
+m2v	ALL	visible	34	0	0
+m2v	Forge	kernel	11	11	11
+m2v	GPUImage3	fragment	75	75	75
+m2v	GPUImage3	vertex	5	5	4
+m2v	Inferno	visible	34	0	0
+m2v	MetalPetal	fragment	78	78	77
+m2v	MetalPetal	kernel	8	8	8
+m2v	MetalPetal	vertex	3	3	3
+m2v	llama.cpp	kernel	1064	1064	916
+m2v	mlx	kernel	7261	7261	7261
+m2v	sample-metal	fragment	15	15	2
+m2v	sample-metal	kernel	4	4	4
+m2v	sample-metal	vertex	8	6	2
+run	inix	fragment	fail	145
+run	inix	fragment	ok	23
+run	inix	kernel	after-loss	573
+run	inix	kernel	cap	6331
+run	inix	kernel	fail	1236
+run	inix	kernel	lost	3
+run	inix	kernel	ok	205
+run	inix	vertex	fail	13
+run	inix	vertex	ok	3
+run	inix	visible	fail	34
+run	m2v	fragment	fail	14
+run	m2v	fragment	ok	154
+run	m2v	kernel	after-loss	146
+run	m2v	kernel	lost	2
+run	m2v	kernel	ok	8200
+run	m2v	vertex	fail	7
+run	m2v	vertex	ok	9
+run	m2v	visible	fail	34
+top refusals inix:
+  719	unknown type token 'bfloat'
+  572	unexpected end of line
+  89	spirv-val: error: line N: block <ID> 'N[%N]' exits the selection headed by <ID> 'N[%N]', b
+  55	spirv-val: error: line N: Expected input to have different bit width from Result Type: UCo
+  48	call air.dot.vNfN
+  48	spirv-val: error: line N: Expected input to be int scalar or vector: ConvertUToF
+  36	sub-word store to threadgroup memory (would race)
+  36	module defines ['kernel_mul_mv_mma_qN_N_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__
+  36	call air.fmod.fN
+  36	call air.fast_fmod.fN
+  34	module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_st
+  28	vector layout ('vec', N, ('float',))
+  27	call air.fast_saturate.vNfN
+  25	call air.get_width_texture_Nd
+  22	module defines ['kernel_mul_mv_mma_qN_K_fN_ntN_rtN', '_ZNmul_mv_mma_storeILsNELsNEEvRATN__
+top refusals m2v:
+  4	NeedsInput(FramebufferFetch)
+  2	NeedsInput(VertexDescriptor { attribute: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "variableBlur", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "lightGrid", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "sinebow", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "animatedGradientFill", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "bubble", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "checkerboard", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "circleWave", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "colorPlanes", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "emboss", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "gradientFill", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "infrared", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "interlace", available: N })
+  1	InvalidDescriptor(EntryNotFound { requested: "invertAlpha", available: N })
+libraries without results: {'inix': [], 'm2v': ['GPUImage3__Sources__GPUImage__Operations__BlendShaderTypes.metal@macosx.metallib', 'llama.cpp__ggml__src__ggml-metal__kernels__fa_tensor.metal@macosx.metallib']}

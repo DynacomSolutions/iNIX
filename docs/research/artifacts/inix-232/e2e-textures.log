@@ -1,0 +1,16 @@
+bc7 build rc=0
+bc7-wall ok
+bc7-floor-npot ok
+astc build rc=0
+astc6x6 ok
+bc6u build rc=0
+bc6u-exr ok
+astc-hdr build rc=0
+astc4x4-hdr ok
+normal map build rc=0
+bc5-normal ok
+neg-stb-astc ok: error: compressor STB cannot write ASTC4x4 (the tool crashes, exit 5); use ARM, ISPC
+neg-bogus ok: error: --compression_format=BOGUS is not a compressed format (the tool crashes on an unknown name)
+neg-bc7-float ok: error: BC7 from a float source (.exr, .hdr) fails with exit 3 and no message; use BC6U or ASTC HDR, or --rgbm_
+refused commands started no Wine run
+all 12 wine runs offline ok

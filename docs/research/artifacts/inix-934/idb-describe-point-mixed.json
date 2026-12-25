@@ -1,0 +1,189 @@
+{
+ "104 340": {
+  "AXFrame": "{{74, 335}, {60, 10}}",
+  "AXLabel": "T20000001000000",
+  "AXUniqueId": "probe.trait.20000001000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 74,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "SecureTextField"
+  ],
+  "type": "CheckBox"
+ },
+ "168 460": {
+  "AXFrame": "{{138, 455}, {60, 10}}",
+  "AXLabel": "T100008",
+  "AXUniqueId": "probe.trait.100008",
+  "AXValue": 1,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 138,
+   "y": 455
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXRadioButton",
+  "role_description": "radio button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Selected",
+   "RadioButton"
+  ],
+  "type": "RadioButton"
+ },
+ "30 130": {
+  "AXFrame": "{{20, 120}, {200, 30}}",
+  "AXLabel": "iNIX probe",
+  "AXUniqueId": "probe.label",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 30,
+   "width": 200,
+   "x": 20,
+   "y": 120
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXStaticText",
+  "role_description": "text",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "StaticText",
+   "Scrollable"
+  ],
+  "type": "StaticText"
+ },
+ "300 400": {
+  "AXFrame": "{{266, 395}, {60, 10}}",
+  "AXLabel": "T1000000100",
+  "AXUniqueId": "probe.trait.1000000100",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": false,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 266,
+   "y": 395
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXImage",
+  "role_description": "image",
+  "subrole": "AXMapArea",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "NotEnabled",
+   "Map"
+  ],
+  "type": "Image"
+ },
+ "40 340": {
+  "AXFrame": "{{10, 335}, {60, 10}}",
+  "AXLabel": "T20000000000400",
+  "AXUniqueId": "probe.trait.20000000000400",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 335
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXCheckBox",
+  "role_description": "switch",
+  "subrole": "AXSwitch",
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "Toggle",
+   "SearchField"
+  ],
+  "type": "CheckBox"
+ },
+ "40 364": {
+  "AXFrame": "{{10, 359}, {60, 10}}",
+  "AXLabel": "T28",
+  "AXUniqueId": "probe.trait.28",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 359
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXButton",
+  "role_description": "button",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Selected",
+   "Scrollable",
+   "KeyboardKey"
+  ],
+  "type": "Button"
+ },
+ "40 480": {
+  "AXFrame": "{{10, 479}, {60, 10}}",
+  "AXLabel": "T40000000000",
+  "AXUniqueId": "probe.trait.40000000000",
+  "AXValue": null,
+  "content_required": false,
+  "custom_actions": [],
+  "enabled": true,
+  "frame": {
+   "height": 10,
+   "width": 60,
+   "x": 10,
+   "y": 479
+  },
+  "help": null,
+  "pid": 3777,
+  "role": "AXGenericElement",
+  "role_description": "",
+  "subrole": null,
+  "title": null,
+  "traits": [
+   "Scrollable",
+   "MathEquation"
+  ],
+  "type": "GenericElement"
+ }
+}

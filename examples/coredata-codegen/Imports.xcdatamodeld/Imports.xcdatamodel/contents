@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="15702" systemVersion="19D76" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="Place" representedClassName="Place" syncable="YES" codeGenerationType="class">
+        <attribute name="location" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="CLLocation"/>
+        <attribute name="links" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="PlaceLinks"/>
+        <attribute name="info" optional="YES" attributeType="Transformable" customClassName="NSDictionary"/>
+        <attribute name="any" optional="YES" attributeType="Transformable"/>
+        <attribute name="width" optional="YES" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="NO"/>
+    </entity>
+    <entity name="Scoped" representedClassName="CodegenKit.Scoped" syncable="YES" codeGenerationType="class">
+        <attribute name="value" optional="YES" attributeType="String"/>
+        <relationship name="places" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="Scoped" inverseName="back" inverseEntity="Scoped"/>
+        <relationship name="back" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Scoped" inverseName="places" inverseEntity="Scoped"/>
+    </entity>
+</model>

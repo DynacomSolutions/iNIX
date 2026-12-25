@@ -1,0 +1,63 @@
+# 10.INIX-729 dxrun runs (<ci-node>, 2026-11-10; dxrun built from this branch rebased on main after #876 and #877; 726's root /var/tmp/inix-726/root; DXRUN_TASKTOKENS=1)
+
+## live726.py launch OUT (window 5 s, the Mac's): committed as launch-transcript.txt
+== notarised launch from dmg ==
+notarised launch from dmg: ALIVE after 5 s
+notarised launch from dmg: exit after SIGTERM 143
+exit: 0
+record: {'kind': 'catalyst-trustd', 'lifecycle': 'pass', 'alive_after_s': 5, 'exited_by_itself_after_s': None, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'abort_reasons': []}
+trustd checked in: ['com.apple.trustd', 'com.apple.trustd.agent']
+EQ       hdiutil attach
+EQ       launch from dmg
+EQ       launch from dmg output
+EQ       detach
+live726: 4 EQ of 4 launch steps
+
+## live726.py launch OUT --alive 40
+== notarised launch from dmg ==
+notarised launch from dmg: ALIVE after 40 s
+notarised launch from dmg: exit after SIGTERM 143
+exit: 0
+record: {'kind': 'catalyst-trustd', 'lifecycle': 'pass', 'alive_after_s': 40, 'exited_by_itself_after_s': None, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'abort_reasons': []}
+trustd checked in: ['com.apple.trustd', 'com.apple.trustd.agent']
+EQ       hdiutil attach
+EQ       launch from dmg
+EQ       launch from dmg output
+EQ       detach
+live726: 4 EQ of 4 launch steps
+
+## negative control (dxrun before the rebase): the same lane with mac688 jobs catalyst (no trustd), --alive 40
+== notarised launch from dmg ==
+notarised launch from dmg: EXITED, code 133
+exit: 0
+record: {'kind': 'catalyst', 'lifecycle': 'refused', 'alive_after_s': None, 'exited_by_itself_after_s': 4.5, 'term_exit': None, 'app_exit_status': '0x85', 'service_exits': [], 'abort_reasons': []}
+trustd checked in: []
+EQ       hdiutil attach
+DIFF     launch from dmg  (EXITED on Linux, ALIVE on the Mac)
+EQ       launch from dmg output
+EQ       detach
+live726: 3 EQ of 4 launch steps
+
+## regression lanes (rebased dxrun), 22:25-22:36
+== live693 start 22:25:19
+run rc 0
+compare rc 0
+gatekeeper remainder: 13 EQ, 1 known gaps, 3 refused, 0 DIFF, 0 missing, over 17 steps
+== live697 start 22:28:00
+run rc 0
+compare rc 0
+gatekeeper 697: 15 EQ, 0 known gaps, 4 refused, 0 DIFF, 0 missing, over 19 steps
+== live698 start 22:30:50
+run rc 0
+compare rc 0
+gatekeeper 698: 18 EQ, 0 known gaps, 1 refused, 0 DIFF, 0 missing, over 19 steps
+== 713 catalyst start 22:33:48
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 713 maclab start 22:34:55
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 726 start 22:36:01
+lane rc 0
+live726: 6 EQ of 6 attach steps
+== done 22:36:01

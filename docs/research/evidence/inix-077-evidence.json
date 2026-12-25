@@ -1,0 +1,662 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-077",
+  "created_utc": "2026-10-17T07:37:29Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "3200df37524ac8e94e7227a0c06e9d722a0bc979",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM, Swift Build)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "swift-build 6.4.1 rebuilt with patches 0001-0003",
+      "version": "swiftlang/swift-package-manager f0065c5a061542acce0f3aa6394cc77c726c6577 + swiftlang/swift-build 495f7280b7d9a2eba9230d016c1b3d97bd10b2a6",
+      "sha256": "2aa890c3cb437ff47d9cb3d8f49da436ff93f1a4cdcbcc1458c3c4d6b12ac015"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool 1.22.2 sdk build over the Xcode 27.0 SDKs (INIX-007); swift-sdk.json hash only, bundle used read-only and through generated symlink copies",
+        "retrieved_utc": "2026-10-17T07:37:29Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swiftpm-sample",
+      "kind": "fixture",
+      "sha256": "65324dcb630ad27adad63b84b9776f1665a30ddf4f8b7c8232f1e130a6f8a747",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/swiftpm-sample (git index listing hash)",
+        "retrieved_utc": "2026-10-17T07:37:29Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-build-source-6.4.1",
+      "kind": "source",
+      "sha256": "60ca969f37e3e521c7ca10543ed9396ce74fcba5c3c23d078ed7bf652c3b3c91",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-build tag swift-6.4.1-RELEASE (sha256 is of the commit id)",
+        "retrieved_utc": "2026-10-17T07:37:29Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-package-manager-source-6.4.1",
+      "kind": "source",
+      "sha256": "bafb9406afee79cd95d9cd8eea3b4983fd2c2b45418022ee3a10c30f5b6d6e61",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-package-manager tag swift-6.4.1-RELEASE (sha256 is of the commit id)",
+        "retrieved_utc": "2026-10-17T07:37:29Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "base-nodev-mini",
+      "argv": [
+        "[mini1 iOS, no DEVELOPER_DIR; stock swift 6.4.1; DEVELOPER_DIR=none; Swift SDK original]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-base-nodev-mini",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "0bb228a22b322c1e3e5c64e124b64241b1df3142356a9ad266c023eed7411829",
+      "log_sanitised": true
+    },
+    {
+      "id": "base-nostub-sample",
+      "argv": [
+        "[sample iOS, DEVELOPER_DIR without stubs; stock swift 6.4.1; DEVELOPER_DIR=platforms only; Swift SDK original]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-base-nostub-sample",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "ba07364c9e33cf861cde605189aa1aaa21402973a51ab6d0a51d744838b5f741",
+      "log_sanitised": true
+    },
+    {
+      "id": "base-mini-ios",
+      "argv": [
+        "[mini1 iOS, DEVELOPER_DIR; stock swift 6.4.1; DEVELOPER_DIR=platforms only; Swift SDK original]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-base-mini-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "1d28e3ca66cc328c1d9a0392dff62a7720e586279bfdcc0f26b280db789a39f0",
+      "log_sanitised": true
+    },
+    {
+      "id": "base-mini-mac",
+      "argv": [
+        "[mini1 macOS, DEVELOPER_DIR; stock swift 6.4.1; DEVELOPER_DIR=platforms only; Swift SDK original]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-base-mini-mac",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "dafa9e35f530e4f4cb84fa1e88b271a6cafe964dacd67e574a7f3571653c9b67",
+      "log_sanitised": true
+    },
+    {
+      "id": "base-sample-ios",
+      "argv": [
+        "[sample iOS, stubs, patched SDK copy; stock swift 6.4.1; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-base-sample-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "46d78ecf712812bf6fd5c899af6e7a422eae4e0c33fce6032d394a6c3ce33104",
+      "log_sanitised": true
+    },
+    {
+      "id": "p2-sample-ios",
+      "argv": [
+        "[sample iOS, stubs, original Swift SDK; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK original]",
+        "$DATA/scratch/inix-077/spm-build/release/swift-build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-p2-sample-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "66e0c22686df9990a5ad58abc3094dd8141ba204da6e73dd84360b6887809b84",
+      "log_sanitised": true
+    },
+    {
+      "id": "q-mini-mac",
+      "argv": [
+        "[mini1 macOS; patch 0001; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0001",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-q-mini-mac",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "59520ddcfb07444ef3d9d08c41087a9c6b3f95ebc5a7159504f63579b0b46598",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-mini-mac",
+      "argv": [
+        "[mini1 macOS debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-mini-mac",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "a87e3fd17787eb0298368e25a3b86664dab35c0776a7c2847d6567bfe7aa7bac",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-mini-ios",
+      "argv": [
+        "[mini1 iOS debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-mini-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "adc58bcef0887af1bd8663ff508f8a7978f0f2787e41d28a7d31371df01be9ff",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-mini-sim",
+      "argv": [
+        "[mini1 iOS simulator debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-mini-sim",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "306f09c55858b704362d6990e874081e74970bd479928399c10180a7a96f509a",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-mac",
+      "argv": [
+        "[sample macOS debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-mac",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "c46944046a7a6b29fb7e89237a24f065c012da72541b04fd13c96ef5229b23ca",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-ios",
+      "argv": [
+        "[sample iOS debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-ios",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "c792190ef6dc1982b1861e6b03219af7245c3898c0ac26ad45aee57631e0a6e7",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-sim",
+      "argv": [
+        "[sample iOS simulator debug; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-sim",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "debug",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "dbfadcbf6a58fd57b7f97f0f330c28814a1af8cd8247815f3b7f286ffc631a47",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-mac-rel",
+      "argv": [
+        "[sample macOS release; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-mac-rel",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "4652df2be52b7c5e07a01510aae7e3ffec90e84ebc0343cf12e4a85189b91285",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-ios-rel",
+      "argv": [
+        "[sample iOS release; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-ios-rel",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "a02656ccd397bc0ad14c97e9116e09df212c84da4bfd5d81ea1befe0586ac33b",
+      "log_sanitised": true
+    },
+    {
+      "id": "f-sample-sim-rel",
+      "argv": [
+        "[sample iOS simulator release; patches 0001+0002; DEVELOPER_DIR=platforms+stubs; Swift SDK make_swift_sdk]",
+        "$DATA/scratch/inix-077/swift-build-0002",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--swift-sdks-path",
+        "$DATA/scratch/inix-077/sdks",
+        "--scratch-path",
+        "$DATA/scratch/inix-077/b-f-sample-sim-rel",
+        "--build-system",
+        "swiftbuild",
+        "-c",
+        "release",
+        "-j",
+        "4",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T07:37:29Z",
+      "log_sha256": "7f9229cdb9fc54b6c6c4e514074e5c30a690bc57733ef94f879a1d37ab7eeb85",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-f-mini-mac",
+      "path": "b-f-mini-mac/out/Products/Debug/App",
+      "sha256": "a3e81b7b799e8e19e65e972d88395abd9e5091c47a56b8a72aa76fb7e6c4203a"
+    },
+    {
+      "id": "bin-f-mini-ios",
+      "path": "b-f-mini-ios/out/Products/Debug-iphoneos/App",
+      "sha256": "19dae7978b62673bd28250c15191e03e8fa69f01e289d197dc0d2855e5d9ea11"
+    },
+    {
+      "id": "bin-f-mini-sim",
+      "path": "b-f-mini-sim/out/Products/Debug-iphonesimulator/App",
+      "sha256": "d708c230463580b31850657a6ef32848962a2cf09ae9002ee3a5ae8ab8e1268c"
+    },
+    {
+      "id": "bin-f-sample-mac",
+      "path": "b-f-sample-mac/out/Products/Debug/SampleCLI",
+      "sha256": "62fb4bfe9a5941e7e60f7b2e6a800e56b813cb1d8cbb289408c0b6fa5cf7eebd"
+    },
+    {
+      "id": "bin-f-sample-ios",
+      "path": "b-f-sample-ios/out/Products/Debug-iphoneos/SampleCLI",
+      "sha256": "8368620d82217179e2d52f825763270d00c312fd9e84f3819a4aba67017e5fb0"
+    },
+    {
+      "id": "bin-f-sample-sim",
+      "path": "b-f-sample-sim/out/Products/Debug-iphonesimulator/SampleCLI",
+      "sha256": "2a4c045155953d96082adf9c0dbf5278c455ebc083ef59183935a09c5474395b"
+    },
+    {
+      "id": "bin-f-sample-mac-rel",
+      "path": "b-f-sample-mac-rel/out/Products/Release/SampleCLI",
+      "sha256": "aad50ecb7f00b57f3963964cb7026f96de7ce09af19d58ca872bb5be05d83d4d"
+    },
+    {
+      "id": "bin-f-sample-ios-rel",
+      "path": "b-f-sample-ios-rel/out/Products/Release-iphoneos/SampleCLI",
+      "sha256": "40c1a2ae832258171835356518b9940cfad0b2e2da444b13929eaee6cdfca393"
+    },
+    {
+      "id": "bin-f-sample-sim-rel",
+      "path": "b-f-sample-sim-rel/out/Products/Release-iphonesimulator/SampleCLI",
+      "sha256": "cd14eab8445c2c44c818392b7190af6d54ce880915f04039b6af514141140edc"
+    },
+    {
+      "id": "patch-0001",
+      "path": "scripts/swiftbuild/patches/0001-SWBCore-give-synthesized-Apple-Swift-SDKs-a-Mach-O-B.patch",
+      "sha256": "9552cd6d9d71efaafceb5b3a9fcd6f61b947a7db6202e70a5591b281d01d13d4"
+    },
+    {
+      "id": "patch-0002",
+      "path": "scripts/swiftbuild/patches/0002-SWBCore-use-macos-as-the-LLVM-triple-system-for-synt.patch",
+      "sha256": "f39b3abca0548b6c8fe94bdd6dc55805b6c222a426684ff5c78482a3b042f511"
+    },
+    {
+      "id": "patch-0003",
+      "path": "scripts/swiftbuild/patches/0003-swiftpm-build-against-local-swift-build.patch",
+      "sha256": "09cb85d0b3012cae29e79f8d51c6aea7745aba529fcadaba5ba73945248878ef"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "build investigation"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "f-mini-mac",
+        "f-mini-ios",
+        "f-mini-sim",
+        "f-sample-mac",
+        "f-sample-ios",
+        "f-sample-sim",
+        "f-sample-mac-rel",
+        "f-sample-ios-rel",
+        "f-sample-sim-rel"
+      ],
+      "output_ids": [
+        "bin-f-mini-mac",
+        "bin-f-mini-ios",
+        "bin-f-mini-sim",
+        "bin-f-sample-mac",
+        "bin-f-sample-ios",
+        "bin-f-sample-sim",
+        "bin-f-sample-mac-rel",
+        "bin-f-sample-ios-rel",
+        "bin-f-sample-sim-rel"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "f-mini-mac",
+        "f-mini-ios",
+        "f-mini-sim",
+        "f-sample-mac",
+        "f-sample-ios",
+        "f-sample-sim",
+        "f-sample-mac-rel",
+        "f-sample-ios-rel",
+        "f-sample-sim-rel"
+      ],
+      "output_ids": [
+        "bin-f-mini-mac",
+        "bin-f-mini-ios",
+        "bin-f-mini-sim",
+        "bin-f-sample-mac",
+        "bin-f-sample-ios",
+        "bin-f-sample-sim",
+        "bin-f-sample-mac-rel",
+        "bin-f-sample-ios-rel",
+        "bin-f-sample-sim-rel"
+      ]
+    },
+    "resource_processing": {
+      "status": "fail",
+      "command_ids": [
+        "f-sample-ios"
+      ],
+      "output_ids": [],
+      "reason": "actool and xcstringstool are logging stubs that emit empty outputs: Assets.car and compiled string tables are not produced; .strings and data.json are copied. Real compilers are 3.INIX-078"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "bare executables and a resource bundle; no .app is assembled"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "codesign is a no-op stub; CODE_SIGNING_REQUIRED is NO for package targets"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-no-developer-dir",
+      "stage": "compile",
+      "description": "Swift Build without DEVELOPER_DIR",
+      "command_id": "base-nodev-mini",
+      "expected_failure": "unable to find platform for 'iphoneos'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-no-resource-tools",
+      "stage": "resource_processing",
+      "description": "DEVELOPER_DIR without actool and xcstringstool",
+      "command_id": "base-nostub-sample",
+      "expected_failure": "actool/xcstringstool spawn errors",
+      "result": "pass"
+    },
+    {
+      "id": "neg-autolink-extract-ios",
+      "stage": "link",
+      "description": "unpatched Swift Build runs ELF swift-autolink-extract on Mach-O (iOS)",
+      "command_id": "base-mini-ios",
+      "expected_failure": "SwiftAutolinkExtract failed: Don't know how to extract from object fileformat",
+      "result": "pass"
+    },
+    {
+      "id": "neg-module-triple-macos",
+      "stage": "compile",
+      "description": "unpatched Swift Build writes arm64-apple-macosx.swiftmodule files",
+      "command_id": "base-mini-mac",
+      "expected_failure": "could not find module 'Lib' for target 'arm64-apple-macos'; found: arm64-apple-macosx",
+      "result": "pass"
+    },
+    {
+      "id": "neg-multiple-commands",
+      "stage": "compile",
+      "description": "unpatched Swift Build plans modulewrap for Mach-O targets",
+      "command_id": "base-sample-ios",
+      "expected_failure": "Multiple commands produce LocalDep.o and SampleCore.o",
+      "result": "pass"
+    },
+    {
+      "id": "neg-clang-resource-headers",
+      "stage": "compile",
+      "description": "original Swift SDK lacks clang resource headers; C target fails",
+      "command_id": "p2-sample-ios",
+      "expected_failure": "_c_standard_library_obsolete requires feature found_incompatible_headers__check_search_paths",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "With two small Swift Build patches, a synthetic DEVELOPER_DIR (platforms, stub actool/xcstringstool/codesign) and a Swift SDK copy with clang headers, Swift Build builds the control package and examples/swiftpm-sample for macOS arm64, iOS device and iOS simulator, debug and release, with correct Mach-O platform and minos. Not upstream-ready: resources are stubbed, LC_BUILD_VERSION sdk equals minos, nothing ran."
+  }
+}

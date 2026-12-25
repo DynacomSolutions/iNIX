@@ -1,0 +1,699 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-033",
+  "created_utc": "2026-10-17T13:28:01Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "33123db911ba545b369e6dba98a08233bf234cd1",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (swift build, swiftc)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    },
+    {
+      "name": "LLVM 23.1.3 clang",
+      "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+      "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+    },
+    {
+      "name": "LLVM 23.1.3 ld64.lld",
+      "version": "ld64.lld from LLVM 23.1.3",
+      "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+    },
+    {
+      "name": "LLVM 23.1.3 dsymutil",
+      "version": "LLVM (http://llvm.org/):",
+      "sha256": "e5152eb8c33e9581223f65ff0873070b4b3a261b87021175c70ff81b86ebd08a"
+    },
+    {
+      "name": "LLVM 23.1.3 llvm-lipo",
+      "version": "llvm-lipo",
+      "sha256": "0fd1466ada349353d68fc5845fbb356ffd45f9b0209621a82708a7ce5e9c0c4e"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "darwin-swift-sdk-bundle-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "global darwin.artifactbundle (xtool, Xcode 27.0 SDKs), swift-sdk.json hash, read-only",
+        "retrieved_utc": "2026-10-17T13:28:05Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "macosx-sdk-settings-27.0",
+      "kind": "sdk",
+      "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "Xcode 27.0 MacOSX.sdk SDKSettings.json (public Cirrus Labs tart image extraction, INIX-006); the iOSSupport layer lives in the same SDK",
+        "retrieved_utc": "2026-10-17T13:28:05Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "macos-cli-fixtures",
+      "kind": "fixture",
+      "sha256": "f5e798a2cf826d1b5a28c755f31fd43870780ecb0cc29023c253a92b3eb44e98",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/macos-cli, examples/catalyst-probe, scripts/macos-cli (git index listing hash)",
+        "retrieved_utc": "2026-10-17T13:28:05Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "cli-arm64",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-arm64",
+        "-v",
+        "--jobs",
+        "8",
+        "-Xswiftc",
+        "-g",
+        "-Xcc",
+        "-g"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:20:19Z",
+      "log_sha256": "795b11ba5a7f5c1ddc4bb82fe2d5dc92c93647a015049336bbdf9e15188195fd",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-x86_64",
+      "argv": [
+        "swift",
+        "build",
+        "--build-system",
+        "native",
+        "--swift-sdk",
+        "x86_64-apple-macosx",
+        "-c",
+        "release",
+        "--scratch-path",
+        "$WORK/b-x86_64",
+        "-v",
+        "--jobs",
+        "8",
+        "-Xswiftc",
+        "-g",
+        "-Xcc",
+        "-g"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "f9cb374b8f0a3f35d151e7f6381b8d57ffa359effe41e30fe1774273f8fbcc82",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-universal-lipo-info",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "-info",
+        "$WORK/inix-macos-cli"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "b172835235c40a89816e14285a1ce63108e2013dda2d22ac2825ca87fc575066",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-universal-verify-arm64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "$WORK/inix-macos-cli",
+        "-verify_arch",
+        "arm64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "42fd778e9893242877c87b1d60a096e5cd495b6c1fa30deecf729890aec79b6a",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-universal-verify-x86_64",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-lipo",
+        "$WORK/inix-macos-cli",
+        "-verify_arch",
+        "x86_64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "526ee0b0cc04e1906f9fdada46d206538169dc8c97410ed3ba70a924615f81c9",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-dsymutil",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/dsymutil",
+        "$WORK/inix-macos-cli",
+        "-o",
+        "$WORK/inix-macos-cli.dSYM"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "eb2618c7cc4a04cd290fe23f10c2a89eea04ee79f7fe56dcae238c7d9391e8ec",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-dwarfdump-verify",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-dwarfdump",
+        "--verify",
+        "$WORK/inix-macos-cli.dSYM/Contents/Resources/DWARF/inix-macos-cli"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "fdd6c881d942692f2131ef3fcf96180a8d4dc4b5428715eafad272a961037246",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-dsym-arm64",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/macos-cli/../metadata/macho.py",
+        "dsym",
+        "$WORK/b-arm64/arm64-apple-macosx/release/inix-macos-cli",
+        "$WORK/inix-macos-cli.dSYM",
+        "--llvm-bin",
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin",
+        "--arch",
+        "arm64",
+        "--name",
+        "inix-macos-cli",
+        "--symbolize",
+        "_ccore_add=ccore.c:2",
+        "--symbolize",
+        "OKGreeter greetingFor=OKGreeter.m:4",
+        "--symbolize",
+        "Counter5labelEv=CxxKit.cpp:3",
+        "--symbolize",
+        "6option_7default=main.swift:15"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:13Z",
+      "log_sha256": "38a1016fdbc4459f833f3bc31d0d3ed90393e5daf99d8478e20dc048eee35e0b",
+      "log_sanitised": true
+    },
+    {
+      "id": "cli-dsym-x86_64",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "$REPO/scripts/macos-cli/../metadata/macho.py",
+        "dsym",
+        "$WORK/b-x86_64/x86_64-apple-macosx/release/inix-macos-cli",
+        "$WORK/inix-macos-cli.dSYM",
+        "--llvm-bin",
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin",
+        "--arch",
+        "x86_64",
+        "--name",
+        "inix-macos-cli",
+        "--symbolize",
+        "_ccore_add=ccore.c:2",
+        "--symbolize",
+        "OKGreeter greetingFor=OKGreeter.m:4",
+        "--symbolize",
+        "Counter5labelEv=CxxKit.cpp:3",
+        "--symbolize",
+        "6option_7default=main.swift:15"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:14Z",
+      "log_sha256": "169f04ea4a8208e7c6e1f2d101f25260857e248d21cfef44a51d572536cd6c0d",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-cli-wrong-platform",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "$WORK/neg-main.c",
+        "$WORK/b-arm64/arm64-apple-macosx/release/CCore.build/ccore.c.o",
+        "-o",
+        "$WORK/neg-ios"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:22:14Z",
+      "log_sha256": "ec8bc62b439a49ce4fb3c17405ea13fdb2b234e42dd61a490c4413fdbe9e6bb6",
+      "log_sanitised": true
+    },
+    {
+      "id": "catalyst-sdk-ls",
+      "argv": [
+        "ls",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:22:14Z",
+      "log_sha256": "16b765fbe2011d38af1be4a47fbf07cf99f7e896d6261433c274c6dfe6f34afd",
+      "log_sanitised": true
+    },
+    {
+      "id": "catalyst-arm64-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios17.0-macabi",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-cache-path",
+        "$WORK/mc-arm64-apple-ios17.0-macabi",
+        "-module-name",
+        "CatalystProbe",
+        "-Fsystem",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-parse-as-library",
+        "-g",
+        "-c",
+        "$REPO/examples/catalyst-probe/Sources/App.swift",
+        "-o",
+        "$WORK/App-arm64.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:23:51Z",
+      "log_sha256": "6ca28b9a0a2d46f2615bfac5e5e624ead1beac8ea7c8aa4d968dc0cc069b3ead",
+      "log_sanitised": true
+    },
+    {
+      "id": "catalyst-arm64-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-macabi",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-F$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/usr/lib/swift",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "$WORK/App-arm64.o",
+        "-o",
+        "$WORK/CatalystProbe-arm64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:23:51Z",
+      "log_sha256": "e9f0941f510467359ced42f0c6794a87911ed32a9c3b8950566228050a8870f1",
+      "log_sanitised": true
+    },
+    {
+      "id": "catalyst-x86_64-swift",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "x86_64-apple-ios17.0-macabi",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-cache-path",
+        "$WORK/mc-x86_64-apple-ios17.0-macabi",
+        "-module-name",
+        "CatalystProbe",
+        "-Fsystem",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-parse-as-library",
+        "-g",
+        "-c",
+        "$REPO/examples/catalyst-probe/Sources/App.swift",
+        "-o",
+        "$WORK/App-x86_64.o"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:25:19Z",
+      "log_sha256": "df7d28e51666d4d9ea19696e56ec5da5b83bdf186eba7e7a19e6b2d9c9a2f611",
+      "log_sanitised": true
+    },
+    {
+      "id": "catalyst-x86_64-link",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "x86_64-apple-ios17.0-macabi",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-F$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/usr/lib/swift",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "$WORK/App-x86_64.o",
+        "-o",
+        "$WORK/CatalystProbe-x86_64"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:25:20Z",
+      "log_sha256": "e07c28ec3c51c4349cfc66ede66f8ee3c27206ada1150e1436a19ed4098068b9",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-catalyst-unavailable-api",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios18.0-macabi",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-cache-path",
+        "$WORK/mc-arm64-apple-ios18.0-macabi",
+        "-module-name",
+        "CatalystProbe",
+        "-Fsystem",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-typecheck",
+        "$REPO/examples/catalyst-probe/Negative/unavailable_api.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:26:46Z",
+      "log_sha256": "03bdb43a2102d042e6a83f5649cbaf00aee2429143174b486005725da8fc35f0",
+      "log_sanitised": true
+    },
+    {
+      "id": "ctl-catalyst-api-on-ios",
+      "argv": [
+        "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+        "-target",
+        "arm64-apple-ios18.0",
+        "-sdk",
+        "$DATA/downloads/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-module-cache-path",
+        "$WORK/mc-arm64-apple-ios18.0",
+        "-module-name",
+        "CatalystProbe",
+        "-typecheck",
+        "$REPO/examples/catalyst-probe/Negative/unavailable_api.swift"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T13:28:00Z",
+      "log_sha256": "9abd291af0507326767db8e7d61a2d56a3ed0d0e9aba711c082b2303cdfbc882",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-catalyst-no-iossupport",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-ios17.0-macabi",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "$WORK/App-arm64.o",
+        "-o",
+        "$WORK/neg-cat"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:28:00Z",
+      "log_sha256": "4b6fbf201757823b595717319239c6ada5bd5379ff23e31fde6d6608542efd50",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-catalyst-as-macos",
+      "argv": [
+        "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+        "-target",
+        "arm64-apple-macos14.0",
+        "-isysroot",
+        "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+        "-mlinker-version=1000",
+        "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+        "-F$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/iOSSupport/System/Library/Frameworks",
+        "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+        "-framework",
+        "UIKit",
+        "-framework",
+        "Foundation",
+        "$WORK/App-arm64.o",
+        "-o",
+        "$WORK/neg-cat2"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T13:28:01Z",
+      "log_sha256": "3ef6cd13ef6ae99f6f7a14361880ad1fb453bada2157b4334ceb2b996e42c7b3",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bin-cli-arm64",
+      "path": "b-arm64/arm64-apple-macosx/release/inix-macos-cli",
+      "sha256": "5474e9a2398ee04c2bc5bc68143126e8ece2beb438bc466593b383c7785a5989"
+    },
+    {
+      "id": "bin-cli-x86_64",
+      "path": "b-x86_64/x86_64-apple-macosx/release/inix-macos-cli",
+      "sha256": "d20e304e413089d8f5f9104084119dbb8d385a3fb700517ac751596a50a0be43"
+    },
+    {
+      "id": "bin-cli-universal",
+      "path": "inix-macos-cli",
+      "sha256": "1d636be59253384901ac69d24928c8ea3fa60fcc7122ca24e32f5d69aaa8a893"
+    },
+    {
+      "id": "dsym-dwarf",
+      "path": "inix-macos-cli.dSYM/Contents/Resources/DWARF/inix-macos-cli",
+      "sha256": "a7b9aeed094f7c092aee68e66afccb4b1145ea8b8247928533ef4e6fd20ecddf"
+    },
+    {
+      "id": "sdk-settings",
+      "path": "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/SDKSettings.json",
+      "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb"
+    },
+    {
+      "id": "bin-catalyst-arm64",
+      "path": "CatalystProbe-arm64",
+      "sha256": "a8d262b7d0ed50fbb6eb6afc09b8ad85fd392a2de2903202ae62cb4cc27ab90b"
+    },
+    {
+      "id": "bin-catalyst-x86_64",
+      "path": "CatalystProbe-x86_64",
+      "sha256": "b17d107bfd95f6667cd1df7ddd6a1819476d452744d3440bd2199ddc175bbc69"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "catalyst-sdk-ls"
+      ],
+      "output_ids": [
+        "sdk-settings"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "cli-arm64",
+        "cli-x86_64",
+        "cli-universal-lipo-info",
+        "cli-universal-verify-arm64",
+        "cli-universal-verify-x86_64",
+        "cli-dsymutil",
+        "cli-dwarfdump-verify",
+        "cli-dsym-arm64",
+        "cli-dsym-x86_64",
+        "catalyst-sdk-ls",
+        "catalyst-arm64-swift",
+        "catalyst-arm64-link",
+        "catalyst-x86_64-swift",
+        "catalyst-x86_64-link"
+      ],
+      "output_ids": [
+        "bin-cli-arm64",
+        "bin-cli-x86_64",
+        "bin-cli-universal",
+        "bin-catalyst-arm64",
+        "bin-catalyst-x86_64"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "cli-arm64",
+        "cli-x86_64",
+        "cli-universal-lipo-info",
+        "cli-universal-verify-arm64",
+        "cli-universal-verify-x86_64",
+        "cli-dsymutil",
+        "cli-dwarfdump-verify",
+        "cli-dsym-arm64",
+        "cli-dsym-x86_64",
+        "catalyst-sdk-ls",
+        "catalyst-arm64-swift",
+        "catalyst-arm64-link",
+        "catalyst-x86_64-swift",
+        "catalyst-x86_64-link"
+      ],
+      "output_ids": [
+        "bin-cli-arm64",
+        "bin-cli-x86_64",
+        "bin-cli-universal",
+        "bin-catalyst-arm64",
+        "bin-catalyst-x86_64"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no resources; the Catalyst probe has no Info.plist or asset catalog"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "universal Mach-O merged; no .app for Catalyst (bundle layout is INIX-022, not applied here)"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "binaries carry only lld ad-hoc signatures where lld adds them; no Catalyst entitlements or signing"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple hardware; nothing was executed"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-cli-wrong-platform",
+      "stage": "link",
+      "description": "macOS object file linked into an iOS executable",
+      "command_id": "neg-cli-wrong-platform",
+      "expected_failure": "has platform macOS, which is different from target platform iOS",
+      "result": "pass"
+    },
+    {
+      "id": "neg-catalyst-unavailable-api",
+      "stage": "compile",
+      "description": "API marked @available(macCatalyst, unavailable) used in a macabi build",
+      "command_id": "neg-catalyst-unavailable-api",
+      "expected_failure": "'UITextFormattingViewController' is unavailable in Mac Catalyst",
+      "result": "pass"
+    },
+    {
+      "id": "neg-catalyst-no-iossupport",
+      "stage": "link",
+      "description": "UIKit linked for macabi without the iOSSupport framework path",
+      "command_id": "neg-catalyst-no-iossupport",
+      "expected_failure": "framework not found for -framework UIKit",
+      "result": "pass"
+    },
+    {
+      "id": "neg-catalyst-as-macos",
+      "stage": "link",
+      "description": "Mac Catalyst object linked as a native macOS executable",
+      "command_id": "neg-catalyst-as-macos",
+      "expected_failure": "has platform macCatalyst, which is different from target platform macOS",
+      "result": "pass"
+    }
+  ],
+  "coverage": [
+    {
+      "csv_id": "catalyst",
+      "platform": "macCatalyst",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "catalyst",
+      "platform": "macCatalyst",
+      "assertion": "link",
+      "result": "pass"
+    },
+    {
+      "csv_id": "catalyst",
+      "platform": "macCatalyst",
+      "assertion": "package",
+      "result": "not_run"
+    },
+    {
+      "csv_id": "catalyst",
+      "platform": "macCatalyst",
+      "assertion": "runtime",
+      "result": "unverified"
+    },
+    {
+      "csv_id": "swift-cxx-interop",
+      "platform": "macOS",
+      "assertion": "compile",
+      "result": "pass"
+    },
+    {
+      "csv_id": "swift-cxx-interop",
+      "platform": "macOS",
+      "assertion": "link",
+      "result": "pass"
+    },
+    {
+      "csv_id": "ld64-removed",
+      "platform": "macOS",
+      "assertion": "link",
+      "result": "pass"
+    }
+  ],
+  "conclusion": {
+    "result": "pass",
+    "statement": "81 assertions: native macOS CLI (Swift, C, Objective-C, C++, ShareCore) for arm64 and x86_64, universal merge, dSYM verified and symbolicated; Catalyst UIKit binaries for macabi arm64 and x86_64 with platform macCatalyst. 4 negative tests. Failed assertions: 0. Nothing was executed."
+  }
+}

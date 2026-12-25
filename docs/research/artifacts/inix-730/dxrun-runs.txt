@@ -1,0 +1,85 @@
+# 10.INIX-730 dxrun runs (excerpts). Black box: exit statuses, signals, the programs' own output and logs, dxrun's syscall trace.
+# Jobs: mac688's catalyst-trustd set plus the named daemons under lshost (DXRUN_TASKTOKENS=1); host paths replaced by $W.
+
+## 1. runningboardd as a job, main's dxrun: exits 1 (o1); its trace showed the mkdir of its cache folder .../C/com.apple.runningboard/ going to the host path
+lshost: spawned /usr/libexec/runningboardd pid 3225362
+lshost: service pid 3225362 exited status 0x100
+
+## 2. sbx730 under dxrun before the Sandbox call 2 fix: the approval policy read as set (726's EPERM)
+# before: 726's run (artifacts/inix-726/dxrun-runs.txt, section 2): EPERM right after Sandbox call 2; the sbx730 output of that state was not kept.
+# after (lane6, transcript.txt): every path 'sandbox approval policy: rv 0 errno 0 approval none', the Mac's answer.
+
+## 3. open with runningboardd up: launchd job submission (routine 0x3e8) answered by lshost with a guessed key; runningboardd stops (p-b2-xhandle)
+lshost: routine 0x400003e8 answered with xhandle:u64:7 -> 0x0
+dxrun: abort_with_payload ns=18 code=0x2 reason=assertion failure: "xhandle != ((void*)0)" -> 0
+The application $W/wo/IOSLab.app cannot be opened for an unexpected reason, error=Error Domain=NSOSStatusErrorDomain Code=-10810 "kLSUnknownErr: Unexpected internal error" UserInfo={_LSLine=3126, _LSFunction=_LSLaunchWithRunningboard, _LSFile=LS
+
+## 4. Apple ditto off the attached volume: ENOSYS for lchown and setattrlist (ditto.log), then EBADF on O_SYMLINK descriptors (ditto4), then the same files (ditto5)
+      1 dxrun: BSD syscall 221 not implemented
+      2 dxrun: BSD syscall 364 not implemented
+      4 dxrun: BSD syscall 38 not implemented
+      4 dxrun: BSD syscall 550 not implemented
+      1 dxrun: MIG id 4822 on kernel object 0x103 not implemented
+ditto: $W/m/dc/PkgInfo: Function not implemented
+ditto4 (DXRUN_TRACE=2): openat(0xc, "CodeResources", O_SYMLINK) -> 0xe, then read(0xe) -> errno 9; dxrun gave O_SYMLINK an O_PATH descriptor
+ditto: $W/m/mnt/MacLab.app/./Contents/_CodeSignature/CodeResources: Bad file descriptor   (one per file, 18 files)
+ditto5: 0 errors; diff -r of the volume's app and the copy: no difference. sbx730 on the copy:
+path 1:
+  fstatfs: type apfs, read-only 0, quarantine-mount 0
+  quarantine: flags 0x0083
+  sandbox approval policy: rv 0 errno 0 approval none
+
+## 5. lsd's own log (logd beside the jobs; tl726 on a quarantined copy): the translocation server does not start (lsdlog)
+E  lsd[477877:74ab5] [com.apple.launchservices:default] Failed to start translocation service. Apps will not be translocated. Error: Error Domain=NSPOSIXErrorDomain Code=12
+Df tl726[482433:75c81] [com.apple.xpc:connection] [0x3009cb8d0] activating connection: mach=true listener=false peer=false name=com.apple.security.translocation
+
+## 6. diskarbitrationd as a job: kext_request MIG_BAD_ID, exit 70 (lane4); with kext_request answered: SystemConfiguration (configd) look-up, exit 70 (da1)
+Failed to read loaded kext info from kernel - (ipc/mig) bad request message ID.
+Failed to read loaded kext info from kernel - (ipc/mig) bad request message ID.
+lshost: service pid 532366 exited status 0x4600
+lshost: msg id 0x400000cf size 248 name "com.apple.SystemConfiguration.configd" from pid 557895 ver 557895
+lshost: unknown "com.apple.SystemConfiguration.configd" (0x400000cf)
+
+## 7. live730 run (lane6): the committed transcript.txt
+live730: 6 EQ of 9, 3 blocked (10.INIX-734), 1 Mac-only, 0 DIFF, 0 missing
+
+## 8. regression lanes with this dxrun and lshost (2026-11-11 00:47-01:01 ICT; the first 713 pair failed to start machbroker: socket path too long in the scratch folder, rerun with /var/tmp)
+== live693 start 00:47:26
+run rc 0
+compare rc 0
+gatekeeper remainder: 13 EQ, 1 known gaps, 3 refused, 0 DIFF, 0 missing, over 17 steps
+== live697 start 00:50:08
+run rc 0
+compare rc 0
+gatekeeper 697: 15 EQ, 0 known gaps, 4 refused, 0 DIFF, 0 missing, over 19 steps
+== live698 start 00:52:59
+run rc 0
+compare rc 0
+gatekeeper 698: 18 EQ, 0 known gaps, 1 refused, 0 DIFF, 0 missing, over 19 steps
+== 726 lane start 00:56:08
+lane rc 0
+live726: 6 EQ of 6 attach steps
+== 729 launch start 00:56:08
+launch rc 0
+live726: 4 EQ of 4 launch steps
+compare rc 0
+== 731 start 00:56:54
+run rc 0
+live731: 2 EQ of 2 shared line classes, 4 Mac-only, 2 Linux-only, 4 launch classes, 0 DIFF, 0 missing
+== offline selftests 00:58:30
+live730 selftest: 21 checks OK
+live731 selftest: 15 checks OK
+live726 selftest: 10 checks OK
+live726 launch-selftest: 11 checks OK
+attach726 selftest: 12 checks OK
+self-test gatekeeper remainder: 13 cases pass
+self-test gatekeeper 697: 10 cases pass
+self-test gatekeeper 698: 14 cases pass
+mac688 selftest: ok
+== done 00:58:31
+== 713 catalyst 00:58:52
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}
+== 713 maclab 01:00:09
+rc 0
+{'lifecycle': 'pass', 'alive_after_s': 40, 'term_exit': '0xf', 'app_exit_status': '0xf', 'service_exits': [], 'blocked_on': ''}

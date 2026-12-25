@@ -1,0 +1,771 @@
+=== INIX-526 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 26.0
+Build version 17A324
+xcode major 26, deployment target 26.0
+=== INIX-526 BUILD family 1,2 deployment 26.0
+$TMP/inix526/f12d260/p
+xcodebuild exit 0
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/ibtool --version --output-format xml1
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -V
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+ProcessInfoPlistFile $TMP/inix526/f12d260/b/Release-maccatalyst/ShareCore.framework/Versions/A/Resources/Info.plist $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/empty-ShareCore.plist (in target 'ShareCore' from project 'Lab')
+Libtool $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/Binary/ShareCore normal x86_64 (in target 'ShareCore' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -static -arch_only x86_64 -D -syslibroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -L$TMP/inix526/f12d260/b/Release-maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -filelist $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore.LinkFileList -dependency_info $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore_libtool_dependency_info.dat -o $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/Binary/ShareCore
+Libtool $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/Binary/ShareCore normal arm64 (in target 'ShareCore' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -static -arch_only arm64 -D -syslibroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -L$TMP/inix526/f12d260/b/Release-maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -filelist $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore.LinkFileList -dependency_info $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore_libtool_dependency_info.dat -o $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/Binary/ShareCore
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ShareCore --sdk-root /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk --xcode-version 17A324 --platform-family macOS --deployment-target 26.0 --bundle-identifier uk.co.dynacom.inix.sharecore --output $TMP/inix526/f12d260/b/Release-maccatalyst/ShareCore.appintents --target-triple arm64-apple-ios26.0-macabi --target-triple x86_64-apple-ios26.0-macabi --binary-file $TMP/inix526/f12d260/b/Release-maccatalyst/ShareCore.framework/Versions/A/ShareCore --dependency-file $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore_libtool_dependency_info.dat --dependency-file $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore_libtool_dependency_info.dat --stringsdata-file $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore.SwiftFileList --source-file-list $TMP/inix526/f12d260/o/Lab
+CodeSign $TMP/inix526/f12d260/b/Release-maccatalyst/ShareCore.framework/Versions/A (in target 'ShareCore' from project 'Lab')
+CompileXIB $TMP/inix526/f12d260/p/lab/Resources/BadgeView.xib (in target 'IOSLab' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/ibtool --errors --warnings --notices --platform macosx --module IOSLab --output-partial-info-plist $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/BadgeView-PartialInfo.plist --auto-activate-custom-fonts --target-device ipad --minimum-deployment-target 26.0 --output-format human-readable-text --compile $TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/Resources/BadgeView.nib $TMP/inix526/f12d260/p/lab/Resources/BadgeView.xib
+2026-10-29 02:39:48.339 ibtoold[1501:8132] DEBUG: Added to environment: {
+CompileAssetCatalogVariant thinned $TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/Resources $TMP/inix526/f12d260/p/lab/Resources/Assets.xcassets (in target 'IOSLab' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool $TMP/inix526/f12d260/p/lab/Resources/Assets.xcassets --compile $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_dependencies_thinned --output-partial-info-plist $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --ui-framework-family uikit --enable-on-demand-resources NO --development-region en --target-device ipad --minimum-deployment-target 26.0 --platform macosx
+/* com.apple.actool.compilation-results */
+ProcessInfoPlistFile $TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/Info.plist $TMP/inix526/f12d260/p/lab/Resources/Info.plist (in target 'IOSLab' from project 'Lab')
+Ld $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/Objects-normal/x86_64/Binary/IOSLab normal x86_64 (in target 'IOSLab' from project 'Lab')
+Ld $TMP/inix526/f12d260/o/Lab.build/Release-maccatalyst/IOSLab.build/Objects-normal/arm64/Binary/IOSLab normal arm64 (in target 'IOSLab' from project 'Lab')
+CodeSign $TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app (in target 'IOSLab' from project 'Lab')
+app: $TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app
+--- tree
+.
+./Contents
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "BuildMachineOSBuild" => "25F71"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "25A352"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "26.0"
+  "DTSDKBuild" => "25A352"
+  "DTSDKName" => "macosx26.0"
+  "DTXcode" => "2600"
+  "DTXcodeBuild" => "17A324"
+  "LSMinimumSystemVersion" => "26.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo
+x86_64 arm64
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 26.0
+   ntools 1
+--
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 48
+      cmd LC_FUNCTION_STARTS
+  cmdsize 16
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    51       6032   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 26.0
+   ntools 1
+--
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 48
+      cmd LC_FUNCTION_STARTS
+  cmdsize 16
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    51       5952   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (architecture x86_64):
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 4040.1.255)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2685.10.108)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3056.0.25)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 801.43.240)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 801.43.240)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 7.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9088.1.255)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 801.43.240)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2360.79.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 411.106.0, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 2.2.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 53.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftCoreMedia.dylib (compatibility version 1.0.0, current version 3255.79.5, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 56.0.0, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 370.63.1, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 8.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 950.0.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 876.2.200)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 105.0.14, weak)
+	/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 1.0.0, current version 0.0.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1076.0.0)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 23.0.0, weak)
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (architecture arm64):
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 4040.1.255)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2685.10.108)
+--- codesign
+Executable=$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=1146 flags=0x10002(adhoc,runtime) hashes=25+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=9bade859ca37e9a92ce1399a3a4b0e2dbab81972
+CandidateCDHashFull sha256=9bade859ca37e9a92ce1399a3a4b0e2dbab81972e22d36de7d266bec26d8fb3b
+Hash choices=sha256
+CMSDigest=9bade859ca37e9a92ce1399a3a4b0e2dbab81972e22d36de7d266bec26d8fb3b
+CMSDigestType=2
+CDHash=9bade859ca37e9a92ce1399a3a4b0e2dbab81972
+Signature=adhoc
+Info.plist entries=34
+TeamIdentifier=not set
+Runtime Version=26.0.0
+Sealed Resources version=2 rules=13 files=12
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.get-task-allow
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app: valid on disk
+$TMP/inix526/f12d260/b/Release-maccatalyst/IOSLab.app: satisfies its Designated Requirement
+--- Assets.car
+total 96
+drwxr-xr-x  10 admin  staff    320 Oct 29 02:39 .
+drwxr-xr-x   7 admin  staff    224 Oct 29 02:39 ..
+-rw-r--r--   1 admin  staff  10479 Oct 29 02:39 AppIcon.icns
+-rw-r--r--   1 admin  staff  26712 Oct 29 02:39 Assets.car
+-rw-r--r--   1 admin  staff   2996 Oct 29 02:39 BadgeView.nib
+-rw-r--r--   1 admin  staff    373 Oct 29 02:39 PrivacyInfo.xcprivacy
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:39 ar.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:39 en.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:39 fr.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:39 ja.lproj
+[
+  {
+    "Appearances" : {
+      "UIAppearanceAny" : 0
+    },
+    "AssetStorageVersion" : "Xcode 26.0 (17A324) via AssetCatalogAgent-AssetRuntime",
+    "Authoring Tool" : "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-652 [LAR] [IIO-2773.0.4.1][LAR] AppleJPEG[1][32]  CMPhoto[1][174]]",
+    "CoreUIVersion" : 969,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeScaleName",
+      "kCRThemeIdiomName",
+      "kCRThemeSubtypeName",
+      "kCRThemeDimension2Name",
+      "kCRThemeIdentifierName",
+      "kCRThemeElementName",
+      "kCRThemePartName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969 [LAR]",
+    "Platform" : "macosx-ios",
+    "PlatformVersion" : "26.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Thinning With CoreUI Version" : 2147483647,
+    "ThinningParameters" : "optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut 0,0,0,0,0> <graphics -1,-1,-1,-1,-1> <graphicsfallback (),(),(),(),()> <memory 16,16,16,16,16> <deployment 12,12,12,12,12> <hostedIdioms *>",
+    "Timestamp" : 1793266790
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Idiom" : "universal",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+    "AssetType" : "Icon Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "RGB",
+    "Colorspace" : "srgb",
+    "Compression" : "lzfse",
+    "Encoding" : "ARGB",
+    "Icon Index" : 5,
+    "Idiom" : "marketing",
+    "Name" : "AppIcon",
+    "NameIdentifier" : 6849,
+    "Opaque" : true,
+    "PixelHeight" : 1024,
+    "PixelWidth" : 1024,
+    "RenditionName" : "market.png",
+--- PkgInfo
+APPL????
+--- CodeResources
+{
+  "files" => {
+    "Resources/AppIcon.icns" => {length = 20, bytes = 0x78791c3084084de710e76691b8668a1bd9388c2c}
+    "Resources/ar.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xbf834bd011717c5e39b80f0b2ea72355de86184c}
+      "optional" => true
+    }
+    "Resources/ar.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xfe523dde50ebcddd9e8688aadf840e675ced8673}
+      "optional" => true
+    }
+    "Resources/Assets.car" => {length = 20, bytes = 0xab030cb72c603a373b7a2ac62b2bb1a50f407cf0}
+    "Resources/BadgeView.nib" => {length = 20, bytes = 0x7493087b089929fc6f3fea4f0f66d146c1b9fe66}
+    "Resources/en.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0x5f9f7a293291eea1742bd6e632990117a683faeb}
+      "optional" => true
+    }
+    "Resources/en.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xdf2802ef35c187efd61e575a9605ea72db135f47}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xa1a02daa5a54da1c6862ae12ca299dc339cd76b9}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xefc81d3b62ceed869db763fc21b0b2c855cb9e11}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xd40006e85fa4ce2012f96e88c25ef3f392bfe7bc}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0x564af66cbaeeb57f81fae16160d58e3d11e9bb16}
+      "optional" => true
+    }
+    "Resources/PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "Resources/AppIcon.icns" => {
+      "hash2" => {length = 32, bytes = 0x09d99f04b43aa45e6d395513c2301a84 ... 7bf32dd2014c58d0}
+    }
+    "Resources/ar.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x01b9c5125e018289bdbcb94fef54df45 ... b7e6bcf0dec43ac0}
+      "optional" => true
+    }
+    "Resources/ar.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0xcc6ea598cd1df4da8b552139b7545277 ... f35ea848597a8ae2}
+      "optional" => true
+    }
+    "Resources/Assets.car" => {
+      "hash2" => {length = 32, bytes = 0x6ea8b88c9e99eebc6ab22fad4599db86 ... f2c8badb8f0f9b77}
+    }
+    "Resources/BadgeView.nib" => {
+      "hash2" => {length = 32, bytes = 0x1783be75c529822955e28fadcac4ac2f ... 37cfd7be02c6fd71}
+    }
+    "Resources/en.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x196b0e63003be932b1fa916f6cc06264 ... 338da0e1c147c135}
+      "optional" => true
+    }
+    "Resources/en.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0x00007a05e2c4151f501db5f3c1347ff6 ... ad26a28be13a3510}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x0bc25309f91791342c243d094557188d ... b847cef12b167007}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0xdefed6b6a11cece1164cc754a3e7f824 ... 7e09016c12506337}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x0aabce8ad6c24454de89fd8990d0870e ... ce1b924c38578a0f}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0x83f22057dbe4af93402002a3fd3d3211 ... 7c99b7e64a281a01}
+      "optional" => true
+--- run (direct exec, 6 s)
+alive after 6 s (pid 1806)
+=====BEGIN-APP f12d260=====
+(base64 tar.gz omitted)
+=====END-APP f12d260=====
+=== INIX-526 BUILD family 1,2,6 deployment 26.0
+$TMP/inix526/f126d260/p
+xcodebuild exit 0
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/ibtool --version --output-format xml1
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+ExecuteExternalTool /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -V
+ProcessInfoPlistFile $TMP/inix526/f126d260/b/Release-maccatalyst/ShareCore.framework/Versions/A/Resources/Info.plist $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/empty-ShareCore.plist (in target 'ShareCore' from project 'Lab')
+Libtool $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/Binary/ShareCore normal x86_64 (in target 'ShareCore' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -static -arch_only x86_64 -D -syslibroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -L$TMP/inix526/f126d260/b/Release-maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -filelist $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore.LinkFileList -dependency_info $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore_libtool_dependency_info.dat -o $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/Binary/ShareCore
+Libtool $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/Binary/ShareCore normal arm64 (in target 'ShareCore' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool -static -arch_only arm64 -D -syslibroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -L$TMP/inix526/f126d260/b/Release-maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -L/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/iOSSupport/usr/lib -L/Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/maccatalyst -filelist $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore.LinkFileList -dependency_info $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore_libtool_dependency_info.dat -o $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/Binary/ShareCore
+    /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ShareCore --sdk-root /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk --xcode-version 17A324 --platform-family macOS --deployment-target 26.0 --bundle-identifier uk.co.dynacom.inix.sharecore --output $TMP/inix526/f126d260/b/Release-maccatalyst/ShareCore.appintents --target-triple arm64-apple-ios26.0-macabi --target-triple x86_64-apple-ios26.0-macabi --binary-file $TMP/inix526/f126d260/b/Release-maccatalyst/ShareCore.framework/Versions/A/ShareCore --dependency-file $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore_libtool_dependency_info.dat --dependency-file $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ShareCore_libtool_dependency_info.dat --stringsdata-file $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/ShareCore.build/Objects-normal/arm64/ShareCore.SwiftFileList --source-file-list $TMP/inix526/f126d2
+CodeSign $TMP/inix526/f126d260/b/Release-maccatalyst/ShareCore.framework/Versions/A (in target 'ShareCore' from project 'Lab')
+Ld $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/Objects-normal/x86_64/Binary/IOSLab normal x86_64 (in target 'IOSLab' from project 'Lab')
+CompileXIB $TMP/inix526/f126d260/p/lab/Resources/BadgeView.xib (in target 'IOSLab' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/ibtool --errors --warnings --notices --platform macosx --module IOSLab --output-partial-info-plist $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/BadgeView-PartialInfo.plist --auto-activate-custom-fonts --target-device mac --minimum-deployment-target 26.0 --output-format human-readable-text --compile $TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/Resources/BadgeView.nib $TMP/inix526/f126d260/p/lab/Resources/BadgeView.xib
+2026-10-29 02:40:06.555 ibtoold[1501:8132] DEBUG: Added to environment: {
+CompileAssetCatalogVariant thinned $TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/Resources $TMP/inix526/f126d260/p/lab/Resources/Assets.xcassets (in target 'IOSLab' from project 'Lab')
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool $TMP/inix526/f126d260/p/lab/Resources/Assets.xcassets --compile $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_dependencies_thinned --output-partial-info-plist $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --ui-framework-family uikit --enable-on-demand-resources NO --development-region en --target-device mac --minimum-deployment-target 26.0 --platform macosx
+/* com.apple.actool.compilation-results */
+Ld $TMP/inix526/f126d260/o/Lab.build/Release-maccatalyst/IOSLab.build/Objects-normal/arm64/Binary/IOSLab normal arm64 (in target 'IOSLab' from project 'Lab')
+ProcessInfoPlistFile $TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/Info.plist $TMP/inix526/f126d260/p/lab/Resources/Info.plist (in target 'IOSLab' from project 'Lab')
+CodeSign $TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app (in target 'IOSLab' from project 'Lab')
+app: $TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app
+--- tree
+.
+./Contents
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "BuildMachineOSBuild" => "25F71"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "25A352"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "26.0"
+  "DTSDKBuild" => "25A352"
+  "DTSDKName" => "macosx26.0"
+  "DTXcode" => "2600"
+  "DTXcodeBuild" => "17A324"
+  "LSMinimumSystemVersion" => "26.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 6
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo
+x86_64 arm64
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 26.0
+   ntools 1
+--
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 48
+      cmd LC_FUNCTION_STARTS
+  cmdsize 16
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    51       6032   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 26.0
+   ntools 1
+--
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 48
+      cmd LC_FUNCTION_STARTS
+  cmdsize 16
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    51       5952   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (architecture x86_64):
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 4040.1.255)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2685.10.108)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3056.0.25)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 801.43.240)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 801.43.240)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 7.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9088.1.255)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 801.43.240)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2360.79.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 411.106.0, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 2.2.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 53.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftCoreMedia.dylib (compatibility version 1.0.0, current version 3255.79.5, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 56.0.0, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 370.63.1, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 8.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 950.0.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 876.2.200)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 105.0.14, weak)
+	/usr/lib/swift/libswift_Builtin_float.dylib (compatibility version 1.0.0, current version 0.0.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 1.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1076.0.0)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 23.0.0, weak)
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab (architecture arm64):
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 4040.1.255)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2685.10.108)
+--- codesign
+Executable=$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=1146 flags=0x10002(adhoc,runtime) hashes=25+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=3556f1b3eab6b8015ee481ab7bf874edaee014cd
+CandidateCDHashFull sha256=3556f1b3eab6b8015ee481ab7bf874edaee014cddfed430427b644179cc2d44f
+Hash choices=sha256
+CMSDigest=3556f1b3eab6b8015ee481ab7bf874edaee014cddfed430427b644179cc2d44f
+CMSDigestType=2
+CDHash=3556f1b3eab6b8015ee481ab7bf874edaee014cd
+Signature=adhoc
+Info.plist entries=34
+TeamIdentifier=not set
+Runtime Version=26.0.0
+Sealed Resources version=2 rules=13 files=12
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.get-task-allow
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app: valid on disk
+$TMP/inix526/f126d260/b/Release-maccatalyst/IOSLab.app: satisfies its Designated Requirement
+--- Assets.car
+total 96
+drwxr-xr-x  10 admin  staff    320 Oct 29 02:40 .
+drwxr-xr-x   7 admin  staff    224 Oct 29 02:40 ..
+-rw-r--r--   1 admin  staff  10479 Oct 29 02:40 AppIcon.icns
+-rw-r--r--   1 admin  staff  26712 Oct 29 02:40 Assets.car
+-rw-r--r--   1 admin  staff   2996 Oct 29 02:40 BadgeView.nib
+-rw-r--r--   1 admin  staff    373 Oct 29 02:40 PrivacyInfo.xcprivacy
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:40 ar.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:40 en.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:40 fr.lproj
+drwxr-xr-x   4 admin  staff    128 Oct 29 02:40 ja.lproj
+[
+  {
+    "Appearances" : {
+      "UIAppearanceAny" : 0
+    },
+    "AssetStorageVersion" : "Xcode 26.0 (17A324) via AssetCatalogAgent-AssetRuntime",
+    "Authoring Tool" : "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-652 [LAR] [IIO-2773.0.4.1][LAR] AppleJPEG[1][32]  CMPhoto[1][174]]",
+    "CoreUIVersion" : 969,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeScaleName",
+      "kCRThemeIdiomName",
+      "kCRThemeSubtypeName",
+      "kCRThemeDimension2Name",
+      "kCRThemeIdentifierName",
+      "kCRThemeElementName",
+      "kCRThemePartName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969 [LAR]",
+    "Platform" : "macosx-ios",
+    "PlatformVersion" : "26.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Thinning With CoreUI Version" : 2147483647,
+    "ThinningParameters" : "optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut 0,0,0,0,0> <graphics -1,-1,-1,-1,-1> <graphicsfallback (),(),(),(),()> <memory 16,16,16,16,16> <deployment 12,12,12,12,12> <hostedIdioms *>",
+    "Timestamp" : 1793266807
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Idiom" : "universal",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+    "AssetType" : "Icon Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "RGB",
+    "Colorspace" : "srgb",
+    "Compression" : "lzfse",
+    "Encoding" : "ARGB",
+    "Icon Index" : 5,
+    "Idiom" : "marketing",
+    "Name" : "AppIcon",
+    "NameIdentifier" : 6849,
+    "Opaque" : true,
+    "PixelHeight" : 1024,
+    "PixelWidth" : 1024,
+    "RenditionName" : "market.png",
+--- PkgInfo
+APPL????
+--- CodeResources
+{
+  "files" => {
+    "Resources/AppIcon.icns" => {length = 20, bytes = 0x78791c3084084de710e76691b8668a1bd9388c2c}
+    "Resources/ar.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xbf834bd011717c5e39b80f0b2ea72355de86184c}
+      "optional" => true
+    }
+    "Resources/ar.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xfe523dde50ebcddd9e8688aadf840e675ced8673}
+      "optional" => true
+    }
+    "Resources/Assets.car" => {length = 20, bytes = 0xab030cb72c603a373b7a2ac62b2bb1a50f407cf0}
+    "Resources/BadgeView.nib" => {length = 20, bytes = 0x7493087b089929fc6f3fea4f0f66d146c1b9fe66}
+    "Resources/en.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0x5f9f7a293291eea1742bd6e632990117a683faeb}
+      "optional" => true
+    }
+    "Resources/en.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xdf2802ef35c187efd61e575a9605ea72db135f47}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xa1a02daa5a54da1c6862ae12ca299dc339cd76b9}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0xefc81d3b62ceed869db763fc21b0b2c855cb9e11}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.strings" => {
+      "hash" => {length = 20, bytes = 0xd40006e85fa4ce2012f96e88c25ef3f392bfe7bc}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.stringsdict" => {
+      "hash" => {length = 20, bytes = 0x564af66cbaeeb57f81fae16160d58e3d11e9bb16}
+      "optional" => true
+    }
+    "Resources/PrivacyInfo.xcprivacy" => {length = 20, bytes = 0xb9c83da62b5ad2ff1ddf9df1dcdb867f1c1e4185}
+  }
+  "files2" => {
+    "Resources/AppIcon.icns" => {
+      "hash2" => {length = 32, bytes = 0x09d99f04b43aa45e6d395513c2301a84 ... 7bf32dd2014c58d0}
+    }
+    "Resources/ar.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x01b9c5125e018289bdbcb94fef54df45 ... b7e6bcf0dec43ac0}
+      "optional" => true
+    }
+    "Resources/ar.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0xcc6ea598cd1df4da8b552139b7545277 ... f35ea848597a8ae2}
+      "optional" => true
+    }
+    "Resources/Assets.car" => {
+      "hash2" => {length = 32, bytes = 0x6ea8b88c9e99eebc6ab22fad4599db86 ... f2c8badb8f0f9b77}
+    }
+    "Resources/BadgeView.nib" => {
+      "hash2" => {length = 32, bytes = 0x1783be75c529822955e28fadcac4ac2f ... 37cfd7be02c6fd71}
+    }
+    "Resources/en.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x196b0e63003be932b1fa916f6cc06264 ... 338da0e1c147c135}
+      "optional" => true
+    }
+    "Resources/en.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0x00007a05e2c4151f501db5f3c1347ff6 ... ad26a28be13a3510}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x0bc25309f91791342c243d094557188d ... b847cef12b167007}
+      "optional" => true
+    }
+    "Resources/fr.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0xdefed6b6a11cece1164cc754a3e7f824 ... 7e09016c12506337}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.strings" => {
+      "hash2" => {length = 32, bytes = 0x0aabce8ad6c24454de89fd8990d0870e ... ce1b924c38578a0f}
+      "optional" => true
+    }
+    "Resources/ja.lproj/Localizable.stringsdict" => {
+      "hash2" => {length = 32, bytes = 0x83f22057dbe4af93402002a3fd3d3211 ... 7c99b7e64a281a01}
+      "optional" => true
+--- run (direct exec, 6 s)
+alive after 6 s (pid 2053)
+=====BEGIN-APP f126d260=====
+(base64 tar.gz omitted)
+=====END-APP f126d260=====
+=== INIX-526 END

@@ -1,0 +1,50 @@
+name: Public CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call: # release.yml runs these checks before it publishes
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Go, shell, and offline Python checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build and vet Go packages
+        run: |
+          go build ./...
+          go vet ./...
+
+      - name: Run Go unit tests
+        run: go test -race ./...
+
+      - name: Check shell script syntax
+        run: |
+          sh -n scripts/install.sh
+          sh -n scripts/ci/switch-to-public-ci.sh
+
+      - name: Run offline Python self-tests
+        run: |
+          python3 -I scripts/ci/selftest_install_sh.py
+          python3 -I scripts/ci/selftest_public_ci.py
+
+      - name: Run the OSS hygiene check
+        run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci

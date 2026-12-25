@@ -1,0 +1,112 @@
+@__swiftmacro_11PreviewsKit0019Labelledswift_DJEEdfMX17_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0019Labelledswift_DJEEdfMX17_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Labelled.swift"
+    }
+    static var line: Int {
+        18
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled AppKit", body: {
+            @resultBuilder struct __B_Builder<Content> {
+                static func buildBlock(_ content: Content) -> Content {
+                                content
+                            }
+            }
+            func __b_buildContent<Content>(@__B_Builder<Content> build: () -> Content) -> Content {
+                build()
+            }
+            return __b_buildContent {
+                            NSView()
+                        }
+        })
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0019Labelledswift_DJEEdfMX20_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0019Labelledswift_DJEEdfMX20_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Labelled.swift"
+    }
+    static var line: Int {
+        21
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview(body: {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("labelled")
+            }
+        })
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0019Labelledswift_DJEEdfMX24_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0019Labelledswift_DJEEdfMX24_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Labelled.swift"
+    }
+    static var line: Int {
+        25
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled SwiftUI", body: {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                            Text("labelled")
+                        }
+        })
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0019Labelledswift_DJEEdfMX26_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0019Labelledswift_DJEEdfMX26_0_33_F73126C888E02E5CA86EB78E40A7BBD0Ll7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/Labelled.swift"
+    }
+    static var line: Int {
+        27
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled SwiftUI traits", traits: .sizeThatFitsLayout, body: {
+            func __b_buildView(@SwiftUI.ViewBuilder body: () -> any SwiftUI.View) -> any SwiftUI.View {
+                body()
+            }
+            return __b_buildView {
+                Text("one")
+                Text("two")
+            }
+        })
+    }
+}
+------------------------------
+rc=0
+

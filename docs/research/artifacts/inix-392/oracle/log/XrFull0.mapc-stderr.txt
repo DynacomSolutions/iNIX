@@ -1,0 +1,83 @@
+2026-10-25 19:14:53.667 mapc[1406:7758] Unarchiving mp/XrFull0.cdm
+2026-10-25 19:14:53.668 mapc[1406:7758] = = = = = PRINTING COMPILED MODEL = = = =
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758] -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758] EntityMapping: ThingToThing
+2026-10-25 19:14:53.668 mapc[1406:7758] -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758]     source name: Thing
+2026-10-25 19:14:53.668 mapc[1406:7758]     source hash: {length = 32, bytes = 0x0bc6ba75 c48df4e3 3c7d80c5 33627721 ... 7abe2db3 5c4e394b }
+2026-10-25 19:14:53.668 mapc[1406:7758]     destination name: Thing
+2026-10-25 19:14:53.668 mapc[1406:7758]     destination hash: {length = 32, bytes = 0x0bc6ba75 c48df4e3 3c7d80c5 33627721 ... 7abe2db3 5c4e394b }
+2026-10-25 19:14:53.668 mapc[1406:7758]     mappingType: NSCopyEntityMappingType
+2026-10-25 19:14:53.668 mapc[1406:7758]     entityMigrationPolicyClassName: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     source expression: FETCH(FUNCTION($manager, "fetchRequestForSourceEntityNamed:predicateString:" , "Thing", "TRUEPREDICATE"), $manager.sourceContext, NO)
+2026-10-25 19:14:53.668 mapc[1406:7758]     userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758]     ATTRIBUTE MAPPINGS
+2026-10-25 19:14:53.668 mapc[1406:7758]     -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: any
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "any")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: blob
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "blob")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: dbl
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "dbl")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: dec
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "dec")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: flag
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "flag")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: flt
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "flt")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: i16
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "i16")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: i32
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "i32")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: i64
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "i64")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: link
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "link")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: plain
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "plain")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: str
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "str")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: uid
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "uid")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: when
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "when")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758]     RELATIONSHIP MAPPINGS
+2026-10-25 19:14:53.668 mapc[1406:7758]     -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758] -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758] EntityMapping: OtherToOther
+2026-10-25 19:14:53.668 mapc[1406:7758] -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758]     source name: Other
+2026-10-25 19:14:53.668 mapc[1406:7758]     source hash: {length = 32, bytes = 0xdb6ee510 60b24335 f68af103 facb2ffa ... f609be0a 70d488cf }
+2026-10-25 19:14:53.668 mapc[1406:7758]     destination name: Other
+2026-10-25 19:14:53.668 mapc[1406:7758]     destination hash: {length = 32, bytes = 0xdb6ee510 60b24335 f68af103 facb2ffa ... f609be0a 70d488cf }
+2026-10-25 19:14:53.668 mapc[1406:7758]     mappingType: NSCopyEntityMappingType
+2026-10-25 19:14:53.668 mapc[1406:7758]     entityMigrationPolicyClassName: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]     source expression: FETCH(FUNCTION($manager, "fetchRequestForSourceEntityNamed:predicateString:" , "Other", "TRUEPREDICATE"), $manager.sourceContext, NO)
+2026-10-25 19:14:53.668 mapc[1406:7758]     userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758]     ATTRIBUTE MAPPINGS
+2026-10-25 19:14:53.668 mapc[1406:7758]     -----------------
+2026-10-25 19:14:53.668 mapc[1406:7758]     PropertyMapping: oid
+2026-10-25 19:14:53.668 mapc[1406:7758]         valueExpression: FUNCTION($source, "valueForKey:" , "oid")
+2026-10-25 19:14:53.668 mapc[1406:7758]         userInfo: (null)
+2026-10-25 19:14:53.668 mapc[1406:7758]  
+2026-10-25 19:14:53.668 mapc[1406:7758]     RELATIONSHIP MAPPINGS
+2026-10-25 19:14:53.668 mapc[1406:7758]     -----------------

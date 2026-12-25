@@ -1,0 +1,135 @@
+diff --git a/linux-user/aarch64/target_prctl.h b/linux-user/aarch64/target_prctl.h
+index d91e75d..f918c55 100644
+--- a/linux-user/aarch64/target_prctl.h
++++ b/linux-user/aarch64/target_prctl.h
+@@ -160,6 +160,72 @@ static abi_long do_prctl_reset_keys(CPUArchState *env, abi_long arg2)
+ }
+ #define do_prctl_reset_keys do_prctl_reset_keys
+ 
++/*
++ * PR_PAC_SET_ENABLED_KEYS / PR_PAC_GET_ENABLED_KEYS, as in Linux
++ * arch/arm64/kernel/pointer_auth.c: the per-thread SCTLR_EL1
++ * EnIA/EnIB/EnDA/EnDB bits.  A disabled key makes PAC* return the
++ * pointer unchanged and AUT* succeed without a check.  New threads
++ * inherit the bits through cpu_copy; exec starts with all keys on.
++ */
++static const struct {
++    abi_ulong key;
++    uint64_t sctlr;
++} pac_enabled_key_bits[] = {
++    { PR_PAC_APIAKEY, SCTLR_EnIA },
++    { PR_PAC_APIBKEY, SCTLR_EnIB },
++    { PR_PAC_APDAKEY, SCTLR_EnDA },
++    { PR_PAC_APDBKEY, SCTLR_EnDB },
++};
++
++static abi_long do_prctl_set_enabled_keys(CPUArchState *env,
++                                          abi_long keys, abi_long enabled)
++{
++    abi_ulong mask = PR_PAC_APIAKEY | PR_PAC_APIBKEY |
++                     PR_PAC_APDAKEY | PR_PAC_APDBKEY;
++    uint64_t sctlr;
++    int i;
++
++    if (!cpu_isar_feature(aa64_pauth, env_archcpu(env))) {
++        return -TARGET_EINVAL;
++    }
++    if ((keys & ~mask) || (enabled & ~keys)) {
++        return -TARGET_EINVAL;
++    }
++    sctlr = env->cp15.sctlr_el[1];
++    for (i = 0; i < ARRAY_SIZE(pac_enabled_key_bits); i++) {
++        if (!(keys & pac_enabled_key_bits[i].key)) {
++            continue;
++        }
++        if (enabled & pac_enabled_key_bits[i].key) {
++            sctlr |= pac_enabled_key_bits[i].sctlr;
++        } else {
++            sctlr &= ~pac_enabled_key_bits[i].sctlr;
++        }
++    }
++    env->cp15.sctlr_el[1] = sctlr;
++    /* PAUTH_ACTIVE in the A64 hflags depends on these bits. */
++    arm_rebuild_hflags(env);
++    return 0;
++}
++#define do_prctl_set_enabled_keys do_prctl_set_enabled_keys
++
++static abi_long do_prctl_get_enabled_keys(CPUArchState *env)
++{
++    abi_long ret = 0;
++    int i;
++
++    if (!cpu_isar_feature(aa64_pauth, env_archcpu(env))) {
++        return -TARGET_EINVAL;
++    }
++    for (i = 0; i < ARRAY_SIZE(pac_enabled_key_bits); i++) {
++        if (env->cp15.sctlr_el[1] & pac_enabled_key_bits[i].sctlr) {
++            ret |= pac_enabled_key_bits[i].key;
++        }
++    }
++    return ret;
++}
++#define do_prctl_get_enabled_keys do_prctl_get_enabled_keys
++
+ static abi_long do_prctl_set_tagged_addr_ctrl(CPUArchState *env, abi_long arg2)
+ {
+     abi_ulong valid_mask = PR_TAGGED_ADDR_ENABLE;
+diff --git a/linux-user/syscall.c b/linux-user/syscall.c
+index 9f45450..87508c1 100644
+--- a/linux-user/syscall.c
++++ b/linux-user/syscall.c
+@@ -6532,6 +6532,10 @@ abi_long do_arch_prctl(CPUX86State *env, int code, abi_ulong addr)
+ # define PR_PAC_APDBKEY   (1 << 3)
+ # define PR_PAC_APGAKEY   (1 << 4)
+ #endif
++#ifndef PR_PAC_SET_ENABLED_KEYS
++# define PR_PAC_SET_ENABLED_KEYS 60
++# define PR_PAC_GET_ENABLED_KEYS 61
++#endif
+ #ifndef PR_SET_TAGGED_ADDR_CTRL
+ # define PR_SET_TAGGED_ADDR_CTRL 55
+ # define PR_GET_TAGGED_ADDR_CTRL 56
+@@ -6578,6 +6582,12 @@ static abi_long do_prctl_inval1(CPUArchState *env, abi_long arg2)
+     return -TARGET_EINVAL;
+ }
+ 
++static abi_long __attribute__((unused))
++do_prctl_inval2(CPUArchState *env, abi_long arg2, abi_long arg3)
++{
++    return -TARGET_EINVAL;
++}
++
+ #ifndef do_prctl_get_fp_mode
+ #define do_prctl_get_fp_mode do_prctl_inval0
+ #endif
+@@ -6593,6 +6603,12 @@ static abi_long do_prctl_inval1(CPUArchState *env, abi_long arg2)
+ #ifndef do_prctl_reset_keys
+ #define do_prctl_reset_keys do_prctl_inval1
+ #endif
++#ifndef do_prctl_set_enabled_keys
++#define do_prctl_set_enabled_keys do_prctl_inval2
++#endif
++#ifndef do_prctl_get_enabled_keys
++#define do_prctl_get_enabled_keys do_prctl_inval0
++#endif
+ #ifndef do_prctl_set_tagged_addr_ctrl
+ #define do_prctl_set_tagged_addr_ctrl do_prctl_inval1
+ #endif
+@@ -6762,6 +6778,16 @@ static abi_long do_prctl(CPUArchState *env, abi_long option, abi_long arg2,
+             return -TARGET_EINVAL;
+         }
+         return do_prctl_reset_keys(env, arg2);
++    case PR_PAC_SET_ENABLED_KEYS:
++        if (arg4 || arg5) {
++            return -TARGET_EINVAL;
++        }
++        return do_prctl_set_enabled_keys(env, arg2, arg3);
++    case PR_PAC_GET_ENABLED_KEYS:
++        if (arg2 || arg3 || arg4 || arg5) {
++            return -TARGET_EINVAL;
++        }
++        return do_prctl_get_enabled_keys(env);
+     case PR_SET_TAGGED_ADDR_CTRL:
+         if (arg3 || arg4 || arg5) {
+             return -TARGET_EINVAL;

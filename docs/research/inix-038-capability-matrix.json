@@ -1,0 +1,4192 @@
+{
+ "schema": "capability-matrix-v2",
+ "investigation_id": "INIX-038",
+ "sources": {
+  "docs/research/evidence/inix-024-evidence.json": "09c3bba294f865c129a516f133231abde48f2ed1b2b1091dab76e76fb1ef74f5",
+  "docs/research/evidence/inix-025-evidence.json": "dbe49232b2129058a148e600bb0e22695b7b0137b03167f9f35e81f9b03fe05b",
+  "docs/research/evidence/inix-026-evidence.json": "016edd11a16285b1d24f18ed5c94c8e96b44ae2a8cae129940e8d24852aabfc6",
+  "docs/research/evidence/inix-027-evidence.json": "9b6c96fb9e1fadc81aac34219b33c16c3e4fcab599ba4800e3299da47e65e14d",
+  "docs/research/evidence/inix-035-evidence.json": "6c0566883c9003bf0b30cb208a4f59c34fcd5721cd8d5e4d613872745d0e5d19",
+  "docs/research/evidence/inix-036-evidence.json": "5b390fc8c2726d4250e0ebbe0d5b1481792cde145d9ef737ae0d9600fa471bc9",
+  "docs/research/evidence/inix-037-evidence.json": "95793242ebf66b0fd0f549794ce78fcdf638a0a381721248257aa8e9aa125d2d",
+  "docs/research/evidence/inix-215-evidence.json": "93ca97d9aa732e847b9b2c67b702b0780b91b320b0b5bb3423e2d6c6160dc770",
+  "docs/research/evidence/inix-216-evidence.json": "28aa56ec6f48f9f7d40535b67b5e93b70753638bcbde2b473d197ed22ced6a22",
+  "docs/research/evidence/inix-259-evidence.json": "4341f84a5b4c9ec6c786fec8bf569f379d3d8800d6865d9a6d37c946a0b4872c",
+  "docs/research/evidence/inix-396-evidence.json": "7c57a841238fead3f9bb779721695290de61e532a16361214433ee93976c8a4a",
+  "docs/research/evidence/inix-258-evidence.json": "aee5e77a2f25c921270aeb1ff60b561bf9933c6237828bc6b3d01d32507e45ea",
+  "docs/research/inix-003-api-inventory.csv": "6f471d3d258913771b1698588a1cc8678a5a5ea17075abd102447ee0833d416b",
+  "docs/research/inix-201-sdk-availability.json": "7e2cf55dd78103d672c97d813770a8d669ac74b9eeedf53f428f6c96b9fd2524",
+  "scripts/capability-matrix/stages.json": "185a2a82a62400a638cb067060e1b971e670db9e90795ba22828117063f3a574"
+ },
+ "scope": "iOS, iPadOS, tvOS, macOS, watchOS and visionOS by the nine stages and app extensions (stages.json); inventory API rows with evidence in 5.INIX-024..027 or 7.INIX-035..037, for watchOS and visionOS",
+ "rows": [
+  {
+   "id": "accessibility",
+   "framework": "Accessibility",
+   "feature": "Accessibility framework (AX audits, accessibility traits)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "app-groups",
+   "framework": "Security",
+   "feature": "App Groups",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "appintents",
+   "framework": "AppIntents",
+   "feature": "App Intents (AppIntent, AppEntity)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "appkit",
+   "framework": "AppKit",
+   "feature": "AppKit windows and views",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "arkit",
+   "framework": "ARKit",
+   "feature": "ARKit sessions and providers",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "asset-catalog",
+   "framework": "Assets",
+   "feature": "Asset catalogue (.xcassets) compilation incl. app icons",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "avfoundation",
+   "framework": "AVFoundation",
+   "feature": "AVFoundation capture and playback",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "backgroundtasks",
+   "framework": "BackgroundTasks",
+   "feature": "BGTaskScheduler",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "cloudkit",
+   "framework": "CloudKit",
+   "feature": "CKContainer / CKDatabase",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "corebluetooth",
+   "framework": "CoreBluetooth",
+   "feature": "CBCentralManager",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "coredata",
+   "framework": "CoreData",
+   "feature": "Core Data stack and migration",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "coregraphics",
+   "framework": "CoreGraphics",
+   "feature": "CoreGraphics drawing",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "coreimage",
+   "framework": "CoreImage",
+   "feature": "CoreImage filters",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "corelocation",
+   "framework": "CoreLocation",
+   "feature": "CLLocationManager",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "coreml",
+   "framework": "CoreML",
+   "feature": "Core ML model load and predict",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "coremotion",
+   "framework": "CoreMotion",
+   "feature": "CMMotionManager",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-026-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "cryptokit",
+   "framework": "CryptoKit",
+   "feature": "CryptoKit hashing and symmetric/asymmetric crypto",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "digital-crown",
+   "framework": "SwiftUI",
+   "feature": "digitalCrownRotation(_:)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "filemanager",
+   "framework": "Foundation",
+   "feature": "FileManager file storage and app-group containers",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "healthkit",
+   "framework": "HealthKit",
+   "feature": "HealthKit store and workouts",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "immersive-space",
+   "framework": "SwiftUI",
+   "feature": "ImmersiveSpace",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "keychain",
+   "framework": "Security",
+   "feature": "Keychain Services",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "l10n-stringsdict",
+   "framework": "Localization",
+   "feature": ".strings and .stringsdict plurals",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "l10n-xcstrings",
+   "framework": "Localization",
+   "feature": "String Catalog (.xcstrings) compilation",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "metal",
+   "framework": "Metal",
+   "feature": "Metal device and pipeline",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "partial",
+       "cites": [
+        "docs/research/inix-598-metal-on-linux.md",
+        "docs/research/inix-611-metal-public-corpus.md",
+        "docs/research/inix-617-metal-last-refusals.md",
+        "docs/research/inix-metal-dxrun-15-814.md"
+       ],
+       "note": "metal-linux.yml runs the runtime and corpus lanes on Vulkan/Lavapipe, and simgpu793 runs QuartzCore default.metallib with Lavapipe GPU blur in backboardd. The consumer setup action does not bundle the Metal compiler yet."
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "network",
+   "framework": "Network",
+   "feature": "NWConnection / NWParameters",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "photos",
+   "framework": "Photos",
+   "feature": "PhotoKit (PHPhotoLibrary)",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "privacy-manifest",
+   "framework": "Privacy",
+   "feature": "PrivacyInfo.xcprivacy aggregation",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "reality-assets",
+   "framework": "RealityKit",
+   "feature": "Reality asset (.reality / .usdz) and shader compilation",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unsupported",
+       "cites": [
+        "docs/research/inix-249-realitytool-oracle.md",
+        "docs/research/inix-148-reality-assets.md"
+       ],
+       "note": "Negative result: .reality is a private CoreRE archive; realitytool is Apple-only. Fallback is the USDZ packer"
+      },
+      "link": {
+       "result": "not_applicable",
+       "cites": [
+        "docs/research/inix-148-reality-assets.md"
+       ],
+       "note": "A resource, nothing is linked"
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "partial",
+       "cites": [
+        "docs/research/inix-249-realitytool-oracle.md",
+        "run:39657237172",
+        "docs/research/inix-692-realitykit-load-dxrun.md",
+        "run:42124715879"
+       ],
+       "note": "RealityKit loaded the USDZ on a GPU-less macOS VM; on Linux under dxrun with the softmtl software Metal device the macOS RealityKit load of the USDZ and the .reality equals the Mac oracle (10.INIX-692, 2 EQ, 0 DIFF; no shader runs, no render, no visionOS simulator)",
+       "owner": "10.INIX-485"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "realitykit",
+   "framework": "RealityKit",
+   "feature": "RealityKit scenes and entities",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "sqlite3",
+   "framework": "libsqlite3",
+   "feature": "SQLite C API (system library)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "storekit",
+   "framework": "StoreKit",
+   "feature": "StoreKit 2 Product / Transaction",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "storyboard",
+   "framework": "Interface Builder",
+   "feature": "Storyboard / XIB / launch storyboard",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-003-api-inventory.csv"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-003-api-inventory.csv"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-003-api-inventory.csv"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-003-api-inventory.csv"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-003-api-inventory.csv",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "swiftdata",
+   "framework": "SwiftData",
+   "feature": "SwiftData @Model",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "swiftui",
+   "framework": "SwiftUI",
+   "feature": "SwiftUI App / View lifecycle",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-259-evidence.json",
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json",
+        "docs/research/evidence/inix-259-evidence.json",
+        "docs/research/evidence/inix-396-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "swiftui-navstack",
+   "framework": "SwiftUI",
+   "feature": "NavigationStack",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "system-stat",
+   "framework": "System",
+   "feature": "Stat type and FilePath.stat() / FileDescriptor.stat()",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-258-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json",
+        "docs/research/evidence/inix-258-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "uikit",
+   "framework": "UIKit",
+   "feature": "UIKit views and scenes",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-025-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "uikit-nstexttable",
+   "framework": "TextKit",
+   "feature": "NSTextTable available to UIKit",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "universal-links",
+   "framework": "Foundation",
+   "feature": "Universal links / associated domains",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "urlsession",
+   "framework": "Foundation",
+   "feature": "URLSession / TLS (ATS)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-215-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-396-evidence.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "usdkit",
+   "framework": "USDKit",
+   "feature": "USDKit export and usdcrush",
+   "platforms": {
+    "watchOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-037-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "usernotifications",
+   "framework": "UserNotifications",
+   "feature": "UNUserNotificationCenter / APNs",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "not_run",
+       "cites": [
+        "docs/research/evidence/inix-027-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "watch-packaging",
+   "framework": "Packaging",
+   "feature": "Standalone vs companion watch app embedding",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "partial",
+       "cites": [
+        "docs/research/inix-179-pair-results.json",
+        "docs/research/inix-424-launch-and-watchos.md",
+        "run:39904957215"
+       ],
+       "note": "Pair signed and installed on paired simulators (7.INIX-179); launch fixed by dropping entitlements from simulator signatures; no device",
+       "owner": "7.INIX-436"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "watchconnectivity",
+   "framework": "WatchConnectivity",
+   "feature": "WCSession",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "partial",
+       "cites": [
+        "docs/research/inix-178-results.json",
+        "run:39900684446",
+        "run:39903965882",
+        "run:39911336037",
+        "docs/research/inix-675-watch-pairing.md"
+       ],
+       "note": "sendMessage and updateApplicationContext 6 of 6 each way; transferUserInfo and transferFile 0 of 6 (simulator limit, Xcode-built pair too); on Linux the simulator pair is made and listed as on the Mac (10.INIX-675), traffic is refused until the watch app launches (10.INIX-694)",
+       "owner": "7.INIX-436"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-216-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-036-evidence.json",
+        "docs/research/evidence/inix-216-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "watchkit",
+   "framework": "WatchKit",
+   "feature": "WatchKit (WKInterfaceDevice, WKApplication)",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "watchos-arm64_32",
+   "framework": "Toolchain",
+   "feature": "arm64_32 ILP32 watch device slice",
+   "platforms": {
+    "watchOS": {
+     "availability": "available",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "link": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "package": {
+       "result": "pass",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ]
+      },
+      "runtime": {
+       "result": "unverified",
+       "cites": [
+        "docs/research/evidence/inix-035-evidence.json"
+       ],
+       "owner": "10.INIX-422"
+      }
+     }
+    },
+    "visionOS": {
+     "availability": "unavailable",
+     "availability_source": "docs/research/inix-201-sdk-availability.json",
+     "cells": {
+      "compile": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "link": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "package": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      },
+      "runtime": {
+       "result": "unavailable",
+       "cites": [
+        "docs/research/inix-201-sdk-availability.json"
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "stages": {
+  "iOS": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-007-evidence.json#stages.compile",
+     "docs/research/evidence/inix-029-evidence.json#stages.compile"
+    ],
+    "limits": "27.0 SDK only; Xcode 26 SDK fails for 27-only API as designed (negative test, inix-008)"
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-007-evidence.json#stages.link",
+     "docs/research/evidence/inix-029-evidence.json#stages.link",
+     "docs/research/evidence/inix-494-evidence.json",
+     "pr:505",
+     "pr:517"
+    ],
+    "limits": "Swift arm64e needs the IR rewrite; arm64e.x1 objects match Xcode 27 line for line (7.INIX-510, #517) but 9 of 84 probe bodies differ and no x1 process has run",
+    "no_owner": "remaining x1 codegen differences and x1 execution have no row yet"
+   },
+   "resources": {
+    "state": "partial",
+    "cites": [
+     "docs/research/evidence/inix-018-evidence.json",
+     "docs/research/evidence/inix-029-evidence.json#stages.resource_processing",
+     "docs/research/evidence/inix-086-evidence.json",
+     "docs/research/artifacts/inix-560-bytes-xcode26.json",
+     "docs/research/artifacts/inix-560-bytes-xcode27.json",
+     "docs/research/inix-560-csi-writer.md",
+     "pr:519",
+     "pr:525"
+    ],
+    "limits": "Linux actool writer (watchcar.py): iOS images, colours and app icons byte-equal to Xcode 26.0 and 27.0 for 21 per-asset oracle runs and 3 mixed catalogues (4.INIX-560, scripts/assets/bytes549.py: 24 of 41 runs equal, 17 refused, 0 differ); refused, never guessed: vector PDF and SVG, size-class, direction, gamut, memory and platform variants, symbol and data sets, system colour references and Icon Composer bundles with layered colour fills (grey fills exact, colour fills 58 to 72% of measured pixels, Xcode 27 display list and dither open; the glass passes of a layer (edge band, specular, glow) are measured, not byte-equal, and refused: 11.INIX-563, artifacts/inix-563/specular-field.json; the car's own display list is captured on Linux from Apple's agent under dxrun (artifacts/inix-563/tree-*.txt: the specular pass is two glassHighlight draws), whose Metal path does not yet run on softmtl: uint4 function constants, stitched libraries, RG16Float, artifacts/inix-563/metal-path.txt); the viraptor fall-back for refused catalogues is not byte-equal (INIX_ACTOOL_STRICT=1 refuses instead); ibtool 333 of 335 nibs (#527); storyboards only for covered shapes",
+    "owner": "11.INIX-563"
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.signing",
+     "docs/research/inix-040-results.json",
+     "run:39162342711",
+     "run:39903758141"
+    ],
+    "limits": "Development and ad hoc profiles not creatable (team has 0 devices)"
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-029-evidence.json#stages.packaging",
+     "docs/research/evidence/inix-112-evidence.json#stages.packaging",
+     "run:39919335560"
+    ],
+    "limits": "Compared with 13 public Xcode 10 to 26 exports (mo-hoxru0, scripts/bundle/parity_oracles.json): every zip container byte-equal; 8 exports of Xcode 15 to 26 built again from their own app, profile, times and RSA values are byte-equal, 5 as whole files and 3 without Symbols/; the Info.plist that an App Store export writes again is byte-equal in 4 of 4; the 12 Xcode 26.0 and 12 Xcode 27.0 simulator bundles of examples/debug-dylib-oracle (iOS, tvOS, watchOS, visionOS) assembled again from their own code and resources byte for byte, signature apart (mo-hoxru0, scripts/bundle/xcode_fixture.py); refused or said in Packaging.log, never guessed: app thinning, Symbols/ (Apple's symbols tool has no Linux build), AppStoreInfo.plist, a build number from App Store Connect; no Xcode 27 export compared: scripts/ci/macos27_verify.sh captures one"
+   },
+   "install": {
+    "state": "demonstrated",
+    "cites": [
+     "run:39903758141",
+     "run:39091364003"
+    ],
+    "basis": "simulator",
+    "limits": "No physical device ran any iNIX artefact; OTA dropped"
+   },
+   "run": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-258-evidence.json#stages.runtime",
+     "run:39087657573",
+     "run:39701451019",
+     "run:40652298765"
+    ],
+    "basis": "simulator",
+    "limits": "UI and hardware assertions not run (10.INIX-257 dropped); No physical device ran any iNIX artefact"
+   },
+   "test": {
+    "state": "partial",
+    "cites": [
+     "docs/research/evidence/inix-495-evidence.json#stages.runtime",
+     "docs/research/inix-495-uitest-runners.md",
+     "run:39650868057",
+     "run:39657386001",
+     "run:39688417115",
+     "run:39689275466",
+     "run:40652077019",
+     "run:40653129900",
+     "pr:523"
+    ],
+    "basis": "simulator",
+    "limits": "VoiceOver moveIn/moveOut and the accessibility audit work with the Groups style (#523); fresh-boot moveForward needs retries; Swift Testing @Test executes on the iOS 27.0 simulator",
+    "no_owner": "fresh-boot VoiceOver retry cause has no row; it does not block tests"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-273-results.json",
+     "docs/research/inix-286-results.json",
+     "docs/research/inix-344-xcode-export.md"
+    ],
+    "limits": "Stops at App Store Connect processing (VALID); no TestFlight, review or release, by rule"
+   }
+  },
+  "iPadOS": {
+   "same_as": "iOS",
+   "note": "Same SDK and binary; UIDeviceFamily and the iPad layout live in the iOS lab. iPad simulator install and launch share the iOS runs."
+  },
+  "tvOS": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-009-evidence.json#stages.compile",
+     "docs/research/evidence/inix-031-evidence.json#stages.compile"
+    ],
+    "limits": "Not via xtool"
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-009-evidence.json#stages.link",
+     "docs/research/evidence/inix-031-evidence.json#stages.link"
+    ],
+    "limits": "Swift Build route after #274; SwiftPM legs skipped"
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.resource_processing",
+     "docs/research/evidence/inix-495-evidence.json#stages.resource_processing",
+     "run:39701451019",
+     "pr:521",
+     "docs/research/artifacts/inix-599-bytes-xcode26.json",
+     "docs/research/artifacts/inix-599-bytes-xcode27.json",
+     "docs/research/inix-599-tv-vision-stacks.md",
+     "docs/research/inix-493-tvos-475.md",
+     "run:41546299156",
+     "run:41546306015",
+     "docs/research/artifacts/inix-664-compare-xcode26.json",
+     "docs/research/artifacts/inix-664-compare-xcode27.json",
+     "docs/research/inix-664-tvos-kinds.md"
+    ],
+    "limits": "Image sets, colour sets, brand assets (two layered image stacks, both Top Shelf images) and the whole tvos-whole catalogue are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599: scripts/assets/bytes549.py --platforms tvos,visionos, 4 of 4 oracle runs equal, 0 differ); 475 of 475 renditions of the tvos-valid probe set byte-equal to actool 24127 (compare_240.py --all; 7.INIX-493); the BITMAPKEYS growth and phantom-sheet rules are those of 4.INIX-504 (PR #518: tvos-whole 26 of 26 renditions); 7.INIX-664 (scripts/assets/compare_664.py, 19 catalogues, Xcode 26.0 and 27.0 each: 16 equal byte for byte with the partial Info.plist, 3 refused, 0 WRONG): data sets, group folders with and without provides-namespace, universal image and colour sets, a top-level image stack, stacks of 1 to 6 layers with odd and large canvases, a 2x large stack, empty layers, a brand asset with only one of its stacks and Top Shelf images without stacks are byte-equal; refused with the cause, never guessed: sprite atlases, tvOS launch images (actool 24127 drops one at target 17.0, other targets unmeasured) and stack layers with 2x only; data sets whose UTI length + 1 is not a multiple of 4 and mixed-idiom sets are refused as unmeasured; the viraptor fall-back for refused catalogues is not byte-equal (INIX_ACTOOL_STRICT=1 refuses instead)"
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-040-results.json",
+     "run:39903758141"
+    ]
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.packaging",
+     "docs/research/inix-273-results.json"
+    ],
+    "limits": "6 simulator bundles of Xcode 26.0 and 27.0 assembled again from their own code and resources byte for byte, signature apart (mo-hoxru0, scripts/bundle/xcode_fixture.py)"
+   },
+   "install": {
+    "state": "demonstrated",
+    "cites": [
+     "run:39903758141"
+    ],
+    "basis": "simulator",
+    "limits": "No Apple TV device"
+   },
+   "run": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-258-evidence.json#stages.runtime",
+     "run:39701451019",
+     "run:40652298765",
+     "docs/research/inix-699-tvos-uikit-launch.md",
+     "docs/research/artifacts/inix-699/linux-tvos699.txt",
+     "docs/research/artifacts/inix-699/mac-oracle699.txt",
+     "run:42109044400"
+    ],
+    "basis": "simulator",
+    "limits": "UI and hardware assertions not run; on Linux under dxrun (10.INIX-699) TVLab launches with the runtime's backboardd beside it, is still running 5 s later, terminates and is gone as on the tvOS 27.0 Mac (run 42109044400), but with no PineBoard scene and no framebuffer (nothing is drawn)"
+   },
+   "test": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-495-evidence.json#stages.runtime",
+     "docs/research/inix-495-uitest-runners.md",
+     "run:40679656205"
+    ],
+    "basis": "simulator",
+    "limits": "tvOS Swift Testing not run"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-273-results.json",
+     "docs/research/inix-344-xcode-export.md"
+    ],
+    "limits": "Icons had to be added first (ASC 90513, 90970)"
+   }
+  },
+  "macOS": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-008-evidence.json#stages.compile",
+     "docs/research/evidence/inix-032-evidence.json#stages.compile",
+     "docs/research/evidence/inix-033-evidence.json#stages.compile"
+    ],
+    "limits": "Catalyst: link only (macabi), no .app, no signing, no run"
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-008-evidence.json#stages.link",
+     "docs/research/evidence/inix-032-evidence.json#stages.link",
+     "docs/research/evidence/inix-033-evidence.json#stages.link"
+    ],
+    "limits": "ld64.lld writes ptrauth ABI v1 for arm64e executables"
+   },
+   "resources": {
+    "state": "partial",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.resource_processing",
+     "docs/research/evidence/inix-032-evidence.json",
+     "pr:510",
+     "docs/research/artifacts/inix-560-bytes-xcode26.json",
+     "docs/research/artifacts/inix-560-bytes-xcode27.json",
+     "docs/research/inix-560-csi-writer.md",
+     "docs/research/inix-569-actool-image-forms.md",
+     "docs/research/artifacts/inix-569-compare-xcode26.json",
+     "docs/research/artifacts/inix-569-compare-xcode27.json",
+     "docs/research/inix-668-deep-dither.md",
+     "docs/research/inix-669-macos-icon-scaling.md",
+     "docs/research/inix-672-macos-icon-scaler-remainder.md",
+     "docs/research/inix-683-macos-icon-scaler-forms.md",
+     "docs/research/inix-696-macos-icon-scaler-chains-forms.md",
+     "docs/research/inix-718-macos-icon-scaler-flip-curves.md",
+     "pr:527",
+     "pr:532",
+     "pr:550",
+     "pr:552"
+    ],
+    "limits": "Core Data .omo 124 of 124 byte-equal and non-ASCII names, 1366+ SQL keys and the momc failure rule closed (#510, #532, #550, #552; still refused: case/NFC-equal names, address-ordered .omo subentities); Linux actool writer (watchcar.py) byte-equal to Xcode 26.0 and 27.0 for the macOS image, colour, accent colour and ten-PNG app icon runs and the mixed catalogue (4.INIX-560); refused: PDF template images, vectors and every variant not compared; iOS launch images (iOS 6 and 7.0+ slots, wrong-size, required, beside other sets) and macOS app icons in palette, grey, RGB, sRGB and 16-bit RGBA at 12.0 and 14.0 byte-equal on both (4.INIX-569; 16-bit through actool's 127 x 127 ordered dither fitted from oracle probes, 11.INIX-668); noisy and gAMA 1.0 icons byte-equal since the LZVN hash key fix (11.INIX-667); incomplete and wrong-size icon sets m_no16 and m_wrong byte-equal on both, Core Image Lanczos-3 modelled for chained 2x stages from up to 1024 px (exact pair fractions from an f32 coordinate, the 1024 edge, exact RGB decode) with an uncertainty guard (11.INIX-669, 10.INIX-672, compare_569 94 equal, 0 WRONG on both); scaled from grey, grey-alpha and palette sources (exact decode), palette with tRNS (12-bit table), and up to 256 px from 16-bit RGBA (exact sRGB curve on v/65535) and gAMA 1.0 RGBA (linear) sources, c683 round 6 byte-equal or refused, 0 WRONG on both (10.INIX-683); chains of 3 to 6 stages from 1024 px (the y offset grows with the chain, 5 * 2^k - 4), a narrower fetch-flip window (2^(E - 18) of the larger input), monotone rounding bounds and Core Image's own f32 8-bit sRGB curve read from its identity renders (the RGB and 16-bit curves bounded), and scale sources in 16-bit grey, grey-alpha and RGB, tRNS on grey and RGB, and gAMA 1.0 on grey-alpha, palette with tRNS and 16-bit RGBA, with the unscaled 16-bit, tRNS and 8-bit gAMA 1.0 forms in the icns, c696 round 7 and rounds 5 and 6 byte-equal or refused, 0 WRONG on both (10.INIX-696); fetches between a negative and a positive input fitted as a truncated sum (the smaller product cut to 2^(E_I + E_W - 17)), RGB sources through Core Image's 8-bit curve and 16-bit sources through its 16-bit curve read from identity renders of every level, 16-bit scale sources up to 1024 px, all ten slots in 16-bit RGBA, grey, grey-alpha and RGB, c718 round 8 and rounds 5 to 7 byte-equal or refused, compare_569 52 equal (m_only1024 now equal), 0 WRONG on both (10.INIX-718); still refused: icons with a fetch whose truncated sum lies exactly on a half tie with bits dropped (noisy icons from large sources such as m_no128) or an 8-bit write within 2.5e-5 of a rounding tie, gAMA 1.0 on opaque grey, RGB or palette sources and on 16-bit RGB, unscaled 16-bit gAMA 1.0 icons, gAMA 1.0 with tRNS, near-grey or non-RGBA 16-bit icons in the car, other gAMA forms, two launch sets with images (10.INIX-718 icon scaler); ibtool 333 of 335 nibs (#527)",
+    "owner": "10.INIX-718"
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.signing",
+     "docs/research/inix-040-results.json",
+     "docs/research/inix-269-results.json",
+     "docs/research/inix-270-results.json"
+    ],
+    "limits": "The 8.INIX-270 spctl pass had assessments off; 8.INIX-297 (#512) repeats it with assessments enabled"
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.packaging",
+     "run:39639408468"
+    ],
+    "limits": "Developer ID Installer .pkg dropped (8.INIX-296). Compared with 27 public installer packages (mo-hoxru0, scripts/bundle/parity_oracles.json): 26 byte-equal, all with their own signature, ticket and resources: 8 of them (--component) with every other part made here, 18 also with their own PackageInfo, Distribution and scripts; 1 refused: signed by a tool that is not Apple's, its Payload and Bom are byte-equal. No public package has hard-linked files: scripts/ci/macos27_verify.sh asks a Mac. Zip archives of ditto: 7 of 7 byte-equal, 2 of them with extended attributes. Disk images equal libdmg's as whole files (scripts/bundle/selftest124.py); Apple's hdiutil has no Linux writer: scripts/ci/macos27_verify.sh captures its files"
+   },
+   "install": {
+    "state": "partial",
+    "cites": [
+     "docs/research/inix-270-results.json",
+     "run:39639408468",
+     "pr:512",
+     "docs/research/inix-698-gatekeeper-stapler-online.md",
+     "run:42091545468"
+    ],
+    "basis": "macOS 26.5 VMs",
+    "limits": "Notarised and stapled lab app accepted by Gatekeeper with assessments enabled (spctl: Notarized Developer ID for app, zip, dmg); the unnotarised copy is rejected (8.INIX-297, #512). macOS 27 host absent: scripts/ci/macos27_verify.sh is the one command that asks a macOS 27 Mac (mo-hoxru0); Linux (dxrun, 12.INIX-698): 18 of gatekeeper.yml's 19 spctl, stapler, quarantine, hdiutil verify and codesign steps equal the Mac, stapler validate with its live CloudKit ticket look-up included; refused: hdiutil attach (no disk image driver)",
+    "no_owner": "no x86_64 run and no real macOS 27 host; no row, scripts/ci/macos27_verify.sh waits for a Mac"
+   },
+   "run": {
+    "state": "partial",
+    "cites": [
+     "run:39701451019",
+     "run:39076750083",
+     "pr:512",
+     "pr:534",
+     "docs/research/inix-678-dxrun-macos-lifecycle-xctest.md",
+     "docs/research/artifacts/inix-678/mac-41030117653.txt",
+     "docs/research/artifacts/inix-678/dxrun/lifecycle-maclab.json",
+     "docs/research/artifacts/inix-678/dxrun/lifecycle-catalyst.json",
+     "docs/research/artifacts/inix-678/dxrun/lifecycle-catalyst-noent.json",
+     "docs/research/inix-688-dxrun-bootstrap-standin.md",
+     "docs/research/artifacts/inix-688/standin/lifecycle-catalyst-jobs.json",
+     "docs/research/artifacts/inix-688/standin/lifecycle-maclab-jobs.json",
+     "docs/research/artifacts/inix-688/mac-oracle688.txt",
+     "run:42127545277",
+     "docs/research/inix-676-arm64e-pac-execution.md",
+     "docs/research/inix-686-dxrun-runtime-traps.md",
+     "docs/research/inix-701-dxrun-pac-native.md",
+     "docs/research/artifacts/inix-701/dxrun/fixtures-nopatch.txt",
+     "docs/research/artifacts/inix-701/dxrun/tools.txt",
+     "docs/research/inix-703-qemu-pac-enabled-keys.md",
+     "docs/research/artifacts/inix-703/tools.txt",
+     "docs/research/artifacts/inix-703/mac-results.txt",
+     "docs/research/inix-705-dxrun-task-ports.md",
+     "docs/research/artifacts/inix-705/mac-lldb705.txt",
+     "docs/research/artifacts/inix-705/dx-lldb705.txt",
+     "run:42130746849",
+     "docs/research/inix-708-dxrun-task-tokens.md",
+     "docs/research/artifacts/inix-708/lifecycle-maclab-tokens.json",
+     "docs/research/artifacts/inix-708/lifecycle-catalyst-tokens.json",
+     "docs/research/artifacts/inix-708/secinitd-reply.txt",
+     "docs/research/artifacts/inix-708/mac-oracle708.txt",
+     "run:42140592606",
+     "docs/research/inix-711-containermanagerd-query.md",
+     "docs/research/artifacts/inix-711/lifecycle-maclab-tokens.json",
+     "docs/research/artifacts/inix-711/lifecycle-catalyst-tokens.json",
+     "docs/research/artifacts/inix-711/secinitd-reply711.txt",
+     "docs/research/artifacts/inix-711/mac-oracle711.txt",
+     "run:42146518206",
+     "docs/research/inix-713-dxrun-sandbox-extensions.md",
+     "docs/research/artifacts/inix-713/lifecycle-maclab-tokens.json",
+     "docs/research/artifacts/inix-713/lifecycle-catalyst-tokens.json",
+     "docs/research/artifacts/inix-713/lifecycle-catalyst-no-lsd.json",
+     "docs/research/artifacts/inix-713/lifecycle-catalyst-no-extension.json",
+     "docs/research/artifacts/inix-713/sandbox-calls713.txt",
+     "docs/research/artifacts/inix-713/mac-oracle713.txt",
+     "run:42156559555",
+     "docs/research/inix-709-lldb-python-stdlib.md",
+     "docs/research/artifacts/inix-709/enoent-before.txt",
+     "docs/research/artifacts/inix-709/enoent-after.txt",
+     "docs/research/inix-684-vm-runtime-older-os.md"
+    ],
+    "basis": "macOS 26.5 VMs",
+    "limits": "Quarantined launch of the notarised lab app stays alive under enforcing Gatekeeper on macOS 26.5 (#512); x86_64 slice runs translated under Rosetta (#534); no macOS 27 host; Linux (dxrun, 10.INIX-678): the runtime.py api assertion (ad hoc seal, bundle id, slices x86_64 and arm64) equals the Mac record of run 41030117653; refused: the lifecycle of the AppKit/SwiftUI lab app and the Catalyst launch, which abort in start-up after 3.5 to 12 s (10.INIX-688: with Apple's secinitd, containermanagerd, coreservicesd, launchservicesd, lsd and dirhelper run from the root as launchd jobs, all check in, but secinitd and lsd abort in CarbonCore because dxrun lacks task_create_identity_token and cross-process task ports, which the coreservicesd session check-in needs (Mac oracle run 42127545277), so the Catalyst sandbox and the app's LaunchServices registration fail) (10.INIX-708: with DXRUN_TASKTOKENS=1 dxrun implements task_create_identity_token and task_identity_token_get_task_port, lets this task's port and tokens travel through machbroker with a server thread answering other processes' requests on them, and maps memory entries and remaps across processes shared through memfds, so coreservicesd's session check-in (10019, 10054 with the token, 3458, four mappings into the client, 10052, 10050) passes as on the Mac (oracle runs 42127545277, 42140592606); the MacLab jobs launch then equals the Mac: alive after 40 s and ended by SIGTERM, where run 41030117653 keeps it alive 5 s and ends it on SIGTERM; refused: the Catalyst launch, where secinitd now checks in but answers the app's sandbox request with containermanagerd's MCMErrorDomain 149 INVALID_CONFIG_FILE for container class 2 and the app exits 1 after 3 to 5 s; 10.INIX-711: that error came from a broken configuration file in the root (sysvol.py kept the marker byte of decmpfs type 9; the Mac's 103-byte Container.User.Data.plist, run 42146518206, is what the fixed reader gives); with it fetched again, plus a zombie-leader fix for csops_audittoken, open_dprotected_np, the root's Sandbox profiles and copy memory entries mapped from machbroker, containermanagerd creates the data container and secinitd replies with success, but the container root's sandbox extension is empty (dxrun's Sandbox stand-in issues none) and the app stops on SIGTRAP after 5.5 to 6 s; MacLab re-signed ad hoc on the Mac stays alive 5 s and ends on SIGTERM; 10.INIX-713: dxrun now stands in for the Sandbox policy's extension issue and consume calls under DXRUN_TASKTOKENS=1 (argument blocks as observed at the syscall; a self-consistent token, not Apple's), so secinitd's reply carries the container root's extension and the app consumes it; the app then needed LaunchServices' daemons, which the Catalyst jobs now run as a Mac's launchd does, and the Catalyst jobs launch equals the Mac: alive after 40 s and ended by SIGTERM, as the Mac keeps it alive 5 s and ends it on SIGTERM (oracle run 42156559555, which also shows the Mac's token outline and EINVAL for altered tokens)) (no launchd bootstrap server for macOS processes: the Catalyst sandbox cannot reach com.apple.secinitd, HIServices aborts after its lookups find nothing) (no launchd bootstrap server for macOS processes: the Catalyst sandbox cannot reach com.apple.secinitd, HIServices aborts after its lookups find nothing) where the Mac keeps them alive; arm64e PAC is honoured under dxrun on emulated FEAT_PAuth (10.INIX-676), and on an unpatched shared cache with PAC kept: the dxtrap qemu plugin serves Darwin svc and TPIDR reads at run time, so no Apple byte is rewritten, and all 19 arm64e fixtures agree with the Mac, the 3 PAC false passes of the stripped lane included (10.INIX-686); a trapped PAC failure is now Darwin SIGBUS as XNU reports it (EXC_ARM_PAC_FAIL, read from the frame's ESR class), so 18 of 19 give the Mac's exit code exactly, the 3 former false passes at rc 138; swb-s5_closure gives 138 where the Mac gives 139 (the Mac's CPU lacks FEAT_FPACCOMBINE, qemu has no such model); Apple's arm64e codesign runs on the PAC-kept, unpatched cache and its 30 calls of the 206 job equal the Mac's; syscall user dispatch traps Darwin svc without the plugin (tested under qemu-user); refused: a native arm64 lane (no arm64 kernel has syscall user dispatch, and Linux gives no way to set TPIDRRO_EL0; no arm64 Linux runner) and patched caches (10.INIX-701); Xcode 27's arm64 tools run with their PAC keys off as XNU runs them, on a pinned qemu-aarch64 11.1.3 with a local PR_PAC_SET_ENABLED_KEYS patch: dyld_info, vtool, otool and lipo give the Mac's output and exit code in all 220 calls of the 206 job on its 20 lld- and Apple-linked images, and lldb --version prints the Mac's version; the PAC probe linked by Apple clang passes on both, its two tamper forms give 138 where the Mac gives 139 (no FPACCOMBINE on the Mac's CPU) (10.INIX-703); with DXRUN_TASKPORTS=1 Xcode 27's lldb launches a test program under debugserver, which takes its task port across processes (thread states, memory, breakpoints, exceptions through qemu's gdb stub): breakpoint at main, register read, next, frame variable, si and continue to exit give the Mac's output in all 22 command outputs of 2 runs (run 42130746849); (10.INIX-705); its stderr is empty as on the Mac, so 24 of 24 outputs equal with stderr counted, now that the root lists carry Xcode's Python3.framework standard library and /usr/share/terminfo (10.INIX-709); vm-runtime checks on macOS 15.7.7 (11 of 11 equal to the 26.0 Mac log) and macOS 13.7.4 (back-deploy, sanitisers and coverage equal; Core Data and Core ML loads not shown) run under dxrun on Linux, no Mac oracle of those systems exists (9.INIX-684)",
+    "owner": "10.INIX-704"
+   },
+   "test": {
+    "state": "partial",
+    "cites": [
+     "run:39650868057",
+     "docs/research/inix-678-dxrun-macos-lifecycle-xctest.md",
+     "docs/research/artifacts/inix-678/dxrun/UnitTests.txt",
+     "docs/research/artifacts/inix-678/dxrun/SwiftTests.txt",
+     "docs/research/artifacts/inix-678/dxrun/UITests.txt"
+    ],
+    "basis": "macOS 26.0 VM",
+    "limits": "macOS XCUITest runner blocked: VM has no foreground session; Swift Testing @Test runs on macOS; Linux (dxrun, 10.INIX-678): the Xcode 27 xctest runs the macOS UnitTests, SwiftTests and UITests bundles and prints what the Mac printed (3 passed; 0 executed; 1 skipped), line for line with dates and durations masked",
+    "owner": "10.INIX-507"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-269-results.json",
+     "docs/research/inix-270-results.json",
+     "docs/research/inix-344-xcode-export.md"
+    ],
+    "limits": "Stops at processing; notarised launch on macOS 27 open: scripts/ci/macos27_verify.sh opens the Linux-built, notarised apps on a macOS 27 Mac (mo-hoxru0)"
+   }
+  },
+  "watchOS": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-010-evidence.json#stages.compile",
+     "docs/research/evidence/inix-035-evidence.json#stages.compile",
+     "docs/research/evidence/inix-215-evidence.json#stages.compile"
+    ],
+    "limits": "arm64_32 ObjC needs -fno-objc-msgsend-selector-stubs; ASan unsupported on ILP32"
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-010-evidence.json#stages.link",
+     "docs/research/evidence/inix-035-evidence.json#stages.link",
+     "docs/research/evidence/inix-215-evidence.json#stages.link",
+     "docs/research/evidence/inix-152-evidence.json"
+    ],
+    "limits": "Patched ld64.lld and compiler-rt carry local patches"
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.resource_processing",
+     "docs/research/evidence/inix-141-evidence.json",
+     "pr:503",
+     "pr:488",
+     "docs/research/artifacts/inix-502-bytes-xcode27.json",
+     "docs/research/artifacts/inix-599-texture-probe-xcode26.json",
+     "docs/research/artifacts/inix-599-texture-probe-xcode27.json",
+     "docs/research/inix-599-watchos-textures.md",
+     "docs/research/inix-601-tc27-xcode26.md",
+     "docs/research/inix-606-texture-271.md"
+    ],
+    "limits": "All six oracle watchOS whole cars byte-equal in both Xcode modes (4.INIX-502, #503); the slots longLook, quickLook and notificationCenter are placed by no actool (negative result, 4.INIX-379), so the Linux writer's refusal equals Apple's; texture sets: 60 of 60 probe cars (12 catalogues on 5 platforms, watchOS included) byte-equal to actool in Xcode 26.0 and 27.0 (11.INIX-599, scripts/assets/compare_texture_probe_528.py --xcode 26|27); native TextureConverter (tc27, which actool does not spawn): fixtures 68 of 69 equal in 27.0 and 27.1, 67 of 69 in 26.0, labs 0 different; refused, never guessed: cmp-BC7 in 26.0 (Apple aborts, 0-byte file), BC4/BC5 with srgb_format in 26.0 (Apple SIGSEGV), BC1 alpha at Fastest (Apple reads uninitialised stack), BC7 RGBM above 8 (encoder tie), BC1 Highest with a 1x1 level in 26.0 (2 bytes, Apple's STB build); examine mode writes no file; the lab uses no texture set"
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-040-results.json",
+     "docs/research/inix-179-pair-results.json",
+     "run:39162342711"
+    ],
+    "limits": "Supersedes the unsigned stage records of inix-035 and inix-036"
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.packaging",
+     "docs/research/inix-044-results.json"
+    ],
+    "limits": "App Store watch profiles carry Platform iOS; 6 simulator bundles of Xcode 26.0 and 27.0 assembled again from their own code and resources byte for byte, signature apart (mo-hoxru0, scripts/bundle/xcode_fixture.py)"
+   },
+   "install": {
+    "state": "demonstrated",
+    "cites": [
+     "run:39904957215",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-watchos.txt",
+     "run:41918693372"
+    ],
+    "basis": "simulator",
+    "limits": "simctl install does not push the Watch/ app; no device; on Linux under dxrun (10.INIX-674) install, container, listapps and uninstall equal the Mac step by step"
+   },
+   "run": {
+    "state": "partial",
+    "cites": [
+     "docs/research/inix-178-results.json",
+     "docs/research/evidence/inix-258-evidence.json#stages.runtime",
+     "run:39900684446",
+     "run:39903965882",
+     "run:39911336037",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-watchos.txt",
+     "run:41918693372",
+     "docs/research/inix-690-watchos-swiftui-launch.md",
+     "docs/research/artifacts/inix-690/linux-watchos.txt",
+     "docs/research/inix-675-watch-pairing.md",
+     "docs/research/artifacts/inix-675/linux-pair675.txt",
+     "run:42090078409"
+    ],
+    "basis": "simulator",
+    "limits": "sendMessage and updateApplicationContext 6 of 6; transferUserInfo and transferFile 0 of 6 (simulator limit, also for the Xcode-built pair); on Linux under dxrun (10.INIX-674, 690) a command-line program runs through simctl spawn and launch with the Mac's exit codes, and the SwiftUI WatchLab launch gets past its thread-local reads but is refused: WatchKit finds no LaunchServices record of the app (no simulator lsd on Linux); on Linux (10.INIX-675) simctl pair, unpair, pair_activate, boot of a pair and the pair states equal the Mac (61 EQ), WatchConnectivity traffic is refused with the watch app launch (10.INIX-694)",
+    "owner": "7.INIX-436"
+   },
+   "test": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-495-evidence.json#stages.runtime",
+     "docs/research/evidence/inix-196-evidence.json#stages.packaging",
+     "run:40679656205",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-watchos.txt",
+     "run:41918693372"
+    ],
+    "basis": "simulator",
+    "limits": "Simulator only; on Linux under dxrun (10.INIX-674) Control, UnitTests and SwiftTests through Agents/xctest equal the Mac line for line; XCUITest is not run"
+   },
+   "distribute": {
+    "state": "partial",
+    "cites": [
+     "docs/research/inix-286-results.json",
+     "docs/research/inix-344-xcode-export.md"
+    ],
+    "limits": "Standalone watchOS-only IPA has no validation path (negative result, 8.INIX-424)",
+    "no_owner": "negative result 8.INIX-424"
+   }
+  },
+  "visionOS": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-010-evidence.json#stages.compile",
+     "docs/research/evidence/inix-037-evidence.json#stages.compile",
+     "docs/research/evidence/inix-216-evidence.json#stages.compile"
+    ],
+    "limits": "Swift sanitizer binaries, TSan, LSan on xros not run"
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-010-evidence.json#stages.link",
+     "docs/research/evidence/inix-037-evidence.json#stages.link",
+     "docs/research/evidence/inix-216-evidence.json#stages.link",
+     "run:39905788087"
+    ]
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-216-evidence.json#stages.resource_processing",
+     "docs/research/inix-249-realitytool-oracle.md",
+     "docs/research/inix-148-reality-assets.md",
+     "pr:503",
+     "docs/research/artifacts/inix-599-bytes-xcode26.json",
+     "docs/research/artifacts/inix-599-bytes-xcode27.json",
+     "docs/research/inix-599-tv-vision-stacks.md",
+     "pr:518",
+     "run:41819742616",
+     "run:41819747966",
+     "docs/research/artifacts/inix-504-compare-xcode26.json",
+     "docs/research/artifacts/inix-504-compare-xcode27.json",
+     "docs/research/inix-504-vision-whole-oracle.md"
+    ],
+    "limits": "Image sets, colour sets and solid image stacks (the 32 px fixture, with its two layers, textures, 16 KiB flattened image and sheet) are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599, 4 of 4 oracle runs equal with the whole catalogue, 0 differ); the 1024 px whole cars v149-two, v149-lab and v149-lab-mdt2 are byte-equal to actool 24127 and 25098 with the partial Info.plist (4.INIX-504: scripts/assets/compare_504.py, 3 equal and 1 refused per mode, 0 WRONG, against fresh oracle runs 41819742616 and 41819747966, whose cars equal the committed ones); refused with the cause, never guessed: a one-layer visionOS app icon (v149-one; actool reports the error and still writes a car), layer sizes other than 32 and 1024 px; .reality unsupported on Linux (USDZ packer instead, negative result 7.INIX-249)"
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-040-results.json",
+     "run:39162342711"
+    ],
+    "limits": "Supersedes the unsigned stage records of inix-037"
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-037-evidence.json#stages.packaging",
+     "docs/research/inix-273-results.json"
+    ],
+    "limits": "Uses an iOS-type App Store profile; 6 simulator bundles of Xcode 26.0 and 27.0 assembled again from their own code and resources byte for byte, signature apart (mo-hoxru0, scripts/bundle/xcode_fixture.py)"
+   },
+   "install": {
+    "state": "demonstrated",
+    "cites": [
+     "run:39701451019",
+     "run:39911934513",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-xros.txt",
+     "run:41918693372"
+    ],
+    "basis": "simulator",
+    "limits": "No device; on Linux under dxrun (10.INIX-674) install, container, listapps and uninstall equal the Mac step by step"
+   },
+   "run": {
+    "state": "unsupported",
+    "cites": [
+     "docs/research/inix-435-vm-simulator-limits.md",
+     "run:40248517446",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-xros.txt",
+     "run:41918693372"
+    ],
+    "basis": "simulator",
+    "limits": "SurfBoard crashes for every app, including Preferences (audio server in the VM); command-line cells run; on Linux under dxrun (10.INIX-674) VisionLab starts and is still running at terminate, with no Mac oracle to compare",
+    "owner": "10.INIX-485"
+   },
+   "test": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-196-evidence.json",
+     "docs/research/inix-674-watch-vision-runtime.md",
+     "docs/research/artifacts/inix-674/linux-xros.txt",
+     "run:41918693372",
+     "docs/research/inix-695-vision-unit-tests.md",
+     "docs/research/artifacts/inix-695/linux-xros.txt",
+     "docs/research/artifacts/inix-695/mac-oracle695.txt",
+     "run:42062326186"
+    ],
+    "limits": "Logic tests on the visionOS 27.0 simulator: on Linux under dxrun (10.INIX-695) the Control.xctest negative control (UIDevice visionOS 27.0, 3 tests, 1 failure), the Linux-built UnitTests (3 tests, 0 failures) and SwiftTests (2 tests in 1 suite passed) of examples/xctest-oracle/bundles-xr.tar.gz run through the XRSimulator Agents/xctest and equal the Mac (run 42062326186) line for line, dates and durations masked; XCUITest not shown: it needs a UI app launch, which fails on the Mac VM (SurfBoard, 10.INIX-485); no device",
+    "basis": "simulator"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-273-results.json",
+     "docs/research/inix-344-xcode-export.md"
+    ]
+   }
+  }
+ },
+ "extensions": {
+  "iOS (share, widget, notification, SiriKit, App Intents)": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.compile"
+    ]
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.link"
+    ]
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.resource_processing"
+    ]
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.signing",
+     "docs/research/inix-286-results.json"
+    ]
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.packaging"
+    ]
+   },
+   "install": {
+    "state": "partial",
+    "cites": [
+     "docs/research/evidence/inix-252-evidence.json"
+    ],
+    "basis": "simulator",
+    "limits": "App Intents extension discovered by Apple tools on the macOS VM; other kinds install with the app only",
+    "no_owner": "no row runs the other extension kinds"
+   },
+   "run": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json#stages.runtime"
+    ],
+    "limits": "No row runs this kind",
+    "no_owner": "No row runs this kind"
+   },
+   "test": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-030-evidence.json"
+    ],
+    "limits": "No extension-level test fixture",
+    "no_owner": "no row schedules extension tests"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-344-xcode-export.md",
+     "docs/research/inix-286-results.json"
+    ],
+    "limits": "Share, Widget, NotificationService VALID at processing"
+   }
+  },
+  "tvOS Top Shelf": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.compile"
+    ]
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.link"
+    ]
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.resource_processing"
+    ]
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-040-results.json"
+    ]
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.packaging"
+    ]
+   },
+   "install": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.runtime"
+    ],
+    "limits": "No row runs this kind",
+    "no_owner": "No row runs this kind"
+   },
+   "run": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json#stages.runtime"
+    ],
+    "limits": "No row runs this kind",
+    "no_owner": "No row runs this kind"
+   },
+   "test": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-031-evidence.json"
+    ],
+    "limits": "No extension-level test fixture",
+    "no_owner": "no row schedules extension tests"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-344-xcode-export.md"
+    ]
+   }
+  },
+  "macOS (XPC service, login item, plug-in, helper)": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.compile"
+    ]
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.link"
+    ]
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.resource_processing"
+    ]
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.signing",
+     "docs/research/inix-040-results.json"
+    ]
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.packaging"
+    ]
+   },
+   "install": {
+    "state": "partial",
+    "cites": [
+     "run:39701451019"
+    ],
+    "basis": "macOS 26.0 VM",
+    "limits": "Lab app and helpers load only in the 26.0 lifecycle cell",
+    "no_owner": "helper run has no row"
+   },
+   "run": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json#stages.runtime"
+    ],
+    "limits": "Helper run unverified",
+    "no_owner": "helper run has no row"
+   },
+   "test": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-032-evidence.json"
+    ],
+    "limits": "No extension-level test fixture",
+    "no_owner": "no row schedules extension tests"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-344-xcode-export.md"
+    ]
+   }
+  },
+  "watchOS app in iPhone app, complication": {
+   "compile": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.compile"
+    ]
+   },
+   "link": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.link"
+    ]
+   },
+   "resources": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.resource_processing"
+    ]
+   },
+   "sign": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-040-results.json"
+    ]
+   },
+   "package": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json#stages.packaging"
+    ]
+   },
+   "install": {
+    "state": "demonstrated",
+    "cites": [
+     "run:39904957215"
+    ],
+    "basis": "simulator",
+    "limits": "See watchOS"
+   },
+   "run": {
+    "state": "partial",
+    "cites": [
+     "docs/research/inix-178-results.json"
+    ],
+    "basis": "simulator",
+    "limits": "See watchOS",
+    "owner": "7.INIX-436"
+   },
+   "test": {
+    "state": "unverified",
+    "cites": [
+     "docs/research/evidence/inix-035-evidence.json"
+    ],
+    "limits": "No extension-level test fixture",
+    "no_owner": "no row schedules extension tests"
+   },
+   "distribute": {
+    "state": "demonstrated",
+    "cites": [
+     "docs/research/inix-286-results.json"
+    ],
+    "limits": "Companion IPA VALID"
+   }
+  }
+ },
+ "negative_results": [
+  {
+   "what": "Run an iOS or tvOS simulator on x86-64 Linux",
+   "cites": [
+    "docs/research/inix-054-x86-linux-simulator.md"
+   ]
+  },
+  {
+   "what": "Darling for Apple's arm64 tools",
+   "cites": [
+    "docs/research/inix-046-darling-evaluation.md"
+   ]
+  },
+  {
+   "what": "ARM macOS under QEMU on x86",
+   "cites": [
+    "docs/research/inix-047-qemu-arm-emulation.md"
+   ]
+  },
+  {
+   "what": "Linux-only macOS guest bootstrap",
+   "cites": [
+    "docs/research/evidence/inix-048-evidence.json",
+    "docs/research/evidence/inix-050-evidence.json",
+    "docs/research/evidence/inix-080-evidence.json"
+   ]
+  },
+  {
+   "what": "Compile .rkassets to .reality on Linux",
+   "cites": [
+    "docs/research/inix-249-realitytool-oracle.md"
+   ]
+  },
+  {
+   "what": "Validate a standalone watchOS-only IPA without an upload",
+   "cites": [
+    "docs/research/inix-424-launch-and-watchos.md"
+   ]
+  },
+  {
+   "what": "Development and ad hoc profiles (team has 0 devices)",
+   "cites": [
+    "run:39903758141"
+   ]
+  },
+  {
+   "what": "Queued WatchConnectivity (transferUserInfo, transferFile) on simulators",
+   "cites": [
+    "docs/research/inix-178-results.json"
+   ]
+  },
+  {
+   "what": "Watch slots longLook, quickLook, notificationCenter from actool",
+   "cites": [
+    "run:40652111955",
+    "run:40653315740"
+   ]
+  },
+  {
+   "what": "visionOS app launch on the VM simulator",
+   "cites": [
+    "docs/research/inix-435-vm-simulator-limits.md",
+    "run:40248517446"
+   ]
+  },
+  {
+   "what": "Core Data and Core ML loads of a Linux-built model on a macOS 13 root under dxrun (the macOS 14.0 loader is refused by dyld; a macOS 13.0 loader dies in libobjc-trampolines.dylib)",
+   "cites": [
+    "docs/research/inix-684-vm-runtime-older-os.md"
+   ]
+  }
+ ]
+}

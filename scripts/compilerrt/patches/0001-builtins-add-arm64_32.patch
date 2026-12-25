@@ -1,0 +1,16 @@
+diff --git a/compiler-rt/cmake/builtin-config-ix.cmake b/compiler-rt/cmake/builtin-config-ix.cmake
+index 356c83752..bf6c211e0 100644
+--- a/compiler-rt/cmake/builtin-config-ix.cmake
++++ b/compiler-rt/cmake/builtin-config-ix.cmake
+@@ -111,6 +111,11 @@ set(ALL_BUILTIN_SUPPORTED_ARCH
+   ${RISCV32} ${RISCV64} ${S390X} ${SPARC} ${SPARCV9}
+   ${WASM32} ${WASM64} ${VE} ${LOONGARCH64})
+ 
++# Apple's watchOS arm64_32 (ILP32 arm64); lib/builtins/CMakeLists.txt already has arm64_32_SOURCES.
++if(APPLE)
++  list(APPEND ALL_BUILTIN_SUPPORTED_ARCH arm64_32)
++endif()
++
+ include(CompilerRTUtils)
+ include(CompilerRTDarwinUtils)
+ 

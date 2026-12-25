@@ -1,0 +1,35 @@
+{
+ "swift-build": {
+  "source_commit": null,
+  "exit": 0,
+  "seconds": 759.5,
+  "log": "/var/tmp/inix-521/wk-swift/build/build-swift-build.log",
+  "tail": [
+   "c20df1da1d92ed6fac821c8806226ba2da2529811a2a08fd7cb1dfa65da18e0e  SWBBuildServiceBundle-1",
+   "a4903b8b80c4c3834559369a33e53acf3dc4bb5aeee504cadb2b8567b01c95e4  bundles-1.sums",
+   "SINGLE BUILD"
+  ]
+ },
+ "swift-build-driver": {
+  "source_commit": null,
+  "exit": 0,
+  "seconds": 925.9,
+  "log": "/var/tmp/inix-521/wk-swift/build/build-swift-build-driver.log",
+  "tail": [
+   "warning: refs/tags/swift-6.4.x-DEVELOPMENT-SNAPSHOT-2026-09-26-a 1822147441f227e431cdf43553113d5cd8c89074 is not a commit!",
+   "5fc3e6e77e20c40e01a828e9001c31904223b2bb4e5c24d0146d53d3c76d4229  swift-build-1",
+   "SINGLE BUILD"
+  ]
+ },
+ "compiler-rt": {
+  "source_commit": "a4d9cc4f7e42d3452a591fd49f99a1834869bb65",
+  "exit": 0,
+  "seconds": 120.2,
+  "log": "/var/tmp/inix-521/wk-swift/build/build-compiler-rt.log",
+  "tail": [
+   "-- Installing: /var/tmp/inix-521/wk-swift/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_tvos.a",
+   "-- Installing: /var/tmp/inix-521/wk-swift/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_xrossim.a",
+   "-- Installing: /var/tmp/inix-521/wk-swift/build/crt/install/usr/lib/clang/21/lib/darwin/libclang_rt.profile_xros.a"
+  ]
+ }
+}

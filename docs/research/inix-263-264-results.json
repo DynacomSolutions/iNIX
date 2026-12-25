@@ -1,0 +1,663 @@
+{
+ "rows": [
+  "8.INIX-263",
+  "8.INIX-264"
+ ],
+ "date": "2026-10-23",
+ "run": "codesign-verify.yml scope accept-inix-263, run 39903758141",
+ "note": "simulators, not devices; no device registered; nothing uploaded",
+ "asc_probe": "inix-263-asc-probe.json",
+ "host": "26.0",
+ "xcode": "Xcode 26.0 Build version 17A324",
+ "simulator_not_device": true,
+ "devices": {
+  "iPhone": "iOS 26.0 26.0, iPhone 17",
+  "iPad": "iOS 26.0 26.0, iPad Pro (12.9-inch) (3rd generation)",
+  "Apple TV": "tvOS 26.0 26.0, Apple TV 4K (3rd generation)"
+ },
+ "simulator_builds": [
+  {
+   "ipa": "IOSLab-iphonesimulator.ipa",
+   "platform": "iPhoneSimulator",
+   "bundle_id": "uk.co.dynacom.inix.ioslab",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "uk.co.dynacom.inix.ioslab",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 0,
+      "pid": 3118,
+      "output": "uk.co.dynacom.inix.ioslab: 3118"
+     },
+     "alive_after_3s": true,
+     "removed": true
+    },
+    "iPad": {
+     "bundle_id": "uk.co.dynacom.inix.ioslab",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 0,
+      "pid": 3891,
+      "output": "uk.co.dynacom.inix.ioslab: 3891"
+     },
+     "alive_after_3s": true,
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/0/Payload/IOSLab.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/0/Payload/IOSLab.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.ioslab",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature=adhoc",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": []
+  },
+  {
+   "ipa": "TVLab-appletvsimulator.ipa",
+   "platform": "AppleTVSimulator",
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "uk.co.dynacom.inix.tvoslab",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 0,
+      "pid": 4408,
+      "output": "uk.co.dynacom.inix.tvoslab: 4408"
+     },
+     "alive_after_3s": false,
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/1/Payload/TVLab.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/1/Payload/TVLab.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.tvoslab",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature=adhoc",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": []
+  }
+ ],
+ "device_signed": [
+  {
+   "ipa": "appletvos-fake-adhoc--appletvos.ipa",
+   "platform": "AppleTVOS",
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "uk.co.dynacom.inix.tvoslab",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": ":06:38.900; DESCRIPTION: Life assertion removed for reason: beginning\n                TIME: 06:06:39.081; DESCRIPTION: Milestones added: processDidFinishLaunching\n            Concurrent child transactions: (none)\n            Serial child transactions: (none)\n    Serial child transactions: (none)\n\")."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 1,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/2/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.tvoslab",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=2876",
+    "Authority=(unavailable)",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": [],
+   "profile": {
+    "cms_exit": 0,
+    "name": "Test distribution uk.co.dynacom.inix.*",
+    "platform": [
+     "tvOS"
+    ],
+    "devices": 1,
+    "all_devices": false,
+    "get_task_allow": null,
+    "app_id": "TESTTEAM01.uk.co.dynacom.inix.*",
+    "expires": "2027-10-23 04:18:43"
+   }
+  },
+  {
+   "ipa": "appletvos-fake-development--appletvos.ipa",
+   "platform": "AppleTVOS",
+   "bundle_id": "uk.co.dynacom.inix.tvoslab",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "uk.co.dynacom.inix.tvoslab",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": ":06:40.252; DESCRIPTION: Life assertion removed for reason: beginning\n                TIME: 06:06:40.436; DESCRIPTION: Milestones added: processDidFinishLaunching\n            Concurrent child transactions: (none)\n            Serial child transactions: (none)\n    Serial child transactions: (none)\n\")."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 1,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/3/Payload/TVLab.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.tvoslab",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=2875",
+    "Authority=(unavailable)",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": [],
+   "profile": {
+    "cms_exit": 0,
+    "name": "Test development uk.co.dynacom.inix.*",
+    "platform": [
+     "tvOS"
+    ],
+    "devices": 1,
+    "all_devices": false,
+    "get_task_allow": true,
+    "app_id": "TESTTEAM01.uk.co.dynacom.inix.*",
+    "expires": "2027-10-23 04:18:43"
+   }
+  },
+  {
+   "ipa": "appletvos-real-adhoc--appletvos.ipa",
+   "platform": "AppleTVOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": ":06:41.558; DESCRIPTION: Life assertion removed for reason: beginning\n                TIME: 06:06:41.822; DESCRIPTION: Milestones added: processDidFinishLaunching\n            Concurrent child transactions: (none)\n            Serial child transactions: (none)\n    Serial child transactions: (none)\n\")."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/4/Payload/TVLab.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/4/Payload/TVLab.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9103",
+    "Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:19:10\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier"
+   ],
+   "altool": {
+    "type": "appletvos",
+    "exit": 0,
+    "valid": false,
+    "output": " \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.\",\n            \"id\" : \"<uuid>\",\n            \"status\" : \"409\",\n            \"title\" : \"Validation failed\"\n          }\n        }\n      ],\n      \"user-info\" : {\n        \"NSLocalizedDescription\" : \"Validation failed\",\n        \"NSLocalizedFailureReason\" : \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision. (ID: <uuid>)\",\n        \"NSUnderlyingError\" : \"Error Domain=IrisAPI Code=-19241 \\\"Validation failed\\\" UserInfo={status=409, detail=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., id=<uuid>, code=STATE_ERROR.VALIDATION_ERROR, title=Validation failed, NSLocalizedFailureReason=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., NSLocalizedDescription=Validation failed}\",\n        \"iris-code\" : \"STATE_ERROR.VALIDATION_ERROR\"\n      }\n    }\n  ],\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:01:14.903 ERROR: [ContentDelivery.Uploader.1013BA950] \n=======================================\nVERIFY FAILED with 1 error\n======================================="
+   }
+  },
+  {
+   "ipa": "appletvos-real-development--appletvos.ipa",
+   "platform": "AppleTVOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": ":06:42.936; DESCRIPTION: Life assertion removed for reason: beginning\n                TIME: 06:06:43.128; DESCRIPTION: Milestones added: processDidFinishLaunching\n            Concurrent child transactions: (none)\n            Serial child transactions: (none)\n    Serial child transactions: (none)\n\")."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/5/Payload/TVLab.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/5/Payload/TVLab.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9097",
+    "Authority=Apple Development: Created via API (***)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:18:58\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+    "get-task-allow"
+   ],
+   "altool": {
+    "type": "appletvos",
+    "exit": 0,
+    "valid": false,
+    "output": " \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.\",\n            \"id\" : \"<uuid>\",\n            \"status\" : \"409\",\n            \"title\" : \"Validation failed\"\n          }\n        }\n      ],\n      \"user-info\" : {\n        \"NSLocalizedDescription\" : \"Validation failed\",\n        \"NSLocalizedFailureReason\" : \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision. (ID: <uuid>)\",\n        \"NSUnderlyingError\" : \"Error Domain=IrisAPI Code=-19241 \\\"Validation failed\\\" UserInfo={status=409, detail=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., id=<uuid>, code=STATE_ERROR.VALIDATION_ERROR, title=Validation failed, NSLocalizedFailureReason=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., NSLocalizedDescription=Validation failed}\",\n        \"iris-code\" : \"STATE_ERROR.VALIDATION_ERROR\"\n      }\n    }\n  ],\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:01:38.148 ERROR: [ContentDelivery.Uploader.105546950] \n=======================================\nVERIFY FAILED with 1 error\n======================================="
+   }
+  },
+  {
+   "ipa": "appletvos-real-store--appletvos.ipa",
+   "platform": "AppleTVOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    3
+   ],
+   "simulators": {
+    "Apple TV": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": ":06:44.291; DESCRIPTION: Life assertion removed for reason: beginning\n                TIME: 06:06:44.494; DESCRIPTION: Milestones added: processDidFinishLaunching\n            Concurrent child transactions: (none)\n            Serial child transactions: (none)\n    Serial child transactions: (none)\n\")."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/6/Payload/TVLab.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/6/Payload/TVLab.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9104",
+    "Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:19:22\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier"
+   ],
+   "profile": {
+    "cms_exit": 0,
+    "name": "iNIX throwaway tvOS App Store (Dynacom cert)",
+    "platform": [
+     "tvOS"
+    ],
+    "devices": 0,
+    "all_devices": false,
+    "get_task_allow": false,
+    "app_id": "EXAMPLE001.dev.inix.throwaway",
+    "expires": "2027-10-22 04:58:05"
+   },
+   "altool": {
+    "type": "appletvos",
+    "exit": 0,
+    "valid": true,
+    "output": "{\n  \"details\" : {\n\n  },\n  \"os-version\" : \"Version 26.0 (Build 25A354)\",\n  \"success-message\" : \"No errors validating archive at '<runner-temp>/inix-263/appletvos-real-store--appletvos.ipa'.\",\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:02:14.711  INFO: [ContentDelivery.Uploader.1031F2950] \n==========================================\nVERIFY SUCCEEDED with no errors\n=========================================="
+   }
+  },
+  {
+   "ipa": "iphoneos-fake-adhoc--ios.ipa",
+   "platform": "iPhoneOS",
+   "bundle_id": "uk.co.dynacom.inix.iosext",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "uk.co.dynacom.inix.iosext",
+     "install": {
+      "exit": 1,
+      "output": "vices/F674A48A-B680-4EE6-AB4B-572A55D8C216/data/Library/Caches/com.apple.mobile.installd.staging/temp.72N7lz/extracted/IOSExt.app/PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later."
+     }
+    },
+    "iPad": {
+     "bundle_id": "uk.co.dynacom.inix.iosext",
+     "install": {
+      "exit": 1,
+      "output": "vices/C7462E33-BE08-42C4-B147-E4D7DBA16EE5/data/Library/Caches/com.apple.mobile.installd.staging/temp.NzBn0e/extracted/IOSExt.app/PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later."
+     }
+    }
+   },
+   "verify": {
+    "exit": 1,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/7/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.iosext",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=2876",
+    "Authority=(unavailable)",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": [],
+   "profile": {
+    "cms_exit": 0,
+    "name": "Test distribution uk.co.dynacom.inix.*",
+    "platform": [
+     "iOS"
+    ],
+    "devices": 1,
+    "all_devices": false,
+    "get_task_allow": null,
+    "app_id": "TESTTEAM01.uk.co.dynacom.inix.*",
+    "expires": "2027-10-23 04:18:43"
+   }
+  },
+  {
+   "ipa": "iphoneos-fake-development--ios.ipa",
+   "platform": "iPhoneOS",
+   "bundle_id": "uk.co.dynacom.inix.iosext",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "uk.co.dynacom.inix.iosext",
+     "install": {
+      "exit": 1,
+      "output": "vices/F674A48A-B680-4EE6-AB4B-572A55D8C216/data/Library/Caches/com.apple.mobile.installd.staging/temp.luqNxR/extracted/IOSExt.app/PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later."
+     }
+    },
+    "iPad": {
+     "bundle_id": "uk.co.dynacom.inix.iosext",
+     "install": {
+      "exit": 1,
+      "output": "vices/C7462E33-BE08-42C4-B147-E4D7DBA16EE5/data/Library/Caches/com.apple.mobile.installd.staging/temp.HbT5cs/extracted/IOSExt.app/PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share does not have a CFBundleDisplayName key with a non-zero length string value in its Info.plist\nUnderlying error (domain=IXUserPresentableErrorDomain, code=1):\n\tUnable to Install \u201cIOSExt\u201d\n\tPlease try again later."
+     }
+    }
+   },
+   "verify": {
+    "exit": 1,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/8/Payload/IOSExt.app: CSSMERR_TP_NOT_TRUSTED\nIn architecture: arm64"
+   },
+   "details": [
+    "Identifier=uk.co.dynacom.inix.iosext",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=2875",
+    "Authority=(unavailable)",
+    "TeamIdentifier=not set"
+   ],
+   "entitlement_keys": [],
+   "profile": {
+    "cms_exit": 0,
+    "name": "Test development uk.co.dynacom.inix.*",
+    "platform": [
+     "iOS"
+    ],
+    "devices": 1,
+    "all_devices": false,
+    "get_task_allow": true,
+    "app_id": "TESTTEAM01.uk.co.dynacom.inix.*",
+    "expires": "2027-10-23 04:18:43"
+   }
+  },
+  {
+   "ipa": "iphoneos-real-adhoc--ios.ipa",
+   "platform": "iPhoneOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    },
+    "iPad": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/9/Payload/IOSExt.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/9/Payload/IOSExt.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9103",
+    "Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:18:45\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier"
+   ],
+   "altool": {
+    "type": "ios",
+    "exit": 0,
+    "valid": false,
+    "output": " \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.\",\n            \"id\" : \"<uuid>\",\n            \"status\" : \"409\",\n            \"title\" : \"Validation failed\"\n          }\n        }\n      ],\n      \"user-info\" : {\n        \"NSLocalizedDescription\" : \"Validation failed\",\n        \"NSLocalizedFailureReason\" : \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision. (ID: <uuid>)\",\n        \"NSUnderlyingError\" : \"Error Domain=IrisAPI Code=-19241 \\\"Validation failed\\\" UserInfo={status=409, detail=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., id=<uuid>, code=STATE_ERROR.VALIDATION_ERROR, title=Validation failed, NSLocalizedFailureReason=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., NSLocalizedDescription=Validation failed}\",\n        \"iris-code\" : \"STATE_ERROR.VALIDATION_ERROR\"\n      }\n    }\n  ],\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:02:40.889 ERROR: [ContentDelivery.Uploader.1054C2950] \n=======================================\nVERIFY FAILED with 1 error\n======================================="
+   }
+  },
+  {
+   "ipa": "iphoneos-real-development--ios.ipa",
+   "platform": "iPhoneOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    },
+    "iPad": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/10/Payload/IOSExt.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/10/Payload/IOSExt.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9096",
+    "Authority=Apple Development: Created via API (***)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:18:45\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+    "get-task-allow"
+   ],
+   "altool": {
+    "type": "ios",
+    "exit": 0,
+    "valid": false,
+    "output": " \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.\",\n            \"id\" : \"<uuid>\",\n            \"status\" : \"409\",\n            \"title\" : \"Validation failed\"\n          }\n        }\n      ],\n      \"user-info\" : {\n        \"NSLocalizedDescription\" : \"Validation failed\",\n        \"NSLocalizedFailureReason\" : \"Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision. (ID: <uuid>)\",\n        \"NSUnderlyingError\" : \"Error Domain=IrisAPI Code=-19241 \\\"Validation failed\\\" UserInfo={status=409, detail=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., id=<uuid>, code=STATE_ERROR.VALIDATION_ERROR, title=Validation failed, NSLocalizedFailureReason=Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision., NSLocalizedDescription=Validation failed}\",\n        \"iris-code\" : \"STATE_ERROR.VALIDATION_ERROR\"\n      }\n    }\n  ],\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:03:04.993 ERROR: [ContentDelivery.Uploader.102CBE950] \n=======================================\nVERIFY FAILED with 1 error\n======================================="
+   }
+  },
+  {
+   "ipa": "iphoneos-real-store--ios.ipa",
+   "platform": "iPhoneOS",
+   "bundle_id": "dev.inix.throwaway",
+   "min_os": "26.0",
+   "device_family": [
+    1,
+    2
+   ],
+   "simulators": {
+    "iPhone": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    },
+    "iPad": {
+     "bundle_id": "dev.inix.throwaway",
+     "install": {
+      "exit": 0,
+      "output": ""
+     },
+     "launch": {
+      "exit": 1,
+      "pid": 0,
+      "output": "Simulator device failed to launch dev.inix.throwaway.\nThe request was denied by service delegate (SBMainWorkspace).\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=1):\n\tThe request to open \"dev.inix.throwaway\" failed.\n\tThe request was denied by service delegate (SBMainWorkspace)."
+     },
+     "removed": true
+    }
+   },
+   "verify": {
+    "exit": 0,
+    "output": "/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/11/Payload/IOSExt.app: valid on disk\n/var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix263-kah1e8w7/11/Payload/IOSExt.app: satisfies its Designated Requirement"
+   },
+   "details": [
+    "Identifier=dev.inix.throwaway",
+    "Format=app bundle with Mach-O thin (arm64)",
+    "Signature size=9104",
+    "Authority=Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+    "Authority=Apple Worldwide Developer Relations Certification Authority",
+    "Authority=Apple Root CA",
+    "Timestamp=Oct 23, 2026 at 4:18:46\u202fAM",
+    "TeamIdentifier=EXAMPLE001"
+   ],
+   "entitlement_keys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier"
+   ],
+   "profile": {
+    "cms_exit": 0,
+    "name": "Dynacom iNIX Throwaway App Store",
+    "platform": [
+     "iOS",
+     "xrOS",
+     "visionOS"
+    ],
+    "devices": 0,
+    "all_devices": false,
+    "get_task_allow": false,
+    "app_id": "EXAMPLE001.dev.inix.throwaway",
+    "expires": "2027-10-22 04:58:05"
+   },
+   "altool": {
+    "type": "ios",
+    "exit": 0,
+    "valid": true,
+    "output": "{\n  \"details\" : {\n\n  },\n  \"os-version\" : \"Version 26.0 (Build 25A354)\",\n  \"success-message\" : \"No errors validating archive at '<runner-temp>/inix-263/iphoneos-real-store--ios.ipa'.\",\n  \"tool-path\" : \"/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources\",\n  \"tool-version\" : \"26.0.18 (170018)\"\n}\nRunning altool at path '/Applications/Xcode_26.app/Contents/SharedFrameworks/ContentDelivery.framework/Resources/altool'...\n\n2026-10-23 06:03:38.468  INFO: [ContentDelivery.Uploader.101456950] \n==========================================\nVERIFY SUCCEEDED with no errors\n=========================================="
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+=== INIX-663 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+=== INIX-663 APPEX-ORDER
+readdir order: Share.appex IntentsExt.appex NotificationContent.appex Widget.appex AppIntentsExt.appex NotificationService.appex 
+--- try 1 exit 1 reported: PlugIns/Share.appex with ID uk.co.dynacom.inix.iosext.share
+--- try 2 exit 1 reported: PlugIns/NotificationContent.appex with ID uk.co.dynacom.inix.iosext.notificationcontent
+--- try 3 exit 4 reported: none
+An error was encountered processing the command (domain=IXUserPresentableErrorDomain, code=4):
+App installation failed: “IOSExt” Needs to Be Updated
+This app needs to be updated by the developer to work on this version of iOS.
+The executable at "<mac-home>/Library/Developer/CoreSimulator/Devices/BAAC0840-1E7E-4344-83B3-3532CCED608A/data/Library/Caches/com.apple.mobile.installd.staging/temp.phLGeq/extracted/IOSExt.app/IOSExt" does not contain code for any platform and CPU architecture combination that is runnable on this device. The executable has code for these platforms and architectures: [iOS, arm64]. This device can run code for these platforms: iOS-simulator
+Underlying error (domain=IXUserPresentableErrorDomain, code=4):
+	“IOSExt” Needs to Be Updated
+	This app needs to be updated by the developer to work on this version of iOS.
+=== INIX-663 END

@@ -1,0 +1,81 @@
+{
+ "hits": [
+  {
+   "head16": "0000009000000091c11700587f100094",
+   "name": "AVPBooter.vmapple2.bin",
+   "read": 304352,
+   "sha256": "d311ca6992fcbb208a34ad12e23cf07c8a7dcf36c46b6b6bdfdbeca86f4198a4",
+   "size": 304352
+  },
+  {
+   "head16": "0000009000000091c11700587f100094",
+   "name": "AVPBooter.vresearch1.bin",
+   "read": 305928,
+   "sha256": "7105d9d10486d928d3b8dc22ea3255c360bbdd2aed717fa06e75e16753fb4b6b",
+   "size": 305928
+  }
+ ],
+ "image": "ghcr.io/cirruslabs/macos-tahoe-vanilla:latest",
+ "layer_bytes_downloaded": 0,
+ "manifest": "sha256:eeec54bfe1f076e27786c5d92b89187a05b1d109b5071eb2dcdf02d596e34640",
+ "schema": "inix-081-v1",
+ "volumes": [
+  {
+   "files_indexed": 458734,
+   "n": 0,
+   "name": "Macintosh HD",
+   "names": [
+    "Virtualization.framework",
+    "AVPBooter.vmapple2.bin",
+    "AVPBooter.vresearch1.bin"
+   ],
+   "resource_dirs": {
+    "/System/Library/Frameworks/Virtualization.framework/Resources": [],
+    "/System/Library/Frameworks/Virtualization.framework/Versions/A/Resources": [
+     "AVPBooter.vmapple2.bin",
+     "AVPBooter.vresearch1.bin",
+     "AVPSEPBooter.vresearch1.bin",
+     "BridgeSupport",
+     "DRMFallback.caar",
+     "Info.plist",
+     "Localizable.loctable",
+     "VZG11.fd",
+     "VZG21.fd",
+     "version.plist"
+    ]
+   },
+   "role": "0x1",
+   "sealed": true
+  },
+  {
+   "n": 1,
+   "name": "Preboot",
+   "role": "0x10",
+   "sealed": false
+  },
+  {
+   "n": 2,
+   "name": "Recovery",
+   "role": "0x4",
+   "sealed": false
+  },
+  {
+   "n": 3,
+   "name": "Update",
+   "role": "0xc0",
+   "sealed": false
+  },
+  {
+   "n": 4,
+   "name": "Data",
+   "role": "0x40",
+   "sealed": false
+  },
+  {
+   "n": 5,
+   "name": "VM",
+   "role": "0x8",
+   "sealed": false
+  }
+ ]
+}

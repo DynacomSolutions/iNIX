@@ -1,0 +1,150 @@
+{
+ "actool": {
+  "tool": "actool",
+  "writers": [
+   "scripts/assets/car.py",
+   "scripts/assets/watchcar.py",
+   "scripts/swiftbuild/standins/symbols.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "9 binaries identical to fitted Xcode 27.1"
+ },
+ "app-intents": {
+  "tool": "appintentsmetadataprocessor, intentbuilderc, ssu-cli",
+  "writers": [
+   "scripts/appintents/appintentsmeta.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "5 binaries identical to fitted Xcode 27.1"
+ },
+ "coremlc": {
+  "tool": "coremlc",
+  "writers": [
+   "scripts/appletools/coreml.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ },
+ "coreui": {
+  "tool": "CoreUI and CoreThemeDefinition (macOS dyld cache)",
+  "writers": [
+   "scripts/assets/car.py",
+   "scripts/assets/watchcar.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.0",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.0"
+ },
+ "ibtool": {
+  "tool": "ibtool",
+  "writers": [
+   "scripts/ib/xib2nib.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "7 binaries identical to fitted Xcode 27.1"
+ },
+ "ictool": {
+  "tool": "ictool (Icon Composer: IconRendering, RenderBox)",
+  "writers": [
+   "scripts/assets/rbcpu.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "8 binaries identical to fitted Xcode 27.1"
+ },
+ "llvm-lld": {
+  "tool": "clang, ld, swift-frontend, lipo, dsymutil",
+  "writers": [
+   "scripts/lld-arm64e",
+   "scripts/llvm-x1"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "8 binaries identical to fitted Xcode 27.1"
+ },
+ "mapc": {
+  "tool": "mapc",
+  "writers": [
+   "scripts/appletools/coredata.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "1 binary identical to fitted Xcode 27.1"
+ },
+ "momc": {
+  "tool": "momc",
+  "writers": [
+   "scripts/appletools/coredata.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ },
+ "realitytool": {
+  "tool": "realitytool",
+  "writers": [
+   "scripts/reality/usdz.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "3 binaries identical to fitted Xcode 27.1"
+ },
+ "signing": {
+  "tool": "codesign_allocate, stapler, notarytool, xarsigner, xcsigningtool",
+  "writers": [
+   "scripts/signing/adhoc.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "5 binaries identical to fitted Xcode 27.1"
+ },
+ "swift-build": {
+  "tool": "Swift Build (SwiftBuild, XCBuild, SwiftPM, xcodebuild)",
+  "writers": [
+   "scripts/xcodeproj-ingest/ingest.py",
+   "scripts/swiftbuild"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "5 binaries identical to fitted Xcode 27.1"
+ },
+ "xcstringstool": {
+  "tool": "xcstringstool",
+  "writers": [
+   "scripts/l10n/l10n.py"
+  ],
+  "refit": "scripts/sdk/refit.py (INIX-587)",
+  "status": "carried",
+  "fit": "27.1",
+  "changed": [],
+  "detail": "2 binaries identical to fitted Xcode 27.1"
+ }
+}

@@ -1,0 +1,288 @@
+SAME         Forge__Examples__MNIST__MNIST__Shaders.metal@macosx:preprocessMNIST 
+NEAR         Forge__Examples__MobileNets__MobileNets__Shaders.metal@macosx:preprocess tex1: 29 bytes differ, first at 26: 8300ff24 (Mac) vs 8400ff24 (Linux)
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:rgb2Gray 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:rgb2bgr 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:subtractMeanColor 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:conv3x3 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:conv3x3_array 
+NEAR         Forge__Forge__Forge__Shaders.metal@macosx:depthwiseConv3x3 tex1: 5 bytes differ, first at 61: dfffffff (Mac) vs e0ffffff (Linux)
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:depthwiseConv3x3_array 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:transposeChannels 
+SAME         Forge__Forge__Forge__Shaders.metal@macosx:transposeChannels_array 
+SAME         GPUImage3__Sources__GPUImage__Operations__AdaptiveThreshold.metal@macosx:adaptiveThresholdFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__AddBlend.metal@macosx:addBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__AlphaBlend.metal@macosx:alphaBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__BrightnessAdjustment.metal@macosx:brightnessFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__BulgeDistortion.metal@macosx:bulgeDistortionFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__ChromaKey.metal@macosx:ChromaKeyFragment target: 19 bytes differ, first at 131: 458faa13 (Mac) vs 448faa13 (Linux)
+NEAR         GPUImage3__Sources__GPUImage__Operations__ChromaKeyBlend.metal@macosx:chromaKeyBlendFragment target: 5 bytes differ, first at 22: dd3f49c8 (Mac) vs de3f49c8 (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__ColorBurnBlend.metal@macosx:colorBurnBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ColorDodgeBlend.metal@macosx:colorDodgeBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ColorLocalBinaryPattern.metal@macosx:colorLocalBinaryPatternFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__ColorMatrixFilter.metal@macosx:colorMatrixFragment target: 58 bytes differ, first at 6: b06cffff (Mac) vs af6cffff (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__ColorSwizzle.metal@macosx:colorSwizzleFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ColourFASTFeatureDetection.metal@macosx:colourFASTDecriptorFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ContrastAdjustment.metal@macosx:contrastFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Convolution3x3.metal@macosx:convolution3x3 
+SAME         GPUImage3__Sources__GPUImage__Operations__DarkenBlend.metal@macosx:darkenBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__DifferenceBlend.metal@macosx:differenceBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__DissolveBlend.metal@macosx:dissolveBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__DivideBlend.metal@macosx:divideBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ExclusionBlend.metal@macosx:exclusionBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ExposureAdjustment.metal@macosx:exposureFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__FalseColor.metal@macosx:falseColorFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__GammaAdjustment.metal@macosx:gammaFragment target: 26 bytes differ, first at 42: a4f5c8bc (Mac) vs a5f5c8bc (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__GlassSphere.metal@macosx:glassSphereFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__HardLightBlend.metal@macosx:hardLightBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Haze.metal@macosx:hazeFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__HighlightAndShadowTint.metal@macosx:highlightShadowTintFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__HighlightsAndShadows.metal@macosx:highlightShadowFragment target: 15 bytes differ, first at 502: dd0cacae (Mac) vs dc0cacae (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__HueAdjustment.metal@macosx:hueFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__KuwaharaFilter.metal@macosx:kuwaharaFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__KuwaharaRadius3Filter.metal@macosx:kuwaharaRadius3Fragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Laplacian.metal@macosx:laplacianFilter 
+SAME         GPUImage3__Sources__GPUImage__Operations__LevelsAdjustment.metal@macosx:levelsFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LightenBlend.metal@macosx:lightenBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LinearBurnBlend.metal@macosx:linearBurnBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LocalBinaryPattern.metal@macosx:localBinaryPatternFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LookupFilter.metal@macosx:lookupFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Luminance.metal@macosx:luminanceFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LuminanceRangeReduction.metal@macosx:luminanceRangeFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__LuminanceThreshold.metal@macosx:thresholdFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__MedianFilter.metal@macosx:medianFilter 
+SAME         GPUImage3__Sources__GPUImage__Operations__MonochromeFilter.metal@macosx:monochromeFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__MotionBlur.metal@macosx:motionBlurFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__MultiplyBlend.metal@macosx:multiplyBlendFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__NormalBlend.metal@macosx:normalBlendFragment target: 2 bytes differ, first at 2669: 4188c9b3 (Mac) vs 4088c9b3 (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__OpacityAdjustment.metal@macosx:opacityFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__OverlayBlend.metal@macosx:overlayBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__PinchDistortion.metal@macosx:pinchDistortionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Posterize.metal@macosx:posterizeFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__PrewittEdgeDetection.metal@macosx:prewittEdgeDetectionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__RGBAdjustment.metal@macosx:rgbAdjustmentFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SaturationAdjustment.metal@macosx:saturationFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ScreenBlend.metal@macosx:screenBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Sharpen.metal@macosx:sharpenFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Sketch.metal@macosx:sketchFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SobelEdgeDetection.metal@macosx:sobelEdgeDetectionFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__SoftLightBlend.metal@macosx:softLightBlendFragment target: 91 bytes differ, first at 13: dce39ed2 (Mac) vs dde39ed2 (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__Solarize.metal@macosx:solarizeFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SourceOverBlend.metal@macosx:sourceOverBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SphereRefraction.metal@macosx:sphereRefractionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__StretchDistortion.metal@macosx:stretchDistortionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SubtractBlend.metal@macosx:subtractBlendFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__SwirlDistortion.metal@macosx:swirlFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ThresholdSketch.metal@macosx:thresholdSketchFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ThresholdSobelEdgeDetection.metal@macosx:thresholdSobelEdgeDetectionFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__TiltShift.metal@macosx:tiltShiftFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__ToonFilter.metal@macosx:toonFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Vibrance.metal@macosx:vibranceFragment 
+SAME         GPUImage3__Sources__GPUImage__Operations__Vignette.metal@macosx:vignetteFragment 
+NEAR         GPUImage3__Sources__GPUImage__Operations__WhiteBalance.metal@macosx:whiteBalanceFragmentShader target: 47 bytes differ, first at 118: f2ca4878 (Mac) vs f1ca4878 (Linux)
+SAME         GPUImage3__Sources__GPUImage__Operations__ZoomBlur.metal@macosx:zoomBlurFragment 
+SAME         GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx:yuvConversionFullRangeFragment 
+SAME         GPUImage3__Sources__GPUImage__YUVToRGBConversion.metal@macosx:yuvConversionVideoRangeFragment 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::normalBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::darkenBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::multiplyBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorBurnBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::linearBurnBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::darkerColorBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::lightenBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::screenBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorDodgeBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::addBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::lighterColorBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::overlayBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::softLightBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hardLightBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::vividLightBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::linearLightBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::pinLightBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hardMixBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::differenceBlend 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::exclusionBlend target: 1 bytes differ, first at 428: 86165ef1 (Mac) vs 87165ef1 (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::subtractBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::divideBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::hueBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::saturationBlend 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::colorBlend target: 1 bytes differ, first at 3466: c1d8d530 (Mac) vs c0d8d530 (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__BlendingShaders.metal@macosx:metalpetal::luminosityBlend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHEGenerateLUT 
+MAC-ERROR    MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHERGB2Lightness Error Domain=CompilerError Code=2 "fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)" UserInfo={NSLocalizedDescription=fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)}
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__CLAHE.metal@macosx:metalpetal::clahe::CLAHEColorLookup target: 10 bytes differ, first at 508: 240535bf (Mac) vs 250535bf (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx:metalpetal::yuv2rgbconvert::colorConversion 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__ColorConversionShaders.metal@macosx:metalpetal::yuv2rgbconvert::colorConversionFragment 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx:metalpetal::halftone::colorHalftone 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Halftone.metal@macosx:metalpetal::halftone::dotScreen 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx:metalpetal::highPassSkinSmoothingGBChannelOverlay target: 12 bytes differ, first at 640: 7b7b7bff (Mac) vs 7a7a7aff (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__HighPassSkinSmoothing.metal@macosx:metalpetal::highPassSkinSmoothingMaskProcessAndComposite 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurPre 
+DIFFERENT    MetalPetal__Frameworks__MetalPetal__Shaders__LensBlur.metal@macosx:metalpetal::hexagonalbokeh::hexagonalBokehBlurBravoCharlie target: 27 bytes differ, first at 221: b0a5ff9e (Mac) vs b1a5ff9e (Linux)
+NO-OUTPUT    MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:mti_haveColorArguments 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::histogramDisplayFindMax 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DSquareTo3D 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DStripVerticalTo3D 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookupTable2DStripHorizontalTo3D 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlpha target: 13 bytes differ, first at 746: 2bc621ff (Mac) vs 2ac621ff (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaWithSRGBToLinearRGB 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthroughToColorAttachmentOne 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaToColorAttachmentOne 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::premultiplyAlpha 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::alphaToOne 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::alphaToOneInPlace 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::premultiplyAlphaInPlace 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::unpremultiplyAlphaInPlace 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertSRGBToLinearRGB 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertLinearRGBToSRGB 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertITUR709RGBToLinearRGB 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::convertITUR709RGBToSRGB 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgbColorSpaceConvert 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorMatrixProjection 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DSquare 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup512x512Blend 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DHorizontalStrip 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup2DVerticalStrip 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::blendWithMask 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::vibranceAdjust 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rToMonochrome 
+DIFFERENT    MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgToMonochrome target: 1476 bytes differ, first at 12: ffffffe8 (Mac) vs 9b9b9be8 (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::chromaKeyBlend 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::pixellate target: 139 bytes differ, first at 37: 73374157 (Mac) vs 72364157 (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::rgbToneCurveAdjust 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::usm::usmSecondPass 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::histogramDisplay 
+NEAR         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::colorLookup3D target: 25 bytes differ, first at 189: 5387a228 (Mac) vs 5487a228 (Linux)
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::bulgeDistortion 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::definition::clarity 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::circularCorner 
+SAME         MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::continuousCorner 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:bouncingBallCompute 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:rgUVGradient 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:rgUVB1Gradient 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:radialGradient 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:imagePow 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:imageConvolution 
+SAME         MetalPetal__MetalPetalExamples__Shared__Shaders.metal@macosx:bouncingBallFragment 
+SAME         sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx:kernel_triangle 
+SAME         sample-metal__Apple%20Samples__Tessellation__Shader.metal@macosx:kernel_quad 
+SAME         sample-metal__Metal%20By%20Example__Drawing%20in%202D__Shader.metal@macosx:main_fragment 
+SAME         sample-metal__Metal%20By%20Example__Drawing%20in%203D__Shader.metal@macosx:main_fragment 
+SAME         sample-metal__Metal%20By%20Example__Lighting__Shader.metal@macosx:main_fragment 
+SAME         sample-metal__Metal%20By%20Example__Texturing__Shader.metal@macosx:main_fragment 
+SAME         sample-metal__Shader%20Exam__Page%201__FirstPass.metal@macosx:firstPassFragment 
+SAME         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_passthrough 
+SAME         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_mirror 
+SAME         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_symmetry 
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_rotation target: 101 bytes differ, first at 0: f9787eff (Mac) vs f8787eff (Linux)
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_zoom target: 94 bytes differ, first at 30: 4bff7bcb (Mac) vs 4aff7bcb (Linux)
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_zoomDistortion target: 79 bytes differ, first at 176: 9798a6ff (Mac) vs 9698a6ff (Linux)
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_repetitions target: 384 bytes differ, first at 28: 99803aff (Mac) vs 98803aff (Linux)
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_spiral target: 90 bytes differ, first at 0: 37c389ff (Mac) vs 36c389ff (Linux)
+NEAR         sample-metal__Shader%20Exam__Page%201__SecondPass.metal@macosx:second_thunder target: 118 bytes differ, first at 46: 85ffa05d (Mac) vs 86ffa05d (Linux)
+SAME         sample-metal__Terminal__GrayScale__GrayScale.metal@macosx:grayscale 
+NO-OUTPUT    sample-metal__Terminal__Inspector__Empty.metal@macosx:empty 
+SAME         state__alpha__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__additive__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__subtract__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__minmax__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__constant__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__dstcolour__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__saturate__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__mask__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__depthpass__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__depthfail__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+SAME         state__depthread__GPUImage3__Sources__GPUImage__Operations__Passthrough.metal@macosx:passthroughFragment 
+NEAR         state__alpha__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment target: 55 bytes differ, first at 37: e2f4f53b (Mac) vs e3f4f53b (Linux)
+SAME         state__additive__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__subtract__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__minmax__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__constant__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__dstcolour__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__saturate__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__mask__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__depthpass__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__depthfail__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__depthread__GPUImage3__Sources__GPUImage__Operations__ColorInversion.metal@macosx:colorInversionFragment 
+SAME         state__alpha__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__additive__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__subtract__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__minmax__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__constant__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__dstcolour__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__saturate__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__mask__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__depthpass__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__depthfail__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__depthread__MetalPetal__Frameworks__MetalPetal__Shaders__Shaders.metal@macosx:metalpetal::passthrough 
+SAME         state__blit@macosx:blit0 
+SAME         state__blit@macosx:blit1 
+SAME         state__blit@macosx:blit2 
+SAME         fx@macosx:fx_simd 
+SAME         fx@macosx:fx_atomic 
+SAME         fx@macosx:fx_bfloat 
+SAME         fx@macosx:fx_flow 
+SAME         fx@macosx:fx_subword 
+SAME         fx@macosx:fx_mat_layout 
+SAME         fx@macosx:fx_mat_load 
+SAME         fx@macosx:fx_mat_tg 
+SAME         fx@macosx:fx_mma_ff 
+SAME         fx@macosx:fx_mma_hh 
+SAME         fx@macosx:fx_mma_hf 
+SAME         fx@macosx:fx_mma_fh 
+SAME         fxb@macosx:fx_mat_layout 
+SAME         fxb@macosx:fx_mat_load 
+SAME         fxb@macosx:fx_mat_tg 
+SAME         fxb@macosx:fx_mma_ff 
+SAME         fxb@macosx:fx_mma_hh 
+SAME         fxb@macosx:fx_mma_hf 
+SAME         fxb@macosx:fx_mma_fh 
+SAME         Inferno__Sources__Inferno__Shaders__Blur__VariableGaussianBlur.metal@macosx:variableBlur 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Generation__LightGrid.metal@macosx:lightGrid tex1: 5459 bytes differ, first at 28: 5e385535 (Mac) vs 5f385535 (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Generation__Sinebow.metal@macosx:sinebow tex1: 5556 bytes differ, first at 0: ca27c221 (Mac) vs c927c221 (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__AnimatedGradientFill.metal@macosx:animatedGradientFill tex1: 786 bytes differ, first at 152: 5f2de531 (Mac) vs 5e2de531 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Bubble.metal@macosx:bubble 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Checkerboard.metal@macosx:checkerboard 
+NEAR         Inferno__Sources__Inferno__Shaders__Transformation__CircleWaveTransformation.metal@macosx:circleWave tex1: 8158 bytes differ, first at 1: 7e007c00 (Mac) vs fe007c00 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__ColorPlanes.metal@macosx:colorPlanes 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Emboss.metal@macosx:emboss 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__GradientFill.metal@macosx:gradientFill 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Infrared.metal@macosx:infrared 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Interlace.metal@macosx:interlace 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__InvertAlpha.metal@macosx:invertAlpha 
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Passthrough.metal@macosx:passthrough 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__RainbowNoise.metal@macosx:rainbowNoise tex1: 5440 bytes differ, first at 0: d4385a28 (Mac) vs cf38ce25 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__Recolor.metal@macosx:recolor 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__RelativeWave.metal@macosx:relativeWave buf3: 6422 bytes differ, first at 4: b984f83e (Mac) vs 0084f83e (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__Shimmer.metal@macosx:shimmer tex1: 207 bytes differ, first at 0: db3a3639 (Mac) vs dd3a3b39 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transformation__SimpleLoupe.metal@macosx:simpleLoupe 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__WarpingLoupe.metal@macosx:warpingLoupe tex1: 7 bytes differ, first at 32: 5639d239 (Mac) vs 5539d339 (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__Water.metal@macosx:water buf3: 2368 bytes differ, first at 24: 34a46140 (Mac) vs 32a46140 (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__Wave.metal@macosx:wave buf3: 180 bytes differ, first at 52: bf9096bf (Mac) vs be9096bf (Linux)
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transformation__WhiteNoise.metal@macosx:whiteNoise tex1: 4134 bytes differ, first at 0: b524b524 (Mac) vs b024b024 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Circle.metal@macosx:circleTransition 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__CircleWave.metal@macosx:circleWaveTransition 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Crosswarp.metal@macosx:crosswarpLTRTransition 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Crosswarp.metal@macosx:crosswarpRTLTransition 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Diamond.metal@macosx:diamondTransition 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__DiamondWave.metal@macosx:diamondWaveTransition 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transition__Genie.metal@macosx:genieTransition buf3: 8203 bytes differ, first at 16: d5c000c4 (Mac) vs d6c000c4 (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Pixellate.metal@macosx:pixellate 
+DIFFERENT    Inferno__Sources__Inferno__Shaders__Transition__Radial.metal@macosx:radialTransition tex1: 33 bytes differ, first at 8: f238732a (Mac) vs f8387b2a (Linux)
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Swirl.metal@macosx:swirl 
+SAME         Inferno__Sources__Inferno__Shaders__Transition__Wind.metal@macosx:windTransition 
+DIFFERENT    fx@macosx:fx_h16_fn buf1: 3575 bytes differ, first at 63490: 007e007e (Mac) vs 017e027e (Linux); buf10: 35321 bytes differ, first at 394: 60236323 (Mac) vs 5f236323 (Linux); buf11: 5863 bytes differ, first at 20106: 45274627 (Mac) vs 46274727 (Linux); buf2: 3575 bytes differ, first at 63490: 007e007e (Mac) vs 017e027e 
+SAME         fx@macosx:fx_h16_ops 
+DIFFERENT    fx@macosx:fx_f32_fn buf10: 1759 bytes differ, first at 16: aba676bf (Mac) vs aca676bf (Linux); buf12: 2690 bytes differ, first at 0: 6eda7f3f (Mac) vs 6fda7f3f (Linux); buf5: 2721 bytes differ, first at 16: cef385c0 (Mac) vs cff385c0 (Linux); buf6: 3179 bytes differ, first at 4: 743ec5bf (Mac) vs 753ec5bf (Linux); buf7
+project Forge: same 9, near 2, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project GPUImage3: same 67, near 8, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project Inferno: same 21, near 1, different 12, linux-error 0, mac-error 0, no-output 0, missing 0
+project MetalPetal: same 72, near 7, different 2, linux-error 0, mac-error 1, no-output 1, missing 0
+project fx: same 13, near 0, different 2, linux-error 0, mac-error 0, no-output 0, missing 0
+project fxb: same 7, near 0, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+project sample-metal: same 11, near 6, different 0, linux-error 0, mac-error 0, no-output 1, missing 0
+project state: same 35, near 1, different 0, linux-error 0, mac-error 0, no-output 0, missing 0
+gate611: 279 cases: same 235, near 25, different 16, linux-error 0, mac-error 1, no-output 2, missing 0

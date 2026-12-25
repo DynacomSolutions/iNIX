@@ -1,0 +1,18 @@
+# a1: ac.sh with psynch rw only (no EAGAIN mapping), TR=2
+rc=(not captured: ac.sh then took rc after mkdir) secs=181 car=no
+/* com.apple.actool.errors */
+<mac-home>/w666/sq-base/AppIcon.icon: error: Icon export exited with status 0, signal 13
+<mac-home>/w666/sq-base/AppIcon.icon: error: Failed to create a catalog from the Icon Studio document: <mac-home>/w666/sq-base/AppIcon.icon
+<mac-home>/w666/sq-base/AppIcon.icon: error: None of the input catalogs contained a matching stickers icon set, app icon set, or icon stack named  "AppIcon".
+/* com.apple.actool.compilation-results */
+<mac-home>/w671/out/a1/p.plist
+
+# actool's parent side of the pipe to ictool (trace of pid 965196, lines 118471-118474, 118552, 118562)
+[1001009] read_nocancel(396) 0x19 0x702400000 0x100000 0x40 lr 0x1803724a0
+[1055019] read_nocancel(396) 0x17 0x701234000 0x100000 0x40 lr 0x1803724a0
+[1001009]   -> errno 11
+[1055019]   -> errno 11
+[1055019] close(6) 0x19 0x0 0x7009a49d0 0x3026a3288 lr 0x3026a32a4
+[1000994] close(6) 0x17 0x0 0x7009a4880 0x3026a3288 lr 0x3026a32a4
+# Linux EAGAIN (11) was passed through as Darwin 11 = EDEADLK, so libdispatch treated the nonblocking read as a hard
+# error and closed both read ends; ictool then took SIGPIPE writing its result -> 'Icon export exited with status 0, signal 13'

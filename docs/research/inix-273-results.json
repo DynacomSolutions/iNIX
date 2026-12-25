@@ -1,0 +1,106 @@
+{
+  "row": "8.INIX-273/274",
+  "date": "2026-10-18",
+  "status": "all_four_platforms_valid",
+  "bundle": "dev.inix.throwaway",
+  "rounds": [
+    {
+      "round": 1,
+      "build": "417760",
+      "version": "1.0",
+      "platforms": {
+        "IOS": {
+          "upload_state": "COMPLETE",
+          "processing_state": "VALID",
+          "errors": []
+        },
+        "TV_OS": {
+          "upload_state": "FAILED",
+          "processing_state": null,
+          "errors": [
+            "90513 Missing Info.plist Key. Your app's Info.plist must contain the 'TVTopShelfImage.TVTopShelfPrimaryImageWide' key.",
+            "90513 Missing Info.plist Key. Your app's Info.plist must contain the 'CFBundleIcons.CFBundlePrimaryIcon' key."
+          ]
+        },
+        "VISION_OS": {
+          "upload_state": "FAILED",
+          "processing_state": null,
+          "errors": [
+            "90970 Missing Info.plist key. The App's Info.plist file is missing the CFBundleIcons.CFBundlePrimaryIcon key for the visionOS App Icon. Add the key with the icon name as the value."
+          ]
+        },
+        "MAC_OS": {
+          "upload_state": "FAILED",
+          "processing_state": null,
+          "errors": [
+            "90236 Missing required icon. The application bundle does not have an icon in ICNS format containing a 512pt x 512pt @2x image.",
+            "90230 Invalid product archive metadata. Error in keyPath [product-metadata.product-identifier].",
+            "90230 Invalid product archive metadata. Error in keyPath [product-metadata.product-version].",
+            "90264 Invalid product archive. The lowest minimum system version in the product definition property list, none, must equal the LSMinimumSystemVersion value, 27.0.",
+            "90270 Unsupported toolchain. Packages submitted to the App Store must be created either through Xcode, or using the productbuild tool.",
+            "90255 The installer package includes files that are only readable by the root user."
+          ]
+        }
+      }
+    },
+    {
+      "round": 2,
+      "build": "417776",
+      "version": "1.0",
+      "platforms": {
+        "TV_OS": {
+          "upload_state": "COMPLETE",
+          "processing_state": "VALID",
+          "errors": []
+        },
+        "VISION_OS": {
+          "upload_state": "COMPLETE",
+          "processing_state": "VALID",
+          "errors": [],
+          "note": "built with the IOS_APP_STORE-type profile"
+        },
+        "MAC_OS": {
+          "upload_state": "FAILED",
+          "processing_state": null,
+          "errors": [
+            "90229 Invalid product archive. Invalid or missing PackageInfo.",
+            "90270 Unsupported toolchain. Packages submitted to the App Store must be created either through Xcode, or using the productbuild tool.",
+            "90264 Invalid product archive. The lowest minimum system version in the product definition property list, none, must equal the LSMinimumSystemVersion value, 27.0."
+          ]
+        }
+      }
+    },
+    {
+      "round": 3,
+      "build": "417801",
+      "version": "1.0",
+      "note": "macOS package rebuilt to match Apple's productbuild output (docs/research/oracle/productbuild-component.txt); 90270 and the other round 2 errors did not recur.",
+      "platforms": {
+        "MAC_OS": {
+          "upload_state": "COMPLETE",
+          "processing_state": "VALID",
+          "errors": []
+        }
+      }
+    }
+  ],
+  "note": "All four platforms reached VALID in App Store Connect processing from Linux-built, Linux-signed artefacts. Out of scope and not done: App Review, TestFlight install, release. See docs/research/inix-273-asc-upload-all.md.",
+  "summary": {
+    "IOS": {
+      "build": "417760",
+      "processing_state": "VALID"
+    },
+    "TV_OS": {
+      "build": "417776",
+      "processing_state": "VALID"
+    },
+    "VISION_OS": {
+      "build": "417776",
+      "processing_state": "VALID"
+    },
+    "MAC_OS": {
+      "build": "417801",
+      "processing_state": "VALID"
+    }
+  }
+}

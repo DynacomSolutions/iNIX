@@ -1,0 +1,182 @@
+=====BEGIN probeA=====
+exit 0
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x105399850 'activating' 1 0 0 'com.apple.cfprefsd.daemon'
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x10539a0a0 'activating' 1 0 0 'com.apple.cfprefsd.agent'
+oslog i 0: EntitlementManager initialized |
+oslog i 0: MTLCounter API disabled. Enable with 'defaults write -g com.apple.re.showMTLCounterAPIStatistics 1' |
+softmtl: MTLCreateSystemDefaultDevice
+oslog i 1: %s():SCSession( id=%{public}ld, this=0x%{public}p option=%d) created, forUID=%{public}d mach_port_t=0x%{public}x. | 'SCSession' 0x64 0x10539e860 65538 501 15875
+oslog i 1: %s():SCSession( id=%{public}ld, this=0x%{public}p option=%d) created, forUID=%{public}d mach_port_t=0x%{public}x. | 'SCSession' 0x65 0x10539e9a0 65538 501 16131
+oslog i 1: %s():Instantiating server (coreservicesd based) SCSession, port=0x%{public}x serverOptions=0x%x. | 'connectToCoreServicesD' 15875 65538
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x894d90140 'activating' 1 0 0 'com.apple.tccd.system'
+oslog i 1: SEND: %d/%d %{public}s to %{public}s: request: %{public}s | 0 7 'synchronous' 'com.apple.tccd.system' 'msgID=4009.1, function=TCCAccessRequest, service=kTCCServiceListenEvent, '
+oslog i 1: RECV: synchronous reply %{public}s | '<dictionary: 0x895044100> { count = 6, transaction: 0, voucher = 0x0, contents =
+	"prompt_type" => <'
+oslog i 0: [%p] invalidated after the last release of the connection object | 0x894d90140
+oslog i 0: server port 0x%08x, session port 0x%08x | 13075 13075
+softmtl: MTLCopyAllDevices
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x894d90140 'activating' 1 0 0 'com.apple.analyticsd'
+oslog i 1: Daemon status changed from %d to %d | 0 1
+oslog i 0: Received configuration update from daemon (initial) |
+oslog i 0: MTLLibrary %s newLibraryWithURL %dms | '/System/Library/PrivateFrameworks/CoreRE.framework/Resources/default.metallib' 0
+oslog e 16: Could not locate file '%s.%s' in bundle. | 'default-binaryarchive' 'metallib'
+oslog i 0: API function cache initialized in %d | 1
+oslog i 0: DebugSettingsManager has been disabled and not initialized |
+oslog i 0: com.apple.re.enableSynchronousCommandQueue is %s | 'enabled'
+oslog i 0: Encoder Split: Logging Disabled. |
+oslog i 0: Vertex fetch functions compiled in %dms | 0
+oslog i 0: Function specialization completed for function %{public}s in %d | 'computeSDFGradient' 0
+oslog i 0: PSO compilation completed for compute pipeline %{public}s in %d | 'computeSDFGradient' 13
+oslog i 0: Compiling PSO RT %{public}s %s | 'name=computeSDFGradient tgsimotew=0 fc=' ''
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: MTLCopyAllDevices
+oslog i 0: ImportGraphicsResources: initializing with allowOutOfProcessImageDecode: can cause slower image loading and robustness issues. This setting should only be set by specific processes. |
+oslog i 0: NetworkSyncManager: initialized |
+oslog i 0: syncObjectStateHistoryBufferSize is: %u | 16
+oslog i 1: Registered sync object type %{private}s:%llu | 'NetworkEntityState' 0x0
+oslog i 0: %{public}s initialized networkd settings by reading plist directly | 'networkd_settings_read_from_file_locked'
+oslog i 0: %{public}s initialized networkd settings by reading plist directly | 'networkd_settings_read_from_file_locked'
+oslog i 0: TraceServer: Construct |
+oslog i 0: TraceServer: Collect trace data from initialzation: %d | 0
+oslog i 0: Using %{public}s for network serialization. | 'binary format'
+oslog i 0: [RE/Engine] [init] Creating AudioMultiSceneManager |
+oslog e 16: asset string '%s' parse failed: %s | 'engine:throttleGhosted.rematerial' 'Invalid asset path: Unknown asset type suffix 'engine:throttleGhosted.rematerial''
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: MTLCopyAllDevices
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+oslog e 16: Unable to create Surface Accelerator b/c of IOSurfaceAcceleratorCreate. Result is %s | 'unknown error'
+oslog i 0: Initialized RE Video Processor thread. |
+oslog i 0: RE Video Processor thread started. |
+oslog i 0: alloc and init: ImagePresentationTextureProcessorMetalSession (shaders: %d) | 0
+softmtl: MTLCreateSystemDefaultDevice
+softmtl: MTLCopyAllDevices
+oslog i 0: [ImagePresentationTextureProcessorMetalSession] init w/o loading bundle shader pipelines |
+oslog i 0: EnableUIShadow is %s. | 'disabled'
+oslog i 0: UISortingEnableCARESortingManagerV2 is now %s. | 'enabled'
+oslog i 0: UISortingEnableUISorterByFocusLevel is now %s. | 'disabled'
+oslog i 1: Sorting NormalThreshold: %f %frad (%fdeg) | 0x3f1a36e2e0000000 0x3f8cf73aa0000000 0x3fe9ee75576bd6c6
+oslog i 1: Sorting DistanceThreshold: %fm | 0x3f40624de0000000
+oslog i 1: Sorting DisplacementOrderingThreshold: %fm | 0x3f1a36e2e0000000
+oslog i 0: UISortingEnableEnableUISorterByCodirectionalGroupConfig is now %s. | 'enabled'
+softmtl: soft_active
+0   softmtl.dylib                       0x0000000104cca2e0 soft_active + 144
+1   CoreRE                              0x000000023e7690c8 _ZN2re16DisplayLinkClock15initDisplayLinkEv + 28
+2   CoreRE                              0x000000023e768fac _ZN2re16DisplayLinkClock4initEv + 44
+3   CoreRE                              0x000000023d81bb20 _ZN2re6Engine4initERKNS_19EngineConfigurationE + 27480
+4   CoreRE                              0x000000023eb64f4c REEngineInitWithConfiguration + 20
+5   RealityFoundation                   0x000000022c5281e4 $s10RealityKit8__EngineC13configurationA2C13ConfigurationV_tcfc + 376
+6   RealityFoundation                   0x000000022c3fb3a0 $s10RealityKit8__EngineC0A10FoundationE010makeSharedC0yA2C13ConfigurationVFZTf4nd_n + 448
+7   RealityFoundation                   0x000000022c88d3f0 $s10RealityKit16__ServiceLocatorC6sharedACvgZTf4d_g + 68
+8   RealityFoundation                   0x000000022c7883b8 $s10RealityKit6EntityC23asynchronousLoadOptions_WZ + 28
+9   libdispatch.dylib                   0x00000001805cc4b0 _dispatch_client_callout + 16
+10  libdispatch.dylib                   0x00000001805b5630 _dispatch_once_callout + 32
+11  RealityFoundation                   0x000000022c78463c $s10RealityKit6EntityC0A10FoundationE10contentsOf8withName7optionsAC0D03URLV_SSSgAC13__LoadOptionsVSgtYaKcfCTY0_ + 532
+oslog i 0: [%p] %{public}s connection: mach=%{bool}d listener=%{bool}d peer=%{bool}d name=%{public}s | 0x894d912c0 'activating' 1 0 0 'com.apple.coreservices.launchservicesd'
+oslog i 1: Registering for notification %s on default queue, to re-boostrap client connection. | 'com.apple.coreservices.launchservices.session.100024'
+oslog i 1: %x[%s]: First connection id %d mapped to ctx = %p | 0 'outside of RPC' 212531 0x895036480
+oslog i 0: New connection 0x%x %s | 212531 'main'
+softmtl: soft_set_cb
+0   softmtl.dylib                       0x0000000104cca630 soft_set_cb + 156
+1   CoreRE                              0x000000023e7690e4 _ZN2re16DisplayLinkClock15initDisplayLinkEv + 56
+2   CoreRE                              0x000000023e768fac _ZN2re16DisplayLinkClock4initEv + 44
+3   CoreRE                              0x000000023d81bb20 _ZN2re6Engine4initERKNS_19EngineConfigurationE + 27480
+4   CoreRE                              0x000000023eb64f4c REEngineInitWithConfiguration + 20
+5   RealityFoundation                   0x000000022c5281e4 $s10RealityKit8__EngineC13configurationA2C13ConfigurationV_tcfc + 376
+6   RealityFoundation                   0x000000022c3fb3a0 $s10RealityKit8__EngineC0A10FoundationE010makeSharedC0yA2C13ConfigurationVFZTf4nd_n + 448
+7   RealityFoundation                   0x000000022c88d3f0 $s10RealityKit16__ServiceLocatorC6sharedACvgZTf4d_g + 68
+8   RealityFoundation                   0x000000022c7883b8 $s10RealityKit6EntityC23asynchronousLoadOptions_WZ + 28
+9   libdispatch.dylib                   0x00000001805cc4b0 _dispatch_client_callout + 16
+10  libdispatch.dylib                   0x00000001805b5630 _dispatch_once_callout + 32
+11  RealityFoundation                   0x000000022c78463c $s10RealityKit6EntityC0A10FoundationE10contentsOf8withName7optionsAC0D03URLV_SSSgAC13__LoadOptionsVSgtYaKcfCTY0_ + 532
+softmtl: soft_setcur
+0   softmtl.dylib                       0x0000000104ccb1e8 soft_setcur + 152
+1   CoreRE                              0x000000023e7690fc _ZN2re16DisplayLinkClock15initDisplayLinkEv + 80
+2   CoreRE                              0x000000023e768fac _ZN2re16DisplayLinkClock4initEv + 44
+3   CoreRE                              0x000000023d81bb20 _ZN2re6Engine4initERKNS_19EngineConfigurationE + 27480
+4   CoreRE                              0x000000023eb64f4c REEngineInitWithConfiguration + 20
+5   RealityFoundation                   0x000000022c5281e4 $s10RealityKit8__EngineC13configurationA2C13ConfigurationV_tcfc + 376
+6   RealityFoundation                   0x000000022c3fb3a0 $s10RealityKit8__EngineC0A10FoundationE010makeSharedC0yA2C13ConfigurationVFZTf4nd_n + 448
+7   RealityFoundation                   0x000000022c88d3f0 $s10RealityKit16__ServiceLocatorC6sharedACvgZTf4d_g + 68
+8   RealityFoundation                   0x000000022c7883b8 $s10RealityKit6EntityC23asynchronousLoadOptions_WZ + 28
+9   libdispatch.dylib                   0x00000001805cc4b0 _dispatch_client_callout + 16
+10  libdispatch.dylib                   0x00000001805b5630 _dispatch_once_callout + 32
+11  RealityFoundation                   0x000000022c78463c $s10RealityKit6EntityC0A10FoundationE10contentsOf8withName7optionsAC0D03URLV_SSSgAC13__LoadOptionsVSgtYaKcfCTY0_ + 532
+oslog i 0: Refresh rate of main display: %f | 0x404e000000000000
+oslog i 1: %sStarted loading %s %s | '' 'asynchronous' 'Scene.usdz'
+oslog e 16: TBB Global TLS count is not == 1, instead it is: %d | 2
+oslog i 1: Starting live scene update phase 1
+ |
+oslog i 1: Updating root entity scale based on metersPerUnit: %f | 0x3ff0000000000000
+oslog i 1: Updating root entity orientation based on upAxis: %s | 'Y'
+oslog i 1: Updating entity with path: %s
+ | '/Root'
+oslog i 1: Created and parented new entity for prim path: %s
+ | '/Root'
+oslog i 0: enableAssetsHFLogs=%d. | 0
+oslog i 1: Updating entity transform |
+oslog i 1: Updating entity with path: %s
+ | '/Root/Ball'
+oslog i 1: Created and parented new entity for prim path: %s
+ | '/Root/Ball'
+oslog i 1: Updating entity transform |
+oslog i 1: Phase 1 complete -> loadAssets() -- updating synchronous: %s
+ | 'NO'
+oslog i 0: AssetLoadTracker::loadAssets -- asset count = %zu
+ | 0x2
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0x27c745081bf7b145 '2866335588975882565 Material (MemoryAsset)asset0.compiledmaterial' 1 0
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0xb0bcdca60dadf6c '795956028253069164 Mesh (PrimitiveSphere)0.080000/64;' 1 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0xb0bcdca60dadf6c '795956028253069164 Mesh (PrimitiveSphere)0.080000/64;' 'succeeded'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '81'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '115'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '4'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '1'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '81'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '115'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '4'
+oslog i 0: Reading JSON number as string "%s" in Number/String Compatibility Mode | '1'
+oslog i 0: PBR-to-Surface Shader runtime conversion is %s. | 'disabled'
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0x27c745081bf7b145 '2866335588975882565 Material (MemoryAsset)asset0.compiledmaterial' 'succeeded'
+oslog i 0: AssetLoadTracker::complete - onComplete
+ |
+oslog i 1: Starting live scene update phase 2
+ |
+oslog i 1: Ending live scene update
+ |
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0x27c745081bf7b145 '/Root/Ball (2866335588975882565 Material (MemoryAsset)asset0.compiledmaterial)' 1 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0x27c745081bf7b145 '/Root/Ball (2866335588975882565 Material (MemoryAsset)asset0.compiledmaterial)' 'succeeded'
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0x29bb81b00
+oslog i 1: %sFinished loading %s %s in %fs | '' 'asynchronous' 'Scene.usdz' 0x3fc16efd438d1d8a
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0xac49114fbc419656
+oslog i 0: %{public}s | '{"async":true,"duration":0.2771110534667969,"functionName":"entity\/init(contentsOf:withName:)-async'
+oslog i 0: EnableTransformService is %s | 'TRUE'
+oslog i 1: %sStarted loading %s %s | '' 'asynchronous' 'Scene.reality'
+oslog i 0: AssetLoadRequest started loading first asset with id %llu (%s). m_shouldWaitForPeers = %u, m_shouldBlockECSUpdatesUntilCompleted = %u | 0xe3913f90ee0de22 '1024872350620900898 Scene (RealityFileAsset)URL/file://<runner-workspace>' 1 0
+oslog i 0: useSnapshotOPACK=%d. | 0
+oslog i 0: AssetLoadRequest with first assetId %llu (%s) %s loading. | 0xe3913f90ee0de22 '1024872350620900898 Scene (RealityFileAsset)URL/file://<runner-workspace>' 'succeeded'
+oslog e 16: Failed to set dependencies on asset %llu because NetworkAssetManager does not have an asset entity for that id. | 0xe3913f90ee0de22
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0x29bb81b00
+oslog i 1: %sFinished loading %s %s in %fs | '' 'asynchronous' 'Scene.reality' 0x3f94dc981beb1811
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0xac49114fbc419656
+oslog i 0: %{public}s | '{"async":true,"duration":0.02054595947265625,"functionName":"entity\/init(contentsOf:withName:)-asyn'
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0xac6d114fbc419556
+oslog i 0: %{public}s | '{"assetType":"Scene","fileSize":577,"functionName":"entity\/init(contentsOf:withName:)-async","loadT'
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0xac6d114fbc419556
+oslog i 0: %{public}s | '{"assetType":"Material","fileSize":306,"functionName":"entity\/init(contentsOf:withName:)-async","lo'
+oslog i 1: Dropping "%@" as it isn't used in any transform (not in the config or budgeted?) | 0xac6d114fbc419556
+oslog i 0: %{public}s | '{"assetType":"Mesh","fileSize":317861,"functionName":"entity\/init(contentsOf:withName:)-async","loa'
+oslog i 0: Entering exit handler. |
+oslog i 0: Queueing exit procedure onto XPC queue. Any further messages sent will be discarded. activeSendTransactions=%d | 0
+oslog i 0: Cancelling XPC connection. Any further reply handler invocations will not retry messages |
+oslog i 0: [%p] invalidated because the current process cancelled the connection by calling xpc_connection_cancel() | 0x894d90140
+oslog i 0: Exiting exit handler. |
+=== load out/Scene.usdz
+ [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+=== load out/Scene.reality
+Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+  Root [Entity] model=false extents=SIMD3<Float>(0.16, 0.16, 0.16)
+    Ball [ModelEntity] model=true extents=SIMD3<Float>(0.16, 0.16, 0.16)
+
+=====END probeA=====

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/ingest-request-v1.schema.json",
+  "title": "iNIX ingest stage request, version 1",
+  "description": "Read an .xcodeproj or .xcworkspace into an xcodeproj-plan-v1 JSON plan (scripts/xcodeproj-ingest/ingest.py). Relative paths resolve against the request file's directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "project",
+    "out"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ingest-request-v1"
+    },
+    "backend": {
+      "enum": [
+        "linux",
+        "macos-ssh"
+      ],
+      "description": "Stage backend; absent means linux. macos-ssh is frozen and refused by every stage (exit 2)."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "out": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sdks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    }
+  }
+}

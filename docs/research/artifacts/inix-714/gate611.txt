@@ -1,0 +1,39 @@
+SAME         fx714@macosx:fx_off_l 
+SAME         fx714@macosx:fx_off_n 
+DIFFERENT    fx714@macosx:fx_off_h buf0: 2871 bytes differ, first at 0: af83fad0 (Mac) vs 0080fad0 (Linux)
+SAME         fx714@macosx:fx_gather 
+DIFFERENT    fx714@macosx:fx_gather_h buf0: 902 bytes differ, first at 10: aa00111f (Mac) vs 0000111f (Linux)
+SAME         fx714@macosx:fx_consts 
+SAME         fx714@macosx:fx_fc 
+SAME         fx714@macosx:fx_off_dyn 
+SAME         fx714@macosx:fx_gather_dyn 
+SAME         fx714@macosx:fx_fc_slot 
+SAME         fx714@macosx:fx_smp_edge_lin_mipn 
+SAME         fx714@macosx:fx_smp_edge_near_mipn 
+SAME         fx714@macosx:fx_smp_mirror_lin_mipn 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipl 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipn 
+SAME         fx714@macosx:fx_smp_repeat_near_mipn 
+SAME         fx714@macosx:fx_smp_repeat_lin 
+SAME         fx714@macosx:fx_smp_edge_lin_mipl 
+SAME         fx714@macosx:fx_smp_edge_lin_mipl_a16 
+SAME         fx714@macosx:fx_smp_repeat_lin_mipl_a8 
+SAME         fx714@macosx:fx_smp_zero_lin_mipn 
+SAME         fx714@macosx:fx_smp_mirror_near 
+DIFFERENT    fx714@macosx:fx_smp_bicubic buf0: 14576 bytes differ, first at 0: 5858b83e (Mac) vs b2d5373f (Linux)
+DIFFERENT    fx714@macosx:fx_smp_bicubic_px buf0: 14666 bytes differ, first at 0: 3f3f7f3f (Mac) vs a86bbd3d (Linux)
+MAC-ERROR    fx714@macosx:fx_lod Error Domain=CompilerError Code=2 "Compilation failed" UserInfo={NSLocalizedDescription=Compilation failed}
+DIFFERENT    fx714@macosx:fx_lod_h buf0: 4237 bytes differ, first at 0: d55c44f1 (Mac) vs c95c4bf1 (Linux)
+SAME         fx714@macosx:fx_lod_q 
+DIFFERENT    fx714@macosx:fx_cube buf0: 18178 bytes differ, first at 0: fefd9d3e (Mac) vs 7dfd9d3e (Linux)
+DIFFERENT    fx714@macosx:fx_cube_n buf0: 482 bytes differ, first at 2: 46fdd8bd (Mac) vs 00fed8bd (Linux)
+DIFFERENT    fx714@macosx:fx_cube_a buf0: 4473 bytes differ, first at 1: 7e936e64 (Mac) vs fedf6e1f (Linux)
+SAME         fx714@macosx:fx_1d 
+SAME         fx714@macosx:fx_int 
+SAME         fx714@macosx:fx_int16 
+NO-OUTPUT    fx714@macosx:fx_dsmp 
+NO-OUTPUT    fx714@macosx:fx_dcmp 
+NO-OUTPUT    fx714@macosx:fx_dgather 
+NO-OUTPUT    fx714@macosx:fx_darr 
+project fx714: same 24, near 0, different 8, linux-error 0, mac-error 1, no-output 4, missing 0
+gate611: 37 cases: same 24, near 0, different 8, linux-error 0, mac-error 1, no-output 4, missing 0

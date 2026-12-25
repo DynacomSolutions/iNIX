@@ -1,0 +1,26 @@
+host x86_64 qemu qemu-aarch64 version 11.1.3
+=== rewritten rc=0
+  out trap686 regs: getpid returns in x0, carry clear, x1-x17 and x19-x30 kept
+  out trap686 errno: close(-1) gives EBADF with carry set
+  out trap686 tsd: mrs TPIDRRO_EL0 reads the base the platform call set
+  out trap686 cpu: mrs TPIDR_EL0 reads 0
+  out trap686 indirect: syscall(2) reaches getpid
+  out trap686 ok
+=== dxtrap rc=0
+  out trap686 regs: getpid returns in x0, carry clear, x1-x17 and x19-x30 kept
+  out trap686 errno: close(-1) gives EBADF with carry set
+  out trap686 tsd: mrs TPIDRRO_EL0 reads the base the platform call set
+  out trap686 cpu: mrs TPIDR_EL0 reads 0
+  out trap686 indirect: syscall(2) reaches getpid
+  out trap686 ok
+  err dxtrap: registered trampoline 0x500000037390 image 0x500000000000-0x5000000a580c vdso 0x7fb83f631000-0x7fb83f632000
+  err dxtrap: 11 Darwin svc, 3 mrs fixed after, 0 mrs replaced at a block end
+=== dxtrap-1insn rc=0
+  out trap686 regs: getpid returns in x0, carry clear, x1-x17 and x19-x30 kept
+  out trap686 errno: close(-1) gives EBADF with carry set
+  out trap686 tsd: mrs TPIDRRO_EL0 reads the base the platform call set
+  out trap686 cpu: mrs TPIDR_EL0 reads 0
+  out trap686 indirect: syscall(2) reaches getpid
+  out trap686 ok
+  err dxtrap: registered trampoline 0x500000037390 image 0x500000000000-0x5000000a580c vdso 0x7f6cc1e3b000-0x7f6cc1e3c000
+  err dxtrap: 11 Darwin svc, 0 mrs fixed after, 3 mrs replaced at a block end

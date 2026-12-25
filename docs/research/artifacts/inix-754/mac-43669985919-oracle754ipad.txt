@@ -1,0 +1,1150 @@
+=== INIX-754 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Build version 27A266a
+arm64
+=== INIX-754 BUILD
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.yiHt8pq3BG/simprobe: replacing existing signature
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.yiHt8pq3BG/idiom: replacing existing signature
+-rwxr-xr-x  1 admin  staff  69168 Nov 14 19:01 /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.yiHt8pq3BG/idiom
+-rwxr-xr-x  1 admin  staff  52016 Nov 14 19:01 /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.yiHt8pq3BG/simprobe
+=== INIX-754 DEVICETYPES
+--- devicetype iPad Pro (12.9-inch) (4th generation)
+[
+  {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-",
+    "maxRuntimeVersion": 4294967295,
+    "maxRuntimeVersionString": "65535.255.255",
+    "minRuntimeVersion": 852992,
+    "minRuntimeVersionString": "13.4.0",
+    "modelIdentifier": "iPad8,12",
+    "name": "iPad Pro (12.9-inch) (4th generation)",
+    "productFamily": "iPad"
+  }
+]
+bundle /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype
+DTFILE ./Contents/Info.plist 947
+DTFILE ./Contents/MacOS/iPad Pro (12.9-inch) (4th generation) 35280
+DTFILE ./Contents/Resources/BC6B4A41-D24A-4850-B94A-B1C8D3AD62A5.pdf 4047
+DTFILE ./Contents/Resources/capabilities.plist 3516
+DTFILE ./Contents/Resources/en.lproj/InfoPlist.strings 42
+DTFILE ./Contents/Resources/profile.plist 958
+DTFILE ./Contents/_CodeSignature/CodeResources 3555
+DTFILE ./Contents/version.plist 468
+--- iPad Pro (12.9-inch) (4th generation) profile.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chromeIdentifier</key>
+	<string>com.apple.dt.devicekit.chrome.tablet2</string>
+	<key>createByDefaultForRuntimeVersions</key>
+	<dict>
+		<key>versionMax</key>
+		<string>14.4.99</string>
+		<key>versionMin</key>
+		<string>13.4</string>
+	</dict>
+	<key>environment</key>
+	<dict>
+		<key>SIMULATOR_LEGACY_ASSET_SUFFIX</key>
+		<string>ipad</string>
+	</dict>
+	<key>framebufferMask</key>
+	<string>BC6B4A41-D24A-4850-B94A-B1C8D3AD62A5</string>
+	<key>minRuntimeVersion</key>
+	<string>13.4</string>
+	<key>modelIdentifier</key>
+	<string>iPad8,12</string>
+	<key>productClass</key>
+	<string>J420</string>
+	<key>representedModelIdentifiers</key>
+	<array>
+		<string>iPad8,11</string>
+		<string>iPad8,12</string>
+	</array>
+	<key>springBoardConfigName</key>
+	<string>iPadSimulatorHiDPI</string>
+	<key>supportedArchs</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>supportedFeatures</key>
+	<dict>
+		<key>com.apple.display.integrated</key>
+		<true/>
+		<key>com.apple.display.supports-external</key>
+		<true/>
+		<key>com.apple.hid.keyboard</key>
+		<true/>
+		<key>com.apple.hid.touch-screen</key>
+		<true/>
+		<key>com.apple.pearl-id</key>
+		<true/>
+	</dict>
+	<key>supportedFeaturesConditionalOnRuntime</key>
+	<dict>
+		<key>com.apple.deviceIdentity</key>
+		<true/>
+		<key>com.apple.hid.applepay.authorize</key>
+		<true/>
+		<key>com.apple.hid.pointer.system</key>
+		<true/>
+	</dict>
+	<key>supportedProductFamilyIDs</key>
+	<array>
+		<integer>2</integer>
+		<integer>1</integer>
+	</array>
+</dict>
+</plist>
+--- iPad Pro (12.9-inch) (4th generation) capabilities.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>capabilities</key>
+	<dict>
+		<key>720p</key>
+		<true/>
+		<key>ASTC</key>
+		<true/>
+		<key>ArtworkTraits</key>
+		<dict>
+			<key>ArtworkDeviceIdiom</key>
+			<string>pad</string>
+			<key>ArtworkDeviceProductDescription</key>
+			<string>iPad Pro (12.9-inch) (4th generation)</string>
+			<key>ArtworkDeviceScaleFactor</key>
+			<real>2</real>
+			<key>ArtworkDeviceSubType</key>
+			<integer>2732</integer>
+			<key>ArtworkDisplayGamut</key>
+			<string>P3</string>
+			<key>ArtworkDynamicDisplayMode</key>
+			<string>0</string>
+			<key>CompatibleDeviceFallback</key>
+			<string>iPad8,7</string>
+			<key>DevicePerformanceMemoryClass</key>
+			<integer>6</integer>
+			<key>GraphicsFeatureSetClass</key>
+			<string>APPLE5</string>
+			<key>GraphicsFeatureSetFallbacks</key>
+			<string>APPLE4:APPLE3:APPLE3v1:APPLE2:APPLE1:GLES2,0</string>
+		</dict>
+		<key>DeviceCornerRadius</key>
+		<real>18</real>
+		<key>DeviceSupports3DImagery</key>
+		<true/>
+		<key>DeviceSupports3DMaps</key>
+		<true/>
+		<key>DeviceSupportsAdaptiveMapsUI</key>
+		<true/>
+		<key>DeviceSupportsHiResBuildings</key>
+		<true/>
+		<key>DeviceSupportsSingleDisplayEnhancedMultitasking</key>
+		<true/>
+		<key>FloatingLiveAppOverlay</key>
+		<true/>
+		<key>GPSCapability</key>
+		<true/>
+		<key>HEVCDecoder10bitSupported</key>
+		<true/>
+		<key>HEVCDecoder12bitSupported</key>
+		<true/>
+		<key>HEVCDecoder8bitSupported</key>
+		<true/>
+		<key>HEVCEncodingCapability</key>
+		<true/>
+		<key>HasThinBezel</key>
+		<true/>
+		<key>HomeButtonType</key>
+		<integer>2</integer>
+		<key>MLEHW</key>
+		<false/>
+		<key>ModelNumber</key>
+		<string>A2069</string>
+		<key>PiPOverlay</key>
+		<true/>
+		<key>PiPPinned</key>
+		<true/>
+		<key>RegulatoryModelNumber</key>
+		<string>A2069</string>
+		<key>ScreenDimensionsCapability</key>
+		<dict>
+			<key>main-screen-class</key>
+			<integer>11</integer>
+			<key>main-screen-height</key>
+			<integer>2732</integer>
+			<key>main-screen-orientation</key>
+			<real>1.5707963705062866</real>
+			<key>main-screen-pitch</key>
+			<integer>264</integer>
+			<key>main-screen-scale</key>
+			<real>2</real>
+			<key>main-screen-width</key>
+			<integer>2048</integer>
+		</dict>
+		<key>accelerometer</key>
+		<true/>
+		<key>accessibility</key>
+		<true/>
+		<key>applicationInstallation</key>
+		<true/>
+		<key>arm64</key>
+		<true/>
+		<key>armv6</key>
+		<true/>
+		<key>armv7</key>
+		<true/>
+		<key>armv7s</key>
+		<true/>
+		<key>bluetooth</key>
+		<true/>
+		<key>contains-cellular-radio</key>
+		<true/>
+		<key>device-name</key>
+		<string>iPad Simulator</string>
+		<key>displayGamut</key>
+		<string>P3</string>
+		<key>displayport</key>
+		<true/>
+		<key>displays</key>
+		<array>
+			<dict>
+				<key>chromeIdentifier</key>
+				<string>com.apple.dt.devicekit.chrome.tablet2</string>
+				<key>colorspace</key>
+				<string>P3</string>
+				<key>cornerRadiusLL</key>
+				<real>18</real>
+				<key>cornerRadiusLR</key>
+				<real>18</real>
+				<key>cornerRadiusUL</key>
+				<real>18</real>
+				<key>cornerRadiusUR</key>
+				<real>18</real>
+				<key>deviceName</key>
+				<string>primary</string>
+				<key>displayName</key>
+				<string>LCD</string>
+				<key>displayType</key>
+				<string>integrated</string>
+				<key>framebufferMaskIdentifier</key>
+				<string>BC6B4A41-D24A-4850-B94A-B1C8D3AD62A5</string>
+				<key>hasDigitizer</key>
+				<true/>
+				<key>hdpi</key>
+				<real>264</real>
+				<key>height</key>
+				<integer>2732</integer>
+				<key>nativeOrientation</key>
+				<integer>270</integer>
+				<key>nativeRotation</key>
+				<integer>270</integer>
+				<key>powerState</key>
+				<integer>1</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>scale</key>
+				<real>2</real>
+				<key>screenID</key>
+				<integer>1</integer>
+				<key>vdpi</key>
+				<real>264</real>
+				<key>width</key>
+				<integer>2048</integer>
+			</dict>
+			<dict>
+				<key>colorspace</key>
+				<string>sRGB</string>
+				<key>deviceName</key>
+				<string>external-0</string>
+				<key>displayName</key>
+				<string>TVOut</string>
+				<key>displayType</key>
+				<string>tvOut</string>
+				<key>hasDigitizer</key>
+				<false/>
+				<key>hdpi</key>
+				<real>72</real>
+				<key>height</key>
+				<integer>480</integer>
+				<key>powerState</key>
+				<integer>0</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>scale</key>
+				<real>1</real>
+				<key>screenID</key>
+				<integer>2</integer>
+				<key>vdpi</key>
+				<real>72</real>
+				<key>width</key>
+				<integer>720</integer>
+			</dict>
+		</array>
+		<key>encrypted-data-partition</key>
+		<true/>
+		<key>full-6</key>
+		<true/>
+		<key>gamekit</key>
+		<true/>
+		<key>gas-gauge-battery</key>
+		<true/>
+		<key>graphicsClass</key>
+		<integer>3</integer>
+		<key>graphicsFeatureSetClass</key>
+		<string>APPLE5</string>
+		<key>graphicsFeatureSetFallbacks</key>
+		<string>APPLE4:APPLE3:APPLE3v1:APPLE2:APPLE1:GLES2,0</string>
+		<key>hide-non-default-apps</key>
+		<true/>
+		<key>hidpi</key>
+		<true/>
+		<key>homescreen-wallpaper</key>
+		<true/>
+		<key>idiom</key>
+		<string>pad</string>
+		<key>international-settings</key>
+		<true/>
+		<key>ipad</key>
+		<true/>
+		<key>load-thumbnails-while-scrolling</key>
+		<true/>
+		<key>location-services</key>
+		<true/>
+		<key>magnetometer</key>
+		<true/>
+		<key>marketing-name</key>
+		<string>iPad Pro (12.9-inch) (4th generation)</string>
+		<key>memoryClass</key>
+		<integer>6</integer>
+		<key>metal</key>
+		<true/>
+		<key>microphone</key>
+		<true/>
+		<key>modelIdentifier</key>
+		<string>iPad8,12</string>
+		<key>multitasking</key>
+		<true/>
+		<key>opengles-1</key>
+		<true/>
+		<key>opengles-2</key>
+		<true/>
+		<key>pearl-id</key>
+		<true/>
+		<key>peer-peer</key>
+		<true/>
+		<key>ringer-switch</key>
+		<false/>
+		<key>screenrecorder</key>
+		<true/>
+		<key>sms</key>
+		<false/>
+		<key>software-dimming-alpha</key>
+		<integer>0</integer>
+		<key>stand-alone-contacts</key>
+		<true/>
+		<key>subtype</key>
+		<integer>2732</integer>
+		<key>telephony</key>
+		<false/>
+		<key>touch-id</key>
+		<false/>
+		<key>unified-ipod</key>
+		<false/>
+		<key>watch-companion</key>
+		<false/>
+		<key>wifi</key>
+		<true/>
+	</dict>
+	<key>iconState</key>
+	<dict>
+		<key>buttonBar</key>
+		<array>
+			<string>com.apple.mobilesafari</string>
+			<string>com.apple.mobilemail</string>
+			<string>com.apple.mobileslideshow</string>
+			<string>com.apple.Music</string>
+		</array>
+		<key>iconLists</key>
+		<array>
+			<array>
+				<string>com.apple.MobileSMS</string>
+				<string>com.apple.mobilecal</string>
+				<string>com.apple.mobilenotes</string>
+				<string>com.apple.reminders</string>
+				<string>com.apple.Maps</string>
+				<string>com.apple.youtube</string>
+				<string>com.apple.videos</string>
+				<string>com.apple.MobileAddressBook</string>
+				<string>com.apple.gamecenter</string>
+				<string>com.apple.MobileStore</string>
+				<string>com.apple.AppStore</string>
+				<dict>
+					<key>displayName</key>
+					<string>Newsstand</string>
+					<key>iconLists</key>
+					<array>
+						<array/>
+					</array>
+					<key>listType</key>
+					<string>newsstand</string>
+				</dict>
+				<string>com.apple.Preferences</string>
+			</array>
+		</array>
+	</dict>
+</dict>
+</plist>
+--- devicetype iPhone 17 Pro
+[
+  {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+    "maxRuntimeVersion": 4294967295,
+    "maxRuntimeVersionString": "65535.255.255",
+    "minRuntimeVersion": 1703936,
+    "minRuntimeVersionString": "26.0.0",
+    "modelIdentifier": "iPhone18,1",
+    "name": "iPhone 17 Pro",
+    "productFamily": "iPhone"
+  }
+]
+bundle /Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPhone 17 Pro.simdevicetype
+DTFILE ./Contents/Info.plist 897
+DTFILE ./Contents/MacOS/iPhone 17 Pro 35168
+DTFILE ./Contents/Resources/4E5532ED-1470-47D1-BDF4-7AA90C26957A.pdf 4276
+DTFILE ./Contents/Resources/capabilities.plist 4870
+DTFILE ./Contents/Resources/en.lproj/InfoPlist.strings 42
+DTFILE ./Contents/Resources/profile.plist 1349
+DTFILE ./Contents/Resources/sensor_bar_class_04.pdf 808
+DTFILE ./Contents/_CodeSignature/CodeResources 3807
+DTFILE ./Contents/version.plist 468
+--- iPhone 17 Pro profile.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>chromeIdentifier</key>
+	<string>com.apple.dt.devicekit.chrome.phone11</string>
+	<key>createByDefaultForRuntimeVersions</key>
+	<dict>
+		<key>versionMax</key>
+		<string>26.99</string>
+		<key>versionMin</key>
+		<string>26.0</string>
+	</dict>
+	<key>environment</key>
+	<dict>
+		<key>SIMULATOR_LEGACY_ASSET_SUFFIX</key>
+		<string>iphone</string>
+	</dict>
+	<key>framebufferMask</key>
+	<string>4E5532ED-1470-47D1-BDF4-7AA90C26957A</string>
+	<key>minRuntimeVersion</key>
+	<string>26.0</string>
+	<key>modelIdentifier</key>
+	<string>iPhone18,1</string>
+	<key>pairByDefaultForRuntimeVersions</key>
+	<dict>
+		<key>versionMax</key>
+		<string>26.99</string>
+		<key>versionMin</key>
+		<string>26.0</string>
+	</dict>
+	<key>productClass</key>
+	<string>V53</string>
+	<key>representedModelIdentifiers</key>
+	<array>
+		<string>iPhone18,1</string>
+	</array>
+	<key>sensorBarImage</key>
+	<string>sensor_bar_class_04</string>
+	<key>springBoardConfigName</key>
+	<string>iPhone4Simulator</string>
+	<key>supportedArchs</key>
+	<array>
+		<string>arm64</string>
+		<string>x86_64</string>
+	</array>
+	<key>supportedFeatures</key>
+	<dict>
+		<key>com.apple.display.aot</key>
+		<true/>
+		<key>com.apple.display.integrated</key>
+		<true/>
+		<key>com.apple.display.supports-external</key>
+		<true/>
+		<key>com.apple.hid.keyboard</key>
+		<true/>
+		<key>com.apple.hid.staccato</key>
+		<true/>
+		<key>com.apple.hid.touch-screen</key>
+		<true/>
+		<key>com.apple.pearl-id</key>
+		<true/>
+	</dict>
+	<key>supportedFeaturesConditionalOnRuntime</key>
+	<dict>
+		<key>com.apple.CoreSimulator.display.resizableScene</key>
+		<true/>
+		<key>com.apple.CoreSimulator.pairing</key>
+		<true/>
+		<key>com.apple.carplay</key>
+		<true/>
+		<key>com.apple.deviceIdentity</key>
+		<true/>
+		<key>com.apple.display.ambient-overlay</key>
+		<true/>
+		<key>com.apple.hid.applepay.authorize</key>
+		<true/>
+		<key>com.apple.location.nearby-interaction</key>
+		<true/>
+		<key>com.apple.watch.pairing.companion</key>
+		<true/>
+		<key>com.apple.watch.pairing.qws</key>
+		<true/>
+	</dict>
+	<key>supportedProductFamilyIDs</key>
+	<array>
+		<integer>1</integer>
+	</array>
+</dict>
+</plist>
+--- iPhone 17 Pro capabilities.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>capabilities</key>
+	<dict>
+		<key>720p</key>
+		<true/>
+		<key>ASTC</key>
+		<true/>
+		<key>ArtworkTraits</key>
+		<dict>
+			<key>ArtworkDeviceIdiom</key>
+			<string>phone</string>
+			<key>ArtworkDeviceProductDescription</key>
+			<string>iPhone 17 Pro</string>
+			<key>ArtworkDeviceScaleFactor</key>
+			<real>3</real>
+			<key>ArtworkDeviceSubType</key>
+			<integer>2622</integer>
+			<key>ArtworkDisplayGamut</key>
+			<string>P3</string>
+			<key>ArtworkDynamicDisplayMode</key>
+			<string>0</string>
+			<key>CompatibleDeviceFallback</key>
+			<string>iPhone17,1</string>
+			<key>DevicePerformanceMemoryClass</key>
+			<integer>12</integer>
+			<key>GraphicsFeatureSetClass</key>
+			<string>APPLE10</string>
+			<key>GraphicsFeatureSetFallbacks</key>
+			<string>APPLE9:APPLE8:APPLE7:APPLE6:APPLE5:APPLE4:APPLE3:APPLE3v1:APPLE2:APPLE1:GLES2,0</string>
+		</dict>
+		<key>DeviceCornerRadius</key>
+		<real>62</real>
+		<key>DeviceSupports3DImagery</key>
+		<true/>
+		<key>DeviceSupports3DMaps</key>
+		<true/>
+		<key>DeviceSupportsAdaptiveMapsUI</key>
+		<true/>
+		<key>DeviceSupportsAdvancedMapRendering</key>
+		<true/>
+		<key>DeviceSupportsDynamicIsland</key>
+		<true/>
+		<key>DeviceSupportsElton</key>
+		<false/>
+		<key>DeviceSupportsEnhancedMultitasking</key>
+		<false/>
+		<key>DeviceSupportsHiResBuildings</key>
+		<true/>
+		<key>DeviceSupportsSingleDisplayEnhancedMultitasking</key>
+		<false/>
+		<key>FloatingLiveAppOverlay</key>
+		<false/>
+		<key>GPSCapability</key>
+		<true/>
+		<key>HEVCDecoder10bitSupported</key>
+		<true/>
+		<key>HEVCDecoder12bitSupported</key>
+		<true/>
+		<key>HEVCDecoder8bitSupported</key>
+		<true/>
+		<key>HEVCEncodingCapability</key>
+		<true/>
+		<key>HasThinBezel</key>
+		<true/>
+		<key>HomeButtonType</key>
+		<integer>2</integer>
+		<key>IsLargeFormatPhone</key>
+		<true/>
+		<key>MLEHW</key>
+		<false/>
+		<key>MainScreenClass</key>
+		<integer>18</integer>
+		<key>ModelNumber</key>
+		<string>A3256</string>
+		<key>OysterCapability</key>
+		<false/>
+		<key>PiPOverlay</key>
+		<false/>
+		<key>PiPPinned</key>
+		<false/>
+		<key>RegulatoryModelNumber</key>
+		<string>A3256</string>
+		<key>RingerButtonCapability</key>
+		<true/>
+		<key>ScreenDimensionsCapability</key>
+		<dict>
+			<key>main-screen-class</key>
+			<integer>36</integer>
+			<key>main-screen-height</key>
+			<integer>2622</integer>
+			<key>main-screen-orientation</key>
+			<real>0.0</real>
+			<key>main-screen-pitch</key>
+			<integer>460</integer>
+			<key>main-screen-scale</key>
+			<real>3</real>
+			<key>main-screen-width</key>
+			<integer>1206</integer>
+		</dict>
+		<key>SupportsForceTouch</key>
+		<false/>
+		<key>ThinningProductType</key>
+		<string>iPhone18,1</string>
+		<key>accelerometer</key>
+		<true/>
+		<key>accessibility</key>
+		<true/>
+		<key>always-on-time</key>
+		<true/>
+		<key>applicationInstallation</key>
+		<true/>
+		<key>arm64</key>
+		<true/>
+		<key>armv6</key>
+		<true/>
+		<key>armv7</key>
+		<true/>
+		<key>armv7s</key>
+		<true/>
+		<key>bluetooth</key>
+		<true/>
+		<key>bluetooth-le</key>
+		<true/>
+		<key>cellular-data</key>
+		<true/>
+		<key>contains-cellular-radio</key>
+		<true/>
+		<key>device-name</key>
+		<string>iPhone Simulator</string>
+		<key>displayGamut</key>
+		<string>P3</string>
+		<key>displayport</key>
+		<true/>
+		<key>displays</key>
+		<array>
+			<dict>
+				<key>chromeIdentifier</key>
+				<string>com.apple.dt.devicekit.chrome.phone11</string>
+				<key>colorspace</key>
+				<string>P3</string>
+				<key>cornerRadiusLL</key>
+				<real>62</real>
+				<key>cornerRadiusLR</key>
+				<real>62</real>
+				<key>cornerRadiusUL</key>
+				<real>62</real>
+				<key>cornerRadiusUR</key>
+				<real>62</real>
+				<key>deviceName</key>
+				<string>primary</string>
+				<key>displayName</key>
+				<string>LCD</string>
+				<key>displayType</key>
+				<string>integrated</string>
+				<key>framebufferMaskIdentifier</key>
+				<string>4E5532ED-1470-47D1-BDF4-7AA90C26957A</string>
+				<key>hasDigitizer</key>
+				<true/>
+				<key>hdpi</key>
+				<real>460</real>
+				<key>height</key>
+				<integer>2622</integer>
+				<key>nativeOrientation</key>
+				<integer>0</integer>
+				<key>nativeRotation</key>
+				<integer>0</integer>
+				<key>powerState</key>
+				<integer>1</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>scale</key>
+				<real>3</real>
+				<key>screenID</key>
+				<integer>1</integer>
+				<key>vdpi</key>
+				<real>460</real>
+				<key>width</key>
+				<integer>1206</integer>
+			</dict>
+			<dict>
+				<key>colorspace</key>
+				<string>sRGB</string>
+				<key>deviceName</key>
+				<string>external-0</string>
+				<key>displayName</key>
+				<string>TVOut</string>
+				<key>displayType</key>
+				<string>tvOut</string>
+				<key>hasDigitizer</key>
+				<false/>
+				<key>hdpi</key>
+				<real>72</real>
+				<key>height</key>
+				<integer>480</integer>
+				<key>powerState</key>
+				<integer>0</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>scale</key>
+				<real>1</real>
+				<key>screenID</key>
+				<integer>2</integer>
+				<key>vdpi</key>
+				<real>72</real>
+				<key>width</key>
+				<integer>720</integer>
+			</dict>
+			<dict>
+				<key>colorspace</key>
+				<string>sRGB</string>
+				<key>deviceName</key>
+				<string>wireless0</string>
+				<key>displayName</key>
+				<string>Wireless</string>
+				<key>displayType</key>
+				<string>carPlay</string>
+				<key>hasDigitizer</key>
+				<false/>
+				<key>hdpi</key>
+				<real>72</real>
+				<key>height</key>
+				<integer>480</integer>
+				<key>powerState</key>
+				<integer>0</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>scale</key>
+				<real>1</real>
+				<key>screenID</key>
+				<integer>3</integer>
+				<key>vdpi</key>
+				<real>72</real>
+				<key>width</key>
+				<integer>720</integer>
+			</dict>
+			<dict>
+				<key>colorspace</key>
+				<string>sRGB</string>
+				<key>cornerRadiusLL</key>
+				<real>0.0</real>
+				<key>cornerRadiusLR</key>
+				<real>0.0</real>
+				<key>cornerRadiusUL</key>
+				<real>0.0</real>
+				<key>cornerRadiusUR</key>
+				<real>0.0</real>
+				<key>deviceName</key>
+				<string>resizable</string>
+				<key>displayName</key>
+				<string>Resizable</string>
+				<key>displayType</key>
+				<string>scene</string>
+				<key>hasDigitizer</key>
+				<true/>
+				<key>hdpi</key>
+				<real>120</real>
+				<key>height</key>
+				<integer>4320</integer>
+				<key>powerState</key>
+				<integer>0</integer>
+				<key>refreshRate</key>
+				<real>60</real>
+				<key>requiredFeatures</key>
+				<array>
+					<string>com.apple.CoreSimulator.display.resizableScene</string>
+				</array>
+				<key>scale</key>
+				<real>3</real>
+				<key>screenID</key>
+				<integer>4</integer>
+				<key>vdpi</key>
+				<real>120</real>
+				<key>width</key>
+				<integer>7680</integer>
+			</dict>
+		</array>
+		<key>encrypted-data-partition</key>
+		<true/>
+		<key>full-6</key>
+		<true/>
+		<key>gamekit</key>
+		<true/>
+		<key>gas-gauge-battery</key>
+		<true/>
+		<key>graphicsFeatureSetClass</key>
+		<string>APPLE10</string>
+		<key>graphicsFeatureSetFallbacks</key>
+		<string>APPLE9:APPLE8:APPLE7:APPLE6:APPLE5:APPLE4:APPLE3:APPLE3v1:APPLE2:APPLE1:GLES2,0</string>
+		<key>hardware-keyboard</key>
+		<true/>
+		<key>hide-non-default-apps</key>
+		<false/>
+		<key>hidpi</key>
+		<true/>
+		<key>homescreen-wallpaper</key>
+		<true/>
+		<key>idiom</key>
+		<string>phone</string>
+		<key>international-settings</key>
+		<true/>
+		<key>ipad</key>
+		<false/>
+		<key>load-thumbnails-while-scrolling</key>
+		<true/>
+		<key>location-services</key>
+		<true/>
+		<key>magnetometer</key>
+		<true/>
+		<key>marketing-name</key>
+		<string>iPhone 17 Pro</string>
+		<key>memoryClass</key>
+		<integer>12</integer>
+		<key>metal</key>
+		<true/>
+		<key>microphone</key>
+		<true/>
+		<key>modelIdentifier</key>
+		<string>iPhone18,1</string>
+		<key>multitasking</key>
+		<true/>
+		<key>opengles-1</key>
+		<true/>
+		<key>opengles-2</key>
+		<true/>
+		<key>pearl-id</key>
+		<true/>
+		<key>peer-peer</key>
+		<true/>
+		<key>reverse-zoom</key>
+		<false/>
+		<key>ringer-switch</key>
+		<false/>
+		<key>screenrecorder</key>
+		<true/>
+		<key>shoebox</key>
+		<true/>
+		<key>sms</key>
+		<true/>
+		<key>software-dimming-alpha</key>
+		<integer>0</integer>
+		<key>stand-alone-contacts</key>
+		<true/>
+		<key>subtype</key>
+		<integer>2622</integer>
+		<key>telephony</key>
+		<true/>
+		<key>touch-id</key>
+		<false/>
+		<key>unified-ipod</key>
+		<true/>
+		<key>watch-companion</key>
+		<true/>
+		<key>wifi</key>
+		<true/>
+	</dict>
+	<key>iconState</key>
+	<dict>
+		<key>buttonBar</key>
+		<array>
+			<string>com.apple.mobilephone</string>
+			<string>com.apple.mobilemail</string>
+			<string>com.apple.mobilesafari</string>
+			<string>com.apple.mobileipod</string>
+		</array>
+		<key>iconLists</key>
+		<array>
+			<array>
+				<string>com.apple.mobileslideshow</string>
+				<string>com.apple.MobileAddressBook</string>
+				<string>com.apple.Preferences</string>
+				<string>com.apple.gamecenter</string>
+				<string>com.apple.MobileSMS</string>
+				<string>com.apple.mobilecal</string>
+				<string>com.apple.camera</string>
+				<string>com.apple.youtube</string>
+				<string>com.apple.stocks</string>
+				<string>com.apple.Maps</string>
+				<string>com.apple.weather</string>
+				<string>com.apple.mobilenotes</string>
+				<string>com.apple.reminders</string>
+				<string>com.apple.mobiletimer</string>
+				<dict>
+					<key>displayName</key>
+					<string>Newsstand</string>
+					<key>iconLists</key>
+					<array>
+						<array/>
+					</array>
+					<key>listType</key>
+					<string>newsstand</string>
+				</dict>
+			</array>
+			<array>
+				<string>com.apple.videos</string>
+				<string>com.apple.MobileStore</string>
+				<string>com.apple.AppStore</string>
+				<dict>
+					<key>defaultDisplayName</key>
+					<string>Utilities</string>
+					<key>iconLists</key>
+					<array>
+						<array>
+							<string>com.apple.calculator</string>
+							<string>com.apple.compass</string>
+							<string>com.apple.VoiceMemos</string>
+						</array>
+					</array>
+				</dict>
+				<string>com.apple.nike</string>
+			</array>
+		</array>
+	</dict>
+</dict>
+</plist>
+=== INIX-754 IPAD
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0
+--- create
+0DC65807-1895-43DC-9281-0353FE62C7E9
+--- create stderr
+--- create exit 0
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-754-ipad (0DC65807-1895-43DC-9281-0353FE62C7E9).
+[2026-11-15 03:01:10 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:(null)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-15 03:01:11 +0000] Status=2, isTerminal=NO, Elapsed=00:04.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileContainerManager.ContainerMigrator (ContainerMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:00 seconds
+
+[2026-11-15 03:01:11 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:01 seconds
+
+[2026-11-15 03:01:12 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:02 seconds
+
+[2026-11-15 03:01:13 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:03 seconds
+
+[2026-11-15 03:01:14 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:04 seconds
+
+[2026-11-15 03:01:15 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:05 seconds
+
+[2026-11-15 03:01:16 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:06 seconds
+
+[2026-11-15 03:01:17 +0000] Status=2, isTerminal=NO, Elapsed=00:11.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:07 seconds
+
+[2026-11-15 03:01:18 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:08 seconds
+
+[2026-11-15 03:01:19 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:09 seconds
+
+[2026-11-15 03:01:20 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.-0LaunchServicesMigrator (00LaunchServicesMigrator.migrator, user-agnostic)
+		Migration Elapsed:00:10 seconds
+
+[2026-11-15 03:01:21 +0000] Status=2, isTerminal=NO, Elapsed=00:15.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.securityd.KeychainMigrator (KeychainMigrator.migrator, user-agnostic) (Concurrent: Running plugin com.apple.appleaccount.mergebuddyprovisioningresponse.migrator (MergeBuddyProvisioningResponse.migrator, concurrent after com.apple.-0LaunchServicesMigrator))
+		Migration Elapsed:00:11 seconds
+
+[2026-11-15 03:01:22 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic) (Concurrent: Running plugin com.apple.appleaccount.migrator (AppleAccountMigrator.migrator, concurrent after com.apple.appleaccount.mergebuddyprovisioningresponse.migrator))
+		Migration Elapsed:00:12 seconds
+
+[2026-11-15 03:01:23 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:13 seconds
+
+[2026-11-15 03:01:24 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:14 seconds
+
+[2026-11-15 03:01:25 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:15 seconds
+
+[2026-11-15 03:01:26 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:16 seconds
+
+[2026-11-15 03:01:27 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:17 seconds
+
+[2026-11-15 03:01:28 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:18 seconds
+
+[2026-11-15 03:01:29 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:19 seconds
+
+[2026-11-15 03:01:30 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:20 seconds
+
+[2026-11-15 03:01:31 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.managedconfiguration.migrator (MCProfile.migrator, user-agnostic)
+		Migration Elapsed:00:21 seconds
+
+[2026-11-15 03:01:32 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:22 seconds
+
+[2026-11-15 03:01:34 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+	Waiting on Data Migration
+		Reason:Running plugin com.apple.MobileSafari.migrator (MobileSafari.migrator)
+		Migration Elapsed:00:23 seconds
+
+[2026-11-15 03:01:36 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:30.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- spawn
+simprobe: argc 1
+simprobe: cwd <mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data
+simprobe: env CFFIXED_USER_HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.0DC65807-1895-43DC-9281-0353FE62C7E9/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/bin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/sbin:/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.Ll5IcJHi0O/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1794711666
+simprobe: env SIMULATOR_CAPABILITIES=/Library/Developer/CoreSimulator/Profiles/DeviceTypes/iPad Pro (12.9-inch) (4th generation).simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-754-ipad
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/iphoneos/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=<mac-home>
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=ipad
+simprobe: env SIMULATOR_LOG_ROOT=<mac-home>/Library/Logs/CoreSimulator/0DC65807-1895-43DC-9281-0353FE62C7E9
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2732
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=264.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=2048
+simprobe: env SIMULATOR_MEMORY_WARNINGS=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=iPad8,12
+simprobe: env SIMULATOR_PRODUCT_CLASS=J420
+simprobe: env SIMULATOR_ROOT=/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24A434
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data
+simprobe: env SIMULATOR_UDID=0DC65807-1895-43DC-9281-0353FE62C7E9
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-754-ipad (0DC65807-1895-43DC-9281-0353FE62C7E9) - Runtime: iOS 27.0 (24A434) - DeviceType: iPad Pro (12.9-inch) (4th generation)
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.N1YurLXhRw/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.9Hx9NxVlBE/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=<mac-home>/Library/Developer/CoreSimulator/Devices/0DC65807-1895-43DC-9281-0353FE62C7E9/data/tmp/
+simprobe: env XPC_FLAGS=0x0
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.0DC65807-1895-43DC-9281-0353FE62C7E9
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 0
+--- idiom
+idiom 1 model iPad localizedModel iPad systemName iPadOS systemVersion 27.0
+screen bounds 1024x1366 nativeBounds 2048x2732 scale 2.0 nativeScale 2.0
+--- idiom stderr
+--- idiom exit 0
+--- device.plist
+{
+  "deviceType" => "com.apple.CoreSimulator.SimDeviceType.iPad-Pro--12-9-inch---4th-generation-"
+  "isDeleted" => false
+  "isEphemeral" => false
+  "lastUsedAt" => 2026-11-15 03:01:06 +0000
+  "name" => "inix-754-ipad"
+  "runtime" => "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+  "runtimePolicy" => "System"
+  "state" => 3
+  "UDID" => "0DC65807-1895-43DC-9281-0353FE62C7E9"
+}
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+--- delete
+--- delete stderr
+--- delete exit 0
+=== INIX-754 END

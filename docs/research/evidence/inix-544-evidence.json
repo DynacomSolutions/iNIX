@@ -1,0 +1,416 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-544",
+ "created_utc": "2026-10-29T17:43:54Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "8384578d5a5cd42d82a8d7e798931358d46a3087",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "catalyst-writers",
+   "kind": "source",
+   "sha256": "13e5312192440c5b646295b1bb13ebd12df0b1a9fc943d16b65a2ab511ee6f6f",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "git index listing of the probe generator and the Catalyst writers; the Xcode outputs they are compared with are in `oracles` (docs/research/inix-544-catalyst-actool.md section 4)",
+    "retrieved_utc": "2026-10-29T17:43:54Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "selftest-catalyst",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/assets/selftest_catalyst.py",
+    "--full"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T17:43:54Z",
+   "log_sha256": "542618b3a9b17c50192c78e1e25d14e20e8922c4e8fc08c6bb5f9f8f59f68cd8",
+   "log_sanitised": true
+  },
+  {
+   "id": "compare-metal",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/catalyst-lab/compare_metal.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T17:43:54Z",
+   "log_sha256": "82b9b26569259c6035cc1d9dddcec41da045333f0013bd856fc4a013e26f5abe",
+   "log_sanitised": true
+  },
+  {
+   "id": "large-cars",
+   "argv": [
+    "scripts/assets/catalystcar.py",
+    "(the six cars of 0.4 to 3.9 MB)"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-29T17:43:54Z",
+   "log_sha256": "1df7b1986f7dc630effab6e1ce4889251672890a7849d54b1ee433662292b055",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "selftest-log",
+   "path": "docs/research/artifacts/inix-544/selftest-full.txt",
+   "sha256": "542618b3a9b17c50192c78e1e25d14e20e8922c4e8fc08c6bb5f9f8f59f68cd8"
+  },
+  {
+   "id": "metal-compare",
+   "path": "docs/research/artifacts/inix-544/metal-compare.json",
+   "sha256": "82b9b26569259c6035cc1d9dddcec41da045333f0013bd856fc4a013e26f5abe"
+  },
+  {
+   "id": "large-cars",
+   "path": "docs/research/artifacts/inix-544/large-cars.json",
+   "sha256": "1df7b1986f7dc630effab6e1ce4889251672890a7849d54b1ee433662292b055"
+  },
+  {
+   "id": "log-oracle-x26",
+   "path": "docs/research/artifacts/inix-544/40894053871-oracle-x26.txt",
+   "sha256": "497b5b7b57842a054e0a060c914f090307bca2d47e596f71db28625ba95855da"
+  },
+  {
+   "id": "log-oracle-x27",
+   "path": "docs/research/artifacts/inix-544/40894065407-oracle-x27.txt",
+   "sha256": "62523afd48d857c57d13369a8b8743bfdd26494f9b41b556c329c273953a0859"
+  },
+  {
+   "id": "log-probe-x26-B",
+   "path": "docs/research/artifacts/inix-544/40901590883-probe-x26-B.txt",
+   "sha256": "3b50ee2c05106c9178d78103ff58e89cb280a7b4d396704cfeae8aba2ab2e7a9"
+  },
+  {
+   "id": "log-probe-x27-B",
+   "path": "docs/research/artifacts/inix-544/40901597592-probe-x27-B.txt",
+   "sha256": "56078e8afda8de8d94ae2598c65d49872d19efab33b2510f55d8c1e4b2aaa8d6"
+  },
+  {
+   "id": "log-metal-x26",
+   "path": "docs/research/artifacts/inix-544/40900434317-metal-x26.txt",
+   "sha256": "0ee83b593b8577266f10a8a4398708d39b3c92449ec8d53e6394152558053230"
+  },
+  {
+   "id": "log-metal-x27",
+   "path": "docs/research/artifacts/inix-544/40900443508-metal-x27.txt",
+   "sha256": "460d93119d75eb98bfedfb520c929be152dacf279501bd034b78a7ba624f8da8"
+  },
+  {
+   "id": "log-icns-x26-grey",
+   "path": "docs/research/artifacts/inix-544/40906716708-icns-x26-grey.txt",
+   "sha256": "bb45b21373f90826529812ba2e370daa594deffaf786bb49eb35535703547b4c"
+  },
+  {
+   "id": "log-icns-x26-v",
+   "path": "docs/research/artifacts/inix-544/40914085539-icns-x26-v.txt",
+   "sha256": "915521cc58d0f55caf9412ef42a5359ff883165e1be5260bf05a75b9621137d8"
+  },
+  {
+   "id": "log-icns-x27-v",
+   "path": "docs/research/artifacts/inix-544/40914092261-icns-x27-v.txt",
+   "sha256": "517560236c52462399c1f392e5a234364eb9c84d73ec952cee0056cd0590dce9"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the Catalyst rules were measured on the oracle probes"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source compiled in this row"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no link in this row"
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "selftest-catalyst",
+    "compare-metal",
+    "large-cars"
+   ],
+   "output_ids": [
+    "selftest-log",
+    "metal-compare",
+    "large-cars"
+   ],
+   "reason": "Assets.car byte-equal to actool on every probe (Xcode 26.0 and 27.0 modes); AppIcon.icns byte-equal for one-colour icons, not for scaled content (gap 1); native Metal library byte-equal to `metal -c` plus `metallib`, not to the `metal -o` file with reflection (gap 2)"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no bundle assembled"
+  },
+  "signing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing"
+  },
+  "runtime": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the oracle apps ran in 10.INIX-526"
+  },
+  "distribution": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution"
+  }
+ },
+ "negative_tests": [],
+ "coverage": [
+  {
+   "csv_id": "catalyst",
+   "platform": "macCatalyst",
+   "assertion": "package",
+   "result": "pass"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40894053871",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_oracle.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40894053871-oracle-x26.txt",
+     "sha256": "497b5b7b57842a054e0a060c914f090307bca2d47e596f71db28625ba95855da"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40894065407",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_oracle.sh",
+     "version": "macOS 26.5 VM, Xcode 27.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40894065407-oracle-x27.txt",
+     "sha256": "62523afd48d857c57d13369a8b8743bfdd26494f9b41b556c329c273953a0859"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40901590883",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_probe.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40901590883-probe-x26-B.txt",
+     "sha256": "3b50ee2c05106c9178d78103ff58e89cb280a7b4d396704cfeae8aba2ab2e7a9"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40901597592",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_probe.sh",
+     "version": "macOS 26.5 VM, Xcode 27.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40901597592-probe-x27-B.txt",
+     "sha256": "56078e8afda8de8d94ae2598c65d49872d19efab33b2510f55d8c1e4b2aaa8d6"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40900434317",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_probe.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40900434317-metal-x26.txt",
+     "sha256": "0ee83b593b8577266f10a8a4398708d39b3c92449ec8d53e6394152558053230"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40900443508",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_probe.sh",
+     "version": "macOS 26.5 VM, Xcode 27.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40900443508-metal-x27.txt",
+     "sha256": "460d93119d75eb98bfedfb520c929be152dacf279501bd034b78a7ba624f8da8"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40906716708",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_icns.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40906716708-icns-x26-grey.txt",
+     "sha256": "bb45b21373f90826529812ba2e370daa594deffaf786bb49eb35535703547b4c"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40914085539",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "26.0",
+    "build": "17A324"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_icns.sh",
+     "version": "macOS 26.5 VM, Xcode 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40914085539-icns-x26-v.txt",
+     "sha256": "915521cc58d0f55caf9412ef42a5359ff883165e1be5260bf05a75b9621137d8"
+    }
+   ]
+  },
+  {
+   "id": "vm",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/40914092261",
+   "workflow": ".github/workflows/xctest-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "version": "27.0",
+    "build": "27A266a"
+   },
+   "tools": [
+    {
+     "name": "scripts/catalyst-lab/vm_icns.sh",
+     "version": "macOS 26.5 VM, Xcode 27.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/artifacts/inix-544/40914092261-icns-x27-v.txt",
+     "sha256": "517560236c52462399c1f392e5a234364eb9c84d73ec952cee0056cd0590dce9"
+    }
+   ]
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Mac Catalyst Assets.car: byte-equal to actool 26.0 and 27.0 on all probes or refused. AppIcon.icns: encoders, source choice and template exact; one-colour icons byte-equal; scaled content within 1 level on most pixels (gap 1). default.metallib: the Wine-free writer equals Xcode's `metal -c` plus `metallib` for the macabi targets and the bitcode of the app's library; the reflection section of the app's library is not written (gap 2). See docs/research/inix-544-catalyst-actool.md."
+ }
+}

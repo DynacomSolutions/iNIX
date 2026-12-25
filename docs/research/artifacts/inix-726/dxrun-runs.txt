@@ -1,0 +1,86 @@
+# 10.INIX-726: dxrun runs on <ci-node> (dxrun built from main 692ed427; lshost and machbroker of 10.INIX-713). Excerpts of lshost/dxrun output.
+# $T=/var/tmp/inix-726 (roots, binaries), $S=scratch. Lifecycle root: 713's; Gatekeeper root: 698's. Black-box: syscalls, Mach look-ups, exit statuses, programs' own output.
+
+## 1. Notarised IOSLab from the attach726 volume, mac688 jobs catalyst (713 job set), DXRUN_TASKTOKENS=1 (run1)
+lshost: spawned $S/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 587002
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x19034520c, fault address 0x19034520c, insn 0xd4200020
+  x1 text "The code signature is not valid: The operation couldn’t be completed. (OSStatus error -67061.)"
+lshost: pid 587002 exited status 0x85
+
+## 1b. Same app from the unstapled notarised zip (control: not the mount) (run2)
+lshost: spawned $T/w2/IOSLab.app/Contents/MacOS/IOSLab pid 606658
+  x1 text "The code signature is not valid: The operation couldn’t be completed. (OSStatus error -67061.)"
+lshost: pid 606658 exited status 0x85
+
+## 1c. Same, with Apple's trustd (daemon and agent plists from the system volume, sysvol.py) added as jobs (run4)
+lshost: spawned /usr/libexec/secinitd pid 749459
+lshost: spawned /usr/libexec/containermanagerd pid 750125
+lshost: spawned /usr/libexec/containermanagerd_system pid 750346
+lshost: spawned /System/Library/CoreServices/coreservicesd pid 750354
+lshost: spawned /usr/libexec/dirhelper pid 750421
+lshost: spawned /System/Library/CoreServices/launchservicesd pid 750432
+lshost: spawned /usr/libexec/lsd pid 750865
+lshost: spawned /usr/libexec/trustd pid 750894
+lshost: spawned /usr/libexec/trustd pid 750971
+lshost: spawned $S/e1/mnt/IOSLab.app/Contents/MacOS/IOSLab pid 763321
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x800b7360 x1=0x700c1c334 x2=0x7fdd59bec740 x3=0xfffffffffffffff7
+lshost: service pid 750432 exited status 0x8b
+lshost: pid 763321 exited status 0x86
+
+## 2. tl726 (SecTranslocate probe) on a quarantined copy, services lsd trustd securityd syspolicyd (698 root, 697 settings) (tl5)
+lshost: spawned /usr/libexec/lsd pid 724404
+lshost: spawned /usr/libexec/trustd pid 724690
+lshost: spawned /usr/sbin/securityd pid 724755
+lshost: spawned /usr/libexec/syspolicyd pid 724762
+lshost: spawned $T/bin/tl726 pid 756467
+should run translocated: ok=0 value=0
+should run translocated error: domain code 1: The operation couldn’t be completed. Operation not permitted
+translocated: (null)
+create secure directory error: domain code 1: The operation couldn’t be completed. Operation not permitted
+lshost: pid 756467 exited status 0x100
+# trace of the probe (tl6, DXRUN_TRACE=1), its last calls before the answer: fstatfs64 on the app, Quarantine 82 x3, Sandbox 2; no Mach look-up, no failing syscall
+[815687] fstatfs64(346) 0x7 0x7f045adf9ed0 0x0 0x300cacc40 lr 0x180393814
+[815687] fstatfs64(346) 0x7 0x7f045adfb9f8 0x0 0x3008ca171 lr 0x18411883c
+dxrun: Quarantine 82
+[815687] fstatfs64(346) 0x8 0x7f045adfa6d8 0x0 0x3008c3841 lr 0x18411883c
+dxrun: Quarantine 82
+[815687] fstatfs64(346) 0x8 0x7f045adf9e20 0x0 0x3008cc1f1 lr 0x18411883c
+dxrun: Quarantine 82
+dxrun: __mac_syscall(Sandbox, 2)
+[815687] exit(1) 0x1 0x1 0x120a8 0x1ecf45908 lr 0x1803b45f4
+
+## 3. open -n -a on the app under the lifecycle job set (run6)
+lshost: spawned /usr/bin/open pid 1028196
+The application $T/wo/IOSLab.app cannot be opened for an unexpected reason, error=Error Domain=NSOSStatusErrorDomain Code=-10810 "kLSUnknownErr: Unexpected internal error" UserInfo={_LSLine=3126, _LSFunction=_LSLaunchWithRunningboard, _LSFile=LSLaunchRunningBo
+lshost: pid 1028196 exited status 0x100
+
+## 4. Apple's logd as a root service, then log show (l1: DXRUN_TASKTOKENS=1; l2: off, traced)
+lshost: spawned /usr/libexec/lsd pid 944885
+lshost: spawned /usr/libexec/trustd pid 945486
+lshost: spawned /usr/sbin/securityd pid 945564
+lshost: spawned /usr/libexec/syspolicyd pid 945572
+lshost: spawned /usr/libexec/logd pid 945595
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x800e6d9c x1=0x700c14834 x2=0x7f2ed5660490 x3=0xfffffffffffffff7
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1000160ac, fault address 0x1000160ac, insn 0xd4200020
+  x0=0xd x1=0xffffffffffffffff x2=0x1e8 x3=0x0
+lshost: service pid 945564 exited status 0x85
+lshost: service pid 945595 exited status 0x85
+# logd's trace (l2), the calls that fail before its own brk:
+dxrun: sysctl name2oid kern.uuid: unknown
+    path /dev/oslog
+lshost: service pid 967314 exited status 0x85
+lshost: service pid 967398 exited status 0x85
+
+## 5. enforce.sh's spctl calls: --status, --global-enable as root (DXRUN_ROOT_PROGS), --status (en1)
+lshost: spawned /usr/sbin/spctl pid 985978
+assessments enabled
+lshost: pid 985978 exited status 0x0
+lshost: spawned /usr/sbin/spctl pid 986553
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x18020d86c, fault address 0x18020d86c, insn 0xd4200020
+  x0=0x800f0db9 x1=0x700c0d074 x2=0x7ffb44ee0f70 x3=0xfffffffffffffff7
+lshost: pid 986553 exited status 0x85
+lshost: spawned /usr/sbin/spctl pid 987739
+assessments enabled
+lshost: pid 987739 exited status 0x0

@@ -1,0 +1,5 @@
+ipcpair parent: 4000 "from the grandchild"
+ipcpair parent: 1000 "ping" with a send right and 100000 out-of-line bytes intact
+ipcpair child: got 1100 "pong" and 3000 "via the moved receive right" on the moved receive right
+ipcpair parent: the exited child's port is a dead name (MACH_SEND_INVALID_DEST)
+ipcpair: ok

@@ -1,0 +1,115 @@
+{
+ "env_pads": [
+  0,
+  1,
+  2,
+  4,
+  8,
+  16,
+  32,
+  64,
+  128,
+  256,
+  512,
+  1024
+ ],
+ "bits_by_env_pad": "111111101111",
+ "rows": [
+  {
+   "case": "swatch ASTC4x4, environment +0 bytes",
+   "env_pad_bytes": 0,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +1 bytes",
+   "env_pad_bytes": 1,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +2 bytes",
+   "env_pad_bytes": 2,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +4 bytes",
+   "env_pad_bytes": 4,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +8 bytes",
+   "env_pad_bytes": 8,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +16 bytes",
+   "env_pad_bytes": 16,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +32 bytes",
+   "env_pad_bytes": 32,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +64 bytes",
+   "env_pad_bytes": 64,
+   "rc": 0,
+   "premultiplied_bit": 0
+  },
+  {
+   "case": "swatch ASTC4x4, environment +128 bytes",
+   "env_pad_bytes": 128,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +256 bytes",
+   "env_pad_bytes": 256,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +512 bytes",
+   "env_pad_bytes": 512,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, environment +1024 bytes",
+   "env_pad_bytes": 1024,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, absolute input path",
+   "env_pad_bytes": 0,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch ASTC4x4, single thread",
+   "env_pad_bytes": 0,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch convert RGBA8",
+   "env_pad_bytes": 0,
+   "rc": 0,
+   "premultiplied_bit": 1
+  },
+  {
+   "case": "swatch convert RGBA8, --alpha_mode=Premultiply",
+   "env_pad_bytes": 0,
+   "rc": 0,
+   "premultiplied_bit": 1
+  }
+ ]
+}

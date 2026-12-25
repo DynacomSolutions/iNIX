@@ -1,0 +1,625 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-007",
+ "created_utc": "2026-10-17T02:07:38Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "3b44b050d8a55be605576ebed98b8f8933a05fb9",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "xtool",
+   "version": "xtool 1.22.2",
+   "sha256": "d48a73b7850f177b2cfe0a04c8db6bbd84a3a3112f0d00cc2de22c1f8c539a5c"
+  },
+  {
+   "name": "swiftc",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "swift-frontend",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47"
+  },
+  {
+   "name": "ld64.lld",
+   "version": "LLD 21.1.6",
+   "sha256": "cb5a764c2cc52d1bca2fa30179df4984ca48a2c4a653da5abe497a398f13980f"
+  },
+  {
+   "name": "llvm-objdump",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 build 27A266a (newest available without an Apple login; Xcode 27.1 is not in this image), SDK tree extracted on Linux from the THIRD-PARTY Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (see docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash; trust rests on the image digest, no Apple signature was checked",
+    "retrieved_utc": "2026-10-16T22:18:10Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 build 27A266a (newest available without an Apple login; Xcode 27.1 is not in this image), SDK tree extracted on Linux from the THIRD-PARTY Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (see docs/research/inix-006-sdk-extraction.md section 7); sha256 is the SDK tree hash; trust rests on the image digest, no Apple signature was checked",
+    "retrieved_utc": "2026-10-16T22:18:10Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  },
+  {
+   "id": "xcode-26-toolchains-borrowed",
+   "kind": "toolchain",
+   "sha256": "3691dcb6cf8ceb748d3390890e6c78ee46a5c648ebe6a89cac403dc1c7a132b2",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Toolchains/ directory of the Xcode 26.0 stand-in (clang headers, Swift runtime libraries and swift_static copied by xtool sdk build); the Cirrus extraction holds SDKs only, so these are not Xcode 27.0 toolchain files",
+    "retrieved_utc": "2026-10-16T15:09:23Z",
+    "authenticated": false,
+    "archive_sha256": "1c50cde8dcdcdbd9fef0097669c1994f3fe3a3200706b7684bf5654575cb3d38"
+   }
+  },
+  {
+   "id": "xtool-appimage",
+   "kind": "toolchain",
+   "sha256": "e3176cdf861f58b7f135c755c7bfaec92d0568ef826027b4e5e3d82b3219ddfe",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://github.com/xtool-org/xtool release 1.22.2 AppImage",
+    "retrieved_utc": "2026-10-16T14:55:59Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "swift-6.4.1-ubuntu24.04",
+   "kind": "toolchain",
+   "sha256": "7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://download.swift.org Swift 6.4.1 release for Ubuntu 24.04 (signature file held alongside)",
+    "retrieved_utc": "2026-10-16T16:50:37Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "llvm-23.1.3",
+   "kind": "toolchain",
+   "sha256": "14d2f701eb68fb799001bdea6231048f3990690fa2f406d563555ff8f744daba",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "LLVM 23.1.3 Linux-X64 release archive (used for llvm-objdump only)",
+    "retrieved_utc": "2026-10-16T17:10:45Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "darwin-tools-ld64-lld",
+   "kind": "dependency",
+   "sha256": "cb5a764c2cc52d1bca2fa30179df4984ca48a2c4a653da5abe497a398f13980f",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://github.com/xtool-org/darwin-tools-linux-llvm release fetched by `xtool sdk build`",
+    "retrieved_utc": "2026-09-21T05:09:56Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "openapplemacros-server",
+   "kind": "dependency",
+   "sha256": "bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441",
+   "produced_on": "upstream-download",
+   "provenance": {
+    "origin": "https://github.com/xtool-org/OpenAppleMacros release fetched by `xtool sdk build`",
+    "retrieved_utc": "2026-10-17T01:52:38Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "hello-app-source",
+   "kind": "source",
+   "sha256": "0c202eb4d107ab4d7f9225630984e9437ca86e0d517b788486836da988a49596",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/ios-xtool/app in this repository",
+    "retrieved_utc": "2026-10-17T02:07:36Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "sdk-build",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "sdk",
+    "build",
+    "$WORK/xcode27",
+    "$WORK/sdk/darwin27.artifactbundle",
+    "--arch",
+    "x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T01:52:37Z",
+   "log_sha256": "941f5b216bbfb0158cdb67e32b11d3287977bd04b1bbdd27a55c6b461cba51ec",
+   "log_sanitised": true
+  },
+  {
+   "id": "sdk-remove",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "sdk",
+    "remove"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:01:52Z",
+   "log_sha256": "cb281292865a5e4d354313481e878c707ec570c600df25bdf75ca21197cbb7f8",
+   "log_sanitised": true
+  },
+  {
+   "id": "sdk-install",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "sdk",
+    "install",
+    "$WORK/sdk/darwin27.artifactbundle/darwin.xtoolsdk",
+    "--slim"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:01:52Z",
+   "log_sha256": "a389cd4aeba8e756c2c88dcb2bae27e1838c4d92c0ade4dc9d144b13c43a3031",
+   "log_sanitised": true
+  },
+  {
+   "id": "build-device",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "dev",
+    "build",
+    "--triple",
+    "arm64-apple-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:02:29Z",
+   "log_sha256": "0e756037d3a693cc84f43d3499461d12f2d4f743d95ec7734cb7c84cad0f14fe",
+   "log_sanitised": true
+  },
+  {
+   "id": "build-sim",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "dev",
+    "build",
+    "--triple",
+    "arm64-apple-ios-simulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:03:37Z",
+   "log_sha256": "53d52ea11155d04f39bf7ecbebd32228c3f3634811711d167ae634fab479aecf",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-build-broken",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "dev",
+    "build"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:04:42Z",
+   "log_sha256": "3570d9bc9592b60784dea983685bbfb83de8d7f7e1652f506aeb38aebd590883",
+   "log_sanitised": true
+  },
+  {
+   "id": "build-device-noflag",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "dev",
+    "build",
+    "--triple",
+    "arm64-apple-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:44Z",
+   "log_sha256": "5d0f666149fbda67f3513db234e760f9f800708b2005bd7bb962ac5b39c07631",
+   "log_sanitised": true
+  },
+  {
+   "id": "verify-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-device/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneOS"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:46Z",
+   "log_sha256": "fe5a6c034497ec91aa3361fc60dcee474b8b9e1a8eb6869d0552531ad27e6926",
+   "log_sanitised": true
+  },
+  {
+   "id": "verify-sim",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-sim/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneSimulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:46Z",
+   "log_sha256": "41c833f1d1b8cf20f3f91c12a4bb6325172390b3ded4c99deb01036a8d755690",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-platform",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-device/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneOS"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:06:46Z",
+   "log_sha256": "58477e98f213ee5f7f1d3b706023294db77ed344c8fefd21e2c160545f7c58f1",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-bundle-id",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-sim/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "iossimulator",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "com.example.wrong",
+    "--supported-platform",
+    "iPhoneSimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:06:46Z",
+   "log_sha256": "57f8fc19491d53b4746d9939b97546107bb1465226e65fcf2358a350818e09b8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-sdk-wrong",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-device/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "26.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneOS"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:06:47Z",
+   "log_sha256": "190b1277f43e9f974d21ce35fbcd7c16db72bad24027e763d2881570c83ebb4d",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-verify-sdk-noflag",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/ios-xtool/verify_app.py",
+    "$WORK/proj-noflag/xtool/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--sdk",
+    "27.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneOS"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:06:47Z",
+   "log_sha256": "7a9f16dc2da59b6447ce61597cf50eafa1fec522145c10794a6a28ecfdb2f6cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "headers-device",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/proj-device/xtool/Hello.app/Hello"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:47Z",
+   "log_sha256": "4b41bf5c5f342776ef221c2e46f9b2394c426a1ba0d8f4e36930ebd5859d6611",
+   "log_sanitised": true
+  },
+  {
+   "id": "headers-sim",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--macho",
+    "--private-headers",
+    "$WORK/proj-sim/xtool/Hello.app/Hello"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:47Z",
+   "log_sha256": "d3696ac5fae91e135c6ec2a66f928445ee121fa6f609334fb8825d67c00c3fbf",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "device-exe",
+   "path": "proj-device/xtool/Hello.app/Hello",
+   "sha256": "f7b63fd4c33aac25f7b5f0ba80386bc74a20b2474fe921ccbd2aee79958d0401"
+  },
+  {
+   "id": "device-plist",
+   "path": "proj-device/xtool/Hello.app/Info.plist",
+   "sha256": "62e0ab26071046cab8020eb9b10ecf4a017437a13b43e265ff3eeaec95989fb4"
+  },
+  {
+   "id": "device-obj0",
+   "path": "proj-device/.build/out/Intermediates.noindex/Hello-Builder.build/Debug-iphoneos/Hello-App-p.build/Objects-normal/arm64/stub.o",
+   "sha256": "11df278ed19f6b1455ed6bc939f414ce9be9d6690c3620335cb44879d5b79dcb"
+  },
+  {
+   "id": "device-obj1",
+   "path": "proj-device/.build/out/Intermediates.noindex/Hello.build/Debug-iphoneos/Hello-t.build/Objects-normal/arm64/ContentView.o",
+   "sha256": "8a1eaaa90caed41eb782c563266cb2534814d2f0f46e46c5487e5e4661c8b687"
+  },
+  {
+   "id": "device-obj2",
+   "path": "proj-device/.build/out/Intermediates.noindex/Hello.build/Debug-iphoneos/Hello-t.build/Objects-normal/arm64/HelloApp.o",
+   "sha256": "eba2aaad22681752bfdabb6150f9585819db1ffe174e522c90776841b11db620"
+  },
+  {
+   "id": "sim-exe",
+   "path": "proj-sim/xtool/Hello.app/Hello",
+   "sha256": "4dc399d833f33afbf829ee1f526c10f57d28cd0a5adbba05604b8481ba215878"
+  },
+  {
+   "id": "sim-plist",
+   "path": "proj-sim/xtool/Hello.app/Info.plist",
+   "sha256": "f82f5b7052b366cfda879319ae1f767097bdbe5cfb3330450d570a58ed50bc1b"
+  },
+  {
+   "id": "sim-obj0",
+   "path": "proj-sim/.build/out/Intermediates.noindex/Hello-Builder.build/Debug-iphonesimulator/Hello-App-p.build/Objects-normal/arm64/stub.o",
+   "sha256": "c93262bc5ff546fb71e4a6ce6d0f5346c7fbac543abb2a2603ae9b59b4b98e62"
+  },
+  {
+   "id": "sim-obj1",
+   "path": "proj-sim/.build/out/Intermediates.noindex/Hello.build/Debug-iphonesimulator/Hello-t.build/Objects-normal/arm64/ContentView.o",
+   "sha256": "d5ac3e44fa17c4c3264e77108f9463af0d25db33cf7cd8394535a8d6e120b8e4"
+  },
+  {
+   "id": "sim-obj2",
+   "path": "proj-sim/.build/out/Intermediates.noindex/Hello.build/Debug-iphonesimulator/Hello-t.build/Objects-normal/arm64/HelloApp.o",
+   "sha256": "f4d0b2f23aecab94e1c8319df1354c34849e0d8e0f1ecbc4868a43ffe68d8e8c"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source reading performed by this run; see docs/research/inix-007-ios-xtool.md for cited sources"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "build-device",
+    "build-sim"
+   ],
+   "output_ids": [
+    "device-obj0",
+    "device-obj1",
+    "device-obj2",
+    "sim-obj0",
+    "sim-obj1",
+    "sim-obj2"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "build-device",
+    "build-sim",
+    "verify-device",
+    "verify-sim"
+   ],
+   "output_ids": [
+    "device-exe",
+    "sim-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no asset catalogue, storyboard or Core Data model in the minimal app; xtool writes Info.plist directly"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "build-device",
+    "build-sim",
+    "verify-device",
+    "verify-sim"
+   ],
+   "output_ids": [
+    "device-exe",
+    "device-plist",
+    "sim-exe",
+    "sim-plist"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "builds are unsigned (xtool dev build without --sign); signing needs Apple Developer authentication"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or Apple hardware host used; a simulator binary is not execution"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-compile",
+   "stage": "compile",
+   "description": "A Swift source with a type error must fail xtool dev build and produce no .app",
+   "command_id": "neg-build-broken",
+   "expected_failure": "swiftc error, non-zero exit, no Hello.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-link-platform",
+   "stage": "link",
+   "description": "The device binary asserted as iossimulator must be rejected",
+   "command_id": "neg-verify-platform",
+   "expected_failure": "LC_BUILD_VERSION platform assertion fails",
+   "result": "pass"
+  },
+  {
+   "id": "neg-package-bundle-id",
+   "stage": "packaging",
+   "description": "The simulator Info.plist asserted with a wrong bundle identifier must be rejected",
+   "command_id": "neg-verify-bundle-id",
+   "expected_failure": "CFBundleIdentifier assertion fails",
+   "result": "pass"
+  },
+  {
+   "id": "neg-link-sdk-wrong",
+   "stage": "link",
+   "description": "The device binary asserted with LC_BUILD_VERSION sdk 26.0 must be rejected",
+   "command_id": "neg-verify-sdk-wrong",
+   "expected_failure": "LC_BUILD_VERSION sdk assertion fails",
+   "result": "pass"
+  },
+  {
+   "id": "neg-link-sdk-noflag",
+   "stage": "link",
+   "description": "The same app linked without the -isysroot linker flag records sdk equal to minos (17.0), so the 27.0 sdk assertion must reject it",
+   "command_id": "neg-verify-sdk-noflag",
+   "expected_failure": "LC_BUILD_VERSION sdk assertion fails",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "swiftui",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "A SwiftUI iOS app compiled, linked and was assembled as an unsigned .app for arm64 device and arm64 simulator on x86-64 Linux with xtool 1.22.2 and Swift 6.4.1 against the Xcode 27.0 (27A266a) iPhoneOS and iPhoneSimulator SDKs, which are the newest available via a public third-party image; Xcode 27.1 (the board floor) is not published there. Swift 6.4.1 accepted the SDK Swift interfaces. LC_BUILD_VERSION sdk is 27.0 only with an -isysroot linker flag (swiftc passes --sysroot, which clang ignores for SDKSettings.json); without it the field equals minos. Not demonstrated: the 27.1 SDK, an Xcode 27 toolchain (the Toolchains directory is borrowed from Xcode 26.0), signing, resource compilers, execution on Apple hardware, distribution."
+ }
+}

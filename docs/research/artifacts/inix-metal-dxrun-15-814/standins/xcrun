@@ -1,0 +1,24 @@
+#!/bin/sh
+# 15.814 stand-in for /usr/bin/xcrun in the Darwin root. Maps the Metal tools to the Metal Toolchain asset of Xcode 27.1.
+MT=/Library/Developer/Toolchains/Metal.xctoolchain/usr/bin
+SDKS=/Applications/Xcode_27.1.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs
+sdk=macosx; find=; show=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sdk|-sdk) sdk=$2; shift 2 ;;
+    --show-sdk-path|-show-sdk-path) show=path; shift ;;
+    --show-sdk-version|-show-sdk-version) show=version; shift ;;
+    --find|-find) find=$2; shift 2 ;;
+    --toolchain|-toolchain) shift 2 ;;
+    --log|-log|--verbose|-v|--no-cache|-n) shift ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+case "$show" in path) echo "$SDKS/MacOSX.sdk"; exit 0 ;; version) echo 27.0; exit 0 ;; esac
+tool() { [ -x "$MT/$1" ] && echo "$MT/$1"; }
+if [ -n "$find" ]; then p=$(tool "$find"); [ -n "$p" ] && { echo "$p"; exit 0; }; echo "xcrun: error: unable to find utility \"$find\", not a developer tool or in PATH" >&2; exit 72; fi
+[ $# -gt 0 ] || exit 1
+t=$1; shift; p=$(tool "$t")
+[ -n "$p" ] || { echo "xcrun: error: unable to find utility \"$t\", not a developer tool or in PATH" >&2; exit 72; }
+exec "$p" "$@"

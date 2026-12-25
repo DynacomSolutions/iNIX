@@ -1,0 +1,18 @@
+softmtl: gpu: bridge to mtlhost on iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201))
+R710 DEVICE iNIX software Metal device (softmtl, shaders on Vulkan: iNIX Metal on Vulkan (AMD Radeon RX 9070 XT (RADV GFX1201)))
+softmtl: gpu: compute pipeline not on the host: compute pipeline unwarpVideo: unwarpVideo cannot run on this runtime: call air.map_screen_to_physical_coordinates.v2f32.p2i8.i32
+softmtl: gpu: ignored setCullMode (the runtime uses its fixed state)
+softmtl: gpu: ignored setStencilFrontReferenceValue:backReferenceValue: (not carried by the bridge)
+softmtl: gpu: render pipeline not on the host: render pipeline vsUnlit+fsUnlit: fsUnlit cannot run on this runtime: call to _ZN2re22createFragmentGeometryI9VertexOutEENS_16FragmentGeometryET_Dv3_f with 12 arguments; its definition has 15 parameters
+softmtl: gpu: ignored setViewports:count: (not carried by the bridge)
+softmtl: gpu: not executed: indexed draw with pipeline UnlitMaterialDefinition: render pipeline vsUnlit+fsUnlit: fsUnlit cannot run on this runtime: call to _ZN2re22createFragmentGeometryI9VertexOutEENS_16FragmentGeometryET_Dv3_f with 12 arguments; its definition has 15 parameters
+softmtl: gpu: not executed: 0 dispatches and 0 draws in command buffer Initial CB 1: render pass with a separate stencil target
+softmtl: gpu: not executed: 0 dispatches and 0 draws in command buffer Initial CB 2: render pass with a separate stencil target
+R710 CASE box frames=2 stable=1 fnv=87f6709f56c78325 nonbg=0
+softmtl: gpu: render pipeline not on the host: render pipeline vsRealityPbr+fsRealityPbr: fsRealityPbr cannot run on this runtime: pointer 329 mixes {'addr64', 'global'}
+softmtl: gpu: not executed: indexed draw with pipeline Ball_baseColor_0.18_0.18_0.18_1_: render pipeline vsRealityPbr+fsRealityPbr: fsRealityPbr cannot run on this runtime: pointer 329 mixes {'addr64', 'global'}
+softmtl: gpu: not executed: 0 dispatches and 0 draws in command buffer Initial CB 3: render pass with a separate stencil target
+softmtl: gpu: not executed: 0 dispatches and 0 draws in command buffer Initial CB 4: render pass with a separate stencil target
+R710 CASE scene frames=2 stable=1 fnv=87f6709f56c78325 nonbg=0
+R710 END
+softmtl: gpu: summary: 8 runs on mtlhost (14 dispatches, 4 draws), 4 runs failed, 4 dispatches or draws skipped (pipeline not on the host), 0 not carried

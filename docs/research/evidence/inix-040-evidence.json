@@ -1,0 +1,3008 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-040",
+ "created_utc": "2026-10-21T20:30:48Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "310dd9bb858a44d0d94448718794066b75ac0ab7",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "openssl",
+   "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+   "sha256": "473b24d9ddf610bdfaa90215a3cdc5925713f0c75dae93f38ffb381169c6d45a"
+  },
+  {
+   "name": "rcodesign",
+   "version": "apple-codesign 0.29.0",
+   "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "lab-bundle-ios",
+   "kind": "fixture",
+   "sha256": "84752ce2bbc68d2289a2e8feebc9c0950f6221e059b285b87f8dafc5d1bbfbe1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "ios lab bundle from its example row (unsigned or linker-signed), copied before signing",
+    "retrieved_utc": "2026-10-21T20:30:48Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "lab-bundle-macos",
+   "kind": "fixture",
+   "sha256": "f089daa239436351f23f3803151cb8055b08958ebc4c91120648bd0edf15182f",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "macos lab bundle from its example row (unsigned or linker-signed), copied before signing",
+    "retrieved_utc": "2026-10-21T20:30:48Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "lab-bundle-tvos",
+   "kind": "fixture",
+   "sha256": "e5777742c9ed36c84a5f6af9a03a25fdd46637adb90c427529dda4a3fd01b417",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "tvos lab bundle from its example row (unsigned or linker-signed), copied before signing",
+    "retrieved_utc": "2026-10-21T20:30:48Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "lab-bundle-visionos",
+   "kind": "fixture",
+   "sha256": "20779804ddd759b48cdb881dead6a11ce25ad638706eec881cd0101158c75d9b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "visionos lab bundle from its example row (unsigned or linker-signed), copied before signing",
+    "retrieved_utc": "2026-10-21T20:30:48Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "lab-bundle-watchos",
+   "kind": "fixture",
+   "sha256": "882f8c5b8fc1df2d37a1b5a8b12fa5c2bad76f3d0cb243e45d94f0cb6e36c7b0",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "watchos lab bundle from its example row (unsigned or linker-signed), copied before signing",
+    "retrieved_utc": "2026-10-21T20:30:48Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "suite-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/suite.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:30:22Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "adhoc-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/adhoc.py",
+    "--self-test"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:30:23Z",
+   "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+   "log_sanitised": true
+  },
+  {
+   "id": "suite-run",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/suite.py",
+    "run",
+    "--rcodesign",
+    "$RCODESIGN",
+    "--labs",
+    "$LABS",
+    "--work",
+    "$WORK",
+    "--out",
+    "docs/research/inix-040-results.json"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-21T20:30:23Z",
+   "log_sha256": "b9e9d7f2fdeedb0e791da7fe7a38730d309d321ad579c0bf31852fb9f4012a93",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "results",
+   "path": "docs/research/inix-040-results.json",
+   "sha256": "bb5f596d90077e7fae23288c9b5e6c26c8ae471681d4e8dd2fbcde7e2265eebc"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no source inspected"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows; this row only signs and verifies them"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows; this row only signs and verifies them"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows; this row only signs and verifies them"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the lab bundles are inputs from their own rows; this row only signs and verifies them"
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "suite-selftest",
+    "adhoc-selftest",
+    "suite-run"
+   ],
+   "output_ids": [
+    "results"
+   ]
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device, simulator or Apple codesign; owners are listed under gaps in the results file (8.INIX-253, 8.INIX-041)"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "notarisation 8.INIX-042, watchOS and visionOS distribution 8.INIX-044, profile embedding 8.INIX-255"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-ios-adhoc-main-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-info-plist-appended",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-coderesources-appended",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-sealed-resource-changed",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-file-added",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-framework-removed",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-appex-removed",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios adhoc: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-main-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-info-plist-appended",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-coderesources-appended",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-sealed-resource-changed",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-file-added",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RESTRICT', 'RUNTIME'] != expected ['ADHOC', 'LINKER_SIGNED', 'RE",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-codedirectory-restrict-flag-cleared",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class restrict-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-runt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-codedirectory-linker-signed-flag-cleared",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class linker-signed-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CodeDirectory flags ['ADHOC', 'RESTRICT'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-runtime f",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-launch-constraint-self-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class launch-constraint-self must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: constraint slot 8 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-library-constraint-blob-flipped",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class library-constraint must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: constraint slot 11 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-framework-removed",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-appex-removed",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-adhoc-restricted-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios adhoc-restricted: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-main-exe-byte",
+   "stage": "signing",
+   "description": "ios identity: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-info-plist-appended",
+   "stage": "signing",
+   "description": "ios identity: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-coderesources-appended",
+   "stage": "signing",
+   "description": "ios identity: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-sealed-resource-changed",
+   "stage": "signing",
+   "description": "ios identity: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-file-added",
+   "stage": "signing",
+   "description": "ios identity: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "ios identity: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "ios identity: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "ios identity: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:c",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-cms-signature-flipped",
+   "stage": "signing",
+   "description": "ios identity: tamper class cms-signature must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-root-resigned-ad-hoc",
+   "stage": "signing",
+   "description": "ios identity: tamper class ad-hoc-downgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: signature is ad hoc, an identity signature was expected",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-byte-flipped",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-tamper must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-removed",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-swapped-for-another-valid-profile",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-swapped must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-without-app-group",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-lacks-entitlement must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-for-another-certificate",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-other-certificate must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-profile-expired",
+   "stage": "signing",
+   "description": "ios identity: tamper class profile-expired must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: profile expired 2026-10-20",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-framework-removed",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-appex-removed",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/AppIntentsExt.appex/AppIntentsExt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-nested-resigned-other-identity",
+   "stage": "signing",
+   "description": "ios identity: tamper class nested-other-identity must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-identity-verified-against-another-root",
+   "stage": "signing",
+   "description": "ios identity: tamper class untrusted-root must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "IOSExt: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to ge",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-main-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-info-plist-appended",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-coderesources-appended",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-sealed-resource-changed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/MainMenu.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-file-added",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: CodeDirectory flags ['ADHOC'] != expected ['ADHOC', 'RUNTIME'] (hardened-runtime flag policy)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-framework-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Frameworks/Lab.framework",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-helper-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-helper-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "lab-helper slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-helper-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-helper-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Helpers/lab-helper",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-helper-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-helper-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Helpers/lab-helper (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-app-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-app-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-bundle-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-bundle-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-bundle-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-bundle-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-bundle-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-bundle-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: PlugIns/LabPlugIn.bundle",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-bundle-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-bundle-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: PlugIns/LabPlugIn.bundle (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-xpc-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-xpc-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-xpc-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-xpc-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-xpc-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-xpc-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: XPCServices/LabXPCService.xpc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-nested-xpc-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class nested-xpc-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: XPCServices/LabXPCService.xpc (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-root-file-added",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-root-file-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: extra.bin",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-executable-symlink-replaced-by-file",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-executable-symlink-replaced-by-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-resources-symlink-retargeted",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-resources-symlink-retargeted must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources -> ../../Info.plist does not point into Versions/Current",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-resources-symlink-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-resources-symlink-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-current-retargeted-to-copy",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-current-retargeted-to-copy must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/A is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-second-version-added",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-second-version-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/B is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-resource-changed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-resource-changed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/data.txt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-resource-added",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-resource-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['Resources/extra.txt']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-framework-codesignature-removed",
+   "stage": "signing",
+   "description": "macos adhoc: tamper class versioned-framework-codesignature-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "no Versions/A/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-main-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-info-plist-appended",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-coderesources-appended",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-sealed-resource-changed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/MainMenu.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-file-added",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTR",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-codedirectory-restrict-flag-cleared",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class restrict-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RUNTIME'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRI",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-codedirectory-linker-signed-flag-cleared",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class linker-signed-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: CodeDirectory flags ['ADHOC', 'RESTRICT', 'RUNTIME'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT', ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-launch-constraint-self-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class launch-constraint-self must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: constraint slot 8 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-library-constraint-blob-flipped",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class library-constraint must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: constraint slot 11 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-framework-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Frameworks/Lab.framework",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-helper-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-helper-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "lab-helper slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-helper-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-helper-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Helpers/lab-helper",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-helper-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-helper-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Helpers/lab-helper (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-app-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-app-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-bundle-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-bundle-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-bundle-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-bundle-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-bundle-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-bundle-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: PlugIns/LabPlugIn.bundle",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-bundle-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-bundle-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: PlugIns/LabPlugIn.bundle (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-xpc-exe-byte",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-xpc-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-xpc-info-edited",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-xpc-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-xpc-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-xpc-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: XPCServices/LabXPCService.xpc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-nested-xpc-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class nested-xpc-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: XPCServices/LabXPCService.xpc (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-root-file-added",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-root-file-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: extra.bin",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-executable-symlink-replaced-by-file",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-executable-symlink-replaced-by-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-resources-symlink-retargeted",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-resources-symlink-retargeted must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources -> ../../Info.plist does not point into Versions/Current",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-resources-symlink-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-resources-symlink-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-current-retargeted-to-copy",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-current-retargeted-to-copy must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/A is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-second-version-added",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-second-version-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/B is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-resource-changed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-resource-changed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/data.txt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-resource-added",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-resource-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['Resources/extra.txt']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-adhoc-restricted-framework-codesignature-removed",
+   "stage": "signing",
+   "description": "macos adhoc-restricted: tamper class versioned-framework-codesignature-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "no Versions/A/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-main-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-info-plist-appended",
+   "stage": "signing",
+   "description": "macos identity: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-coderesources-appended",
+   "stage": "signing",
+   "description": "macos identity: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-sealed-resource-changed",
+   "stage": "signing",
+   "description": "macos identity: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/MainMenu.nib",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-file-added",
+   "stage": "signing",
+   "description": "macos identity: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "macos identity: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "macos identity: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "macos identity: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:c",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-cms-signature-flipped",
+   "stage": "signing",
+   "description": "macos identity: tamper class cms-signature must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-root-resigned-ad-hoc",
+   "stage": "signing",
+   "description": "macos identity: tamper class ad-hoc-downgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab slice 0: signature is ad hoc, an identity signature was expected",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-framework-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Frameworks/Lab.framework",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-helper-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-helper-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "lab-helper slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-helper-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-helper-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Helpers/lab-helper",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-helper-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-helper-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Helpers/lab-helper (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-app-info-edited",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabLoginItem slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-app-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: Library/LoginItems/LabLoginItem.app",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Library/LoginItems/LabLoginItem.app (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-bundle-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-bundle-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-bundle-info-edited",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-bundle-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabPlugIn slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-bundle-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-bundle-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: PlugIns/LabPlugIn.bundle",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-bundle-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-bundle-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: PlugIns/LabPlugIn.bundle (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-xpc-exe-byte",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-xpc-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-xpc-info-edited",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-xpc-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "LabXPCService slice 0: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-xpc-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-xpc-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed nested code missing: XPCServices/LabXPCService.xpc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-xpc-resigned-other-flags",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-xpc-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: XPCServices/LabXPCService.xpc (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-root-file-added",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-root-file-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: extra.bin",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-executable-symlink-replaced-by-file",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-executable-symlink-replaced-by-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: unsealed contents in the framework root: Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-resources-symlink-retargeted",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-resources-symlink-retargeted must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources -> ../../Info.plist does not point into Versions/Current",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-resources-symlink-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-resources-symlink-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: root symlink Resources missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-current-retargeted-to-copy",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-current-retargeted-to-copy must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/A is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-second-version-added",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-second-version-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "Lab.framework: Versions/B is a version that Current does not select (unsealed)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-resource-changed",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-resource-changed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Resources/data.txt",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-resource-added",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-resource-added must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['Resources/extra.txt']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-framework-codesignature-removed",
+   "stage": "signing",
+   "description": "macos identity: tamper class versioned-framework-codesignature-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "no Versions/A/_CodeSignature/CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-nested-resigned-other-identity",
+   "stage": "signing",
+   "description": "macos identity: tamper class nested-other-identity must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "nested code changed or re-signed: Frameworks/Lab.framework (cdhash differs from CodeResources)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-macos-identity-verified-against-another-root",
+   "stage": "signing",
+   "description": "macos identity: tamper class untrusted-root must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "MacLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to ge",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-main-exe-byte",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-info-plist-appended",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-coderesources-appended",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-sealed-resource-changed",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-file-added",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-nested-appex-removed",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "tvos adhoc: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-main-exe-byte",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-info-plist-appended",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-coderesources-appended",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-sealed-resource-changed",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-file-added",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RESTRICT', 'RUNTIME'] != expected ['ADHOC', 'LINKER_SIGNED', 'RES",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-codedirectory-restrict-flag-cleared",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class restrict-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-runti",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-codedirectory-linker-signed-flag-cleared",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class linker-signed-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CodeDirectory flags ['ADHOC', 'RESTRICT'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-runtime fl",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-launch-constraint-self-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class launch-constraint-self must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: constraint slot 8 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-library-constraint-blob-flipped",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class library-constraint must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: constraint slot 11 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-nested-appex-removed",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-adhoc-restricted-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "tvos adhoc-restricted: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-main-exe-byte",
+   "stage": "signing",
+   "description": "tvos identity: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-info-plist-appended",
+   "stage": "signing",
+   "description": "tvos identity: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-coderesources-appended",
+   "stage": "signing",
+   "description": "tvos identity: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-sealed-resource-changed",
+   "stage": "signing",
+   "description": "tvos identity: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-file-added",
+   "stage": "signing",
+   "description": "tvos identity: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "tvos identity: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "tvos identity: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "tvos identity: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify error:cr",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-cms-signature-flipped",
+   "stage": "signing",
+   "description": "tvos identity: tamper class cms-signature must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification failure:",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-root-resigned-ad-hoc",
+   "stage": "signing",
+   "description": "tvos identity: tamper class ad-hoc-downgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: signature is ad hoc, an identity signature was expected",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-byte-flipped",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-tamper must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-removed",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-swapped-for-another-valid-profile",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-swapped must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-without-app-group",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-lacks-entitlement must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-for-another-certificate",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-other-certificate must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-profile-expired",
+   "stage": "signing",
+   "description": "tvos identity: tamper class profile-expired must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: profile expired 2026-10-20",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "tvos identity: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "tvos identity: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-nested-appex-removed",
+   "stage": "signing",
+   "description": "tvos identity: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: PlugIns/TopShelf.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "tvos identity: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-nested-resigned-other-identity",
+   "stage": "signing",
+   "description": "tvos identity: tamper class nested-other-identity must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: PlugIns/TopShelf.appex/TopShelf",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tvos-identity-verified-against-another-root",
+   "stage": "signing",
+   "description": "tvos identity: tamper class untrusted-root must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "TVLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to get",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-main-exe-byte",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-info-plist-appended",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-coderesources-appended",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-sealed-resource-changed",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-file-added",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-nested-framework-removed",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "visionos adhoc: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-main-exe-byte",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-info-plist-appended",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-coderesources-appended",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-sealed-resource-changed",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-file-added",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RESTRICT', 'RUNTIME'] != expected ['ADHOC', 'LINKER_SIGNED', ",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-codedirectory-restrict-flag-cleared",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class restrict-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-r",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-codedirectory-linker-signed-flag-cleared",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class linker-signed-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CodeDirectory flags ['ADHOC', 'RESTRICT'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardened-runtim",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-launch-constraint-self-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class launch-constraint-self must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: constraint slot 8 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-library-constraint-blob-flipped",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class library-constraint must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: constraint slot 11 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-nested-framework-removed",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-adhoc-restricted-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "visionos adhoc-restricted: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-main-exe-byte",
+   "stage": "signing",
+   "description": "visionos identity: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-info-plist-appended",
+   "stage": "signing",
+   "description": "visionos identity: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-coderesources-appended",
+   "stage": "signing",
+   "description": "visionos identity: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-sealed-resource-changed",
+   "stage": "signing",
+   "description": "visionos identity: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-file-added",
+   "stage": "signing",
+   "description": "visionos identity: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "visionos identity: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "visionos identity: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "visionos identity: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content verify erro",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-cms-signature-flipped",
+   "stage": "signing",
+   "description": "visionos identity: tamper class cms-signature must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verification fail",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-root-resigned-ad-hoc",
+   "stage": "signing",
+   "description": "visionos identity: tamper class ad-hoc-downgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: signature is ad hoc, an identity signature was expected",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-byte-flipped",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-tamper must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-removed",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-swapped-for-another-valid-profile",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-swapped must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-without-app-group",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-lacks-entitlement must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-for-another-certificate",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-other-certificate must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-profile-expired",
+   "stage": "signing",
+   "description": "visionos identity: tamper class profile-expired must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: profile expired 2026-10-20",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-nested-framework-exe-byte",
+   "stage": "signing",
+   "description": "visionos identity: tamper class nested-framework-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-nested-framework-info-edited",
+   "stage": "signing",
+   "description": "visionos identity: tamper class nested-framework-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-nested-framework-removed",
+   "stage": "signing",
+   "description": "visionos identity: tamper class nested-framework-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Frameworks/Lab.framework/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-nested-framework-resigned-other-flags",
+   "stage": "signing",
+   "description": "visionos identity: tamper class nested-framework-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-nested-resigned-other-identity",
+   "stage": "signing",
+   "description": "visionos identity: tamper class nested-other-identity must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Frameworks/Lab.framework/Lab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-visionos-identity-verified-against-another-root",
+   "stage": "signing",
+   "description": "visionos identity: tamper class untrusted-root must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "VisionLab: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: unable to",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-main-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-info-plist-appended",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-coderesources-appended",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-sealed-resource-changed",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-file-added",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CodeDirectory flags ['ADHOC', 'RUNTIME'] != expected ['ADHOC'] (hardened-runtime flag policy)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-app-info-edited",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-app-removed",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-appex-removed",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos adhoc: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-main-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-info-plist-appended",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-coderesources-appended",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-sealed-resource-changed",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-file-added",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED', 'RESTRICT', 'RUNTIME'] != expected ['ADHOC', 'LINKER_S",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-codedirectory-restrict-flag-cleared",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class restrict-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CodeDirectory flags ['ADHOC', 'LINKER_SIGNED'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (ha",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-codedirectory-linker-signed-flag-cleared",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class linker-signed-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CodeDirectory flags ['ADHOC', 'RESTRICT'] != expected ['ADHOC', 'LINKER_SIGNED', 'RESTRICT'] (hardene",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-launch-constraint-self-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class launch-constraint-self must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: constraint slot 8 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-library-constraint-blob-flipped",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class library-constraint must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: constraint slot 11 blob differs from the CodeDirectory slot digest (constraint changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-root-resigned-with-identity",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class identity-upgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: signature is not ad hoc",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-app-info-edited",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-app-removed",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-appex-removed",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-adhoc-restricted-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos adhoc-restricted: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-main-exe-byte",
+   "stage": "signing",
+   "description": "watchos identity: tamper class main-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: executable pages differ from the CodeDirectory (executable changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-info-plist-appended",
+   "stage": "signing",
+   "description": "watchos identity: tamper class info-plist must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Info slot differs from Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-coderesources-appended",
+   "stage": "signing",
+   "description": "watchos identity: tamper class code-resources must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Resources slot differs from CodeResources",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-sealed-resource-changed",
+   "stage": "signing",
+   "description": "watchos identity: tamper class sealed-resource must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-file-added",
+   "stage": "signing",
+   "description": "watchos identity: tamper class unsealed-file must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "files not sealed by CodeResources: ['extra.bin']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-entitlements-xml-blob-flipped",
+   "stage": "signing",
+   "description": "watchos identity: tamper class entitlements-xml must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-entitlements-der-blob-flipped",
+   "stage": "signing",
+   "description": "watchos identity: tamper class entitlements-der must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: DER Entitlements blob differs from the CodeDirectory slot digest (entitlements changed after signing)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-codedirectory-runtime-flag-toggled",
+   "stage": "signing",
+   "description": "watchos identity: tamper class hardened-runtime-flag must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CMS signature does not verify against the root (00:error:1700006D:CMS routines:CMS_verify:content ver",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-cms-signature-flipped",
+   "stage": "signing",
+   "description": "watchos identity: tamper class cms-signature must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CMS signature does not verify against the root (1700009E:CMS routines:CMS_SignerInfo_verify:verificat",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-root-resigned-ad-hoc",
+   "stage": "signing",
+   "description": "watchos identity: tamper class ad-hoc-downgrade must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: signature is ad hoc, an identity signature was expected",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-byte-flipped",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-tamper must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-removed",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-swapped-for-another-valid-profile",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-swapped must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: embedded.mobileprovision",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-without-app-group",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-lacks-entitlement must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: entitlement com.apple.security.application-groups (App Groups) not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-for-another-certificate",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-other-certificate must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-profile-expired",
+   "stage": "signing",
+   "description": "watchos identity: tamper class profile-expired must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": ".: profile check rejected: profile expired 2026-10-20",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-app-exe-byte",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-app-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-app-info-edited",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-app-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-app-removed",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-app-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/Assets.car",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-app-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-app-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-appex-exe-byte",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-appex-executable must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-appex-info-edited",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-appex-info must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Info.plist",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-appex-removed",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-appex-removed must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file missing: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-appex-resigned-other-flags",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-appex-resigned must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/PlugIns/Complication.appex/Complication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-nested-resigned-other-identity",
+   "stage": "signing",
+   "description": "watchos identity: tamper class nested-other-identity must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "sealed file changed: Watch/WatchLab.app/WatchLab",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watchos-identity-verified-against-another-root",
+   "stage": "signing",
+   "description": "watchos identity: tamper class untrusted-root must fail verification",
+   "command_id": "suite-run",
+   "expected_failure": "WatchLabCompanion: CMS signature does not verify against the root (rify error:crypto/cms/cms_smime.c:290:Verify error: u",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "15 target and signer combinations (iOS with extensions and a synthetic framework, tvOS, macOS with XPC service, login item, plug-in and helper, watchOS companion with watch app and complication, visionOS; ad hoc, ad hoc with restrict, linker-signed and launch and library constraints through the codesign stand-in (3.INIX-298), and a throwaway development identity) are signed with rcodesign 0.29.0 and verify: CodeDirectory pages, Info and Resources slots, sealed resources, nested seals, exact flags, XML and DER entitlements against the slot digests and the expected dictionaries, and for the identity the CMS signature (openssl and rcodesign verify). 350 tamper cases are each rejected for the expected reason. Not shown: Apple's codesign --verify of the restricted bundles, device install, notarisation, a real Apple chain, constraint schema checks; each has an owner row in the results file."
+ }
+}

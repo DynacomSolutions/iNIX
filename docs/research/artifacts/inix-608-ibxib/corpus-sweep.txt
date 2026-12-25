@@ -1,0 +1,93 @@
+# 4.INIX-608 ibxib: every iOS XIB in the corpus clones (/var/tmp/inix-608/src), xib2nib.py inside scripts/xcodeproj-ingest/sandbox.sh
+# base = inix-608 at 859abb97 (before), now = branch inix-608-ibxib (after); OK = compiled, FAIL = refused with the reason
+Charts/ChartsDemo-iOS/XIBs/DemoListViewController.xib | base FAIL | now FAIL ValueError: only plain or grouped, prototype or static tables are supported
+Charts/ChartsDemo-iOS/XIBs/Demos/AnotherBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/BarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/BubbleChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/CandleStickChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/ColoredLineChartViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['clearsContextBeforeDrawing'] on <view>
+Charts/ChartsDemo-iOS/XIBs/Demos/CombinedChartViewController.xib | base FAIL | now FAIL ValueError: unsupported button type None
+Charts/ChartsDemo-iOS/XIBs/Demos/CubicLineChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/HalfPieChartViewController.xib | base FAIL | now FAIL ValueError: unsupported button type None
+Charts/ChartsDemo-iOS/XIBs/Demos/HorizontalBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/LineChart1ViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/LineChart2ViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/LineChartFilledViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/LineChartTimeViewController.xib | base FAIL | now FAIL ValueError: unsupported element <textField>
+Charts/ChartsDemo-iOS/XIBs/Demos/MultipleBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/MultipleLinesChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/NegativeStackedBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported button type None
+Charts/ChartsDemo-iOS/XIBs/Demos/PieChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/PiePolylineChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/PositiveNegativeBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported button type None
+Charts/ChartsDemo-iOS/XIBs/Demos/RadarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported button type None
+Charts/ChartsDemo-iOS/XIBs/Demos/RealmDemosViewController.xib | base FAIL | now FAIL ValueError: unsupported element <textView>
+Charts/ChartsDemo-iOS/XIBs/Demos/ScatterChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/SinusBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/Demos/StackedBarChartViewController.xib | base FAIL | now FAIL ValueError: unsupported element <slider>
+Charts/ChartsDemo-iOS/XIBs/RadarMarkerView.xib | base FAIL | now FAIL ValueError: unsupported attribute ['fixedFrame'] on <imageView>
+Eureka/Example/EmojiCell.xib | base FAIL | now OK 
+Eureka/Example/Example/Base.lproj/EurekaSectionHeader.xib | base OK | now OK 
+Eureka/Example/Example/Base.lproj/WeekDaysCell.xib | base FAIL | now FAIL ValueError: unsupported attribute ['misplaced'] on <button>
+Eureka/Example/Example/CustomDesign/DatePickerCell.xib | base FAIL | now FAIL ValueError: unsupported element <datePicker>
+Eureka/Example/Example/CustomDesign/SwitchCell.xib | base FAIL | now FAIL ValueError: unsupported element <switch>
+Eureka/Example/Example/CustomDesign/TextCell.xib | base FAIL | now FAIL ValueError: unsupported element <textField>
+NetNewsWire/iOS/Settings/SettingsComboTableViewCell.xib | base FAIL | now OK 
+NetNewsWire/iOS/Settings/SettingsTableViewCell.xib | base FAIL | now OK 
+NetNewsWire/iOS/ShareExtension/ShareFolderPickerAccountCell.xib | base FAIL | now OK 
+NetNewsWire/iOS/ShareExtension/ShareFolderPickerFolderCell.xib | base FAIL | now OK 
+SwiftyJSON/Example/Example/Base.lproj/LaunchScreen.xib | base FAIL | now FAIL ValueError: unsupported colour {'key': 'textColor', 'cocoaTouchSystemColor': 'darkTextColor'}
+wikipedia-ios/Wikipedia/Code/Advanced Settings/InsertMediaCustomImageSizeSettingTableViewCell.xib | base FAIL | now FAIL ValueError: unsupported element <textField>
+wikipedia-ios/Wikipedia/Code/ArticlePopoverViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/CreateReadingListViewController.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/DescriptionHelpViewController.xib | base FAIL | now FAIL ValueError: top-level objects ['view', 'tapGestureRecognizer', 'tapGestureRecognizer']: only a view with at most one tap gesture recogniser has refere
+wikipedia-ios/Wikipedia/Code/DiffListChangeCell.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/DiffListContextCell.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/DiffListUneditedCell.xib | base FAIL | now FAIL ValueError: unsupported attribute ['horizontalCompressionResistancePriority'] on <label>
+wikipedia-ios/Wikipedia/Code/DiffToolbarView.xib | base FAIL | now FAIL ValueError: unsupported element <toolbar>
+wikipedia-ios/Wikipedia/Code/EditLinkViewController.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/EditPreviewInternalLinkViewController.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/EditSummaryViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/EraseSavedArticlesView.xib | base FAIL | now FAIL ValueError: unsupported line break mode wordWrap
+wikipedia-ios/Wikipedia/Code/FocusNavigationView.xib | base FAIL | now FAIL ValueError: unsupported attribute ['verticalCompressionResistancePriority'] on <label>
+wikipedia-ios/Wikipedia/Code/FontSizeSliderViewController.xib | base FAIL | now FAIL ValueError: connections on a subview of a XIB view have no reference output
+wikipedia-ios/Wikipedia/Code/ImageDimmingExampleViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['clearsContextBeforeDrawing'] on <view>
+wikipedia-ios/Wikipedia/Code/InsertMediaImageInfoView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/InsertMediaSearchResultPreviewingViewController.xib | base FAIL | now FAIL ValueError: unsupported element <activityIndicatorView>
+wikipedia-ios/Wikipedia/Code/InsertMediaSettingsButtonView.xib | base FAIL | now FAIL ValueError: unsupported attribute ['verticalCompressionResistancePriority', 'verticalHuggingPriority'] on <view>
+wikipedia-ios/Wikipedia/Code/InsertMediaSettingsImageView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/InsertMediaSettingsTextTableViewCell.xib | base FAIL | now FAIL ValueError: unsupported element <textView>
+wikipedia-ios/Wikipedia/Code/LoadingAnimationViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/NewsCollectionViewHeader.xib | base FAIL | now FAIL ValueError: only custom sRGB colours are supported
+wikipedia-ios/Wikipedia/Code/OnThisDayViewControllerHeader.xib | base FAIL | now FAIL ValueError: only custom generic grey colours are supported
+wikipedia-ios/Wikipedia/Code/PageHistoryComparisonSelectionViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/PageHistoryCountsViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/PageHistoryCountsView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/PageHistoryFilterCountCollectionViewCell.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/PlacesSearchSuggestionTableViewCell.xib | base FAIL | now FAIL ValueError: unsupported attribute baseline/baseline
+wikipedia-ios/Wikipedia/Code/ReadingListDetailHeaderView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/ReadingThemesControlsViewController.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/ScrollableEducationPanelView.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/SearchLanguagesBarViewController.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/Wikipedia/Code/ShareAFactViewController.xib | base FAIL | now FAIL ValueError: unsupported element <visualEffectView>
+wikipedia-ios/Wikipedia/Code/ShareViewController.xib | base FAIL | now FAIL ValueError: constant variations need an iPhone portrait design device (the stored constant follows it)
+wikipedia-ios/Wikipedia/Code/SubSettingsViewController.xib | base FAIL | now FAIL ValueError: only plain or grouped, prototype or static tables are supported
+wikipedia-ios/Wikipedia/Code/TableOfContentsCell.xib | base FAIL | now FAIL KeyError: 'Tr2-mk-KE5'
+wikipedia-ios/Wikipedia/Code/TableOfContentsHeader.xib | base FAIL | now FAIL ValueError: unsupported attribute ['verticalCompressionResistancePriority'] on <label>
+wikipedia-ios/Wikipedia/Code/TextSizeChangeExampleViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['clearsContextBeforeDrawing'] on <view>
+wikipedia-ios/Wikipedia/Code/WelcomeContainerViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/WelcomePanelLabelContentViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['clearsContextBeforeDrawing'] on <view>
+wikipedia-ios/Wikipedia/Code/WelcomePanelViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/WMFArticleLanguagesSectionFooter.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/WMFArticleLanguagesSectionHeader.xib | base FAIL | now FAIL ValueError: unsupported attribute ['restorationIdentifier'] on <view>
+wikipedia-ios/Wikipedia/Code/WMFArticlePreviewViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['userLabel'] on <constraint>
+wikipedia-ios/Wikipedia/Code/WMFFindAndReplaceKeyboardBar.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/WMFImageGalleryDetailOverlayView.xib | base FAIL | now FAIL ValueError: top-level objects ['view', 'tapGestureRecognizer', 'tapGestureRecognizer']: only a view with at most one tap gesture recogniser has refere
+wikipedia-ios/Wikipedia/Code/WMFLanguageCell.xib | base FAIL | now FAIL ValueError: unsupported attribute ['verticalCompressionResistancePriority'] on <label>
+wikipedia-ios/Wikipedia/Code/WMFLanguagesViewController.xib | base FAIL | now FAIL ValueError: unsupported attribute ['keyboardDismissMode'] on <tableView>
+wikipedia-ios/Wikipedia/Code/WMFSettingsTableViewCell.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/Wikipedia/Code/WMFTableHeaderFooterLabelView.xib | base FAIL | now FAIL ValueError: unsupported attribute ['verticalCompressionResistancePriority'] on <label>
+wikipedia-ios/WMFComponents/Sources/WMFComponents/Components/Editors/Common Views/Input Accessory Views/Expanding/WMFEditorToolbarExpandingView.xib | base FAIL | now FAIL ValueError: unsupported element <scrollView>
+wikipedia-ios/WMFComponents/Sources/WMFComponents/Components/Editors/Common Views/Input Accessory Views/Find and Replace/WMFFindAndReplaceView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/WMFComponents/Sources/WMFComponents/Components/Editors/Common Views/Input Accessory Views/Highlight/WMFEditorToolbarHighlightView.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>
+wikipedia-ios/WMF Framework/BatchEditToolbarViewController.xib | base FAIL | now FAIL ValueError: unsupported element <stackView>

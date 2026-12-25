@@ -1,0 +1,800 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-395",
+  "created_utc": "2026-10-22T08:46:48Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "5cbda2e1368523cec941b49e7542795bc0951692",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-build (Swift Build backend)",
+      "version": "SwiftPM 6.4.1 patched 0001-0010",
+      "sha256": "2da15f6d094af576d99fa43fdc35c94cb915412b378b2c1c18261812cb159c33"
+    },
+    {
+      "name": "swift-frontend",
+      "version": "Swift 6.4.1",
+      "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47"
+    },
+    {
+      "name": "AppleMacrosPlugin",
+      "version": "3.INIX-085",
+      "sha256": "c3123ce9dc9b9f70bd78b5fd4c1e46d3d53c33e0d0cdb018fd1e188bf527c7ac"
+    },
+    {
+      "name": "ld64.lld",
+      "version": "LLVM 23.1.3",
+      "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+    },
+    {
+      "name": "dsymutil",
+      "version": "LLVM 23.1.3",
+      "sha256": "e5152eb8c33e9581223f65ff0873070b4b3a261b87021175c70ff81b86ebd08a"
+    },
+    {
+      "name": "rcodesign",
+      "version": "apple-codesign 0.29.0",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "fixture-macropkg-Package.swift",
+      "kind": "fixture",
+      "sha256": "74cf1bab681d2f53cb1873de744ec59850438354a83273e12c9a85b8e9362ea5",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-AppleMacrosFixture-Intents.swift",
+      "kind": "fixture",
+      "sha256": "13261dd431d7c326099dd7be808da2eca3616beecf56749587e20b52bd602f72",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-AppleMacrosFixture-Models.swift",
+      "kind": "fixture",
+      "sha256": "8467b8ac6cc292a1a29aafd80ce5a356c9cc32666c6669ccd943076d6d4cca40",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-AppleMacrosFixture-Queries.swift",
+      "kind": "fixture",
+      "sha256": "3ee59e39de93b8814269e22b08f2fcc12f6735b53fc19935bf1cbe4540decc04",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-AppleMacrosFixture-Resources-note.txt",
+      "kind": "fixture",
+      "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-AppleMacrosFixture-Tips.swift",
+      "kind": "fixture",
+      "sha256": "bc6113d114c684241fb03a87648c9f1557bc4e17e5d6a6cfc3b3c15830a644cd",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-CompilerRTShim-include-shim.h",
+      "kind": "fixture",
+      "sha256": "d43dc86eea53d51cb975cec2b2428f80b8d88bd7c7ae2c27bf07acba845ba6f0",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-CompilerRTShim-shim.c",
+      "kind": "fixture",
+      "sha256": "57276a6a30b15fd1ec6066ad904e22517b0e9f3ec9109d5ce98809bddc9781e0",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-macropkg-Sources-FixtureApp-main.swift",
+      "kind": "fixture",
+      "sha256": "ceef8fbbc54ca78fe27a8631f7c27813308586c49088fd4a7af20a30eba0dce5",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-pkg-Package.swift",
+      "kind": "fixture",
+      "sha256": "dd9d6fa1ad3b95501d67758638e8d451f548279d424cd7e114baf417fa386504",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-pkg-Sources-Demo-main.swift",
+      "kind": "fixture",
+      "sha256": "5bcd6ce192e8f52d017e4c17d15aaa99f5eca150e09700c412a692eef7e78058",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-pkg-Sources-Greeter-Greeter.swift",
+      "kind": "fixture",
+      "sha256": "651f49c13c6127c8f51af0892ceb9331e38e0f281c7df4393870d0c976db4120",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/macropkg and pkg in this repository (macropkg: examples/apple-macros without the App Intents schema macros)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "apple-macros-plugin",
+      "kind": "dependency",
+      "sha256": "c3123ce9dc9b9f70bd78b5fd4c1e46d3d53c33e0d0cdb018fd1e188bf527c7ac",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "prebuilt by 3.INIX-085 from scripts/apple-macros (swift-syntax 604.0.0); the Linux ELF that expands SwiftData, TipKit, App Intents and Foundation macros",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-build-patched",
+      "kind": "toolchain",
+      "sha256": "2da15f6d094af576d99fa43fdc35c94cb915412b378b2c1c18261812cb159c33",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "toolchains/swift-build-patched/swift-build: SwiftPM 6.4.1 driver with Swift Build linked in, patches 0001 to 0010 (2.INIX-385)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-6.4.1",
+      "kind": "toolchain",
+      "sha256": "f9659788811c9f4fac965f5135533672edca95539e07ef0ca53a8ec225e6ae47",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "swift.org 6.4.1 Ubuntu 24.04 release (swift-frontend; swift build)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "darwin-swift-sdk-bundle",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool sdk build from the Xcode 27.0 SDKs, installed in ~/.swiftpm (sha256 is of swift-sdk.json); copied by make_swift_sdk.py and make_macro_bundle.py into a run-wide bundle that carries the plugin",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "sdk-MacOSX-27.0",
+      "kind": "sdk",
+      "sha256": "7b93ad7e534cc4b31c6a4e39d19b5e0288acf2168c2649479a796d1cb51939fb",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "public Cirrus tart image of Xcode 27.0 (sha256 is of SDKSettings.json)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "llvm-23.1.3-clang",
+      "kind": "toolchain",
+      "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "LLVM 23.1.3 Linux X64 release (ld64.lld, dsymutil, llvm-lipo)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "rcodesign-0.29.0",
+      "kind": "dependency",
+      "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "apple-codesign 0.29.0 x86_64-unknown-linux-musl release binary",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "throwaway-development-identity",
+      "kind": "credential-reference",
+      "sha256": "860058d0bc983a1561cc11aaeae8e9fdcadaaced03b207947166c61558b4393b",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/repro-signed/ident.py via scripts/signing/fake_apple.py: a throwaway CA and certificate, no Apple account (sha256 is of the certificate; the key stays in scratch)",
+        "retrieved_utc": "2026-10-22T08:46:48Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "compare-macro-default",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "macro-default-a",
+        "macro-default-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "b77ddb6f2f8f51e27596787993cb4b3c0135a7fb58add33bbfc81a7717abbb91",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-macro-fixed",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "macro-fixed-a",
+        "macro-fixed-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-macro-nomap",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "macro-nomap-a",
+        "macro-nomap-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "a408f1d6087cb30765eef31a058e781198b2d1f72f03e8584109e21567d5e29d",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-macro-nocache",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "macro-nocache-a",
+        "macro-nocache-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "88b3446d09bddf96883a32513b635ed5ec790716527719ba9107db92396906e6",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-macro-nohash",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "macro-nohash-a",
+        "macro-nohash-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-default",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-default-a",
+        "swb-default-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "90206a1032da5abf82eba32bb9741adb336d696e68342a65456bc793c9645ce3",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-fixed",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-fixed-a",
+        "swb-fixed-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nomap",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nomap-a",
+        "swb-nomap-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "7c6615fc184cedc09f505b1b900d3812473beb19ffb64993001c317716aca719",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nocache",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nocache-a",
+        "swb-nocache-b"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "b1ff12e0f39e1c6208555fe920e0b469f11ff388c9d6671a4a18dce839b7a534",
+      "log_sanitised": true
+    },
+    {
+      "id": "compare-swb-nohash",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "swb-nohash-a",
+        "swb-nohash-b"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "605ed3f860b2696b597a3d421bf1f5b4cddaa2c2f799c75b11a0de4f43361bcb",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-compare",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "931210b0c1cdbe4b6eca31ca908d0d63cabc3732970d6c6024c4644f45b793c5",
+      "log_sanitised": true
+    },
+    {
+      "id": "verdict",
+      "argv": [
+        "python3",
+        "-I",
+        "scripts/repro-signed/compare.py",
+        "--verdict",
+        "res"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T08:46:48Z",
+      "log_sha256": "b3ae173efe1a4b39e424aeb46dbf46ceb8f70cd6d7a2527687dfcc8ef8ac5636",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "macro-fixed-Demo-mac.zip",
+      "path": "runs/macro-fixed-a/out/Demo-mac.zip",
+      "sha256": "ad48a81fdcc6fd8e806ff5294062ea9e88e2f3cefda8b69e0d45f086e04cf034"
+    },
+    {
+      "id": "macro-fixed-Demo.dmg",
+      "path": "runs/macro-fixed-a/out/Demo.dmg",
+      "sha256": "268a78a2e1ab7af41c05d71d0830ad29b8ccc13a953a258710786a6a0c60af82"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Info.plist",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Info.plist",
+      "sha256": "ff752cce0e89409f97b904587393c34e68f42d93256fa23fd652d88b7ac2fffc"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Demo",
+      "sha256": "151873bbb7da0e7ff4d0ab02f1fc507c087f45a44b1fe94b0d33a88c19e88123"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+      "sha256": "e38fa0c6c1b1b5d932e66c6f2bc85caf14d1f3e990beebb39502317e1221a185"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+      "sha256": "8f6e513447f2570ce496dfd9034009b08a5da167241e8688dc253f3041656366"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+      "sha256": "8de16de1fd1a720efd1337c40a89ea76fe7d35d04538fe670ce62ec16e68842b"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+      "sha256": "5124e8c377f777195a181585e3e975e900fab4633602f08cc1529d6b8d1bef57"
+    },
+    {
+      "id": "macro-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+      "path": "runs/macro-fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+      "sha256": "71b11cae84e2e0b5f62430422fcbc0c1f08452ebf7a7b4085b100f349835a8c8"
+    },
+    {
+      "id": "macro-fixed-export-Demo.ipa",
+      "path": "runs/macro-fixed-a/out/export/Demo.ipa",
+      "sha256": "f4f978e16e69f35fb9bd41aa7f37b69075cd7ab3ec21a4d14f837bb0a0239890"
+    },
+    {
+      "id": "macro-fixed-export-ExportOptions.plist",
+      "path": "runs/macro-fixed-a/out/export/ExportOptions.plist",
+      "sha256": "d10a6c4a5f1fbe816cd44f17156e12dd2fed7d1f243791e679020daae61c8884"
+    },
+    {
+      "id": "macro-fixed-mac-Demo.app-Contents-Info.plist",
+      "path": "runs/macro-fixed-a/out/mac/Demo.app/Contents/Info.plist",
+      "sha256": "6ac92f0c5394d3160e0f4c8d88cdc8a726614435bd524ea7e951db47c79c7561"
+    },
+    {
+      "id": "macro-fixed-mac-Demo.app-Contents-MacOS-Demo",
+      "path": "runs/macro-fixed-a/out/mac/Demo.app/Contents/MacOS/Demo",
+      "sha256": "108ac5ab3e872543335b615ca770f152d1958d54617c5c5abc5e26d6e1c44103"
+    },
+    {
+      "id": "macro-fixed-mac-Demo.app-Contents-PkgInfo",
+      "path": "runs/macro-fixed-a/out/mac/Demo.app/Contents/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "macro-fixed-mac-Demo.app-Contents-_CodeSignature-CodeResources",
+      "path": "runs/macro-fixed-a/out/mac/Demo.app/Contents/_CodeSignature/CodeResources",
+      "sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b"
+    },
+    {
+      "id": "swb-fixed-Demo-mac.zip",
+      "path": "runs/swb-fixed-a/out/Demo-mac.zip",
+      "sha256": "1a3781f25cb0cfa4672b571c2b7db97da266a52eb29ef917657bb3e98d00531d"
+    },
+    {
+      "id": "swb-fixed-Demo.dmg",
+      "path": "runs/swb-fixed-a/out/Demo.dmg",
+      "sha256": "e71f83032ebbb0ab9e467f393ed7efacb44c581e6ae580dcd21c8e1912687b8e"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Info.plist",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Info.plist",
+      "sha256": "ff752cce0e89409f97b904587393c34e68f42d93256fa23fd652d88b7ac2fffc"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Demo",
+      "sha256": "02b6a934c3d1f570f7a6e0242081b13532be910ae6a9583f7dcfa7e3929d9845"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/Info.plist",
+      "sha256": "e38fa0c6c1b1b5d932e66c6f2bc85caf14d1f3e990beebb39502317e1221a185"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/_CodeSignature/CodeResources",
+      "sha256": "8f6e513447f2570ce496dfd9034009b08a5da167241e8688dc253f3041656366"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/Products/Applications/Demo.app/embedded.mobileprovision",
+      "sha256": "8de16de1fd1a720efd1337c40a89ea76fe7d35d04538fe670ce62ec16e68842b"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Info.plist",
+      "sha256": "5124e8c377f777195a181585e3e975e900fab4633602f08cc1529d6b8d1bef57"
+    },
+    {
+      "id": "swb-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+      "path": "runs/swb-fixed-a/out/Demo.xcarchive/dSYMs/Demo.app.dSYM/Contents/Resources/DWARF/Demo",
+      "sha256": "9a1c209ead50cb4fe1227e768cdbc5b17e3833555c0b935355d16eb477366a23"
+    },
+    {
+      "id": "swb-fixed-export-Demo.ipa",
+      "path": "runs/swb-fixed-a/out/export/Demo.ipa",
+      "sha256": "f24dbb06c6f2e20fe7e24ef46170bfe2775d19c4ff42678a1169f24098b5032a"
+    },
+    {
+      "id": "swb-fixed-export-ExportOptions.plist",
+      "path": "runs/swb-fixed-a/out/export/ExportOptions.plist",
+      "sha256": "d10a6c4a5f1fbe816cd44f17156e12dd2fed7d1f243791e679020daae61c8884"
+    },
+    {
+      "id": "swb-fixed-mac-Demo.app-Contents-Info.plist",
+      "path": "runs/swb-fixed-a/out/mac/Demo.app/Contents/Info.plist",
+      "sha256": "6ac92f0c5394d3160e0f4c8d88cdc8a726614435bd524ea7e951db47c79c7561"
+    },
+    {
+      "id": "swb-fixed-mac-Demo.app-Contents-MacOS-Demo",
+      "path": "runs/swb-fixed-a/out/mac/Demo.app/Contents/MacOS/Demo",
+      "sha256": "7e23c7c05623e8f7e2ea6cd2ba69375383e4ab1726e17921a3ef3ef69021b2ac"
+    },
+    {
+      "id": "swb-fixed-mac-Demo.app-Contents-PkgInfo",
+      "path": "runs/swb-fixed-a/out/mac/Demo.app/Contents/PkgInfo",
+      "sha256": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0"
+    },
+    {
+      "id": "swb-fixed-mac-Demo.app-Contents-_CodeSignature-CodeResources",
+      "path": "runs/swb-fixed-a/out/mac/Demo.app/Contents/_CodeSignature/CodeResources",
+      "sha256": "6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b"
+    },
+    {
+      "id": "src-build.py",
+      "path": "scripts/repro-signed/build.py",
+      "sha256": "ba2f82a32da731454d5fca22d85b9c3000ba2098a23e094fb277d6de54bdb57d"
+    },
+    {
+      "id": "src-compare.py",
+      "path": "scripts/repro-signed/compare.py",
+      "sha256": "8dcf0761a2600e6cc84799a319d43557bd3733a8db4aa378fa98c9afc4149a10"
+    },
+    {
+      "id": "src-ident.py",
+      "path": "scripts/repro-signed/ident.py",
+      "sha256": "e5b338e4f476edf67a02d47088df33b408eb99ec36a90e48976ebe4597baea35"
+    },
+    {
+      "id": "src-macropkg-Package.swift",
+      "path": "scripts/repro-signed/macropkg/Package.swift",
+      "sha256": "74cf1bab681d2f53cb1873de744ec59850438354a83273e12c9a85b8e9362ea5"
+    },
+    {
+      "id": "src-make_evidence.py",
+      "path": "scripts/repro-signed/make_evidence.py",
+      "sha256": "be516785f59839a8f008909e72ade1e2acbde49958ac717795d7f709fcd73334"
+    },
+    {
+      "id": "src-make_evidence_217.py",
+      "path": "scripts/repro-signed/make_evidence_217.py",
+      "sha256": "0e378baa1ddbdd10b7be3bbfda852b970387787d1d5ce3ef065d29edf9c1f508"
+    },
+    {
+      "id": "src-make_evidence_395.py",
+      "path": "scripts/repro-signed/make_evidence_395.py",
+      "sha256": "9e1d28aef175ca1a944ae8ecf323bb940247b5d67437e0b6e60c78000c11d94e"
+    },
+    {
+      "id": "src-run.sh",
+      "path": "scripts/repro-signed/run.sh",
+      "sha256": "50e8813507b5ff62a9bf8e615b8433803e8c35ffc11de70a57055b752861b911"
+    },
+    {
+      "id": "src-tsa.py",
+      "path": "scripts/repro-signed/tsa.py",
+      "sha256": "685d16e91bca0b078c9cb0462d99284c8424421f71ed5c880dc98a12ca4ebda4"
+    },
+    {
+      "id": "src-vm_apple.sh",
+      "path": "scripts/repro-signed/vm_apple.sh",
+      "sha256": "c5bc2c61e88cdd04092209f269b7d53740f3647daeeb057ef1b79fb15e78d4b1"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "fixed Swift sources and one Package.swift each; no project ingestion"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "compare-macro-fixed",
+        "compare-swb-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "macro-fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "swb-fixed-mac-Demo.app-Contents-MacOS-Demo"
+      ],
+      "reason": "swift build (native, macro package, with the prebuilt Apple-macros plugin) and the patched Swift Build backend (swb package) for iOS arm64 and macOS arm64; byte-identical only when the package builds at one fixed path (controls: compare-macro-nocache, compare-macro-nomap, compare-swb-nocache, compare-swb-nomap)"
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "compare-macro-fixed",
+        "compare-swb-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "macro-fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "swb-fixed-mac-Demo.app-Contents-MacOS-Demo"
+      ],
+      "reason": "ld64.lld through SwiftPM / Swift Build with -oso_prefix"
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the macro package copies note.txt into a resource bundle that is not part of the signed app; no asset catalogue"
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "compare-macro-fixed",
+        "compare-swb-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "macro-fixed-Demo.xcarchive-Info.plist",
+        "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+        "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+        "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+        "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+        "macro-fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+        "macro-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+        "macro-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+        "swb-fixed-Demo.xcarchive-Info.plist",
+        "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-Demo",
+        "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-Info.plist",
+        "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-PkgInfo",
+        "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-_CodeSignature-CodeResources",
+        "swb-fixed-Demo.xcarchive-Products-Applications-Demo.app-embedded.mobileprovision",
+        "swb-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Info.plist",
+        "swb-fixed-Demo.xcarchive-dSYMs-Demo.app.dSYM-Contents-Resources-DWARF-Demo",
+        "macro-fixed-export-Demo.ipa",
+        "swb-fixed-export-Demo.ipa",
+        "macro-fixed-Demo-mac.zip",
+        "swb-fixed-Demo-mac.zip",
+        "macro-fixed-Demo.dmg",
+        "swb-fixed-Demo.dmg"
+      ],
+      "reason": ".app, .xcarchive with dSYM, .ipa, .zip and a UDIF .dmg"
+    },
+    "signing": {
+      "status": "pass",
+      "command_ids": [
+        "compare-macro-default",
+        "compare-macro-fixed",
+        "compare-swb-default",
+        "compare-swb-fixed",
+        "verdict"
+      ],
+      "output_ids": [
+        "macro-fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "swb-fixed-mac-Demo.app-Contents-MacOS-Demo",
+        "macro-fixed-Demo.dmg",
+        "swb-fixed-Demo.dmg"
+      ],
+      "reason": "rcodesign with a throwaway development identity; identical only with --signing-time pinned"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple notarisation or installer-package signing"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-macro-signing-time",
+      "stage": "signing",
+      "description": "Two macro-app builds with the default signing time (now) must differ",
+      "command_id": "compare-macro-default",
+      "expected_failure": "executables, .ipa, .zip and .dmg differ; every difference is classified",
+      "result": "pass"
+    },
+    {
+      "id": "neg-macro-no-prefix-map",
+      "stage": "link",
+      "description": "Two macro-app builds without prefix maps must differ",
+      "command_id": "compare-macro-nomap",
+      "expected_failure": "build directory in the debug info and in __swift_modhash",
+      "result": "pass"
+    },
+    {
+      "id": "neg-macro-run-dir-build",
+      "stage": "compile",
+      "description": "Two macro-app builds inside their (different) run directories must differ although prefix maps are set",
+      "command_id": "compare-macro-nocache",
+      "expected_failure": "__swift_modhash and the Clang module cache hash directory follow from the literal search-path and prefix-map text",
+      "result": "pass"
+    },
+    {
+      "id": "neg-swb-signing-time",
+      "stage": "signing",
+      "description": "Two Swift Build app builds with the default signing time must differ",
+      "command_id": "compare-swb-default",
+      "expected_failure": "executables and containers differ in the signing time and what follows",
+      "result": "pass"
+    },
+    {
+      "id": "neg-swb-no-prefix-map",
+      "stage": "link",
+      "description": "Two Swift Build app builds without prefix maps must differ",
+      "command_id": "compare-swb-nomap",
+      "expected_failure": "build directory in the debug info",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "A signed app that uses SwiftData, TipKit, App Intents and Foundation macros through the prebuilt Linux Apple-macros plugin (swift build, native backend) and a signed app built by the patched Swift Build backend are each byte-identical across two builds from different run directories, times and source mtimes (16 of 16 files) once --signing-time is pinned, SOURCE_DATE_EPOCH and SWIFT_DETERMINISTIC_HASHING are set, paths are prefix-mapped and the package is compiled at one fixed path (the run directory differs; the compile path does not). Compiled inside the differing run directories the objects differ in __swift_modhash and the Clang module cache hash directory even with prefix maps. Not shown: the App Intents schema macros (the prebuilt plugin predates them), Apple codesign or timestamp server, notarisation, runtime."
+  }
+}

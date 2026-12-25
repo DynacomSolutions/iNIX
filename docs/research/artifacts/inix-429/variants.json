@@ -1,0 +1,89 @@
+[
+ {
+  "name": "exe-macos11",
+  "sdk": "macosx",
+  "platform": "macos",
+  "min": "11.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-macos26.0.o"
+ },
+ {
+  "name": "exe-macos14",
+  "sdk": "macosx",
+  "platform": "macos",
+  "min": "14.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-macos26.0.o"
+ },
+ {
+  "name": "bundle-macos",
+  "sdk": "macosx",
+  "platform": "macos",
+  "min": "26.0",
+  "extra": [
+   "-bundle"
+  ],
+  "apple_only": false,
+  "obj": "pac-macos26.0.o"
+ },
+ {
+  "name": "exe-catalyst",
+  "sdk": "macosx",
+  "platform": "mac-catalyst",
+  "min": "26.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-ios26.0-macabi.o"
+ },
+ {
+  "name": "exe-ios",
+  "sdk": "iphoneos",
+  "platform": "ios",
+  "min": "26.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-ios26.0.o"
+ },
+ {
+  "name": "exe-tvos",
+  "sdk": "appletvos",
+  "platform": "tvos",
+  "min": "26.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-tvos26.0.o"
+ },
+ {
+  "name": "exe-xros",
+  "sdk": "xros",
+  "platform": "xros",
+  "min": "26.0",
+  "extra": [],
+  "apple_only": false,
+  "obj": "pac-xros26.0.o"
+ },
+ {
+  "name": "kext-macos",
+  "sdk": "macosx",
+  "platform": "macos",
+  "min": "26.0",
+  "extra": [
+   "-kext"
+  ],
+  "apple_only": true,
+  "obj": "pac-macos26.0.o"
+ },
+ {
+  "name": "preload-macos",
+  "sdk": "macosx",
+  "platform": "macos",
+  "min": "26.0",
+  "extra": [
+   "-preload"
+  ],
+  "apple_only": true,
+  "obj": "pac-macos26.0.o"
+ }
+]

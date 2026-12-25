@@ -1,0 +1,216 @@
+/* Run with run_simgpu791.sh to start lshost and both simulator processes. */
+#import <Foundation/Foundation.h>
+#import <IOSurface/IOSurfaceRef.h>
+#import <Metal/Metal.h>
+#include <dlfcn.h>
+#include <mach/mach.h>
+#include <spawn.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <xpc/xpc.h>
+
+extern char **environ;
+extern xpc_object_t IOSurfaceCreateXPCObject(IOSurfaceRef) NS_RETURNS_RETAINED;
+extern IOSurfaceRef IOSurfaceLookupFromXPCObject(xpc_object_t) CF_RETURNS_RETAINED;
+
+#define CHECK(test) do { if (!(test)) { fprintf(stderr, "simgpu791: line %d: %s\n", __LINE__, #test); exit(1); } } while (0)
+
+struct surface_message {
+    mach_msg_header_t header;
+    mach_msg_body_t body;
+    mach_msg_port_descriptor_t surface;
+    IOSurfaceID id;
+};
+
+enum { chroma_offset = 512, chroma_stride = 256 };
+static const uint8_t original_chroma[2][4] = {{29, 31, 33, 35}, {37, 39, 43, 45}};
+static const uint8_t updated_chroma[2][4] = {{41, 47, 49, 51}, {53, 55, 57, 59}};
+
+static IOSurfaceRef make_surface(void) CF_RETURNS_RETAINED {
+    /* Three luma rows leave a gap before the requested chroma offset. */
+    return IOSurfaceCreate((__bridge CFDictionaryRef)@{
+        (__bridge NSString *)kIOSurfaceWidth: @4,
+        (__bridge NSString *)kIOSurfaceHeight: @4,
+        (__bridge NSString *)kIOSurfaceBytesPerElement: @1,
+        (__bridge NSString *)kIOSurfacePlaneInfo: @[
+            @{(__bridge NSString *)kIOSurfacePlaneWidth: @4,
+              (__bridge NSString *)kIOSurfacePlaneHeight: @3},
+            @{(__bridge NSString *)kIOSurfacePlaneWidth: @2,
+              (__bridge NSString *)kIOSurfacePlaneHeight: @2,
+              (__bridge NSString *)kIOSurfacePlaneBytesPerElement: @2,
+              (__bridge NSString *)kIOSurfacePlaneBytesPerRow: @(chroma_stride),
+              (__bridge NSString *)kIOSurfacePlaneOffset: @(chroma_offset)}
+        ]
+    });
+}
+
+static uint8_t *check_planes(IOSurfaceRef surface) {
+    CHECK(IOSurfaceGetPlaneCount(surface) == 2);
+    CHECK(IOSurfaceGetWidthOfPlane(surface, 0) == 4 && IOSurfaceGetHeightOfPlane(surface, 0) == 3);
+    CHECK(IOSurfaceGetWidthOfPlane(surface, 1) == 2 && IOSurfaceGetHeightOfPlane(surface, 1) == 2);
+    CHECK(IOSurfaceGetBytesPerElementOfPlane(surface, 0) == 1);
+    CHECK(IOSurfaceGetBytesPerElementOfPlane(surface, 1) == 2);
+    CHECK(IOSurfaceGetBytesPerRowOfPlane(surface, 1) == chroma_stride);
+    CHECK(IOSurfaceGetAllocSize(surface) >= chroma_offset + 2 * chroma_stride);
+    uint8_t *base = IOSurfaceGetBaseAddress(surface);
+    CHECK(base && IOSurfaceGetBaseAddressOfPlane(surface, 1) == base + chroma_offset);
+    CHECK(IOSurfaceGetBaseAddressOfPlane(surface, 2) == NULL);
+    return base + chroma_offset;
+}
+
+/* The simulator exports the XPC pipe functions but its SDK omits them. */
+typedef xpc_object_t (*pipe_create_fn)(mach_port_t, uint64_t);
+typedef int (*pipe_routine_fn)(xpc_object_t, xpc_object_t, xpc_object_t __strong *);
+typedef int (*pipe_receive_fn)(mach_port_t, xpc_object_t __strong *);
+typedef int (*pipe_reply_fn)(xpc_object_t);
+
+static void child(void) {
+    IOSurfaceRef surface = make_surface();
+    CHECK(surface);
+    uint8_t *chroma = check_planes(surface);
+    *(uint8_t *)IOSurfaceGetBaseAddressOfPlane(surface, 0) = 17;
+    memcpy(chroma, original_chroma[0], sizeof original_chroma[0]);
+    memcpy(chroma + chroma_stride, original_chroma[1], sizeof original_chroma[1]);
+    mach_port_t port = IOSurfaceCreateMachPort(surface);
+    CHECK(MACH_PORT_VALID(port));
+
+    mach_port_t parent = MACH_PORT_NULL, reply = MACH_PORT_NULL;
+    CHECK(task_get_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, &parent) == KERN_SUCCESS);
+    CHECK(mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &reply) == KERN_SUCCESS);
+    struct surface_message msg = {
+        .header = {.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE) | MACH_MSGH_BITS_COMPLEX,
+                   .msgh_size = sizeof msg, .msgh_remote_port = parent, .msgh_local_port = reply, .msgh_id = 791},
+        .body = {.msgh_descriptor_count = 1},
+        .surface = {.name = port, .disposition = MACH_MSG_TYPE_COPY_SEND, .type = MACH_MSG_PORT_DESCRIPTOR},
+        .id = IOSurfaceGetID(surface),
+    };
+    CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    uint8_t response[256] __attribute__((aligned(8)));
+    mach_msg_header_t *ack = (mach_msg_header_t *)response;
+    CHECK(mach_msg(ack, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof response, reply, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(ack->msgh_id == 792);
+    CHECK(*(uint8_t *)IOSurfaceGetBaseAddressOfPlane(surface, 0) == 17);
+    CHECK(memcmp(chroma, updated_chroma[0], sizeof updated_chroma[0]) == 0);
+    CHECK(memcmp(chroma + chroma_stride, updated_chroma[1], sizeof updated_chroma[1]) == 0);
+    CHECK(mach_port_deallocate(mach_task_self(), port) == KERN_SUCCESS);
+
+    pipe_create_fn create = (pipe_create_fn)dlsym(RTLD_DEFAULT, "xpc_pipe_create_from_port");
+    pipe_routine_fn routine = (pipe_routine_fn)dlsym(RTLD_DEFAULT, "xpc_pipe_routine");
+    CHECK(create && routine);
+    xpc_object_t pipe = create(parent, 0);
+    IOSurfaceRef xpc_surface = make_surface();
+    CHECK(xpc_surface && IOSurfaceGetID(xpc_surface) != msg.id);
+    uint8_t *xpc_chroma = check_planes(xpc_surface);
+    xpc_chroma[0] = 61;
+    xpc_chroma[chroma_stride] = 67;
+    xpc_object_t object = IOSurfaceCreateXPCObject(xpc_surface);
+    xpc_object_t result = NULL;
+    CHECK(pipe && object);
+    xpc_dictionary_set_uint64(object, "expected_surface_id", IOSurfaceGetID(xpc_surface));
+    CHECK(routine(pipe, object, &result) == 0);
+    CHECK(result && xpc_dictionary_get_bool(result, "accepted"));
+    CFRelease(xpc_surface);
+    CFRelease(surface);
+}
+
+static void check_service(void) {
+    typedef int (*interface_routine_fn)(xpc_object_t, uint64_t, xpc_object_t, xpc_object_t __strong *, uint64_t);
+    typedef mach_port_t (*copy_send_fn)(xpc_object_t, const char *);
+    pipe_create_fn create = (pipe_create_fn)dlsym(RTLD_DEFAULT, "xpc_pipe_create_from_port");
+    interface_routine_fn lookup = (interface_routine_fn)dlsym(RTLD_DEFAULT, "_xpc_pipe_interface_routine");
+    copy_send_fn copy_send = (copy_send_fn)dlsym(RTLD_DEFAULT, "xpc_dictionary_copy_mach_send");
+    CHECK(create && lookup && copy_send);
+
+    mach_port_t bootstrap = MACH_PORT_NULL;
+    CHECK(task_get_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, &bootstrap) == KERN_SUCCESS);
+    xpc_object_t pipe = create(bootstrap, 0), result = NULL;
+    xpc_object_t request = xpc_dictionary_create(NULL, NULL, 0);
+    xpc_dictionary_set_uint64(request, "type", 1);
+    xpc_dictionary_set_uint64(request, "handle", getpid());
+    xpc_dictionary_set_string(request, "name", "com.apple.metal.simulator");
+    CHECK(pipe && lookup(pipe, 0x324, request, &result, 0) == 0 && result);
+    mach_port_t service = copy_send(result, "port");
+    CHECK(MACH_PORT_VALID(service));
+    CHECK(mach_port_deallocate(mach_task_self(), service) == KERN_SUCCESS);
+    puts("PASS com.apple.metal.simulator bootstrap lookup");
+}
+
+static void parent(const char *self) {
+    CHECK(IOSurfaceLookupFromMachPort(MACH_PORT_NULL) == NULL);
+    CHECK(IOSurfaceLookupFromXPCObject(NULL) == NULL);
+    check_service();
+    mach_port_t receive = MACH_PORT_NULL;
+    CHECK(mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &receive) == KERN_SUCCESS);
+    CHECK(mach_port_insert_right(mach_task_self(), receive, receive, MACH_MSG_TYPE_MAKE_SEND) == KERN_SUCCESS);
+    CHECK(task_set_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, receive) == KERN_SUCCESS);
+    char *args[] = {(char *)self, "child", NULL};
+    pid_t pid;
+    CHECK(posix_spawn(&pid, self, NULL, NULL, args, environ) == 0);
+
+    union { struct surface_message msg; uint8_t bytes[256]; } buffer;
+    struct surface_message *msg = &buffer.msg;
+    CHECK(mach_msg(&msg->header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof buffer, receive, 15000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(msg->header.msgh_id == 791 && (msg->header.msgh_bits & MACH_MSGH_BITS_COMPLEX));
+    CHECK(msg->body.msgh_descriptor_count == 1 && msg->surface.type == MACH_MSG_PORT_DESCRIPTOR);
+    IOSurfaceRef surface = IOSurfaceLookupFromMachPort(msg->surface.name);
+    CHECK(surface && IOSurfaceGetID(surface) == msg->id);
+    check_planes(surface);
+    CHECK(*(uint8_t *)IOSurfaceGetBaseAddressOfPlane(surface, 0) == 17);
+
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    CHECK([device.name containsString:@"softmtl"]);
+    MTLTextureDescriptor *desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRG8Unorm
+                                                                                  width:2 height:2 mipmapped:NO];
+    id<MTLTexture> texture = [device newTextureWithDescriptor:desc iosurface:surface plane:1];
+    CHECK(texture && texture.iosurface == surface && texture.iosurfacePlane == 1);
+    CHECK(![device newTextureWithDescriptor:desc iosurface:surface plane:2]);
+    uint8_t pixels[2][4] = {{0}};
+    MTLRegion chroma_region = MTLRegionMake2D(0, 0, 2, 2);
+    [texture getBytes:pixels bytesPerRow:sizeof pixels[0] fromRegion:chroma_region mipmapLevel:0];
+    CHECK(memcmp(pixels, original_chroma, sizeof pixels) == 0);
+    desc.pixelFormat = MTLPixelFormatR8Unorm;
+    desc.width = 4;
+    desc.height = 3;
+    id<MTLTexture> plane0 = [device newTextureWithDescriptor:desc iosurface:surface plane:0];
+    CHECK(plane0 && plane0.iosurface == surface && plane0.iosurfacePlane == 0);
+    uint8_t luma = 0;
+    [plane0 getBytes:&luma bytesPerRow:sizeof luma fromRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0];
+    CHECK(luma == 17);
+    [texture replaceRegion:chroma_region mipmapLevel:0 withBytes:updated_chroma bytesPerRow:sizeof updated_chroma[0]];
+
+    mach_msg_header_t ack = {.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0), .msgh_size = sizeof ack,
+                             .msgh_remote_port = msg->header.msgh_remote_port, .msgh_id = 792};
+    CHECK(mach_msg(&ack, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof ack, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    puts("PASS IOSurface Mach port across simulator processes and Metal plane read/write");
+
+    pipe_receive_fn recv = (pipe_receive_fn)dlsym(RTLD_DEFAULT, "xpc_pipe_receive");
+    pipe_reply_fn reply = (pipe_reply_fn)dlsym(RTLD_DEFAULT, "xpc_pipe_routine_reply");
+    CHECK(recv && reply);
+    xpc_object_t object = NULL;
+    CHECK(recv(receive, &object) == 0 && object);
+    uint64_t expected_id = xpc_dictionary_get_uint64(object, "expected_surface_id");
+    CHECK(expected_id && expected_id != msg->id);
+    IOSurfaceRef reopened = IOSurfaceLookupFromXPCObject(object);
+    CHECK(reopened && IOSurfaceGetID(reopened) == expected_id);
+    const uint8_t *xpc_chroma = check_planes(reopened);
+    CHECK(xpc_chroma[0] == 61 && xpc_chroma[chroma_stride] == 67);
+    xpc_object_t result = xpc_dictionary_create_reply(object);
+    CHECK(result);
+    xpc_dictionary_set_bool(result, "accepted", true);
+    CHECK(reply(result) == 0);
+
+    int status;
+    CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+    CHECK(xpc_chroma[0] == 61 && xpc_chroma[chroma_stride] == 67);
+    CFRelease(reopened);
+    CFRelease(surface);
+    puts("PASS IOSurface XPC object across simulator processes");
+}
+
+int main(int argc, char **argv) {
+    @autoreleasepool {
+        if (argc > 1) child();
+        else parent(argv[0]);
+    }
+    return 0;
+}

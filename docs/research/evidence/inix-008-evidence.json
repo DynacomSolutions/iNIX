@@ -1,0 +1,2333 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-008",
+ "created_utc": "2026-10-17T02:08:17Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "69a2a4ad9e6fdb79a2809afcf6505b5f9860d382",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "xtool-1.22.2",
+   "version": "xtool 1.22.2",
+   "sha256": "e3176cdf861f58b7f135c755c7bfaec92d0568ef826027b4e5e3d82b3219ddfe"
+  },
+  {
+   "name": "osxcross-clang-wrapper",
+   "version": "clang version 22.1.8",
+   "sha256": "e42c17be24648a84bd1985c97460676302a182ecf0a6b1fc02ab0524133380df"
+  },
+  {
+   "name": "osxcross-ld64",
+   "version": "@(#)PROGRAM:ld  PROJECT:ld64-711",
+   "sha256": "5c6f709d99be67f2e14a461c54b8e95f55c93c2a399fe2ba82d317cc48966ed4"
+  },
+  {
+   "name": "llvm-readobj-22",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "a91f794619200fe146cb23cd3287e493613315e458a6ece75c6c30fceef1f089"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "macos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "3008c618d0deef60f91fa5426304418bacaedebef7a694c3d93536699d1cdd3f",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "INIX-006 extraction of CLTools_macOSNMOS_SDK.pkg (Apple software update catalogue); sha256 is the extracted SDK tree hash",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false,
+    "archive_sha256": "d55351824fd17742fd6e1e7a252fa1028698f32147ee48be9a6b75442bf30575"
+   }
+  },
+  {
+   "id": "osxcross-27d21e4",
+   "kind": "toolchain",
+   "sha256": "b2e3b8ebf2f9a4af6b283a90f12624eb58f5769a8b4d086564f8b3838c6ccafd",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "https://github.com/tpoechtrager/osxcross commit 27d21e4977c9751d01199c7a226a6faf494c3dd9; sha256 is the SDK tarball built from the INIX-006 SDK for OSXCross",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xcode-27.0-macosx-sdk",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) MacOSX.sdk extracted from the public Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode; sha256 is the SDK tree hash from inspect.json, archive_sha256 the OCI manifest; Swift cells compile its swiftinterface files directly",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false,
+    "archive_sha256": "71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601"
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "xtool-c-arm64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.c",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:06Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64.o",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:06Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:06Z",
+   "log_sha256": "8526e0cdf1160814aeac975297755712335d80b38d578272d85447f6d29fc13a",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:06Z",
+   "log_sha256": "efb2310d1d4fded26ac9fbc093518731580aa9aeaa92d2b6871b4c327d43293e",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-arm64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:06Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-arm64.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:07Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:07Z",
+   "log_sha256": "aeda99b8b02722e7d4172740b6c80685a8af7f4b5f03a233520d342c7496e401",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:07Z",
+   "log_sha256": "f0a1607467cad1c8a5099a3ef671855ef3838f7539240d56688d2317589a6c05",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-arm64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_appkit.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:07Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-arm64.o",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:07Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:10Z",
+   "log_sha256": "d3f1592299483af59e6e8d47299785c0952a9ae5782f9510144bbcf0307ac848",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:10Z",
+   "log_sha256": "a7e934ba0582798d10bec9cef9ab19b1725e7f3b760b354a050c63213d5b50cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:05:10Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:22Z",
+   "log_sha256": "5626a278bd98bf391945fb617b69a49f2d1caddebafa5cf742addd1cb3e47eae",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:22Z",
+   "log_sha256": "6bbeecfeae257fe0c778fd943f96334e658a81c19a224b14aa198cad35a3d1c1",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:22Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "9ec2bde3ee36ba1d466272f44f232a38b8d759591b8fa4237062bc92fb84c806",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "bab1b92eea0914df4e5db20c3164311a9593a7a23a935766c2ee0701b0816e5e",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-arm64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "03d6fb0007c9f227617afeab9a85a8cd8629d40bce09b4c407778624bf84407d",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "e9b20509b8462c58119efd46d5d249f00b21e23d9d6b7d187b65f801164abf67",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.c",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-x86_64.o",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "dee921635a6fd6f911b8b02cd1a231b260db230c633ebf66ad4da68034fc7bcb",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-c-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "101d8c0289edc7b9e0568832a9e7bd7f867a2c13ce686b5f26ee38c0b1c5f9ed",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-x86_64.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "8161d38abdeeead0d86d30e8d30da547391c849f16c17b01770811b1bd199181",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-objc-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "72b127a9d90370220ae3cb31be8652a65d5bcaa81a75c88750a5a5826eaa51cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_appkit.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:24Z",
+   "log_sha256": "a10465370ef8d87446d72bddacf6441c0791d08294c4f80124c0b91e5e2c5de6",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-x86_64.o",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:25Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:25Z",
+   "log_sha256": "e778224fe5777470c17d9c69339cafe940ce6f62a8c07b7dd29e29f5fd0fe0cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-appkit-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:25Z",
+   "log_sha256": "05f1164911db3507571e82cc5aa02e4955339040b80d10a1c07c7233881b8b7f",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:06:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:36Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:36Z",
+   "log_sha256": "0ffbbb2688eb83365844d10ad0174117a18af152d40db83b3d2b5e74b3081faf",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swift-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:36Z",
+   "log_sha256": "94edbc49a842b46b65a700161dcb013a394ac9635c4782157f7d1f36cc70fe58",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:36Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "9337b2e3d1beec94ddf2a1ff94a76d792e638a522a08406d977e6954e96bc019",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "ca91d109f426472b22358da9b37c4218663230b77dc81415ae60863e9c7fc063",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64-link",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "b8746469c2c2d368b26eaa999c6869e51e690e339e3f47b403e1d10b095600cb",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "d70df849c5422015376ab900b84e79c682d6334c86ac8568a02aa75f96caa5b0",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-arm64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.c",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64.o",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "4a0e96f69835709af86fea9f22681ea6a006ae33275d03d6028009e7c6910fbd",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "72ac24f619e4fc3ac1117ef9edd78c532a2f40ce5bcb4dd2c57920c93f4216e4",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-arm64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:37Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-arm64.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:38Z",
+   "log_sha256": "60ab828f0411d6b5d3610fbf487585912ab131de8af3245fefb088bc4720f20b",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:38Z",
+   "log_sha256": "2231b8c8f32564184aede996b471dac11a6d379e868714947135f118a5759470",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-arm64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_appkit.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:38Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-arm64.o",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:39Z",
+   "log_sha256": "93fff2bbe27308f058ffaea7c439a917030a7d46dd49d872494f13039825ee1c",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:39Z",
+   "log_sha256": "d2b50f586e31e0458afb45a9fba10a3aeb99e565648d520e0eac687098f8d9b7",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:39Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "0ae1c95b0b1692478814194823ad881130877c2e22c5ef142742dbf512b75a30",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "8e6c1e81a7effcacf31217ccf9d3a8173609e5a5f185c76373ea636235d62e8b",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "212f7008b44b3db972f2e022043c8781a9f19992993cdd0d5a4e0eb36d4b37cf",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "ec8cb2820b5bf551c685504f09d65bc35e9cebb55ab782e09a1cc764db84f79a",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-arm64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-arm64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e6caadf91cc112a59d9bd1201559fa436af40c6abcd165fa508f7813e186c584",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-arm64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "ce7ffa5084a1411790a0486fe89e8de4e2ce407c7279ac94af489fd54b2ec155",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-x86_64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.c",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-x86_64.o",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:40Z",
+   "log_sha256": "dbb8dd5b8815e26ea76a01cc49704ec5d593b1d81e4aefd6cd3bbcabea442331",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-c-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "19c848e6ab0bc36d4c69a5bdaa51d6d2fa6cdf00f33a1c0e0a2d0e86a7748a0b",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-x86_64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-x86_64.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "b62476a5c91352a2b9ed99e8041eae4c7316ea576862bbae37dbbfc7b5626850",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-objc-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-objc-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "1d56b17dcf56c4301dbca2b7caa439c4a1ddd31bdb41524d536412581d4d4f1a",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-x86_64-compile",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_appkit.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:41Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-x86_64.o",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:42Z",
+   "log_sha256": "0d49f198b6b23db31fe24328976d6a9204e1c2fff8f76ceb210ec05346a24667",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-appkit-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-appkit-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:42Z",
+   "log_sha256": "275e88cd8720ea1552e7fccd403ffff8b0a6eb7d9b5d7b29106c2a616854713d",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "AppKit",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "6a8fafb5b8124d320f7a86f42e821c5e99c346c4ac56daa6eb72b5625ffe8e8e",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swift-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swift-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "ab716450025857773e32e715637c0b8d6b4fd11d761c034c6a06373aeaf31d5d",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_foundation.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "1a052a09da68708a5eb40475b20b8070230d37a754791c631416ab55cc4277b9",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftfnd-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "05dacd68ad884e3e1d061411692accb43f593cf1a2dc19aca1f6b796a23f480d",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64-compile",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-macos27.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-x86_64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-x86_64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/hello_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-x86_64.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64-link",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/x86_64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-isysroot",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-x86_64.o",
+    "-L$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64-readobj",
+   "argv": [
+    "llvm-readobj",
+    "--file-headers",
+    "--macho-version-min",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "4cc57ad4a3d353c68bed6b2c82424c210c74bbf944b429fb338a5245099c6b47",
+   "log_sanitised": true
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64-dylibs",
+   "argv": [
+    "llvm-objdump",
+    "--macho",
+    "--dylibs-used",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-swiftsys27-x86_64"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "6dee3bd6f51fc4a9d31a43c4d6d680e6135bbef6a733e818a69c3b7e438887d8",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-xtool-framework",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "$DATA/scratch/20261017-swift27/run2/out/xtool-c-arm64.o",
+    "-framework",
+    "NoSuchFrameworkInINIX",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-xtool-fw"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "64434bb9394d4e4f432c85997b3cc8175d1a6c5878b282e9226c787938f48c61",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-xtool-api",
+   "argv": [
+    "$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "-mmacosx-version-min=27.0",
+    "-mlinker-version=1000",
+    "--ld-path=$DATA/downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-c",
+    "$REPO/scripts/macos-cross/src/bad_api.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-xtool-api.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "87a7bd95b0235c2e757a514f4cd7365950c81b9bfd81b94020aa3d29d26fcb67",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-osxcross-framework",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "$DATA/scratch/20261017-swift27/run2/out/osxcross-c-arm64.o",
+    "-framework",
+    "NoSuchFrameworkInINIX",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-osxcross-fw"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "55876f80d2f297ac6a86424320948bd71f1adc7cbe890f366d153e6c88eb1a71",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-osxcross-api",
+   "argv": [
+    "$DATA/scratch/20261017-inix-008/osxcross-target/bin/aarch64-apple-darwin27-clang",
+    "-mmacosx-version-min=27.0",
+    "-c",
+    "$REPO/scripts/macos-cross/src/bad_api.m",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-osxcross-api.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:44Z",
+   "log_sha256": "987ef94ed29ffc45995df291e83318b5b741b0fdd1f8e805b562850054cd5b78",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-swift-api27-deploy26",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos26.0",
+    "-sdk",
+    "$DATA/downloads/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/bad_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-swift-d26.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:45Z",
+   "log_sha256": "26d8964715dc9496ede7a8277093ed04d1233cc4f0b92957bbc545fc740601e2",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-swift-api27-sdk26",
+   "argv": [
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos26.0",
+    "-sdk",
+    "$DATA/scratch/20261016-linux-toolchain-probes/darwin26.artifactbundle/darwin.xtoolsdk/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.sdk",
+    "-resource-dir",
+    "$DATA/scratch/20261017-swift27/run2/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DATA/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$DATA/scratch/20261017-swift27/run2/mc26-arm64",
+    "-Xcc",
+    "-fmodules-cache-path=$DATA/scratch/20261017-swift27/run2/cmc26-arm64",
+    "-c",
+    "$REPO/scripts/macos-cross/src/bad_system27.swift",
+    "-o",
+    "$DATA/scratch/20261017-swift27/run2/out/neg-swift-s26.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:07:46Z",
+   "log_sha256": "aa185f38bb26254fce9c5f63c6158f4e762c86414a90cdeff25fcd10e7de7bc8",
+   "log_sanitised": true
+  },
+  {
+   "id": "xtool-sdk-build-clt",
+   "argv": [
+    "$DATA/downloads/xtool-1.22.2/squashfs-root/AppRun",
+    "sdk",
+    "build",
+    "$DATA/downloads/sdk-extract-006/cltools/extract/Library/Developer/CommandLineTools/SDKs/MacOSX27.0.sdk",
+    "$DATA/scratch/20261017-swift27/run2/xtool-sdk"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T02:08:17Z",
+   "log_sha256": "7ce052b8ed87859e02ed34428b6bd9b3dd33a5edff30c6112b8ba6baab39c618",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "xtool-c-arm64-obj",
+   "path": "out/xtool-c-arm64.o",
+   "sha256": "10dff2020c336c2d7485c817602eb90b8ec729b0f70248a5bf9223ef00631f1d"
+  },
+  {
+   "id": "xtool-c-arm64",
+   "path": "out/xtool-c-arm64",
+   "sha256": "85e22a815ccbc04c27f6fac93b1a3792341c503819a8d8b78ef3e21d12279e20"
+  },
+  {
+   "id": "xtool-objc-arm64-obj",
+   "path": "out/xtool-objc-arm64.o",
+   "sha256": "f01087b14f55887f3cdf82120a693a3dae2170ed2de245375172c8ef5a955cc8"
+  },
+  {
+   "id": "xtool-objc-arm64",
+   "path": "out/xtool-objc-arm64",
+   "sha256": "bdb8045ed1014b545e72df3c2b8e9486f419e9aebe34284de206e2d4ee69b7a3"
+  },
+  {
+   "id": "xtool-appkit-arm64-obj",
+   "path": "out/xtool-appkit-arm64.o",
+   "sha256": "87e9952ad78d6f9438af523a2c19fd6a3bab963ff119a6dfa575c1f2acab2674"
+  },
+  {
+   "id": "xtool-appkit-arm64",
+   "path": "out/xtool-appkit-arm64",
+   "sha256": "f373c96485479cc22f3bed75f01bc215027bf50446150de97f8435aad48f61db"
+  },
+  {
+   "id": "xtool-swift-arm64-obj",
+   "path": "out/xtool-swift-arm64.o",
+   "sha256": "5bf344f1238cb429dd40b1b3589f873adf62374c5e490d64321949f3c23ee08b"
+  },
+  {
+   "id": "xtool-swift-arm64",
+   "path": "out/xtool-swift-arm64",
+   "sha256": "ef498ea8a847e3012f39231c372114e366ff747babba3b9af89c29f05f7117af"
+  },
+  {
+   "id": "xtool-swiftfnd-arm64-obj",
+   "path": "out/xtool-swiftfnd-arm64.o",
+   "sha256": "503d8eba829a18239d1f39e9515380c9a8612fa46d8019c4244876c8ebac92a0"
+  },
+  {
+   "id": "xtool-swiftfnd-arm64",
+   "path": "out/xtool-swiftfnd-arm64",
+   "sha256": "5501b4e7a7eb8c612ed83078d390efe7b5933cda06deec364a5a9abb3e86ee6a"
+  },
+  {
+   "id": "xtool-swiftsys27-arm64-obj",
+   "path": "out/xtool-swiftsys27-arm64.o",
+   "sha256": "a324c15ab0c5d3e0555168def566cd49dc9095fd513c90ab41428f797f58b2a8"
+  },
+  {
+   "id": "xtool-swiftsys27-arm64",
+   "path": "out/xtool-swiftsys27-arm64",
+   "sha256": "0a2135ef18a9bca3ebb6e003ecc08bb16bfea1af52e8105519d1f09f4e104dc6"
+  },
+  {
+   "id": "xtool-c-x86_64-obj",
+   "path": "out/xtool-c-x86_64.o",
+   "sha256": "d5e6f2b54518ba518ae52f92dd449b2d436c0c0f997cb2e937782f9bcaaccb99"
+  },
+  {
+   "id": "xtool-c-x86_64",
+   "path": "out/xtool-c-x86_64",
+   "sha256": "f09de6a5b60272f2a543c24a24d718b53d4e09914bee97f5c994b093da29850c"
+  },
+  {
+   "id": "xtool-objc-x86_64-obj",
+   "path": "out/xtool-objc-x86_64.o",
+   "sha256": "ccfa189b6d5c827f28b05e84f5c3dcceafe5c117d99d46a54804234a9760d738"
+  },
+  {
+   "id": "xtool-objc-x86_64",
+   "path": "out/xtool-objc-x86_64",
+   "sha256": "5f765173a3f43f9bd18916bc6bd25abcc2ff7918a1d5b35f794cb481d1809fa5"
+  },
+  {
+   "id": "xtool-appkit-x86_64-obj",
+   "path": "out/xtool-appkit-x86_64.o",
+   "sha256": "fa49e8ad126616d41c11d7112c6c2dc90aca99b50f80b93bedf50c0eb58337f3"
+  },
+  {
+   "id": "xtool-appkit-x86_64",
+   "path": "out/xtool-appkit-x86_64",
+   "sha256": "8cc8e0c9b3943f2951bd0ed2fe8017030bcf6586f3f0b037a3c6265a24afb5cf"
+  },
+  {
+   "id": "xtool-swift-x86_64-obj",
+   "path": "out/xtool-swift-x86_64.o",
+   "sha256": "c4658b36d10fb6f2c7fb3d1bae030e41012cc054e31b11b17b402a57e82f1bf8"
+  },
+  {
+   "id": "xtool-swift-x86_64",
+   "path": "out/xtool-swift-x86_64",
+   "sha256": "386f93cb1443bbe0ce9b5ea2f0cfcfaa4009a695718f388e013b20c155c8f8b6"
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64-obj",
+   "path": "out/xtool-swiftfnd-x86_64.o",
+   "sha256": "f399b490c2014263bef5966496d90cbf16e27343971c9daff8ff0df84ecb2f74"
+  },
+  {
+   "id": "xtool-swiftfnd-x86_64",
+   "path": "out/xtool-swiftfnd-x86_64",
+   "sha256": "dcf5e2861860f5e6cf38f7545d83c9e2b143b42ec8fcfaa80f4b9edd21bd5383"
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64-obj",
+   "path": "out/xtool-swiftsys27-x86_64.o",
+   "sha256": "434c88d2548b0d9797d63ce7cf2edf90df39d3404a83c766788738acbc7e3d86"
+  },
+  {
+   "id": "xtool-swiftsys27-x86_64",
+   "path": "out/xtool-swiftsys27-x86_64",
+   "sha256": "34b99b7b5469f99dcbff6da7371f3ef5dc92bb934db8a3bfbbbaa04e055cd2cc"
+  },
+  {
+   "id": "osxcross-c-arm64-obj",
+   "path": "out/osxcross-c-arm64.o",
+   "sha256": "10dff2020c336c2d7485c817602eb90b8ec729b0f70248a5bf9223ef00631f1d"
+  },
+  {
+   "id": "osxcross-c-arm64",
+   "path": "out/osxcross-c-arm64",
+   "sha256": "29eedb77809682ba232a3f052c48269a854e0c69039eddf3323b9577b7f5173d"
+  },
+  {
+   "id": "osxcross-objc-arm64-obj",
+   "path": "out/osxcross-objc-arm64.o",
+   "sha256": "c35c8e88cc6540a8e0cbb79472dd12ef172b0aa090c06f43ebe65b46bd33305d"
+  },
+  {
+   "id": "osxcross-objc-arm64",
+   "path": "out/osxcross-objc-arm64",
+   "sha256": "40a20ef331dbd4776345dc367dbecec5b749deb2e93d2c0c349deaa0e1723e60"
+  },
+  {
+   "id": "osxcross-appkit-arm64-obj",
+   "path": "out/osxcross-appkit-arm64.o",
+   "sha256": "e214628a2b72ab0a09949c5ee801988828b92c9757193991098cd5a14ea39779"
+  },
+  {
+   "id": "osxcross-appkit-arm64",
+   "path": "out/osxcross-appkit-arm64",
+   "sha256": "b76766d5995fbd7e511c5fe247e97674e382c04c7158cc969adf8e795b7b6ca6"
+  },
+  {
+   "id": "osxcross-swift-arm64-obj",
+   "path": "out/osxcross-swift-arm64.o",
+   "sha256": "23b058834aaa8f63a8065c026c74122cae5d02c4c67d9522f14240e91f5a0056"
+  },
+  {
+   "id": "osxcross-swift-arm64",
+   "path": "out/osxcross-swift-arm64",
+   "sha256": "e39aa6c8695a3d0a4ba100fc87f82590ff7cad80d41155734a6814a8fc4fe8b5"
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64-obj",
+   "path": "out/osxcross-swiftfnd-arm64.o",
+   "sha256": "8dd9a8b99c796a7cc2ced74ff11255906ade43bd19d852a393b0aff4596ba3f9"
+  },
+  {
+   "id": "osxcross-swiftfnd-arm64",
+   "path": "out/osxcross-swiftfnd-arm64",
+   "sha256": "c41af2536a74afbfb7dbf2ed9f8c494dae51a127d8040e9b3ebdb57f00d06dc8"
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64-obj",
+   "path": "out/osxcross-swiftsys27-arm64.o",
+   "sha256": "2df49c8497da77b4e750c86d9236e4d6a0a29ebb73a37ca9d0399b63de717285"
+  },
+  {
+   "id": "osxcross-swiftsys27-arm64",
+   "path": "out/osxcross-swiftsys27-arm64",
+   "sha256": "237713919b5896fc45222b7506bb3e19c2c837bf6b775fc9e7b902faa7725a66"
+  },
+  {
+   "id": "osxcross-c-x86_64-obj",
+   "path": "out/osxcross-c-x86_64.o",
+   "sha256": "d5e6f2b54518ba518ae52f92dd449b2d436c0c0f997cb2e937782f9bcaaccb99"
+  },
+  {
+   "id": "osxcross-c-x86_64",
+   "path": "out/osxcross-c-x86_64",
+   "sha256": "f5374397f3cfc48cff375cbddf7c785d4ae56ea25eea85dc299d93e34feebfe3"
+  },
+  {
+   "id": "osxcross-objc-x86_64-obj",
+   "path": "out/osxcross-objc-x86_64.o",
+   "sha256": "ccfa189b6d5c827f28b05e84f5c3dcceafe5c117d99d46a54804234a9760d738"
+  },
+  {
+   "id": "osxcross-objc-x86_64",
+   "path": "out/osxcross-objc-x86_64",
+   "sha256": "6ddca3de049a07977618a09a0e3c7e3c9769490c1c1f1539ebc918ce7817f386"
+  },
+  {
+   "id": "osxcross-appkit-x86_64-obj",
+   "path": "out/osxcross-appkit-x86_64.o",
+   "sha256": "fa49e8ad126616d41c11d7112c6c2dc90aca99b50f80b93bedf50c0eb58337f3"
+  },
+  {
+   "id": "osxcross-appkit-x86_64",
+   "path": "out/osxcross-appkit-x86_64",
+   "sha256": "c43a5538f753571167064e845a5e1663d2e58796e8be085501d90de58941a5ff"
+  },
+  {
+   "id": "osxcross-swift-x86_64-obj",
+   "path": "out/osxcross-swift-x86_64.o",
+   "sha256": "9eab8437eccc888ab65c13b3971e1bf389343ea3be0a2d93d0e8cd9cd82bbbd5"
+  },
+  {
+   "id": "osxcross-swift-x86_64",
+   "path": "out/osxcross-swift-x86_64",
+   "sha256": "e0bbce9c473cc962c881fad7839bd9abbb137ef6bfa69d77f5e2cf833576070f"
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64-obj",
+   "path": "out/osxcross-swiftfnd-x86_64.o",
+   "sha256": "ae78c5610fa9e6867f0804bd5c536f9b77b50d4e28cf43e0a0484a282fbdf6f4"
+  },
+  {
+   "id": "osxcross-swiftfnd-x86_64",
+   "path": "out/osxcross-swiftfnd-x86_64",
+   "sha256": "6b99d6e9b64be15ffd3f57003714af023e71099ef261929a7dba521e20cda62f"
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64-obj",
+   "path": "out/osxcross-swiftsys27-x86_64.o",
+   "sha256": "a17e1e1185b6a410feba53de01c17d757911504e7237e77e7080c2218f490c5f"
+  },
+  {
+   "id": "osxcross-swiftsys27-x86_64",
+   "path": "out/osxcross-swiftsys27-x86_64",
+   "sha256": "7e1afa401d5c3631bf3a0b5295a40b97d8962f1bfe457e41bd6e3765655ca424"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "this investigation builds; no source-only claim is made"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "xtool-c-arm64-compile",
+    "xtool-objc-arm64-compile",
+    "xtool-appkit-arm64-compile",
+    "xtool-swift-arm64-compile",
+    "xtool-swiftfnd-arm64-compile",
+    "xtool-swiftsys27-arm64-compile",
+    "osxcross-c-arm64-compile",
+    "osxcross-objc-arm64-compile",
+    "osxcross-appkit-arm64-compile",
+    "osxcross-swift-arm64-compile",
+    "osxcross-swiftfnd-arm64-compile",
+    "osxcross-swiftsys27-arm64-compile"
+   ],
+   "output_ids": [
+    "xtool-c-arm64-obj",
+    "xtool-objc-arm64-obj",
+    "xtool-appkit-arm64-obj",
+    "xtool-swift-arm64-obj",
+    "xtool-swiftfnd-arm64-obj",
+    "xtool-swiftsys27-arm64-obj",
+    "osxcross-c-arm64-obj",
+    "osxcross-objc-arm64-obj",
+    "osxcross-appkit-arm64-obj",
+    "osxcross-swift-arm64-obj",
+    "osxcross-swiftfnd-arm64-obj",
+    "osxcross-swiftsys27-arm64-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "xtool-c-arm64-link",
+    "xtool-c-arm64-readobj",
+    "xtool-c-arm64-dylibs",
+    "xtool-objc-arm64-link",
+    "xtool-objc-arm64-readobj",
+    "xtool-objc-arm64-dylibs",
+    "xtool-appkit-arm64-link",
+    "xtool-appkit-arm64-readobj",
+    "xtool-appkit-arm64-dylibs",
+    "xtool-swift-arm64-link",
+    "xtool-swift-arm64-readobj",
+    "xtool-swift-arm64-dylibs",
+    "xtool-swiftfnd-arm64-link",
+    "xtool-swiftfnd-arm64-readobj",
+    "xtool-swiftfnd-arm64-dylibs",
+    "xtool-swiftsys27-arm64-link",
+    "xtool-swiftsys27-arm64-readobj",
+    "xtool-swiftsys27-arm64-dylibs",
+    "osxcross-c-arm64-link",
+    "osxcross-c-arm64-readobj",
+    "osxcross-c-arm64-dylibs",
+    "osxcross-objc-arm64-link",
+    "osxcross-objc-arm64-readobj",
+    "osxcross-objc-arm64-dylibs",
+    "osxcross-appkit-arm64-link",
+    "osxcross-appkit-arm64-readobj",
+    "osxcross-appkit-arm64-dylibs",
+    "osxcross-swift-arm64-link",
+    "osxcross-swift-arm64-readobj",
+    "osxcross-swift-arm64-dylibs",
+    "osxcross-swiftfnd-arm64-link",
+    "osxcross-swiftfnd-arm64-readobj",
+    "osxcross-swiftfnd-arm64-dylibs",
+    "osxcross-swiftsys27-arm64-link",
+    "osxcross-swiftsys27-arm64-readobj",
+    "osxcross-swiftsys27-arm64-dylibs"
+   ],
+   "output_ids": [
+    "xtool-c-arm64",
+    "xtool-objc-arm64",
+    "xtool-appkit-arm64",
+    "xtool-swift-arm64",
+    "xtool-swiftfnd-arm64",
+    "xtool-swiftsys27-arm64",
+    "osxcross-c-arm64",
+    "osxcross-objc-arm64",
+    "osxcross-appkit-arm64",
+    "osxcross-swift-arm64",
+    "osxcross-swiftfnd-arm64",
+    "osxcross-swiftsys27-arm64"
+   ]
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "executables only; no asset catalogues, storyboards or models"
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no .app bundle assembled in this investigation"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing attempted; linker output is unsigned"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or hardware host available; no output was executed"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-xtool-missing-framework",
+   "stage": "link",
+   "description": "xtool: linking a framework absent from the SDK must fail",
+   "command_id": "neg-xtool-framework",
+   "expected_failure": "framework not found",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xtool-undeclared-api",
+   "stage": "compile",
+   "description": "xtool: Objective-C source using a class that does not exist in the SDK must fail",
+   "command_id": "neg-xtool-api",
+   "expected_failure": "undeclared identifier",
+   "result": "pass"
+  },
+  {
+   "id": "neg-osxcross-missing-framework",
+   "stage": "link",
+   "description": "osxcross: linking a framework absent from the SDK must fail",
+   "command_id": "neg-osxcross-framework",
+   "expected_failure": "framework not found",
+   "result": "pass"
+  },
+  {
+   "id": "neg-osxcross-undeclared-api",
+   "stage": "compile",
+   "description": "osxcross: Objective-C source using a class that does not exist in the SDK must fail",
+   "command_id": "neg-osxcross-api",
+   "expected_failure": "undeclared identifier",
+   "result": "pass"
+  },
+  {
+   "id": "neg-swift-macos27-api-deploy26",
+   "stage": "compile",
+   "description": "Swift: unguarded System.Stat (macOS 27 API) against the Xcode 27 SDK with a macOS 26.0 deployment target must fail",
+   "command_id": "neg-swift-api27-deploy26",
+   "expected_failure": "only available in macOS 27.0",
+   "result": "pass"
+  },
+  {
+   "id": "neg-swift-macos27-api-sdk26",
+   "stage": "compile",
+   "description": "Swift: unguarded System.Stat against the Xcode 26 MacOSX.sdk must fail",
+   "command_id": "neg-swift-api27-sdk26",
+   "expected_failure": "cannot find 'Stat' in scope",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Compile, link and Mach-O inspection (arch, LC_BUILD_VERSION macos minos/sdk 27.0, linked dylibs) per cell; arm64 is required, x86_64 optional. Cells not fully passing: none. xtool sdk build on the extracted SDK exit code 1 (it needs Xcode.xip or Xcode.app). Swift cells use the Xcode 27.0 SDK swiftinterface files with no Xcode 26 resource directory. Nothing was executed: runtime, signing, packaging and distribution are not demonstrated."
+ }
+}

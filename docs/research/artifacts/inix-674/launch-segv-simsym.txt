@@ -1,0 +1,8 @@
+# python3 -I scripts/darwinuser/simsym.py <watchOS 27.0 RuntimeRoot, cache as Apple ships it>/System/Library/Caches/com.apple.dyld/dyld_sim_shared_cache_arm64 <pc and frames #1-#5 of the launch-lab log in linux-watchos.txt>
+# dxrun: Darwin process got signal 11 code 1 at pc 0x1800a6ad4, fault address 0x810
+0x1800a6ad4 libdyld.dylib`__tlv_get_addr+0xc
+0x1a834e040 SwiftUICore`__MovableLockLock+0x24
+0x1a870a95c SwiftUICore`_$s7SwiftUI11UpdateGroupC5beginyyF+0x74
+0x1a870b58c SwiftUICore`_$s7SwiftUI11UpdateGroupC19dispatchImmediately6reason_xAA16CustomEventTraceV06ActionI4TypeO6ReasonOSg_xyXEtlF+0x48
+0x1aa19c72c SwiftUI`_$s7SwiftUI6runAppys5NeverOxAA0D0RzlF+0xc8
+0x1a9ffcd98 SwiftUI`_$s7SwiftUI3AppPAAE4mainyyFZ+0x94

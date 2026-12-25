@@ -1,0 +1,50 @@
+host x86_64 qemu qemu-aarch64 version 11.1.3
+=== dxtrap-pac rc=0
+  out pac676 sign: signed pointer differs from raw
+  out pac676 strip: xpaci gives the raw pointer
+  out pac676 auth: autia with the right modifier gives the raw pointer
+  out pac676 call: blraa reached fn, retab returns
+  out pac676 modifier: another modifier gives another code
+  out pac676 pacga: the generic code depends on the modifier
+  out pac676 ldraa: load through a DA-signed pointer
+  out pac676 ok
+=== dxtrap-pac-call rc=138
+  out pac676 tamper call: blraa with a wrong modifier
+  err dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1000040ec, fault address 0x1000040ec, insn 0xd73f0ab8
+  err dxrun: pointer authentication failure (ESR 0x72000000, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== dxtrap-pac-ret rc=138
+  out pac676 tamper return: retab with another sp
+  err dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x10000417c, fault address 0x10000417c, insn 0xd65f0fff
+  err dxrun: pointer authentication failure (ESR 0x72000001, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== sud-pac rc=0
+  out pac676 sign: signed pointer differs from raw
+  out pac676 strip: xpaci gives the raw pointer
+  out pac676 auth: autia with the right modifier gives the raw pointer
+  out pac676 call: blraa reached fn, retab returns
+  out pac676 modifier: another modifier gives another code
+  out pac676 pacga: the generic code depends on the modifier
+  out pac676 ldraa: load through a DA-signed pointer
+  out pac676 ok
+  err dxrun: syscall user dispatch: first Darwin svc, return address 0x1000041a0
+=== sud-pac-call rc=138
+  out pac676 tamper call: blraa with a wrong modifier
+  err dxrun: syscall user dispatch: first Darwin svc, return address 0x1000041a0
+  err dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x1000040ec, fault address 0x1000040ec, insn 0xd73f0ab8
+  err dxrun: pointer authentication failure (ESR 0x72000000, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== sud-pac-ret rc=138
+  out pac676 tamper return: retab with another sp
+  err dxrun: syscall user dispatch: first Darwin svc, return address 0x1000041a0
+  err dxrun: Darwin process got signal 4 (Darwin 10) code 1 at pc 0x10000417c, fault address 0x10000417c, insn 0xd65f0fff
+  err dxrun: pointer authentication failure (ESR 0x72000001, FPAC): Darwin EXC_BAD_ACCESS EXC_ARM_PAC_FAIL, SIGBUS
+=== sud-trap rc=2
+  out trap686 regs: getpid returns in x0, carry clear, x1-x17 and x19-x30 kept
+  out trap686 errno: close(-1) gives EBADF with carry set
+  out trap686 FAIL tsd
+  err dxrun: syscall user dispatch: first Darwin svc, return address 0x100004078
+=== sud-cache rc=139
+  err dxrun: syscall user dispatch: first Darwin svc, return address 0x7fc1d54e5654
+  err dxrun: Darwin process got signal 11 (Darwin 11) code 1 at pc 0x7fc1d54e6db4, fault address 0x8, insn 0x0
+=== noplugin rc=127
+  err dxrun: fatal: DXRUN_NOPATCH=1 needs the dxtrap qemu plugin (qemu-aarch64 -plugin dxtrap.so; scripts/darwinuser/dxtrap/build.sh): it answered -38
+=== arm64-tool rc=127
+  err dxrun: fatal: DXRUN_NOPATCH: /Applications/Xcode_27.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info is arm64, not arm64e; XNU runs it with its PAC keys disabled, and this kernel cannot disable them (PR_PAC_SET_ENABLED_KEYS answered -22; qemu-user does not implement it)

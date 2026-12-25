@@ -1,0 +1,95 @@
+# 10.INIX-733 Mac oracle, MODE=online: xctest-oracle.yml run 42853725690 (mac-vm-apple), scripts/gatekeeper/oracle733-online.sh at inix-733-oracle
+=====INIX-733-RESULTS-BEGIN=====
+
+== host ==
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+assessments enabled
+mode=online
+exit: 0
+
+== tickets at start ==
+3
+exit: 0
+
+== copy out of the dmg (dmg_read.py, no attach) ==
+IOSLab.app
+exit: 0
+
+== spctl execute copy, before attach ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== hdiutil attach ==
+/dev/disk16s3       	Apple_HFS                      	$W/mnt
+exit: 0
+
+== tickets after attach ==
+5
+0243a616c34d522ba4917664f5612a46967ec62f
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+exit: 0
+
+== spctl execute app on dmg ==
+$W/mnt/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== spctl execute copy, after attach ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== hdiutil detach ==
+"disk16" ejected.
+exit: 0
+
+== spctl execute copy, after detach ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== spctl open dmg ==
+$W/n.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== spctl execute copy, after open dmg ==
+$W/copy/IOSLab.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 0
+
+== tickets at end ==
+8
+0243a616c34d522ba4917664f5612a46967ec62f
+0243a616c34d522ba4917664f5612a46967ec62f
+2c045cf8fda9ebdeb96addf2d1d21a5147907615
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+8e89191ee9dc323e62bc527795825b2cfc6554cc
+exit: 0
+
+== log show syspolicyd ticket ==
+Df syspolicyd[188:44c] [com.apple.syspolicy:default] Using new CloudKit distributed XProtect bundle: <private>
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for all containers
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0xc732a43c0>
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0xc732a47d0>
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for all containers
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0xc732a43c0>
+Df syspolicyd[188:46a] [com.apple.cloudkit:CK] Account change notification received for <CKContainer: 0xc732a47d0>
+Df syspolicyd[188:7c5] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C1.1.1.6:2][0xc72d6cce0] TLS configured [server(0) min_version(0x0303) max_version(0x0304) name(redacted) ticket
+Df syspolicyd[188:7c5] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C1.1.1.6:2][0xc72d6cce0] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn
+Df syspolicyd[188:2312] [com.apple.network:boringssl] boringssl_session_apply_protocol_options_for_transport_block_invoke(2367) [C3:1][0xc72d6c560] TLS configured [server(0) min_version(0x0304) max_version(0x0304) name(redacted) tickets(fal
+Df syspolicyd[188:2313] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C3:1][0xc72d6c560] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) 
+Df syspolicyd[188:2318] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C3:1][0xc72d6c560] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) 
+Df syspolicyd[188:2318] [com.apple.network:boringssl] nw_protocol_boringssl_signal_connected(895) [C3:1][0xc72d6c560] TLS connected [server(0) version(0x0304) ciphersuite(TLS_AES_256_GCM_SHA384) group(0x11ec) signature_alg(0x0403) alpn(h3) 
+exit: 0
+=====INIX-733-RESULTS-END=====

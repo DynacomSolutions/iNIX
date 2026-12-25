@@ -1,0 +1,19 @@
+{
+  "kind": "finite current-SDK API canary inventory",
+  "scope": "Compile and link availability only. This is not a complete API coverage claim.",
+  "canaries": [
+    {
+      "id": "macos27-nsview-corner-radius",
+      "source": "macos27.m",
+      "platform": "macOS",
+      "minimum_sdk_version": "27.0",
+      "framework": "AppKit",
+      "symbols": [
+        "NSViewCornerRadius",
+        "+[NSViewCornerRadius fixedRadius:]",
+        "+[NSViewCornerRadius containerConcentricRadiusWithMinimum:]"
+      ],
+      "expected_older_sdk_result": "compile failure with macOS 26 SDK headers"
+    }
+  ]
+}

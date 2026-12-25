@@ -1,0 +1,10 @@
+A[arch=*] = star
+B[sdk=iphonesimulator*][arch=*] = simstar
+C[arch=arm64] = arm
+C = none
+D[arch=arm*] = glob
+E[sdk=iphoneos*][arch=arm64] = dev-arm
+E[sdk=iphonesimulator*][arch=x86_64] = sim-x86
+E = base
+H[arch=x86_64][sdk=iphonesimulator*] = reversed
+EXCLUDED_ARCHS[sdk=iphonesimulator*][arch=x86_64] = x86_64

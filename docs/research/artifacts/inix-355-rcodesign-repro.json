@@ -1,0 +1,71 @@
+{
+ "task": "3.INIX-355",
+ "rcodesign": "0.29.0 (sha256 dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2)",
+ "command": "rcodesign sign FIXTURE (signing in place, nothing else)",
+ "fixtures": "macho_fixtures.py build, 3.INIX-229",
+ "results": [
+  {
+   "fixture": "thin",
+   "lipo_before": "Non-fat file: thin.dylib is architecture: arm64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to thin.dylib",
+   "lipo_after": "Non-fat file: thin.dylib is architecture: arm64"
+  },
+  {
+   "fixture": "thin32",
+   "lipo_before": "Non-fat file: thin32.dylib is architecture: arm64_32",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to thin32.dylib",
+   "lipo_after": "Non-fat file: thin32.dylib is architecture: arm64_32"
+  },
+  {
+   "fixture": "fat",
+   "lipo_before": "Architectures in the fat file: fat.dylib are: x86_64 arm64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to fat.dylib",
+   "lipo_after": "Architectures in the fat file: fat.dylib are: x86_64 arm64"
+  },
+  {
+   "fixture": "fat64",
+   "lipo_before": "Architectures in the fat file: fat64.dylib are: x86_64 arm64",
+   "rcodesign_exit": 1,
+   "rcodesign_last_line": "Error: specified path is not of a recognized type",
+   "lipo_after": "Architectures in the fat file: fat64.dylib are: x86_64 arm64"
+  },
+  {
+   "fixture": "hidden",
+   "lipo_before": "Architectures in the fat file: hidden.dylib are: x86_64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to hidden.dylib",
+   "lipo_after": "Non-fat file: hidden.dylib is architecture: x86_64"
+  },
+  {
+   "fixture": "hidden64",
+   "lipo_before": "Architectures in the fat file: hidden64.dylib are: x86_64",
+   "rcodesign_exit": 1,
+   "rcodesign_last_line": "Error: specified path is not of a recognized type",
+   "lipo_after": "Architectures in the fat file: hidden64.dylib are: x86_64"
+  },
+  {
+   "fixture": "be",
+   "lipo_before": "Non-fat file: be.dylib is architecture: arm64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to be.dylib",
+   "lipo_after": "Non-fat file: be.dylib is architecture: arm64"
+  },
+  {
+   "fixture": "fatbe",
+   "lipo_before": "Architectures in the fat file: fatbe.dylib are: x86_64 arm64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to fatbe.dylib",
+   "lipo_after": "Architectures in the fat file: fatbe.dylib are: x86_64 arm64"
+  },
+  {
+   "fixture": "noswift",
+   "lipo_before": "Non-fat file: noswift.dylib is architecture: arm64",
+   "rcodesign_exit": 0,
+   "rcodesign_last_line": "writing Mach-O to noswift.dylib",
+   "lipo_after": "Non-fat file: noswift.dylib is architecture: arm64"
+  }
+ ]
+}

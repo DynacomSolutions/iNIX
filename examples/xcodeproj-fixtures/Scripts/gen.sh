@@ -1,0 +1,4 @@
+#!/bin/sh
+# Reads $SCRIPT_INPUT_FILE_0, writes $SCRIPT_OUTPUT_FILE_0.
+mkdir -p "$(dirname "$SCRIPT_OUTPUT_FILE_0")"
+cp "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"

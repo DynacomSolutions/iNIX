@@ -1,0 +1,662 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-168",
+  "created_utc": "2026-10-17T16:56:08Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "74ccfd0a38079edb0a6962a5c5ed5cb01c4e847c",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "openssl",
+      "version": "3.6.3",
+      "sha256": "473b24d9ddf610bdfaa90215a3cdc5925713f0c75dae93f38ffb381169c6d45a"
+    },
+    {
+      "name": "llvm-dis",
+      "version": "22.1.8",
+      "sha256": "82f35a3cb5c688c711433d498205953037f6634c3220a313499bb82eb63ac77e"
+    },
+    {
+      "name": "wine",
+      "version": "wine-11.19",
+      "sha256": "1aa6d8522e162c49edff6077eafd25b888a7c011288f30d3ba93f30ad8ebc9b8"
+    },
+    {
+      "name": "metal.exe",
+      "version": "Apple metal version 32023.850 (metalfe-custom-windows)",
+      "sha256": "7afb30781d4084451332d34908ab198f3cb84931239a84a060fa15a02b6d8a76"
+    },
+    {
+      "name": "metallib.exe",
+      "version": "AIR-LLD 32023.850 (metalfe-custom-windows) (compatible with legacy metallib linker)",
+      "sha256": "cba58ef1c94c7865e21539516bec968a99532ab0e899e96b4e5441a208e4bbf1"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "metal-developer-tools-windows-6.2",
+      "kind": "toolchain",
+      "sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Apple Metal Developer Tools 6.2 for Windows, downloaded by the owner with an Apple sign-in; NSIS installer, Authenticode-signed by Apple Inc. (C=US, ST=California, L=Cupertino, O=Apple Inc., CN=Apple Inc.), signature checked by scripts/metal-wine/authenticode.py",
+        "retrieved_utc": "2026-10-17T16:25:00Z",
+        "authenticated": true,
+        "archive_sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e"
+      }
+    },
+    {
+      "id": "wine-kron4ek-11.19-amd64",
+      "kind": "toolchain",
+      "sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://github.com/Kron4ek/Wine-Builds/releases/download/11.19/wine-11.19-amd64.tar.xz (sha256 equals the digest GitHub reports for the release asset; the build is not signed)",
+        "retrieved_utc": "2026-10-17T16:20:00Z",
+        "authenticated": false,
+        "archive_sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e"
+      }
+    },
+    {
+      "id": "metal-wine-corpus",
+      "kind": "fixture",
+      "sha256": "a3d154b9056e21ec1f170aa90f8b189ad6598d1959eb80eab3c43acfd518771e",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/metal-wine-corpus and examples/appletools-fixtures (hash of path:sha256 lines, sorted)",
+        "retrieved_utc": "2026-10-17T16:56:10Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "authenticode",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/authenticode.py",
+        "$INSTALLER_DIR/Metal_Developer_Tools6.2Windows.exe",
+        "$DATA/inix-168/evwork/sig"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T16:49:39Z",
+      "log_sha256": "1ad8aeb03d8f35dba53ae210f5a57e07878621d282fc35b908f17ea259cc792d",
+      "log_sanitised": true
+    },
+    {
+      "id": "wine-run",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/run.py",
+        "--tools",
+        "$DATA/inix-168/unpack/bin",
+        "--wine",
+        "$DATA/inix-168/wine/root/wine-11.19-amd64/bin/wine",
+        "--prefix",
+        "$DATA/inix-168/prefix",
+        "--work",
+        "$DATA/inix-168/evwork/w",
+        "--out",
+        "$DATA/inix-168/evwork/out"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T16:49:41Z",
+      "log_sha256": "8ac3ccc2ca9a37a1d3e0b65a5d0b0a449216e7fccf4fcd31375ad20bae7989c3",
+      "log_sanitised": true
+    },
+    {
+      "id": "verify",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/verify.py",
+        "$DATA/inix-168/evwork/out/manifest.json",
+        "$DATA/inix-168/evwork/out",
+        "--against",
+        "$REPO/docs/research/artifacts/inix-168/manifest.json",
+        "--report"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T16:56:06Z",
+      "log_sha256": "ac49884d0149540ff3f21e6192c77d77f4df6e7677795a4edb367b4543e568ee",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/selftest.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T16:56:07Z",
+      "log_sha256": "ba4c42b69dbfb9611be29479a9dde1cfa4d5819427acf4f347c472cb05112e02",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "fixture-macos-air",
+      "path": "(generated) fixture-macos.air",
+      "sha256": "e0ad2e3bf241fb5e9f763e4868320d576afa362d88457cee025d7bbd030349d4"
+    },
+    {
+      "id": "fixture-macos-metallib",
+      "path": "(generated) fixture-macos.metallib",
+      "sha256": "60c716a87fe3168870e36071daeaf7e62f5d699d9129684b3d4bf840090c1e7d"
+    },
+    {
+      "id": "fixture-ios-air",
+      "path": "(generated) fixture-ios.air",
+      "sha256": "5864c20b9e12cc7d0412eec22d31eee5038c352d624eaf1f89f0eb7b54a17870"
+    },
+    {
+      "id": "fixture-ios-metallib",
+      "path": "(generated) fixture-ios.metallib",
+      "sha256": "3737eb4782c814e4881aa5e3c922514b3d868496d2ab8c3c2ac9aa4196d1759e"
+    },
+    {
+      "id": "fixture-macos-metal3-air",
+      "path": "(generated) fixture-macos-metal3.air",
+      "sha256": "2a0e0d9dd95c9e5343681e9b340d584b82efa0249097358bfc7843a459d280b3"
+    },
+    {
+      "id": "compute-macos-m30-air",
+      "path": "(generated) compute-macos-m30.air",
+      "sha256": "1a816129d8fddbc10c7394f2ff266eefa581cf83e75237427453e4a4e09b4f6c"
+    },
+    {
+      "id": "compute-macos-m30-metallib",
+      "path": "(generated) compute-macos-m30.metallib",
+      "sha256": "866e3b167a8a10c06b14db7eb0f667358c9a3d61e8d1000e622d2852f5f1f2de"
+    },
+    {
+      "id": "compute-macos-m31-air",
+      "path": "(generated) compute-macos-m31.air",
+      "sha256": "e6e0fc3b89c7bac39ed9e024b418a3b24a6fd5c5032a5ffda30da30c3f1fef70"
+    },
+    {
+      "id": "compute-macos-m31-metallib",
+      "path": "(generated) compute-macos-m31.metallib",
+      "sha256": "6eb8c6491b4dbca31c34b544589a23315ae58e9d2e5c5fe04b09b31eca88061a"
+    },
+    {
+      "id": "compute-macos-m32-air",
+      "path": "(generated) compute-macos-m32.air",
+      "sha256": "c07e1a98c013fe6416a0e465c059b51211ffd6e87ef48dcd56a779b155b30a40"
+    },
+    {
+      "id": "compute-macos-m32-metallib",
+      "path": "(generated) compute-macos-m32.metallib",
+      "sha256": "bf331506c88b18e591aeb6775bee32a598ebcc716d5f6558bde124157b0828dc"
+    },
+    {
+      "id": "compute-macos-m40-air",
+      "path": "(generated) compute-macos-m40.air",
+      "sha256": "1ae1fa35e860c9444ce9314f3d4ff9ae3f77f74e1c058ee48bc23626c8c4344a"
+    },
+    {
+      "id": "compute-macos-m40-metallib",
+      "path": "(generated) compute-macos-m40.metallib",
+      "sha256": "993c19c09b4e09e2ad040e73a83acfdb4c38f2b629a17dc74cb9bcc523047e79"
+    },
+    {
+      "id": "compute-ios-air",
+      "path": "(generated) compute-ios.air",
+      "sha256": "985bd723ae34d8d939e5cfba00082ccd7cbcd6fc482fb4af2756648f5c300490"
+    },
+    {
+      "id": "compute-ios-metallib",
+      "path": "(generated) compute-ios.metallib",
+      "sha256": "0634ae186989e48fc0ca1c70237f99eed88c284a2599e4afb88089aa052af059"
+    },
+    {
+      "id": "compute-ios-simulator-air",
+      "path": "(generated) compute-ios-simulator.air",
+      "sha256": "78a9649e5133486a4a19ea0b6e2df1ff96945e703996a5f9a58f3f5a6ba189d1"
+    },
+    {
+      "id": "compute-ios-simulator-metallib",
+      "path": "(generated) compute-ios-simulator.metallib",
+      "sha256": "718e3d9d33cfae113ad6e258dbb229c19f8b9b5d0cada55fa4e40fbbf10384db"
+    },
+    {
+      "id": "compute-tvos-air",
+      "path": "(generated) compute-tvos.air",
+      "sha256": "d9326ce5f74d31c3f476d407c3a841be58f273de5e269d0d875931f545d709b3"
+    },
+    {
+      "id": "compute-tvos-metallib",
+      "path": "(generated) compute-tvos.metallib",
+      "sha256": "4d487249daf8b7915ddb87cdc2b766afe8a51999dbad62f987880ca2a14b9457"
+    },
+    {
+      "id": "compute-visionos-air",
+      "path": "(generated) compute-visionos.air",
+      "sha256": "1b0af7aaeafa1ba3d196781634309fdfffd19c7f5a4aee8755925583f8ae346d"
+    },
+    {
+      "id": "compute-visionos-metallib",
+      "path": "(generated) compute-visionos.metallib",
+      "sha256": "79cf0505f080eb61ffc961ae9d18193243afc6df55d66d5aa0b37da643896d1c"
+    },
+    {
+      "id": "render-macos-air",
+      "path": "(generated) render-macos.air",
+      "sha256": "fbf72a9c5b326b25cd4df3100b10819345eb77f8fa2ad7726fd920d0d3e1d46f"
+    },
+    {
+      "id": "render-macos-metallib",
+      "path": "(generated) render-macos.metallib",
+      "sha256": "61c46750d1b4b71125e6d779cac098f38a91d42eef0c51b76f0fa2a6c3e4973a"
+    },
+    {
+      "id": "render-ios-m31-air",
+      "path": "(generated) render-ios-m31.air",
+      "sha256": "013ab20cab77dce6bed58a993946a27a7e4e4684758d1f378c64775ee8eca051"
+    },
+    {
+      "id": "render-ios-m31-metallib",
+      "path": "(generated) render-ios-m31.metallib",
+      "sha256": "2ab05cb10482572c40a3caa378abb068cf7eab495e1230c7b18c182b4d4a2c85"
+    },
+    {
+      "id": "render-tvos-air",
+      "path": "(generated) render-tvos.air",
+      "sha256": "d94627a6d0baee4b6f6427917b12630331d3539aa1f26197a6feb6cccfe42daf"
+    },
+    {
+      "id": "render-tvos-metallib",
+      "path": "(generated) render-tvos.metallib",
+      "sha256": "e58795e4f90b143dc3531f4048d78c7c676200d726548f31eb51c3d97a515912"
+    },
+    {
+      "id": "render-visionos-air",
+      "path": "(generated) render-visionos.air",
+      "sha256": "ebfa685d20bcd458a0a697eeb097065339873036ccdb1d857a6f726376b1f496"
+    },
+    {
+      "id": "render-visionos-metallib",
+      "path": "(generated) render-visionos.metallib",
+      "sha256": "871eb1526474fd61cc82c988e1c9543db545e3171198553eb6d04a15fde06458"
+    },
+    {
+      "id": "argbuf-macos-air",
+      "path": "(generated) argbuf-macos.air",
+      "sha256": "b68a8aa5e0f09ced534e766527df6cf5ae5af384957346cac90342c950d8dca5"
+    },
+    {
+      "id": "argbuf-macos-metallib",
+      "path": "(generated) argbuf-macos.metallib",
+      "sha256": "593cdec69e8f438c188a81c58bfcb40a8d0358b8d26e1b1519342cc12b24f7d4"
+    },
+    {
+      "id": "argbuf-ios-m30-air",
+      "path": "(generated) argbuf-ios-m30.air",
+      "sha256": "3188bc4390537b398c16105d3ffa4bca63125749185157d6f85bd33daaa5c370"
+    },
+    {
+      "id": "argbuf-ios-m30-metallib",
+      "path": "(generated) argbuf-ios-m30.metallib",
+      "sha256": "3ad0dfacefd9bb2ee5018ce940050e749433e9d43267abe913cc2e746805ca0c"
+    },
+    {
+      "id": "fconst-macos-air",
+      "path": "(generated) fconst-macos.air",
+      "sha256": "48db001c7a916e774a7231b49ad66c20e7494289c1e7dd4da9471ad055dfdd92"
+    },
+    {
+      "id": "fconst-macos-metallib",
+      "path": "(generated) fconst-macos.metallib",
+      "sha256": "eccbded2c660282ddc4956f924d32b27b38084383a7417942c3e7e6bd9edba44"
+    },
+    {
+      "id": "fconst-tvos-air",
+      "path": "(generated) fconst-tvos.air",
+      "sha256": "4b96b021d456ec065c8979218723b5d1227487b590fc2ca6130d7d36a15ae37e"
+    },
+    {
+      "id": "fconst-tvos-metallib",
+      "path": "(generated) fconst-tvos.metallib",
+      "sha256": "f87a106dc1e5b8e8b0f23d45729af0d9beb0cc4c2643c1ee2809c8d1b90a4509"
+    },
+    {
+      "id": "mesh-macos-m30-air",
+      "path": "(generated) mesh-macos-m30.air",
+      "sha256": "a4ce85dd228d564738acdb38381e89f7ffa86cf081e08bac8192434dca96128c"
+    },
+    {
+      "id": "mesh-macos-m30-metallib",
+      "path": "(generated) mesh-macos-m30.metallib",
+      "sha256": "12a0898e7cf6c2b53425b19e374ad7b2293a4ed9c887400763f58b5d3aca3540"
+    },
+    {
+      "id": "mesh-ios-m31-air",
+      "path": "(generated) mesh-ios-m31.air",
+      "sha256": "3789d59c4d85c8595cb0ceeb7aba66b699c0e6f028bc9b49e78a2c1d965ab98c"
+    },
+    {
+      "id": "mesh-ios-m31-metallib",
+      "path": "(generated) mesh-ios-m31.metallib",
+      "sha256": "d52b3977c00f33a8f16b61b2ea42b59e532d42b1e9f989dfd2e92f44ce289c9c"
+    },
+    {
+      "id": "mesh-visionos-air",
+      "path": "(generated) mesh-visionos.air",
+      "sha256": "e245df9ab89f275ca9cc73e4ce6be65c83a7da74492b3c19d4f310429cefd844"
+    },
+    {
+      "id": "mesh-visionos-metallib",
+      "path": "(generated) mesh-visionos.metallib",
+      "sha256": "eae77b2a9a35e6c003d0f9afbebdce2a1a661f02616d07df9ee42e80e201f632"
+    },
+    {
+      "id": "neg-metallib-garbage-air",
+      "path": "(generated) neg-metallib-garbage.air",
+      "sha256": "a67a5404bebdfbcc1f1cabd5e0f5b64ec7f1d87d24791dd2dfd3602a69b66aa8"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "apple-tools-oracle",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39033163965",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "metal",
+          "version": "32023.830 (metalfe-32023.830.2)"
+        },
+        {
+          "name": "metallib",
+          "version": "AIR-LLD 32023.830"
+        },
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        },
+        {
+          "name": "mapc",
+          "version": "Xcode 26.0 (usage text only)"
+        },
+        {
+          "name": "coremlc",
+          "version": "Xcode 26.0"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture 2.mom",
+          "sha256": "2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture 2.omo",
+          "sha256": "6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/Fixture.mom",
+          "sha256": "61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Fixture.momd/VersionInfo.plist",
+          "sha256": "0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture 2.mom",
+          "sha256": "2b905c5f1dcb9e852e9dae9f53361dfb8e6227cbc6cf9fa034aaff443d59c895"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture 2.omo",
+          "sha256": "6e22bfc52a42c61801e52800206ec302d0aed68c978b9a4f05b15ec6d0ddaf4a"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/Fixture.mom",
+          "sha256": "61566d1f59688fca2e90b48b26a87d60d3efaa95e23436ff1ba81875b962fb92"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/FixtureIOS.momd/VersionInfo.plist",
+          "sha256": "0bca7c0b1ff1c4d05982ec2047e3279a94414c7f519ff2f949eb6e6b354dab9f"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/analytics/coremldata.bin",
+          "sha256": "b567b395bb4e25abafaf44d324262b647d3c7a3c5706b445fe21ffc9bb9090a6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/coremldata.bin",
+          "sha256": "e2ff7d32b3ee928667355d96a1a8fd6228a6d0c3ead792ed57fadaa824850435"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/metadata.json",
+          "sha256": "e06931838b3781aabbab11e8a7298d9a3962e8bbf78085bec8f80a51d5dfb50d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model/coremldata.bin",
+          "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.net",
+          "sha256": "e1fe6f765af96d4c87b57b769fb6e8cb3efdb940f052376cccc654b07e763fcf"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.shape",
+          "sha256": "5f9219a34900ee1e4539b0e1256137ff46fabc08d5bec7fb6f74c9c657633fd5"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/model.espresso.weights",
+          "sha256": "a5453b54b83b126eeb86e43346944a6822ffb1e559b7e70bdfce26aebd12ac7c"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/Tiny.mlmodelc/neural_network_optionals/coremldata.bin",
+          "sha256": "2c34ce1df23b838c5abf2a7f6437cca3d3067ed509ff25f11df6b11b582b51eb"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/inferred.cdm",
+          "sha256": "42e9158be5bd5436e0d3bf05f509d4da02c55904ede15b230238850d38d2b945"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-iphoneos.air",
+          "sha256": "f3aaa3bceb501e3764f76ba4c2a6d4205fc6f8bc1c8e331247f21301cc7ebce6"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-iphoneos.metallib",
+          "sha256": "64c243b0439d8b2c5be5ce34e95f2b21206d743c0115037796c526024d37ccb2"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx-metal3.air",
+          "sha256": "e5bf8c271a3b64ab8636883c3638c99aa11a122f39bfbeca9129912667ba865d"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx.air",
+          "sha256": "21bd376b4ac54630d65972aac7fc40c6fddbd71603eabdd6c5ca928bb1f312f1"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/oracle/shader-macosx.metallib",
+          "sha256": "e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b"
+        },
+        {
+          "path": "docs/research/artifacts/inix-021/tool-log.txt",
+          "sha256": "ab103ac31b7aaedddffc0b227fa7ad043bf0fb18a7549203d2fa918453be82ee"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "authenticode"
+      ],
+      "output_ids": [
+        "fixture-macos-air"
+      ]
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "wine-run",
+        "verify"
+      ],
+      "output_ids": [
+        "fixture-macos-air",
+        "fixture-ios-air",
+        "fixture-macos-metal3-air",
+        "compute-macos-m30-air",
+        "compute-macos-m31-air",
+        "compute-macos-m32-air",
+        "compute-macos-m40-air",
+        "compute-ios-air",
+        "compute-ios-simulator-air",
+        "compute-tvos-air",
+        "compute-visionos-air",
+        "render-macos-air",
+        "render-ios-m31-air",
+        "render-tvos-air",
+        "render-visionos-air",
+        "argbuf-macos-air",
+        "argbuf-ios-m30-air",
+        "fconst-macos-air",
+        "fconst-tvos-air",
+        "mesh-macos-m30-air",
+        "mesh-ios-m31-air",
+        "mesh-visionos-air",
+        "neg-metallib-garbage-air"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "wine-run",
+        "verify"
+      ],
+      "output_ids": [
+        "fixture-macos-metallib",
+        "fixture-ios-metallib",
+        "compute-macos-m30-metallib",
+        "compute-macos-m31-metallib",
+        "compute-macos-m32-metallib",
+        "compute-macos-m40-metallib",
+        "compute-ios-metallib",
+        "compute-ios-simulator-metallib",
+        "compute-tvos-metallib",
+        "compute-visionos-metallib",
+        "render-macos-metallib",
+        "render-ios-m31-metallib",
+        "render-tvos-metallib",
+        "render-visionos-metallib",
+        "argbuf-macos-metallib",
+        "argbuf-ios-m30-metallib",
+        "fconst-macos-metallib",
+        "fconst-tvos-metallib",
+        "mesh-macos-m30-metallib",
+        "mesh-ios-m31-metallib",
+        "mesh-visionos-metallib"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "shader compilation only; texture conversion (TextureConverter.exe) was not run"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled; this task covers metal.exe and metallib.exe only"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "libraries are not signed on their own"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; nothing loaded a generated metallib"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-syntax-error",
+      "stage": "compile",
+      "description": "bad_syntax.metal with -mmacosx-version-min=26.0 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "bad_syntax.metal:3:60: error: expected expression",
+      "result": "pass"
+    },
+    {
+      "id": "neg-wrong-target-linux",
+      "stage": "compile",
+      "description": "compute.metal with -target x86_64-pc-linux-gnu -std=metal4.0 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "<built-in>:1:10: fatal error: 'metal_types' file not found",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unknown-os",
+      "stage": "compile",
+      "description": "compute.metal with -target air64-apple-nosuchos26.0 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "LLVM ERROR: getLangStandardForKind() on unspecified kind",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unknown-std",
+      "stage": "compile",
+      "description": "compute.metal with -mmacosx-version-min=26.0 -std=metal9.9 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "error: invalid value 'metal9.9' in '-std=metal9.9'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-cxx-std",
+      "stage": "compile",
+      "description": "compute.metal with -mmacosx-version-min=26.0 -std=c++17 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "error: invalid argument '-std=c++17' not allowed with 'Metal'",
+      "result": "pass"
+    },
+    {
+      "id": "neg-metallib-garbage",
+      "stage": "link",
+      "description": "compute.metal with -mmacosx-version-min=26.0 must be rejected by Apple's own tools",
+      "command_id": "wine-run",
+      "expected_failure": "LLVM ERROR: Invalid bitcode file!",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "Apple's Metal Developer Tools 6.2 for Windows (metal 32023.850, Authenticode-signed by Apple Inc.) run under Kron4ek Wine 11.19 on x86-64 Linux with no network. 22 corpus compiles (compute, vertex and fragment, argument buffers, function constants, mesh; Metal 3.0, 3.1, 3.2 and 4.0; macOS, iOS, iOS simulator, tvOS, visionOS) produce AIR and metallib, 6 negative cases are rejected, and a second run reproduced every output byte for byte. The three 4.INIX-021 oracle fixtures are canonically equal to the macOS VM output of metal 32023.830 (Xcode 26.0) except the absolute source path, the compiler ident and the SDK Version module flag, so they are not byte equal. Nothing was loaded by Metal on Apple hardware; the oracle is comparison data only."
+  }
+}

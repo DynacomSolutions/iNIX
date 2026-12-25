@@ -1,0 +1,13 @@
+agent-run: session run-fd94a1062d-c-390c87c33f on <ci-node> (exec, worktree <worktree-root>/t3-h-20fa77de95f2/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+STEP metal-c rc=0 ms=3700
+STEP metallib rc=0 ms=1023
+metal-pack: error: cannot write output file: 'compressed modules' requires `MetalLib` file version >= '1.2.9'
+STEP metal-pack rc=1 ms=752
+0000005c T probe
+STEP metal-nm rc=0 ms=638
+-rw-r--r-- 1 thomas thomas 11648 Dec  6 13:50 mxwrap.air
+-rw-r--r-- 1 thomas thomas  1111 Dec  6 13:50 mxwrap.metal
+-rw-r--r-- 1 thomas thomas  4107 Dec  6 13:50 mxwrap.metallib
+cdc46c380e9370fc4c812c83a5793c5bae6522e266172a2831104594f5b9504e  mxwrap.air
+48dded46888db8c377498c2e9617c34d81057c206259e215e5723263d758fa0f  mxwrap.metallib

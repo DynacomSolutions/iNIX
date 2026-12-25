@@ -1,0 +1,52 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "untouched" : {
+      "comment" : "No localisations: Xcode emits nothing for it"
+    },
+    "copy_files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : { "state" : "translated", "value" : "Copy %#@files@ to %#@side@" },
+          "substitutions" : {
+            "files" : {
+              "formatSpecifier" : "ld",
+              "variations" : { "plural" : {
+                "one" : { "stringUnit" : { "state" : "translated", "value" : "%arg file" } },
+                "other" : { "stringUnit" : { "state" : "translated", "value" : "%arg files" } }
+              } }
+            },
+            "side" : {
+              "formatSpecifier" : "lu",
+              "variations" : { "plural" : {
+                "zero" : { "stringUnit" : { "state" : "translated", "value" : "left" } },
+                "one" : { "stringUnit" : { "state" : "translated", "value" : "right" } }
+              } }
+            }
+          }
+        }
+      }
+    },
+    "pending" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "new", "value" : "Pending" } },
+        "de" : { "stringUnit" : { "state" : "new", "value" : "Pending" } }
+      }
+    },
+    "photos" : {
+      "localizations" : {
+        "de" : {
+          "variations" : { "device" : {
+            "iphone" : { "variations" : { "plural" : {
+              "zero" : { "stringUnit" : { "state" : "translated", "value" : "keine Fotos" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld Fotos" } }
+            } } },
+            "mac" : { "stringUnit" : { "state" : "translated", "value" : "%lld Fotos (Mac)" } },
+            "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld Fotos" } }
+          } }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,24 @@
+# lsregister -v -f 'Icon Composer.app', then lsregister -dump, one lsd, run e12
+rc=0 secs=113
+lshost: spawned /usr/libexec/lsd pid 3026867
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 3109621
+lshost: pid 3109621 exited status 0x0
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister pid 3120067
+lshost: pid 3120067 exited status 0x0
+Bundle:                           1192 (      1 KB) 2 units (≅596 bytes/unit)
+Type:                            91352 (     91 KB) 1202 units (≅76 bytes/unit)
+
+claimed UTIs:               com.apple.iconcomposer.icon
+--------------------------------------------------------------------------------
+type id:                    com.apple.iconcomposer.icon (0x12c8)
+bundle:                     Icon Composer (0x8)
+uti:                        com.apple.iconcomposer.icon
+localizedDescription:       "en" = ?, "LSDefaultLocalizedValue" = "Icon Composer Icon"
+flags:                      active  apple-internal  exported  untrusted (0000000000000015)
+icons:                      0 values (2588 (0xa1c))
+                            {
+                            }
+conforms to:                com.apple.package
+tags:                       .icon
+--------------------------------------------------------------------------------
+claim id:                   Icon Composer Icon (0x4)

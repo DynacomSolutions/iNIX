@@ -1,0 +1,8 @@
+# lsregister -dump through lsd (client view). The store stays the empty in-process seed:
+# the LS store is shared to clients via a memory-entry (shared-memory) port the broker does not carry cross-process.
+
+Status:                     Preferences are loaded.
+CacheGUID:                  88EA4267-A692-418B-9A81-22774F1A731B
+Store Object:               <_CSStore 0x30047a600> { p = 0x302d40000, gen = 749, length = 1048576/803512/773532 }
+Bundle:                              0 (   Zero KB) 0 units
+Type:                                0 (   Zero KB) 0 units

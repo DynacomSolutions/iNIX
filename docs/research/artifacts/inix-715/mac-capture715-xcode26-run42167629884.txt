@@ -1,0 +1,118 @@
+=== 715 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 26.0
+Build version 17A324
+arm64
+=== 715 BUILD
+ld: warning: ignoring duplicate libraries: '-lobjc'
+error: error: cannot execute tool 'metal' due to missing Metal Toolchain; use: xcodebuild -downloadComponent MetalToolchain
+total 496
+-rw-r--r--  1 admin  staff    329 Nov  5 22:08 Scene.usdz
+-rwxr-xr-x  1 admin  staff  94720 Nov  5 22:07 probe715.dylib
+-rwxr-xr-x  1 admin  staff  90728 Nov  5 22:07 render710
+-rwxr-xr-x  1 admin  staff  56824 Nov  5 22:08 srgb715
+bff27876f65f0796f9efc88d04d508b60a63736814cff143144a0039165952c6  <runner-temp>/inix715/render710
+92fca8b39f47e51ea80da278dd4d56eacde186f634182cdc1f636dd1eb5aa084  <runner-temp>/inix715/probe715.dylib
+125970eb2a512e67a91e5addb05a393fb116e27f0af186cc7c783a283fa01f62  <runner-temp>/inix715/srgb715
+shasum: <runner-temp>/inix715/srgb715.metallib: No such file or directory
+5e6a01717fd2061ce6ea9a4d7eb6f5edd4e109cc5714aef976e5bfc61dfae965  <runner-temp>/inix715/Scene.usdz
+=== 715 BEGIN snapshot xcode26
+R710 DEVICE Apple Paravirtual device
+R710 FAMILIES 1001,1002,1003,1004,1005,2001,2002,3001,3002,3003
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+R710 END
+exit 0
+=== 715 END snapshot
+=== 715 BEGIN formats 55
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 70
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 71
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 80
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 81
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 115
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 125
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 500
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 501
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 502
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 503
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 504
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 505
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 520
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 550
+exit 0
+=== 715 END formats
+=== 715 BEGIN formats 552
+exit 0
+=== 715 END formats
+=== 715 BEGIN srgb715 xcode26
+S715 ERROR library Error Domain=MTLLibraryErrorDomain Code=6 "library not found" UserInfo={NSLocalizedDescription=library not found}
+exit 0
+=== 715 END srgb715
+=== 715 BEGIN render710 xcode26
+R710 DEVICE Apple Paravirtual device
+R710 FAMILIES 1001,1002,1003,1004,1005,2001,2002,3001,3002,3003
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+R710 CASE scene frames=2 stable=1 fnv=6467b584acba3f2d nonbg=60
+R710 END
+exit 0
+=== 715 END render710
+=== 715 BEGIN render710probe xcode26
+R710 DEVICE Apple Paravirtual device
+R710 FAMILIES 1001,1002,1003,1004,1005,2001,2002,3001,3002,3003
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+R710 CASE box frames=2 stable=1 fnv=398ebe40f9a241f7 nonbg=805
+R710 CASE scene frames=2 stable=1 fnv=6467b584acba3f2d nonbg=60
+R710 END
+exit 0
+=== 715 END render710probe
+=== 715 END
+XCTest bundles on macOS and simulator	Post Run actions/checkout@v4	﻿2026-11-06T06:08:09.3603060Z Post job cleanup.
+[command]/usr/bin/git version
+git version 2.50.1 (Apple Git-155)
+Temporarily overriding HOME='<runner-temp>/3907cb90-6f80-4db2-bce5-68ed55e7566e' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+XCTest bundles on macOS and simulator	Complete job	﻿2026-11-06T06:08:09.7910690Z Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

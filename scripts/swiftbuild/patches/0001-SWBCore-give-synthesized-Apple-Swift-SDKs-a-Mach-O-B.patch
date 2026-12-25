@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 1/2] SWBCore: give synthesized Apple Swift SDKs a Mach-O
+ BuildVersionPlatformID
+
+---
+ Sources/SWBCore/SDKRegistry.swift | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/Sources/SWBCore/SDKRegistry.swift b/Sources/SWBCore/SDKRegistry.swift
+index 8cdff64..e75d253 100644
+--- a/Sources/SWBCore/SDKRegistry.swift
++++ b/Sources/SWBCore/SDKRegistry.swift
+@@ -1130,12 +1130,24 @@ public final class SDKRegistry: SDKRegistryLookup, CustomStringConvertible, Send
+ 
+             let unversionedTriple = versionedTriple.unversioned
+ 
++            // Apple SDKs describe the platform with a Mach-O build version platform ID. Without it the
++            // synthesized SDK is treated as ELF, so Swift Build plans swift-autolink-extract and
++            // swift-modulewrap for Mach-O objects (the modulewrap output `<Module>.o` can also collide
++            // with the object of a source file named `<Module>.swift`).
++            let appleBuildVersionPlatformIDs: [String: Int] = [
++                "macosx": 1, "iphoneos": 2, "appletvos": 3, "watchos": 4, "iphonesimulator": 7,
++                "appletvsimulator": 8, "watchsimulator": 9, "driverkit": 10, "xros": 11, "xrsimulator": 12,
++            ]
+             let targetProperties: [String: PropertyListItem] = try [
+                 "Archs": .plArray([.plString(unversionedTriple.arch)]),
+                 "LLVMTargetTripleEnvironment": .plString(unversionedTriple.environment ?? ""),
+                 "LLVMTargetTripleSys": .plString(unversionedTriple.system),
+                 "LLVMTargetTripleVendor": .plString(unversionedTriple.vendor),
+             ].merging(
++                (unversionedTriple.vendor == "apple" ? appleBuildVersionPlatformIDs[platform.name] : nil).map {
++                    ["BuildVersionPlatformID": .plString(String($0))]
++                } ?? [:], uniquingKeysWith: { _, new in new }
++            ).merging(
+                 deploymentTargetSettingName.map {
+                     ["DeploymentTargetSettingName": .plString($0)]
+                 } ?? [:], uniquingKeysWith: { _, new in new }

@@ -1,0 +1,12 @@
+msglog: look-up2 "com.apple.system.notification_center" flags 0x8 -> kr 268435459 port 0x0
+wsprobe: phase list
+msglog: look-up2 "com.apple.logd" flags 0x8 -> kr 268435459 port 0x0
+wsprobe: main 0 online err 0 count 0 active err 0 count 0
+wsprobe: display 0 bounds 0,0 0x0 rotation 0 main -1 builtin -1 active -1 asleep -1 online -1 mirrors 4294967295 vendor 0xffffffff model 0xffffffff serial 0xffffffff unit 4294967295 uuid - ioport 0
+wsprobe: modes -1 with-duplicates -1
+wsprobe: phase callback-register
+wsprobe: register err 0
+wsprobe: no second usable mode (current 0)
+wsprobe: phase virtual-display
+wsprobe: classes 1 1 1 1
+msglog: look-up "com.apple.VirtualDisplay" -> kr 268435459 port 0x0

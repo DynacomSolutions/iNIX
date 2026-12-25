@@ -1,0 +1,23 @@
+iphoneos  1623  1622 bash scripts/metal-wine/texture_actool_trace_mac.sh <runner-workspace>/examples/texture-fixtures <runner-workspace>/out
+iphoneos  1695  1623 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform iphoneos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/o
+iphoneos  1695  1623 xcrun actool --output-format human-readable-text --notices --warnings --errors --platform iphoneos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-iphoneos --output-partial-info-plist /Users
+iphoneos  1700  1695 sh -c /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find actool 2> /dev/null
+iphoneos  1701  1700 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild -sdk /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -find actool
+iphoneos  2032  1769 (AssetCatalogSimu)
+iphoneos  2032  1769 /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-1769/IB/5F4AC670-03E0-49
+macosx  2233  1623 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform macosx --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-m
+macosx  2238  1769 (AssetCatalogAgen)
+macosx  2238  1769 /Volumes/Xcode/Xcode.app/Contents/Developer/Library/Xcode/Agents/AssetCatalogAgent-AssetRuntime --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-1769/IB/D5E82F7D-14EF-4167-B724-9E59861F9B20.HostToRemote --remoteToH
+appletvos  2291  1623 (actool)
+appletvos  2291  1623 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform appletvos --minimum-deployment-target 17.0 --compile <runner-workspace>/out
+appletvos  2297  1769 (AssetCatalogSimu)
+appletvos  2297  1769 /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-1769/IB/2ADCFC54-DC6C-
+xros 18709  1623 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform xros --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out-xros 
+xros 18720  1769 /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-1769/IB/BE8EEA6F-1208-4BF7-AE34-
+watchos 40161  1623 (actool)
+watchos 40161  1623 /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/actool --output-format human-readable-text --notices --warnings --errors --platform watchos --minimum-deployment-target 17.0 --compile <runner-workspace>/out/out
+watchos 40171  1769 (AssetCatalogSimu)
+watchos 40171  1769 /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/Library/Xcode/Overlays/AssetCatalogSimulatorAgent --hostToRemoteFIFO /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/ibtoold-1769/IB/E6A9B10E-99F4-49A5
+watchos 44810     1 /System/Library/PrivateFrameworks/PodcastServices.framework/XPCServices/PodcastContentService.xpc/Contents/MacOS/PodcastContentService
+watchos 44810     1 xpcproxy com.apple.podcasts.PodcastContentService
+

@@ -1,0 +1,89 @@
+# 10.INIX-731 dxrun runs (excerpts). Black box: exit statuses, signals, the programs' own output and logs, dxrun's syscall trace.
+# svc.sh = 726's service runner (lsd trustd securityd syspolicyd under lshost, DXRUN_TASKTOKENS=1), plus logd (and logd_helper) as root services.
+
+## 1. main's dxrun, 726's root: logd stops on its brk at start-up (r1). The brk follows the mkdir of its store, not /dev/oslog or kern.uuid:
+    path /private/var/db/diagnostics
+[3214531]   -> errno 2
+[3214531] mkdirat(475) 0xfffffffe 0x10002f5e7 0x1e8 0x0 lr 0x18039b6f0
+[3214531]   -> errno 13
+dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1000160ac, fault address 0x1000160ac, insn 0xd4200020
+  x0=0xd x1=0xffffffffffffffff x2=0x1e8 x3=0x0
+  x4=0x10 x5=0x0 x6=0x0 x7=0x403
+(x0 0xd = EACCES of mkdirat, x2 0x1e8 = its mode 0750; 726/728 saw the same pc 0x1000160ac and x0. 726's root has no var/db/diagnostics, so the path is the host's)
+
+## 2. with ROOT/var/db/diagnostics: logd stays up; kern.uuid unknown and /dev/oslog ENOENT come later and are not fatal (r2)
+dxrun: sysctl name2oid kern.uuid: unknown
+[3251272]   -> errno 2
+[3251272] open_nocancel(398) 0x10002b26e 0x2 0x0 0x1 lr 0x1804d0c64
+    path /dev/oslog
+[3252009] mach trap -50 0x1ecf40120 0x324 0x701061500 0x0 0x6 0x0
+lshost: spawned /usr/bin/log pid 3288006
+log: Could not open local log store: Operation not permitted
+lshost: pid 3288006 exited status 0x4d00
+logd's own log (var/db/diagnostics/logd.0.log) at the request: logd + 56968 assertion 0x5 after its opendirectoryd membership look-up of the reader (lshost: unknown)
+
+## 3. reader as root: logd answers with the store's directories as fileports; dxrun had none (r4)
+[3443501] open(5) 0x10002f5e7 0x0 0x0 0x2303 lr 0x1804c78f0
+    path /private/var/db/diagnostics
+[3443501] fileport_makeport(430) 0xf 0x7f2146df260c 0xf 0x2303 lr 0x1801e2430
+[3443501]   -> errno 78
+log: Could not open local log store: The specified URL did not refer to a valid log archive
+
+## 4. fileports: the reopen of /proc/<logd>/fd/N is EACCES (r5) ...
+dxrun: fileport 0x1403: /proc/3573530/fd/901 -> fd -13
+... because logd's main thread ended (dispatch_main): Linux makes /proc/PID of an exited group leader root's. Polled while logd started (r8):
+/proc/<logd>/fd owner the user -> root between trace lines 2871 and 2877; line 2875:
+[242971] mach trap -25 0x103 0x903 0xffffffff 0x0 0x3009ee300 0x21
+After: the owner answers with its server thread's id (/proc/TID/fd/N) (r10):
+dxrun: fileport 0x3f03: /proc/1130395/fd/901 -> fd 15
+
+## 5. logd needs logd_helper (r10, logd.0.log):
+logd[1070650]: Error connecting to logd_helper: Connection interrupted
+
+## 6. with logd_helper (sysvol.py get /usr/libexec/logd_helper, same build: logd's sha256 matches the root's): log show prints the store (r11),
+but every sender is 00000000-... and its strings fail; logd asks proc_info flavour 18 of each sender:
+2026-11-10 20:51:51.595 Df 00000000-0000-0000-0000-000000000000[249978:3d07a] [com.apple.launchservices:default] <compose failure [shared UUID]>
+2026-11-10 20:51:51.596 E  00000000-0000-0000-0000-000000000000[250559:3d2bf] [com.apple.libcoreservices:] <compose failure [shared UUID]>
+2026-11-10 20:51:51.599 E  00000000-0000-0000-0000-000000000000[250559:3d2bf] [com.apple.libcoreservices:] <compose failure [shared UUID]>
+After flavour 18 (p_uuid from LC_UUID): names resolve; strings in the shared cache still fail (<compose failure [shared UUID]>)
+
+## 7. logd_helper's harvest of the shared cache's strings (logd_helper.0.log) before and after mach_vm_allocate ANYWHERE ignores the address:
+before (r13): Harvesting: F2E86C53-...; assertion logd_helper + 23584: 0x3 (KERN_NO_SPACE); Harvest Complete for F2E86C53-...: 12
+after  (r16): Harvesting: F2E86C53-6052-388B-BA71-5A0C9B569413 / Harvest Complete for F2E86C53-6052-388B-BA71-5A0C9B569413: 0 (uuidtext/dsc/F2E86C53... 157475968 bytes)
+The probes fixtures/dsc731*.c (dyld SPI and dyld introspection) read the same cache in a plain process: 3649 images, __TEXT of all.
+
+## 8. a %ld argument: '<decode: mismatch for [%ld] got [SCALAR sz:8]>' until pbi_flags carries PROC_FLAG_LP64 (r19 -> r20)
+Df syspolicyd[3672492:3942cd] [com.apple.securityd:SecError] Error checking with notarization daemon: <decode: mismatch for [%ld] got [SCALAR sz:8]>
+Df syspolicyd[358487:57b7f] [com.apple.securityd:SecError] Error checking with notarization daemon: 3
+
+## 9. not kept: a copy of the cache at /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld in the root made lsd and trustd abort (r14-r18: 2 aborts each; r13 and r19: 0)
+
+## 10. the lane: live731.py run (lane1)
+== spctl assess (setup) ==
+$W/mnt/IOSLab.app: rejected
+source=Unnotarized Developer ID
+origin=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+exit: 3
+
+== log show syspolicyd ==
+Df syspolicyd [com.apple.network:path] nw_path_evaluator_start [00000000-0000-0000-0000-000000000000 Hostname#4fbf44ea:0 generic, attribution: developer]
+A  syspolicyd (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[471557:73b6e] [com.apple.syspolicy.kext:default] Starting kext evaluation queue.
+Df syspolicyd [com.apple.syspolicy.exec:default] Global YARA scan aggregation: enabled
+Df syspolicyd [com.apple.syspolicy.exec:default] GK Migration Compatibility Date: Tue Aug 18 16:09:56 2026
+Df syspolicyd [com.apple.syspolicy.exec:default] GK Skip Seen Software: ENABLED
+Df syspolicyd[471557:73b6f] [com.apple.syspolicy.exec:default] GK Is MDM System: 0
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[471557:73b6e] [com.apple.securityd:SecError] Error checking with notarization daemon: 51
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+Df syspolicyd[471557:73b6e] [com.apple.securityd:SecError] Error checking with notarization daemon: 3
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+A  syspolicyd[471557:73b6e] (Security) SecTrustEvaluateIfNecessary
+exit: 0

@@ -1,0 +1,980 @@
+{
+ "host_macos": "26.0",
+ "platforms": {
+  "iphoneos": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "33270afee747e8a58ec5cbd883f892f32d6bdd0f38b4c54a7e18005b97e7d82c",
+   "platform": "iphoneos",
+   "register": {
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:27:06.782 appintentsmetadataprocessor[1435:8559] Starting appintentsmetadataprocessor export\n2026-10-22 02:27:06.868 appintentsmetadataprocessor[1435:8559] Writing Metadata.appintents\n2026-10-22 02:27:06.868 appintentsmetadataprocessor[1435:8559] Metadata root: <runner-workspace>/out/replay/iphoneos/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:27:06.888 appintentsmetadataprocessor[1436:8563] Starting appintentsmetadataprocessor export\n2026-10-22 02:27:06.968 appintentsmetadataprocessor[1436:8563] Writing Metadata.appintents\n2026-10-22 02:27:06.968 appintentsmetadataprocessor[1436:8563] Metadata root: <runner-workspace>/out/replay/iphoneos/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 31,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "iphonesimulator": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "6bffba4764086a8592f3724fd89597992a0567768d7f2e098afc3739dfe74ed1",
+   "platform": "iphonesimulator",
+   "register": {
+    "bootstatus": 0,
+    "codesign": 0,
+    "device": "iOS 26.0 iPhone 11",
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_shortcuts": 0,
+    "listapps_has_app": true,
+    "log_linkd": [
+     "2026-10-22 02:28:45.608 Df SetStoreUpdateService[1800:30cd] [com.apple.Biome:BiomeCascade] Completing request #7 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> with response (7) \"Accepted\"",
+     "2026-10-22 02:28:45.608 Df SetStoreUpdateService[1800:3a9d] [com.apple.Biome:BiomeCascade] Donate request #7 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> handling complete",
+     "2026-10-22 02:28:45.619 Df corespeechd[1612:3ac1] [com.apple.Biome:BiomeCascade] Received xpc_event for set: {CCSet: App.Shortcut.Phrase [sourceIdentifier=uk.co.dynacom.inix.syscaps]}",
+     "2026-10-22 02:28:45.619 Df corespeechd[1612:3ac1] [com.apple.siri:Speech] -[CESRSpeechProfileDispatcher setupXPCListeners]_block_invoke Received Cascade change notification for sets: {(",
+     "    {CCSet: App.Shortcut.Phrase [sourceIdentifier=uk.co.dynacom.inix.syscaps]}",
+     ")}",
+     "2026-10-22 02:28:45.756 Df corespeechd[1612:2a97] [com.apple.siri:Speech] -[CESRSpeechProfileDispatcher _notifyChangeToSets:]_block_invoke Handling updated sets: (",
+     "    \"{CCSet: App.Shortcut.Phrase [sourceIdentifier=uk.co.dynacom.inix.syscaps]}\"",
+     ")",
+     "2026-10-22 02:28:46.044 Df biomed[1481:3a2a] [com.apple.Biome:BiomeAccessService] BMResourceContainerManager received container request for resource: <BMResource: set/App.Shortcut.Phrase [CCSetDescriptor - key: sourceIdentifier value: uk.co.dynacom.inix.syscaps]> with access mode: read-only",
+     "2026-10-22 02:28:46.045 Df siriknowledged[1656:32e5] [com.apple.Biome:BiomeCascade] [BiomeAccess] CCDataResourceReadAccess obtained access assertion for <BMResource: set/App.Shortcut.Phrase [CCSetDescriptor - key: sourceIdentifier value: uk.co.dynacom.inix.syscaps]> using useCase: SiriEntityMatcher",
+     "2026-10-22 02:28:52.282 Df log[2390:0] [com.apple.log:] log run noninteractively, parent: 1461 (launchd_sim), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"uk.co.dynacom\"'",
+     "getpwuid_r did not find a match for uid 501"
+    ],
+    "pluginkit_match": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.syscaps.widget(1.0)\tC5E30F19-DBB5-4DFD-8B23-47DB2BA68A16\t2026-10-22 02:27:52 +0000\t<mac-home>/Library/Developer/CoreSimulator/Devices/6DACB7C0-9CC4-42AE-9DA8-6F43C478F571/data/Containers/Bundle/Application/9D0C2BFA-49D4-4428-83D5-0A5A245DE8BD/SysCaps.app/PlugIns/Widget.appex\n (1 plug-in)",
+     "registered": true
+    },
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ],
+    "toolkit_files": [
+     "Tools-active",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-shm",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite.lock"
+    ],
+    "toolkit_hits": [
+     "Tools-active: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite: uk.co.dynacom.inix.syscaps",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-prod.v61-1847FC68-7224-4963-AC14-A72094CBDD2E.sqlite-wal: uk.co.dynacom.inix.syscaps"
+    ],
+    "toolkit_hits_before": [],
+    "toolkit_rows": [
+     "INSERT INTO Tools VALUES(267,'uk.co.dynacom.inix.syscaps.OpenNoteIntent','appIntent',0,7,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',19,19);",
+     "INSERT INTO Tools VALUES(623,'uk.co.dynacom.inix.syscaps.ShowNoteIntent','appIntent',0,15,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',19,19);",
+     "INSERT INTO Tools VALUES(825,'uk.co.dynacom.inix.syscaps.ProbeConfigIntent','appIntent',8,0,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',19,19);",
+     "INSERT INTO ToolParameterTypes VALUES(623,'note','uk.co.dynacom.inix.syscaps.NoteEntity');",
+     "INSERT INTO ToolParameterTypes VALUES(623,'kind','uk.co.dynacom.inix.syscaps.NoteKind');",
+     "INSERT INTO ToolParameterTypes VALUES(825,'tint','uk.co.dynacom.inix.syscaps.ProbeTint');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteEntity',X'12280a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120a4e6f7465456e74697479',19,2,0,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteKind',X'12260a1a756b2e636f2e64796e61636f6d2e696e69782e7379736361707312084e6f74654b696e64',19,3,NULL,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.ProbeTint',X'12270a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120950726f626554696e74',19,3,NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','en','Note',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','Note Kind',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','Tint',NULL,X'');",
+     "INSERT INTO EntityProperties VALUES('title','uk.co.dynacom.inix.syscaps.NoteEntity',X'0a040a023000');",
+     "INSERT INTO EntityPropertyLocalizations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','title','en','Title');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','text','Text',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','checklist','Checklist',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','red','Red',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','blue','Blue',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO ContainerMetadata VALUES(19,'uk.co.dynacom.inix.syscaps','1.0','','',-1,1);",
+     "INSERT INTO LaunchServicesState VALUES('uk.co.dynacom.inix.syscaps',X'0000000094020000080000004542e8675b1b4b18b8f67b73d062ccca9402000000000000');",
+     "INSERT INTO LinkState VALUES('uk.co.dynacom.inix.syscaps',X'6b8154e4d1034672bdbc24d994df4eb9');"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:29:12.420 appintentsmetadataprocessor[2791:17819] Starting appintentsmetadataprocessor export\n2026-10-22 02:29:12.516 appintentsmetadataprocessor[2791:17819] Writing Metadata.appintents\n2026-10-22 02:29:12.516 appintentsmetadataprocessor[2791:17819] Metadata root: <runner-workspace>/out/replay/iphonesimulator/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:29:12.539 appintentsmetadataprocessor[2792:17835] Starting appintentsmetadataprocessor export\n2026-10-22 02:29:12.630 appintentsmetadataprocessor[2792:17835] Writing Metadata.appintents\n2026-10-22 02:29:12.630 appintentsmetadataprocessor[2792:17835] Metadata root: <runner-workspace>/out/replay/iphonesimulator/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 125,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "macosx": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "8c82a3c0580fa92a1eb60ffe0b10a08bd82b3e14c5e9d90bd2da2dec397131d1",
+   "platform": "macosx",
+   "register": {
+    "codesign": {
+     "exit": 0,
+     "output": "<runner-workspace>/out/linux/macosx/SysCaps.app: replacing existing signature"
+    },
+    "codesign_verify": {
+     "exit": 0,
+     "output": "<runner-workspace>/out/linux/macosx/SysCaps.app/Contents/PlugIns/Widget.appex\n<runner-workspace>/out/linux/macosx/SysCaps.app: valid on disk\n<runner-workspace>/out/linux/macosx/SysCaps.app: satisfies its Designated Requirement"
+    },
+    "log_linkd": [
+     "Timestamp               Ty Process[PID:TID]",
+     "2026-10-22 02:29:35.372 Df linkd[428:4050] [com.apple.appintents:Interpolator] Interpolating AppShortcuts for uk.co.dynacom.inix.syscaps:en-US",
+     "2026-10-22 02:29:35.840 Df linkd[428:47ee] [com.apple.appintents:General] Queuing notification for LNAppShortcutsChangedNotification updating: [\"uk.co.dynacom.inix.syscaps\"]",
+     "2026-10-22 02:29:35.848 Df linkd[428:4050] [com.apple.appintents:General] Queuing notification for LNMetadataChangedNotification added: [\"uk.co.dynacom.inix.syscaps\"], removed: []"
+    ],
+    "lsregister": 0,
+    "pluginkit_add": 0,
+    "pluginkit_match": {
+     "exit": 0,
+     "output": "(no matches)",
+     "registered": false
+    },
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ],
+    "toolkit_files": [
+     "Tools-active",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite-shm",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite-wal",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite.lock"
+    ],
+    "toolkit_hits": [
+     "Tools-active: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-prod.v61-25548981-7921-41DE-B32B-7972C5D0027F.sqlite: uk.co.dynacom.inix.syscaps"
+    ],
+    "toolkit_hits_before": [],
+    "toolkit_rows": [
+     "INSERT INTO Tools VALUES(1791,'uk.co.dynacom.inix.syscaps.ShowNoteIntent','appIntent',0,15,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',130,130);",
+     "INSERT INTO Tools VALUES(1792,'uk.co.dynacom.inix.syscaps.OpenNoteIntent','appIntent',0,7,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',130,130);",
+     "INSERT INTO Tools VALUES(1793,'uk.co.dynacom.inix.syscaps.ProbeConfigIntent','appIntent',8,0,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',130,130);",
+     "INSERT INTO ToolParameterTypes VALUES(1791,'note','uk.co.dynacom.inix.syscaps.NoteEntity');",
+     "INSERT INTO ToolParameterTypes VALUES(1791,'kind','uk.co.dynacom.inix.syscaps.NoteKind');",
+     "INSERT INTO ToolParameterTypes VALUES(1793,'tint','uk.co.dynacom.inix.syscaps.ProbeTint');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteEntity',X'12280a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120a4e6f7465456e74697479',130,2,0,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteKind',X'12260a1a756b2e636f2e64796e61636f6d2e696e69782e7379736361707312084e6f74654b696e64',130,3,NULL,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.ProbeTint',X'12270a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120950726f626554696e74',130,3,NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','en','Note',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','Note Kind',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','Tint',NULL,X'');",
+     "INSERT INTO EntityProperties VALUES('title','uk.co.dynacom.inix.syscaps.NoteEntity',X'0a040a023000');",
+     "INSERT INTO EntityPropertyLocalizations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','title','en','Title');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','text','Text',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','checklist','Checklist',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','red','Red',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','blue','Blue',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO ContainerMetadata VALUES(130,'uk.co.dynacom.inix.syscaps','1.0','','',-1,1);",
+     "INSERT INTO LaunchServicesState VALUES('uk.co.dynacom.inix.syscaps',X'00000000c406000008000000db7d7f68d5ed41f79831e7b638885df8c406000000000000');",
+     "INSERT INTO LinkState VALUES('uk.co.dynacom.inix.syscaps',X'b59c523cd644c841');"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:29:59.296 appintentsmetadataprocessor[3421:20740] Starting appintentsmetadataprocessor export\n2026-10-22 02:29:59.378 appintentsmetadataprocessor[3421:20740] Writing Metadata.appintents\n2026-10-22 02:29:59.379 appintentsmetadataprocessor[3421:20740] Metadata root: <runner-workspace>/out/replay/macosx/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:29:59.396 appintentsmetadataprocessor[3422:20752] Starting appintentsmetadataprocessor export\n2026-10-22 02:29:59.468 appintentsmetadataprocessor[3422:20752] Writing Metadata.appintents\n2026-10-22 02:29:59.468 appintentsmetadataprocessor[3422:20752] Metadata root: <runner-workspace>/out/replay/macosx/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 46,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "watchos": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "97ccf2acc359dbb30282eba9cddc8a3ad32f1013773f658d3b138ba01a875bf8",
+   "platform": "watchos",
+   "register": {
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 12:47:09.806 appintentsmetadataprocessor[1562:9128] Starting appintentsmetadataprocessor export\n2026-10-22 12:47:09.900 appintentsmetadataprocessor[1562:9128] Writing Metadata.appintents\n2026-10-22 12:47:09.900 appintentsmetadataprocessor[1562:9128] Metadata root: <runner-workspace>/out/replay/watchos/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 12:47:09.925 appintentsmetadataprocessor[1563:9132] Starting appintentsmetadataprocessor export\n2026-10-22 12:47:10.012 appintentsmetadataprocessor[1563:9132] Writing Metadata.appintents\n2026-10-22 12:47:10.012 appintentsmetadataprocessor[1563:9132] Metadata root: <runner-workspace>/out/replay/watchos/widget/Metadata.appintents"
+    }
+   },
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39780206933",
+   "seconds": 36,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "watchsimulator": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "8ee60fc08e815e52478270bbc75884cd02d9640a99eb90705bd650236fc45621",
+   "platform": "watchsimulator",
+   "register": {
+    "bootstatus": 0,
+    "codesign": 0,
+    "device": "watchOS 26.0 Apple Watch Series 6 (40mm)",
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_shortcuts": 4,
+    "listapps_has_app": true,
+    "log_linkd": [
+     "\"com.apple.DateComplicationsHost\",",
+     "    \"com.apple.NanoMaps\",",
+     "    \"com.apple.NanoTranslate\",",
+     "    \"uk.co.dynacom.inix.syscaps\",",
+     "    \"com.apple.nanomusicrecognition\",",
+     "    \"com.apple.NanoNowPlaying\",",
+     "    \"com.apple.SafetyMonitorApp\",",
+     "    \"com.apple.NanoCalculator.watchkitapp\",",
+     "    \"com.apple.NanoMedications\",",
+     "    \"com.apple.nanonews\"",
+     ")",
+     "2026-10-22 02:34:46.087 Df log[5756:0] [com.apple.log:] log run noninteractively, parent: 3817 (launchd_sim), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"uk.co.dynacom\"'",
+     "getpwuid_r did not find a match for uid 501"
+    ],
+    "pluginkit_match": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.syscaps.widget(1.0)\tA6A905EF-9916-4274-A7AE-4F9E35420D37\t2026-10-22 02:30:44 +0000\t<mac-home>/Library/Developer/CoreSimulator/Devices/21C5D2D4-B15B-4E2C-8227-0C61D969524C/data/Containers/Bundle/Application/DE177F72-38AD-426E-A754-9098BA87D37D/SysCaps.app/PlugIns/Widget.appex\n (1 plug-in)",
+     "registered": true
+    },
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ],
+    "toolkit_files": [],
+    "toolkit_hits": [],
+    "toolkit_hits_before": [],
+    "toolkit_rows": []
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:35:03.686 appintentsmetadataprocessor[6152:35414] Starting appintentsmetadataprocessor export\n2026-10-22 02:35:03.774 appintentsmetadataprocessor[6152:35414] Writing Metadata.appintents\n2026-10-22 02:35:03.774 appintentsmetadataprocessor[6152:35414] Metadata root: <runner-workspace>/out/replay/watchsimulator/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:35:03.794 appintentsmetadataprocessor[6153:35418] Starting appintentsmetadataprocessor export\n2026-10-22 02:35:03.876 appintentsmetadataprocessor[6153:35418] Writing Metadata.appintents\n2026-10-22 02:35:03.876 appintentsmetadataprocessor[6153:35418] Metadata root: <runner-workspace>/out/replay/watchsimulator/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 294,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "xros": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "4c40ac3939c3eacc3dfba39181aa6e09467ea1dbdf45332e2ca113c2b76b81cd",
+   "platform": "xros",
+   "register": {
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:35:12.916 appintentsmetadataprocessor[6331:36078] Starting appintentsmetadataprocessor export\n2026-10-22 02:35:12.999 appintentsmetadataprocessor[6331:36078] Writing Metadata.appintents\n2026-10-22 02:35:12.999 appintentsmetadataprocessor[6331:36078] Metadata root: <runner-workspace>/out/replay/xros/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:35:13.019 appintentsmetadataprocessor[6332:36086] Starting appintentsmetadataprocessor export\n2026-10-22 02:35:13.097 appintentsmetadataprocessor[6332:36086] Writing Metadata.appintents\n2026-10-22 02:35:13.097 appintentsmetadataprocessor[6332:36086] Metadata root: <runner-workspace>/out/replay/xros/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 9,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  },
+  "xrsimulator": {
+   "linux_check": {
+    "app": [],
+    "widget": []
+   },
+   "linux_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   },
+   "linux_zip_sha256": "07924afbe531ada272eca63ee1de6cdfc32b9b56746889abd1d58acdfb1f496b",
+   "platform": "xrsimulator",
+   "register": {
+    "bootstatus": 0,
+    "codesign": 0,
+    "device": "visionOS 26.0 Apple Vision Pro",
+    "install": {
+     "exit": 0,
+     "output": ""
+    },
+    "launch_shortcuts": 127,
+    "listapps_has_app": true,
+    "log_linkd": [
+     "2026-10-22 02:37:03.447 Df SetStoreUpdateService[6735:a1bc] [com.apple.Biome:BiomeCascade] Handling donate request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]>",
+     "2026-10-22 02:37:03.447 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] Submitting transaction for request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]>",
+     "2026-10-22 02:37:03.457 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] Local source updating set: {CCSet: App.Shortcut.Phrase [sourceIdentifier=uk.co.dynacom.inix.syscaps]} with stored local item instance count: 1",
+     "2026-10-22 02:37:03.457 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] <CCDifferentialUpdater: 0x600002908770>#115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> initialized with update type: FullSetDonation",
+     "2026-10-22 02:37:03.457 Df SetStoreUpdateService[6735:a1bc] [com.apple.Biome:BiomeCascade] Accepting request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> with response: (1) \"FullSetDonation\"",
+     "2026-10-22 02:37:03.458 Df linkd[6621:a2b1] [com.apple.Biome:BiomeCascade] Service responded to request for new donation <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> with (1) \"FullSetDonation\"",
+     "2026-10-22 02:37:03.475 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] (CCDataResource: file://<mac-home>/Library/Developer/CoreSimulator/Devices/799AA652-3744-4031-9FAA-A4D4FFFCBE26/data/Library/Biome/sets/Default/App.Shortcut.Phrase/sourceIdentifier=uk.co.dynacom.inix.syscaps",
+     "2026-10-22 02:37:03.475 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] Database update committed for request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]>",
+     "2026-10-22 02:37:03.475 Df SetStoreUpdateService[6735:a1bc] [com.apple.Biome:BiomeCascade] Completing request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> with response (7) \"Accepted\"",
+     "2026-10-22 02:37:03.475 Df SetStoreUpdateService[6735:9cda] [com.apple.Biome:BiomeCascade] Donate request #115 [XPC] <AppShortcutPhrase:sourceIdentifier=uk.co.dynacom.inix.syscaps:0:[FullSet]> handling complete",
+     "2026-10-22 02:37:06.147 Df BackgroundShortcutRunner[7235:a357] [com.apple.shortcuts:AppIntentsMetadata] Loading LNQueryMetadata for bundle identifier uk.co.dynacom.inix.syscaps",
+     "2026-10-22 02:41:17.667 Df log[8656:0] [com.apple.log:] log run noninteractively, parent: 6351 (launchd_sim), args: 'log' 'show' '--last' '5m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS \"uk.co.dynacom\"'",
+     "getpwuid_r did not find a match for uid 501"
+    ],
+    "pluginkit_match": {
+     "exit": 0,
+     "output": "uk.co.dynacom.inix.syscaps.widget(1.0)\t1A9A48E5-DBE4-4270-83F0-878AD1111A4A\t2026-10-22 02:36:04 +0000\t<mac-home>/Library/Developer/CoreSimulator/Devices/799AA652-3744-4031-9FAA-A4D4FFFCBE26/data/Containers/Bundle/Application/F7EE5CBB-2B1B-40E6-8AA9-A4B2648A6373/SysCaps.app/PlugIns/Widget.appex\n (1 plug-in)",
+     "registered": true
+    },
+    "runtimes": [
+     "iOS 26.0",
+     "tvOS 26.0",
+     "visionOS 26.0",
+     "watchOS 26.0"
+    ],
+    "toolkit_files": [
+     "Tools-active",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite-shm",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite-wal",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite.lock"
+    ],
+    "toolkit_hits": [
+     "Tools-active: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-active: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-active: uk.co.dynacom.inix.syscaps",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite: uk.co.dynacom.inix.syscaps.OpenNoteIntent",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite: uk.co.dynacom.inix.syscaps.ShowNoteIntent",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite: uk.co.dynacom.inix.syscaps.NoteEntity",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite: uk.co.dynacom.inix.syscaps.ProbeConfigIntent",
+     "Tools-prod.v61-B7ACE90E-74B9-4F81-B0C9-446AD37A0FA0.sqlite: uk.co.dynacom.inix.syscaps"
+    ],
+    "toolkit_hits_before": [],
+    "toolkit_rows": [
+     "INSERT INTO Tools VALUES(440,'uk.co.dynacom.inix.syscaps.ProbeConfigIntent','appIntent',8,0,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',90,90);",
+     "INSERT INTO Tools VALUES(442,'uk.co.dynacom.inix.syscaps.OpenNoteIntent','appIntent',0,7,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',90,90);",
+     "INSERT INTO Tools VALUES(490,'uk.co.dynacom.inix.syscaps.ShowNoteIntent','appIntent',0,15,X'','none',NULL,NULL,'WFLinkActionProvider',X'0a040a020800',90,90);",
+     "INSERT INTO ToolParameterTypes VALUES(440,'tint','uk.co.dynacom.inix.syscaps.ProbeTint');",
+     "INSERT INTO ToolParameterTypes VALUES(490,'note','uk.co.dynacom.inix.syscaps.NoteEntity');",
+     "INSERT INTO ToolParameterTypes VALUES(490,'kind','uk.co.dynacom.inix.syscaps.NoteKind');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.ProbeTint',X'12270a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120950726f626554696e74',90,3,NULL,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteEntity',X'12280a1a756b2e636f2e64796e61636f6d2e696e69782e73797363617073120a4e6f7465456e74697479',90,2,0,X'');",
+     "INSERT INTO Types VALUES('uk.co.dynacom.inix.syscaps.NoteKind',X'12260a1a756b2e636f2e64796e61636f6d2e696e69782e7379736361707312084e6f74654b696e64',90,3,NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','Tint',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','en','Note',NULL,X'');",
+     "INSERT INTO TypeDisplayRepresentations VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','Note Kind',NULL,X'');",
+     "INSERT INTO EntityProperties VALUES('title','uk.co.dynacom.inix.syscaps.NoteEntity',X'0a040a023000');",
+     "INSERT INTO EntityPropertyLocalizations VALUES('uk.co.dynacom.inix.syscaps.NoteEntity','title','en','Title');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','red','Red',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.ProbeTint','en','blue','Blue',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','text','Text',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO EnumerationCases VALUES('uk.co.dynacom.inix.syscaps.NoteKind','en','checklist','Checklist',NULL,NULL,NULL,NULL,X'');",
+     "INSERT INTO ContainerMetadata VALUES(90,'uk.co.dynacom.inix.syscaps','1.0','','',-1,1);",
+     "INSERT INTO LaunchServicesState VALUES('uk.co.dynacom.inix.syscaps',X'000000001c02000008000000da2fc99165dd4ba7af95c4ef2c964be31c02000000000000');",
+     "INSERT INTO LinkState VALUES('uk.co.dynacom.inix.syscaps',X'3dc1ce40e0b24982a69a61642ddc3ffd');"
+    ]
+   },
+   "replay": {
+    "app": {
+     "apple_vs_stand_in": [
+      "/entities/NoteEntity/entitySyncMetadata: only in second",
+      "/entities/NoteEntity/typeSpecificMetadata: only in second",
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\"",
+      "/queries/NoteQuery/capabilities: 2 != 66"
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 2,
+      "autoShortcuts": 1,
+      "entities": 1,
+      "enums": 1,
+      "queries": 1
+     },
+     "output": "2026-10-22 02:41:35.732 appintentsmetadataprocessor[9076:49434] Starting appintentsmetadataprocessor export\n2026-10-22 02:41:35.821 appintentsmetadataprocessor[9076:49434] Writing Metadata.appintents\n2026-10-22 02:41:35.821 appintentsmetadataprocessor[9076:49434] Metadata root: <runner-workspace>/out/replay/xrsimulator/app/Metadata.appintents"
+    },
+    "widget": {
+     "apple_vs_stand_in": [
+      "/enums[0]/systemProtocolMetadata: only in second",
+      "/generator/version: \"17A324\" != \"27A266a\""
+     ],
+     "apple_vs_xcode": [],
+     "exit": 0,
+     "metadata": {
+      "actions": 1,
+      "autoShortcuts": 0,
+      "entities": 0,
+      "enums": 1,
+      "queries": 0
+     },
+     "output": "2026-10-22 02:41:35.842 appintentsmetadataprocessor[9077:49440] Starting appintentsmetadataprocessor export\n2026-10-22 02:41:35.926 appintentsmetadataprocessor[9077:49440] Writing Metadata.appintents\n2026-10-22 02:41:35.926 appintentsmetadataprocessor[9077:49440] Metadata root: <runner-workspace>/out/replay/xrsimulator/widget/Metadata.appintents"
+    }
+   },
+   "seconds": 382,
+   "stand_in_vs_xcode": {
+    "app": [
+     "/entities/NoteEntity/entitySyncMetadata: only in second",
+     "/entities/NoteEntity/typeSpecificMetadata: only in second",
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\"",
+     "/queries/NoteQuery/capabilities: 2 != 66"
+    ],
+    "widget": [
+     "/enums[0]/systemProtocolMetadata: only in second",
+     "/generator/version: \"17A324\" != \"27A266a\""
+    ]
+   },
+   "xcode_build": {
+    "exit": 0,
+    "tail": []
+   },
+   "xcode_metadata": {
+    "app": {
+     "actions": 2,
+     "autoShortcuts": 1,
+     "entities": 1,
+     "enums": 1,
+     "queries": 1
+    },
+    "widget": {
+     "actions": 1,
+     "autoShortcuts": 0,
+     "entities": 0,
+     "enums": 1,
+     "queries": 0
+    }
+   }
+  }
+ },
+ "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39711315392",
+ "scope": "appintents-ext",
+ "workflow": ".github/workflows/xcode-bundles-oracle.yml",
+ "xcode": {
+  "build": "17A324",
+  "version": "26.0"
+ }
+}

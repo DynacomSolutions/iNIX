@@ -1,0 +1,1296 @@
+=== INIX-526 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 26.0
+Build version 17A324
+assessments enabled
+session: Background
+aqua wrapper: none
+=== INIX-526 APP CatalystLab-maccatalyst-adhoc-min26-idiom-mac
+b2f3d94980cee54f1a368a06ded771106ccc8af0f78714178c8f69210c9c84c4  examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26-idiom-mac.zip
+--- tree
+.
+./Contents
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/default.metallib
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "26A425"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "26A425"
+  "DTSDKName" => "macosx27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "LSMinimumSystemVersion" => "26.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 6
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo / file
+x86_64 arm64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    49       5920   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    49       6000   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L (arm64)
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab:
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9127.0.84)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 911.0.134)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 911.0.134)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3185.0.6)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 911.0.134)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 1056.0.0)
+--- codesign -dvvv
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=ac40d694d96bc56947fa8e38f76acfa17b705942
+CandidateCDHashFull sha256=ac40d694d96bc56947fa8e38f76acfa17b70594249ae9e8e57b22c2bc95254e5
+Hash choices=sha256
+CMSDigest=ac40d694d96bc56947fa8e38f76acfa17b70594249ae9e8e57b22c2bc95254e5
+CMSDigestType=2
+CDHash=ac40d694d96bc56947fa8e38f76acfa17b705942
+Signature=adhoc
+Info.plist entries=33
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+--- codesign --verify
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: valid on disk
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: satisfies its Designated Requirement
+exit 0
+--- codesign -R (designated requirement)
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab
+# designated => cdhash H"ac40d694d96bc56947fa8e38f76acfa17b705942" or cdhash H"6a8c0176e22ab20414a4f4fa839006842d73bcf9"
+--- spctl --assess --type execute
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app: rejected
+exit 3
+--- stapler validate
+Processing: $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 0
+--- assetutil
+[
+  {
+    "AssetStorageVersion" : "IBCocoaTouchImageCatalogTool-17.0\n",
+    "Authoring Tool" : "actool",
+    "CoreUIVersion" : 972,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeSizeName",
+      "kCRThemeIdentifierName",
+      "kCRThemeDimension1Name",
+      "kCRThemeLayerName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-972.1\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "26.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Timestamp" : 1767250800
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+--- LaunchServices registration
+kMDItemCFBundleIdentifier = (null)
+kMDItemKind               = (null)
+kMDItemVersion            = (null)
+--- launch (direct), alive check after 8 s
+ALIVE after 8 s (pid 1720)
+ 1720 S    $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab
+scripts/catalyst-lab/vm_check.sh: line 28:  1720 Terminated: 15          $PFX "$EXE" > "$D/$MODE.out" 2>&1
+--- open -g -j (LaunchServices, hidden), 6 s
+open exit 0
+1872 $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26-idiom-mac/IOSLab.app/Contents/MacOS/IOSLab
+ALIVE via open
+=== INIX-526 APP CatalystLab-maccatalyst-adhoc-min26
+c7aac2f0c027c405a2a2922ed76a0abcb81690bf00e3051918943243e5fbe7be  examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc-min26.zip
+--- tree
+.
+./Contents
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/default.metallib
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "26A425"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "26A425"
+  "DTSDKName" => "macosx27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "LSMinimumSystemVersion" => "26.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo / file
+x86_64 arm64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    49       5920   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    49       6000   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L (arm64)
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab:
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9127.0.84)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 911.0.134)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 911.0.134)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3185.0.6)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 911.0.134)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 1056.0.0)
+--- codesign -dvvv
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=3341bd8413a180d04ffd65a40a235886f341fb42
+CandidateCDHashFull sha256=3341bd8413a180d04ffd65a40a235886f341fb4239e992d266cb91384681ef98
+Hash choices=sha256
+CMSDigest=3341bd8413a180d04ffd65a40a235886f341fb4239e992d266cb91384681ef98
+CMSDigestType=2
+CDHash=3341bd8413a180d04ffd65a40a235886f341fb42
+Signature=adhoc
+Info.plist entries=33
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+--- codesign --verify
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: valid on disk
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: satisfies its Designated Requirement
+exit 0
+--- codesign -R (designated requirement)
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab
+# designated => cdhash H"3341bd8413a180d04ffd65a40a235886f341fb42" or cdhash H"02ce674b1b7c94a5dcd85495b61415c7f20a26f0"
+--- spctl --assess --type execute
+$TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app: rejected
+exit 3
+--- stapler validate
+Processing: $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 0
+--- assetutil
+[
+  {
+    "AssetStorageVersion" : "IBCocoaTouchImageCatalogTool-17.0\n",
+    "Authoring Tool" : "actool",
+    "CoreUIVersion" : 972,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeSizeName",
+      "kCRThemeIdentifierName",
+      "kCRThemeDimension1Name",
+      "kCRThemeLayerName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-972.1\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "26.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Timestamp" : 1767250800
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+--- LaunchServices registration
+kMDItemCFBundleIdentifier = (null)
+kMDItemKind               = (null)
+kMDItemVersion            = (null)
+--- launch (direct), alive check after 8 s
+ALIVE after 8 s (pid 1977)
+ 1977 S    $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab
+scripts/catalyst-lab/vm_check.sh: line 28:  1977 Terminated: 15          $PFX "$EXE" > "$D/$MODE.out" 2>&1
+--- open -g -j (LaunchServices, hidden), 6 s
+open exit 0
+2168 $TMP/inix526/CatalystLab-maccatalyst-adhoc-min26/IOSLab.app/Contents/MacOS/IOSLab
+ALIVE via open
+=== INIX-526 APP CatalystLab-maccatalyst-adhoc
+7b61319d4173dfe294da1bec1a4ebfe4f85f98f08b8c3ba4c5634f21269c08a1  examples/runtime-artefacts/CatalystLab-maccatalyst-adhoc.zip
+--- tree
+.
+./Contents
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/default.metallib
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "26A425"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "26A425"
+  "DTSDKName" => "macosx27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "LSMinimumSystemVersion" => "27.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo / file
+x86_64 arm64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 27.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    48       5824   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 27.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    48       5904   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L (arm64)
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab:
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9127.0.84)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 911.0.134)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 911.0.134)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3185.0.6)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 911.0.134)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+--- codesign -dvvv
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5242 flags=0x10002(adhoc,runtime) hashes=153+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=fd51acd282672de9d2543bec52f8cfc71799ac94
+CandidateCDHashFull sha256=fd51acd282672de9d2543bec52f8cfc71799ac94091903103e086c99dc1a4367
+Hash choices=sha256
+CMSDigest=fd51acd282672de9d2543bec52f8cfc71799ac94091903103e086c99dc1a4367
+CMSDigestType=2
+CDHash=fd51acd282672de9d2543bec52f8cfc71799ac94
+Signature=adhoc
+Info.plist entries=33
+TeamIdentifier=not set
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=0 size=12
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+--- codesign --verify
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app: valid on disk
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app: satisfies its Designated Requirement
+exit 0
+--- codesign -R (designated requirement)
+Executable=$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab
+# designated => cdhash H"fd51acd282672de9d2543bec52f8cfc71799ac94" or cdhash H"9dd4bb940b6869ddb231f5c6a80b420de361ad4b"
+--- spctl --assess --type execute
+$TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app: rejected
+exit 3
+--- stapler validate
+Processing: $TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app
+IOSLab.app does not have a ticket stapled to it.
+exit 0
+--- assetutil
+[
+  {
+    "AssetStorageVersion" : "IBCocoaTouchImageCatalogTool-17.0\n",
+    "Authoring Tool" : "actool",
+    "CoreUIVersion" : 972,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeSizeName",
+      "kCRThemeIdentifierName",
+      "kCRThemeDimension1Name",
+      "kCRThemeLayerName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-972.1\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "27.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Timestamp" : 1767250800
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+--- LaunchServices registration
+kMDItemCFBundleIdentifier = (null)
+kMDItemKind               = (null)
+kMDItemVersion            = (null)
+--- launch (direct), alive check after 8 s
+ALIVE after 8 s (pid 2283)
+ 2283 S    $TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app/Contents/MacOS/IOSLab
+scripts/catalyst-lab/vm_check.sh: line 28:  2283 Terminated: 15          $PFX "$EXE" > "$D/$MODE.out" 2>&1
+--- open -g -j (LaunchServices, hidden), 6 s
+_LSOpenURLsWithCompletionHandler() failed for the application $TMP/inix526/CatalystLab-maccatalyst-adhoc/IOSLab.app with error -10825.
+open exit 1
+=== INIX-526 APP CatalystLab-maccatalyst-devid-notarised-min26
+0343b0ba50511ff43690676ceda496156f006b77f1a546b942c3a348e502b254  examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip
+--- tree
+.
+./Contents
+./Contents/CodeResources
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/default.metallib
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "26A425"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "26A425"
+  "DTSDKName" => "macosx27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "LSMinimumSystemVersion" => "26.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo / file
+x86_64 arm64
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    49       5920   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 26.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    49       6000   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L (arm64)
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab:
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9127.0.84)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 911.0.134)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 911.0.134)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3185.0.6)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 911.0.134)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/UIKit (compatibility version 1.0.0, current version 1056.0.0)
+--- codesign -dvvv
+Executable=$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=743d207fa0d261cc1040f99cbe3f08564e914d00
+CandidateCDHashFull sha256=743d207fa0d261cc1040f99cbe3f08564e914d0063e9607ac43c224b180437dc
+Hash choices=sha256
+CMSDigest=743d207fa0d261cc1040f99cbe3f08564e914d0063e9607ac43c224b180437dc
+CMSDigestType=2
+CDHash=743d207fa0d261cc1040f99cbe3f08564e914d00
+Signature size=9057
+Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=29 Oct 2026 at 2:55:07 AM
+Notarization Ticket=stapled
+Info.plist entries=33
+TeamIdentifier=EXAMPLE001
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=1 size=188
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+--- codesign --verify
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: valid on disk
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: satisfies its Designated Requirement
+exit 0
+--- codesign -R (designated requirement)
+Executable=$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab
+designated => identifier "uk.co.dynacom.inix.ioslab" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "EXAMPLE001"
+--- spctl --assess --type execute
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app: accepted
+source=Notarized Developer ID
+exit 0
+--- stapler validate
+Processing: $TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app
+The validate action worked!
+exit 0
+--- assetutil
+[
+  {
+    "AssetStorageVersion" : "IBCocoaTouchImageCatalogTool-17.0\n",
+    "Authoring Tool" : "actool",
+    "CoreUIVersion" : 972,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeSizeName",
+      "kCRThemeIdentifierName",
+      "kCRThemeDimension1Name",
+      "kCRThemeLayerName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-972.1\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "26.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Timestamp" : 1767250800
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+--- LaunchServices registration
+kMDItemCFBundleIdentifier = "uk.co.dynacom.inix.ioslab"
+kMDItemKind               = "Application"
+kMDItemVersion            = "1.0"
+--- launch (direct), alive check after 8 s
+ALIVE after 8 s (pid 2488)
+ 2488 S    $TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab
+scripts/catalyst-lab/vm_check.sh: line 28:  2488 Terminated: 15          $PFX "$EXE" > "$D/$MODE.out" 2>&1
+--- open -g -j (LaunchServices, hidden), 6 s
+open exit 0
+2596 $TMP/inix526/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app/Contents/MacOS/IOSLab
+ALIVE via open
+=== INIX-526 APP CatalystLab-maccatalyst-devid-notarised
+ef55fc73eb192b2118ce2af3ec76dc89e51cc5bccc6341735b9478000c6a8d62  examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip
+--- tree
+.
+./Contents
+./Contents/CodeResources
+./Contents/Info.plist
+./Contents/MacOS
+./Contents/MacOS/IOSLab
+./Contents/PkgInfo
+./Contents/Resources
+./Contents/Resources/AppIcon.icns
+./Contents/Resources/Assets.car
+./Contents/Resources/BadgeView.nib
+./Contents/Resources/PrivacyInfo.xcprivacy
+./Contents/Resources/ar.lproj
+./Contents/Resources/ar.lproj/Localizable.strings
+./Contents/Resources/ar.lproj/Localizable.stringsdict
+./Contents/Resources/default.metallib
+./Contents/Resources/en.lproj
+./Contents/Resources/en.lproj/Localizable.strings
+./Contents/Resources/en.lproj/Localizable.stringsdict
+./Contents/Resources/fr.lproj
+./Contents/Resources/fr.lproj/Localizable.strings
+./Contents/Resources/fr.lproj/Localizable.stringsdict
+./Contents/Resources/ja.lproj
+./Contents/Resources/ja.lproj/Localizable.strings
+./Contents/Resources/ja.lproj/Localizable.stringsdict
+./Contents/_CodeSignature
+./Contents/_CodeSignature/CodeResources
+--- Info.plist
+{
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "iOS Lab"
+  "CFBundleExecutable" => "IOSLab"
+  "CFBundleIconFile" => "AppIcon"
+  "CFBundleIconName" => "AppIcon"
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.ioslab"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "IOSLab"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "MacOSX"
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "26A425"
+  "DTPlatformName" => "macosx"
+  "DTPlatformVersion" => "27.0"
+  "DTSDKBuild" => "26A425"
+  "DTSDKName" => "macosx27.0"
+  "DTXcode" => "2700"
+  "DTXcodeBuild" => "27A266a"
+  "LSMinimumSystemVersion" => "27.0"
+  "LSSupportsOpeningDocumentsInPlace" => true
+  "NSCameraUsageDescription" => "The lab asks for the camera to show how the permission prompt works."
+  "NSLocationWhenInUseUsageDescription" => "The lab asks for your location while it is open to show how the permission prompt works."
+  "NSPhotoLibraryUsageDescription" => "The lab asks for photo access to show how the permission prompt works."
+  "NSSupportsAutomaticTermination" => true
+  "NSSupportsSuddenTermination" => true
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => true
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Default Configuration"
+          "UISceneDelegateClassName" => "IOSLab.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 2
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}
+--- lipo / file
+x86_64 arm64
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64:Mach-O 64-bit executable arm64]
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab (for architecture x86_64):	Mach-O 64-bit executable x86_64
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab (for architecture arm64):	Mach-O 64-bit executable arm64
+--- otool arm64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 27.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64    ARM64        ALL  0x00     EXECUTE    48       5824   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool x86_64
+          cmd LC_RPATH
+      cmdsize 48
+         path @executable_path/../Frameworks (offset 12)
+Load command 9
+          cmd LC_LOAD_DYLINKER
+      cmdsize 32
+--
+      cmd LC_BUILD_VERSION
+  cmdsize 32
+ platform 6
+    minos 27.0
+      sdk 27.0
+   ntools 1
+      magic  cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   X86_64        ALL  0x00     EXECUTE    48       5904   NOUNDEFS DYLDLINK TWOLEVEL PIE
+--- otool -L (arm64)
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab:
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/System/iOSSupport/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI (compatibility version 1.0.0, current version 8.0.84)
+	/System/iOSSupport/System/Library/Frameworks/UIKit.framework/Versions/A/UIKit (compatibility version 1.0.0, current version 9127.0.84)
+	/System/Library/Frameworks/AVFoundation.framework/Versions/A/AVFoundation (compatibility version 1.0.0, current version 2.0.0)
+	/System/Library/Frameworks/Photos.framework/Versions/A/Photos (compatibility version 1.0.0, current version 911.0.134)
+	/System/iOSSupport/System/Library/Frameworks/PhotosUI.framework/Versions/A/PhotosUI (compatibility version 1.0.0, current version 911.0.134)
+	/System/Library/Frameworks/CoreLocation.framework/Versions/A/CoreLocation (compatibility version 1.0.0, current version 3185.0.6)
+	/System/Library/Frameworks/UniformTypeIdentifiers.framework/Versions/A/UniformTypeIdentifiers (compatibility version 1.0.0, current version 709.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/System/iOSSupport/System/Library/Frameworks/_PhotosUI_SwiftUI.framework/Versions/A/_PhotosUI_SwiftUI (compatibility version 1.0.0, current version 911.0.134)
+	/usr/lib/swift/libswiftAVFoundation.dylib (compatibility version 1.0.0, current version 2450.77.5, weak)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreAudio.dylib (compatibility version 1.0.0, current version 482.102.10, weak)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftCoreLocation.dylib (compatibility version 1.0.0, current version 57.0.0, weak)
+	/usr/lib/swift/libswiftCoreMIDI.dylib (compatibility version 1.0.0, current version 6.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftObservation.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+--- codesign -dvvv
+Executable=$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab
+Identifier=uk.co.dynacom.inix.ioslab
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=5253 flags=0x10000(runtime) hashes=153+7 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha256=ec8bd11bc369d0d26cfc78e91ad465995e65ea5a
+CandidateCDHashFull sha256=ec8bd11bc369d0d26cfc78e91ad465995e65ea5a932466efa7c05eb89d607ad8
+Hash choices=sha256
+CMSDigest=ec8bd11bc369d0d26cfc78e91ad465995e65ea5a932466efa7c05eb89d607ad8
+CMSDigestType=2
+CDHash=ec8bd11bc369d0d26cfc78e91ad465995e65ea5a
+Signature size=9058
+Authority=Developer ID Application: Dynacom Solutions Ltd (EXAMPLE001)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=29 Oct 2026 at 2:48:16 AM
+Notarization Ticket=stapled
+Info.plist entries=33
+TeamIdentifier=EXAMPLE001
+Runtime Version=27.0.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=1 size=188
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.network.client
+	[Value]
+		[Bool] true
+--- codesign --verify
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: valid on disk
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: satisfies its Designated Requirement
+exit 0
+--- codesign -R (designated requirement)
+Executable=$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab
+designated => identifier "uk.co.dynacom.inix.ioslab" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "EXAMPLE001"
+--- spctl --assess --type execute
+$TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app: accepted
+source=Notarized Developer ID
+exit 0
+--- stapler validate
+Processing: $TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app
+The validate action worked!
+exit 0
+--- assetutil
+[
+  {
+    "AssetStorageVersion" : "IBCocoaTouchImageCatalogTool-17.0\n",
+    "Authoring Tool" : "actool",
+    "CoreUIVersion" : 972,
+    "DumpToolVersion" : 975,
+    "Key Format" : [
+      "kCRThemeAppearanceName",
+      "kCRThemeLocalizationName",
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeSizeName",
+      "kCRThemeIdentifierName",
+      "kCRThemeDimension1Name",
+      "kCRThemeLayerName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-972.1\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "27.0",
+    "SchemaVersion" : 2,
+    "StorageVersion" : 17,
+    "Timestamp" : 1767250800
+  },
+  {
+    "AssetType" : "Color",
+    "Color components" : [
+      0.20000000298023224,
+      0.40000000596046448,
+      0.80000001192092896,
+      1
+    ],
+    "Colorspace" : "srgb",
+    "Name" : "Brand",
+    "NameIdentifier" : 64194,
+    "Scale" : 1,
+    "SHA1Digest" : "FACDCECA2A634E0AD84B82B515561CCFD543DE69B27FFE55A8D9930DFB66159B",
+    "SizeOnDisk" : 260
+  },
+  {
+--- LaunchServices registration
+kMDItemCFBundleIdentifier = "uk.co.dynacom.inix.ioslab"
+kMDItemKind               = "Application"
+kMDItemVersion            = "1.0"
+--- launch (direct), alive check after 8 s
+ALIVE after 8 s (pid 2663)
+ 2663 S    $TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app/Contents/MacOS/IOSLab
+scripts/catalyst-lab/vm_check.sh: line 28:  2663 Terminated: 15          $PFX "$EXE" > "$D/$MODE.out" 2>&1
+--- open -g -j (LaunchServices, hidden), 6 s
+_LSOpenURLsWithCompletionHandler() failed for the application $TMP/inix526/CatalystLab-maccatalyst-devid-notarised/IOSLab.app with error -10825.
+open exit 1
+=== INIX-526 END

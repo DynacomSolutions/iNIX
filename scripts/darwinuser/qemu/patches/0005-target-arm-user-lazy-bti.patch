@@ -1,0 +1,165 @@
+diff -ruN a/linux-user/aarch64/signal.c b/linux-user/aarch64/signal.c
+--- a/linux-user/aarch64/signal.c	2026-10-29 02:57:39.000000000 +0700
++++ b/linux-user/aarch64/signal.c	2026-12-21 18:53:07.179753389 +0700
+@@ -24,6 +24,8 @@
+ #include "target/arm/cpu-features.h"
+ #include "gcs-internal.h"
+ 
++extern bool inix_user_bti_used;
++
+ struct target_sigcontext {
+     uint64_t fault_address;
+     /* AArch64 registers */
+@@ -991,7 +993,8 @@
+     env->pc = ka->_sa_handler;
+ 
+     /* Invoke the signal handler as if by indirect call.  */
+-    if (cpu_isar_feature(aa64_bti, env_archcpu(env))) {
++    if (cpu_isar_feature(aa64_bti, env_archcpu(env)) &&
++        qatomic_load_acquire(&inix_user_bti_used)) {
+         env->btype = 2;
+     }
+ 
+diff -ruN a/linux-user/mmap.c b/linux-user/mmap.c
+--- a/linux-user/mmap.c	2026-10-29 02:57:39.000000000 +0700
++++ b/linux-user/mmap.c	2026-12-21 18:53:07.179298062 +0700
+@@ -27,6 +27,7 @@
+ #include "user/mmap-min-addr.h"
+ #include "user-internals.h"
+ #include "user-mmap.h"
++#include "exec/tb-flush.h"
+ #include "target_mman.h"
+ #include "qemu/interval-tree.h"
+ 
+@@ -34,6 +35,25 @@
+ #include "target/arm/cpu-features.h"
+ #endif
+ 
++#ifdef TARGET_AARCH64
++bool inix_user_bti_used;
++static bool inix_user_bti_flushed;
++
++static void inix_enable_bti_exclusive(CPUState *cpu, run_on_cpu_data data)
++{
++    if (!qatomic_load_acquire(&inix_user_bti_flushed)) {
++        CPUState *c;
++        CPU_FOREACH(c) {
++            CPUARMState *env = cpu_env(c);
++            env->btype = 0;
++        }
++        qatomic_store_release(&inix_user_bti_used, true);
++        tb_flush__exclusive_or_serial();
++        qatomic_store_release(&inix_user_bti_flushed, true);
++    }
++}
++#endif
++
+ static pthread_mutex_t mmap_mutex = PTHREAD_MUTEX_INITIALIZER;
+ static __thread int mmap_lock_count;
+ 
+@@ -147,7 +167,24 @@
+     valid |= PROT_GROWSDOWN | PROT_GROWSUP;
+ #endif
+ 
+-    return prot & ~valid ? 0 : page_flags;
++    if (prot & ~valid) {
++        return 0;
++    }
++
++#ifdef TARGET_AARCH64
++    if (unlikely((page_flags & PAGE_BTI) &&
++                 !qatomic_load_acquire(&inix_user_bti_flushed))) {
++        if (thread_cpu) {
++            async_safe_run_on_cpu(thread_cpu, inix_enable_bti_exclusive,
++                                  RUN_ON_CPU_NULL);
++        } else {
++            qatomic_store_release(&inix_user_bti_used, true);
++            qatomic_store_release(&inix_user_bti_flushed, true);
++        }
++    }
++#endif
++
++    return page_flags;
+ }
+ 
+ /*
+diff -ruN a/target/arm/tcg/hflags.c b/target/arm/tcg/hflags.c
+--- a/target/arm/tcg/hflags.c	2026-10-29 02:57:39.000000000 +0700
++++ b/target/arm/tcg/hflags.c	2026-12-21 18:53:07.180244737 +0700
+@@ -14,6 +14,10 @@
+ #include "accel/tcg/cpu-ops.h"
+ #include "cpregs.h"
+ 
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++extern bool inix_user_bti_used;
++#endif
++
+ static inline bool fgt_svc(CPUARMState *env, int el)
+ {
+     /*
+@@ -687,7 +691,12 @@
+ 
+     if (EX_TBFLAG_ANY(flags, AARCH64_STATE)) {
+         pc = env->pc;
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++        if (cpu_isar_feature(aa64_bti, env_archcpu(env)) &&
++            qatomic_load_acquire(&inix_user_bti_used)) {
++#else
+         if (cpu_isar_feature(aa64_bti, env_archcpu(env))) {
++#endif
+             DP_TBFLAG_A64(flags, BTYPE, env->btype);
+         }
+     } else {
+diff -ruN a/target/arm/tcg/translate-a64.c b/target/arm/tcg/translate-a64.c
+--- a/target/arm/tcg/translate-a64.c	2026-10-29 02:57:39.000000000 +0700
++++ b/target/arm/tcg/translate-a64.c	2026-12-21 18:53:07.182307725 +0700
+@@ -30,6 +30,10 @@
+ #include "semihosting/semihost.h"
+ #include "cpregs.h"
+ 
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++extern bool inix_user_bti_used;
++#endif
++
+ static TCGv_i64 cpu_X[32];
+ static TCGv_i64 cpu_gcspr[4];
+ static TCGv_i64 cpu_pc;
+@@ -1885,7 +1889,12 @@
+ 
+ static void set_btype_for_br(DisasContext *s, int rn)
+ {
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++    if (dc_isar_feature(aa64_bti, s) &&
++        qatomic_load_acquire(&inix_user_bti_used)) {
++#else
+     if (dc_isar_feature(aa64_bti, s)) {
++#endif
+         /* BR to {x16,x17} or !guard -> 1, else 3.  */
+         if (rn == 16 || rn == 17) {
+             set_btype(s, 1);
+@@ -1900,7 +1909,12 @@
+ 
+ static void set_btype_for_blr(DisasContext *s)
+ {
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++    if (dc_isar_feature(aa64_bti, s) &&
++        qatomic_load_acquire(&inix_user_bti_used)) {
++#else
+     if (dc_isar_feature(aa64_bti, s)) {
++#endif
+         /* BLR sets BTYPE to 2, regardless of source guarded page.  */
+         set_btype(s, 2);
+     }
+@@ -11168,7 +11182,12 @@
+         return;
+     }
+ 
++#if defined(CONFIG_USER_ONLY) && defined(TARGET_AARCH64)
++    if (dc_isar_feature(aa64_bti, s) &&
++        qatomic_load_acquire(&inix_user_bti_used)) {
++#else
+     if (dc_isar_feature(aa64_bti, s)) {
++#endif
+         if (s->base.num_insns == 1) {
+             /* First insn can have btype set to non-zero.  */
+             tcg_debug_assert(s->btype >= 0);

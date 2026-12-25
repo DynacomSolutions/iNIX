@@ -1,0 +1,65 @@
+===== OSS830 BEGIN =====
+== linux sim-launch rc 0
+== osprobe
+osp: start
+osp: self pid 3118067 classes handle yes identifier yes properties yes pipe yes
+osp: dev.inix.osprobe830.mach currentProcess [osservice<dev.inix.osprobe830.mach>:3118067]
+osp: dev.inix.osprobe830.mach handle [osservice<dev.inix.osprobe830.mach>:3118067] error none
+osp: dev.inix.osprobe830.mach identity osservice<dev.inix.osprobe830.mach>
+osp: dev.inix.osprobe830.mach properties yes error none
+osp: dev.inix.osprobe830.mach prop label dev.inix.osprobe830.mach
+osp: dev.inix.osprobe830.mach prop instance (nil)
+osp: dev.inix.osprobe830.mach prop program WORK/osprobe
+osp: dev.inix.osprobe830.mach prop processType 1536
+osp: dev.inix.osprobe830.mach prop keepAlive 0
+osp: dev.inix.osprobe830.mach prop runAtLoad 1
+osp: dev.inix.osprobe830.mach prop enableTransactions 1
+osp: dev.inix.osprobe830.mach prop enablePressuredExit 0
+osp: dev.inix.osprobe830.mach prop serviceType 1
+osp: dev.inix.osprobe830.mach prop path WORK/dev.inix.osprobe830.mach.plist
+osp: dev.inix.osprobe830.mach prop hostPID 0
+osp: dev.inix.osprobe830.mach prop requestedJetsamPriority 0
+osp: dev.inix.osprobe830.mach prop additionalProperties (nil)
+osp: dev.inix.osprobe830.mach prop endpoints <OS_xpc_array: <array: 0x302414540> { count = 1, capacity = 1, contents = 	0: <dictionary: 0x30240ce40> { count = 5, transaction: 0, voucher = 0x0, contents = 		"XPCServiceEndpointActive" => <bool: 0x222423a90>: false 		"XPCServiceEndpointNonLaunching" => <bool: 0x222423a90>: false 		"XPCServiceEndpointNeedsActivation" => <bool: 0x222423a70>: true 		"XPCServiceEndpointName" => <string: 0x302414210> { string cache = 0x0, length = 24, contents = "dev.inix.osprobe830.mach" } 		"XPCServiceEndpointEvent" => <bool: 0x222423a90>: false 	} }>
+osp: dev.inix.osprobe830.mach prop xpcBundle 0
+osp: dev.inix.osprobe830.mach wire 0x2c8 rc 0 reply <dictionary: 0x302448000> { count = 1, transaction: 0, voucher = 0x0, contents = 	"attrs" => <dictionary: 0x30240c5a0> { count = 12, transaction: 0, voucher = 0x0, contents = 		"run-at-load" => <bool: 0x222423a70>: true 		"XPCServiceEndpoints" => <array: 0x3024141e0> { count = 1, capacity = 1, contents = 			0: <dictionary: 0x30240c360> { count = 5, transaction: 0, voucher = 0x0, contents = 				"XPCServiceEndpointActive" => <bool: 0x222423a90>: false 				"XPCServiceEndpointNonLaunching" => <bool: 0x222423a90>: false 				"XPCServiceEndpointNeedsActivation" => <bool: 0x222423a70>: true 				"XPCServiceEndpointName" => <string: 0x302414150> { string cache = 0x0, length = 24, contents = "dev.inix.osprobe830.mach" } 				"XPCServiceEndpointEvent" => <bool: 0x222423a90>: false 			} 		} 		"enable-transactions" => <bool: 0x222423a70>: true 		"keep-alive" => <bool: 0x222423a90>: false 		"service-type" => <uint64: 0xac111f1fb90813ff>: 1 		"program" => <string: 0x302414300> { string cache = 0x0, length = 82, contents = "WORK/osprobe" } 		"path" => <string: 0x302414090> { string cache = 0x0, length = 105, contents = "WORK/dev.inix.osprobe830.mach.plist" } 		"extension" => <bool: 0x222423a90>: false 		"label" => <string: 0x3024142d0> { string cache = 0x0, length = 24, contents = "dev.inix.osprobe830.mach" } 		"XPCExtensionPID" => <int64: 0xac911f1fb8748c6f>: 3118067 		"process-type" => <uint64: 0xac111f1fb90823f7>: 1536 		"XPCExtensionXPCBundle" => <bool: 0x222423a90>: false 	} }
+osp: done
+osp: check-in dev.inix.osprobe830.checkin kr 0x0
+osp: start
+osp: self pid 3119212 classes handle yes identifier yes properties yes pipe yes
+osp: dev.inix.osprobe830.checkin currentProcess [osservice<dev.inix.osprobe830.checkin>:3119212]
+osp: dev.inix.osprobe830.checkin handle [osservice<dev.inix.osprobe830.checkin>:3119212] error none
+osp: dev.inix.osprobe830.checkin identity osservice<dev.inix.osprobe830.checkin>
+osp: dev.inix.osprobe830.checkin properties yes error none
+osp: dev.inix.osprobe830.checkin prop label dev.inix.osprobe830.checkin
+osp: dev.inix.osprobe830.checkin prop instance (nil)
+osp: dev.inix.osprobe830.checkin prop program WORK/osprobe
+osp: dev.inix.osprobe830.checkin prop processType 1536
+osp: dev.inix.osprobe830.checkin prop keepAlive 0
+osp: dev.inix.osprobe830.checkin prop runAtLoad 1
+osp: dev.inix.osprobe830.checkin prop enableTransactions 1
+osp: dev.inix.osprobe830.checkin prop enablePressuredExit 0
+osp: dev.inix.osprobe830.checkin prop serviceType 1
+osp: dev.inix.osprobe830.checkin prop path WORK/dev.inix.osprobe830.checkin.plist
+osp: dev.inix.osprobe830.checkin prop hostPID 0
+osp: dev.inix.osprobe830.checkin prop requestedJetsamPriority 0
+osp: dev.inix.osprobe830.checkin prop additionalProperties (nil)
+osp: dev.inix.osprobe830.checkin prop endpoints <OS_xpc_array: <array: 0x302414540> { count = 1, capacity = 1, contents = 	0: <dictionary: 0x302410e40> { count = 5, transaction: 0, voucher = 0x0, contents = 		"XPCServiceEndpointActive" => <bool: 0x222423a70>: true 		"XPCServiceEndpointNonLaunching" => <bool: 0x222423a90>: false 		"XPCServiceEndpointNeedsActivation" => <bool: 0x222423a70>: true 		"XPCServiceEndpointName" => <string: 0x302414210> { string cache = 0x0, length = 27, contents = "dev.inix.osprobe830.checkin" } 		"XPCServiceEndpointEvent" => <bool: 0x222423a90>: false 	} }>
+osp: dev.inix.osprobe830.checkin prop xpcBundle 0
+osp: dev.inix.osprobe830.checkin wire 0x2c8 rc 0 reply <dictionary: 0x30245c000> { count = 1, transaction: 0, voucher = 0x0, contents = 	"attrs" => <dictionary: 0x3024105a0> { count = 12, transaction: 0, voucher = 0x0, contents = 		"run-at-load" => <bool: 0x222423a70>: true 		"XPCServiceEndpoints" => <array: 0x3024141e0> { count = 1, capacity = 1, contents = 			0: <dictionary: 0x302410360> { count = 5, transaction: 0, voucher = 0x0, contents = 				"XPCServiceEndpointActive" => <bool: 0x222423a70>: true 				"XPCServiceEndpointNonLaunching" => <bool: 0x222423a90>: false 				"XPCServiceEndpointNeedsActivation" => <bool: 0x222423a70>: true 				"XPCServiceEndpointName" => <string: 0x302414150> { string cache = 0x0, length = 27, contents = "dev.inix.osprobe830.checkin" } 				"XPCServiceEndpointEvent" => <bool: 0x222423a90>: false 			} 		} 		"enable-transactions" => <bool: 0x222423a70>: true 		"keep-alive" => <bool: 0x222423a90>: false 		"service-type" => <uint64: 0xbdcd53f348ea78ff>: 1 		"program" => <string: 0x302414300> { string cache = 0x0, length = 82, contents = "WORK/osprobe" } 		"path" => <string: 0x302414090> { string cache = 0x0, length = 108, contents = "WORK/dev.inix.osprobe830.checkin.plist" } 		"extension" => <bool: 0x222423a90>: false 		"label" => <string: 0x3024142d0> { string cache = 0x0, length = 27, contents = "dev.inix.osprobe830.checkin" } 		"XPCExtensionPID" => <int64: 0xbd4d53f34996bb97>: 3119212 		"process-type" => <uint64: 0xbdcd53f348ea48f7>: 1536 		"XPCExtensionXPCBundle" => <bool: 0x222423a90>: false 	} }
+osp: done
+== lshost
+lshost: job com.apple.backboardd pid 3112980 recorded (process-type 1024)
+lshost: job com.apple.runningboardd pid 3114173 recorded (process-type 1536)
+lshost: job routine 0x400002c8 answered for com.apple.runningboardd pid 3114173
+lshost: job routine 0x400002c8 answered for com.apple.backboardd pid 3112980
+lshost: job dev.inix.osprobe830.mach pid 3118067 recorded (process-type 1536)
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.mach pid 3118067
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.mach pid 3118067
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.mach pid 3118067
+lshost: job dev.inix.osprobe830.checkin pid 3119212 recorded (process-type 1536)
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.checkin pid 3119212
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.checkin pid 3119212
+lshost: job routine 0x400002c8 answered for dev.inix.osprobe830.checkin pid 3119212
+crashes 0
+===== OSS830 END =====

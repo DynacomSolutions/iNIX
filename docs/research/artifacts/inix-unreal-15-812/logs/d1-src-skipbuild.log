@@ -1,0 +1,38 @@
+agent-run: session run-a44b0c3f53-c-894ad5d0d9 on <ci-node> (exec, worktree <worktree-root>/t3-h-a5402360e67f/iNIX)
+agent-run: the child gets class graphics, memory limit 12Gi (lowered by --memory)
+Log file: <data-dir>/scratch/20261205-unreal-measure/logs/d1-ubt-own.txt
+.zshrc is missing. Falling back to .bash_profile.
+Determining max actions to execute in parallel (64 physical cores, 64 logical cores)
+  Executing up to 64 processes, one per physical core
+Creating makefile for SampleGame (no existing makefile)
+UbaStorageServer - FileMapping backing: anonymous shm
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(33,7): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(35,8): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(37,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(38,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(39,9): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(41,6): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(46,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(47,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/PlayFabParty/Source/PlayFabParty.build.cs(48,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineServicesXbl/Source/OnlineServicesXbl.Build.cs(10,7): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineServicesXbl/Source/OnlineServicesXbl.Build.cs(12,29): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(61,7): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(63,29): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(73,8): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(76,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(82,6): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(83,6): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(89,5): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(93,6): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineSubsystemGDK/Source/OnlineSubsystemGDK.Build.cs(94,6): error CS0103: The name 'GRDK' does not exist in the current context
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/Programs/UnrealCanvasApp/Source/UnrealCanvasApp/UnrealCanvasApp.Build.cs(6,32): error CS0246: The type or namespace name 'EditorApp' could not be found (are you missing a using directive or an assembly reference?)
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/Programs/UnrealCanvasApp/Source/UnrealCanvasApp/UnrealCanvasApp.Build.cs(8,55): error CS1729: 'EditorApp' does not contain a constructor that takes 1 arguments
+Expecting to find a type to be declared in a module rules named 'Launch' in 'Unknown Assembly'.  This type must derive from the 'ModuleRules' type defined by UnrealBuildTool.
+
+Result: Failed (RulesError)
+ERROR writing file <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Programs/UnrealBuildTool/Trace.uba writing 14688 bytes (0 bytes written out of 14688) (Bad address)
+rc=0
+elapsed=145
+agent-run exit 0

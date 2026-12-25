@@ -1,0 +1,10 @@
+$ python3 -I scripts/darwinuser/hosted_oracle.py /var/tmp/inix-662/ho    # dxrun built from main, scripts/darwinuser/broker.sh, machbroker, iOS 27.0 RuntimeRoot, Xcode 27.0 XCTest trees
+UnitTests vs simctl spawn ToolHost: rc=0 lines=17 oracle=17 EQ
+UnitTests vs xcodebuild UIProbe: rc=0 lines=15 oracle=15 EQ
+  Executed 3 tests, with 0 failures (0 unexpected) in 0.159 (1.043) seconds
+SwiftTests vs simctl spawn ToolHost: rc=0 lines=18 oracle=18 EQ
+SwiftTests vs xcodebuild UIProbe: rc=0 lines=16 oracle=16 EQ
+  ✔ Test run with 2 tests in 1 suite passed after 0.353 seconds.
+Control (no launch notification) rc=124 NO TESTS RUN, AS ON THE MAC
+ok
+exit 0

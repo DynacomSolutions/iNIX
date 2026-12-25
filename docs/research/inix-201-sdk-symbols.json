@@ -1,0 +1,782 @@
+{
+ "avfoundation": {
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVCaptureSession",
+   "AVPlayer",
+   "AVAudioEngine"
+  ]
+ },
+ "photos": {
+  "framework": "Photos",
+  "symbols": [
+   "PHPhotoLibrary",
+   "PHAsset"
+  ]
+ },
+ "coregraphics": {
+  "framework": "CoreGraphics",
+  "symbols": [
+   "fn:CGBitmapContextCreate"
+  ]
+ },
+ "coreimage": {
+  "framework": "CoreImage",
+  "symbols": [
+   "CIFilter",
+   "CIContext"
+  ]
+ },
+ "metal": {
+  "framework": "Metal",
+  "symbols": [
+   "fn:MTLCreateSystemDefaultDevice"
+  ]
+ },
+ "coreml": {
+  "framework": "CoreML",
+  "symbols": [
+   "MLModel"
+  ]
+ },
+ "corelocation": {
+  "framework": "CoreLocation",
+  "symbols": [
+   "CLLocationManager"
+  ]
+ },
+ "corebluetooth": {
+  "framework": "CoreBluetooth",
+  "symbols": [
+   "CBCentralManager"
+  ]
+ },
+ "coremotion": {
+  "framework": "CoreMotion",
+  "symbols": [
+   "CMMotionManager"
+  ]
+ },
+ "foundation": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSDate",
+   "NSLocale",
+   "NSFileManager"
+  ]
+ },
+ "swift-codable": {
+  "framework": "",
+  "symbols": [
+   "swift:Codable"
+  ],
+  "modules": [
+   "Swift"
+  ]
+ },
+ "swift-concurrency": {
+  "framework": "",
+  "symbols": [
+   "swift:Task"
+  ],
+  "modules": [
+   "_Concurrency"
+  ]
+ },
+ "swift-actor": {
+  "framework": "",
+  "symbols": [
+   "swift:Actor"
+  ],
+  "modules": [
+   "_Concurrency"
+  ]
+ },
+ "swift-error": {
+  "framework": "",
+  "symbols": [
+   "swift:Error"
+  ],
+  "modules": [
+   "Swift"
+  ]
+ },
+ "foundation-locale": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSLocale",
+   "NSDateFormatter"
+  ]
+ },
+ "observation": {
+  "framework": "",
+  "symbols": [
+   "swift:Observable"
+  ],
+  "modules": [
+   "Observation"
+  ]
+ },
+ "system-stat": {
+  "framework": "",
+  "symbols": [
+   "swift:Stat",
+   "swift:FilePath.stat"
+  ],
+  "modules": [
+   "System"
+  ]
+ },
+ "urlsession": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSURLSession"
+  ]
+ },
+ "network": {
+  "framework": "Network",
+  "symbols": [
+   "fn:nw_connection_create",
+   "swift:NWConnection"
+  ]
+ },
+ "filemanager": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSFileManager"
+  ]
+ },
+ "sqlite3": {
+  "framework": "",
+  "symbols": [
+   "fn:sqlite3_open"
+  ],
+  "headers": [
+   "usr/include/sqlite3.h"
+  ]
+ },
+ "coredata": {
+  "framework": "CoreData",
+  "symbols": [
+   "NSManagedObjectContext",
+   "NSPersistentContainer"
+  ]
+ },
+ "swiftdata": {
+  "framework": "SwiftData",
+  "symbols": [
+   "swift:Model",
+   "swift:ModelContainer"
+  ]
+ },
+ "keychain": {
+  "framework": "Security",
+  "symbols": [
+   "fn:SecItemAdd"
+  ]
+ },
+ "cryptokit": {
+  "framework": "CryptoKit",
+  "symbols": [
+   "swift:SHA256",
+   "swift:SymmetricKey"
+  ]
+ },
+ "swiftui": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:View",
+   "swift:App"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-navstack": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:NavigationStack"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "uikit": {
+  "framework": "UIKit",
+  "symbols": [
+   "UIView",
+   "UIScene"
+  ]
+ },
+ "appkit": {
+  "framework": "AppKit",
+  "symbols": [
+   "NSWindow",
+   "NSView"
+  ]
+ },
+ "accessibility": {
+  "framework": "Accessibility",
+  "symbols": [
+   "AXCustomContent"
+  ]
+ },
+ "swiftui-state-macro": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:State"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-asyncimage-cache": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:asyncImageURLSession"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-tabspicker": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TabsPickerStyle"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-textinputborder": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TextInputBorderShape"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-concentric": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:GeometryProxy.concentricCornerRadii"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-document": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:ReadableDocument",
+   "swift:WritableDocument"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-fileexporter-docs": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:fileExporter"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-statusbar-toolbar": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:toolbarColorScheme",
+   "swift:toolbarVisibility"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-sceneaccessory": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:sceneAccessory"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-toolbarminimization": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:toolbarMinimizationBehavior"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-alert-data": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:confirmationDialog"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "swiftui-text-renderer": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:TextRenderer"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "uikit-state-restoration": {
+  "framework": "UIKit",
+  "symbols": [
+   "m:extendStateRestoration@UISceneEnhancedStateRestoration.h",
+   "m:completeStateRestoration@UISceneEnhancedStateRestoration.h"
+  ]
+ },
+ "uikit-scene-lifecycle": {
+  "framework": "UIKit",
+  "symbols": [
+   "UIScene",
+   "UIWindowScene"
+  ]
+ },
+ "uikit-navbar-min": {
+  "framework": "UIKit",
+  "symbols": [
+   "m:navigationBarMinimization"
+  ]
+ },
+ "uikit-menu-image-vis": {
+  "framework": "UIKit",
+  "symbols": [
+   "m:preferredImageVisibility"
+  ]
+ },
+ "uikit-nstexttable": {
+  "framework": "UIKit",
+  "symbols": [
+   "NSTextTable"
+  ]
+ },
+ "appkit-refresh": {
+  "framework": "AppKit",
+  "symbols": [
+   "NSRefreshController"
+  ]
+ },
+ "appkit-textselection": {
+  "framework": "AppKit",
+  "symbols": [
+   "NSTextSelectionManager"
+  ]
+ },
+ "appkit-toolbar-role": {
+  "framework": "AppKit",
+  "symbols": [
+   "m:role@NSToolbarItemGroup.h"
+  ]
+ },
+ "appkit-hotcorners": {
+  "framework": "AppKit",
+  "symbols": [
+   "e:NSApplicationPresentationDisableScreenCornerInteractions"
+  ]
+ },
+ "avplayer": {
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVPlayer"
+  ]
+ },
+ "photokit-filename": {
+  "framework": "Photos",
+  "symbols": [
+   "m:filename@PHAssetResource.h"
+  ]
+ },
+ "videotoolbox-lowlatency": {
+  "framework": "VideoToolbox",
+  "symbols": [
+   "VTLowLatencySuperResolutionScalerConfiguration",
+   "VTLowLatencyFrameInterpolationConfiguration"
+  ]
+ },
+ "gamecontroller": {
+  "framework": "GameController",
+  "symbols": [
+   "GCController"
+  ]
+ },
+ "usernotifications": {
+  "framework": "UserNotifications",
+  "symbols": [
+   "UNUserNotificationCenter"
+  ]
+ },
+ "backgroundtasks": {
+  "framework": "BackgroundTasks",
+  "symbols": [
+   "BGTaskScheduler"
+  ]
+ },
+ "appintents": {
+  "framework": "AppIntents",
+  "symbols": [
+   "swift:AppIntent",
+   "swift:AppEntity"
+  ]
+ },
+ "storekit": {
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:Product",
+   "swift:Transaction"
+  ]
+ },
+ "storekit-bundles": {
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:Product.ProductType"
+  ]
+ },
+ "cloudkit": {
+  "framework": "CloudKit",
+  "symbols": [
+   "CKContainer",
+   "CKDatabase"
+  ]
+ },
+ "universal-links": {
+  "framework": "Foundation",
+  "symbols": [
+   "t:NSUserActivityTypeBrowsingWeb"
+  ]
+ },
+ "app-groups": {
+  "framework": "Foundation",
+  "symbols": [
+   "m:containerURLForSecurityApplicationGroupIdentifier"
+  ]
+ },
+ "background-assets": {
+  "framework": "BackgroundAssets",
+  "symbols": [
+   "BADownloadManager"
+  ]
+ },
+ "odr-deprecated": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSBundleResourceRequest"
+  ]
+ },
+ "trustinsights": {
+  "framework": "TrustInsights",
+  "symbols": [
+   "swift:InsightEvaluator"
+  ]
+ },
+ "metrickit": {
+  "framework": "MetricKit",
+  "symbols": [
+   "swift:MetricManager"
+  ]
+ },
+ "audioaccessorykit": {
+  "framework": "AudioAccessoryKit",
+  "symbols": [
+   "swift:AccessoryControlDevice"
+  ]
+ },
+ "diskimagekit": {
+  "framework": "DiskImageKit",
+  "symbols": [
+   "swift:ASIFCreationConfiguration"
+  ]
+ },
+ "photosui-picker": {
+  "framework": "PhotosUI",
+  "symbols": [
+   "PHPickerViewController"
+  ]
+ },
+ "uidocumentpicker": {
+  "framework": "UIKit",
+  "symbols": [
+   "UIDocumentPickerViewController"
+  ]
+ },
+ "avcapture": {
+  "framework": "AVFoundation",
+  "symbols": [
+   "AVCaptureSession"
+  ]
+ },
+ "ipad-multiwindow": {
+  "framework": "UIKit",
+  "symbols": [
+   "m:supportsMultipleScenes@UIApplication.h"
+  ]
+ },
+ "widgetkit": {
+  "framework": "WidgetKit",
+  "symbols": [
+   "swift:WidgetCenter"
+  ]
+ },
+ "activitykit": {
+  "framework": "ActivityKit",
+  "symbols": [
+   "swift:Activity"
+  ]
+ },
+ "uiactivity-share": {
+  "framework": "UIKit",
+  "symbols": [
+   "UIActivityViewController",
+   "AppKit|NSSharingService",
+   "Foundation|NSExtensionContext"
+  ]
+ },
+ "notif-service-ext": {
+  "framework": "UserNotifications",
+  "symbols": [
+   "UNNotificationServiceExtension"
+  ]
+ },
+ "tvuikit": {
+  "framework": "TVUIKit",
+  "symbols": [
+   "TVCardView"
+  ]
+ },
+ "tvservices": {
+  "framework": "TVServices",
+  "symbols": [
+   "TVTopShelfContentProvider"
+  ]
+ },
+ "avkit": {
+  "framework": "AVKit",
+  "symbols": [
+   "AVPlayerViewController",
+   "AVPlayerView",
+   "AVRoutePickerView"
+  ]
+ },
+ "nsmenu": {
+  "framework": "AppKit",
+  "symbols": [
+   "NSMenu",
+   "NSWindow",
+   "NSDocument"
+  ]
+ },
+ "sandbox-bookmarks": {
+  "framework": "Foundation",
+  "symbols": [
+   "m:bookmarkDataWithOptions@NSURL.h"
+  ]
+ },
+ "xpc": {
+  "framework": "Foundation",
+  "symbols": [
+   "NSXPCConnection"
+  ]
+ },
+ "servicemanagement": {
+  "framework": "ServiceManagement",
+  "symbols": [
+   "SMAppService"
+  ]
+ },
+ "watchkit": {
+  "framework": "WatchKit",
+  "symbols": [
+   "WKInterfaceDevice"
+  ]
+ },
+ "digital-crown": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:digitalCrownRotation"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "healthkit": {
+  "framework": "HealthKit",
+  "symbols": [
+   "HKHealthStore"
+  ]
+ },
+ "watchconnectivity": {
+  "framework": "WatchConnectivity",
+  "symbols": [
+   "WCSession"
+  ]
+ },
+ "realitykit": {
+  "framework": "RealityKit",
+  "symbols": [
+   "swift:Entity"
+  ],
+  "modules": [
+   "RealityFoundation"
+  ]
+ },
+ "arkit": {
+  "framework": "ARKit",
+  "symbols": [
+   "ARSession",
+   "swift:ARKitSession"
+  ],
+  "headers": [
+   "System/Library/SubFrameworks/ARKitCore.framework/Headers/ARSession.h"
+  ]
+ },
+ "immersive-space": {
+  "framework": "SwiftUI",
+  "symbols": [
+   "swift:ImmersiveSpace"
+  ],
+  "modules": [
+   "SwiftUI",
+   "SwiftUICore"
+  ]
+ },
+ "healthkit-zones": {
+  "framework": "HealthKit",
+  "symbols": [
+   "HKLiveWorkoutZoneUpdate"
+  ]
+ },
+ "healthkit-history": {
+  "framework": "HealthKit",
+  "symbols": [
+   "t:HKCategoryTypeIdentifierMenopausalState"
+  ]
+ },
+ "realitykit-gaussian": {
+  "framework": "RealityKit",
+  "symbols": [
+   "swift:GaussianSplatComponent"
+  ],
+  "modules": [
+   "RealityFoundation"
+  ]
+ },
+ "usdkit": {
+  "framework": "USDKit",
+  "symbols": [
+   "swift:USDStage"
+  ]
+ },
+ "appintents-schemas": {
+  "framework": "AppIntents",
+  "symbols": [
+   "swift:AssistantSchemas"
+  ]
+ },
+ "mediasharing-ext": {
+  "framework": "MediaDevice",
+  "symbols": [
+   "swift:MediaDeviceExtension"
+  ]
+ },
+ "storekit-offercode": {
+  "framework": "StoreKit",
+  "symbols": [
+   "swift:AppStore.presentOfferCodeRedeemSheet"
+  ]
+ },
+ "watch-packaging": {
+  "framework": "WatchKit",
+  "symbols": [
+   "tbd:"
+  ],
+  "judge": [
+   "visionos"
+  ]
+ },
+ "watchos-arm64_32": {
+  "framework": "Foundation",
+  "symbols": [
+   "tbd:arm64_32"
+  ]
+ },
+ "reality-assets": {
+  "framework": "RealityKit",
+  "symbols": [
+   "tbd:"
+  ],
+  "judge": [
+   "watchos"
+  ]
+ },
+ "uikit-layout-margins-271": {
+  "framework": "UIKit",
+  "symbols": [
+   "m:layoutMargins@UIView.h"
+  ],
+  "sdk": "27.1",
+  "judge": [
+   "ios",
+   "macos",
+   "catalyst"
+  ]
+ },
+ "unmapped": {
+  "l10n-xcstrings": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "l10n-stringsdict": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "privacy-manifest": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "asset-catalog": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "storyboard": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "icon-composer": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "tv-brand-assets": "resource compiler or file format; no SDK symbol (tool support is tracked by the tool rows)",
+  "uikit-launch-screen": "Info.plist key, not a symbol",
+  "att-expanded": "27.2 beta parameter. The Xcode 27.1 iOS SDK (iphoneos27.1) declares only requestTrackingAuthorizationWithCompletionHandler: in ATTrackingManager.h; the header and the .tbd hold no expanded-prompt or preferExpandedInterface spelling and the SDK ships no AppTrackingTransparency swiftinterface. Pending until a 27.2 SDK is pinned (5.INIX-453)",
+  "coreai-neural-engine": "entitlement key, not a symbol",
+  "arm64e-x1": "build tool or toolchain behaviour; no SDK symbol",
+  "swift-cxx-interop": "build tool or toolchain behaviour; no SDK symbol",
+  "swift-6-4": "build tool or toolchain behaviour; no SDK symbol",
+  "ld64-removed": "build tool or toolchain behaviour; no SDK symbol",
+  "ib-toolchain-mode": "build tool or toolchain behaviour; no SDK symbol",
+  "swift-dep-scan": "build tool or toolchain behaviour; no SDK symbol",
+  "xcproj-json": "build tool or toolchain behaviour; no SDK symbol",
+  "hardened-runtime": "code-signing flags, not a symbol",
+  "catalyst": "target triple, not a symbol; the macCatalyst cells of every mapped row come from the SDK",
+  "neg-wrong-sdk": "toolchain rejection behaviour, not a symbol",
+  "sign-codesign": "signing or distribution service; no SDK symbol",
+  "sign-entitlements": "signing or distribution service; no SDK symbol",
+  "sign-provisioning": "signing or distribution service; no SDK symbol",
+  "dist-adhoc-ota": "signing or distribution service; no SDK symbol",
+  "dist-notarisation": "signing or distribution service; no SDK symbol",
+  "dist-asc-upload": "signing or distribution service; no SDK symbol",
+  "dist-watch-vision": "signing or distribution service; no SDK symbol",
+  "xctest-voiceover": "XCTest ships in the platform Developer library, outside the SDK",
+  "network-tls": "system policy, not a symbol",
+  "arm64e-rosetta-intel": "toolchain and OS policy, not a symbol"
+ }
+}

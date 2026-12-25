@@ -1,0 +1,28 @@
+# 12.INIX-707: live693.py run, root /var/tmp/inix-693/root (no var/db/mds), lshost built from main, machbroker of 677.
+# Each run gave one line of counts; the run on main gave this lshost.log excerpt (the fourth stapler client, pid 35058; securityd is pid 4058183).
+
+## dxrun built at each commit
+7db27dbf (#779, 693 merged)   gatekeeper remainder: 11 EQ, 5 known gaps, 1 refused, 0 DIFF, 0 missing, over 17 steps
+986e831a (#783, 697 merged)   gatekeeper remainder: 3 EQ, 1 known gaps, 0 refused, 0 DIFF, 13 missing, over 17 steps
+05d2aaff (main)               gatekeeper remainder: 3 EQ, 1 known gaps, 0 refused, 0 DIFF, 13 missing, over 17 steps
+05d2aaff, var/db/mds/messages made by hand, live693.py's KNOWN of 693:
+                              gatekeeper remainder: 11 EQ, 1 known gaps, 1 refused, 4 DIFF, 0 missing, over 17 steps
+                              (the 4 DIFF are the ticket gaps 697 closed: stapler on the notarised apps exits 68 after the CloudKit
+                              look-up; spctl accepts the quarantined notarised app and the dmg, with the -vv origin line)
+
+## main, lshost.log from the fourth stapler client
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/stapler pid 35058
+lshost: msg id 0x40000324 size 168 name "com.apple.lsd.mapdb" from pid 35058 ver 35058
+lshost: look-up "com.apple.lsd.mapdb"
+Processing: $TMP/CatalystLab-maccatalyst-devid-notarised/IOSLab.app
+lshost: msg id 0x40000324 size 180 name "com.apple.security.syspolicy" from pid 35058 ver 35058
+lshost: look-up "com.apple.security.syspolicy"
+lshost: msg id 0x400000cf size 236 name "com.apple.SecurityServer" from pid 4057905 ver 4057905
+lshost: look-up "com.apple.SecurityServer"
+lshost: service pid 4058183 exited status 0x8b
+lshost: msg id 0x400000cf size 236 name "com.apple.SecurityServer" from pid 4058230 ver 4058230
+lshost: look-up "com.apple.SecurityServer"
+lshost: msg id 0x400000cf size 236 name "com.apple.SecurityServer" from pid 35058 ver 35058
+lshost: look-up "com.apple.SecurityServer"
+lshost: pid 35058 exited status 0x4100
+# (lshost starts no client after a service has died: the other 12 steps are missing)

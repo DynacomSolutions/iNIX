@@ -1,0 +1,2838 @@
+Log started at 12/05/2026 18:04:14 (2026-12-05T11:04:14Z)
+Resolved project argument <data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject to <data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject
+No config file at <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Restricted/NotForLicensees/Programs/UnrealBuildTool/BuildConfiguration.xml
+No config file at /usr/share/Unreal Engine/UnrealBuildTool/BuildConfiguration.xml
+Configuration will be read from:
+  <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Saved/UnrealBuildTool/BuildConfiguration.xml
+Reading configuration file from cache (<data-dir>/scratch/20261205-unreal-measure/work/Manor/Intermediate/Build/XmlConfigCache.bin): <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Saved/UnrealBuildTool/BuildConfiguration.xml
+Reading configuration file from cache (<data-dir>/scratch/20261205-unreal-measure/work/Manor/Intermediate/Build/XmlConfigCache.bin): <data-dir>/scratch/20261205-unreal-measure/work/Manor/Saved/UnrealBuildTool/BuildConfiguration.xml
+Reading configuration file from cache (<data-dir>/scratch/20261205-unreal-measure/work/Manor/Intermediate/Build/XmlConfigCache.bin): <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Intermediate/Build/UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: <data-dir>/scratch/20261205-unreal-measure/logs/d2-ubt-own.txt
+
+Setting temp directory to '<repo-root>/.data/_host/tmp/run-a44b0c3f53-c-dec20380cc/UnrealBuildTool/0cabcb11'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+.zshrc is missing. Falling back to .bash_profile.
+Unable to find valid SDK(s) for Android:
+  Found Sdk Version, MinRequired=r27c, MaxRequired=r29.
+  Found AutoSdk Version, Required=r27c.
+        Registering build platform: Android - buildable: False
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+IOS Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: IOS - buildable: True
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+        Registering build platform: Linux - buildable: False
+        Registering build platform: LinuxArm64 - buildable: False
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+Mac Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: Mac - buildable: True
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+TVOS Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: TVOS - buildable: True
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+        Registering build platform: Win64 - buildable: False
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+VisionOS Installed SDK(s): MinVersion_Sdk=15.3.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: VisionOS - buildable: True
+    Registering build platform: UnrealBuildTool.WasmPlatformFactory
+Wasm emsdk: <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Platforms/Wasm/NoEmsdk (none found; not an AutoSDK folder)
+Wasm needs emscripten 6.0.10 (emsdk). Set WASM_EMSDK_ROOT (or EMSDK) to an emsdk folder with 'emsdk install 6.0.10' and 'emsdk activate 6.0.10' done, or place it at $(UE_SDKS_ROOT)/HostMac/Wasm/6.0.10 (or its Emscripten subfolder). Looked at: <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Platforms/Wasm/NoEmsdk (installed version: none)
+Unable to find valid SDK(s) for Wasm:
+  Found Sdk Version, Required=6.0.10.
+  Found AutoSdk Version, Required=6.0.10.
+Wasm needs emscripten 6.0.10 (emsdk). Set WASM_EMSDK_ROOT (or EMSDK) to an emsdk folder with 'emsdk install 6.0.10' and 'emsdk activate 6.0.10' done, or place it at $(UE_SDKS_ROOT)/HostMac/Wasm/6.0.10 (or its Emscripten subfolder). Looked at: <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Platforms/Wasm/NoEmsdk (installed version: none)
+        Registering build platform: Wasm - buildable: False
+Command line: <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll SampleGame Mac Shipping -Project=<data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject -architecture=arm64 -NoUBA -NoMutex -SkipBuild -Verbose -Log=<data-dir>/scratch/20261205-unreal-measure/logs/d2-ubt-own.txt
+Determining max actions to execute in parallel (64 physical cores, 64 logical cores)
+  Executing up to 64 processes, one per physical core
+Creating project rules assembly for <data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject...
+Creating makefile for SampleGame (no existing makefile)
+[UBA] UE_SDKS_ROOT not set, skipping Apple cross-architecture path registration
+UbaStorageServer - FileMapping backing: anonymous shm
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Compiling <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Intermediate/Build/BuildRules/UE5Rules.dll: Removed source file (<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Online/Microsoft/OnlineServicesXbl/Source/OnlineServicesXbl.Build.cs)
+Compiling <data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Intermediate/Build/BuildRules/UE5ProgramRules.dll: Removed source file (<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/Programs/UnrealCanvasApp/Source/UnrealCanvasApp/UnrealCanvasApp.Build.cs)
+ Found 0 Plugins:
+ Found 1 Modules:
+  <data-dir>/scratch/20261205-unreal-measure/work/Manor/Source/SampleGame/SampleGame.Build.cs
+Applying default C++ Compiler warnings for the Target(SampleGame) context.
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Runtime/RigVM/Source/RigVM/RigVM.Build.cs: warning: Referenced directory '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/AHEasing/AHEasing-1.3.2' does not exist.
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/PLCrashReporter/PLCrashReporter.Build.cs: warning: Referenced directory '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/PLCrashReporter/PLCrashReporter-1.12.0/Source' does not exist.
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/Runtime/Slate/Slate.Build.cs: warning: Referenced directory '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/AHEasing/AHEasing-1.3.2' does not exist.
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/OpenSSL/OpenSSL.Build.cs: warning: Referenced directory '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/OpenSSL/1.1.1t/include/Mac' does not exist.
+<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libWebSockets/libWebSockets.Build.cs: warning: Referenced directory '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libWebSockets/libwebsockets/include/Mac' does not exist.
+Building SampleGame - SampleGame - Mac - Shipping
+Ignoring plugin 'PythonScriptPlugin' (referenced via SampleGame.uproject), not enabled for target Game
+Enabling plugin 'Paper2D' (referenced via SampleGame default plugins)
+Enabling plugin 'AISupport' (referenced via SampleGame default plugins)
+Enabling plugin 'EnvironmentQueryEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'ACLPlugin' (referenced via SampleGame default plugins)
+Enabling plugin 'AnimationData' (referenced via SampleGame default plugins)
+Enabling plugin 'ControlRig' (referenced via SampleGame default plugins -> AnimationData.uplugin)
+Enabling plugin 'RigVM' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin)
+Enabling plugin 'GameplayInsights' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin)
+Enabling plugin 'DebugDraw' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin -> GameplayInsights.uplugin)
+Enabling plugin 'SlateIM' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin -> GameplayInsights.uplugin)
+Enabling plugin 'UdpMessaging' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin -> GameplayInsights.uplugin)
+Enabling plugin 'Scribble' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin)
+Ignoring plugin 'PythonScriptPlugin' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> RigVM.uplugin), not enabled for target Game
+Enabling plugin 'LevelSequenceEditor' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin)
+Enabling plugin 'SequencerScripting' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> LevelSequenceEditor.uplugin)
+Enabling plugin 'PythonScriptPlugin' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> LevelSequenceEditor.uplugin -> SequencerScripting.uplugin)
+Ignoring plugin 'ContentBrowserFileDataSource' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin -> LevelSequenceEditor.uplugin -> SequencerScripting.uplugin -> PythonScriptPlugin.uplugin), not enabled for target Game
+Enabling plugin 'PropertyAccessEditor' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin)
+Enabling plugin 'TweeningUtils' (referenced via SampleGame default plugins -> AnimationData.uplugin -> ControlRig.uplugin)
+Enabling plugin 'AnimationModifierLibrary' (referenced via SampleGame default plugins)
+Enabling plugin 'AnimatorKit' (referenced via SampleGame default plugins)
+Enabling plugin 'ControlRigSpline' (referenced via SampleGame default plugins -> AnimatorKit.uplugin)
+Enabling plugin 'ControlRigPhysics' (referenced via SampleGame default plugins -> AnimatorKit.uplugin)
+Enabling plugin 'PhysicsControl' (referenced via SampleGame default plugins -> AnimatorKit.uplugin -> ControlRigPhysics.uplugin)
+Enabling plugin 'DeformerGraph' (referenced via SampleGame default plugins -> AnimatorKit.uplugin)
+Enabling plugin 'ComputeFramework' (referenced via SampleGame default plugins -> AnimatorKit.uplugin -> DeformerGraph.uplugin)
+Enabling plugin 'GizmoFramework' (referenced via SampleGame default plugins -> AnimatorKit.uplugin)
+Enabling plugin 'BlendSpaceMotionAnalysis' (referenced via SampleGame default plugins)
+Enabling plugin 'ControlRigModules' (referenced via SampleGame default plugins)
+Enabling plugin 'FullBodyIK' (referenced via SampleGame default plugins -> ControlRigModules.uplugin)
+Enabling plugin 'EaseCurveTool' (referenced via SampleGame default plugins)
+Enabling plugin 'IKRig' (referenced via SampleGame default plugins)
+Enabling plugin 'SkeletalMeshModelingTools' (referenced via SampleGame default plugins)
+Ignoring plugin 'ModelingToolsEditorMode' (referenced via SampleGame default plugins -> SkeletalMeshModelingTools.uplugin), not enabled for target Game
+Ignoring plugin 'GeometryScripting' (referenced via SampleGame default plugins -> SkeletalMeshModelingTools.uplugin), not enabled for target Game
+Enabling plugin 'AudioInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'AudioWidgets' (referenced via SampleGame default plugins -> AudioInsights.uplugin)
+Enabling plugin 'AudioSynesthesia' (referenced via SampleGame default plugins -> AudioInsights.uplugin -> AudioWidgets.uplugin)
+Enabling plugin 'AudioInsightsRuntime' (referenced via SampleGame default plugins)
+Enabling plugin 'AudioModulationInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'BaseMaterial' (referenced via SampleGame default plugins)
+Enabling plugin 'CameraShakePreviewer' (referenced via SampleGame default plugins)
+Enabling plugin 'GameplayCameras' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin)
+Enabling plugin 'EnhancedInput' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin -> GameplayCameras.uplugin)
+Enabling plugin 'DataValidation' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin -> GameplayCameras.uplugin -> EnhancedInput.uplugin)
+Enabling plugin 'StateTree' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin -> GameplayCameras.uplugin)
+Enabling plugin 'PropertyBindingUtils' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin -> GameplayCameras.uplugin -> StateTree.uplugin)
+Enabling plugin 'TemplateSequence' (referenced via SampleGame default plugins -> CameraShakePreviewer.uplugin -> GameplayCameras.uplugin)
+Enabling plugin 'EngineCameras' (referenced via SampleGame default plugins)
+Enabling plugin 'ChaosCloth' (referenced via SampleGame default plugins)
+Enabling plugin 'ChaosCaching' (referenced via SampleGame default plugins -> ChaosCloth.uplugin)
+Enabling plugin 'Takes' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> ChaosCaching.uplugin)
+Enabling plugin 'AudioCapture' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> ChaosCaching.uplugin -> Takes.uplugin)
+Enabling plugin 'NamingTokens' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> ChaosCaching.uplugin -> Takes.uplugin)
+Enabling plugin 'EngineAssetDefinitions' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> ChaosCaching.uplugin -> Takes.uplugin -> NamingTokens.uplugin)
+Enabling plugin 'Buoyancy' (referenced via SampleGame default plugins -> ChaosCloth.uplugin)
+Enabling plugin 'Water' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin)
+Enabling plugin 'Landmass' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin -> Water.uplugin)
+Enabling plugin 'Niagara' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin -> Water.uplugin)
+Enabling plugin 'GeometryProcessing' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin -> Water.uplugin)
+Enabling plugin 'BlueprintMaterialTextureNodes' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin -> Water.uplugin)
+Enabling plugin 'ChaosUserDataPT' (referenced via SampleGame default plugins -> ChaosCloth.uplugin -> Buoyancy.uplugin)
+Enabling plugin 'ChaosInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'ChaosVD' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorDataStorage' (referenced via SampleGame default plugins -> ChaosVD.uplugin)
+Enabling plugin 'EditorDataStorageFeatures' (referenced via SampleGame default plugins -> ChaosVD.uplugin)
+Enabling plugin 'CmdLinkServer' (referenced via SampleGame default plugins)
+Enabling plugin 'OodleNetwork' (referenced via SampleGame default plugins)
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Plugins/Compression/OodleNetwork/Source/../Sdks/2.9.16/lib/Mac/liboo2netmac64.a' was not resolvable to a file when used in Module 'OodleNetworkHandlerComponent', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Enabling plugin 'Dataflow' (referenced via SampleGame default plugins)
+Ignoring plugin 'BaseCharacterFXEditor' (referenced via SampleGame default plugins -> Dataflow.uplugin), not enabled for target Game
+Enabling plugin 'ProceduralMeshComponent' (referenced via SampleGame default plugins -> Dataflow.uplugin)
+Ignoring plugin 'MeshModelingToolsetExp' (referenced via SampleGame default plugins -> Dataflow.uplugin), not enabled for target Game
+Ignoring plugin 'ModelingToolsEditorMode' (referenced via SampleGame default plugins -> Dataflow.uplugin), not enabled for target Game
+Enabling plugin 'GeometryCache' (referenced via SampleGame default plugins -> Dataflow.uplugin)
+Enabling plugin 'MeshModelingToolset' (referenced via SampleGame default plugins -> Dataflow.uplugin)
+Enabling plugin 'ProxyLODPlugin' (referenced via SampleGame default plugins -> Dataflow.uplugin -> MeshModelingToolset.uplugin)
+Enabling plugin 'PlanarCut' (referenced via SampleGame default plugins -> Dataflow.uplugin -> MeshModelingToolset.uplugin)
+Ignoring plugin 'ModelingToolsEditorMode' (referenced via SampleGame default plugins -> Dataflow.uplugin -> SkeletalMeshModelingTools.uplugin), not enabled for target Game
+Ignoring plugin 'GeometryScripting' (referenced via SampleGame default plugins -> Dataflow.uplugin -> SkeletalMeshModelingTools.uplugin), not enabled for target Game
+Enabling plugin 'DerivedDataBuildController' (referenced via SampleGame default plugins)
+Enabling plugin 'AnimationSharing' (referenced via SampleGame default plugins)
+Enabling plugin 'SignificanceManager' (referenced via SampleGame default plugins -> AnimationSharing.uplugin)
+Enabling plugin 'CLionSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'CodeLiteSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'DumpGPUServices' (referenced via SampleGame default plugins)
+Enabling plugin 'GitSourceControl' (referenced via SampleGame default plugins)
+Enabling plugin 'KDevelopSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'N10XSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'NullSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'PerforceSourceControl' (referenced via SampleGame default plugins)
+Ignoring plugin 'PixWinPlugin' (referenced via SampleGame default plugins) due to unsupported target platform.
+Enabling plugin 'PlasticSourceControl' (referenced via SampleGame default plugins)
+Enabling plugin 'PluginUtils' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorScriptingUtilities' (referenced via SampleGame default plugins -> PluginUtils.uplugin)
+Enabling plugin 'ProjectLauncher' (referenced via SampleGame default plugins)
+Enabling plugin 'PropertyAccessNode' (referenced via SampleGame default plugins)
+Enabling plugin 'RenderDocPlugin' (referenced via SampleGame default plugins)
+Enabling plugin 'RiderSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'SubversionSourceControl' (referenced via SampleGame default plugins)
+Enabling plugin 'UObjectPlugin' (referenced via SampleGame default plugins)
+Enabling plugin 'VisualStudioCodeSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'VisualStudioSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'XCodeSourceCodeAccess' (referenced via SampleGame default plugins)
+Enabling plugin 'AssetManagerEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'ContentBrowserAssetDataSource' (referenced via SampleGame default plugins -> AssetManagerEditor.uplugin)
+Enabling plugin 'BlueprintHeaderView' (referenced via SampleGame default plugins)
+Enabling plugin 'ChangelistReview' (referenced via SampleGame default plugins)
+Enabling plugin 'ColorGrading' (referenced via SampleGame default plugins)
+Enabling plugin 'ObjectMixer' (referenced via SampleGame default plugins -> ColorGrading.uplugin)
+Enabling plugin 'ConsoleVariables' (referenced via SampleGame default plugins)
+Enabling plugin 'ConcertSyncClient' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin)
+Enabling plugin 'ConcertSyncCore' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin -> ConcertSyncClient.uplugin)
+Enabling plugin 'ConcertMain' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin -> ConcertSyncClient.uplugin -> ConcertSyncCore.uplugin)
+Enabling plugin 'SQLiteCore' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin -> ConcertSyncClient.uplugin -> ConcertSyncCore.uplugin)
+Enabling plugin 'FileSandbox' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin -> ConcertSyncClient.uplugin)
+Enabling plugin 'ConcertSharedSlate' (referenced via SampleGame default plugins -> ConsoleVariables.uplugin)
+Enabling plugin 'ContentBrowserClassDataSource' (referenced via SampleGame default plugins)
+Enabling plugin 'CryptoKeys' (referenced via SampleGame default plugins)
+Enabling plugin 'CurveEditorTools' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorDebugTools' (referenced via SampleGame default plugins)
+Enabling plugin 'FacialAnimation' (referenced via SampleGame default plugins)
+Enabling plugin 'GameplayTagsEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'GeometryMode' (referenced via SampleGame default plugins)
+Ignoring plugin 'GPUReshapeEditor' (referenced via SampleGame default plugins) due to unsupported target platform.
+Enabling plugin 'PortableObjectFileDataSource' (referenced via SampleGame default plugins)
+Ignoring plugin 'ContentBrowserFileDataSource' (referenced via SampleGame default plugins -> PortableObjectFileDataSource.uplugin), not enabled for target Game
+Enabling plugin 'MacGraphicsSwitching' (referenced via SampleGame default plugins)
+Enabling plugin 'MaterialAnalyzer' (referenced via SampleGame default plugins)
+Enabling plugin 'MaterialAssetWizard' (referenced via SampleGame default plugins)
+Enabling plugin 'MobileLauncherProfileWizard' (referenced via SampleGame default plugins)
+Enabling plugin 'LightMixer' (referenced via SampleGame default plugins)
+Enabling plugin 'PluginBrowser' (referenced via SampleGame default plugins)
+Enabling plugin 'SequencerAnimTools' (referenced via SampleGame default plugins)
+Enabling plugin 'SpeedTreeImporter' (referenced via SampleGame default plugins)
+Enabling plugin 'UMGWidgetPreview' (referenced via SampleGame default plugins)
+Enabling plugin 'UVEditor' (referenced via SampleGame default plugins)
+Ignoring plugin 'MeshModelingToolsetExp' (referenced via SampleGame default plugins -> UVEditor.uplugin), not enabled for target Game
+Enabling plugin 'WorldPartitionHLODUtilities' (referenced via SampleGame default plugins)
+Enabling plugin 'DatasmithContent' (referenced via SampleGame default plugins)
+Enabling plugin 'VariantManagerContent' (referenced via SampleGame default plugins -> DatasmithContent.uplugin)
+Enabling plugin 'GLTFExporter' (referenced via SampleGame default plugins)
+Enabling plugin 'Interchange' (referenced via SampleGame default plugins -> GLTFExporter.uplugin)
+Enabling plugin 'HairStrands' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin)
+Ignoring plugin 'BaseCharacterFXEditor' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin -> HairStrands.uplugin -> Dataflow.uplugin), not enabled for target Game
+Ignoring plugin 'MeshModelingToolsetExp' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin -> HairStrands.uplugin -> Dataflow.uplugin), not enabled for target Game
+Ignoring plugin 'ModelingToolsEditorMode' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin -> HairStrands.uplugin -> Dataflow.uplugin), not enabled for target Game
+Enabling plugin 'VariantManager' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin)
+Enabling plugin 'InterchangeAssets' (referenced via SampleGame default plugins -> GLTFExporter.uplugin -> Interchange.uplugin)
+Enabling plugin 'AdvancedRenamer' (referenced via SampleGame default plugins)
+Enabling plugin 'AIAssistant' (referenced via SampleGame default plugins)
+Enabling plugin 'ToolsetRegistry' (referenced via SampleGame default plugins -> AIAssistant.uplugin)
+Ignoring plugin 'ModelContextProtocol' (referenced via SampleGame default plugins -> AIAssistant.uplugin), not enabled for target Game
+Enabling plugin 'AutomationUtils' (referenced via SampleGame default plugins)
+Enabling plugin 'BackChannel' (referenced via SampleGame default plugins)
+Enabling plugin 'ChaosEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'GeometryCollectionPlugin' (referenced via SampleGame default plugins -> ChaosEditor.uplugin)
+Enabling plugin 'ChaosSolverPlugin' (referenced via SampleGame default plugins -> ChaosEditor.uplugin -> GeometryCollectionPlugin.uplugin)
+Enabling plugin 'GeometryDataflow' (referenced via SampleGame default plugins -> ChaosEditor.uplugin -> GeometryCollectionPlugin.uplugin)
+Enabling plugin 'Fracture' (referenced via SampleGame default plugins -> ChaosEditor.uplugin -> GeometryCollectionPlugin.uplugin)
+Ignoring plugin 'MeshModelingToolsetExp' (referenced via SampleGame default plugins -> ChaosEditor.uplugin), not enabled for target Game
+Enabling plugin 'ChaosNiagara' (referenced via SampleGame default plugins)
+Enabling plugin 'CharacterAI' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorPerformance' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorTelemetry' (referenced via SampleGame default plugins)
+Enabling plugin 'EditorTRSGizmo' (referenced via SampleGame default plugins)
+Enabling plugin 'GlobalConfigurationData' (referenced via SampleGame default plugins)
+Enabling plugin 'HttpInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'InterchangeAxfAssets' (referenced via SampleGame default plugins)
+Enabling plugin 'LevelSequenceNavigatorBridge' (referenced via SampleGame default plugins)
+Enabling plugin 'SequenceNavigator' (referenced via SampleGame default plugins -> LevelSequenceNavigatorBridge.uplugin)
+Enabling plugin 'LocalizableMessage' (referenced via SampleGame default plugins)
+Enabling plugin 'LoreSourceControl' (referenced via SampleGame default plugins)
+Ignoring plugin 'LoreCore' (referenced via SampleGame default plugins -> LoreSourceControl.uplugin), not enabled for target Game
+Ignoring plugin 'LowLevelNetTrace' (referenced via SampleGame default plugins), not enabled for platform Mac
+Enabling plugin 'ModelContextProtocol' (referenced via SampleGame default plugins)
+Enabling plugin 'MutableAssetUserData' (referenced via SampleGame default plugins)
+Enabling plugin 'Mutable' (referenced via SampleGame default plugins -> MutableAssetUserData.uplugin)
+Enabling plugin 'SkeletalMerging' (referenced via SampleGame default plugins -> MutableAssetUserData.uplugin -> Mutable.uplugin)
+Ignoring plugin 'NFORDenoise' (referenced via SampleGame default plugins) due to unsupported target platform.
+Enabling plugin 'PlatformCrypto' (referenced via SampleGame default plugins)
+Enabling plugin 'RuntimeTelemetry' (referenced via SampleGame default plugins)
+Enabling plugin 'SkeletalReduction' (referenced via SampleGame default plugins)
+Enabling plugin 'SlateDebugger' (referenced via SampleGame default plugins)
+Enabling plugin 'CommonUI' (referenced via SampleGame default plugins -> SlateDebugger.uplugin)
+Enabling plugin 'ToolPresets' (referenced via SampleGame default plugins)
+Enabling plugin 'Cascade' (referenced via SampleGame default plugins)
+Enabling plugin 'NiagaraInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'NiagaraPreviewContent' (referenced via SampleGame default plugins)
+Enabling plugin 'NiagaraSimCaching' (referenced via SampleGame default plugins)
+Enabling plugin 'AlembicImporter' (referenced via SampleGame default plugins)
+Enabling plugin 'InterchangeEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'IoStoreInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'MassInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'AndroidMedia' (referenced via SampleGame default plugins)
+Enabling plugin 'AvfMedia' (referenced via SampleGame default plugins)
+Enabling plugin 'ImgMedia' (referenced via SampleGame default plugins)
+Enabling plugin 'TmvMedia' (referenced via SampleGame default plugins -> ImgMedia.uplugin)
+Enabling plugin 'MP4Utilities' (referenced via SampleGame default plugins -> ImgMedia.uplugin -> TmvMedia.uplugin)
+Ignoring plugin 'MediaPlayerEditor' (referenced via SampleGame default plugins -> ImgMedia.uplugin), not enabled for target Game
+Enabling plugin 'MediaCompositing' (referenced via SampleGame default plugins)
+Ignoring plugin 'MediaPlayerEditor' (referenced via SampleGame default plugins -> MediaCompositing.uplugin -> ImgMedia.uplugin), not enabled for target Game
+Enabling plugin 'MediaPlate' (referenced via SampleGame default plugins)
+Ignoring plugin 'MediaPlayerEditor' (referenced via SampleGame default plugins -> MediaPlate.uplugin), not enabled for target Game
+Enabling plugin 'CompositeCore' (referenced via SampleGame default plugins -> MediaPlate.uplugin)
+Enabling plugin 'MediaPlayerEditor' (referenced via SampleGame default plugins)
+Enabling plugin 'WmfMedia' (referenced via SampleGame default plugins)
+Enabling plugin 'MeshPainting' (referenced via SampleGame default plugins)
+Enabling plugin 'TcpMessaging' (referenced via SampleGame default plugins)
+Enabling plugin 'MetaHumanSDK' (referenced via SampleGame default plugins)
+Enabling plugin 'RigLogic' (referenced via SampleGame default plugins -> MetaHumanSDK.uplugin)
+Ignoring plugin 'EOSShared' (referenced via SampleGame default plugins -> MetaHumanSDK.uplugin), not enabled for target Game
+Enabling plugin 'ActorSequence' (referenced via SampleGame default plugins)
+Enabling plugin 'SequenceValidator' (referenced via SampleGame default plugins)
+Enabling plugin 'NNEDenoiser' (referenced via SampleGame default plugins)
+Enabling plugin 'NNERuntimeORT' (referenced via SampleGame default plugins -> NNEDenoiser.uplugin)
+Ignoring plugin 'OnlineSubsystemGooglePlay' (referenced via SampleGame default plugins) due to unsupported target platform.
+Ignoring plugin 'OnlineSubsystemIOS' (referenced via SampleGame default plugins) due to unsupported target platform.
+Enabling plugin 'OnlineBase' (referenced via SampleGame default plugins)
+Enabling plugin 'OnlineSubsystem' (referenced via SampleGame default plugins)
+Enabling plugin 'OnlineSubsystemNull' (referenced via SampleGame default plugins)
+Enabling plugin 'OnlineSubsystemUtils' (referenced via SampleGame default plugins -> OnlineSubsystemNull.uplugin)
+Enabling plugin 'OnlineServices' (referenced via SampleGame default plugins -> OnlineSubsystemNull.uplugin -> OnlineSubsystemUtils.uplugin)
+Enabling plugin 'PCG' (referenced via SampleGame default plugins)
+Enabling plugin 'AutomatedPerfTestTools' (referenced via SampleGame default plugins)
+Enabling plugin 'LauncherChunkInstaller' (referenced via SampleGame default plugins)
+Enabling plugin 'RenderGraphInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'RenderTraceInsights' (referenced via SampleGame default plugins)
+Enabling plugin 'ActorLayerUtilities' (referenced via SampleGame default plugins)
+Enabling plugin 'AndroidDeviceProfileSelector' (referenced via SampleGame default plugins)
+Enabling plugin 'AndroidFileServer' (referenced via SampleGame default plugins)
+Enabling plugin 'AndroidMoviePlayer' (referenced via SampleGame default plugins)
+Enabling plugin 'AndroidPermission' (referenced via SampleGame default plugins)
+Enabling plugin 'AppleImageUtils' (referenced via SampleGame default plugins)
+Enabling plugin 'AppleMoviePlayer' (referenced via SampleGame default plugins)
+Enabling plugin 'ArchVisCharacter' (referenced via SampleGame default plugins)
+Enabling plugin 'AssetTags' (referenced via SampleGame default plugins)
+Enabling plugin 'CableComponent' (referenced via SampleGame default plugins)
+Enabling plugin 'ChunkDownloader' (referenced via SampleGame default plugins)
+Enabling plugin 'CustomMeshComponent' (referenced via SampleGame default plugins)
+Enabling plugin 'ExampleDeviceProfileSelector' (referenced via SampleGame default plugins)
+Enabling plugin 'GoogleCloudMessaging' (referenced via SampleGame default plugins)
+Enabling plugin 'GooglePAD' (referenced via SampleGame default plugins)
+Enabling plugin 'InputDebugging' (referenced via SampleGame default plugins)
+Enabling plugin 'IOSDeviceProfileSelector' (referenced via SampleGame default plugins)
+Enabling plugin 'LinuxDeviceProfileSelector' (referenced via SampleGame default plugins)
+Enabling plugin 'LocationServicesBPLibrary' (referenced via SampleGame default plugins)
+Enabling plugin 'Metasound' (referenced via SampleGame default plugins)
+Enabling plugin 'WaveTable' (referenced via SampleGame default plugins -> Metasound.uplugin)
+Enabling plugin 'ModelViewViewModel' (referenced via SampleGame default plugins -> Metasound.uplugin)
+Enabling plugin 'MobilePatchingUtils' (referenced via SampleGame default plugins)
+Enabling plugin 'MsQuic' (referenced via SampleGame default plugins)
+Enabling plugin 'ResonanceAudio' (referenced via SampleGame default plugins)
+Enabling plugin 'SoundFields' (referenced via SampleGame default plugins)
+Enabling plugin 'Synthesis' (referenced via SampleGame default plugins)
+Enabling plugin 'WebMMoviePlayer' (referenced via SampleGame default plugins)
+Enabling plugin 'WebMMedia' (referenced via SampleGame default plugins -> WebMMoviePlayer.uplugin)
+Ignoring plugin 'XInputDevice' (referenced via SampleGame default plugins) due to unsupported target platform.
+Enabling plugin 'WindowsDeviceProfileSelector' (referenced via SampleGame default plugins)
+Enabling plugin 'WindowsMoviePlayer' (referenced via SampleGame default plugins)
+Enabling plugin 'InterchangeTests' (referenced via SampleGame default plugins)
+Enabling plugin 'TraceUtilities' (referenced via SampleGame default plugins)
+Enabling plugin 'UbaController' (referenced via SampleGame default plugins)
+Enabling plugin 'WorldMetrics' (referenced via SampleGame default plugins)
+Enabling plugin 'XGEController' (referenced via SampleGame default plugins)
+Enabling plugin 'WasmDeviceProfileSelector' (referenced via SampleGame default plugins)
+Module Launch dependencies:
+  Public:
+    BuildSettings
+    SessionServices
+  Private:
+    Core
+    CoreUObject
+    Engine
+    InputCore
+    MoviePlayer
+    MoviePlayerProxy
+    Networking
+    PakFile
+    Projects
+    RenderCore
+    RHI
+    SandboxFile
+    Serialization
+    ApplicationCore
+    Slate
+    SlateCore
+    Sockets
+    TraceLog
+    Overlay
+    PreLoadScreen
+    InstallBundleManager
+    HeadMountedDisplay
+    MediaUtils
+    MRMesh
+    ClothingSystemRuntimeNv
+    ClothingSystemRuntimeInterface
+  Dynamic:
+    AudioMixerPlatformAudioLink
+    AudioMixerCoreAudio
+    Media
+    SlateNullRenderer
+    SlateRHIRenderer
+    Renderer
+    HTTP
+    MediaAssets
+  Public Include Paths:
+  Private Include Paths:
+    AutomationController
+    AutomationTest
+    ProfileVisualizer
+    Media
+    SlateNullRenderer
+    SlateRHIRenderer
+    MessagingCommon
+    DerivedDataCache
+Module BuildSettings dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Core
+Module SessionServices dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    EngineMessages
+    SessionMessages
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Messaging
+    MessagingCommon
+Module Core dependencies:
+  Public:
+    GuidelinesSupportLibrary
+    TraceLog
+    AtomicQueue
+  Private:
+    BuildSettings
+    AtomicQueue
+    AutoRTFM
+    BLAKE3
+    OodleDataCompression
+    xxhash
+    IntelTBB
+    zlib
+    PLCrashReporter
+    mimalloc
+    ICU
+    AutoRTFM
+  Dynamic:
+  Public Include Paths:
+    AutoRTFM
+  Private Include Paths:
+    DerivedDataCache
+    TargetPlatform
+    Json
+    RSA
+Module GuidelinesSupportLibrary dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module TraceLog dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+    Core
+  Private Include Paths:
+Module AtomicQueue dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AutoRTFM dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Core
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/BLAKE3/1.3.1/lib/Mac/Release/libBLAKE3.a' was not resolvable to a file when used in Module 'BLAKE3', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module BLAKE3 dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module OodleDataCompression dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module xxhash dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbb.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbb.12.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbb.12.17.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbbmalloc.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbbmalloc.2.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Intel/TBB/Deploy/oneTBB-2022.3.0/Mac/lib/libtbbmalloc.2.17.dylib' was not resolvable to a file when used in Module 'IntelTBB', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module IntelTBB dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/zlib/1.3/lib/Mac/Release/libz.a' was not resolvable to a file when used in Module 'zlib', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module zlib dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library 'ThirdParty/PLCrashReporter/lib/lib-Xcode-16.2/Mac/Release/libCrashReporter.a' was not resolvable to a file when used in Module 'PLCrashReporter', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module PLCrashReporter dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module mimalloc dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/ICU/icu4c-78_1/lib/Mac/Release/libicu.a' was not resolvable to a file when used in Module 'ICU', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module ICU dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module CoreUObject dependencies:
+  Public:
+    Core
+    TraceLog
+    CorePreciseFP
+    Json
+  Private:
+    AutoRTFM
+    Projects
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    TargetPlatform
+    ApplicationCore
+Module CorePreciseFP dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Json dependencies:
+  Public:
+    Core
+    RapidJSON
+  Private:
+    TraceLog
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RapidJSON dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Projects dependencies:
+  Public:
+    Core
+    Json
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module EngineMessages dependencies:
+  Public:
+    CoreUObject
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SessionMessages dependencies:
+  Public:
+    CoreUObject
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Engine dependencies:
+  Public:
+    Core
+    CoreOnline
+    CoreUObject
+    FieldNotification
+    NetCore
+    ImageCore
+    Json
+    JsonUtilities
+    SlateCore
+    Slate
+    InputCore
+    Messaging
+    MessagingCommon
+    RenderCore
+    AnalyticsET
+    RHI
+    Sockets
+    AssetRegistry
+    EngineMessages
+    EngineSettings
+    SynthBenchmark
+    GameplayTags
+    PacketHandler
+    AudioPlatformConfiguration
+    MeshDescription
+    StaticMeshDescription
+    SkeletalMeshDescription
+    PakFile
+    NetworkReplayStreaming
+    PhysicsCore
+    SignalProcessing
+    StateStream
+    AudioExtensions
+    DeveloperSettings
+    AudioLinkCore
+    CookOnTheFly
+    IoStoreOnDemandCore
+    ApplicationCore
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    ClothingSystemRuntimeInterface
+    IrisCore
+  Private:
+    AnimationCore
+    AutoRTFM
+    AppFramework
+    BandwidthMeasurementTool
+    BuildSettings
+    Networking
+    Landscape
+    UMG
+    Projects
+    TypedElementFramework
+    TypedElementRuntime
+    MaterialShaderQualitySettings
+    MoviePlayerProxy
+    CinematicCamera
+    Analytics
+    AudioMixer
+    AudioMixerCore
+    IntelISPC
+    TraceLog
+    Icmp
+    UniversalObjectLocator
+    XmlParser
+    IoStoreOnDemand
+    HTTP
+    GeometryCore
+    DownlinkBandwidthManager
+  Dynamic:
+    RadAudioDecoder
+    BinkAudioDecoder
+    VorbisAudioDecoder
+    OpusAudioDecoder
+    AdpcmAudioDecoder
+    EyeTracker
+    AnimGraphRuntime
+    MovieScene
+    MovieSceneCapture
+    MovieSceneTracks
+    LevelSequence
+    HeadMountedDisplay
+    MRMesh
+    StreamingPauseRendering
+    Media
+    SlateNullRenderer
+    SlateRHIRenderer
+    NullNetworkReplayStreaming
+    LocalFileNetworkReplayStreaming
+    HttpNetworkReplayStreaming
+    Advertising
+    ImageWrapper
+    MassCore
+    MassEntity
+    MassSignals
+  Public Include Paths:
+    AnimationCore
+    AudioExtensions
+    AudioMixer
+    AudioMixerCore
+    InputCore
+    MovieSceneCapture
+    PacketHandler
+    Renderer
+    RHI
+    Shaders
+    TypedElementFramework
+    TypedElementRuntime
+    NetCore
+    RenderCore
+    CoreUObject
+    CoreOnline
+    PhysicsCore
+    ChaosCore
+    DeveloperSettings
+    NetCommon
+    Slate
+    Sockets
+    MeshDescription
+    Chaos
+    ClothingSystemRuntimeInterface
+  Private Include Paths:
+    DerivedDataCache
+    DesktopPlatform
+    DistributedBuildInterface
+    TargetPlatform
+    ImageWrapper
+    ImageWriteQueue
+    HeadMountedDisplay
+    EyeTracker
+    MRMesh
+    Advertising
+    AutomationWorker
+    MessagingRpc
+    PortalRpc
+    PortalServices
+    Media
+    SlateNullRenderer
+    SlateRHIRenderer
+Module CoreOnline dependencies:
+  Public:
+    Core
+    CoreUObject
+    Json
+  Private:
+  Dynamic:
+  Public Include Paths:
+    CoreUObject
+  Private Include Paths:
+Module FieldNotification dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NetCore dependencies:
+  Public:
+    Core
+    CoreUObject
+    TraceLog
+    NetCommon
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NetCommon dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ImageCore dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    stb_image_resize2
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Engine
+Module stb_image_resize2 dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/LibTiff/Lib/Mac/libtiff.a' was not resolvable to a file when used in Module 'LibTiff', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module JsonUtilities dependencies:
+  Public:
+    Core
+    CoreUObject
+    Json
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SlateCore dependencies:
+  Public:
+    Core
+    CoreUObject
+    DeveloperSettings
+    InputCore
+    Json
+    TraceLog
+    ApplicationCore
+  Private:
+    ImageCore
+    FreeType2
+    ICU
+    HarfBuzz
+    Nanosvg
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module DeveloperSettings dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Projects
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module InputCore dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ApplicationCore dependencies:
+  Public:
+    Core
+  Private:
+    OpenGL
+  Dynamic:
+  Public Include Paths:
+    RHI
+  Private Include Paths:
+    InputDevice
+    Analytics
+    SynthBenchmark
+Module OpenGL dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/FreeType2/FreeType2-2.14.1/lib/Mac/Release/libfreetype.a' was not resolvable to a file when used in Module 'FreeType2', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module FreeType2 dependencies:
+  Public:
+  Private:
+    zlib
+    UElibPNG
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libPNG/libPNG-1.6.44/lib/Mac/Release/libpng.a' was not resolvable to a file when used in Module 'UElibPNG', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module UElibPNG dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library 'ThirdParty/HarfBuzz/harfbuzz-12.2.0/lib/Mac/Release/libharfbuzz.a' was not resolvable to a file when used in Module 'HarfBuzz', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module HarfBuzz dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Nanosvg dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Slate dependencies:
+  Public:
+    Core
+    CoreUObject
+    InputCore
+    Json
+    SlateCore
+    ImageWrapper
+    ApplicationCore
+  Private:
+    TraceLog
+  Dynamic:
+    MacMenu
+  Public Include Paths:
+  Private Include Paths:
+Module ImageWrapper dependencies:
+  Public:
+    LibTiff
+    ImageCore
+  Private:
+    Core
+    zlib
+    UElibPNG
+    LibTiff
+    OodleDataCompression
+    UEJpegComp
+    LibJpegTurbo
+    Imath
+    UEOpenExr
+  Dynamic:
+  Public Include Paths:
+    ImageCore
+  Private Include Paths:
+    Engine
+Module LibTiff dependencies:
+  Public:
+  Private:
+    zlib
+    LibJpegTurbo
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libjpeg-turbo/3.0.0/lib/Mac/Release/libturbojpeg.a' was not resolvable to a file when used in Module 'LibJpegTurbo', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module LibJpegTurbo dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module UEJpegComp dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/Imath/Deploy/Imath-3.2.2/Mac/lib/libImath-3_2.a' was not resolvable to a file when used in Module 'Imath', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module Imath dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libIex-3_4.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libIlmThread-3_4.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libOpenEXR-3_4.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libOpenEXRCore-3_4.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libOpenEXRUtil-3_4.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/openexr/Deploy/openexr-3.4.3/Mac/lib/libopenjph.a' was not resolvable to a file when used in Module 'UEOpenExr', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module UEOpenExr dependencies:
+  Public:
+    Imath
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MacMenu dependencies:
+  Public:
+    Core
+    ApplicationCore
+  Private:
+    CoreUObject
+    InputCore
+    Slate
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Messaging dependencies:
+  Public:
+    Core
+    CoreUObject
+    TraceLog
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MessagingCommon dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+    Messaging
+  Private Include Paths:
+Module RenderCore dependencies:
+  Public:
+    RHI
+    CoreUObject
+  Private:
+    Json
+    BuildSettings
+    Core
+    ShaderRuntime
+    Projects
+    ApplicationCore
+    TraceLog
+    StateStream
+  Dynamic:
+  Public Include Paths:
+    RHI
+  Private Include Paths:
+    Shaders
+    TargetPlatform
+    DerivedDataCache
+Module RHI dependencies:
+  Public:
+  Private:
+    Core
+    TraceLog
+    ApplicationCore
+    Cbor
+    BuildSettings
+  Dynamic:
+    NullDrv
+  Public Include Paths:
+  Private Include Paths:
+Module Cbor dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NullDrv dependencies:
+  Public:
+  Private:
+    Core
+    RHI
+    RenderCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ShaderRuntime dependencies:
+  Public:
+  Private:
+    Core
+    RHI
+    GPUReshapeUE
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Shaders
+    TargetPlatform
+Module GPUReshapeUE dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module StateStream dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AnalyticsET dependencies:
+  Public:
+    Core
+  Private:
+    Analytics
+    HTTP
+    Json
+  Dynamic:
+  Public Include Paths:
+    Analytics
+  Private Include Paths:
+Module Analytics dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module HTTP dependencies:
+  Public:
+    Core
+  Private:
+    EventLoop
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module EventLoop dependencies:
+  Public:
+  Private:
+    Core
+    NetCommon
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Sockets dependencies:
+  Public:
+  Private:
+    Core
+    NetCommon
+  Dynamic:
+  Public Include Paths:
+    NetCommon
+  Private Include Paths:
+Module AssetRegistry dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    TraceLog
+    ApplicationCore
+    Projects
+    TelemetryUtils
+    PakFile
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module TelemetryUtils dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PakFile dependencies:
+  Public:
+    RSA
+  Private:
+    Core
+    CoreUObject
+    TraceLog
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RSA dependencies:
+  Public:
+  Private:
+    Core
+    OpenSSL
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/OpenSSL/1.1.1t/lib/Mac/libssl.a' was not resolvable to a file when used in Module 'OpenSSL', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/OpenSSL/1.1.1t/lib/Mac/libcrypto.a' was not resolvable to a file when used in Module 'OpenSSL', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module OpenSSL dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module EngineSettings dependencies:
+  Public:
+    CoreUObject
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SynthBenchmark dependencies:
+  Public:
+    Core
+    RenderCore
+    RHI
+  Private:
+    ApplicationCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module GameplayTags dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    DeveloperSettings
+  Private:
+    Projects
+    NetCore
+    Json
+    JsonUtilities
+    IrisCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IrisCore dependencies:
+  Public:
+    Core
+    CoreUObject
+    NetCore
+    TraceLog
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PacketHandler dependencies:
+  Public:
+    Core
+    CoreUObject
+    NetCore
+    ReliabilityHandlerComponent
+    Sockets
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ReliabilityHandlerComponent dependencies:
+  Public:
+    Core
+    NetCore
+    PacketHandler
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AudioPlatformConfiguration dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    UELibSampleRate
+  Dynamic:
+  Public Include Paths:
+    CoreUObject
+  Private Include Paths:
+    Engine
+Module UELibSampleRate dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MeshDescription dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module StaticMeshDescription dependencies:
+  Public:
+    Core
+    CoreUObject
+    MeshDescription
+  Private:
+    MeshUtilitiesCommon
+    RawMesh
+    MikkTSpace
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MeshUtilitiesCommon dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RawMesh dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library 'ThirdParty/MikkTSpace//lib/Mac/libMikkTSpace.a' was not resolvable to a file when used in Module 'MikkTSpace', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module MikkTSpace dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SkeletalMeshDescription dependencies:
+  Public:
+    Core
+    CoreUObject
+    MeshDescription
+    StaticMeshDescription
+  Private:
+    MikkTSpace
+  Dynamic:
+  Public Include Paths:
+    AnimationCore
+    Engine
+  Private Include Paths:
+    GeometryCore
+    MeshConversion
+Module NetworkReplayStreaming dependencies:
+  Public:
+    Core
+    Json
+    Analytics
+    NetCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PhysicsCore dependencies:
+  Public:
+    DeveloperSettings
+    ChaosCore
+    Chaos
+    NNE
+  Private:
+    Core
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module ChaosCore dependencies:
+  Public:
+    Core
+    IntelISPC
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IntelISPC dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Chaos dependencies:
+  Public:
+    AutoRTFM
+    Core
+    CoreUObject
+    ChaosCore
+    IntelISPC
+    TraceLog
+    Voronoi
+    GeometryCore
+    ChaosVDRuntime
+    TraceBasedDebuggers
+    NNE
+  Private:
+    Eigen
+    MeshDescription
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    PhysicsCore
+Module Voronoi dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module GeometryCore dependencies:
+  Public:
+    Core
+  Private:
+    AutoRTFM
+  Dynamic:
+  Public Include Paths:
+    AnimationCore
+    Engine
+  Private Include Paths:
+Module ChaosVDRuntime dependencies:
+  Public:
+    Core
+    CoreUObject
+    TraceLog
+    TraceBasedDebuggers
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module TraceBasedDebuggers dependencies:
+  Public:
+    Core
+    CoreUObject
+    Messaging
+    MessagingCommon
+    TraceLog
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NNE dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Eigen dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SignalProcessing dependencies:
+  Public:
+    IntelISPC
+  Private:
+    Core
+    MathCore
+    UEOgg
+    Vorbis
+    VorbisFile
+    libOpus
+    UELibSampleRate
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    TargetPlatform
+    AudioMixerCore
+    Engine
+Module MathCore dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module UEOgg dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Vorbis dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module VorbisFile dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libOpus/opus-1.1//Mac/libopus.a' was not resolvable to a file when used in Module 'libOpus', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libOpus/opus-1.1//Mac/libspeex_resampler.a' was not resolvable to a file when used in Module 'libOpus', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module libOpus dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AudioExtensions dependencies:
+  Public:
+    Core
+    CoreUObject
+    SignalProcessing
+    AudioMixerCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+    AudioMixer
+  Private Include Paths:
+Module AudioMixerCore dependencies:
+  Public:
+  Private:
+    Core
+    SignalProcessing
+    TraceLog
+  Dynamic:
+  Public Include Paths:
+    SignalProcessing
+  Private Include Paths:
+Module AudioLinkCore dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module CookOnTheFly dependencies:
+  Public:
+    Core
+    CoreUObject
+    Sockets
+    Networking
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Networking dependencies:
+  Public:
+    Core
+    Sockets
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IoStoreOnDemandCore dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ClothingSystemRuntimeInterface dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module AnimationCore dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Engine
+Module AppFramework dependencies:
+  Public:
+    Core
+    CoreUObject
+    ApplicationCore
+    Slate
+    SlateCore
+  Private:
+    InputCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module BandwidthMeasurementTool dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    HTTP
+    BandwidthDebugDelegates
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module BandwidthDebugDelegates dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Landscape dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+  Private:
+    Core
+    CoreUObject
+    ApplicationCore
+    Engine
+    RenderCore
+    ImageCore
+    MathCore
+    RHI
+    Renderer
+    Foliage
+    GeometryCore
+    TraceLog
+    DeveloperSettings
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+    TargetPlatform
+    DerivedDataCache
+    Shaders
+Module Renderer dependencies:
+  Public:
+    Core
+    Engine
+  Private:
+    CoreUObject
+    ApplicationCore
+    RenderCore
+    ImageWriteQueue
+    RHI
+    MaterialShaderQualitySettings
+    StateStream
+    TraceLog
+  Dynamic:
+    HeadMountedDisplay
+    EyeTracker
+  Public Include Paths:
+  Private Include Paths:
+    Shaders
+    HeadMountedDisplay
+    EyeTracker
+Module ImageWriteQueue dependencies:
+  Public:
+    Core
+    CoreUObject
+    ImageCore
+    ImageWrapper
+  Private:
+    Engine
+    RenderCore
+    RHI
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MaterialShaderQualitySettings dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    RHI
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    Engine
+Module HeadMountedDisplay dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    InputCore
+    RHI
+    Renderer
+    RenderCore
+    EngineSettings
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module EyeTracker dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    InputCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Foliage dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    RenderCore
+    RHI
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module UMG dependencies:
+  Public:
+    FieldNotification
+    HTTP
+    MovieScene
+    MovieSceneTracks
+    PropertyPath
+    TimeManagement
+  Private:
+    Core
+    TraceLog
+    CoreUObject
+    DeveloperSettings
+    Engine
+    InputCore
+    Slate
+    SlateCore
+    RenderCore
+    Renderer
+    RHI
+    ApplicationCore
+    SlateRHIRenderer
+  Dynamic:
+    ImageWrapper
+  Public Include Paths:
+  Private Include Paths:
+    SlateRHIRenderer
+    ImageWrapper
+    TargetPlatform
+Module MovieScene dependencies:
+  Public:
+    Core
+    CoreUObject
+    InputCore
+    Engine
+    SlateCore
+    TimeManagement
+    UniversalObjectLocator
+  Private:
+    AutoRTFM
+    IrisCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    AutoRTFM
+    MovieSceneTracks
+    TargetPlatform
+    UniversalObjectLocator
+Module TimeManagement dependencies:
+  Public:
+    Core
+    CoreUObject
+    SlateCore
+    Slate
+    Engine
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module UniversalObjectLocator dependencies:
+  Public:
+    Core
+    CoreUObject
+    HTTP
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MovieSceneTracks dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    MovieScene
+    TimeManagement
+    AnimationCore
+    Constraints
+    AudioMixer
+    SlateCore
+  Private:
+    AnimGraphRuntime
+    PropertyPath
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Constraints dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    AnimationCore
+    MovieScene
+    Slate
+    SlateCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AudioMixer dependencies:
+  Public:
+    Core
+    CoreUObject
+    AudioLinkEngine
+  Private:
+    Engine
+    NonRealtimeAudioRenderer
+    AudioMixerCore
+    SignalProcessing
+    AudioPlatformConfiguration
+    SoundFieldRendering
+    AudioExtensions
+    AudioLinkCore
+    HeadMountedDisplay
+    TraceLog
+    UEOgg
+    Vorbis
+    VorbisFile
+    libOpus
+    UELibSampleRate
+  Dynamic:
+  Public Include Paths:
+    TargetPlatform
+    Engine
+  Private Include Paths:
+    TargetPlatform
+Module AudioLinkEngine dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    SignalProcessing
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NonRealtimeAudioRenderer dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    AudioMixerCore
+    SignalProcessing
+    AudioMixer
+    UEOgg
+    Vorbis
+    VorbisFile
+    libOpus
+    UELibSampleRate
+  Dynamic:
+  Public Include Paths:
+    AudioMixer
+  Private Include Paths:
+    TargetPlatform
+Module SoundFieldRendering dependencies:
+  Public:
+  Private:
+    Core
+    Engine
+    SignalProcessing
+    AudioMixer
+    AudioExtensions
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    TargetPlatform
+    AudioMixerCore
+Module AnimGraphRuntime dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    AnimationCore
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    GeometryCollectionEngine
+  Private:
+    TraceLog
+    Eigen
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module GeometryCollectionEngine dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    ChaosSolverEngine
+    Core
+    CoreUObject
+    DataflowCore
+    DataflowEngine
+    Engine
+    FieldSystemEngine
+    IntelISPC
+    ISMPool
+    MeshDescription
+    NetCore
+    Renderer
+    RenderCore
+    RHI
+    SkeletalMeshDescription
+    StaticMeshDescription
+  Private:
+    IrisCore
+    MeshConversion
+    GeometryCore
+    PhysicsCore
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+    DerivedDataCache
+Module ChaosSolverEngine dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    RenderCore
+    RHI
+    DeveloperSettings
+    DataflowCore
+    DataflowEngine
+    DataflowSimulation
+    ChaosVDRuntime
+    TraceBasedDebuggers
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+  Private:
+    Messaging
+    RigidPhysics
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module DataflowCore dependencies:
+  Public:
+    AssetRegistry
+    Core
+    CoreUObject
+    Chaos
+    DeveloperSettings
+    InputCore
+    ImageCore
+    SlateCore
+    ApplicationCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module DataflowEngine dependencies:
+  Public:
+    Core
+    CoreUObject
+    SlateCore
+    Engine
+    DataflowCore
+    Chaos
+    ImageCore
+    GeometryCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module DataflowSimulation dependencies:
+  Public:
+    Core
+    CoreUObject
+    DataflowCore
+    DataflowEngine
+    RigidPhysics
+  Private:
+    Engine
+    RenderCore
+    RHI
+    DataflowCore
+    DataflowEngine
+    Chaos
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RigidPhysics dependencies:
+  Public:
+    Core
+    CoreUObject
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+  Private:
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module FieldSystemEngine dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    RenderCore
+    RHI
+    Chaos
+    ChaosSolverEngine
+    PhysicsCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ISMPool dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    Core
+    CoreUObject
+    Engine
+  Private:
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+Module MeshConversion dependencies:
+  Public:
+    Core
+    MeshDescription
+    StaticMeshDescription
+    SkeletalMeshDescription
+    GeometryCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PropertyPath dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SlateRHIRenderer dependencies:
+  Public:
+    SlateBaseRenderer
+  Private:
+    Core
+    CoreUObject
+    DeveloperSettings
+    Slate
+    SlateCore
+    Engine
+    RHI
+    RenderCore
+    Renderer
+    ImageCore
+    HeadMountedDisplay
+    PreLoadScreen
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SlateBaseRenderer dependencies:
+  Public:
+    Core
+    CoreUObject
+    Slate
+    SlateCore
+  Private:
+    Engine
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PreLoadScreen dependencies:
+  Public:
+    Engine
+    ApplicationCore
+    Analytics
+    AnalyticsET
+  Private:
+    Core
+    InputCore
+    RenderCore
+    CoreUObject
+    RHI
+    Slate
+    SlateCore
+    BuildPatchServices
+    Projects
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module BuildPatchServices dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    Analytics
+    AnalyticsET
+    HTTP
+    Json
+    OpenSSL
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    HTTP
+    HTTP
+Module TypedElementFramework dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module TypedElementRuntime dependencies:
+  Public:
+    Core
+    CoreUObject
+    TypedElementFramework
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MoviePlayerProxy dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module CinematicCamera dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    DeveloperSettings
+    Engine
+    MovieScene
+    MovieSceneTracks
+    Slate
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Icmp dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Sockets
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module XmlParser dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IoStoreOnDemand dependencies:
+  Public:
+  Private:
+    Analytics
+    Core
+    CoreUObject
+    DownlinkBandwidthManager
+    IndexedCacheStorage
+    IoStoreHttpClient
+    IoStoreOnDemandCore
+    Json
+    PlatformWriteMonitor
+    TraceLog
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module DownlinkBandwidthManager dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    BandwidthMeasurementTool
+    BandwidthDebugDelegates
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IndexedCacheStorage dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IoStoreHttpClient dependencies:
+  Public:
+    Core
+    TraceLog
+  Private:
+    OpenSSL
+    nghttp2
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/nghttp2/1.64.0/lib/Mac/Release/libnghttp2.a' was not resolvable to a file when used in Module 'nghttp2', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module nghttp2 dependencies:
+  Public:
+  Private:
+    OpenSSL
+    zlib
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module PlatformWriteMonitor dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RadAudioDecoder dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module BinkAudioDecoder dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module VorbisAudioDecoder dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+    UEOgg
+    Vorbis
+    VorbisFile
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module OpusAudioDecoder dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+    UEOgg
+    libOpus
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AdpcmAudioDecoder dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MovieSceneCapture dependencies:
+  Public:
+  Private:
+    AssetRegistry
+    AVIWriter
+    Core
+    CoreUObject
+    Engine
+    ImageWriteQueue
+    Json
+    JsonUtilities
+    RenderCore
+    RHI
+    Slate
+    SlateCore
+    AudioMixer
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AVIWriter dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module LevelSequence dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    MovieScene
+    MovieSceneTracks
+    TimeManagement
+    UMG
+  Private:
+    DeveloperSettings
+    MediaAssets
+    UniversalObjectLocator
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MediaAssets dependencies:
+  Public:
+    SignalProcessing
+    AudioMixer
+    AudioExtensions
+    Core
+    CoreUObject
+    Engine
+    Media
+    MediaUtils
+  Private:
+    RenderCore
+    RHI
+    Renderer
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Media dependencies:
+  Public:
+    Core
+    CoreUObject
+    RenderCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+    RenderCore
+  Private Include Paths:
+Module MediaUtils dependencies:
+  Public:
+    Core
+    CoreUObject
+    ImageWrapper
+    Media
+    SignalProcessing
+  Private:
+    ImageWriteQueue
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MRMesh dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    RenderCore
+    RHI
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    DerivedDataCache
+Module StreamingPauseRendering dependencies:
+  Public:
+    Engine
+    MoviePlayer
+    Slate
+  Private:
+    Core
+    InputCore
+    RenderCore
+    CoreUObject
+    RHI
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MoviePlayer dependencies:
+  Public:
+    Engine
+    ApplicationCore
+  Private:
+    Core
+    InputCore
+    RenderCore
+    CoreUObject
+    HTTP
+    MoviePlayerProxy
+    RHI
+    Slate
+    SlateCore
+    HeadMountedDisplay
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SlateNullRenderer dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    SlateCore
+    Engine
+    RenderCore
+    SlateBaseRenderer
+    RHI
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NullNetworkReplayStreaming dependencies:
+  Public:
+  Private:
+    Core
+    Engine
+    NetworkReplayStreaming
+    Json
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module LocalFileNetworkReplayStreaming dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    NetworkReplayStreaming
+    Json
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module HttpNetworkReplayStreaming dependencies:
+  Public:
+  Private:
+    Core
+    CoreOnline
+    CoreUObject
+    Engine
+    HTTP
+    NetworkReplayStreaming
+    Json
+    libWebSockets
+    zlib
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Library '<data-dir>/scratch/20261205-unreal-measure/ue/UE_5.9/Engine/Source/ThirdParty/libWebSockets/libwebsockets/lib/Mac/Release/libwebsockets.a' was not resolvable to a file when used in Module 'libWebSockets', assuming it is a filename and will search library paths for it. This is slow and dependency checking will not work for it. Please update reference to be fully qualified alternatively use PublicSystemLibraryPaths if you do intended to use this slow path to suppress this warning. 
+Module libWebSockets dependencies:
+  Public:
+    OpenSSL
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Advertising dependencies:
+  Public:
+    Core
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MassCore dependencies:
+  Public:
+    Core
+    CoreUObject
+    TraceLog
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MassEntity dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    DeveloperSettings
+    MassCore
+    TraceLog
+  Private:
+    RewindDebuggerRuntimeInterface
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module RewindDebuggerRuntimeInterface dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MassSignals dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    MassCore
+    MassEntity
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SandboxFile dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Serialization dependencies:
+  Public:
+    Core
+    Json
+    Cbor
+  Private:
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module Overlay dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+    Slate
+    SlateCore
+    UMG
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module InstallBundleManager dependencies:
+  Public:
+  Private:
+    ApplicationCore
+    Core
+    IoStoreOnDemandCore
+    Json
+  Dynamic:
+  Public Include Paths:
+    Json
+  Private Include Paths:
+Module ClothingSystemRuntimeNv dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    Core
+    CoreUObject
+    ClothingSystemRuntimeInterface
+    ClothingSystemRuntimeCommon
+  Private:
+    Engine
+  Dynamic:
+  Public Include Paths:
+    Chaos
+    ClothingSystemRuntimeInterface
+  Private Include Paths:
+Module ClothingSystemRuntimeCommon dependencies:
+  Public:
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+    Core
+    CoreUObject
+    ClothingSystemRuntimeInterface
+  Private:
+    Engine
+    Slate
+  Dynamic:
+  Public Include Paths:
+    Chaos
+    ClothingSystemRuntimeInterface
+  Private Include Paths:
+Module AudioMixerPlatformAudioLink dependencies:
+  Public:
+  Private:
+    AudioMixer
+    AudioMixerCore
+    AudioLinkEngine
+    Core
+    CoreUObject
+    Engine
+  Dynamic:
+  Public Include Paths:
+    AudioMixer
+  Private Include Paths:
+    TargetPlatform
+Module AudioMixerCoreAudio dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    AudioMixerCore
+    Engine
+    UEOgg
+    Vorbis
+    VorbisFile
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+    TargetPlatform
+    AudioMixer
+Module SampleGame dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    InputCore
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ACLPlugin dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+  Private:
+    TraceLog
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AISupportModule dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    NavigationSystem
+    AIModule
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NavigationSystem dependencies:
+  Public:
+    Chaos
+    Core
+    CoreUObject
+    Engine
+    GeometryCollectionEngine
+    PhysicsCore
+    ChaosCore
+    Chaos
+    NNE
+  Private:
+    RHI
+    RenderCore
+    Navmesh
+  Dynamic:
+  Public Include Paths:
+    Chaos
+  Private Include Paths:
+    DerivedDataCache
+    TargetPlatform
+Module Navmesh dependencies:
+  Public:
+  Private:
+    Core
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AIModule dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    GameplayTags
+    GameplayTasks
+    NavigationSystem
+  Private:
+    AutoRTFM
+    InputCore
+    RHI
+    RenderCore
+    Navmesh
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module GameplayTasks dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    NetCore
+  Private:
+    IrisCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ActorLayerUtilities dependencies:
+  Public:
+    Core
+    CoreUObject
+  Private:
+    Engine
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module ActorSequence dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    MovieScene
+    MovieSceneTracks
+    TimeManagement
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AndroidFileServer dependencies:
+  Public:
+    Core
+  Private:
+    CoreUObject
+    Engine
+    Slate
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AndroidPermission dependencies:
+  Public:
+    Core
+    Engine
+  Private:
+    CoreUObject
+    Slate
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+    Launch
+  Private Include Paths:
+Module AnimationSharing dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    SignificanceManager
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module SignificanceManager dependencies:
+  Public:
+  Private:
+    Core
+    CoreUObject
+    Engine
+    EngineSettings
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AppleImageUtils dependencies:
+  Public:
+    Core
+    Engine
+  Private:
+    CoreUObject
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module AppleMoviePlayer dependencies:
+  Public:
+    Core
+    CoreUObject
+    Engine
+    MoviePlayer
+    RenderCore
+    RHI
+    Slate
+    ApplicationCore
+    MetalRHI
+  Private:
+    MetalCPP
+    SlateCore
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module MetalRHI dependencies:
+  Public:
+  Private:
+    Core
+    ApplicationCore
+    Engine
+    RHI
+    RHICore
+    RenderCore
+    Projects
+    TraceLog
+    Slate
+    SlateCore
+    MetalCPP
+    MetalShaderConverter
+  Dynamic:
+  Public Include Paths:
+    MetalCPP
+  Private Include Paths:
+Module RHICore dependencies:
+  Public:
+    RHI
+    RenderCore
+  Private:
+    Core
+    NVAftermath
+    IntelExtensionsFramework
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module NVAftermath dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Module IntelExtensionsFramework dependencies:
+  Public:
+  Private:
+  Dynamic:
+  Public Include Paths:
+  Private Include Paths:
+Could not find definition for module 'MetalCPP', (referenced via SampleGame -> AppleMoviePlayer.Build.cs -> MetalRHI.Build.cs)
+CompilationResultException: Could not find definition for module 'MetalCPP', (referenced via SampleGame -> AppleMoviePlayer.Build.cs -> MetalRHI.Build.cs)
+   at UnrealBuildTool.RulesAssembly.CreateModuleRules(String ModuleName, ReadOnlyTargetRules Target, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Rules/RulesAssembly.cs:line 501
+   at UnrealBuildTool.RulesAssembly.CreateModuleRules(String ModuleName, ReadOnlyTargetRules Target, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Rules/RulesAssembly.cs:line 505
+   at UnrealBuildTool.RulesAssembly.CreateModuleRules(String ModuleName, ReadOnlyTargetRules Target, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Rules/RulesAssembly.cs:line 505
+   at UnrealBuildTool.UEBuildTarget.CreateModuleRulesAndSetDefaults(String ModuleName, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildTarget.cs:line 7246
+   at UnrealBuildTool.UEBuildTarget.CreateModuleByName(String ModuleName, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildTarget.cs:line 7328
+   at UnrealBuildTool.UEBuildTarget.FindOrCreateModuleByName(String ModuleName, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildTarget.cs:line 7462
+   at UnrealBuildTool.UEBuildModule.RecursivelyCreateModulesByName(List`1 ModuleNames, List`1& Modules, Boolean& bDependsOnVerse, CreateModuleDelegate CreateModule, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildModule.cs:line 1466
+   at UnrealBuildTool.UEBuildModule.RecursivelyCreateModules(CreateModuleDelegate CreateModule, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildModule.cs:line 1281
+   at UnrealBuildTool.UEBuildModule.RecursivelyCreateModulesByName(List`1 ModuleNames, List`1& Modules, Boolean& bDependsOnVerse, CreateModuleDelegate CreateModule, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildModule.cs:line 1469
+   at UnrealBuildTool.UEBuildModule.RecursivelyCreateModules(CreateModuleDelegate CreateModule, ImmutableArray`1 ReferenceChain, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildModule.cs:line 1277
+   at UnrealBuildTool.UEBuildTarget.PreBuildSetup(ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildTarget.cs:line 4859
+   at UnrealBuildTool.BuildMode.<>c__DisplayClass26_5.<CreateMakefiles>b__5(List`1 intermediateFolderGroup) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 1313
+   at UnrealBuildBase.Parallel2.<>c__DisplayClass0_0`1.<ForEach>g__WorkerLoop|0() in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Build/System/Parallel2.cs:line 80
+--- End of stack trace from previous location ---
+   at UnrealBuildBase.Parallel2.ForEach[TSource](IEnumerable`1 source, Action`1 body, Int32 helperCount, Boolean useTasks) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Build/System/Parallel2.cs:line 121
+   at UnrealBuildTool.BuildMode.<>c__DisplayClass26_1.<CreateMakefiles>b__2(KeyValuePair`2 kv) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 1250
+   at UnrealBuildBase.Parallel2.<>c__DisplayClass0_0`1.<ForEach>g__WorkerLoop|0() in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Build/System/Parallel2.cs:line 80
+--- End of stack trace from previous location ---
+   at UnrealBuildBase.Parallel2.ForEach[TSource](IEnumerable`1 source, Action`1 body, Int32 helperCount, Boolean useTasks) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Build/System/Parallel2.cs:line 121
+   at UnrealBuildTool.BuildMode.CreateMakefiles(BuildConfiguration buildConfiguration, List`1 descriptors, ISourceFileWorkingSet workingSet, ILogger logger, Boolean runInitScripts, Boolean skipPreBuildTargets, List`1 outTasks, CppDependencyCache cppDependencyCache, FileHashCache fileHashCache) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 1211
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 252
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 289
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.cs:line 497
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Result: Failed (RulesError)
+
+Timeline:
+[2147483.647]+123.288 UnrealBuildTool
+ 2147483.647          [2147483.647] +34.069 Main
+ 2147483.647           2147483.647          [2147483.647]  +3.577 XmlConfig.ReadConfigFiles()
+ 2147483.647           2147483.647          [2147483.647]  +0.023 FileMetadataPrefetch.QueueEngineDirectory()
+ 2147483.647           2147483.647          [2147483.647]  +8.900 AddTelemetry
+ 2147483.647           2147483.647          [2147483.647] +15.504 RegisterPlatforms
+ 2147483.647           2147483.647           2147483.647          [2147483.647] +15.504 UEBuildPlatform.RegisterPlatforms()
+ 2147483.647          [2147483.647]  +0.071 DeleteJunk()
+ 2147483.647          [2147483.647]  +0.661 TargetDescriptor.ParseCommandLine()
+ 2147483.647          [2147483.647] +79.003 RulesCompiler.CreateTargetRulesAssembly()
+ 2147483.647           2147483.647          [2147483.647]  +0.820 EngineRulesPlugins
+ 2147483.647           2147483.647          [2147483.647]  +0.875 EngineRulesFetchDirs
+ 2147483.647           2147483.647          [2147483.647]  +0.075 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.001 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.004 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.001 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.000 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.000 Finding engine modules
+ 2147483.647           2147483.647          [2147483.647]  +0.146 Finding plugin modules
+ 2147483.647           2147483.647          [2147483.647] +62.010 EngineRulesAssembly
+ 2147483.647           2147483.647           2147483.647          [2147483.647] +61.540 Compiling rules assembly (UE5Rules.dll)
+ 2147483.647           2147483.647          [2147483.647] +14.091 ProgramRulesAssembly
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.010 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.001 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program modules
+ 2147483.647           2147483.647           2147483.647          [2147483.647]  +0.000 Finding program targets
+ 2147483.647           2147483.647           2147483.647          [2147483.647] +14.032 Compiling rules assembly (UE5ProgramRules.dll)
+ 2147483.647           2147483.647          [2147483.647]  +0.149 ProjectRulesAssembly
+ 2147483.647          [2147483.647]  +0.001 Checking dependent timestamps
+ 2147483.647          [2147483.647]  +1.743 RulesAssembly.CreateTargetRules()
+ 2147483.647          [2147483.647]  +0.036 CppDependencyCache
+ 2147483.647          [2147483.647] ------  SampleGame Mac Shipping
+ 2147483.647           2147483.647          [2147483.647]  +0.010 DisconnectCache
+ 2147483.647           2147483.647          [2147483.647]  +0.005 SaveCasTable
+ 2147483.647           2147483.647          [2147483.647]  +0.197 Saving caches
+ 2147483.647          [2147483.647]  +0.028 FileMetadataPrefetch.Stop()
+ 2147483.647          [2147483.647]  +0.088 TelemetryService.FlushEvents

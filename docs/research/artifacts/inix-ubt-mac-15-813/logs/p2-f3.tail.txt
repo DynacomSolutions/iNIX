@@ -1,0 +1,9 @@
+env present:
+  BTS_CONTENT_S3_URL set
+  BTS_CONTENT_BUCKET set
+  BTS_CONTENT_READ_TOKEN MISSING
+  BTS_CONTENT_TOKEN set
+/dev/nvme0n1p1  1.8T  1.8T   36G  99% <data-dir>
+ENGINE_FETCH_OK id=ue-5.9-mac-arm64-cl60738873-build files=279317 destination=<W>/engine/UE_5.9-mac
+fetch rc=0
+agent-run exit 0

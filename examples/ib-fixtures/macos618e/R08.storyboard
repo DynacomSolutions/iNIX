@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23727" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="wc00-aa-001">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23727"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="sc91-aa-001">
+            <objects>
+                <windowController id="wc00-aa-001" sceneMemberID="viewController">
+                    <window key="window" title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="wi00-aa-001">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="620" height="480"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1680" height="1027"/>
+                    </window>
+                    <connections>
+                        <segue destination="vc00-aa-001" kind="relationship" relationship="window.shadowedContentViewController" id="sg91-aa-001"/>
+                    </connections>
+                </windowController>
+                <customObject id="fr91-aa-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+        <scene sceneID="sc00-aa-001">
+            <objects>
+                <viewController id="vc00-aa-001" sceneMemberID="viewController">
+                    <view key="view" id="vw00-aa-001">
+                        <rect key="frame" x="0.0" y="0.0" width="620" height="480"/>
+                        <autoresizingMask key="autoresizingMask"/>
+<subviews><customView translatesAutoresizingMaskIntoConstraints="NO" id="cv000-aa-01"><rect key="frame" x="0" y="0.0" width="620" height="450"/></customView><button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bu001-aa-01"><rect key="frame" x="13" y="448" width="100" height="32"/><buttonCell key="cell" type="push" title="B1" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="bc001-aa-01"><behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/><font key="font" metaFont="system"/></buttonCell></button><button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="bu002-aa-01"><rect key="frame" x="417" y="448" width="100" height="32"/><buttonCell key="cell" type="push" title="B2" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="bc002-aa-01"><behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/><font key="font" metaFont="system"/></buttonCell></button></subviews><constraints><constraint firstItem="cv000-aa-01" firstAttribute="leading" secondItem="vw00-aa-001" secondAttribute="leading" constant="0" id="co000-aa-01"/><constraint firstItem="cv000-aa-01" firstAttribute="top" secondItem="vw00-aa-001" secondAttribute="top" constant="30" id="co001-aa-01"/><constraint firstItem="vw00-aa-001" firstAttribute="trailing" secondItem="cv000-aa-01" secondAttribute="trailing" constant="0" id="co002-aa-01"/><constraint firstItem="vw00-aa-001" firstAttribute="bottom" secondItem="cv000-aa-01" secondAttribute="bottom" constant="0" id="co003-aa-01"/><constraint firstItem="bu001-aa-01" firstAttribute="leading" secondItem="vw00-aa-001" secondAttribute="leading" constant="13" id="co010-aa-01"/><constraint firstItem="bu001-aa-01" firstAttribute="top" secondItem="vw00-aa-001" secondAttribute="top" constant="3" id="co011-aa-01"/><constraint firstItem="bu002-aa-01" firstAttribute="leading" secondItem="vw00-aa-001" secondAttribute="leading" constant="417" id="co012-aa-01"/><constraint firstItem="bu002-aa-01" firstAttribute="top" secondItem="vw00-aa-001" secondAttribute="top" constant="3" id="co013-aa-01"/></constraints>
+                    </view>
+                </viewController>
+                <customObject id="fr00-aa-001" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+        </scene>
+    </scenes>
+</document>

@@ -1,0 +1,540 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-252",
+ "created_utc": "2026-10-22T13:21:45Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "6bdfb4baa8173451e258d3c1bf080834d87ec251",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphonesimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "96e4735d4f60f0b5c56cafb9c34b93e43cbe39c2121ab5b98b072ed2df9ebe0b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "5bf8784dc6fc4c6646d65bfa904de61e5737bd9f1b793286aae3b37ff08af8ff",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "watchsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "c79a16587fafe2c944db68c636eede0508cf88fa881abb52a45ff339d3137b91",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xrsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "ceeecc348401b684882b5f42ae1d1b0760fa85e471865d28023f145544d30344",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "system-caps-sources",
+   "kind": "source",
+   "sha256": "fa6f3a7c2285768898fa05135acafd5115fe7a29fa619c01421524707d9a1324",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/system-caps/Sources/SysCaps and /Widget (concatenated file contents in path order)",
+    "retrieved_utc": "2026-10-22T13:21:45Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "ext-run",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/appintents/ext_run.py",
+    "--downloads",
+    "$DOWNLOADS",
+    "--work",
+    "$WORK/repro",
+    "--out-dir",
+    "$WORK/repro-out"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T13:21:45Z",
+   "log_sha256": "bc624b640e0ebbd475e89f7d58c0f56b8764368e087ca6bee42615333332de9e",
+   "log_sanitised": true
+  },
+  {
+   "id": "ext-selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/appintents/ext_selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T13:21:45Z",
+   "log_sha256": "157cd2aedb1f5c74f0549d57d02a25b1c97ac639c98962ad54029ed30ff95a95",
+   "log_sanitised": true
+  },
+  {
+   "id": "discovery-verdict",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/appintents/discovery.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-22T13:21:45Z",
+   "log_sha256": "31bd5cf5283e216075bfe9940cedeb9547ffc7ec84e94cb6f5053923d64c22cb",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "iphoneos-zip",
+   "path": "examples/appintents-ext/iphoneos.zip",
+   "sha256": "33270afee747e8a58ec5cbd883f892f32d6bdd0f38b4c54a7e18005b97e7d82c"
+  },
+  {
+   "id": "iphonesimulator-zip",
+   "path": "examples/appintents-ext/iphonesimulator.zip",
+   "sha256": "6bffba4764086a8592f3724fd89597992a0567768d7f2e098afc3739dfe74ed1"
+  },
+  {
+   "id": "macosx-zip",
+   "path": "examples/appintents-ext/macosx.zip",
+   "sha256": "8c82a3c0580fa92a1eb60ffe0b10a08bd82b3e14c5e9d90bd2da2dec397131d1"
+  },
+  {
+   "id": "watchos-zip",
+   "path": "examples/appintents-ext/watchos.zip",
+   "sha256": "97ccf2acc359dbb30282eba9cddc8a3ad32f1013773f658d3b138ba01a875bf8"
+  },
+  {
+   "id": "watchsimulator-zip",
+   "path": "examples/appintents-ext/watchsimulator.zip",
+   "sha256": "8ee60fc08e815e52478270bbc75884cd02d9640a99eb90705bd650236fc45621"
+  },
+  {
+   "id": "xros-zip",
+   "path": "examples/appintents-ext/xros.zip",
+   "sha256": "4c40ac3939c3eacc3dfba39181aa6e09467ea1dbdf45332e2ca113c2b76b81cd"
+  },
+  {
+   "id": "xrsimulator-zip",
+   "path": "examples/appintents-ext/xrsimulator.zip",
+   "sha256": "07924afbe531ada272eca63ee1de6cdfc32b9b56746889abd1d58acdfb1f496b"
+  },
+  {
+   "id": "manifest",
+   "path": "examples/appintents-ext/manifest.json",
+   "sha256": "457bc7e99e89e80f482f1348c45b758f246cb971e5bb48587b35ed3d527aa40c"
+  },
+  {
+   "id": "discovery",
+   "path": "docs/research/inix-252-discovery.json",
+   "sha256": "0658c7e65e3108e2b43d2b981f246f77f97db897363770d2990c4d18bc7bb98b"
+  }
+ ],
+ "oracles": [
+  {
+   "id": "appintents-discovery",
+   "role": "reference-only",
+   "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39711315392",
+   "workflow": ".github/workflows/xcode-bundles-oracle.yml",
+   "runner": "mac-vm-apple",
+   "xcode": {
+    "build": "17A324",
+    "version": "26.0"
+   },
+   "tools": [
+    {
+     "name": "appintentsmetadataprocessor",
+     "version": "Xcode 26.0 (17A324)"
+    },
+    {
+     "name": "xcodebuild",
+     "version": "Xcode 26.0 (17A324)"
+    },
+    {
+     "name": "simctl",
+     "version": "Xcode 26.0"
+    },
+    {
+     "name": "pluginkit and the Shortcuts ToolKit database",
+     "version": "macOS 26.0"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "docs/research/inix-252-discovery.json",
+     "sha256": "0658c7e65e3108e2b43d2b981f246f77f97db897363770d2990c4d18bc7bb98b"
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "builds only"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "ext-run"
+   ],
+   "output_ids": [
+    "iphoneos-zip",
+    "iphonesimulator-zip",
+    "macosx-zip",
+    "watchos-zip",
+    "watchsimulator-zip",
+    "xros-zip",
+    "xrsimulator-zip"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "ext-run"
+   ],
+   "output_ids": [
+    "iphoneos-zip",
+    "iphonesimulator-zip",
+    "macosx-zip",
+    "watchos-zip",
+    "watchsimulator-zip",
+    "xros-zip",
+    "xrsimulator-zip"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "ext-run"
+   ],
+   "output_ids": [
+    "iphoneos-zip",
+    "iphonesimulator-zip",
+    "macosx-zip",
+    "watchos-zip",
+    "watchsimulator-zip",
+    "xros-zip",
+    "xrsimulator-zip"
+   ],
+   "reason": "Metadata.appintents for the app and for the Widget extension by the INIX-139 stand-in; check.py accepts both against the linked Mach-O"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "ext-run",
+    "ext-selftest"
+   ],
+   "output_ids": [
+    "iphoneos-zip",
+    "iphonesimulator-zip",
+    "macosx-zip",
+    "watchos-zip",
+    "watchsimulator-zip",
+    "xros-zip",
+    "xrsimulator-zip",
+    "manifest"
+   ]
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the bundles are unsigned; the Mac run signs a copy ad hoc to install it, which proves nothing about Linux signing (INIX-179, INIX-040)"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "the app and its extension were installed and registered on the macOS host and on iOS, watchOS and visionOS simulators, and Apple's ToolKit database listed the intents; no intent was run and no device was used (10.INIX-053)"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "not attempted"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-no-ext-metadata",
+   "stage": "packaging",
+   "description": "the extension carries no Metadata.appintents",
+   "command_id": "ext-selftest",
+   "expected_failure": "no Metadata.appintents",
+   "result": "pass"
+  },
+  {
+   "id": "neg-mangled-name",
+   "stage": "packaging",
+   "description": "an intent's mangled name is not in the linked extension executable",
+   "command_id": "ext-selftest",
+   "expected_failure": "not in the executable",
+   "result": "pass"
+  },
+  {
+   "id": "neg-empty-ext",
+   "stage": "packaging",
+   "description": "the extension metadata holds no actions",
+   "command_id": "ext-selftest",
+   "expected_failure": "no actions",
+   "result": "pass"
+  },
+  {
+   "id": "neg-toolkit-hit-missing",
+   "stage": "packaging",
+   "description": "the ToolKit database lacks an intent after install",
+   "command_id": "ext-selftest",
+   "expected_failure": "ProbeConfigIntent",
+   "result": "pass"
+  },
+  {
+   "id": "neg-toolkit-dirty-before",
+   "stage": "packaging",
+   "description": "the ToolKit database already held the probe before registration",
+   "command_id": "ext-selftest",
+   "expected_failure": "already held",
+   "result": "pass"
+  },
+  {
+   "id": "neg-toolkit-rows-missing",
+   "stage": "packaging",
+   "description": "no ToolKit table row for the intents",
+   "command_id": "ext-selftest",
+   "expected_failure": "row for",
+   "result": "pass"
+  },
+  {
+   "id": "neg-processor-refused",
+   "stage": "packaging",
+   "description": "Apple's processor refuses the Linux-linked input",
+   "command_id": "ext-selftest",
+   "expected_failure": "did not accept",
+   "result": "pass"
+  },
+  {
+   "id": "neg-processor-differs",
+   "stage": "packaging",
+   "description": "Apple's processor output differs from Xcode's",
+   "command_id": "ext-selftest",
+   "expected_failure": "differs from Xcode",
+   "result": "pass"
+  },
+  {
+   "id": "neg-unlisted-diff",
+   "stage": "packaging",
+   "description": "the stand-in differs from Xcode at a path nobody listed",
+   "command_id": "ext-selftest",
+   "expected_failure": "stand-in differs from Xcode",
+   "result": "pass"
+  },
+  {
+   "id": "neg-watch-not-registered",
+   "stage": "packaging",
+   "description": "the watchOS simulator did not register the extension",
+   "command_id": "ext-selftest",
+   "expected_failure": "not registered with pluginkit",
+   "result": "pass"
+  },
+  {
+   "id": "neg-check-failed",
+   "stage": "packaging",
+   "description": "check.py rejects the extension bundle in the Mac result",
+   "command_id": "ext-selftest",
+   "expected_failure": "check.py",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-xcode",
+   "stage": "packaging",
+   "description": "Xcode produced no Metadata.appintents for the extension",
+   "command_id": "ext-selftest",
+   "expected_failure": "no Metadata.appintents",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "macOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "watchOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "appintents",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "not_run"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "On macOS, iOS, watchOS and visionOS the Linux-linked SysCaps app and its Widget App Intents extension each carry a Metadata.appintents that Apple's appintentsmetadataprocessor (Xcode 26.0) reproduces from the Linux executable and const values (equal to Xcode's own build output apart from the tool version and fields Xcode 27 adds), and on the macOS host and the iOS and visionOS simulators Apple's Shortcuts ToolKit database lists the intents and the entity of both bundles after the install; the watchOS simulator has no ToolKit database, so only its install and extension registration are shown. Nothing ran on a device and no intent was executed. A second build on the same toolchain gave identical zips for all seven slices (the watchOS link race of ld64.lld is closed by 4.INIX-406)."
+ }
+}

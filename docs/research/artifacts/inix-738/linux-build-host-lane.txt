@@ -1,0 +1,96 @@
+===== RBS738 BEGIN =====
+== linux sim-launch rc 0
+== probe
+rbsprobe: started
+rbsprobe: bundle uk.co.dynacom.inix.rbsprobe
+rbs: dlopen ok
+rbs: classes handle yes identifier yes
+rbs: currentProcess [app<uk.co.dynacom.inix.rbsprobe((null))>:4038127]
+rbs: identifier 4038127
+rbs: handleForIdentifier [app<uk.co.dynacom.inix.rbsprobe((null))>:4038127] error none
+rbs: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rbs: bundle identifier uk.co.dynacom.inix.rbsprobe
+rbs: pid is self yes
+rbs: currentState <RBSProcessState| task:running-suspended debug:none terminationResistance:None cpuRole:None rbAssertions:[ 	<RBSProcessAssertionInfo| type:2 reason:0 name:"Domain" domain:"com.apple.underlying:defaultUnderlyingAppAssertion" expl:"RB Underlying Assertion"> 	]>
+rbs: taskState 3
+rbs: endowmentNamespaces (nil)
+osl: classes job yes properties yes
+osl: job (nil)
+osl: managed error Error Domain=OSLaunchdErrorDomain Code=144 "Requestor lacks required entitlement" UserInfo={NSLocalizedFailureReason=Requestor lacks required entitlement}
+osl: managed (nil)
+osl: properties <LASSProperties4RB: 0x302414d80> error none
+osl: prop label UIKitApplication:uk.co.dynacom.inix.rbsprobe[faef][rb-legacy]
+osl: prop instance (nil)
+osl: prop program SCRATCH/lane4/work/RBSProbe.app/RBSProbe
+osl: prop processType 256
+osl: prop keepAlive 0
+osl: prop runAtLoad 0
+osl: prop enableTransactions 0
+osl: prop enablePressuredExit 0
+osl: prop serviceType 4
+osl: prop path (nil)
+osl: prop hostPID 0
+osl: prop requestedJetsamPriority 0
+osl: prop additionalProperties <OS_xpc_dictionary: <dictionary: 0x302415980> { count = 1, transaction: 0, voucher = 0x0, contents = 	"RunningBoard" => <dictionary: 0x302414960> { count = 3, transaction: 0, voucher = 0x0, contents = 		"Managed" => <bool: 0x222423a70>: true 		"RunningBoardLaunchedIdentity" => <dictionary: 0x302414f00> { count = 2, transaction: 0, voucher = 0x0, contents = 			"TYPE" => <int64: 0x8f80eb0df1a9cbcf>: 2 			"EAI" => <string: 0x302410090> { string cache = 0x0, length = 27, contents = "uk.co.dynacom.inix.rbsprobe" } 		} 		"RunningBoardLaunched" => <bool: 0x222423a70>: true 	} }>
+osl: prop endpoints <OS_xpc_array: <array: 0x302410630> { count = 0, capacity = 0, contents = }>
+osl: prop xpcBundle 0
+wire: pipe yes routine yes
+wire: 0x2c8 rc 0 reply <dictionary: 0x30247c000> { count = 1, transaction: 0, voucher = 0x0, contents = 	"attrs" => <dictionary: 0x302414960> { count = 12, transaction: 0, voucher = 0x0, contents = 		"run-at-load" => <bool: 0x222423a90>: false 		"additional-properties" => <dictionary: 0x302414f00> { count = 1, transaction: 0, voucher = 0x0, contents = 			"RunningBoard" => <dictionary: 0x3024143c0> { count = 3, transaction: 0, voucher = 0x0, contents = 				"Managed" => <bool: 0x222423a70>: true 				"RunningBoardLaunchedIdentity" => <dictionary: 0x302415500> { count = 2, transaction: 0, voucher = 0x0, contents = 					"TYPE" => <int64: 0x8f80eb0df1a9cbcf>: 2 					"EAI" => <string: 0x302410090> { string cache = 0x0, length = 27, contents = "uk.co.dynacom.inix.rbsprobe" } 				} 				"RunningBoardLaunched" => <bool: 0x222423a70>: true 			} 		} 		"enable-transactions" => <bool: 0x222423a90>: false 		"keep-alive" => <bool: 0x222423a90>: false 		"service-type" => <uint64: 0x8f00eb0df1a9cbff>: 4 		"program" => <string: 0x302410630> { string cache = 0x0, length = 93, contents = "SCRATCH/lane4/work/RBSProbe.app/RBSProbe" } 		"extension" => <bool: 0x222423a90>: false 		"label" => <string: 0x302410390> { string cache = 0x0, length = 61, contents = "UIKitApplication:uk.co.dynacom.inix.rbsprobe[faef][rb-legacy]" } 		"XPCExtensionPID" => <int64: 0x8f80eb0df04524a7>: 4038127 		"process-type" => <uint64: 0x8f00eb0df1a9c3df>: 256 		"bundle-id" => <string: 0x302410180> { string cache = 0x0, length = 27, contents = "uk.co.dynacom.inix.rbsprobe" } 		"XPCExtensionXPCBundle" => <bool: 0x222423a90>: false 	} }
+wire: 0x3f0 rc 0 reply <dictionary: 0x30247c100> { count = 1, transaction: 0, voucher = 0x0, contents = 	"error" => <int64: 0x8f80eb0df1a9cf5f>: 144 }
+wire: 0x2ce rc 5 reply (none)
+rbs: done
+== rblaunch
+rblaunch: identity app<uk.co.dynacom.inix.rbsprobe((null))>
+rblaunch: execute ok handle [app<uk.co.dynacom.inix.rbsprobe((null))>:4038127] error none
+== lshost
+lshost: spawned SCRATCH/inix/simroot-inputs/cache/5eb5c5d410064fb162eabfed2b5a3360/root/RuntimeRoot/usr/libexec/runningboardd pid 4035928
+lshost: routine 0x400003f0 from pid 4035928: entitled (com.apple.private.xpc.launchd.job-manager), the old answer
+lshost: routine 0x400003ec from pid 4035928: entitled (com.apple.private.xpc.launchd.job-manager), the old answer
+lshost: routine 0x400003f0 from pid 4035928: entitled (com.apple.private.xpc.launchd.job-manager), the old answer
+lshost: routine 0x400003f0 from pid 4035928: entitled (com.apple.private.xpc.launchd.job-manager), the old answer
+lshost: job UIKitApplication:uk.co.dynacom.inix.rbsprobe[faef][rb-legacy]: spawned WORK/RBSProbe.app/RBSProbe pid 4038127
+lshost: job routine 0x400003e8 answered
+lshost: job routine 0x400002c8 answered
+lshost: routine 0x400003f0 refused to pid 4038127: no com.apple.private.xpc.launchd.job-manager (error 144)
+lshost: routine 0x400003ec refused to pid 4038127: no com.apple.private.xpc.launchd.job-manager (error 144)
+lshost: job routine 0x400002c8 answered
+lshost: job routine 0x400002c8 answered
+lshost: routine 0x400003f0 refused to pid 4038127: no com.apple.private.xpc.launchd.job-manager (error 144)
+lshost: job UIKitApplication:uk.co.dynacom.inix.rbsprobe[faef][rb-legacy] pid 4038127 exited status 0x0
+crashes 0
+===== RBS738 END =====
+== rbs738_eq.py
+EQ    runningboardd stays up: crashes 0, 0 service exits
+EQ    launchd attrs answer sent (0x2c8): 3
+EQ    RBLaunchRequest: ok handle [app<uk.co.dynacom.inix.rbsprobe((null))>:4038127] error none
+EQ    rbs currentProcess
+EQ    rbs handleForIdentifier
+EQ    rbs identity
+EQ    rbs bundle
+EQ    rbs pid
+EQ    osl classes
+EQ    osl properties
+EQ    prop additionalProperties
+EQ    prop enablePressuredExit
+EQ    prop enableTransactions
+EQ    prop endpoints
+EQ    prop hostPID
+EQ    prop instance
+EQ    prop keepAlive
+EQ    prop label
+EQ    prop path
+EQ    prop processType
+EQ    prop program
+EQ    prop requestedJetsamPriority
+EQ    prop runAtLoad
+EQ    prop serviceType
+EQ    prop xpcBundle
+EQ    wire 0x2c8 attrs keys and types
+KNOWN rbs taskState: Mac 4, Linux 3: FrontBoard's assertions (14.INIX-809)
+EQ    runningboardd's 0x3ec/0x3f0 entitled: pid 4035928: 4 entitled, 0 refused
+EQ    entitlements read for every caller: 0 failures
+EQ    copyJobsManagedBy refused: Mac 144, Linux 144
+EQ    wire 0x3f0 refused: Mac rc 0 error 144, Linux rc 0 error 144
+KNOWN wire 0x2ce: Mac 113, Linux ('5', '(none)'): dropped by lshost (10.INIX-694)
+rbs738: 30 EQ, 2 KNOWN, 0 DIFF
+eq rc 0

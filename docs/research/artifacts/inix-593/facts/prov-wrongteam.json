@@ -1,0 +1,535 @@
+{
+"bundles": [
+{
+"executable": "ResApp",
+"ext": ".app",
+"info": {
+"CFBundleExecutable": "ResApp",
+"CFBundleIdentifier": "dev.inix.throwaway",
+"CFBundleName": "ResApp",
+"CFBundlePackageType": "APPL",
+"CFBundleShortVersionString": "1.0",
+"CFBundleSupportedPlatforms": [
+"iPhoneOS"
+],
+"CFBundleVersion": "1",
+"DTPlatformName": "iphoneos",
+"MinimumOSVersion": "17.0",
+"UIDeviceFamily": [
+1,
+2
+],
+"UIRequiredDeviceCapabilities": [
+"arm64"
+],
+"extension_point": null,
+"has_scene_manifest": false
+},
+"info_digest": {
+"sha1": "e2aa250056a7c39a9d0cd9780f96f9773bb1277e",
+"sha256": "080c69e4058aaaf32fd655cc406aed84704e36695db8eba7331f0d86b57704ae",
+"sha384": "255ff74a49370f10d811685cb1c28a67068a0d6f172d870f20e925e8b3e49f7280df85726757727087f1011ecbcfdd0e"
+},
+"macos_layout": false,
+"path": "",
+"profile": {
+"all_devices": false,
+"certs": [
+"49217F22F74E2811BB93C7600C6E56F4084AC603"
+],
+"devices": 0,
+"entitlements": {
+"application-identifier": "EXAMPLE001.dev.inix.throwaway",
+"beta-reports-active": true,
+"com.apple.developer.team-identifier": "EXAMPLE001",
+"get-task-allow": false,
+"keychain-access-groups": [
+"EXAMPLE001.*",
+"com.apple.token"
+]
+},
+"expires": "2027-10-22T04:58:05",
+"name": "Dynacom iNIX Throwaway App Store",
+"path": "embedded.mobileprovision",
+"platforms": [
+"iOS",
+"xrOS",
+"visionOS"
+],
+"teams": [
+"EXAMPLE001"
+]
+},
+"resources_digest": {
+"sha1": "b054111f9430e16c2e05fc38bb99abdaab7af342",
+"sha256": "9ca553076331d16db7d3f79a1b0d9c6851f3d8b631a38d8b1b3efb670b775f50",
+"sha384": "9ac77d1a57d876232be91b39d60baedaca2b4dfa81615a666d8aab97dae92944c53cefa02a6648273e01d93894943f76"
+}
+}
+],
+"links": {},
+"machos": {
+"ResApp": [
+{
+"arch": "arm64",
+"chained_fixups": true,
+"cpusubtype": 0,
+"cputype": 16777228,
+"dyld_info": false,
+"dylibs": [
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/Foundation.framework/Foundation"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libobjc.A.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/libSystem.B.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswiftCore.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDarwin.dylib"
+},
+{
+"kind": "load",
+"name": "/usr/lib/swift/libswift_Concurrency.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftObjectiveC.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftCoreFoundation.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftDispatch.dylib"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftXPC.dylib"
+},
+{
+"kind": "load",
+"name": "/System/Library/Frameworks/DeveloperToolsSupport.framework/DeveloperToolsSupport"
+},
+{
+"kind": "weak",
+"name": "/usr/lib/swift/libswiftos.dylib"
+}
+],
+"encrypted": false,
+"exports": [],
+"filetype": "execute",
+"flags": 2097285,
+"id": null,
+"imports": [
+[
+6,
+"_swift_task_asyncMainDrainQueue",
+false
+],
+[
+6,
+"_swift_job_run",
+false
+],
+[
+6,
+"_swift_task_getMainExecutor",
+false
+],
+[
+6,
+"_swift_task_create",
+false
+],
+[
+4,
+"_$sytN",
+false
+],
+[
+6,
+"_$sScTss5NeverORs_rlE5valuexvg",
+false
+],
+[
+6,
+"_swift_task_alloc",
+false
+],
+[
+6,
+"_$sScTss5NeverORs_rlE5valuexvgTu",
+false
+],
+[
+4,
+"_$sSiN",
+false
+],
+[
+4,
+"_swift_allocObject",
+false
+],
+[
+6,
+"_$sScP8rawValues5UInt8Vvg",
+false
+],
+[
+4,
+"_swift_unknownObjectRelease",
+false
+],
+[
+6,
+"_$sScA15unownedExecutorScevgTj",
+false
+],
+[
+4,
+"_swift_unknownObjectRetain",
+false
+],
+[
+4,
+"_swift_getObjectType",
+false
+],
+[
+6,
+"_$sScM6sharedScMvgZ",
+false
+],
+[
+6,
+"_$sScPMa",
+false
+],
+[
+4,
+"_swift_release",
+false
+],
+[
+4,
+"_$ss5print_9separator10terminatoryypd_S2StF",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceV3keySSvg",
+false
+],
+[
+4,
+"_$sSS10describingSSx_tclufC",
+false
+],
+[
+4,
+"_$sSSN",
+false
+],
+[
+1,
+"_$s10Foundation3URLV17lastPathComponentSSvg",
+false
+],
+[
+2,
+"_objc_release",
+false
+],
+[
+1,
+"_$s10Foundation3URLV36_unconditionallyBridgeFromObjectiveCyACSo5NSURLCSgFZ",
+false
+],
+[
+2,
+"_objc_retainAutoreleasedReturnValue",
+false
+],
+[
+2,
+"_objc_msgSend",
+false
+],
+[
+2,
+"_objc_opt_self",
+false
+],
+[
+6,
+"_$sScMMa",
+false
+],
+[
+11,
+"_$s21DeveloperToolsSupport13ColorResourceVMa",
+false
+],
+[
+11,
+"_$s21DeveloperToolsSupport13ImageResourceVMa",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceVMa",
+false
+],
+[
+1,
+"_$s10Foundation3URLVMa",
+false
+],
+[
+6,
+"_swift_task_switch",
+false
+],
+[
+6,
+"_swift_task_dealloc",
+false
+],
+[
+3,
+"_exit",
+false
+],
+[
+4,
+"_swift_getTypeByMangledNameInContext2",
+false
+],
+[
+4,
+"_swift_getWitnessTable",
+false
+],
+[
+6,
+"_$sScMScAsMc",
+false
+],
+[
+4,
+"_swift_deallocObject",
+false
+],
+[
+1,
+"__swift_FORCE_LOAD_$_swiftFoundation",
+true
+],
+[
+5,
+"__swift_FORCE_LOAD_$_swift_Builtin_float",
+true
+],
+[
+7,
+"__swift_FORCE_LOAD_$_swiftObjectiveC",
+true
+],
+[
+8,
+"__swift_FORCE_LOAD_$_swiftCoreFoundation",
+true
+],
+[
+9,
+"__swift_FORCE_LOAD_$_swiftDispatch",
+true
+],
+[
+10,
+"__swift_FORCE_LOAD_$_swiftXPC",
+true
+],
+[
+12,
+"__swift_FORCE_LOAD_$_swiftos",
+true
+],
+[
+4,
+"_$ss23_ContiguousArrayStorageCMn",
+false
+],
+[
+1,
+"_OBJC_CLASS_$_NSBundle",
+false
+],
+[
+4,
+"_swift_deallocClassInstance",
+false
+],
+[
+4,
+"_swift_getObjCClassFromMetadata",
+false
+],
+[
+4,
+"_swift_once",
+false
+],
+[
+11,
+"_$s21DeveloperToolsSupport13ColorResourceV4name6bundleACSS_So8NSBundleCtcfC",
+false
+],
+[
+2,
+"_objc_retain",
+false
+],
+[
+11,
+"_$s21DeveloperToolsSupport13ImageResourceV4name6bundleACSS_So8NSBundleCtcfC",
+false
+],
+[
+4,
+"_swift_slowAlloc",
+false
+],
+[
+2,
+"__objc_empty_cache",
+false
+],
+[
+4,
+"_OBJC_METACLASS_$__TtCs12_SwiftObject",
+false
+],
+[
+4,
+"_swift_deletedMethodError",
+false
+],
+[
+4,
+"_OBJC_CLASS_$__TtCs12_SwiftObject",
+false
+],
+[
+4,
+"_$sBoWV",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceV17BundleDescriptionO8forClassyAEyXlXpcAEmFWC",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceV17BundleDescriptionOMa",
+false
+],
+[
+1,
+"_$s10Foundation23LocalizedStringResourceV_5table6locale6bundle7commentACSSAAE17LocalizationValueV_SSSgAA6LocaleVAC17BundleDescriptionOs06StaticC0VSgtcfC",
+false
+],
+[
+1,
+"_$s10Foundation6LocaleV7currentACvgZ",
+false
+],
+[
+1,
+"_$sSS10FoundationE17LocalizationValueV13stringLiteralACSS_tcfC",
+false
+],
+[
+1,
+"_$sSS10FoundationE17LocalizationValueVMa",
+false
+],
+[
+1,
+"_$s10Foundation6LocaleVMa",
+false
+]
+],
+"main": true,
+"minos": "17.0",
+"platform": "ios",
+"ptrauth_abi": null,
+"rpaths": [
+"/usr/lib/swift"
+],
+"sdk": "27.0",
+"signature": {
+"adhoc": false,
+"cds": [
+{
+"flags": 0,
+"hash_type": 2,
+"identifier": "dev.inix.throwaway",
+"info_plist_hash": "080c69e4058aaaf32fd655cc406aed84704e36695db8eba7331f0d86b57704ae",
+"page_size": 4096,
+"pages_ok": true,
+"resources_hash": "9ca553076331d16db7d3f79a1b0d9c6851f3d8b631a38d8b1b3efb670b775f50",
+"slot": 0,
+"slots_ok": {
+"2": true,
+"5": true,
+"7": true
+},
+"team": "EXAMPLE001",
+"version": 132096
+}
+],
+"cert": {
+"cn": "Apple Distribution: Dynacom Solutions Ltd (EXAMPLE001)",
+"sha1": "49217F22F74E2811BB93C7600C6E56F4084AC603",
+"team": "EXAMPLE001"
+},
+"cms": true,
+"der_entitlements": {
+"application-identifier": "ZZZZZZZZZZ.dev.inix.throwaway",
+"com.apple.developer.team-identifier": "ZZZZZZZZZZ",
+"get-task-allow": false
+},
+"entitlements": {
+"application-identifier": "ZZZZZZZZZZ.dev.inix.throwaway",
+"com.apple.developer.team-identifier": "ZZZZZZZZZZ",
+"get-task-allow": false
+},
+"identifier": "dev.inix.throwaway",
+"linker_signed": false,
+"present": true,
+"runtime": false,
+"team": "EXAMPLE001",
+"valid_superblob": true
+}
+}
+]
+},
+"metallibs": {},
+"name": "prov-wrongteam",
+"schema": "inix-593-facts-v1",
+"source_sha256": "fa4591e7c1baa995984c79f008262a87e144c48a868235877febbf501c411199"
+}

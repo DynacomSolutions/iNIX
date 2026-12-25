@@ -1,0 +1,43 @@
+{
+ "sign_command": "$DEV/usr/bin/codesign --force --sign - --timestamp\\=none --generate-entitlement-der /tmp/s/dd-ios/Products/Debug-iphoneos/ResApp.app",
+ "derq_tasks": 0,
+ "code_resources_files": 12,
+ "pages": 5,
+ "negatives": [
+  {
+   "name": "tamper-resource",
+   "expect": "sealed file changed: Assets.car",
+   "result": "rejected"
+  },
+  {
+   "name": "tamper-strings",
+   "expect": "sealed file changed: en.lproj/Localizable.strings",
+   "result": "rejected"
+  },
+  {
+   "name": "tamper-executable",
+   "expect": "executable pages differ",
+   "result": "rejected"
+  },
+  {
+   "name": "tamper-coderesources",
+   "expect": "Resources slot differs",
+   "result": "rejected"
+  },
+  {
+   "name": "tamper-infoplist",
+   "expect": "Info slot differs",
+   "result": "rejected"
+  },
+  {
+   "name": "added-file",
+   "expect": "files not sealed",
+   "result": "rejected"
+  },
+  {
+   "name": "removed-resource",
+   "expect": "sealed file missing: Assets.car",
+   "result": "rejected"
+  }
+ ]
+}

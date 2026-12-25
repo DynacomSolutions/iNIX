@@ -1,0 +1,29 @@
+10.INIX-711: the reply secinitd sends the Catalyst app under dxrun with DXRUN_TASKTOKENS=1 once containermanagerd's container query passes
+(mac688.py jobs catalyst, private root /var/tmp/inix-711/root with the refetched type-9 decmpfs files and /System/Library/Sandbox/Profiles).
+Read from a DXRUN_TRACE=4 run (dxrun prints each received message body); the keys and values of the 636-byte "CPX@" dictionary, in order.
+Observed behaviour only. The profile data travels in a memory entry (MAP_MEM_VM_COPY), which the app maps; the reply carries no failure.
+The container root's sandbox extension is an empty string: secinitd's __mac_syscall("Sandbox", 5) is answered 0 by dxrun's Sandbox stand-in,
+which writes nothing. Right after mapping the profile the app stops on a brk (SIGTRAP, wait status 0x85) with x1 pointing at the container
+root path; it makes no system call in between.
+
+SECINITD_REPLY_MESSAGE_CONTAINER_ID_KEY: string 'uk.co.dynacom.inix.ioslab' (length 26 with the NUL)
+SECINITD_REPLY_MESSAGE_REQUIRES_MIGRATION_KEY: bool 0
+SECINITD_REPLY_MESSAGE_QTN_PROC_FLAGS_KEY: uint64 2
+SECINITD_REPLY_MESSAGE_CONTAINER_ROOT_PATH_KEY: string '/var/tmp/inix-711/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data' (length 73 with the NUL)
+SECINITD_REPLY_MESSAGE_CONTAINER_ROOT_EXTENSION_KEY: string '' (length 1 with the NUL)
+SECINITD_REPLY_MESSAGE_SANDBOX_PROFILE_DATA_KEY: data, 25827 bytes (0x64e3), in a memory entry the app maps with mach_vm_map
+SECINITD_REPLY_FAILURE_CODE: uint64 0
+SECINITD_MESSAGE_TYPE_KEY: uint64 2
+SECINITD_REPLY_MESSAGE_VERSION_NUMBER_KEY: int64 2
+
+The app's fault, as dxrun printed it:
+  dxrun: Darwin process got signal 5 (Darwin 5) code 1 at pc 0x1903453b8, fault address 0x1903453b8, insn 0xd4200020
+  x1 text "/var/tmp/inix-711/home/Library/Containers/uk.co.dynacom.inix.ioslab/Data"
+
+containermanagerd's answers to the same query (class 2, the app's data container) as each gap closed, from the same field of earlier replies:
+  1. Code=149 INVALID_CONFIG_FILE        ContainerManagerCommon's Container.User.Data.plist was not a property list (root fetch, decmpfs type 9)
+  2. Code=97  INVALID_CODE_SIGNATURE     csops_audittoken of secinitd answered ESRCH (zombie thread-group leader: empty /proc/PID/cmdline)
+  3. Code=34  WRITE_METADATA_DICTIONARY  open_dprotected_np (216) not implemented
+  4. secinitd: "failed to open "/System/Library/Sandbox/Profiles/frameworks.sb" for reading: (#2) No such file or directory" (root)
+  5. container_set_info_value() fails   containermanagerd could not map secinitd's MAP_MEM_VM_COPY entry (SandboxProfileData)
+  6. success; the reply above

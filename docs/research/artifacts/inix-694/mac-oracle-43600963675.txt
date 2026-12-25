@@ -1,0 +1,500 @@
+# 10.INIX-694: Mac oracle 43600963675 (scripts/darwinuser/oracle694e.sh at 5bcede1a, xcode27, iOS 27.0): who asks installcoordinationd for simctl install. Info.plist-missing lines dropped.
+=== INIX-694e begin
+26.5
+Xcode 27.0
+--- boot
+Monitoring boot status for inix-694e (F77B2B72-F416-4776-8580-C92D89127DBF).
+Booting device...
+[2026-11-14 13:43:28 +0000] Status=0, isTerminal=NO, Elapsed=00:00.
+	Booting
+[2026-11-14 13:43:34 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+[2026-11-14 13:43:34 +0000] Status=2, isTerminal=NO, Elapsed=00:05.
+[2026-11-14 13:43:35 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+[2026-11-14 13:43:35 +0000] Status=2, isTerminal=NO, Elapsed=00:06.
+[2026-11-14 13:43:36 +0000] Status=2, isTerminal=NO, Elapsed=00:07.
+[2026-11-14 13:43:37 +0000] Status=2, isTerminal=NO, Elapsed=00:08.
+[2026-11-14 13:43:38 +0000] Status=2, isTerminal=NO, Elapsed=00:09.
+[2026-11-14 13:43:39 +0000] Status=2, isTerminal=NO, Elapsed=00:10.
+[2026-11-14 13:43:41 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+[2026-11-14 13:43:41 +0000] Status=2, isTerminal=NO, Elapsed=00:12.
+[2026-11-14 13:43:42 +0000] Status=2, isTerminal=NO, Elapsed=00:13.
+[2026-11-14 13:43:43 +0000] Status=2, isTerminal=NO, Elapsed=00:14.
+[2026-11-14 13:43:44 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+[2026-11-14 13:43:45 +0000] Status=2, isTerminal=NO, Elapsed=00:16.
+[2026-11-14 13:43:46 +0000] Status=2, isTerminal=NO, Elapsed=00:17.
+[2026-11-14 13:43:47 +0000] Status=2, isTerminal=NO, Elapsed=00:18.
+[2026-11-14 13:43:48 +0000] Status=2, isTerminal=NO, Elapsed=00:19.
+[2026-11-14 13:43:49 +0000] Status=2, isTerminal=NO, Elapsed=00:20.
+[2026-11-14 13:43:50 +0000] Status=2, isTerminal=NO, Elapsed=00:21.
+[2026-11-14 13:43:51 +0000] Status=2, isTerminal=NO, Elapsed=00:22.
+[2026-11-14 13:43:52 +0000] Status=2, isTerminal=NO, Elapsed=00:23.
+[2026-11-14 13:43:53 +0000] Status=2, isTerminal=NO, Elapsed=00:24.
+[2026-11-14 13:43:54 +0000] Status=2, isTerminal=NO, Elapsed=00:25.
+[2026-11-14 13:43:55 +0000] Status=2, isTerminal=NO, Elapsed=00:26.
+[2026-11-14 13:43:57 +0000] Status=2, isTerminal=NO, Elapsed=00:28.
+[2026-11-14 13:43:59 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:30.
+	Finished
+ps: stdout: Broken pipe
+--- boot exit 0
+launchd_sim pid 2143
+--- device processes before (pid ppid command; launchd_sim's children)
+2154 2143 RR/System/Library/CoreServices/SpringBoard.app/SpringBoard
+2155 2143 RR/usr/libexec/UserEventAgent
+2156 2143 RR/usr/libexec/logd
+2157 2143 RR/usr/libexec/runningboardd
+2158 2143 RR/System/Library/PrivateFrameworks/People.framework/peopled
+2159 2143 RR/System/Library/PrivateFrameworks/AssistantServices.framework/assistantd
+2160 2143 RR/usr/libexec/routined
+2161 2143 RR/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord
+2162 2143 RR/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+2163 2143 RR/System/Library/Frameworks/Accounts.framework/accountsd
+2164 2143 RR/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axassetsd
+2165 2143 RR/System/Library/PrivateFrameworks/IDSSimulatorSupport.framework/Support/ids_simd
+2166 2143 xpcproxy_sim
+2167 2143 RR/System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+2168 2143 xpcproxy_sim
+2169 2143 xpcproxy_sim
+2170 2143 RR/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biomed
+2171 2143 RR/System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mobiletimerd
+2172 2143 RR/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/identityservicesd
+2173 2143 RR/usr/sbin/syslogd
+2174 2143 xpcproxy_sim
+2175 2143 RR/usr/libexec/appprotectiond
+2176 2143 RR/usr/libexec/backboardd
+2177 2143 RR/usr/libexec/sharingd
+2178 2143 RR/System/Library/Frameworks/ManagedSettings.framework/ManagedSettingsAgent
+2179 2143 RR/usr/libexec/locationd
+2180 2143 xpcproxy_sim
+2181 2143 RR/usr/libexec/dasd
+2182 2143 RR/System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+2183 2143 RR/System/Library/PrivateFrameworks/PassKitCore.framework/passd
+2184 2143 RR/usr/sbin/distnoted
+2185 2143 /usr/libexec/CoreSimulatorBridge
+2186 2143 xpcproxy_sim
+2187 2143 RR/usr/libexec/remindd
+2188 2143 xpcproxy_sim
+2189 2143 RR/usr/libexec/rapportd
+2190 2143 RR/System/Library/PrivateFrameworks/AppleMediaServices.framework/amsaccountsd
+2191 2143 RR/usr/libexec/configd_sim
+2192 2143 xpcproxy_sim
+2193 2143 RR/usr/sbin/notifyd
+2194 2143 aslmanager
+2195 2143 RR/usr/libexec/logd_helper
+2199 2143 RR/usr/libexec/diagnosticd
+2212 2143 RR/usr/sbin/cfprefsd
+2213 2143 RR/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+2214 2143 RR/usr/libexec/containermanagerd_system
+2215 2143 RR/usr/libexec/lsd
+2216 2143 RR/usr/libexec/gamecontrollerd
+2217 2143 /usr/libexec/triald
+2218 2143 RR/usr/libexec/containermanagerd
+2222 2143 RR/System/Library/PrivateFrameworks/UserNotificationsCore.framework/Support/usernotificationsd
+2223 2143 RR/usr/libexec/nanoregistryd
+2234 2143 RR/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd
+2257 2143 RR/usr/libexec/nsurlsessiond
+2258 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2259 2143 RR/System/Library/PrivateFrameworks/DataMigration.framework/XPCServices/com.apple.datamigrator.xpc/com.apple.datamigrator
+2260 2143 RR/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Support/siriactionsd
+2289 2143 RR/System/Library/CoreServices/iconservicesagent
+2290 2143 RR/System/Library/CoreServices/AccessibilityUIServer.app/AccessibilityUIServer
+2291 2143 RR/usr/libexec/profiled
+2293 2143 RR/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd
+2294 2143 RR/usr/libexec/securityd
+2295 2143 RR/System/Library/Frameworks/Contacts.framework/Support/contactsd
+2296 2143 RR/usr/libexec/installd
+2297 2143 RR/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd
+2298 2143 RR/System/Library/PrivateFrameworks/Pasteboard.framework/Support/pasted
+2305 2143 RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+2306 2143 RR/System/Library/PrivateFrameworks/SyncedDefaults.framework/Support/syncdefaultsd
+2308 2143 RR/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod
+2335 2143 RR/usr/libexec/eligibilityd
+2336 2143 RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd
+2337 2143 RR/Applications/PosterBoard.app/PosterBoard
+2338 2143 RR/System/Library/PrivateFrameworks/IntlPreferences.framework/Support/localizationswitcherd
+2339 2143 RR/System/Library/PrivateFrameworks/FamilyCircle.framework/familycircled
+2340 2143 RR/usr/libexec/trustd
+2341 2143 RR/System/Library/PrivateFrameworks/CoreCDP.framework/cdpd
+2342 2143 RR/usr/libexec/mobileassetd
+2343 2143 RR/usr/libexec/appleaccountd
+2345 2143 RR/System/Library/PrivateFrameworks/GeoServices.framework/geod
+2347 2143 RR/System/Library/PrivateFrameworks/ScreenTimeSettingsFoundation.framework/ScreenTimeSettingsAgent
+2348 2143 RR/System/Library/PrivateFrameworks/SetupAssistant.framework/budd
+2349 2143 RR/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/generativeexperiencesd
+2350 2143 RR/System/Library/PrivateFrameworks/ClipServices.framework/clipserviced
+2352 2143 RR/System/Cryptexes/App/usr/libexec/webbookmarksd
+2353 2143 RR/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd
+2354 2143 RR/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd
+2355 2143 RR/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/homed
+2357 2143 RR/usr/libexec/findmylocated
+2359 2143 RR/System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+2360 2143 RR/System/Library/PrivateFrameworks/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+2361 2143 RR/System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf
+2362 2143 RR/System/Library/PrivateFrameworks/NanoTimeKit.framework/nanotimekitcompaniond
+2363 2143 RR/usr/libexec/deviceaccessd
+2365 2143 RR/System/Library/PrivateFrameworks/CoreFollowUp.framework/followupd
+2370 2143 assetsd
+2371 2143 RR/System/Library/PrivateFrameworks/AuthKit.framework/akd
+2372 2143 RR/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+2374 2143 RR/System/Library/PrivateFrameworks/SeymourServices.framework/fitcored
+2375 2143 /usr/libexec/siriknowledged
+2376 2143 /usr/libexec/pkd
+2377 2143 RR/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/intelligenceplatformd
+2378 2143 RR/System/Library/PrivateFrameworks/DataAccess.framework/Support/dataaccessd
+2379 2143 RR/System/Library/PrivateFrameworks/CommunicationsFilter.framework/CMFSyncAgent
+2380 2143 RR/usr/libexec/dmd
+2381 2143 /System/Library/Frameworks/StoreKit.framework/Support/storekitd
+2382 2143 RR/usr/libexec/gamed
+2383 2143 RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/XPCServices/com.apple.FaceTime.FTConversationService.xpc/com.apple.FaceTime.FTConversationService
+2384 2143 RR/System/Library/PrivateFrameworks/MusicLibrary.framework/Support/medialibraryd
+2385 2143 RR/System/Library/PrivateFrameworks/EmailDaemon.framework/maild
+2386 2143 RR/usr/libexec/tvremoted
+2387 2143 RR/usr/libexec/adprivacyd
+2389 2143 RR/System/Library/PrivateFrameworks/Search.framework/searchd
+2391 2143 RR/System/Library/Frameworks/CallKit.framework/XPCServices/com.apple.CallKit.CallDirectoryMaintenance.xpc/com.apple.CallKit.CallDirectoryMaintenance
+2393 2143 RR/System/Library/PrivateFrameworks/iTunesStore.framework/Support/itunesstored
+2400 2143 RR/usr/libexec/countryd
+2427 2143 RR/System/Library/Frameworks/FinanceKit.framework/financed
+2428 2143 xpcproxy_sim
+2430 2143 RR/usr/libexec/linkd
+2431 2143 RR/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+2432 2143 RR/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd
+2433 2143 RR/System/Library/PrivateFrameworks/SiriInference.framework/Support/siriinferenced
+2434 2143 RR/System/Library/PrivateFrameworks/iCloudNotification.framework/ind
+2435 2143 /usr/libexec/assetsubscriptiond
+2436 2143 RR/System/Library/PrivateFrameworks/ContextKit.framework/XPCServices/ContextService.xpc/ContextService
+2437 2143 RR/System/Library/PrivateFrameworks/FontServices.framework/Support/fontservicesd
+2438 2143 RR/System/Library/PrivateFrameworks/CoreSuggestions.framework/suggestd
+2439 2143 RR/usr/libexec/textunderstandingd
+2440 2143 RR/usr/libexec/swcd
+2441 2143 RR/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd
+2442 2143 RR/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored
+2443 2143 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+2445 2143 RR/System/Library/PrivateFrameworks/DataMigration.framework/XPCServices/com.apple.migrationpluginwrapper.xpc/com.apple.migrationpluginwrapper
+2450 2143 RR/System/Library/PrivateFrameworks/MobileAssetDaemon.framework/XPCServices/com.apple.MobileAsset.DownloadService.Builtin.xpc/com.apple.MobileAsset.DownloadService.Builtin
+2451 2143 RR/System/Library/Frameworks/Speech.framework/XPCServices/localspeechrecognition.xpc/localspeechrecognition
+2453 2143 RR/Applications/WeatherPosterApp.app/Extensions/WeatherPoster.appex/WeatherPoster
+2454 2143 RR/System/Library/PrivateFrameworks/AmbientUI.framework/PlugIns/InfographPoster.appex/InfographPoster
+2456 2143 RR/System/Library/ExtensionKit/Extensions/MercuryPosterExtension.appex/MercuryPosterExtension
+2457 2143 RR/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd
+2458 2143 RR/System/Library/CoreServices/AegirProxyApp.app/Extensions/AegirPoster.appex/AegirPoster
+2459 2143 RR/Applications/UnityPosterApp.app/Extensions/ExtragalacticPoster.appex/ExtragalacticPoster
+2460 2143 RR/Applications/EmojiPoster.app/Extensions/EmojiPosterExtension.appex/EmojiPosterExtension
+2461 2143 RR/Applications/InputUI.app/InputUI
+2462 2143 RR/usr/libexec/carkitd
+2463 2143 RR/System/Library/ExtensionKit/Extensions/ControlCenterControlsExtension.appex/ControlCenterControlsExtension
+2464 2143 RR/System/Library/PrivateFrameworks/FontServices.framework/XPCServices/UserFontManager.xpc/UserFontManager
+2465 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+--- launchctl list: bridge, installcoordinationd, installd
+PID	Status	Label
+2296	0	com.apple.mobile.installd
+2185	0	com.apple.CoreSimulator.bridge
+-	0	com.apple.installcoordinationd
+--- install
+--- install exit 0
+--- device processes after
+2154 2143 RR/System/Library/CoreServices/SpringBoard.app/SpringBoard
+2155 2143 RR/usr/libexec/UserEventAgent
+2156 2143 RR/usr/libexec/logd
+2157 2143 RR/usr/libexec/runningboardd
+2158 2143 RR/System/Library/PrivateFrameworks/People.framework/peopled
+2159 2143 RR/System/Library/PrivateFrameworks/AssistantServices.framework/assistantd
+2160 2143 RR/usr/libexec/routined
+2161 2143 RR/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord
+2162 2143 RR/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted
+2163 2143 RR/System/Library/Frameworks/Accounts.framework/accountsd
+2164 2143 RR/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axassetsd
+2165 2143 RR/System/Library/PrivateFrameworks/IDSSimulatorSupport.framework/Support/ids_simd
+2166 2143 RR/System/Library/Frameworks/HealthKit.framework/healthd
+2167 2143 RR/System/Library/PrivateFrameworks/TCC.framework/Support/tccd
+2168 2143 xpcproxy_sim
+2169 2143 xpcproxy_sim
+2170 2143 RR/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biomed
+2171 2143 RR/System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mobiletimerd
+2172 2143 RR/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/identityservicesd
+2173 2143 RR/usr/sbin/syslogd
+2174 2143 xpcproxy_sim
+2175 2143 RR/usr/libexec/appprotectiond
+2176 2143 RR/usr/libexec/backboardd
+2177 2143 RR/usr/libexec/sharingd
+2178 2143 RR/System/Library/Frameworks/ManagedSettings.framework/ManagedSettingsAgent
+2179 2143 RR/usr/libexec/locationd
+2180 2143 xpcproxy_sim
+2181 2143 RR/usr/libexec/dasd
+2182 2143 RR/System/Library/PrivateFrameworks/SleepDaemon.framework/sleepd
+2183 2143 RR/System/Library/PrivateFrameworks/PassKitCore.framework/passd
+2184 2143 RR/usr/sbin/distnoted
+2185 2143 /usr/libexec/CoreSimulatorBridge
+2186 2143 xpcproxy_sim
+2187 2143 RR/usr/libexec/remindd
+2188 2143 xpcproxy_sim
+2189 2143 RR/usr/libexec/rapportd
+2190 2143 RR/System/Library/PrivateFrameworks/AppleMediaServices.framework/amsaccountsd
+2191 2143 RR/usr/libexec/configd_sim
+2192 2143 xpcproxy_sim
+2193 2143 RR/usr/sbin/notifyd
+2194 2143 aslmanager
+2195 2143 RR/usr/libexec/logd_helper
+2199 2143 RR/usr/libexec/diagnosticd
+2212 2143 RR/usr/sbin/cfprefsd
+2213 2143 RR/System/Library/PrivateFrameworks/ApplePushService.framework/apsd
+2214 2143 RR/usr/libexec/containermanagerd_system
+2215 2143 RR/usr/libexec/lsd
+2216 2143 RR/usr/libexec/gamecontrollerd
+2217 2143 /usr/libexec/triald
+2218 2143 RR/usr/libexec/containermanagerd
+2222 2143 RR/System/Library/PrivateFrameworks/UserNotificationsCore.framework/Support/usernotificationsd
+2223 2143 RR/usr/libexec/nanoregistryd
+2234 2143 RR/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd
+2257 2143 RR/usr/libexec/nsurlsessiond
+2258 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2260 2143 RR/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Support/siriactionsd
+2289 2143 RR/System/Library/CoreServices/iconservicesagent
+2290 2143 RR/System/Library/CoreServices/AccessibilityUIServer.app/AccessibilityUIServer
+2293 2143 RR/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd
+2294 2143 RR/usr/libexec/securityd
+2295 2143 RR/System/Library/Frameworks/Contacts.framework/Support/contactsd
+2296 2143 RR/usr/libexec/installd
+2297 2143 RR/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd
+2298 2143 RR/System/Library/PrivateFrameworks/Pasteboard.framework/Support/pasted
+2305 2143 RR/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc/com.apple.MobileInstallationHelperService
+2306 2143 RR/System/Library/PrivateFrameworks/SyncedDefaults.framework/Support/syncdefaultsd
+2308 2143 RR/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod
+2335 2143 RR/usr/libexec/eligibilityd
+2336 2143 RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd
+2337 2143 RR/Applications/PosterBoard.app/PosterBoard
+2338 2143 RR/System/Library/PrivateFrameworks/IntlPreferences.framework/Support/localizationswitcherd
+2339 2143 RR/System/Library/PrivateFrameworks/FamilyCircle.framework/familycircled
+2340 2143 RR/usr/libexec/trustd
+2341 2143 RR/System/Library/PrivateFrameworks/CoreCDP.framework/cdpd
+2342 2143 RR/usr/libexec/mobileassetd
+2343 2143 RR/usr/libexec/appleaccountd
+2345 2143 RR/System/Library/PrivateFrameworks/GeoServices.framework/geod
+2347 2143 RR/System/Library/PrivateFrameworks/ScreenTimeSettingsFoundation.framework/ScreenTimeSettingsAgent
+2348 2143 RR/System/Library/PrivateFrameworks/SetupAssistant.framework/budd
+2349 2143 RR/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/generativeexperiencesd
+2350 2143 RR/System/Library/PrivateFrameworks/ClipServices.framework/clipserviced
+2352 2143 RR/System/Cryptexes/App/usr/libexec/webbookmarksd
+2353 2143 RR/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd
+2354 2143 RR/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd
+2355 2143 RR/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/homed
+2357 2143 RR/usr/libexec/findmylocated
+2359 2143 RR/System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd
+2360 2143 RR/System/Library/PrivateFrameworks/AppIntentsLiveEntitySupport.framework/XPCServices/AppIntentsLiveEntityService.xpc/AppIntentsLiveEntityService
+2361 2143 RR/System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf
+2362 2143 RR/System/Library/PrivateFrameworks/NanoTimeKit.framework/nanotimekitcompaniond
+2363 2143 RR/usr/libexec/deviceaccessd
+2365 2143 RR/System/Library/PrivateFrameworks/CoreFollowUp.framework/followupd
+2370 2143 assetsd
+2371 2143 RR/System/Library/PrivateFrameworks/AuthKit.framework/akd
+2372 2143 RR/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/modelcatalogd
+2374 2143 RR/System/Library/PrivateFrameworks/SeymourServices.framework/fitcored
+2375 2143 /usr/libexec/siriknowledged
+2376 2143 /usr/libexec/pkd
+2377 2143 RR/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/intelligenceplatformd
+2378 2143 RR/System/Library/PrivateFrameworks/DataAccess.framework/Support/dataaccessd
+2379 2143 RR/System/Library/PrivateFrameworks/CommunicationsFilter.framework/CMFSyncAgent
+2380 2143 RR/usr/libexec/dmd
+2381 2143 /System/Library/Frameworks/StoreKit.framework/Support/storekitd
+2382 2143 RR/usr/libexec/gamed
+2383 2143 RR/System/Library/PrivateFrameworks/TelephonyUtilities.framework/XPCServices/com.apple.FaceTime.FTConversationService.xpc/com.apple.FaceTime.FTConversationService
+2384 2143 RR/System/Library/PrivateFrameworks/MusicLibrary.framework/Support/medialibraryd
+2385 2143 RR/System/Library/PrivateFrameworks/EmailDaemon.framework/maild
+2386 2143 RR/usr/libexec/tvremoted
+2387 2143 RR/usr/libexec/adprivacyd
+2389 2143 RR/System/Library/PrivateFrameworks/Search.framework/searchd
+2391 2143 RR/System/Library/Frameworks/CallKit.framework/XPCServices/com.apple.CallKit.CallDirectoryMaintenance.xpc/com.apple.CallKit.CallDirectoryMaintenance
+2393 2143 RR/System/Library/PrivateFrameworks/iTunesStore.framework/Support/itunesstored
+2400 2143 RR/usr/libexec/countryd
+2427 2143 RR/System/Library/Frameworks/FinanceKit.framework/financed
+2428 2143 RR/System/Library/PrivateFrameworks/DeviceConfiguration.framework/DeviceConfigurationAgent
+2430 2143 RR/usr/libexec/linkd
+2431 2143 RR/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+2432 2143 RR/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd
+2433 2143 RR/System/Library/PrivateFrameworks/SiriInference.framework/Support/siriinferenced
+2434 2143 RR/System/Library/PrivateFrameworks/iCloudNotification.framework/ind
+2435 2143 /usr/libexec/assetsubscriptiond
+2436 2143 RR/System/Library/PrivateFrameworks/ContextKit.framework/XPCServices/ContextService.xpc/ContextService
+2437 2143 RR/System/Library/PrivateFrameworks/FontServices.framework/Support/fontservicesd
+2438 2143 RR/System/Library/PrivateFrameworks/CoreSuggestions.framework/suggestd
+2439 2143 RR/usr/libexec/textunderstandingd
+2440 2143 RR/usr/libexec/swcd
+2441 2143 RR/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd
+2442 2143 RR/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored
+2443 2143 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+2450 2143 RR/System/Library/PrivateFrameworks/MobileAssetDaemon.framework/XPCServices/com.apple.MobileAsset.DownloadService.Builtin.xpc/com.apple.MobileAsset.DownloadService.Builtin
+2451 2143 RR/System/Library/Frameworks/Speech.framework/XPCServices/localspeechrecognition.xpc/localspeechrecognition
+2453 2143 RR/Applications/WeatherPosterApp.app/Extensions/WeatherPoster.appex/WeatherPoster
+2454 2143 RR/System/Library/PrivateFrameworks/AmbientUI.framework/PlugIns/InfographPoster.appex/InfographPoster
+2456 2143 RR/System/Library/ExtensionKit/Extensions/MercuryPosterExtension.appex/MercuryPosterExtension
+2457 2143 RR/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd
+2458 2143 RR/System/Library/CoreServices/AegirProxyApp.app/Extensions/AegirPoster.appex/AegirPoster
+2459 2143 RR/Applications/UnityPosterApp.app/Extensions/ExtragalacticPoster.appex/ExtragalacticPoster
+2460 2143 RR/Applications/EmojiPoster.app/Extensions/EmojiPosterExtension.appex/EmojiPosterExtension
+2461 2143 RR/Applications/InputUI.app/InputUI
+2462 2143 RR/usr/libexec/carkitd
+2464 2143 RR/System/Library/PrivateFrameworks/FontServices.framework/XPCServices/UserFontManager.xpc/UserFontManager
+2465 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2488 2143 RR/usr/libexec/diagnosticextensionsd
+2490 2143 RR/System/Library/PrivateFrameworks/CloudSubscriptionFeatures.framework/featureaccessd
+2492 2143 RR/System/Cryptexes/App/usr/libexec/SafariBookmarksSyncAgent
+2494 2143 RR/System/Library/PrivateFrameworks/FitnessCoachingServices.framework/fitnesscoachingd
+2496 2143 RR/Applications/PridePosterApp.app/Extensions/PridePosterExtension.appex/PridePosterExtension
+2497 2143 RR/System/Library/ExtensionKit/Extensions/CollectionsPoster.appex/CollectionsPoster
+2504 2143 RR/Applications/WidgetRenderer_Default.app/WidgetRenderer_Default
+2505 2143 RR/System/Library/PrivateFrameworks/CalendarDaemon.framework/Support/calaccessd
+2538 2143 RR/Applications/Family.app/Family
+2539 2143 RR/System/Library/PrivateFrameworks/UsageTracking.framework/UsageTrackingAgent
+2540 2143 RR/Applications/Spotlight.app/Spotlight
+2567 2143 RR/System/Library/PrivateFrameworks/ContinuousDialogManagerService.framework/assistant_cdmd
+2568 2143 RR/Applications/GradientPoster.app/Extensions/GradientPosterExtension.appex/GradientPosterExtension
+2569 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2570 2143 RR/System/Library/ExtensionKit/Extensions/AmbientPhotoFramePosterProvider.appex/AmbientPhotoFramePosterProvider
+2578 2143 RR/System/Library/ExtensionKit/Extensions/PhotosPosterProvider.appex/PhotosPosterProvider
+2579 2143 RR/System/Library/ExtensionKit/Extensions/ClockPosterExtension.appex/ClockPosterExtension
+2580 2143 RR/Applications/UnityPosterApp.app/Extensions/UnityPoster.appex/UnityPoster
+2607 2143 RR/System/Library/CoreServices/ShortcutsActions.app/Extensions/ShortcutsTopHitsExtension.appex/ShortcutsTopHitsExtension
+2608 2143 RR/Applications/ImagePlaygroundPosterApp.app/Extensions/ImagePlaygroundPosterExtension.appex/ImagePlaygroundPosterExtension
+2609 2143 RR/Applications/UnityPosterApp.app/Extensions/Unity2025Poster.appex/Unity2025Poster
+2610 2143 RR/System/Library/PrivateFrameworks/PhotoAnalysis.framework/Support/photoanalysisd
+2611 2143 RR/System/Library/ExtensionKit/Extensions/MercuryPosterExtension.appex/MercuryPosterExtension
+2612 2143 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+2613 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2614 2143 RR/Applications/Batteries.app/PlugIns/BatteriesAvocadoWidgetExtension.appex/BatteriesAvocadoWidgetExtension
+2619 2143 RR/System/Library/Frameworks/Metal.framework/XPCServices/MTLCompilerService.xpc/MTLCompilerService
+2626 2143 RR/Applications/Maps.app/PlugIns/GeneralMapsWidget.appex/GeneralMapsWidget
+2627 2143 RR/System/Library/PrivateFrameworks/InstallCoordination.framework/Support/installcoordinationd
+2628 2143 RR/Applications/MobileCal.app/PlugIns/CalendarWidgetExtension.appex/CalendarWidgetExtension
+2629 2143 RR/System/Library/PrivateFrameworks/AvatarPersistence.framework/Support/avatarsd
+2630 2143 RR/Applications/News.app/PlugIns/NewsToday2.appex/NewsToday2
+2631 2143 RR/Applications/Health.app/PlugIns/HealthCycleTrackingWidgetExtension.appex/HealthCycleTrackingWidgetExtension
+2632 2143 RR/System/Library/PrivateFrameworks/WeatherDaemon.framework/weatherd
+2633 2143 RR/System/Library/PrivateFrameworks/AssetCacheServices.framework/XPCServices/AssetCacheLocatorService.xpc/AssetCacheLocatorService
+2634 2143 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+2639 2143 RR/usr/libexec/biomesyncd
+2640 2143 RR/Applications/News.app/PlugIns/NewsTag.appex/NewsTag
+2641 2143 RR/usr/libexec/spotlightknowledged.updater
+2642 2143 RR/System/Library/PrivateFrameworks/StreamingExtractor.framework/XPCServices/STExtractionService.xpc/STExtractionService
+2643 2143 RR/usr/sbin/filecoordinationd
+2644 2143 RR/usr/libexec/coreidvd
+2645 2143 RR/System/Library/PrivateFrameworks/iCloudDriveCore.framework/bird
+2646 2143 RR/System/Library/Frameworks/FamilyControls.framework/FamilyControlsAgent
+2647 2143 RR/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond
+2648 2143 RR/System/Library/PrivateFrameworks/MapsSync.framework/mapssyncd
+2649 2143 RR/usr/libexec/videosubscriptionsd
+2651 2143 RR/System/Library/PrivateFrameworks/CascadeSets.framework/XPCServices/SetStoreUpdateService.xpc/SetStoreUpdateService
+2652 2143 RR/System/Library/PrivateFrameworks/StreamingZip.framework/XPCServices/com.apple.StreamingUnzipService.xpc/com.apple.StreamingUnzipService
+--- host processes with CoreSimulator in the name
+1119 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/bin/simdiskimaged
+1254 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.arm64.xpc/Contents/MacOS/SimLaunchHost.arm64
+1276 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimLaunchHost.arm64.xpc/Contents/MacOS/SimLaunchHost.arm64
+1372 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+1379 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/SimulatorTrampoline
+2061 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/com.apple.CoreSimulator.CoreSimulatorService.xpc/Contents/MacOS/com.apple.CoreSimulator.CoreSimulatorService
+2062 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc/Contents/MacOS/SimulatorTrampoline
+2123 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimStreamProcessorServices.simdeviceio/Contents/XPCServices/SimStreamProcessorService.xpc/Contents/MacOS/SimStreamProcessorService
+2124 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimRenderServer.xpc/Contents/MacOS/SimRenderServer
+2131 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimAudioProcessorServices.simdeviceio/Contents/XPCServices/SimAudioProcessorService.xpc/Contents/MacOS/SimAudioProcessorService
+2140 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimMetalHost.xpc/Contents/MacOS/SimMetalHost
+2141 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimMetalHost.xpc/Contents/MacOS/SimMetalHost
+2142 1 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimMetalHost.xpc/Contents/MacOS/SimMetalHost
+2143 1 launchd_sim
+2185 2143 /usr/libexec/CoreSimulatorBridge
+--- log-ixd
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-11-14 05:44:11.208 Df CoreSimulatorBridge[2185:2ee3] Request received for installation with info of file://W/oracle694e/RBSProbe.app/ with options: {
+    PackageType = Developer;
+    SimulatorRootPath = "/Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot";
+    SimulatorUserPath = "DATA";
+}
+2026-11-14 05:44:11.209 Df CoreSimulatorBridge[2185:2ee3] [com.apple.installcoordination:framework] +[IXAppInstallCoordinator(IXSimpleInstaller) _beginInstallForURL:forPersonaUniqueString:consumeSource:options:progressBlock:completionWithIdentity:]: Beginning install for W/oracle694e/RBSProbe.app consuming source:N options:{
+    IsUserInitiated = 1;
+    PackageType = Developer;
+} installationRequestorAuditToken: NULL
+2026-11-14 05:44:11.216 Df CoreSimulatorBridge[2185:2dd1] [com.apple.xpc:connection] [0x1044e0f00] activating connection: mach=true listener=false peer=false name=com.apple.installcoordinationd
+2026-11-14 05:44:13.975 Df installcoordinationd[2627:0] [com.apple.libsystem.libdispatch:] BUG in libdispatch: 25F71 24A434 - 612 - 0x4
+2026-11-14 05:44:13.975 I  installcoordinationd[2627:359d] [com.apple.libcoreservices:] mkdir: created DATA/tmp/com.apple.installcoordinationd/
+2026-11-14 05:44:13.980 Df installcoordinationd[2627:359d] [com.apple.libcoreservices:] _dirhelper_update_tmpdir: old=DATA/tmp/, new=DATA/tmp/com.apple.installcoordinationd/
+2026-11-14 05:44:13.981 Df installcoordinationd[2627:359d] [com.apple.installcoordination:daemon] main: /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/InstallCoordination.framework/Support/installcoordinationd starting, built Aug  8 2026 16:34:02
+2026-11-14 05:44:13.982 A  installcoordinationd[2627:359d] (libsystem_containermanager.dylib) container_system_group_path_for_identifier
+2026-11-14 05:44:13.984 Df installcoordinationd[2627:359d] [com.apple.containermanager:xpc] Requesting container lookup; class = 13, identifier = (null), group_identifier = systemgroup.com.apple.installcoordinationd, create = 1, temp = 0, euid = 501, uid = 501
+2026-11-14 05:44:13.984 A  installcoordinationd[2627:359d] (libsystem_containermanager.dylib) container_query_t
+2026-11-14 05:44:13.984 Df installcoordinationd[2627:359d] [com.apple.containermanager:xpc] Query; euid = 501, uid = 501, class = 13, identifier = [(null)](0), gidentifier = [systemgroup.com.apple.installcoordinationd](1), flags = 900000003
+2026-11-14 05:44:13.986 I  installcoordinationd[2627:359d] [com.apple.containermanager:query] Query result; index [0] [systemGroup:systemgroup.com.apple.installcoordinationd:501::(14DFB929-8080-4227-9595-E98357800261):{501:20:u+rwx,g+rx,o+rx}] {NEW} DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd
+2026-11-14 05:44:13.986 Df installcoordinationd[2627:359d] [com.apple.containermanager:sandbox] Consumed sandbox extension; path = [DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd], handle = 0
+2026-11-14 05:44:13.986 A  installcoordinationd[2627:359d] (libsystem_containermanager.dylib) container_copy_object
+2026-11-14 05:44:13.986 Df installcoordinationd[2627:359d] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: success
+2026-11-14 05:44:13.987 Df installcoordinationd[2627:359d] [com.apple.FileURL:default] kExcludedFromBackupXattrName set on path: DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd
+2026-11-14 05:44:13.987 Df installcoordinationd[2627:359d] [com.apple.installcoordination:framework] -[IXGlobalConfiguration createDirectories]: Created DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination
+2026-11-14 05:44:13.987 Df installcoordinationd[2627:359d] [com.apple.installcoordination:framework] -[IXGlobalConfiguration createDirectories]: Created DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/Removability
+2026-11-14 05:44:13.989 Df installcoordinationd[2627:359d] [com.apple.installcoordination:daemon] _DoFirstRunCleanup: Found existing promise UUIDs: {(
+)}
+2026-11-14 05:44:13.989 Df installcoordinationd[2627:359d] [com.apple.xpc:connection] [0x10182db60] activating connection: mach=false listener=false peer=false name=com.apple.MobileInstallationHelperService
+2026-11-14 05:44:13.997 Df installcoordinationd[2627:359d] [com.apple.xpc:connection] [0x10182df90] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-11-14 05:44:13.998 I  installcoordinationd[2627:359d] [com.apple.launchservices:db] LaunchServices database schema version: 33554481
+2026-11-14 05:44:14.001 Df installcoordinationd[2627:359d] [com.apple.xpc:connection] [0x102134140] activating connection: mach=true listener=false peer=false name=com.apple.mobile.installd
+2026-11-14 05:44:14.001 Df installcoordinationd[2627:359d] [com.apple.xpc:connection] [0x102134140] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-11-14 05:44:14.002 Df installcoordinationd[2627:359d] [com.apple.installcoordination:daemon] _RemoveOrphanedStagedUpdates: No tracked staged updates with installd
+2026-11-14 05:44:14.002 Df installcoordinationd[2627:359d] [com.apple.xpc:connection] [0x102134140] activating connection: mach=true listener=true peer=false name=com.apple.installcoordinationd
+2026-11-14 05:44:14.083 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSAppInstallObserverManager registerClientConnection:]_block_invoke: Adding client <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>
+2026-11-14 05:44:14.083 Df installcoordinationd[2627:3608] [com.apple.xpc:connection] [0x102134280] activating connection: mach=false listener=false peer=true name=com.apple.installcoordinationd.peer[2185].0x102134280
+2026-11-14 05:44:14.085 Df installcoordinationd[2627:3608] [com.apple.xpc:connection] [0x102134500] activating connection: mach=false listener=false peer=false name=com.apple.MobileInstallationHelperService
+2026-11-14 05:44:14.085 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager registerPromise:]: Registered promise <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]> for UUID 62B441B8-3DE8-4ECA-A838-2D700B59BF50
+2026-11-14 05:44:14.085 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSClientConnection addInterestedPromiseUUID:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: Interested in UUID: 62B441B8-3DE8-4ECA-A838-2D700B59BF50
+2026-11-14 05:44:14.086 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] -[IXServerConnection registerDataPromiseForUpdates:notifyDaemon:]: Tracking data promise with UUID 62B441B8-3DE8-4ECA-A838-2D700B59BF50
+2026-11-14 05:44:14.087 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSPlaceholder setAttributes:]: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>: setting placeholder attributes to <IXPlaceholderAttributes<0x1020a0820> : {
+    CFBundleShortVersionString = "1.0";
+    CFBundleSupportedPlatforms =     (
+        iPhoneSimulator
+    );
+    CFBundleVersion = 1;
+    MinimumOSVersion = "17.0";
+}>
+2026-11-14 05:44:14.088 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] +[IXPlaceholder _setEntitlementsFromBundleExecutableURL:withBundleID:client:onPlaceholder:location:error:]: Executable for uk.co.dynacom.inix.rbsprobe at RBSProbe -- file://W/oracle694e/RBSProbe.app/ had no entitlements
+2026-11-14 05:44:14.088 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] +[IXPlaceholder _placeholderForBundle:client:withParent:installType:metadata:placeholderType:mayBeDeltaPackage:isFromSerializedPlaceholder:location:error:]: Using full fidelity icons for uk.co.dynacom.inix.rbsprobe at W/oracle694e/RBSProbe.app
+2026-11-14 05:44:14.089 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager registerPromise:]: Registered promise <IXSPromisedTransferToPath(0x1020e0b80) Name:Icon resources for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:A0A69E64-10A9-43CA-9B33-80E9EE63FB52 Location:[system-defined]> for UUID A0A69E64-10A9-43CA-9B33-80E9EE63FB52
+2026-11-14 05:44:14.089 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSClientConnection addInterestedPromiseUUID:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: Interested in UUID: A0A69E64-10A9-43CA-9B33-80E9EE63FB52
+2026-11-14 05:44:14.089 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] -[IXServerConnection registerDataPromiseForUpdates:notifyDaemon:]: Tracking data promise with UUID A0A69E64-10A9-43CA-9B33-80E9EE63FB52
+2026-11-14 05:44:14.090 I  CoreSimulatorBridge[2185:2dd1] [com.apple.iconservices:foundation] Capturing icon content for file://W/oracle694e/RBSProbe.app/
+2026-11-14 05:44:14.091 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSDataPromise decommission]: Decommissioning <IXSPromisedTransferToPath(0x1020e0b80) Name:Icon resources for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:A0A69E64-10A9-43CA-9B33-80E9EE63FB52 Location:[system-defined]>
+2026-11-14 05:44:14.092 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSDataPromise _setPercentComplete:saveStateIfNeeded:]: Progress: <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]>
+2026-11-14 05:44:14.092 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager registerPromise:]: Registered promise <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]> for UUID 87155BD7-EDC8-49BC-8FA9-AAEF3A538F20
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSClientConnection addInterestedPromiseUUID:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: Interested in UUID: 87155BD7-EDC8-49BC-8FA9-AAEF3A538F20
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSClientConnection _client_promiseDidCompleteSuccessfullyWithUUID:]: Dispatching _client_promiseDidCompleteSuccessfullyWithUUID:uuid to <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidBegin:]: Unowned promise began: <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]>
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promise:didUpdateProgress:]: Unowned promise update progress to 1.000000 : <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]>
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidComplete:]: Unowned promise completed: <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]>
+2026-11-14 05:44:14.093 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] -[IXServerConnection registerDataPromiseForUpdates:notifyDaemon:]: Tracking data promise with UUID 87155BD7-EDC8-49BC-8FA9-AAEF3A538F20
+2026-11-14 05:44:14.093 Df installcoordinationd[2627:3608] [com.apple.installcoordination:daemon] -[IXSPlaceholder setLocalizationDictionaryPromise:]: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>: setting localization dict promise to <IXSPromisedInMemoryDictionary(0x1020e0e00) Name:Localizations for uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:87155BD7-EDC8-49BC-8FA9-AAEF3A538F20 Location:[system-defined]>
+2026-11-14 05:44:14.094 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidBegin:]: Unowned promise began: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>
+2026-11-14 05:44:14.094 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promise:didUpdateProgress:]: Unowned promise update progress to 0.000000 : <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>
+2026-11-14 05:44:14.094 Df CoreSimulatorBridge[2185:2df2] [com.apple.installcoordination:framework] -[IXServerConnection unregisterForUpdatesForDataPromiseWithUUID:]_block_invoke: No longer tracking data promise with UUID 87155BD7-EDC8-49BC-8FA9-AAEF3A538F20
+2026-11-14 05:44:14.095 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSClientConnection removeInterestedPromiseUUIDs:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: No longer interested in UUIDs: {(
+    87155BD7-EDC8-49BC-8FA9-AAEF3A538F20
+)}
+2026-11-14 05:44:14.095 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSPlaceholder setConfigurationComplete:]: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>: setting configuration complete to Y
+2026-11-14 05:44:14.096 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>: Materializing placeholder at DATA/Containers/Shared/SystemGroup/systemgroup.com.apple.installcoordinationd/Library/InstallCoordination/PromiseStaging/62B441B8-3DE8-4ECA-A838-2D700B59BF50/RBSProbe.app
+2026-11-14 05:44:14.097 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSPlaceholder _materialize]: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>: Including lproj localizations for (
+)
+2026-11-14 05:44:14.097 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager promiseDidComplete:]: Unowned promise completed: <IXSPlaceholder(0x1021343c0) Name:App Placeholder: RBSProbe (uk.co.dynacom.inix.rbsprobe) Creator:InstallCoordination Simple SPI UUID:62B441B8-3DE8-4ECA-A838-2D700B59BF50 Location:[system-defined]>
+2026-11-14 05:44:14.098 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSDataPromiseManager registerPromise:]: Registered promise <IXSPromisedTransferToPath(0x1020e0c00) Name:App Asset: uk.co.dynacom.inix.rbsprobe Creator:InstallCoordination Simple SPI UUID:7035B41F-D68F-4BB3-8121-BA805090D434 Location:[system-defined]> for UUID 7035B41F-D68F-4BB3-8121-BA805090D434
+2026-11-14 05:44:14.098 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSClientConnection addInterestedPromiseUUID:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: Interested in UUID: 7035B41F-D68F-4BB3-8121-BA805090D434
+2026-11-14 05:44:14.099 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] -[IXServerConnection registerDataPromiseForUpdates:notifyDaemon:]: Tracking data promise with UUID 7035B41F-D68F-4BB3-8121-BA805090D434
+2026-11-14 05:44:14.101 Df CoreSimulatorBridge[2185:2dd1] [com.apple.xpc:connection] [0x1044e0c80] activating connection: mach=true listener=false peer=false name=com.apple.lsd.mapdb
+2026-11-14 05:44:14.101 I  CoreSimulatorBridge[2185:2dd1] [com.apple.launchservices:db] LaunchServices database schema version: 33554481
+2026-11-14 05:44:14.103 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatorManager coordinatorForIdentity:connection:error:creatingIfNotExisting:]_block_invoke: Registered coordinator: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:Background state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>
+2026-11-14 05:44:14.104 Df installcoordinationd[2627:360d] [com.apple.appinstallation:TransactionLog] uk.co.dynacom.inix.rbsprobe/Unknown Persona:4:1:1:1:Created coordinator with intent IXCoordinatorIntentInitiating for client InstallCoordination Simple SPI
+2026-11-14 05:44:14.104 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSClientConnection addInterestedCoordinatorUUID:]_block_invoke: <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>: Interested in UUID: A3C93D86-8B85-4021-ACC8-428C76F95758
+2026-11-14 05:44:14.104 Df CoreSimulatorBridge[2185:2dd1] [com.apple.installcoordination:framework] -[IXServerConnection registerAppInstallCoordinatorForUpdates:notifyDaemon:]: Tracking coordinator with UUID A3C93D86-8B85-4021-ACC8-428C76F95758
+2026-11-14 05:44:14.104 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall setPriorityBoostCompletion:withSourceInfo:]: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:Background state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>: Retaining completion from CoreSimulatorBridge (2185), QOS_CLASS_DEFAULT (0x15)
+2026-11-14 05:44:14.105 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall _onQueue_fireObserversForClient:]: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:Background state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>: Firing applicable observers for client <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>
+2026-11-14 05:44:14.105 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall setImportance:]: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:UserWaiting state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>: set importance to UserWaiting
+2026-11-14 05:44:14.105 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSClientConnection _client_coordinatorDidRegisterForObservationWithUUID:]: Dispatching _client_coordinatorDidRegisterForObservationWithUUID:uuid to <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>
+2026-11-14 05:44:14.105 Df installcoordinationd[2627:360b] [com.apple.installcoordination:daemon] -[IXSClientConnection _client_coordinatorShouldResumeWithUUID:]: Dispatching _client_coordinatorShouldResumeWithUUID:uuid to <IXSClientConnection<0x102038ea0> client:CoreSimulatorBridge (pid 2185) uuid:563EB050-9DE7-469F-90C8-D7D9C1FA7E94>
+2026-11-14 05:44:14.105 Df CoreSimulatorBridge[2185:360c] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_didRegisterForObservation]: <IXInitiatingAppInstallCoordinator<0x104469680> identity:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 creator:InstallCoordination Simple SPI>: Got observer registration delegate
+2026-11-14 05:44:14.105 Df CoreSimulatorBridge[2185:360c] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_shouldResume]: <IXInitiatingAppInstallCoordinator<0x104469680> identity:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 creator:InstallCoordination Simple SPI>: Got should resume delegate
+2026-11-14 05:44:14.105 Df CoreSimulatorBridge[2185:2df2] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_didRegisterForObservation]_block_invoke: <IXInitiatingAppInstallCoordinator<0x104469680> identity:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 creator:InstallCoordination Simple SPI>: Observer <_IXSimpleInstallerDelegate 0x0x10443dcb0> does not respond to coordinatorDidRegisterForObservation:
+2026-11-14 05:44:14.105 Df CoreSimulatorBridge[2185:2df2] [com.apple.installcoordination:framework] -[IXAppInstallCoordinator _clientDelegate_shouldResume]_block_invoke: <IXInitiatingAppInstallCoordinator<0x104469680> identity:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 creator:InstallCoordination Simple SPI>: Observer <_IXSimpleInstallerDelegate 0x0x10443dcb0> does not respond to coordinatorShouldResume:
+2026-11-14 05:44:14.106 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall setPriorityBoostCompletion:withSourceInfo:]: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:UserWaiting state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>: Disposing of completion from CoreSimulatorBridge (2185), QOS_CLASS_DEFAULT (0x15)
+2026-11-14 05:44:14.106 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSCoordinatedAppInstall setPriorityBoostCompletion:withSourceInfo:]: <IXSCoordinatedAppInstall<0x101830d60> [P=CoreSimulatorBridge (pid 2185)] identifier:[uk.co.dynacom.inix.rbsprobe/Invalid/[system-defined]] uuid:A3C93D86-8B85-4021-ACC8-428C76F95758 intent:IXCoordinatorIntentInitiating creator/appDRI:InstallCoordination Simple SPI importance:UserWaiting state:IXAppCoordinationStatePlaceholderPromiseNotSet promise-state:01234>: Retaining completion from CoreSimulatorBridge (2185), QOS_CLASS_DEFAULT (0x15)
+2026-11-14 05:44:14.107 Df installcoordinationd[2627:360d] [com.apple.installcoordination:daemon] -[IXSDataPromise _setPercentComplete:saveStateIfNeeded:]: Progress: <IXSPromisedInMemoryData(0x1020e0980) Name:MIInstallOptions data Creator:Install Coordination Internal UUID:9B324BC1-4DB2-46BC-8D57-617E0E3EFF66 Location:[system-defined]>

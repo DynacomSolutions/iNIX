@@ -1,0 +1,665 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-085",
+  "created_utc": "2026-10-17T10:03:20Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "d97d7dfea1260b11b017c3af826fc9bd1c88a419",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "swift-6.4.1-RELEASE (SwiftPM native build system)",
+      "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+      "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "swift-sdk-bundle-xcode-27.0",
+      "kind": "sdk",
+      "sha256": "3d675e43fc0a387e60f714414d6acb655293ff06a823e07d694b677e3b362230",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "xtool Darwin Swift SDK bundle over the Xcode 27.0 SDKs (3.INIX-007); swift-sdk.json hash only, read-only use",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "interface-SwiftData",
+      "kind": "sdk",
+      "sha256": "5ce00a8f9a6571d3e62da8bdeff9998c56bfa9ba182980c4d1cf968346a590f8",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "SwiftData.swiftinterface from the Xcode 27.0 iPhoneOS SDK (public Cirrus tart image); source of every #externalMacro declaration implemented",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "interface-TipKit",
+      "kind": "sdk",
+      "sha256": "4195b89bcaf319cbdf0c6832af904dfe35a9b613493a1fa4d5ffd217f097d47c",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "TipKit.swiftinterface from the Xcode 27.0 iPhoneOS SDK (public Cirrus tart image); source of every #externalMacro declaration implemented",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "interface-AppIntents",
+      "kind": "sdk",
+      "sha256": "3e713585ee98331687c4cca6db7a84eb7f32d9b13da5385bd98467ebba5f941c",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "AppIntents.swiftinterface from the Xcode 27.0 iPhoneOS SDK (public Cirrus tart image); source of every #externalMacro declaration implemented",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "interface-SwiftData_SwiftUI",
+      "kind": "sdk",
+      "sha256": "bf2de4d51beeb84e7ca2716309f411886ae50dc81060e556606b2815c6b8f50a",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "_SwiftData_SwiftUI.swiftinterface from the Xcode 27.0 iPhoneOS SDK (public Cirrus tart image); source of every #externalMacro declaration implemented",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "apple-macros-plugin-source",
+      "kind": "source",
+      "sha256": "fc8986e81c73634d0843f36e19e6a932a5258758b90028313efb2db1a1f82908",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "scripts/apple-macros (git index listing hash): the SwiftSyntax plugin written for this task",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "foundation-macros-vendored",
+      "kind": "source",
+      "sha256": "af6ff3c8f8fde5e2554d9177f66702cc009e0c2311e8c3d1b214a2c069a978eb",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "swift-foundation tag swift-6.4.1-RELEASE (3b9d8f42b7923a7c1ae9ce20f3b05d1facac334e), Sources/FoundationMacros/PredicateMacro.swift and BundleMacro.swift, unmodified, built with -DFOUNDATION_FRAMEWORK",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "fixture-apple-macros",
+      "kind": "fixture",
+      "sha256": "0941792bba096bfe6e39604a42ff7180e7b37bfbba97d26afd66bf651e01e7b9",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/apple-macros (git index listing hash)",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    },
+    {
+      "id": "swift-syntax-604.0.0",
+      "kind": "dependency",
+      "sha256": "519a3c9e84285317da9504a05119878026ad60dca979011fcc42f2e286b152b2",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "github.com/swiftlang/swift-syntax tag 604.0.0 (sha256 is of the resolved revision string 050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf)",
+        "retrieved_utc": "2026-10-17T10:03:20Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "ios-debug",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-085/b-ios-debug",
+        "-c",
+        "debug",
+        "-v",
+        "-Xswiftc",
+        "-load-plugin-executable",
+        "-Xswiftc",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "-Xswiftc",
+        "-Xfrontend",
+        "-Xswiftc",
+        "-dump-macro-expansions"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "8a945a558ce3980dca7ecc823e9484e18f4f93878589479ac4695bdd88de7944",
+      "log_sanitised": true
+    },
+    {
+      "id": "ios-release",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-085/b-ios-release",
+        "-c",
+        "release",
+        "-v",
+        "-Xswiftc",
+        "-load-plugin-executable",
+        "-Xswiftc",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "4b38067a2c2aee1217a4e3f20c9b0c6d6076fa414e0f51122b9f7b2c5a58c9dd",
+      "log_sanitised": true
+    },
+    {
+      "id": "mac-release",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-macosx",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-085/b-mac-release",
+        "-c",
+        "release",
+        "-v",
+        "-Xswiftc",
+        "-load-plugin-executable",
+        "-Xswiftc",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "-Xswiftc",
+        "-Xfrontend",
+        "-Xswiftc",
+        "-dump-macro-expansions"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "7b131872b91e548a282399b23b8242c381b4a2fb0464c636e647ddfab78ec90e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-attribute-computed",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/attribute-computed.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "dc3949a57b3510cdff6ed8fea766550c7509392bf591999231305ee163d2057e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-computed-on-stored",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/computed-on-stored.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "11fb04430d5950b7a273b65e6c77c9d16a97ad62d293fee7c18a9602ce4d6a1b",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-control-oss-predicate",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros",
+        "$REPO/scripts/apple-macros/negatives/control-oss-predicate.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "fdf0bd9829cdd04ab0f4fe9bb31f1d9a6dc989da053b80a3f7a30f16f913262e",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-model-struct",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/model-struct.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "985f3f525e940484159041339c836689ac85e184dce948856badedf9657995d7",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-modelactor-class",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/modelactor-class.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "8d99a1640643bd093d3da8ca63e362255d58fdc6ab26e76cec6b22fc38ba0a1f",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-parameter-instance",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/parameter-instance.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "55fdb82b857aa7da5ba150450675841efe85ae66aa4ec465ac308a14f309fba1",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-predicate-no-closure",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/predicate-no-closure.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "6852090cba39bd948147b787600827a87ac489102048b7bf36bdecc7cc700e79",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-predicate-unsupported-call",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/predicate-unsupported-call.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "a80abe2d894a1df26ea5f9c191545f8d283b62afa616bdfc8191bbf87c8e49f4",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-query-non-array",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/query-non-array.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "4e8fc135451afa1963fc50c3f166bd1bfc9f008ba9d557afcf82d307e83fa0a1",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-rule-two-inputs",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/rule-two-inputs.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "770b3fdb127168ddcbaa7333e2f00a236a670cd348103e64e2f18c3924bc81bd",
+      "log_sanitised": true
+    },
+    {
+      "id": "neg-union-struct",
+      "argv": [
+        "swiftc",
+        "-typecheck",
+        "-target",
+        "arm64-apple-ios26.0",
+        "-sdk",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+        "-resource-dir",
+        "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-load-plugin-executable",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros",
+        "$REPO/scripts/apple-macros/negatives/union-struct.swift"
+      ],
+      "exit_code": 1,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "eca5a20e5957423eabec2ff79d330e50acafcff136299629d89d93c8bf991eaf",
+      "log_sanitised": true
+    },
+    {
+      "id": "sim-debug",
+      "argv": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "arm64-apple-ios-simulator",
+        "--build-system",
+        "native",
+        "--scratch-path",
+        "$DATA/scratch/inix-085/b-sim-debug",
+        "-c",
+        "debug",
+        "-v",
+        "-Xswiftc",
+        "-load-plugin-executable",
+        "-Xswiftc",
+        "$DATA/scratch/inix-085/plugin-build/release/AppleMacrosPlugin#SwiftDataMacros,TipKitMacros,AppIntentsMacros,FoundationMacros"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-17T10:03:20Z",
+      "log_sha256": "0997fd46887db93156f9c36e448158dc0f370a7399fbb84c86ab5fd19654882b",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "exe-ios-debug",
+      "path": "b-ios-debug/arm64-apple-ios/debug/FixtureApp",
+      "sha256": "d2e91e572f5e03b2aababe4cbfe9e453e5c491ccfabec5660cc05f73408c8068"
+    },
+    {
+      "id": "exe-ios-release",
+      "path": "b-ios-release/arm64-apple-ios/release/FixtureApp",
+      "sha256": "e25de6dcfa63cd013f4538c9f937dc6d90e83d633aed9074629144050bdec269"
+    },
+    {
+      "id": "exe-mac-release",
+      "path": "b-mac-release/arm64-apple-macosx/release/FixtureApp",
+      "sha256": "80a024433d571384040608beb0374d8dded85972a5de0b8dd1bae689c3e6a3fe"
+    },
+    {
+      "id": "exe-sim-debug",
+      "path": "b-sim-debug/arm64-apple-ios-simulator/debug/FixtureApp",
+      "sha256": "47cf183c3d62530b1d9be819e6a7f326bd360952d2e86e342a351479efa305c4"
+    },
+    {
+      "id": "obj-ios-models",
+      "path": "b-ios-debug/arm64-apple-ios/debug/AppleMacrosFixture.build/Models.swift.o",
+      "sha256": "48da5d2f674b89027fc89f684266b2c117f82f618f620d5156caf2e293512214"
+    },
+    {
+      "id": "host-plugin-elf",
+      "path": "plugin-build/release/AppleMacrosPlugin",
+      "sha256": "c3123ce9dc9b9f70bd78b5fd4c1e46d3d53c33e0d0cdb018fd1e188bf527c7ac"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "macro declarations read from the SDK .swiftinterface files listed in inputs; no recorded command"
+    },
+    "compile": {
+      "status": "pass",
+      "command_ids": [
+        "ios-debug",
+        "ios-release",
+        "mac-release",
+        "sim-debug"
+      ],
+      "output_ids": [
+        "obj-ios-models",
+        "host-plugin-elf"
+      ]
+    },
+    "link": {
+      "status": "pass",
+      "command_ids": [
+        "ios-debug",
+        "ios-release",
+        "mac-release",
+        "sim-debug"
+      ],
+      "output_ids": [
+        "exe-ios-debug",
+        "exe-ios-release",
+        "exe-mac-release",
+        "exe-sim-debug"
+      ]
+    },
+    "resource_processing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "only a SwiftPM .copy resource so that #bundle resolves to Bundle.module; no Apple resource compilers"
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "executables only; no .app assembled"
+    },
+    "signing": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "macOS built in release (no entitlement codesign); iOS not signed"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or hardware host; the generated persistence, tip and intent code never ran"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-attribute-computed",
+      "stage": "compile",
+      "description": "attribute computed",
+      "command_id": "neg-attribute-computed",
+      "expected_failure": "'@Attribute' can only be applied to a stored 'var' property",
+      "result": "pass"
+    },
+    {
+      "id": "neg-computed-on-stored",
+      "stage": "compile",
+      "description": "computed on stored",
+      "command_id": "neg-computed-on-stored",
+      "expected_failure": "requires a computed 'var' property with an explicit type",
+      "result": "pass"
+    },
+    {
+      "id": "neg-control-oss-predicate",
+      "stage": "compile",
+      "description": "control, Foundation macro left to the stock toolchain: control oss predicate",
+      "command_id": "neg-control-oss-predicate",
+      "expected_failure": "cannot find 'FoundationEssentials' in scope",
+      "result": "pass"
+    },
+    {
+      "id": "neg-model-struct",
+      "stage": "compile",
+      "description": "model struct",
+      "command_id": "neg-model-struct",
+      "expected_failure": "'@Model' can only be applied to a class",
+      "result": "pass"
+    },
+    {
+      "id": "neg-modelactor-class",
+      "stage": "compile",
+      "description": "modelactor class",
+      "command_id": "neg-modelactor-class",
+      "expected_failure": "'@ModelActor' can only be applied to an actor",
+      "result": "pass"
+    },
+    {
+      "id": "neg-parameter-instance",
+      "stage": "compile",
+      "description": "parameter instance",
+      "command_id": "neg-parameter-instance",
+      "expected_failure": "'@Parameter' can only be applied to a static property",
+      "result": "pass"
+    },
+    {
+      "id": "neg-predicate-no-closure",
+      "stage": "compile",
+      "description": "predicate no closure",
+      "command_id": "neg-predicate-no-closure",
+      "expected_failure": "#Predicate macro expansion requires a trailing closure",
+      "result": "pass"
+    },
+    {
+      "id": "neg-predicate-unsupported-call",
+      "stage": "compile",
+      "description": "predicate unsupported call",
+      "command_id": "neg-predicate-unsupported-call",
+      "expected_failure": "hasPrefix",
+      "result": "pass"
+    },
+    {
+      "id": "neg-query-non-array",
+      "stage": "compile",
+      "description": "query non array",
+      "command_id": "neg-query-non-array",
+      "expected_failure": "'@Query' currently supports properties of type [Model]",
+      "result": "pass"
+    },
+    {
+      "id": "neg-rule-two-inputs",
+      "stage": "compile",
+      "description": "rule two inputs",
+      "command_id": "neg-rule-two-inputs",
+      "expected_failure": "'#Rule' currently supports exactly one parameter or event",
+      "result": "pass"
+    },
+    {
+      "id": "neg-union-struct",
+      "stage": "compile",
+      "description": "union struct",
+      "command_id": "neg-union-struct",
+      "expected_failure": "'@UnionValue' can only be applied to an enum",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "A Linux x86-64 SwiftSyntax plugin (scripts/apple-macros) serves SwiftDataMacros (@Model, @ModelActor, @Attribute, @Relationship, @Transient, #Index, #Unique, @Query, _PersistedProperty), TipKitMacros (@Parameter, #Rule), AppIntentsMacros (@ComputedProperty, @DeferredProperty, @UnionValue) and FoundationMacros (#Predicate, #Expression, #bundle, built from unmodified swift-foundation 6.4.1 sources with Apple's FOUNDATION_FRAMEWORK condition so expansions use Foundation names). A fixture using them compiles and links against the Xcode 27 SDK for arm64 iOS (debug, release), the iOS simulator and arm64 macOS (release); negative tests show the intended diagnostics. Apple's own expansions are not published, so every expansion is a type-checked reimplementation (GUESS), not a byte comparison; nothing ran on a device. The App Intents schema macros (@AppEntity/@AppIntent/@AppEnum(schema:), Assistant*, _ModelDelegationIntent) are not implemented."
+  }
+}

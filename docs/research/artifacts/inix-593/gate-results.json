@@ -1,0 +1,1506 @@
+{
+ "cases": 53,
+ "documented_static": [
+  "inix-206-pac-macos-v0",
+  "inix-206-arm64e-sim",
+  "inix-429-bind-opcode",
+  "inix-245-x86-sim",
+  "inix-508-adhoc-restricted",
+  "inix-424-sim-entitlements",
+  "inix-537-multikit",
+  "inix-537-no-scene",
+  "inix-526-xcode-27-on-26",
+  "inix-117-asan-moved"
+ ],
+ "explained": 22,
+ "launched_clean": 26,
+ "mismatches": [],
+ "not_run": 5,
+ "note": "static results only; a launched case that the checker does not flag shows no false positive, it is not a runtime pass by this tool",
+ "predicted": 3,
+ "rows": [
+  {
+   "all_rules": [
+    "load.minos",
+    "metal.os",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "install",
+     "where": "IOSLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.0",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "default.metallib"
+    }
+   ],
+   "id": "x26-ios_lab-sim",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "load.minos",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.minos, load.minos"
+  },
+  {
+   "all_rules": [
+    "load.platform",
+    "metal.os",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "IOSLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.0",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "default.metallib"
+    }
+   ],
+   "id": "x26-ios_lab-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform"
+  },
+  {
+   "all_rules": [
+    "amfi.sim-entitlements",
+    "load.minos",
+    "load.symbol",
+    "plist.appex-display-name",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "com.apple.share-services extension without a non-empty CFBundleDisplayName: installd refuses the app (11.INIX-573, iOS 27.0 simulator)",
+     "rule": "plist.appex-display-name",
+     "severity": "install",
+     "where": "PlugIns/Share.appex"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "install",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "2 symbol(s) not found in /System/Library/Frameworks/AppIntents.framework/AppIntents: ['_$s10AppIntents0A6IntentP23allowedExecutionTargetsAA0ceF0VvgZTq', '_$s10AppIntents0A6IntentPAAE23allowedExecutionTargetsAA0ceF0VvgZ']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "launch",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "2 symbol(s) not found in /System/Library/Frameworks/AppIntents.framework/AppIntents: ['_$s10AppIntents0A6IntentP23allowedExecutionTargetsAA0ceF0VvgZTq', '_$s10AppIntents0A6IntentPAAE23allowedExecutionTargetsAA0ceF0VvgZ']",
+     "rule": "load.symbol",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "2 symbol(s) not found in /System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation: ['_$s19ExtensionFoundation03AppA0P14extensionPointAA0caE0VvgTq', '_$s19ExtensionFoundation03AppA0PAAE14extensionPointAA0caE0Vvg']",
+     "rule": "load.symbol",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/IntentsExt.appex/IntentsExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/IntentsExt.appex/IntentsExt"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/NotificationContent.appex/NotificationContent"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/NotificationContent.appex/NotificationContent"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/Share.appex/Share"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/Share.appex/Share"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/Widget.appex/Widget"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/Widget.appex/Widget"
+    }
+   ],
+   "id": "x26-ios_extensions-sim",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "amfi.sim-entitlements",
+    "load.minos",
+    "load.symbol",
+    "plist.appex-display-name",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.minos, load.minos"
+  },
+  {
+   "all_rules": [
+    "load.platform",
+    "plist.appex-display-name",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "com.apple.share-services extension without a non-empty CFBundleDisplayName: installd refuses the app (11.INIX-573, iOS 27.0 simulator)",
+     "rule": "plist.appex-display-name",
+     "severity": "install",
+     "where": "PlugIns/Share.appex"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/IntentsExt.appex/IntentsExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/NotificationContent.appex/NotificationContent"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/Share.appex/Share"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/Widget.appex/Widget"
+    }
+   ],
+   "id": "x26-ios_extensions-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform",
+    "plist.appex-display-name",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [],
+   "id": "x26-watch_companion-ios",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [],
+   "id": "x26-watch_companion-watch",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [],
+   "id": "x26-ui_probes-sim",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "amfi.sim-entitlements",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups', 'keychain-access-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "launch",
+     "where": "Probe"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Probe"
+    }
+   ],
+   "id": "x26-persist_net-sim",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "simulator spawn 163, Security policy issue",
+   "static_fail_rules": [
+    "amfi.sim-entitlements",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by amfi.sim-entitlements"
+  },
+  {
+   "all_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "CoreGraphicsProbe"
+    }
+   ],
+   "id": "x26-media_hw_probes-sim",
+   "match": true,
+   "observed": "exited",
+   "observed_detail": "launched, not alive after 3 s",
+   "static_fail_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by lifecycle.no-runloop"
+  },
+  {
+   "all_rules": [
+    "load.minos",
+    "load.symbol",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "install",
+     "where": "TVLab"
+    },
+    {
+     "detail": "1 symbol(s) not found in /System/Library/Frameworks/UIKit.framework/UIKit: ['_$sSo8UIActionC5UIKitE5title8subtitle5image13selectedImage09preferredG10Visibility10identifier20discoverabilityTitle10attributes5state7handlerABSS_SSSgSo7UIImageCSgAQSo013UIMenuElementgI0VSo0A10IdentifieraSgANSo0qR10AttributesVSo0qR5StateVyABctcfC']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "TVLab"
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "nested",
+     "where": "PlugIns/TopShelf.appex/TopShelf"
+    }
+   ],
+   "id": "x26-tvos_lab-sim",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "load.minos",
+    "load.symbol",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.minos, load.minos"
+  },
+  {
+   "all_rules": [
+    "load.platform",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "built for tvos, the target runs ['tvos-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "TVLab"
+    },
+    {
+     "detail": "built for tvos, the target runs ['tvos-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/TopShelf.appex/TopShelf"
+    }
+   ],
+   "id": "x26-tvos_lab-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform"
+  },
+  {
+   "all_rules": [
+    "load.dylib",
+    "load.symbol",
+    "metal.os"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "Library not loaded: /System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit (tried ['/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit'])",
+     "rule": "load.dylib",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "2 symbol(s) not found in /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit: ['_OBJC_CLASS_$_NSRefreshController', '_OBJC_CLASS_$_NSTextSelectionManager']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "1 symbol(s) not found in /System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI: ['_$s7SwiftUI12TupleContentVyxxQp_QPGAA8CommandsAARvzAaERzlMc']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "x26-macos_lab-mac",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "SIGABRT: DiskImageKit, built for macOS 27.0",
+   "static_fail_rules": [
+    "load.dylib",
+    "load.symbol"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.dylib"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [],
+   "id": "x26-ui_probes-mac",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "amfi.no-profile",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "restricted entitlements ['com.apple.security.application-groups', 'keychain-access-groups'] and no embedded provisioning profile: AMFI -413 'No matching profile found' (11.INIX-573)",
+     "rule": "amfi.no-profile",
+     "severity": "launch",
+     "where": "Contents/MacOS/Probe"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Contents/MacOS/Probe"
+    }
+   ],
+   "id": "x26-persist_net-mac",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "SIGKILL, AMFI -413 No matching profile found",
+   "static_fail_rules": [
+    "amfi.no-profile",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by amfi.no-profile"
+  },
+  {
+   "all_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Contents/MacOS/CoreGraphicsProbe"
+    }
+   ],
+   "id": "x26-media_hw_probes-mac",
+   "match": true,
+   "observed": "exited",
+   "observed_detail": "exit 0 at once",
+   "static_fail_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by lifecycle.no-runloop"
+  },
+  {
+   "all_rules": [
+    "load.dylib",
+    "load.minos",
+    "load.symbol",
+    "plist.minos"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 26.0",
+   "findings": [
+    {
+     "detail": "MinimumOSVersion 27.0 > host 26.0: installd refuses ('Requires a Newer Version', 11.INIX-573)",
+     "rule": "plist.minos",
+     "severity": "install",
+     "where": "."
+    },
+    {
+     "detail": "minos 27.0 > host 26.0",
+     "rule": "load.minos",
+     "severity": "install",
+     "where": "VisionLab"
+    },
+    {
+     "detail": "Library not loaded: /System/Library/Frameworks/USDKit.framework/USDKit (tried ['/System/Library/Frameworks/USDKit.framework/USDKit'])",
+     "rule": "load.dylib",
+     "severity": "launch",
+     "where": "VisionLab"
+    },
+    {
+     "detail": "5 symbol(s) not found in /System/Library/Frameworks/SwiftUI.framework/SwiftUI: ['_$s7SwiftUI14_TaskModifier2V4name18executorPreference8priority6actionACSS_Sch_pSgScPyyYaYAcntcfC', '_$s7SwiftUI14_TaskModifier2VAA12ViewModifierAAMc', '_$s7SwiftUI14_TaskModifier2VMa', '_$s7SwiftUI4ViewPAAE12ornamentV26410visibility16attachmentAnchor16contentAlignment0D0QrAA10VisibilityO_AA018OrnamentAttachmentH0VAA11Alignment3DVqd__yXEtAaBRd__lF', '_$s7SwiftUI4ViewPAAE12ornamentV26410visibility16attachmentAnchor16contentAlignment0D0QrAA10VisibilityO_AA018OrnamentAttachmentH0VAA11Alignment3DVqd__yXEtAaBRd__lFQOMQ']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "VisionLab"
+    }
+   ],
+   "id": "x26-visionos_lab",
+   "match": true,
+   "observed": "not-run",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "load.dylib",
+    "load.minos",
+    "load.symbol",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "not run: no visionOS simulator launches any app on these VMs, a stock app included (SurfBoard, 10.INIX-396): the host, not the app; static prediction only: static-fail ['load.dylib', 'load.minos', 'load.symbol', 'plist.minos']"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-ios_lab-sim",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "load.platform"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "IOSLab"
+    }
+   ],
+   "id": "x27-ios_lab-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform"
+  },
+  {
+   "all_rules": [
+    "amfi.sim-entitlements",
+    "plist.appex-display-name"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "com.apple.share-services extension without a non-empty CFBundleDisplayName: installd refuses the app (11.INIX-573, iOS 27.0 simulator)",
+     "rule": "plist.appex-display-name",
+     "severity": "install",
+     "where": "PlugIns/Share.appex"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "launch",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/IntentsExt.appex/IntentsExt"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/NotificationContent.appex/NotificationContent"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/Share.appex/Share"
+    },
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "nested",
+     "where": "PlugIns/Widget.appex/Widget"
+    }
+   ],
+   "id": "x27-ios_extensions-sim",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "amfi.sim-entitlements",
+    "plist.appex-display-name"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.appex-display-name"
+  },
+  {
+   "all_rules": [
+    "load.platform",
+    "plist.appex-display-name"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "com.apple.share-services extension without a non-empty CFBundleDisplayName: installd refuses the app (11.INIX-573, iOS 27.0 simulator)",
+     "rule": "plist.appex-display-name",
+     "severity": "install",
+     "where": "PlugIns/Share.appex"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "IOSExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/AppIntentsExt.appex/AppIntentsExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/IntentsExt.appex/IntentsExt"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/NotificationContent.appex/NotificationContent"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/NotificationService.appex/NotificationService"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/Share.appex/Share"
+    },
+    {
+     "detail": "built for ios, the target runs ['ios-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/Widget.appex/Widget"
+    }
+   ],
+   "id": "x27-ios_extensions-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform",
+    "plist.appex-display-name"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform, plist.appex-display-name"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-watch_companion-ios",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-watch_companion-watch",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-ui_probes-sim",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "amfi.sim-entitlements",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "simulator binary signed with restricted entitlements ['com.apple.security.application-groups', 'keychain-access-groups']: launchd_sim refuses to spawn it (11.INIX-573: 163 Security policy issue, iOS 26.0 and 27.0)",
+     "rule": "amfi.sim-entitlements",
+     "severity": "launch",
+     "where": "Probe"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Probe"
+    }
+   ],
+   "id": "x27-persist_net-sim",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "simulator spawn 163, Security policy issue",
+   "static_fail_rules": [
+    "amfi.sim-entitlements",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by amfi.sim-entitlements"
+  },
+  {
+   "all_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "CoreGraphicsProbe"
+    }
+   ],
+   "id": "x27-media_hw_probes-sim",
+   "match": true,
+   "observed": "exited",
+   "observed_detail": "launched, not alive after 3 s",
+   "static_fail_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by lifecycle.no-runloop"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-tvos_lab-sim",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "load.platform"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "built for tvos, the target runs ['tvos-simulator']",
+     "rule": "load.platform",
+     "severity": "install",
+     "where": "TVLab"
+    },
+    {
+     "detail": "built for tvos, the target runs ['tvos-simulator']",
+     "rule": "load.platform",
+     "severity": "nested",
+     "where": "PlugIns/TopShelf.appex/TopShelf"
+    }
+   ],
+   "id": "x27-tvos_lab-device",
+   "match": true,
+   "observed": "install-refused",
+   "observed_detail": "device build on a simulator",
+   "static_fail_rules": [
+    "load.platform"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.platform"
+  },
+  {
+   "all_rules": [
+    "load.dylib",
+    "load.symbol",
+    "metal.os"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "Library not loaded: /System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit (tried ['/System/Library/Frameworks/DiskImageKit.framework/Versions/A/DiskImageKit'])",
+     "rule": "load.dylib",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "2 symbol(s) not found in /System/Library/Frameworks/AppKit.framework/Versions/C/AppKit: ['_OBJC_CLASS_$_NSRefreshController', '_OBJC_CLASS_$_NSTextSelectionManager']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "1 symbol(s) not found in /System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI: ['_$s7SwiftUI12TupleContentVyxxQp_QPGAA8CommandsAARvzAaERzlMc']",
+     "rule": "load.symbol",
+     "severity": "launch",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "x27-macos_lab-mac",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "SIGABRT: DiskImageKit, built for macOS 27.0",
+   "static_fail_rules": [
+    "load.dylib",
+    "load.symbol"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by load.dylib"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-ui_probes-mac",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "amfi.no-profile",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "restricted entitlements ['com.apple.security.application-groups', 'keychain-access-groups'] and no embedded provisioning profile: AMFI -413 'No matching profile found' (11.INIX-573)",
+     "rule": "amfi.no-profile",
+     "severity": "launch",
+     "where": "Contents/MacOS/Probe"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Contents/MacOS/Probe"
+    }
+   ],
+   "id": "x27-persist_net-mac",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "SIGKILL, AMFI -413 No matching profile found",
+   "static_fail_rules": [
+    "amfi.no-profile",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by amfi.no-profile"
+  },
+  {
+   "all_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "Contents/MacOS/CoreGraphicsProbe"
+    }
+   ],
+   "id": "x27-media_hw_probes-mac",
+   "match": true,
+   "observed": "exited",
+   "observed_detail": "exit 0 at once",
+   "static_fail_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by lifecycle.no-runloop"
+  },
+  {
+   "all_rules": [],
+   "evidence": "run 41098822407 (11.INIX-573, PR #594) Xcode 27.0",
+   "findings": [],
+   "id": "x27-visionos_lab",
+   "match": true,
+   "observed": "not-run",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "not run: no visionOS simulator launches any app on these VMs, a stock app included (SurfBoard, 10.INIX-396): the host, not the app; static prediction only: static-clean []"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) ios-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-ioslab-26",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) tvos-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-tvlab-26",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) watchos-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-watchlab-26",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "sig.seal"
+   ],
+   "evidence": "docs/research/artifacts/inix-408-mac-results.json (macOS 26.0, Xcode 26.0) macos-native-lifecycle-api",
+   "findings": [
+    {
+     "detail": "the signature's CodeResources hash does not match the bundle's CodeResources (missing)",
+     "rule": "sig.seal",
+     "severity": "verify",
+     "where": "Contents/MacOS/MacLab"
+    },
+    {
+     "detail": "the signature's CodeResources hash does not match the bundle's CodeResources (missing)",
+     "rule": "sig.seal",
+     "severity": "verify",
+     "where": "Contents/Library/LoginItems/LabLoginItem.app/Contents/MacOS/LabLoginItem"
+    },
+    {
+     "detail": "the signature's CodeResources hash does not match the bundle's CodeResources (missing)",
+     "rule": "sig.seal",
+     "severity": "verify",
+     "where": "Contents/XPCServices/LabXPCService.xpc/Contents/MacOS/LabXPCService"
+    }
+   ],
+   "id": "a-maclab-26",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-warn",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/artifacts/inix-258-sim-results.json run 40652298765 ios27-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-ioslab-min27-27",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-258-ios27-runtime.md run 40657526030 (the failures of run 40652298765 were a harness bug, see documented) tvos27-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-tvlab-min27-27",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-258-ios27-runtime.md run 40657526030 (the failures of run 40652298765 were a harness bug, see documented) watchos27-sim-lifecycle-api",
+   "findings": [],
+   "id": "a-watchlab-27",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-537-corpus-builds.md run 40920561938 ios27-sim-multiapp-537",
+   "findings": [],
+   "id": "a-multiapp-27",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "metal.os"
+   ],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "findings": [
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "a-catalyst-adhoc-exec",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-warn",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "load.minos",
+    "metal.os",
+    "plist.minos"
+   ],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: LaunchServices -10825",
+   "findings": [
+    {
+     "detail": "LSMinimumSystemVersion 27.0 > host 26.5: LaunchServices refuses (-10825, 10.INIX-544)",
+     "rule": "plist.minos",
+     "severity": "launch",
+     "where": "."
+    },
+    {
+     "detail": "minos 27.0 > host 26.5",
+     "rule": "load.minos",
+     "severity": "launch",
+     "where": "Contents/MacOS/IOSLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "a-catalyst-adhoc-open",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "LaunchServices -10825",
+   "static_fail_rules": [
+    "load.minos",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.minos"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "findings": [],
+   "id": "a-catalyst-adhoc-min26-exec",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "findings": [],
+   "id": "a-catalyst-adhoc-min26-open",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "findings": [],
+   "id": "a-catalyst-adhoc-min26-idiom-mac-exec",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "findings": [],
+   "id": "a-catalyst-adhoc-min26-idiom-mac-open",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "metal.os"
+   ],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "findings": [
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "a-catalyst-devid-notarised-exec",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-warn",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "load.minos",
+    "metal.os",
+    "plist.minos"
+   ],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: LaunchServices -10825",
+   "findings": [
+    {
+     "detail": "LSMinimumSystemVersion 27.0 > host 26.5: LaunchServices refuses (-10825, 10.INIX-544)",
+     "rule": "plist.minos",
+     "severity": "launch",
+     "where": "."
+    },
+    {
+     "detail": "minos 27.0 > host 26.5",
+     "rule": "load.minos",
+     "severity": "launch",
+     "where": "Contents/MacOS/IOSLab"
+    },
+    {
+     "detail": "metallib built for OS 27, host 26.5",
+     "rule": "metal.os",
+     "severity": "resource",
+     "where": "Contents/Resources/default.metallib"
+    }
+   ],
+   "id": "a-catalyst-devid-notarised-open",
+   "match": true,
+   "observed": "launch-failed",
+   "observed_detail": "LaunchServices -10825",
+   "static_fail_rules": [
+    "load.minos",
+    "plist.minos"
+   ],
+   "verdict": "static-fail",
+   "why": "explained by plist.minos"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) direct exec, alive after 8 s",
+   "findings": [],
+   "id": "a-catalyst-devid-notarised-min26-exec",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [],
+   "evidence": "docs/research/inix-526-catalyst-app.md section 5 (macOS 26.5) open: alive",
+   "findings": [],
+   "id": "a-catalyst-devid-notarised-min26-open",
+   "match": true,
+   "observed": "launched",
+   "observed_detail": "",
+   "static_fail_rules": [],
+   "verdict": "static-clean",
+   "why": "no static fail, so no false positive (the launch is the evidence's, not this tool's)"
+  },
+  {
+   "all_rules": [
+    "amfi.store-profile",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): Apple Distribution certificate and its App Store profile",
+   "findings": [
+    {
+     "detail": "profile 'Dynacom iNIX Throwaway App Store' provisions no device (an App Store profile): a device install outside the App Store or TestFlight is refused",
+     "rule": "amfi.store-profile",
+     "severity": "verify",
+     "where": "ResApp"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "ResApp"
+    }
+   ],
+   "id": "prov-store-ios",
+   "match": true,
+   "observed": "not-run",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "not run: no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted; static prediction only: static-fail ['lifecycle.no-runloop']"
+  },
+  {
+   "all_rules": [
+    "amfi.profile",
+    "amfi.store-profile",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): re-signed with the Apple Development certificate, same App Store profile",
+   "findings": [
+    {
+     "detail": "signing certificate is not in the profile's DeveloperCertificates",
+     "rule": "amfi.profile",
+     "severity": "launch",
+     "where": "ResApp"
+    },
+    {
+     "detail": "profile 'Dynacom iNIX Throwaway App Store' provisions no device (an App Store profile): a device install outside the App Store or TestFlight is refused",
+     "rule": "amfi.store-profile",
+     "severity": "verify",
+     "where": "ResApp"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "ResApp"
+    }
+   ],
+   "id": "prov-devcert-ios",
+   "match": true,
+   "observed": "not-run",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "amfi.profile",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "not run: no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted; static prediction only: static-fail ['amfi.profile', 'lifecycle.no-runloop']"
+  },
+  {
+   "all_rules": [
+    "amfi.profile",
+    "amfi.store-profile",
+    "amfi.team",
+    "lifecycle.no-runloop"
+   ],
+   "evidence": "docs/research/inix-607-launch-static-2.md section 3 (scripts/launch-static/provisioned.sh): Apple Distribution certificate, entitlements naming another team",
+   "findings": [
+    {
+     "detail": "entitlement application-identifier is not granted by the profile",
+     "rule": "amfi.profile",
+     "severity": "launch",
+     "where": "ResApp"
+    },
+    {
+     "detail": "entitlement com.apple.developer.team-identifier is not granted by the profile",
+     "rule": "amfi.profile",
+     "severity": "launch",
+     "where": "ResApp"
+    },
+    {
+     "detail": "profile 'Dynacom iNIX Throwaway App Store' provisions no device (an App Store profile): a device install outside the App Store or TestFlight is refused",
+     "rule": "amfi.store-profile",
+     "severity": "verify",
+     "where": "ResApp"
+    },
+    {
+     "detail": "application-identifier ZZZZZZZZZZ.dev.inix.throwaway is not prefixed by the signing team EXAMPLE001",
+     "rule": "amfi.team",
+     "severity": "launch",
+     "where": "ResApp"
+    },
+    {
+     "detail": "team-identifier entitlement ZZZZZZZZZZ is not the signing team EXAMPLE001",
+     "rule": "amfi.team",
+     "severity": "launch",
+     "where": "ResApp"
+    },
+    {
+     "detail": "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits",
+     "rule": "lifecycle.no-runloop",
+     "severity": "exit",
+     "where": "ResApp"
+    }
+   ],
+   "id": "prov-wrongteam-ios",
+   "match": true,
+   "observed": "not-run",
+   "observed_detail": "",
+   "static_fail_rules": [
+    "amfi.profile",
+    "amfi.team",
+    "lifecycle.no-runloop"
+   ],
+   "verdict": "static-fail",
+   "why": "not run: no device run: the owner rule is simulators, not devices, and the team has no registered device (8.INIX-263), so no development profile exists; static prediction asserted; static prediction only: static-fail ['amfi.profile', 'amfi.team', 'lifecycle.no-runloop']"
+  }
+ ],
+ "schema": "inix-593-gate-v1",
+ "undetectable": [
+  "inix-396-visionos",
+  "inix-533-mesh",
+  "inix-533-argument-buffers",
+  "inix-429-swift-arm64e",
+  "inix-258-harness",
+  "inix-495-macos-uitest"
+ ]
+}

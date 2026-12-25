@@ -1,0 +1,1367 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-391",
+  "created_utc": "2026-10-22T07:00:10Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "1be568a1e6247cc789f1f927e636c93348a815aa",
+    "dirty": true
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "appletools-wide-fixtures",
+      "kind": "fixture",
+      "sha256": "d31830d09d088903498784d9b8398d6ccd1265bbaf545c96716facfce60b4d75",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/appletools-wide-fixtures (hash of path:sha256 lines, sorted)",
+        "retrieved_utc": "2026-10-22T07:00:10Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/selftest.py",
+        "-v"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T07:00:02Z",
+      "log_sha256": "6f505c7d6d6aed38cb0995012ff1a445324c099fb643e0a83fd5cb8a6fe40c19",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Options",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Options.xcdatamodeld",
+        "$TMP$TMPkdp2z5mp/Options.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T07:00:09Z",
+      "log_sha256": "5eb9816879ed3abd2c27b63be3a2203621a51deb055d075debbd2f22658b06da",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Structure",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Structure.xcdatamodeld",
+        "$TMP$TMPkdp2z5mp/Structure.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T07:00:09Z",
+      "log_sha256": "fcbf14715d63678159e51bb960b1a7c2daf37eee8c84842840302a977bd737c3",
+      "log_sanitised": true
+    },
+    {
+      "id": "momd-Types",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/appletools/coredata.py",
+        "compile",
+        "examples/appletools-wide-fixtures/Types.xcdatamodeld",
+        "$TMP$TMPkdp2z5mp/Types.momd"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T07:00:09Z",
+      "log_sha256": "f6071c3879b64652b21768f98fc82d15f0f5b6e71158589d1bbcbf3e2d6ef128",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "versioninfo-Options",
+      "path": "(generated) Options.runner.momd/VersionInfo.plist",
+      "sha256": "2c075cdaaa68defebce04aa07a37096bc5f45d1d5b073ef5a770b2d09b26e0b8"
+    },
+    {
+      "id": "versioninfo-Structure",
+      "path": "(generated) Structure.runner.momd/VersionInfo.plist",
+      "sha256": "6aca735ca8f5a5b73aa2531cb388ed3cd7f1c00d9b6e3c8179b9802d7cb455c7"
+    },
+    {
+      "id": "versioninfo-Types",
+      "path": "(generated) Types.runner.momd/VersionInfo.plist",
+      "sha256": "4a603c1b4ff293f18d80353b39776f9ec7c8190c2b63697646c5cd29b8ee034a"
+    }
+  ],
+  "oracles": [
+    {
+      "id": "apple-tools-oracle-vinfo",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39733787195",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E01.long.plist",
+          "sha256": "c34fcac3e047e4b11a31f0ce9eab58f09511596e1a72b6e00dfdfe9581670940"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E01.short.plist",
+          "sha256": "efb75fb7e6f5619c284b2ce55f459f5cd0de5b984717fc88cb77387e603ec609"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E02.long.plist",
+          "sha256": "70369cdb89a7c604a3c5c616b70647970760c6cd19cfa3acbbb02e69f5a3b5f7"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E02.short.plist",
+          "sha256": "8d604bce4e831c0fa2746cab096b6241eade71d928437b00148e7350ec737842"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E03.long.plist",
+          "sha256": "4048b4c3aba5835167535eeca98883c529c92c7305defaad29480508fbcb90ab"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E03.short.plist",
+          "sha256": "4048b4c3aba5835167535eeca98883c529c92c7305defaad29480508fbcb90ab"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E04.long.plist",
+          "sha256": "1fe3237fb85d329c41849ea014147ad35d91dc8219c990bd4c665a968bbbe9c1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E04.short.plist",
+          "sha256": "1fe3237fb85d329c41849ea014147ad35d91dc8219c990bd4c665a968bbbe9c1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E05.long.plist",
+          "sha256": "55160e68abcb54653e79dc91d420943b9e6c9b594df9105eda3266c65a2de54e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E05.short.plist",
+          "sha256": "55160e68abcb54653e79dc91d420943b9e6c9b594df9105eda3266c65a2de54e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E06.long.plist",
+          "sha256": "dd3361babfacb1e5b221a7d8ea21828cfac6b297b89d401e9f741fcbdc8b228c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E06.short.plist",
+          "sha256": "dd3361babfacb1e5b221a7d8ea21828cfac6b297b89d401e9f741fcbdc8b228c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E07.long.plist",
+          "sha256": "3d4fae5ce596e41fac106ae92706355ee5d590c237a7b8a1a2a4e89f16303557"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E07.short.plist",
+          "sha256": "3d4fae5ce596e41fac106ae92706355ee5d590c237a7b8a1a2a4e89f16303557"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E08.long.plist",
+          "sha256": "ab0a411ece9d4372a50f1b4289ba92ebc3987d66b3d1e60f256b220e4990b99c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E08.short.plist",
+          "sha256": "b9084f25518f23d7564d617ebf702e691344b570f13c6a630ed4a53881f4a842"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E09.long.plist",
+          "sha256": "b7e76bbee1539d071b7aaf99625aa92e2180e2cb8d0f857aade5f63ddbd2407d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E09.short.plist",
+          "sha256": "33088fc6d5b5d42acb9b3bd1c4476a2d78b64f44c96cb1bb440fbf55b692d4dc"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E10.long.plist",
+          "sha256": "7e898f997c10c8e3c440395fcfad6b81567b63413a4fcece2787888f10a6ec12"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E10.short.plist",
+          "sha256": "7e898f997c10c8e3c440395fcfad6b81567b63413a4fcece2787888f10a6ec12"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E11.long.plist",
+          "sha256": "f457f52d648669f2590bfe277902ad1b3190e0d16b38d5e16f95c4ca4122715f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E11.short.plist",
+          "sha256": "f457f52d648669f2590bfe277902ad1b3190e0d16b38d5e16f95c4ca4122715f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E12.long.plist",
+          "sha256": "985052dfeeb5dea0f1218018d5f5d4bddba990e45747be5047bf98e1c07248dd"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E12.short.plist",
+          "sha256": "985052dfeeb5dea0f1218018d5f5d4bddba990e45747be5047bf98e1c07248dd"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E13.long.plist",
+          "sha256": "71a59a8afcbeb209862dce33665955087ee11bb76b92592911b8ab0cc6250280"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E13.short.plist",
+          "sha256": "71a59a8afcbeb209862dce33665955087ee11bb76b92592911b8ab0cc6250280"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E14.long.plist",
+          "sha256": "b29d93b1200aac4b48c6e2aa9cf79c4c469a2a42fa419ee4b66709dc1d1b8ee5"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E14.short.plist",
+          "sha256": "52690870f5bff74ba92c14477d04e886443e660154704a0dc226c0c08afb7492"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E16.long.plist",
+          "sha256": "c13477492049bfcbc3c5f0466d7fe9dc127a0536adf8d923325a1cbc9f28697d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E16.short.plist",
+          "sha256": "f35965c824c6c9fee5789556cd075e1b16e5346384f2403c6442b5a9d34d79d6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E18.long.plist",
+          "sha256": "7fa165077f941436c0291cab73c11e87dc26716e735e66560e576ba53cd8b05e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E18.short.plist",
+          "sha256": "408ad2f56e5fc51cbc2270d81f7519704f0e90aeea70a54bd77001cae82b552d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E20.long.plist",
+          "sha256": "b72f7ef24f59fbae430ddb1e0e2f784e135d4634b8a67d4d8abcd41a85357f70"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E20.short.plist",
+          "sha256": "8832fd964bcbec476aa01dafa8e1d9c652b7279ebcf68a2b4e879a94bfa0372f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E24.long.plist",
+          "sha256": "56219a04b047c37b41249154251d3da9cce773a0590830d40ac9d4e5e806ead4"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E24.short.plist",
+          "sha256": "26abdfbb50c5af927a6125547c4a92db88ee8bba25c94030b8007429eadf71a8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E30.long.plist",
+          "sha256": "8503f90f3f7f1b98513dbebb1b12b658985184cfbf5a82eba54420a8f56bba54"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/E30.short.plist",
+          "sha256": "96c91d80b54f4cc85914374631fd5bdd1c069b648585dfea7a4835034327e22a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N00.long.plist",
+          "sha256": "966d6ac32d2ceb6d8413cb7240124ee395f0bbb1dd3811d9f115ec5ce5d31503"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N00.short.plist",
+          "sha256": "03902636a2e896cf38c11d6e64ce83bf7df4bb758e2930c273bf662b6d605e25"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N01.long.plist",
+          "sha256": "ca5098e59e35653bdf1abb60a2613ab6cfbf3d3a7cdd0c88998c9e2e221f55f7"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N01.short.plist",
+          "sha256": "d272bfadddf27b7651c9f5589f34a9f6152cf5717ada3ac0cddfbd7cd6b4fec7"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N02.long.plist",
+          "sha256": "803842b17b7ada9326f896165c17f1c9ff6c26520dec9653383c0c26c38a2712"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N02.short.plist",
+          "sha256": "803842b17b7ada9326f896165c17f1c9ff6c26520dec9653383c0c26c38a2712"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N03.long.plist",
+          "sha256": "b20377fd8abf558c14fc682ea112ffd1806e7e0cc0760a139742d3d0aad1b7b2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N03.short.plist",
+          "sha256": "b20377fd8abf558c14fc682ea112ffd1806e7e0cc0760a139742d3d0aad1b7b2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N04.long.plist",
+          "sha256": "686847cb3f89f15d52c10e990a5912ad230e9e95b583092a726d54cb1eccb978"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N04.short.plist",
+          "sha256": "686847cb3f89f15d52c10e990a5912ad230e9e95b583092a726d54cb1eccb978"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N05.long.plist",
+          "sha256": "37132e94965bab065c7bfcd66f77d9c3918d3e1bd61b359849b812cbde79937d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N05.short.plist",
+          "sha256": "37132e94965bab065c7bfcd66f77d9c3918d3e1bd61b359849b812cbde79937d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N06.long.plist",
+          "sha256": "13302b74017a967e39f717daafcfd3a15ca40383a55c982b8866c332868e45f8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N06.short.plist",
+          "sha256": "6fe808fedc16454ff75ad75e3fc2cf82d27b799984e94ce49a954395ba2db310"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N07.long.plist",
+          "sha256": "c2266d282c56e53b7c9c34e5dc7094961f238db139fca2a602ae5dc91f6c9125"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N07.short.plist",
+          "sha256": "915e714b685ad7d4d3b1865c04cc8f55379d229fe753b27a543ac0e1dde22e45"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N08.long.plist",
+          "sha256": "65afce030fe0897682223ae8df86622004d3ef008324ff40fc33ba9b5469078b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N08.short.plist",
+          "sha256": "65ea06cff691faffb76a0790b13bb070ec399f126848a161b406a6717d2b4d98"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N09.long.plist",
+          "sha256": "a2871199021fc7ffe0b8981d77be0eb343dd4296a7e22f58c71302e3bc338c64"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N09.short.plist",
+          "sha256": "cebada127c0185eb170301059538fd6efec0eaa66ed17f59231731f86ac64bea"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N10.long.plist",
+          "sha256": "9c0c4a31c4f72db1ea3ef2dc55ac6055ce71671dd672b0e94f34250a68d1882e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N10.short.plist",
+          "sha256": "9c0c4a31c4f72db1ea3ef2dc55ac6055ce71671dd672b0e94f34250a68d1882e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N11.long.plist",
+          "sha256": "bf2c99249caee3b4b424a211840d96efaa418cbb7ccc6eb6c1b09a3837c41ba8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N11.short.plist",
+          "sha256": "bf2c99249caee3b4b424a211840d96efaa418cbb7ccc6eb6c1b09a3837c41ba8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N12.long.plist",
+          "sha256": "8753f1776fe971b5f6feafab8e5678ba29afc795191f890356c550085bcab3aa"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N12.short.plist",
+          "sha256": "df06bd5908c5f243113e0f8996246d3fc3bd2afcb28527ae74190a741dfadb77"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N13.long.plist",
+          "sha256": "e5843db69cc6c4c2b461a696f6dde49f982d3f2b347ccb58018733d00691ca21"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N13.short.plist",
+          "sha256": "ea32a42ee3556505294e6f814f78a444f8688655a07f7f762cdcceeb2c956ed8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N14.long.plist",
+          "sha256": "412310828bb5fea82679b2b2839cf0f496f81d332720ecf830deedc77b13c693"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N14.short.plist",
+          "sha256": "9b87250151d902b0ce543790cc58d0bae839c302f02ca3319f82d78347e59da6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N15.long.plist",
+          "sha256": "d49dcce8375e80bb096240745caa7878c53fba581141a2e7dd634d16ddd855a1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N15.short.plist",
+          "sha256": "206250f2a2041964895505a615b0e66a01e55453ed263aea11e18f7944ef839d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N16.long.plist",
+          "sha256": "b7360ced779796ef62e56da31c607a2564567a116954965f97f992ce448387fa"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N16.short.plist",
+          "sha256": "fd387f01cba5b984c8d7ac77f60e4a387d56ec17b25e10219d9a54e54e51fe38"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N17.long.plist",
+          "sha256": "b63ac7b6ef0d1e4c2d8d04517bc9d8b53121220bee4bb5af7d002c56d0cd1c3c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N17.short.plist",
+          "sha256": "f21031077f30f8bca41da35b0787eb4d35643539c86d2c3756919ad98043074f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N18.long.plist",
+          "sha256": "faa9b2a62310252c27ab7e775f01048a819dd2af62bdd033a3863a1055f2af0a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N18.short.plist",
+          "sha256": "b33edc7003bb0030f99aa5e811d37670b1ef48c0cbdbe6d8487a2b08be5e66ff"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N19.long.plist",
+          "sha256": "f70c276eab40da62ed6d7887f39884c2cd0e636169263ac489b7fe9f3cb9930c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N19.short.plist",
+          "sha256": "f70c276eab40da62ed6d7887f39884c2cd0e636169263ac489b7fe9f3cb9930c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N20.long.plist",
+          "sha256": "3b54b41ca73f997c406de03fd0ed085c9071e55d8554450b753a95d46d369fb0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N20.short.plist",
+          "sha256": "6e3ccf6bc3d08cf839f811c11711e53528136dbe6a0078411521bdf4ea59e7b6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N21.long.plist",
+          "sha256": "7300b47c85c19d59947c4d6771acaf5b3d78b286f58096136da20495a90faa0c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N21.short.plist",
+          "sha256": "9f4279592b9cc7a0f02ffd5de8cfbb0fdee83b41057c7879e92296cc50e5ce37"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N22.long.plist",
+          "sha256": "072bf993498a6c9735344b4433ca3721635879e9c5dbdde9ed416006e74d77bd"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N22.short.plist",
+          "sha256": "c7a909f0313534a867d9ccd358f812fdd91293da00a33205b9a7ef9032032008"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N23.long.plist",
+          "sha256": "047e33afd2f012cca607c838fa43c9d33a5ffdcb36e0df013372386efbd2318d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N23.short.plist",
+          "sha256": "047e33afd2f012cca607c838fa43c9d33a5ffdcb36e0df013372386efbd2318d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N24.long.plist",
+          "sha256": "739d24a746230d08f9fed98d714394c6e9c8549e3251fc6edfbcdeb227701d2c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N24.short.plist",
+          "sha256": "739d24a746230d08f9fed98d714394c6e9c8549e3251fc6edfbcdeb227701d2c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N25.long.plist",
+          "sha256": "5b93640a74045868f54bf093faa9badd5025e8b85550322164ca94729240a2b2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N25.short.plist",
+          "sha256": "5b93640a74045868f54bf093faa9badd5025e8b85550322164ca94729240a2b2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N26.long.plist",
+          "sha256": "f825fe6358c2b0bbe944558f5c9cc558b87cb95b7c03693caa26de5739b2843c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N26.short.plist",
+          "sha256": "f825fe6358c2b0bbe944558f5c9cc558b87cb95b7c03693caa26de5739b2843c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N27.long.plist",
+          "sha256": "2140c09313220035de67d33dd95dec7a51118f22c4b1efd870b3e6baf437b439"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N27.short.plist",
+          "sha256": "2140c09313220035de67d33dd95dec7a51118f22c4b1efd870b3e6baf437b439"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N28.long.plist",
+          "sha256": "d0b2305ea6b03ae82491c0eeeb7655042d3a40f49a34bb64328808d2075a5f12"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N28.short.plist",
+          "sha256": "d0b2305ea6b03ae82491c0eeeb7655042d3a40f49a34bb64328808d2075a5f12"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N29.long.plist",
+          "sha256": "11aa30d8ce811c8948eb22be3cd3eee8c3f0f6a0a3842607241ed557c074644e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N29.short.plist",
+          "sha256": "11aa30d8ce811c8948eb22be3cd3eee8c3f0f6a0a3842607241ed557c074644e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N30.long.plist",
+          "sha256": "f0dd264160c60936ab4328870d9012278576605fb008490994d5628d01923e4d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N30.short.plist",
+          "sha256": "f0dd264160c60936ab4328870d9012278576605fb008490994d5628d01923e4d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N31.long.plist",
+          "sha256": "119368b0556979fb2e2b3cffa355804f41e1b73fe65ffae9ccf18051ec5ef49c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N31.short.plist",
+          "sha256": "119368b0556979fb2e2b3cffa355804f41e1b73fe65ffae9ccf18051ec5ef49c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N32.long.plist",
+          "sha256": "ba5d6a5f307999d58bfb3d9828df62e2fe8181b6decb6219666abc09e69b6e7a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N32.short.plist",
+          "sha256": "ba5d6a5f307999d58bfb3d9828df62e2fe8181b6decb6219666abc09e69b6e7a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N33.long.plist",
+          "sha256": "cf0488611f8cfc256fd2a9eec7521bb660928f1ced4da4775dba97178c0239c0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N33.short.plist",
+          "sha256": "cf0488611f8cfc256fd2a9eec7521bb660928f1ced4da4775dba97178c0239c0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N34.long.plist",
+          "sha256": "06c385eac8551a23c7d15a086ee98e934b3e52d65b72f8fc8a16e3175d7d5edf"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N34.short.plist",
+          "sha256": "06c385eac8551a23c7d15a086ee98e934b3e52d65b72f8fc8a16e3175d7d5edf"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N35.long.plist",
+          "sha256": "84319597e72710356128ff67877d84137c0203b64626f0edf2d582e23e9a24c8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N35.short.plist",
+          "sha256": "84319597e72710356128ff67877d84137c0203b64626f0edf2d582e23e9a24c8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N36.long.plist",
+          "sha256": "472c1962bf52c087a97e81fdf13387f1f450ee4f58b3fbe6ef4e499314dd2606"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N36.short.plist",
+          "sha256": "472c1962bf52c087a97e81fdf13387f1f450ee4f58b3fbe6ef4e499314dd2606"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N37.long.plist",
+          "sha256": "23f3035ce380e601fd9f7d26ce1d18b7333f0e4741ffb6de8f68bcaa87202eba"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/N37.short.plist",
+          "sha256": "23f3035ce380e601fd9f7d26ce1d18b7333f0e4741ffb6de8f68bcaa87202eba"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V01.long.plist",
+          "sha256": "04ddd15bdb63b9a00d1558f22ac888e59b1a96f8294ae6fe1f3f851ff8655159"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V01.short.plist",
+          "sha256": "04ddd15bdb63b9a00d1558f22ac888e59b1a96f8294ae6fe1f3f851ff8655159"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V02.long.plist",
+          "sha256": "323aa1d02f8ebdd5ff3cc5aa3d167dab5b09fee93b21965498b0c0a330976197"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V02.short.plist",
+          "sha256": "a04691e1326255ff4b4f1ed6e4394b368fb48827ef273965257ba5ab8b1250fa"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V03.long.plist",
+          "sha256": "62d862dc5d4ec500f71265b3ed161dc46b545ac756e6216e6ec8cc24ff5320a5"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V03.short.plist",
+          "sha256": "25a43daed8da0d73dfffab936c850ca8c29bdf9b7801a4c505bc9d704d282f9d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V04.long.plist",
+          "sha256": "53321cb291db0700d6c447be9087ac876d72bf1aaf8711415e1bcd916f369ec5"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V04.short.plist",
+          "sha256": "d325f9c48674b6b10ff2c55abea40a2ea10d71b63560afcb6fa291ef6e0c2872"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V05.long.plist",
+          "sha256": "44fcc6f528532e4d0c41924e50822b685d1e748c8e851f76b24d49a360aa792e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V05.short.plist",
+          "sha256": "44fcc6f528532e4d0c41924e50822b685d1e748c8e851f76b24d49a360aa792e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V06.long.plist",
+          "sha256": "f9214c98d419cf9a53492af6b04b43c7a5cbfd413f9feff16002e56a7d50a9f6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V06.short.plist",
+          "sha256": "f9214c98d419cf9a53492af6b04b43c7a5cbfd413f9feff16002e56a7d50a9f6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V07.long.plist",
+          "sha256": "af1a6fd0f788024c62e4932db069c3a65a4441a6f72d18d92f851e8775e10513"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V07.short.plist",
+          "sha256": "af1a6fd0f788024c62e4932db069c3a65a4441a6f72d18d92f851e8775e10513"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V08.long.plist",
+          "sha256": "e5219c08328d377672252e321f48159f31c717c6c1c21b2f61ecc14911352253"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V08.short.plist",
+          "sha256": "2ba999b94a9382e8d1f4b1dd1d5949dab27264b7e8bf5d7df995c476793d7c95"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V09.long.plist",
+          "sha256": "daaf39db70d5633e7fd325c7d78833975c7008d5c2813386d5ad57565448a72e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V09.short.plist",
+          "sha256": "daaf39db70d5633e7fd325c7d78833975c7008d5c2813386d5ad57565448a72e"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V10.long.plist",
+          "sha256": "55a381425550012a400a3f65866a767b42f2b2c4e47841fec077234228e92a48"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V10.short.plist",
+          "sha256": "55a381425550012a400a3f65866a767b42f2b2c4e47841fec077234228e92a48"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V11.long.plist",
+          "sha256": "bb71ea25f6e36d373939266b6e1e26335c052288e8d1ea8a41f297911f978525"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V11.short.plist",
+          "sha256": "533f6e93cb910ddd3e6e0c117bb5e40e525290db930afda897b5285dce1fffdf"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V12.long.plist",
+          "sha256": "d80f8c8726f393c61484f65ca7abd31ba341d0e809b5d2e4510e217020c8cd50"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V12.short.plist",
+          "sha256": "d80f8c8726f393c61484f65ca7abd31ba341d0e809b5d2e4510e217020c8cd50"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V13.long.plist",
+          "sha256": "9fc229fe643025c9ceec0d8dff2def17feac99a1c13982abd823caa4bc205fc2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V13.short.plist",
+          "sha256": "9fc229fe643025c9ceec0d8dff2def17feac99a1c13982abd823caa4bc205fc2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V14.long.plist",
+          "sha256": "9158cb61aaf72ac4f92a9ffc34177bc2251aff0a3c42c378fbcfc954ab10d12d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V14.short.plist",
+          "sha256": "9158cb61aaf72ac4f92a9ffc34177bc2251aff0a3c42c378fbcfc954ab10d12d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V15.long.plist",
+          "sha256": "0cf043989868285d2cbb6ca824a6ad522c5d597d5ddbe43f1973f7ce408ebce8"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V15.short.plist",
+          "sha256": "18682a487e8647d94d7c7a8d2a12e713d9c25fba423c7b38ed2e26d23ef66edb"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V16.long.plist",
+          "sha256": "9ddf2d4e1be1cb505c4e9bda0d8c822f30659cb148a448905691909198de8eeb"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V16.short.plist",
+          "sha256": "9ddf2d4e1be1cb505c4e9bda0d8c822f30659cb148a448905691909198de8eeb"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V17.long.plist",
+          "sha256": "2eab8d61332b46f187dd2dd2055aa39b2c84531b4e2f4efa6394af85c8b15d7b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V17.short.plist",
+          "sha256": "9be0906fb0a0ad90d48721c26a3ec1325f08743b25803408aa4fa1e4cb9ccd0f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V18.long.plist",
+          "sha256": "943da6177f5ea3f9964bb79bdb61ff73f97536516605df4e663057c8d054d343"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V18.short.plist",
+          "sha256": "943da6177f5ea3f9964bb79bdb61ff73f97536516605df4e663057c8d054d343"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V19.long.plist",
+          "sha256": "819dcff7be78da9982880ac19d9c87ff573093cf59900a8bccaa4a6984d46b47"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V19.short.plist",
+          "sha256": "819dcff7be78da9982880ac19d9c87ff573093cf59900a8bccaa4a6984d46b47"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V20.long.plist",
+          "sha256": "1e3d09a147c54d17e965231b975d020def493e1d5b8fba25aae6d1b8a79ae895"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/V20.short.plist",
+          "sha256": "1e3d09a147c54d17e965231b975d020def493e1d5b8fba25aae6d1b8a79ae895"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W00.long.plist",
+          "sha256": "e35a992223fb155a6e7222ed926829ef26ade015854b9c85f7db1a6a6c33405f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W00.short.plist",
+          "sha256": "e35a992223fb155a6e7222ed926829ef26ade015854b9c85f7db1a6a6c33405f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W01.long.plist",
+          "sha256": "e44eb558f7cc0705811e6f8428a547dafe13e41b15903540116f5315216c7963"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W01.short.plist",
+          "sha256": "e44eb558f7cc0705811e6f8428a547dafe13e41b15903540116f5315216c7963"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W02.long.plist",
+          "sha256": "06238b3fccf737db2a928d25cc41659bc1ad73d5af39a6b12eac2099b2d0ea8b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W02.short.plist",
+          "sha256": "06238b3fccf737db2a928d25cc41659bc1ad73d5af39a6b12eac2099b2d0ea8b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W03.long.plist",
+          "sha256": "fc661731ae2cd06734c9d21bea0af3ed215cff6f016c2356e159a45b59c5b5db"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W03.short.plist",
+          "sha256": "3a6a81e8073b8d084e3761dea11c7615984675bd1e235b3230d08ed4e0e3ab78"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W04.long.plist",
+          "sha256": "a861564f1e23cc5e221c7800181248f1335da02ae8999cf9c98765a2a8868245"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W04.short.plist",
+          "sha256": "91e08c717fdb1a2b55c9a7ca66364083382f4cac02df0b2dd491f3e77c4686ce"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W05.long.plist",
+          "sha256": "eb4e7bc87be30c8c14ae1b4b43c554d2d253a65f3f67750331992aaf6b7a7262"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W05.short.plist",
+          "sha256": "b3598fc1e835c6e12fabee41dd8064f4de3e5f86ba3399240d82dbdfd848d207"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W06.long.plist",
+          "sha256": "5d6418b16f41b2cc67c6fbf6e62ebfeea2cf2e0d602ed320dbb71efcc8dbcc5f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W06.short.plist",
+          "sha256": "9d509864cc1f25bc4679ba44dd903e99f9d1bc4f86b14a53afdc1455ccbac5ec"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W07.long.plist",
+          "sha256": "7aefa3e34a604d810a4fe1b2dac2fadabfe43425fb22ae996fcb7d7b45adf707"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W07.short.plist",
+          "sha256": "4db48b2f53b58cff78b52ad3af4b7c7b1b15f09193fb62202bc323b3b9456ba1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W08.long.plist",
+          "sha256": "5fd13ad9859de195caf4b9d646d3d9b6765a61ca86b7127dc47241635c41d263"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W08.short.plist",
+          "sha256": "82cf1534f51f049554f1b46adb23be70d2f3d1926032ada46685956532cb9729"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W09.long.plist",
+          "sha256": "257b82d0db47527fcbee3e7bcc0e33fb1d76606ba1ce404f01512c8daeaea42d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W09.short.plist",
+          "sha256": "689ef364bbc5b0c5f8e756d7635ad16b42923083c599c6764d6d57a3c374eefd"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W10.long.plist",
+          "sha256": "68a6142ad941bb22232908eaf8d2501d9eb308290849f2b57ef7d66e4429c4cd"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W10.short.plist",
+          "sha256": "74887b78ae59c93d158e656524c61d539565e93ab655ac724c0a675bdada6960"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W11.long.plist",
+          "sha256": "51876c0724d17b91c3a3e683a55bc12c2348ced04261e53f1ea72ed688fb58e0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/vinfo-oracle/W11.short.plist",
+          "sha256": "b2b4136187e522d0d2f1da18d034030876a3181389cf026021415fd4a6741608"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E01.omo",
+          "sha256": "1eae3b7ffb5df8fb2a17f785f7103cdcfcae54a617df8e81c01a7fd556049284"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E02.omo",
+          "sha256": "e705a921b1a154066221117f9f6b75f0ec710c1f727ff0cac3044c0555c66195"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E03.omo",
+          "sha256": "88e607317b80bfe4957d2049dd22d1e99fb6d067cf12d89cdc32ae318c1dd585"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E04.omo",
+          "sha256": "40d988a5eb9934879bf13874be156805b89ac08afe46532d4f80bca4eecd52b0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E05.omo",
+          "sha256": "611f7e3e307d7546ec7a3918628aca9c959cf021399c356627283759988d8a09"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E06.omo",
+          "sha256": "b65e61a8279eed896ca171478c7c1b3408214dd5b2f0593d18029e158c19c720"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E07.omo",
+          "sha256": "157e4248ba744c8cdd03409c93ceaef5ef3ee4d5773526889c302f780122b222"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E08.omo",
+          "sha256": "6ded551be9a2d54a263c57de49cd1401b35db8f7faf4e38b6cef83fabe7ede8b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E09.omo",
+          "sha256": "7c228b93e7f67e023a2d1b4525dd20fe362d622efdbf97fe6d83e5fb63c4a4f2"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E10.omo",
+          "sha256": "1dc005c64d6fc86f724da4b8ba367cbf988264c86fdb023617d68c97da189341"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E11.omo",
+          "sha256": "d256c6f6783fb659a15bd9d82287abe371ec9622769161491c9e4ac95dcadca0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E12.omo",
+          "sha256": "0c0a4c478dab9c9e8931fb784b4dc96e2b88c3635239d628250c505bdcf18db6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E13.omo",
+          "sha256": "de714b9014db20bc4199f562e25f8cc3cef5cecbde2987322ad2ebffabf19024"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E14.omo",
+          "sha256": "d114942774e1aec7593d4b44963a0c64da7fb200b4698466992277af09f10721"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E16.omo",
+          "sha256": "f3b50746b7cbfb227c1f0dea68c502e9ecaae5d5e835fdca252e9821e139617c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E18.omo",
+          "sha256": "701b1e561460e52249cc300d49921e78b9209bc3bddf80a880f897f69cb37d5b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E20.omo",
+          "sha256": "20c4bd56ab2f6be569c00f9d4bf8157a45afdd11752b8ca2b55fecf01e5d4d5d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E24.omo",
+          "sha256": "fe9fe944a9cd61b0d8d289114637b92a9f37190b0cd411876803a92effa7441f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/E30.omo",
+          "sha256": "2c2efeafa3b30279438216e30a430fbfad6011885efc8874952e98f59a95e1df"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N00.omo",
+          "sha256": "c181c079e272674cddee2d83fde03e360806bc598a0699d1221897081bcfe43c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N01.omo",
+          "sha256": "abb1ab003f116b403d7979c0a839b96bdf6195aca45319057ac9bf0c04d6ada7"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N02.omo",
+          "sha256": "88c5fdbe6527484a7e79ead86d57fbc09fd310a10d0de15923b230ad6c91debb"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N03.omo",
+          "sha256": "f2cbd7a18ecd522ec8d85684067917f1f8af0a3a04d4faafc4ef0a065ffc8fce"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N04.omo",
+          "sha256": "3bfa1ff595ab03afa8f968c46c220e67c41f4a3bbc27c315e5a026730e7c93b0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N05.omo",
+          "sha256": "209fa723cc2c6356860ab1896817d2e5c10b5cd4bc3f099ffc6321d494b638bc"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N06.omo",
+          "sha256": "055820099593e24dc11e165083bac6cfd391bed804b99494af7df106e7d2cb11"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N07.omo",
+          "sha256": "c68a64e07f5e96eacd802bd804d993867654bea29d431ee7ed3a411b77499d7f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N08.omo",
+          "sha256": "58cb3599f7c2000e8a1428f72d5b96374d49d59dda95070e7f17482c788ade4a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N09.omo",
+          "sha256": "7011f0b101c1ddfb1f8daf3c2a6923dc9785b1617ccdce30465cd9dda14f5948"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N10.omo",
+          "sha256": "d8c3d7b5b9c4e39339dfacebbe5f635c06f7915fd821e22fd91db8a95d1cc4d0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N11.omo",
+          "sha256": "5da851d93a049b3b1a3dfedee8232d0673f23c62473e3c16ff92153ac8d6553c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N12.omo",
+          "sha256": "01d1d5ea8e716434fbcd4f61fb82b8e9fe2b82933ff15ad02fb56db317551678"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N13.omo",
+          "sha256": "46849a801b980f760205cfd7d78e758d152e62ea625d796884965e66be4fd69c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N14.omo",
+          "sha256": "5b19f1e57f287d24ee1c00d83e223687983cb7ca633a639501fdc02953a6ce7b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N15.omo",
+          "sha256": "67b50e881772e5cdd93f189393be3c9d440379d8a4d1b21fcdb1c9f1765fb912"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N16.omo",
+          "sha256": "f0786dccf23400079afaf6c17e7f30d8acce3a2aa24fe9a27b275e7d7f64827c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N17.omo",
+          "sha256": "fae3264e2bb1f333d770948be7942f09af1fce7d76b19fb38111a1e52a8ad12f"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N18.omo",
+          "sha256": "475444a845e01bd0e130f8cbce19f71496dd7674d0a121f0cf7e3a770816b827"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N19.omo",
+          "sha256": "cc271b7db70a488362b721cde57553167fca0848bc038ce0bc4034e25bb693ee"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N20.omo",
+          "sha256": "130e6f0cf9cf239c9b1890ed37752baf80833de2530eb643d2e0053c8ad75c56"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N21.omo",
+          "sha256": "017a5219d71f03c404b68e8e8a98ba59d39dde6a5afe1f33fe10a7d07d8356c0"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N22.omo",
+          "sha256": "e151c236f964df0bf43f3c685d85ddfe501cfb6059c95669036c5a4399490264"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N23.omo",
+          "sha256": "76e52745c170a4d49da032edea481657deb30bece7053013bc5b81bb4d5497eb"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N24.omo",
+          "sha256": "28e1210cfd77b148f4d92b0f29b8e9ad0efa8ce435d42f8c5e62b4957742c530"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N25.omo",
+          "sha256": "6d0675e7adf40304ccbfbf901f60f75db44468152f7a0bdf7754246d9c420eb9"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N26.omo",
+          "sha256": "d47405b60bd347db12f369a1814d90bb40148406fc7dd52ca25d49cf3391901d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N27.omo",
+          "sha256": "e78329b96e84eb325a8883e59e840007f7fb774bb0592b1bec1163df2289a1ac"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N28.omo",
+          "sha256": "46466b7d2bd19e3433ae31ed6cc2dca4322aeab6e233e58530655197f1ccfacf"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N29.omo",
+          "sha256": "0f10b4e573f50a703504ae2514e41a537c718f4d43ae8a70c5749ebf4acbce6a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N30.omo",
+          "sha256": "0c38079a6dd360eb2ccd26e56b4e297d95e5c208bd94a3275916909b7beec45c"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N31.omo",
+          "sha256": "ad668b73e6b184b3d5ce663a3b397100d61edc956a9403190be5db4f0ce18264"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N32.omo",
+          "sha256": "0232f291023abed87dc832354515ec287d398fcfd5c418b764cc8d584fa620df"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N33.omo",
+          "sha256": "45dff0e97879d3e122076b646f6eebfaacf4e79640309ece7e66b992bb8c8de6"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N34.omo",
+          "sha256": "672a3228418802c64dafc561158e6f91d03918096b32072bff4621c59d58183b"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N35.omo",
+          "sha256": "5110f51ae5ebbc2ba2d71e36cf9817aa9ed7b7509e3b6486d49ada5fcffaa96d"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N36.omo",
+          "sha256": "af98ebd2e12835c83caef06fb4a3d25758df6bbc0c0fd4e8bf62f70a0ca127de"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/N37.omo",
+          "sha256": "0784ac45fd55a79d811625d4c610b1549250d62fa2d8cbb0cc1a51caa7750f17"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V01.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V02.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V03.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V04.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V05.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V06.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V07.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V08.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V09.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V10.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V11.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V12.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V13.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V14.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V15.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V16.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V17.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V18.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V19.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/V20.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W00.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W01.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W02.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W03.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W04.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W05.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W06.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W07.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W08.omo",
+          "sha256": "5476fbc740e6f0f504c04e393c9977a563eee25359a7321209d8b0cfe46dbd3a"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W09.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W10.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/omo-oracle/W11.omo",
+          "sha256": "c97c4e4355d55abcb75566312d4a10d07ee79a08a3e4d3f226bdb3386232a2b1"
+        }
+      ]
+    },
+    {
+      "id": "apple-tools-oracle-dictlab",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39733795483",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "examples/appletools-wide-fixtures/dictorder-oracle.txt",
+          "sha256": "1b20f22b9829f98a2558b57f88fc8a414e96bfd8ba5e86ea22cc6b32e7d63d61"
+        },
+        {
+          "path": "examples/appletools-wide-fixtures/hashprint-oracle.txt",
+          "sha256": "611e266da2dc6803ff1b908889affd1f3463e0bbda61f7bc2d931d5dc1b483bb"
+        }
+      ]
+    },
+    {
+      "id": "apple-tools-oracle-taglab",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39733804641",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "examples/appletools-wide-fixtures/taglab-oracle.txt",
+          "sha256": "9d1d77afaf12e892641b31728efe6e8eea90073d839bb9c4c36d1ca27eae8dae"
+        }
+      ]
+    },
+    {
+      "id": "apple-tools-oracle-coredata",
+      "role": "reference-only",
+      "run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39733813573",
+      "workflow": ".github/workflows/apple-tools-oracle.yml",
+      "runner": "mac-vm-apple",
+      "xcode": {
+        "version": "26.0",
+        "build": "17A324"
+      },
+      "tools": [
+        {
+          "name": "momc",
+          "version": "CDMCompilerToolVersion 24299"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "docs/research/artifacts/inix-127/oracle/logs/hashlab.txt",
+          "sha256": "f719ad946040207f08ba0cea4f7f979eb1b34e0b589af5de40a37445d21aaab2"
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest"
+      ],
+      "output_ids": [
+        "versioninfo-Options"
+      ]
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no shader or code is compiled in this row"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no linking"
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "selftest",
+        "momd-Options",
+        "momd-Structure",
+        "momd-Types"
+      ],
+      "output_ids": [
+        "versioninfo-Options",
+        "versioninfo-Structure",
+        "versioninfo-Types"
+      ]
+    },
+    "packaging": {
+      "status": "not_run",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no .app assembled"
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "resources are not signed on their own"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "VersionInfo.plist is read by Xcode and by tools, not by the app at run time; the Linux-built .mom files themselves were loaded on the macOS VM in 4.INIX-127. Not re-run here."
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-property-hash-fields",
+      "stage": "resource_processing",
+      "description": "Changing any field the hash reads (name, type, optional, transient, modifier, external storage, preservation, destination, inverse, counts, order) changes the property hash",
+      "command_id": "selftest",
+      "expected_failure": "test_property_hash_depends_on_every_field",
+      "result": "pass"
+    },
+    {
+      "id": "neg-unorderable-names",
+      "stage": "resource_processing",
+      "description": "A non-ASCII name, more than 390 keys in a dictionary and a current version that does not exist are rejected",
+      "command_id": "selftest",
+      "expected_failure": "test_version_info_rejects_what_it_cannot_order",
+      "result": "pass"
+    },
+    {
+      "id": "neg-known-entity-order-misses",
+      "stage": "resource_processing",
+      "description": "The two model sets whose entity order is not reproduced are pinned as differing from momc, not hidden",
+      "command_id": "selftest",
+      "expected_failure": "test_version_info_for_generated_model_sets",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "partial",
+    "statement": "The property version hash is recovered from the disassembly of CoreData (all 111 hashes of the hash lab match), and the entity hash formula is completed (multi-property uniqueness constraints). VersionInfo.plist is byte equal to momc for the four oracle models and for 87 of 89 generated model sets in two source paths each; the two misses are the entity order of sets with 10 and 24 entities. The hashes are written into inferred mapping models; mapc itself is unchanged (4.INIX-392). The .omo file is not written (89 oracle files are committed for it). Follow-up: 4.INIX-402."
+  }
+}

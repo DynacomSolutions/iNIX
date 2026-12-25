@@ -1,0 +1,11 @@
+# Pinned sources of the native TextureConverter stand-in (4.INIX-545, 545b). Fetched by fetch.sh into a scratch directory (never into the repo), built by build.sh.
+# NVTT is the library Apple's TextureConverter is built on (its error strings name NVTT's avpcl_utils.cpp).
+nvtt=https://github.com/castano/nvidia-texture-tools aeddd65f81d36d8cb7b169b469ef25156666077e  # 2.1.2, 2020-12-21
+# Intel ISPC compiler (release binary) and the ISPC Texture Compressor kernels (BC4, BC5, BC7 on the ISPC path of Xcode 27's tool)
+ispc=https://github.com/ispc/ispc/releases/download/v1.24.0/ispc-v1.24.0-linux.tar.gz sha256=b3e5f71fd93aeaec7634179274b52572e59e700b8ff48c13d0f46708ee61a2c5  # v1.24.0, LLVM 17.0.6
+ispctc=https://github.com/GameTechDev/ISPCTextureCompressor 79ddbc90334fc31edd438e68ccb0fe99b4e15aab
+# ARM astcenc (the "ARM" compressor of the tool): ASTC LDR
+astc=https://github.com/ARM-software/astc-encoder 30aabb3f42406df45a910d8496f9bee17eeba9bb tag=5.3.0
+# Google etc2comp (the "ETC2COMP" compressor)
+etc2comp=https://github.com/google/etc2comp 39422c1aa2f4889d636db5790af1d0be6ff3a226
+# Compiler flags that matter for byte equality: clang, -mfma -ffp-contract=on (Apple's arm64 build fuses multiply-adds; without them 21 resize bytes differ), -DICBC_SIMD=0 (scalar icbc: the SSE2 path differs by one BC1 block).

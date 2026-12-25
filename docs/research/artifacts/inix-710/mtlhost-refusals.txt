@@ -1,0 +1,29 @@
+# 10.INIX-710: what mtlhost's translator (scripts/metal-linux/air2spv.py) made of the metallibs that render710 loads under dxrun (scripts/reality/run710.sh, RADV).
+# Libraries: 1 and 3 are CoreRE's default.metallib (loaded twice), 2 is MPSImage's default.metallib.
+mtlhost: library 1: 834 functions, 71 translated, 763 refused
+mtlhost: library 2: 1837 functions, 426 translated, 1411 refused
+mtlhost: library 3: 834 functions, 71 translated, 763 refused
+# Refusal reasons over the distinct functions of CoreRE and MPSImage, counted (hex constants folded to N); reasons with fewer than 3 functions are summed at the end.
+   1228 sample with offset, bias, level or gradient arguments
+    210 unsupported constant 'addrspacecast'
+     95 unsupported constant 'fN'
+     54 argument kind air.viewport_array_index
+     42 constexpr sampler state N: address, filter or mip field not measured yet
+     15 unknown type token 'align'
+     15 texel type ('vec', 4, ('int', 32)) of air.sample_texture_2d.s.v4i32
+     15 argument kind air.amplification_id
+     14 call air.gather_texture_2d.v4f32
+      9 call air.is_function_constant_defined
+      8 stitchable result void
+      7 unknown type token 'nonnull'
+      6 cannot lex at '-inf), %73 ]'
+      6 cannot lex at '+inf), %73 ]'
+      5 texel type ('vec', 4, ('int', 16))
+      4 texel type ('vec', 4, ('int', 32)) of air.read_texture_2d.i16.s.v4i32
+      3 texel type ('vec', 4, ('int', 16)) of air.read_texture_2d.i16.u.v4i16
+      3 stitchable result %"struct.re::DeformerVertexData.1315"
+      3 stitchable result ptr addrspace(2)
+      3 stitchable result ptr addrspace(1)
+      3 call air.get_width_texture_cube
+      3 call air.gather_texture_2d.v4f16
+   423 functions under 411 other reasons

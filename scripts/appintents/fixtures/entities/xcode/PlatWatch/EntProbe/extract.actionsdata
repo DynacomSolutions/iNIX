@@ -1,0 +1,282 @@
+{
+ "actions": {
+  "ThingIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ThingIntent",
+   "identifier": "ThingIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe11ThingIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11ThingIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "thing",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Thing"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "ThingEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "size",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Size"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "linkEnumeration": {
+       "wrapper": {
+        "identifier": "Size"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "length",
+     "resolvableInputTypes": [
+      {
+       "kindValue": 0,
+       "valueType": {
+        "measurement": {
+         "wrapper": {
+          "unitType": 1
+         }
+        }
+       }
+      }
+     ],
+     "title": {
+      "alternatives": [],
+      "key": "Length"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeMetadataKeyMeasurementUnitType",
+      {
+       "int": {
+        "wrapper": 1
+       }
+      },
+      "LNValueTypeMetadataKeyMeasurementUnitAdjustsForLocale",
+      {
+       "int": {
+        "wrapper": 0
+       }
+      }
+     ],
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 1
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Thing"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcutProviderMangledName": "8EntProbe9ShortcutsV",
+ "autoShortcuts": [
+  {
+   "actionIdentifier": "ThingIntent",
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "phraseTemplates": [
+    {
+     "alternatives": [],
+     "key": "Do thing in ${applicationName}"
+    }
+   ],
+   "shortTitle": {
+    "alternatives": [],
+    "key": "Thing"
+   },
+   "systemImageName": "star"
+  }
+ ],
+ "entities": {
+  "ThingEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.ThingQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Thing"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ThingEntity",
+   "mangledTypeName": "8EntProbe11ThingEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "weight",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Weight"
+     },
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 2
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "ThingEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Small"
+      }
+     },
+     "identifier": "small"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Large"
+      }
+     },
+     "identifier": "large"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Size"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.Size",
+   "identifier": "Size",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe4SizeO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "ThingQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "ThingEntity",
+   "fullyQualifiedIdentifier": "EntProbe.ThingQuery",
+   "identifier": "ThingQuery",
+   "mangledTypeName": "8EntProbe10ThingQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "ThingQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "ThingEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

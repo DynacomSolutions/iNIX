@@ -1,0 +1,150 @@
+@__swiftmacro_11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX3_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX3_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviewable.swift"
+    }
+    static var line: Int {
+        4
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Previewable") {
+            struct __P_Previewable_Transform_Wrapper: SwiftUI.View {
+                @State var count = 0
+
+                var body: some SwiftUI.View {
+                    Text("\(count)")
+                }
+            }
+            return __P_Previewable_Transform_Wrapper()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX8_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX8_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviewable.swift"
+    }
+    static var line: Int {
+        9
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Two previewables", traits: .sizeThatFitsLayout) {
+            struct __P_Previewable_Transform_Wrapper: SwiftUI.View {
+                @State var name = "x"
+
+                @State var on = false
+
+                var body: some SwiftUI.View {
+                    VStack {
+                        TextField("Name", text: $name)
+                        Toggle("On", isOn: $on)
+                    }
+                }
+            }
+            return __P_Previewable_Transform_Wrapper()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX17_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX17_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviewable.swift"
+    }
+    static var line: Int {
+        18
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview {
+            struct __P_Previewable_Transform_Wrapper: SwiftUI.View {
+                @State var count = 1
+
+                var body: some SwiftUI.View {
+                    let doubled = count * 2
+                    // a comment after the state
+                    Text("\(doubled)")
+                    Text("second")
+                }
+            }
+            return __P_Previewable_Transform_Wrapper()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX25_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX25_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviewable.swift"
+    }
+    static var line: Int {
+        26
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Labelled previewable", body: {
+            struct __P_Previewable_Transform_Wrapper: SwiftUI.View {
+                @State var on = true
+
+                var body: some SwiftUI.View {
+                    Toggle("On", isOn: $on)
+                }
+            }
+            return __P_Previewable_Transform_Wrapper()
+        })
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX30_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf3_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+struct $s11PreviewsKit0029SwiftUIPreviewableswift_tAFJhfMX30_0_33_29B326D6B4F09F84CBDBCD4278C843C5Ll7PreviewfMf3_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/SwiftUIPreviewable.swift"
+    }
+    static var line: Int {
+        31
+    }
+    static var column: Int {
+        1
+    }
+
+    static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        DeveloperToolsSupport.Preview("Single line previewable") {
+            struct __P_Previewable_Transform_Wrapper: SwiftUI.View {
+                @State var n = 3
+
+                var body: some SwiftUI.View {
+                Text("\(n)")
+                }
+            }
+            return __P_Previewable_Transform_Wrapper()
+        }
+    }
+}
+------------------------------
+rc=0
+

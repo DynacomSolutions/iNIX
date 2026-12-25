@@ -1,0 +1,486 @@
+{
+ "Alamofire__Alamofire.xcodeproj": {
+  "cells": 40,
+  "comparisons": 3016,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 4
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "iphoneos",
+     "target": "Alamofire iOS Tests",
+     "xcodebuild": "dwarf-with-dsym"
+    },
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "appletvos",
+     "target": "Alamofire tvOS Tests",
+     "xcodebuild": "dwarf-with-dsym"
+    },
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "watchos",
+     "target": "Alamofire watchOS Tests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ]
+  },
+  "no_oracle_target": 70
+ },
+ "Alamofire__Example_iOS_Example.xcodeproj": {
+  "cells": 8,
+  "comparisons": 436,
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 12
+ },
+ "Alamofire__watchOS_Example_watchOS_Example.xcodeproj": {
+  "cells": 16,
+  "comparisons": 932,
+  "diff_keys": {
+   "ENABLE_PREVIEWS": 2
+  },
+  "diffs": {
+   "ENABLE_PREVIEWS": [
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "watchos",
+     "target": "watchOS Example WatchKit Extension",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "watchsimulator",
+     "target": "watchOS Example WatchKit Extension",
+     "xcodebuild": "NO"
+    }
+   ]
+  },
+  "no_oracle_target": 24
+ },
+ "Eureka__Eureka.xcodeproj": {
+  "cells": 12,
+  "comparisons": 746,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 1
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "iphoneos",
+     "target": "EurekaTests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ]
+  },
+  "no_oracle_target": 18
+ },
+ "Eureka__Example.xcodeproj": {
+  "cells": 12,
+  "comparisons": 652,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 1
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "iphoneos",
+     "target": "ExampleUITests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ]
+  },
+  "no_oracle_target": 18
+ },
+ "Kingfisher__Demo_Kingfisher-Demo.xcodeproj": {
+  "cells": 24,
+  "comparisons": 1526,
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 36
+ },
+ "Kingfisher__Kingfisher.xcodeproj": {
+  "cells": 12,
+  "comparisons": 1056,
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 18
+ },
+ "Maccy__Maccy.xcodeproj": {
+  "cells": 16,
+  "comparisons": 1056,
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 24
+ },
+ "NetNewsWire__NetNewsWire.xcodeproj": {
+  "cells": 36,
+  "comparisons": 2946,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 1,
+   "LD_RUNPATH_SEARCH_PATHS": 4,
+   "OTHER_SWIFT_FLAGS": 8
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "iphoneos",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ],
+   "LD_RUNPATH_SEARCH_PATHS": [
+    {
+     "config": "Debug",
+     "ingest": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks",
+     "sdk": "iphoneos",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks @executable_path/Frameworks"
+    },
+    {
+     "config": "Debug",
+     "ingest": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks",
+     "sdk": "iphonesimulator",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks @executable_path/Frameworks"
+    },
+    {
+     "config": "Release",
+     "ingest": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks",
+     "sdk": "iphoneos",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "@loader_path/Frameworks @executable_path/../Frameworks @loader_path/../Frameworks @executable_path/Frameworks"
+    }
+   ],
+   "OTHER_SWIFT_FLAGS": [
+    {
+     "config": "Debug",
+     "ingest": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking",
+     "sdk": "macosx",
+     "target": "NetNewsWireTests",
+     "xcodebuild": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking"
+    },
+    {
+     "config": "Debug",
+     "ingest": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking",
+     "sdk": "iphoneos",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking"
+    },
+    {
+     "config": "Debug",
+     "ingest": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking",
+     "sdk": "iphonesimulator",
+     "target": "NetNewsWire-iOSTests",
+     "xcodebuild": "-DDEBUG -DSKIP_APP_GROUP_ACCESS -Xfrontend -warn-long-function-bodies=800 -Xfrontend -warn-long-expression-type-checking"
+    }
+   ]
+  },
+  "no_oracle_target": 54
+ },
+ "Nuke__Nuke.xcodeproj": {
+  "cells": 52,
+  "comparisons": 3270,
+  "diff_keys": {
+   "ENABLE_PREVIEWS": 2,
+   "LD_RUNPATH_SEARCH_PATHS": 4,
+   "OTHER_SWIFT_FLAGS": 6
+  },
+  "diffs": {
+   "ENABLE_PREVIEWS": [
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "macosx",
+     "target": "NukeDemo",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "macosx",
+     "target": "NukeDemo",
+     "xcodebuild": "NO"
+    }
+   ],
+   "LD_RUNPATH_SEARCH_PATHS": [
+    {
+     "config": "Debug",
+     "ingest": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks",
+     "sdk": "macosx",
+     "target": "NukePerformanceTests",
+     "xcodebuild": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks @executable_path/../Frameworks"
+    },
+    {
+     "config": "Debug",
+     "ingest": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks",
+     "sdk": "macosx",
+     "target": "NukePerformanceTests",
+     "xcodebuild": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks @executable_path/../Frameworks"
+    },
+    {
+     "config": "Release",
+     "ingest": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks",
+     "sdk": "macosx",
+     "target": "NukePerformanceTests",
+     "xcodebuild": "@loader_path/../Frameworks @executable_path/Frameworks @loader_path/Frameworks @executable_path/../Frameworks"
+    }
+   ],
+   "OTHER_SWIFT_FLAGS": [
+    {
+     "config": "Debug",
+     "ingest": "-D DEBUG",
+     "sdk": "macosx",
+     "target": "NukeTests",
+     "xcodebuild": "-D DEBUG -plugin-path /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host"
+    },
+    {
+     "config": "Debug",
+     "ingest": "-D DEBUG",
+     "sdk": "macosx",
+     "target": "NukeUITests",
+     "xcodebuild": "-D DEBUG -plugin-path /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host"
+    },
+    {
+     "config": "Debug",
+     "ingest": "-D DEBUG",
+     "sdk": "macosx",
+     "target": "NukeVideoTests",
+     "xcodebuild": "-D DEBUG -plugin-path /Volumes/Xcode/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host"
+    }
+   ]
+  },
+  "no_oracle_target": 78
+ },
+ "SnapKit__Example-iOS_Example-iOS.xcodeproj": {
+  "cells": 8,
+  "comparisons": 500,
+  "diff_keys": {
+   "LIBRARY_SEARCH_PATHS": 8
+  },
+  "diffs": {
+   "LIBRARY_SEARCH_PATHS": [
+    {
+     "config": "Debug",
+     "ingest": "iphoneos/usr/lib/swift",
+     "sdk": "iphoneos",
+     "target": "Example-iOS",
+     "xcodebuild": "./build/Debug-iphoneos /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26"
+    },
+    {
+     "config": "Debug",
+     "ingest": "iphoneos/usr/lib/swift",
+     "sdk": "iphoneos",
+     "target": "Example-iOS",
+     "xcodebuild": "./build/Debug-iphoneos /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26"
+    },
+    {
+     "config": "Debug",
+     "ingest": "iphoneos/usr/lib/swift",
+     "sdk": "iphonesimulator",
+     "target": "Example-iOS",
+     "xcodebuild": "./build/Debug-iphonesimulator /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/S"
+    }
+   ]
+  },
+  "no_oracle_target": 12
+ },
+ "SwiftyJSON__Example_Example.xcodeproj": {
+  "cells": 8,
+  "comparisons": 408,
+  "diff_keys": {},
+  "diffs": {},
+  "no_oracle_target": 12
+ },
+ "SwiftyJSON__SwiftyJSON.xcodeproj": {
+  "cells": 32,
+  "comparisons": 1932,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 1,
+   "FRAMEWORK_SEARCH_PATHS": 4
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "appletvos",
+     "target": "SwiftyJSON tvOS Tests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ],
+   "FRAMEWORK_SEARCH_PATHS": [
+    {
+     "config": "Debug",
+     "ingest": "",
+     "sdk": "macosx",
+     "target": "SwiftyJSON macOS Tests",
+     "xcodebuild": "./build/Debug"
+    },
+    {
+     "config": "Debug",
+     "ingest": "",
+     "sdk": "macosx",
+     "target": "SwiftyJSON macOS Tests",
+     "xcodebuild": "./build/Debug"
+    },
+    {
+     "config": "Release",
+     "ingest": "",
+     "sdk": "macosx",
+     "target": "SwiftyJSON macOS Tests",
+     "xcodebuild": "./build/Release"
+    }
+   ]
+  },
+  "no_oracle_target": 58
+ },
+ "lottie-ios__Example_Example.xcodeproj": {
+  "cells": 16,
+  "comparisons": 1200,
+  "diff_keys": {
+   "ENABLE_PREVIEWS": 8
+  },
+  "diffs": {
+   "ENABLE_PREVIEWS": [
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvsimulator",
+     "target": "Example (Multiplatform)",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvsimulator",
+     "target": "Example (Multiplatform)",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvos",
+     "target": "Example (Multiplatform)",
+     "xcodebuild": "NO"
+    }
+   ]
+  },
+  "no_oracle_target": 4
+ },
+ "lottie-ios__Lottie.xcodeproj": {
+  "cells": 22,
+  "comparisons": 1541,
+  "diff_keys": {
+   "DEBUG_INFORMATION_FORMAT": 1
+  },
+  "diffs": {
+   "DEBUG_INFORMATION_FORMAT": [
+    {
+     "config": "Debug",
+     "ingest": "dwarf",
+     "sdk": "iphoneos",
+     "target": "LottieTests",
+     "xcodebuild": "dwarf-with-dsym"
+    }
+   ]
+  },
+  "no_oracle_target": 38
+ },
+ "lottie-ios__script_test-carthage_CarthageTest.xcodeproj": {
+  "cells": 16,
+  "comparisons": 1160,
+  "diff_keys": {
+   "ENABLE_PREVIEWS": 8
+  },
+  "diffs": {
+   "ENABLE_PREVIEWS": [
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvsimulator",
+     "target": "CarthageTest",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvsimulator",
+     "target": "CarthageTest",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "appletvos",
+     "target": "CarthageTest",
+     "xcodebuild": "NO"
+    }
+   ]
+  },
+  "no_oracle_target": 4
+ },
+ "stats__Stats.xcodeproj": {
+  "cells": 72,
+  "comparisons": 5396,
+  "diff_keys": {
+   "ENABLE_PREVIEWS": 2,
+   "LIBRARY_SEARCH_PATHS": 4
+  },
+  "diffs": {
+   "ENABLE_PREVIEWS": [
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "macosx",
+     "target": "LaunchAtLogin",
+     "xcodebuild": "NO"
+    },
+    {
+     "config": "Release",
+     "ingest": "YES",
+     "sdk": "macosx",
+     "target": "LaunchAtLogin",
+     "xcodebuild": "NO"
+    }
+   ],
+   "LIBRARY_SEARCH_PATHS": [
+    {
+     "config": "Debug",
+     "ingest": "./Kit/lldb",
+     "sdk": "macosx",
+     "target": "Kit",
+     "xcodebuild": "./build/Debug ./Kit/lldb"
+    },
+    {
+     "config": "Debug",
+     "ingest": "./Kit/lldb",
+     "sdk": "macosx",
+     "target": "Kit",
+     "xcodebuild": "./build/Debug ./Kit/lldb"
+    },
+    {
+     "config": "Release",
+     "ingest": "./Kit/lldb",
+     "sdk": "macosx",
+     "target": "Kit",
+     "xcodebuild": "./build/Release ./Kit/lldb"
+    }
+   ]
+  },
+  "no_oracle_target": 108
+ }
+}

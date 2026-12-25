@@ -1,0 +1,43 @@
+# 12.INIX-697: the disk image type for stapler (693 item 2). LaunchServices had no type for .dmg: CoreTypes.bundle exports public.disk-image
+# only, and the bundle that declares the .dmg type, /System/Library/CoreServices/DiskImageMounter.app, was not in the root. Its declarations
+# (Contents/Info.plist, taken from the system volume with sysvol.py `tree`):
+  exported com.apple.disk-image conforms ['public.archive', 'public.data', 'public.disk-image'] tags None
+  exported public.iso-image conforms ['com.apple.disk-image'] tags {'public.filename-extension': 'iso'}
+  exported com.apple.disk-image-udif conforms com.apple.disk-image tags {'public.filename-extension': ['dmg', 'udif', 'img'], 'public.mime-type': ['application/x-apple-diskimage']}
+  exported com.apple.disk-image-udif-segment conforms com.apple.disk-image-udif tags {'public.filename-extension': 'dmgpart'}
+  exported com.apple.disk-image-sparse conforms com.apple.disk-image tags {'public.filename-extension': ['sparseimage', 'asif']}
+  exported com.apple.disk-image-sparse-bundle conforms ['com.apple.disk-image', 'com.apple.package'] tags {'public.filename-extension': ['sparsebundle', 'backupbundle']}
+  exported com.apple.disk-image-raw conforms com.apple.disk-image tags None
+  exported com.apple.disk-image-pc conforms com.apple.disk-image tags None
+  exported com.apple.disk-image-cdr conforms com.apple.disk-image tags {'public.filename-extension': ['dvdr', 'cdr']}
+
+## with it in the root, lsd registers it at start-up: the first `stapler validate` on the dmg, before `lsregister -f`, already treats it as a disk image
+## and goes on to the online ticket look-up instead of `Stapler is incapable of working with Document files.` (exit 66)
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/stapler pid 1039697
+Processing: $TMP/dmg/CatalystLab-notarised.dmg
+CloudKit's response is inconsistent with expections: (null)
+The validate action failed! Error 68.
+lshost: pid 1039697 exited status 0x4400
+lshost: spawned /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister pid 1051973
+lshost: pid 1051973 exited status 0x0
+lshost: spawned /Applications/Xcode_27.app/Contents/Developer/usr/bin/stapler pid 1059031
+Processing: $TMP/dmg/CatalystLab-notarised.dmg
+CloudKit's response is inconsistent with expections: (null)
+
+## stapler validate -v on the dmg: the type LaunchServices gives it, then the look-up record (recordName 2/2/<cdhash>)
+Properties are {
+    NSURLIsDirectoryKey = 0;
+    NSURLIsPackageKey = 0;
+    NSURLIsSymbolicLinkKey = 0;
+    NSURLLocalizedTypeDescriptionKey = "Disk Image";
+    NSURLTypeIdentifierKey = "com.apple.disk-image-udif";
+    "_NSURLIsApplicationKey" = 0;
+}
+JSON Data is {
+    records =     (
+                {
+            recordName = "2/2/2c045cf8fda9ebdeb96addf2d1d21a5147907615";
+        }
+    );
+}
+error is Error Domain=NSURLErrorDomain Code=-1003 "A server with the specified hostname could not be found." UserInfo={_kCFStreamErrorCodeKey=-72000, NSUnderlyi ...

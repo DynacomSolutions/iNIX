@@ -1,0 +1,42 @@
+diff -ru scripts/darwinuser/dxrun/bsd.c <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/bsd.c
+--- scripts/darwinuser/dxrun/bsd.c	2026-12-05 17:17:31.387641564 +0700
++++ <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/bsd.c	2026-12-05 17:33:29.767510868 +0700
+@@ -995,6 +995,14 @@
+         return 192;
+     }
+     if (callnum == 2 && (flavor == 7 || flavor == 8)) return proc_region(pid, arg, (u8 *)buf, bsz, flavor == 8); /* PROC_PIDREGION(PATH)INFO */
++    if (callnum == 2 && flavor == 2 && bsz >= 232) { /* HACK 15.812 */
++        u64 a3[6] = { 2, (u64)(i64)pid, 3, 0, buf, 136 };
++        long r = do_proc_info(a3, ret);
++        if (r < 0) return r;
++        memset((void *)(buf + 136), 0, 96);
++        *(u64 *)(buf + 136) = 1ul << 32; *(u64 *)(buf + 144) = 1ul << 28; *(u32 *)(buf + 136 + 84) = 4; /* pti_virtual_size, pti_resident_size, pti_threadnum */
++        return 232;
++    }
+     if (callnum == 2 && (flavor == 1 || flavor == 2)) return 0;
+     if (callnum == 5 /* PROC_INFO_CALL_SETCONTROL */) return 0;
+     if (callnum == 6 /* PROC_INFO_CALL_PIDFDINFO */) return -2;
+diff -ru scripts/darwinuser/dxrun/mach.c <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/mach.c
+--- scripts/darwinuser/dxrun/mach.c	2026-12-05 17:17:31.388773657 +0700
++++ <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/mach.c	2026-12-05 17:33:29.766289778 +0700
+@@ -1735,6 +1735,9 @@
+         reply_simple(reply, id, out, 4 + n);
+         return 0;
+     }
++    case 3615: { extern void dx_reply_raw(u32 reply, u32 id, u32 *msg, u32 size);
++        u32 r[160]; memset(r, 0, sizeof r); r[0] = 0x80000000u; r[6] = 32; for (int i = 0; i < 32; i++) r[7 + 3 * i + 2] = (u32)MT_MOVE_SEND << 16; r[103] = 0; r[104] = 1; r[105] = 0;
++        dx_reply_raw(reply, id, r, 106 * 4); return 0; }
+     case 3617: case 3613: case 3611: reply_rc(reply, id, KERN_SUCCESS); return 0;
+     /* 10.INIX-843: thread_suspend, thread_resume, thread_get_state (Mac oracle docs/research/artifacts/inix-843/: fixtures/tstate843.c) */
+     case 3605: case 3606: {
+diff -ru scripts/darwinuser/dxrun/misc.c <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/misc.c
+--- scripts/darwinuser/dxrun/misc.c	2026-12-05 17:17:31.388773657 +0700
++++ <data-dir>/scratch/20261205-unreal-measure/dxrun-hack/dxrun/misc.c	2026-12-05 17:33:29.766629799 +0700
+@@ -115,6 +115,7 @@
+     I("kern.num_tasks", 0, 0, 4096);
+     I("kern.num_threads", 0, 0, 40960);
+     I("kern.willshutdown", 0, 0, 0);
++    I("kern.memorystatus_level", 0, 0, 80);
+     S("kern.bootargs", 0, 0, "");
+     S("kern.iossupportversion", 0, 0, "26.6");
+     I("hw.ephemeral_storage", 0, 0, 0);

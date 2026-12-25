@@ -1,0 +1,202 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-039",
+ "created_utc": "2026-10-17T12:57:14Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "25a0318f9e06b7913a2f4c61a205fcc29b4805ac",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  },
+  {
+   "name": "openssl",
+   "version": "OpenSSL 3.6.3 9 Jun 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)",
+   "sha256": "473b24d9ddf610bdfaa90215a3cdc5925713f0c75dae93f38ffb381169c6d45a"
+  },
+  {
+   "name": "rcodesign",
+   "version": "apple-codesign 0.29.0",
+   "sha256": "dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2"
+  }
+ ],
+ "inputs": [],
+ "commands": [
+  {
+   "id": "selftest",
+   "argv": [
+    "python3",
+    "-I",
+    "scripts/signing/selftest.py"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T12:57:14Z",
+   "log_sha256": "efd1d5007d6b7c456fe261f6c0d9bf835dcd5bec4de0428d3bd9c48949c77208",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "OID and entitlement tables are cited by URL in the research note, not hashed"
+  },
+  "compile": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "link": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "resource_processing": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "packaging": {
+   "status": "not_applicable",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no code built or packaged by this row"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "identity import, profile CMS decoding and matching only; code signing and verification is INIX-040"
+  },
+  "runtime": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no device"
+  },
+  "distribution": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "real issuance, device registration and profile download need an Apple account (INIX-132)"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-expired-profile",
+   "stage": "signing",
+   "description": "checker rejects: expired profile",
+   "command_id": "selftest",
+   "expected_failure": "profile expired 2026-10-16",
+   "result": "pass"
+  },
+  {
+   "id": "neg-expired-certificate-clock-past-cert-validity",
+   "stage": "signing",
+   "description": "checker rejects: expired certificate (clock past cert validity)",
+   "command_id": "selftest",
+   "expected_failure": "verify failed: C=US, O=Throwaway Test, CN=Throwaway Test Apple Root CA",
+   "result": "pass"
+  },
+  {
+   "id": "neg-certificate-not-in-profile",
+   "stage": "signing",
+   "description": "checker rejects: certificate not in profile",
+   "command_id": "selftest",
+   "expected_failure": "signing certificate is not in the profile DeveloperCertificates",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-id-mismatch",
+   "stage": "signing",
+   "description": "checker rejects: bundle id mismatch",
+   "command_id": "selftest",
+   "expected_failure": "bundle id TESTTEAM01.org.other.app does not match profile App ID TESTTEAM01.com.example.de",
+   "result": "pass"
+  },
+  {
+   "id": "neg-device-not-listed",
+   "stage": "signing",
+   "description": "checker rejects: device not listed",
+   "command_id": "selftest",
+   "expected_failure": "device 00008110-DEADBEEFDEADBEEF is not in ProvisionedDevices",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-team-expected",
+   "stage": "signing",
+   "description": "checker rejects: wrong team expected",
+   "command_id": "selftest",
+   "expected_failure": "team OTHERTEAM1 not in profile TeamIdentifier ['TESTTEAM01']",
+   "result": "pass"
+  },
+  {
+   "id": "neg-missing-p12-password",
+   "stage": "signing",
+   "description": "checker rejects: missing p12 password",
+   "command_id": "selftest",
+   "expected_failure": "password variable NOPE is not set",
+   "result": "pass"
+  },
+  {
+   "id": "neg-entitlement-not-granted",
+   "stage": "signing",
+   "description": "checker rejects: entitlement not granted",
+   "command_id": "selftest",
+   "expected_failure": "entitlement com.apple.developer.healthkit (HealthKit) not granted by the profile",
+   "result": "pass"
+  },
+  {
+   "id": "neg-entitlement-value-not-covered",
+   "stage": "signing",
+   "description": "checker rejects: entitlement value not covered",
+   "command_id": "selftest",
+   "expected_failure": "entitlement aps-environment value 'production' not covered by profile value 'development'",
+   "result": "pass"
+  },
+  {
+   "id": "neg-untrusted-root-chain",
+   "stage": "signing",
+   "description": "checker rejects: untrusted root / chain",
+   "command_id": "selftest",
+   "expected_failure": "verify failed: C=US, O=Throwaway Test, CN=Throwaway Test WWDR CA",
+   "result": "pass"
+  },
+  {
+   "id": "neg-tampered-profile",
+   "stage": "signing",
+   "description": "checker rejects: tampered profile",
+   "command_id": "selftest",
+   "expected_failure": "profile signature invalid: cms failed: CMS Verification failure",
+   "result": "pass"
+  },
+  {
+   "id": "neg-distribution-profile-on-a-device",
+   "stage": "signing",
+   "description": "checker rejects: distribution profile on a device",
+   "command_id": "selftest",
+   "expected_failure": "profile has no device list (distribution profile, cannot be installed on a device)",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "partial",
+  "statement": "Offline on Linux with throwaway test material: PKCS#12 import (AES and legacy 3DES), Apple-profile certificate chain, CMS profile decode and verify, expiry, team, certificate-in-profile, bundle-id wildcard, device UDID and entitlement-to-capability checks all work and every negative case is rejected. Not shown: any real Apple certificate, profile or API call; whether real Apple profiles and certificates behave identically; code signing (INIX-040)."
+ }
+}

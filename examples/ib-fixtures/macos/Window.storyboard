@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="WIN-01-vc">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="WIN-01-sc">
+            <objects>
+                <windowController id="WIN-01-wc" sceneMemberID="viewController">
+                    <window key="window" title="Window" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" animationBehavior="default" id="WIN-01-wn">
+                        <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES" resizable="YES"/>
+                        <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
+                        <rect key="contentRect" x="196" y="240" width="480" height="270"/>
+                        <rect key="screenRect" x="0.0" y="0.0" width="1920" height="1055"/>
+                    </window>
+                    <connections>
+                        <segue destination="WIN-01-vc" kind="relationship" relationship="window.shadowedContentViewController" id="WIN-01-sg"/>
+                    </connections>
+                </windowController>
+                <customObject id="WIN-01-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+        <scene sceneID="WIN-02-sc">
+            <objects>
+                <viewController id="WIN-01-vc" customClass="WindowViewController" customModule="IBFixtures" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="WIN-01-vw">
+                        <rect key="frame" x="0.0" y="0.0" width="480" height="270"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <subviews>
+                            <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="WIN-01-tf">
+                                <rect key="frame" x="18" y="233" width="444" height="17"/>
+                                <textFieldCell key="cell" lineBreakMode="clipping" title="Status" id="WIN-01-tc">
+                                    <font key="font" metaFont="system"/>
+                                    <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                                    <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                                </textFieldCell>
+                            </textField>
+                            <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="WIN-01-bt">
+                                <rect key="frame" x="200" y="13" width="80" height="32"/>
+                                <buttonCell key="cell" type="push" title="Run" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="WIN-01-bc">
+                                    <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                    <font key="font" metaFont="system"/>
+                                </buttonCell>
+                                <connections>
+                                    <action selector="run:" target="WIN-01-vc" id="WIN-01-a1"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="WIN-01-tf" firstAttribute="leading" secondItem="WIN-01-vw" secondAttribute="leading" constant="20" id="WIN-01-c1"/>
+                            <constraint firstAttribute="trailing" secondItem="WIN-01-tf" secondAttribute="trailing" constant="20" id="WIN-01-c2"/>
+                            <constraint firstItem="WIN-01-tf" firstAttribute="top" secondItem="WIN-01-vw" secondAttribute="top" constant="20" id="WIN-01-c3"/>
+                            <constraint firstItem="WIN-01-bt" firstAttribute="centerX" secondItem="WIN-01-vw" secondAttribute="centerX" id="WIN-01-c4"/>
+                            <constraint firstAttribute="bottom" secondItem="WIN-01-bt" secondAttribute="bottom" constant="20" id="WIN-01-c5"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="statusField" destination="WIN-01-tf" id="WIN-01-o1"/>
+                    </connections>
+                </viewController>
+                <customObject id="WIN-02-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="400"/>
+        </scene>
+    </scenes>
+</document>

@@ -1,0 +1,51 @@
+{
+ "iphoneos": {
+  "app_executable_sha256": "c2bf52fc31e16094e93820d56f02cdd1e2a225d7c6dda0c95dd0eadfe3cafd1e",
+  "triple": "arm64-apple-ios17.0",
+  "widget_executable_sha256": "7f246f38618bd84fbba4cfe9dab494eb3f2906a113152255bd26c3d8832372ac",
+  "zip": "iphoneos.zip",
+  "zip_sha256": "33270afee747e8a58ec5cbd883f892f32d6bdd0f38b4c54a7e18005b97e7d82c"
+ },
+ "iphonesimulator": {
+  "app_executable_sha256": "db99c62767a5aec7180dda69cad50d75ef3dfc6f81c9cc1be0967e1f722c7992",
+  "triple": "arm64-apple-ios17.0-simulator",
+  "widget_executable_sha256": "5b7bc17bd12840670aa6963bc6df4504cab18c6e64d8b148e0a6399475c0657f",
+  "zip": "iphonesimulator.zip",
+  "zip_sha256": "6bffba4764086a8592f3724fd89597992a0567768d7f2e098afc3739dfe74ed1"
+ },
+ "macosx": {
+  "app_executable_sha256": "baa3717f31021cfd783b76d3516a63a3772203440a9e48f1c25ef3088534467e",
+  "triple": "arm64-apple-macos14.0",
+  "widget_executable_sha256": "baf92d05a0c78b4bf2b906976d765d798cea9691f2fcfcd236a3fb3184ca9ab7",
+  "zip": "macosx.zip",
+  "zip_sha256": "8c82a3c0580fa92a1eb60ffe0b10a08bd82b3e14c5e9d90bd2da2dec397131d1"
+ },
+ "watchos": {
+  "app_executable_sha256": "c9f0225378818689fe1d8d913428b2673ae7c9b6a1235e0693955530e65d5a32",
+  "triple": "arm64_32-apple-watchos10.0",
+  "widget_executable_sha256": "bd98fbebcadc7e320c4eafc89bd5857fe87c4918b4de5e58ccc336f245d58b32",
+  "zip": "watchos.zip",
+  "zip_sha256": "97ccf2acc359dbb30282eba9cddc8a3ad32f1013773f658d3b138ba01a875bf8"
+ },
+ "watchsimulator": {
+  "app_executable_sha256": "df48b94e9835e85f3634800c9370c074577d8b45d916d1cd39bd387ae9de8764",
+  "triple": "arm64-apple-watchos10.0-simulator",
+  "widget_executable_sha256": "61345867114c20817ba5a826d02e7112b95b34e311a5c2523a043672b3dfe3e1",
+  "zip": "watchsimulator.zip",
+  "zip_sha256": "8ee60fc08e815e52478270bbc75884cd02d9640a99eb90705bd650236fc45621"
+ },
+ "xros": {
+  "app_executable_sha256": "887ae940ec52f52b4a77777f9c96e46d75984e0e1a2d0b38ef6c518c30a12d27",
+  "triple": "arm64-apple-xros26.0",
+  "widget_executable_sha256": "603971c06b70bcd0a0764197fdb38cf03302e78412319d5b2c9e05b3b7005266",
+  "zip": "xros.zip",
+  "zip_sha256": "4c40ac3939c3eacc3dfba39181aa6e09467ea1dbdf45332e2ca113c2b76b81cd"
+ },
+ "xrsimulator": {
+  "app_executable_sha256": "2a2d79cb8f08784b65bb0351a041500aa75e0bcc0179fe6da53af848d60770c6",
+  "triple": "arm64-apple-xros26.0-simulator",
+  "widget_executable_sha256": "b16578a18493c26bc901c301e03da00dbef99a9fabb1921c800885cc712f458b",
+  "zip": "xrsimulator.zip",
+  "zip_sha256": "07924afbe531ada272eca63ee1de6cdfc32b9b56746889abd1d58acdfb1f496b"
+ }
+}

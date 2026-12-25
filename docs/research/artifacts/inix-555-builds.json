@@ -1,0 +1,774 @@
+{
+ "builds": {
+  "fixture-ws": {
+   "configuration": "Debug",
+   "errors": [
+    "Cannot code sign because the target does not have an Info.plist file and one is not being generated automatically. Apply an Info.plist file to the target using the INFOPLIST_FILE build setting or generate one automatically by setting the GENERATE_INFOPLIST_FILE build setting to YES (recommended)."
+   ],
+   "notes": [
+    "scheme build entries built only as dependencies of App: Core",
+    "scheme pre and post actions are not run (ingest lists them as needs_migration)"
+   ],
+   "platform": "ios-simulator",
+   "project": "examples/xcodeproj-fixtures/Fixture.xcworkspace",
+   "scheme": "App",
+   "stage": "build",
+   "stage_result": {
+    "code": 1,
+    "outputs": []
+   },
+   "status": "failed",
+   "target": "App",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY '-' replaced by '-'; 1 project(s), 6 target(s)",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  "multiapp": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "MultiApp",
+    "CFBundleIdentifier": "org.inix.multi.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "MultiApp",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "CFBundleVersion": "1",
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIApplicationSceneManifest": {
+     "UIApplicationSupportsMultipleScenes": true,
+     "UISceneConfigurations": {}
+    },
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "UILaunchScreen": {}
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./Frameworks",
+    "./Frameworks/MultiKit.framework",
+    "./Frameworks/MultiKit.framework/Info.plist",
+    "./Frameworks/MultiKit.framework/MultiKit",
+    "./Frameworks/MultiKit.framework/_CodeSignature",
+    "./Frameworks/MultiKit.framework/_CodeSignature/CodeResources",
+    "./Info.plist",
+    "./MultiApp",
+    "./PkgInfo",
+    "./PlugIns",
+    "./PlugIns/MultiExt.appex",
+    "./PlugIns/MultiExt.appex/Info.plist",
+    "./PlugIns/MultiExt.appex/MultiExt",
+    "./PlugIns/MultiExt.appex/_CodeSignature",
+    "./PlugIns/MultiExt.appex/_CodeSignature/CodeResources",
+    "./_CodeSignature",
+    "./_CodeSignature/CodeResources"
+   ],
+   "platform": "ios-simulator",
+   "project": "examples/xcodeproj-multi/Multi.xcodeproj",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"MultiApp\",\n \"layout\": \"flat\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"99749471328aa13435eed366097cf0cb84f9ada7\"\n ],\n \"sealed_files\": 6,\n \"pages\": 5,\n \"special\": [\n  \"Application\",\n  \"DER Entitlements\",\n  \"Entitlements\",\n  \"Info\",\n  \"Rep Specific\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "MultiApp",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 1 project(s), 3 target(s)",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  "multiapp-ios": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "MultiApp",
+    "CFBundleIdentifier": "org.inix.multi.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "MultiApp",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "CFBundleVersion": "1",
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphoneos27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIApplicationSceneManifest": {
+     "UIApplicationSupportsMultipleScenes": true,
+     "UISceneConfigurations": {}
+    },
+    "UILaunchScreen": {},
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./Frameworks",
+    "./Frameworks/MultiKit.framework",
+    "./Frameworks/MultiKit.framework/Info.plist",
+    "./Frameworks/MultiKit.framework/MultiKit",
+    "./Frameworks/MultiKit.framework/_CodeSignature",
+    "./Frameworks/MultiKit.framework/_CodeSignature/CodeResources",
+    "./Info.plist",
+    "./MultiApp",
+    "./PkgInfo",
+    "./PlugIns",
+    "./PlugIns/MultiExt.appex",
+    "./PlugIns/MultiExt.appex/Info.plist",
+    "./PlugIns/MultiExt.appex/MultiExt",
+    "./PlugIns/MultiExt.appex/_CodeSignature",
+    "./PlugIns/MultiExt.appex/_CodeSignature/CodeResources",
+    "./_CodeSignature",
+    "./_CodeSignature/CodeResources"
+   ],
+   "platform": "ios",
+   "project": "examples/xcodeproj-multi/Multi.xcodeproj",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"MultiApp\",\n \"layout\": \"flat\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"d541b5dae00c3bbc66817d3815f56c041889823a\"\n ],\n \"sealed_files\": 6,\n \"pages\": 5,\n \"special\": [\n  \"Info\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "sign.ipa",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "MultiApp",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 1 project(s), 3 target(s)",
+   "triple": "arm64-apple-ios"
+  },
+  "multipkgapp": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "MultiPkgApp",
+    "CFBundleIdentifier": "org.inix.multi.pkgapp",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "MultiPkgApp",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "CFBundleVersion": "1",
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "15.0",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "UILaunchScreen": {}
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./Info.plist",
+    "./MultiPkgApp",
+    "./PkgInfo",
+    "./_CodeSignature",
+    "./_CodeSignature/CodeResources"
+   ],
+   "platform": "ios-simulator",
+   "project": "examples/xcodeproj-multi/Multi.xcodeproj",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"MultiPkgApp\",\n \"layout\": \"flat\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"e767f1a46bda7500726b0d5fb9216f954e391c83\"\n ],\n \"sealed_files\": 0,\n \"pages\": 4,\n \"special\": [\n  \"Application\",\n  \"DER Entitlements\",\n  \"Entitlements\",\n  \"Info\",\n  \"Rep Specific\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "MultiPkgApp",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 1 project(s), 8 target(s)",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  "resapp": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "ResApp",
+    "CFBundleIcons": {
+     "CFBundlePrimaryIcon": {
+      "CFBundleIconFiles": [
+       "AppIcon60x60"
+      ],
+      "CFBundleIconName": "AppIcon"
+     }
+    },
+    "CFBundleIcons~ipad": {
+     "CFBundlePrimaryIcon": {
+      "CFBundleIconFiles": [
+       "AppIcon60x60",
+       "AppIcon76x76"
+      ],
+      "CFBundleIconName": "AppIcon"
+     }
+    },
+    "CFBundleIdentifier": "org.inix.resapp",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "ResApp",
+    "CFBundlePackageType": "APPL",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "UILaunchScreen": {}
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./AppIcon60x60@2x.png",
+    "./AppIcon76x76@2x~ipad.png",
+    "./Assets.car",
+    "./BadgeView.nib",
+    "./Info.plist",
+    "./PkgInfo",
+    "./ResApp",
+    "./_CodeSignature",
+    "./_CodeSignature/CodeResources",
+    "./ar.lproj",
+    "./ar.lproj/Localizable.strings",
+    "./ar.lproj/Localizable.stringsdict",
+    "./en.lproj",
+    "./en.lproj/Localizable.strings",
+    "./en.lproj/Localizable.stringsdict",
+    "./fr.lproj",
+    "./fr.lproj/Localizable.strings",
+    "./fr.lproj/Localizable.stringsdict",
+    "./ja.lproj",
+    "./ja.lproj/Localizable.strings",
+    "./ja.lproj/Localizable.stringsdict"
+   ],
+   "platform": "ios-simulator",
+   "project": "examples/xcodeproj-ios-app/App.xcodeproj",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"ResApp\",\n \"layout\": \"flat\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"59b88b529a7b0b9615e59c023a6aa483c2f2cbb7\"\n ],\n \"sealed_files\": 12,\n \"pages\": 4,\n \"special\": [\n  \"Application\",\n  \"DER Entitlements\",\n  \"Entitlements\",\n  \"Info\",\n  \"Rep Specific\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "ResApp",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY '-' replaced by '-'; 1 project(s), 1 target(s)",
+   "triple": "arm64-apple-ios-simulator"
+  },
+  "stats-lal": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleExecutable": "LaunchAtLogin",
+    "CFBundleIdentifier": "eu.exelban.Stats.LaunchAtLogin",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "LaunchAtLogin",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "MacOSX"
+    ],
+    "CFBundleVersion": "1",
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "26A425",
+    "DTPlatformName": "macosx",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "26A425",
+    "DTSDKName": "macosx27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSApplicationCategoryType": "public.app-category.utilities",
+    "LSBackgroundOnly": true,
+    "LSMinimumSystemVersion": "12.0",
+    "NSHumanReadableCopyright": "Copyright \u00a9 2020 Serhiy Mytrovtsiy. All rights reserved.",
+    "NSPrincipalClass": "NSApplication"
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./Contents",
+    "./Contents/Info.plist",
+    "./Contents/MacOS",
+    "./Contents/MacOS/LaunchAtLogin",
+    "./Contents/PkgInfo",
+    "./Contents/_CodeSignature",
+    "./Contents/_CodeSignature/CodeResources"
+   ],
+   "platform": "macos",
+   "project": "$SRC/stats/Stats.xcodeproj",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"LaunchAtLogin\",\n \"layout\": \"macos\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"5035b4fc8b72c5619bd30b34a6295e806a3f3379\"\n ],\n \"sealed_files\": 0,\n \"pages\": 5,\n \"special\": [\n  \"Application\",\n  \"DER Entitlements\",\n  \"Entitlements\",\n  \"Info\",\n  \"Rep Specific\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "LaunchAtLogin",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY 'Developer ID Application' replaced by '-'; 1 project(s), 17 target(s)",
+   "triple": "arm64-apple-macosx"
+  },
+  "uiprobe": {
+   "configuration": "Debug",
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "UIProbe",
+    "CFBundleIdentifier": "uk.co.dynacom.inix.uiprobe",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "UIProbe",
+    "CFBundlePackageType": "APPL",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "24A430",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "27.0",
+    "DTSDKBuild": "24A430",
+    "DTSDKName": "iphonesimulator27.0",
+    "DTXcode": "2700",
+    "DTXcodeBuild": "27A266a",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1,
+     2
+    ],
+    "UILaunchScreen": {}
+   },
+   "notes": [],
+   "paths": [
+    ".",
+    "./Info.plist",
+    "./PkgInfo",
+    "./UIProbe",
+    "./_CodeSignature",
+    "./_CodeSignature/CodeResources"
+   ],
+   "platform": "ios-simulator",
+   "project": "examples/xctest-runner-ref/Ref.xcodeproj",
+   "scheme": "UIProbe",
+   "signature": {
+    "check": "adhoc.py",
+    "rc": 0,
+    "result": "{\n \"executable\": \"UIProbe\",\n \"layout\": \"flat\",\n \"adhoc\": true,\n \"slices\": 1,\n \"cdhashes\": [\n  \"7e452024a6708485593367567f8775dc5738b923\"\n ],\n \"sealed_files\": 0,\n \"pages\": 6,\n \"special\": [\n  \"Application\",\n  \"DER Entitlements\",\n  \"Entitlements\",\n  \"Info\",\n  \"Rep Specific\",\n  \"RequirementSet\",\n  \"Resources\"\n ],\n \"nested\": {}\n}"
+   },
+   "stage_result": {
+    "code": 0,
+    "outputs": [
+     "plan",
+     "result",
+     "signature"
+    ]
+   },
+   "status": "built",
+   "target": "UIProbe",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 1 project(s), 2 target(s)",
+   "triple": "arm64-apple-ios-simulator"
+  }
+ },
+ "comparisons": {
+  "multiapp-vs-537": {
+   "allowed": {},
+   "equal": true,
+   "info_plist_differences": {},
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 18,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "multiapp-vs-xcode26": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host",
+    "DTPlatformBuild": "the Xcode and SDK version of the build",
+    "DTPlatformVersion": "the Xcode and SDK version of the build",
+    "DTSDKBuild": "the Xcode and SDK version of the build",
+    "DTSDKName": "the Xcode and SDK version of the build",
+    "DTXcode": "the Xcode and SDK version of the build",
+    "DTXcodeBuild": "the Xcode and SDK version of the build"
+   },
+   "equal": false,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    },
+    "DTPlatformBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTPlatformVersion": {
+     "linux": "27.0",
+     "reference": "26.0"
+    },
+    "DTSDKBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTSDKName": {
+     "linux": "iphonesimulator27.0",
+     "reference": "iphonesimulator26.0"
+    },
+    "DTXcode": {
+     "linux": "2700",
+     "reference": "2600"
+    },
+    "DTXcodeBuild": {
+     "linux": "27A266a",
+     "reference": "17A324"
+    },
+    "UILaunchScreen": {
+     "linux": {},
+     "reference": {
+      "UILaunchScreen": {}
+     }
+    }
+   },
+   "info_plist_equal": false,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 18,
+   "paths_equal": true,
+   "unexpected_differences": [
+    "UILaunchScreen"
+   ]
+  },
+  "multiapp-vs-xcode27": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+   },
+   "equal": true,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    }
+   },
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 18,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "multipkgapp-vs-537": {
+   "allowed": {},
+   "equal": true,
+   "info_plist_differences": {},
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 6,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "multipkgapp-vs-xcode26": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host",
+    "DTPlatformBuild": "the Xcode and SDK version of the build",
+    "DTPlatformVersion": "the Xcode and SDK version of the build",
+    "DTSDKBuild": "the Xcode and SDK version of the build",
+    "DTSDKName": "the Xcode and SDK version of the build",
+    "DTXcode": "the Xcode and SDK version of the build",
+    "DTXcodeBuild": "the Xcode and SDK version of the build"
+   },
+   "equal": false,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    },
+    "DTPlatformBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTPlatformVersion": {
+     "linux": "27.0",
+     "reference": "26.0"
+    },
+    "DTSDKBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTSDKName": {
+     "linux": "iphonesimulator27.0",
+     "reference": "iphonesimulator26.0"
+    },
+    "DTXcode": {
+     "linux": "2700",
+     "reference": "2600"
+    },
+    "DTXcodeBuild": {
+     "linux": "27A266a",
+     "reference": "17A324"
+    },
+    "UILaunchScreen": {
+     "linux": {},
+     "reference": {
+      "UILaunchScreen": {}
+     }
+    }
+   },
+   "info_plist_equal": false,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 6,
+   "paths_equal": true,
+   "unexpected_differences": [
+    "UILaunchScreen"
+   ]
+  },
+  "multipkgapp-vs-xcode27": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+   },
+   "equal": true,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    }
+   },
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 6,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "resapp-vs-xcode26": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host",
+    "DTPlatformBuild": "the Xcode and SDK version of the build",
+    "DTPlatformVersion": "the Xcode and SDK version of the build",
+    "DTSDKBuild": "the Xcode and SDK version of the build",
+    "DTSDKName": "the Xcode and SDK version of the build",
+    "DTXcode": "the Xcode and SDK version of the build",
+    "DTXcodeBuild": "the Xcode and SDK version of the build"
+   },
+   "equal": false,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    },
+    "DTPlatformBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTPlatformVersion": {
+     "linux": "27.0",
+     "reference": "26.0"
+    },
+    "DTSDKBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTSDKName": {
+     "linux": "iphonesimulator27.0",
+     "reference": "iphonesimulator26.0"
+    },
+    "DTXcode": {
+     "linux": "2700",
+     "reference": "2600"
+    },
+    "DTXcodeBuild": {
+     "linux": "27A266a",
+     "reference": "17A324"
+    },
+    "UILaunchScreen": {
+     "linux": {},
+     "reference": {
+      "UILaunchScreen": {}
+     }
+    }
+   },
+   "info_plist_equal": false,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 22,
+   "paths_equal": true,
+   "unexpected_differences": [
+    "UILaunchScreen"
+   ]
+  },
+  "resapp-vs-xcode27": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+   },
+   "equal": true,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    }
+   },
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 22,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "stats-lal-vs-537": {
+   "allowed": {},
+   "equal": true,
+   "info_plist_differences": {},
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 8,
+   "paths_equal": true,
+   "unexpected_differences": []
+  },
+  "uiprobe-vs-xcode26": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host",
+    "DTPlatformBuild": "the Xcode and SDK version of the build",
+    "DTPlatformVersion": "the Xcode and SDK version of the build",
+    "DTSDKBuild": "the Xcode and SDK version of the build",
+    "DTSDKName": "the Xcode and SDK version of the build",
+    "DTXcode": "the Xcode and SDK version of the build",
+    "DTXcodeBuild": "the Xcode and SDK version of the build"
+   },
+   "equal": false,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    },
+    "DTPlatformBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTPlatformVersion": {
+     "linux": "27.0",
+     "reference": "26.0"
+    },
+    "DTSDKBuild": {
+     "linux": "24A430",
+     "reference": "23A339"
+    },
+    "DTSDKName": {
+     "linux": "iphonesimulator27.0",
+     "reference": "iphonesimulator26.0"
+    },
+    "DTXcode": {
+     "linux": "2700",
+     "reference": "2600"
+    },
+    "DTXcodeBuild": {
+     "linux": "27A266a",
+     "reference": "17A324"
+    },
+    "UILaunchScreen": {
+     "linux": {},
+     "reference": {
+      "UILaunchScreen": {}
+     }
+    }
+   },
+   "info_plist_equal": false,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 6,
+   "paths_equal": true,
+   "unexpected_differences": [
+    "UILaunchScreen"
+   ]
+  },
+  "uiprobe-vs-xcode27": {
+   "allowed": {
+    "BuildMachineOSBuild": "written only by Xcode: the macOS build of the host"
+   },
+   "equal": true,
+   "info_plist_differences": {
+    "BuildMachineOSBuild": {
+     "linux": null,
+     "reference": "25F71"
+    }
+   },
+   "info_plist_equal": true,
+   "only_linux": [],
+   "only_reference": [],
+   "path_count": 6,
+   "paths_equal": true,
+   "unexpected_differences": []
+  }
+ },
+ "note": "inix build (build_project.py) results and comparisons; the 3.INIX-537 baseline was rebuilt with corpus_build.py from origin/inix-537 e38ae62b",
+ "schema": "inix-555-builds-v1"
+}

@@ -1,0 +1,12 @@
+=== keys-host rc=127
+  err dxrun: fatal: DXRUN_NOPATCH: /Applications/Xcode_27.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info is arm64, not arm64e; XNU runs it with its PAC keys disabled, and this kernel cannot disable them (PR_PAC_SET_ENABLED_KEYS answered -22; stock qemu-user does not implement it: QEMU=the pinned build of scripts/darwinuser/qemu/build.sh, 10.INIX-703)
+=== keys-pinned rc=0
+  out pac-ios.dylib [arm64e]:
+=== lldb-version rc=0
+  out lldb-2103.0.34.103
+  out Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+=== lldb-launch rc=1
+  out (lldb) target create "pac676-probe"
+  out Current executable set to '$W/pac676-probe' (arm64e).
+  out (lldb) process launch
+  err error: failed to send the handshake ack

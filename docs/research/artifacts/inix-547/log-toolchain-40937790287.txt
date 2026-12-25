@@ -1,0 +1,476 @@
+Current runner version: '2.338.0'
+Using custom Actions results URL: 'https://<cache-host>/'
+Runner name: 'mac-vm-apple-runner-hcdxc'
+Runner group name: 'apple-builders'
+Machine name: 'mac-vm-apple-runner-hcdxc-6ccffba2'
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Complete job name: XCTest bundles on macOS and simulator
+##[group]Run actions/checkout@v4
+with:
+  ref: inix-547
+  repository: DynacomSolutions/iNIX
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: DynacomSolutions/iNIX
+##[group]Getting Git version info
+Working directory is '<runner-workspace>'
+[command]/usr/bin/git version
+git version 2.50.1 (Apple Git-155)
+##[endgroup]
+Temporarily overriding HOME='$TMP/6dc7ea40-aa47-4957-aac6-85df978b2109' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+Deleting the contents of '<runner-workspace>'
+##[group]Initializing the repository
+[command]/usr/bin/git init <runner-workspace>
+Initialized empty Git repository in <runner-workspace>/.git/
+[command]/usr/bin/git remote add origin https://github.com/DynacomSolutions/iNIX
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/inix-547*:refs/remotes/origin/inix-547* +refs/tags/inix-547*:refs/tags/inix-547*
+From https://github.com/DynacomSolutions/iNIX
+ * [new branch]      inix-547   -> origin/inix-547
+##[endgroup]
+##[group]Determining the checkout info
+[command]/usr/bin/git branch --list --remote origin/inix-547
+  origin/inix-547
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B inix-547 refs/remotes/origin/inix-547
+Updating files:  70% (9246/13093)
+Updating files:  71% (9297/13093)
+Updating files:  72% (9427/13093)
+Updating files:  73% (9558/13093)
+Updating files:  74% (9689/13093)
+Updating files:  75% (9820/13093)
+Updating files:  76% (9951/13093)
+Updating files:  77% (10082/13093)
+Updating files:  78% (10213/13093)
+Updating files:  79% (10344/13093)
+Updating files:  80% (10475/13093)
+Updating files:  81% (10606/13093)
+Updating files:  82% (10737/13093)
+Updating files:  83% (10868/13093)
+Updating files:  84% (10999/13093)
+Updating files:  85% (11130/13093)
+Updating files:  86% (11260/13093)
+Updating files:  87% (11391/13093)
+Updating files:  88% (11522/13093)
+Updating files:  89% (11653/13093)
+Updating files:  90% (11784/13093)
+Updating files:  91% (11915/13093)
+Updating files:  92% (12046/13093)
+Updating files:  93% (12177/13093)
+Updating files:  94% (12308/13093)
+Updating files:  95% (12439/13093)
+Updating files:  96% (12570/13093)
+Updating files:  97% (12701/13093)
+Updating files:  98% (12832/13093)
+Updating files:  99% (12963/13093)
+Updating files: 100% (13093/13093)
+Updating files: 100% (13093/13093), done.
+Switched to a new branch 'inix-547'
+branch 'inix-547' set up to track 'origin/inix-547'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+f5b7e7926c32b98cb6ed44efe252c19efbebf201
+##[group]Run bash "$SCRIPT"
+^[[36;1mbash "$SCRIPT"^[[0m
+shell: /bin/bash -e {0}
+env:
+  SCRIPT: scripts/metal-wine/oracle547_bin.sh
+##[endgroup]
+Xcode 26.0
+Build version 17A324
+Beginning asset download...
+Downloading... (35.2 MB of 704.6 MB downloaded)
+Downloading... (176.3 MB of 704.6 MB downloaded)
+Downloading... (353.4 MB of 704.6 MB downloaded)
+Downloading... (494.7 MB of 704.6 MB downloaded)
+Downloading... (671.5 MB of 704.6 MB downloaded)
+Downloading... (689.8 MB of 704.6 MB downloaded)
+Downloaded asset to: /System/Library/AssetsV2/com_apple_MobileAsset_MetalToolchain/4ab058bc1c53034b8c0a9baca6fba2d2b78bb965.asset/AssetData/Restore/022-17211-415.dmg
+Done downloading: Metal Toolchain 17A324.
+toolchain bin: /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin
+=== metal -### (link)
+Apple metal version 32023.830 (metalfe-32023.830.2)
+Target: air64-apple-darwin25.5.0
+Thread model: posix
+InstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/current/bin
+ "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/current/bin/air-lld" "-arch" "air64_v28" "-platform_version" "macos" "26.0.0" "26.0" "-sysroot" "/Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk" "-o" "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.WbGPDPzRGS/c-driver.metallib" "/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.WbGPDPzRGS/c.air" "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/32023/lib/clang/32023.830/lib/darwin/libmetal_rt_osx.a" "-mllvm" "-opaque-pointers=false"
+=== metal -v (link)
+Apple metal version 32023.830 (metalfe-32023.830.2)
+Target: air64-apple-darwin25.5.0
+Thread model: posix
+InstalledDir: /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/current/bin
+ "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/current/bin/air-lld" -arch air64_v28 -platform_version macos 26.0.0 26.0 -sysroot /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk -o /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.WbGPDPzRGS/c-driver.metallib /var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.WbGPDPzRGS/c.air /private/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/metal/32023/lib/clang/32023.830/lib/darwin/libmetal_rt_osx.a -mllvm -opaque-pointers=false
+=== air-pack --help
+OVERVIEW: AIR Binary Optimizer
+
+USAGE: air-pack
+
+OPTIONS:
+  -compress-modules      Compress modules
+  -compress-reflections  Compress reflections
+  -compress-resources    Compress modules, scripts, and reflections
+  -compress-scripts      Compress scripts
+  -compress-sources      Compress sources
+  --help                 Print option help
+  -h                     Alias for -help
+  -install_name <name>   Set install name
+  -keep-packing-symbols  Do not remove temporary symbols from the output
+  -no-compress-modules   Do not compress modules
+  -no-compress-reflections
+                         Do not compress reflection
+  -no-compress-resources Do not compress modules, scripts, and reflections
+  -no-compress-scripts   Do not compress scripts
+  -no-compress-sources   Do not compress sources
+  -nthreads <n>          Number of threads to use
+  -o <filename>          Specify output filename
+  -pack-metallibs <none|internal|external|universal>
+                         Pack metallibs into the output
+  -pack-reflections <none|internal|external|universal>
+                         Pack reflections into the output
+  -pack-scripts <none|internal|external|universal>
+                         Pack scripts into the output
+  -pack-sources <none|internal|external|universal>
+                         Pack sources into the output
+  -stats                 Print statistics
+  --version              Display the version number and exit
+=== air-package --help
+OVERVIEW: air packaging tool
+
+USAGE: air-package [options]
+
+OPTIONS:
+
+Action Options:
+
+  --all-fallbacks           - Print all default fallback architectures
+  --default-fallback=<arch> - Print default fallback architecture for specified architecture
+  --dot-fallback            - Generate a 'dot' graph of all fallback architectures
+  --thin=<file>             - Thin input binary
+  --view-fallbacks          - View a graph of all fallback architectures
+
+Generic Options:
+
+  --help                    - Display available options (--help-hidden for more)
+  --help-list               - Display list of available options (--help-list-hidden for more)
+  --version                 - Display the version of this program
+
+Misc Options:
+
+  --dry-run                 - Do not emit any output
+  --output=<name>           - Create output file with specified name
+  --verbose                 - Enable verbose output
+
+Thin Options:
+
+  --fallback-arch=<arch>    - Fallback architecture slice
+  --main-arch=<arch>        - Main architecture slice
+=== air-lld --help
+OVERVIEW: AIR Linker
+
+USAGE: air-lld
+
+OPTIONS:
+  --arch <arch_name>      Which architecture the output file should be
+  --cl-denorms-are-zero   Flush floating-point denormal numbers to zero
+  --cl-fast-relaxed-math  Equivalent to '--cl-finite-math-only' and '--cl-fast-relaxed-math'
+  --cl-finite-math-only   Allow optimizations for floating-point arithmetic that assume that arguments and results are not NaNs or infinity
+  --cl-no-signed-zeros    Allow optimizations for floating-point arithmetic that ignore the signedness of zero
+  --cl-unsafe-math-optimizations
+                          Enable floating point optimizations that might violate precision requirements
+  --color-diagnostics=<value>
+                          Use color in diagnostics; one of 'always', 'never', 'auto'
+  --color-diagnostics     Use colors in diagnostics
+  --compress-module-list-section
+                          Compress the MODULE_LIST section
+  --compress-reflection-list-section
+                          Compress the REFLECTION_LIST section
+  --compress-script-list-section
+                          Compress the SCRIPT_LIST section
+  --compress-sections     Compress MetalLib sections
+  --compress-source-section
+                          Compress the SOURCE section
+  --create-ci-library     Build a CI library
+  --create-lowering-library
+                          Build a lowering library
+  --create-shared-library Build a shared library
+  --create-static-library Build a static library
+  --embed_sources         Save inputs into the final output file
+  --enable-link-optimizations
+                          Enable all linker optimizations
+  --enable-link-options   Allow modification of library behaviour at link-time
+  --error-limit=<value>   Maximum number of errors to emit before stopping (0 = no limit)
+  --exported_symbols_list <file>
+                          Specifies a list of global symbol names that will remain as global symbols in the output file
+  --framework-variant <name
+                          Variant name of frameworks to use
+  --framework <root>[,<variant>]
+                          Root name of a framework to use. If <variant> is set, search for variants first (<root>_<variant>)
+  -F <dir>                Add a directory to the framework search path
+  --headerpad_max_install_names
+                          Pad tokens in the dynamic header such as all paths can expand to 'MAXPATHLEN'
+  --help                  Print option help
+  --install_name <name>   Set the name of the library being created
+  --ios_simulator_version_min <version>
+                          Set the oldest iOS (Simulator) version that the output is to be used on
+  --ios_version_min <version>
+                          Set the oldest iOS version that the output is to be used on
+  --lv <name>             Variant name of libraries to use
+  -L <dir>                Add a directory to the library search path
+  --l<root>[,<variant>]   Root name of a library to use. If <variant> is set, search for variants first (<root>_<variant>)
+  --maccatalyst_version_min <version>
+                          Set the oldest iOS (MacCatalyst) version that the output is to be used on
+  --macos_version_min <version>
+                          Set the oldest macOS version that the output is to be used on
+  --mllvm <value>         Options to pass to LLVM
+  --no-color-diagnostics  Do not use colors in diagnostics
+  --no-compress-module-list-section
+                          Do not compress the MODULE_LIST section
+=== air-link --help
+OVERVIEW: llvm linker
+
+USAGE: air-link [options] <input bitcode files>
+
+OPTIONS:
+
+Color Options:
+
+  --color                       - Use colors in output (default=autodetect)
+
+Generic Options:
+
+  --help                        - Display available options (--help-hidden for more)
+  --help-list                   - Display list of available options (--help-list-hidden for more)
+  --version                     - Display the version of this program
+
+Link Options:
+
+  --disable-debug-info-type-map - Don't use a uniquing type map for debug info
+  --disable-lazy-loading        - Disable lazy module loading
+  -f                            - Enable binary output on terminals
+  --import=<function:filename>  - Pair of function name and filename, where function should be imported from bitcode in filename
+  --internalize                 - Internalize linked symbols
+  -o=<filename>                 - Override output filename
+  --only-needed                 - Link only needed symbols
+  --override=<filename>         - input bitcode file which can override previously defined symbol(s)
+  --summary-index=<filename>    - Module summary index filename
+  --suppress-warnings           - Suppress all linking warnings
+  -v                            - Print information about actions taken
+=== air-config --help
+OVERVIEW: air configuration query tool
+
+USAGE: air-config [options]
+
+OPTIONS:
+
+Configuration Options:
+
+  --air-arch=<platform> <version>                     - Print AIR architecture of <platform> <version>
+  --air-arch-flags                                    - Print compilation flags for all AIR architectures
+  --air-archs                                         - Print all AIR architectures
+  --all-legacy-toolchains                             - Print all legacy toolchains
+  --clear-disk-cache                                  - Clear the disk cache
+  --disk-cache-path=<path>                            - Path to the on-disk queries cache
+  --disk-cache-stats                                  - Print on-disk queries cache stats
+  --dump-disk-cache                                   - Dump the disk cache
+  --enable-disk-cache                                 - Enable on-disk queries cache
+  --gpu-family=<value>                                - Filter architectures for GPU family
+    =apple1                                           -   An Apple family 1 GPU
+    =apple2                                           -   An Apple family 2 GPU
+    =apple3                                           -   An Apple family 3 GPU
+    =apple4                                           -   An Apple family 4 GPU
+    =apple5                                           -   An Apple family 5 GPU
+    =apple6                                           -   An Apple family 6 GPU
+    =apple7                                           -   An Apple family 7 GPU
+    =apple8                                           -   An Apple family 8 GPU
+    =apple9                                           -   An Apple family 9 GPU
+    =apple10                                          -   An Apple family 10 GPU
+    =mac2                                             -   A family 2 Mac GPU
+    =common1                                          -   A GPU supporting the common family 1 characteristics
+    =common2                                          -   A GPU supporting the common family 2 characteristics
+    =common3                                          -   A GPU supporting the common family 3 characteristics
+    =metal3                                           -   A GPU supporting the metal 3 characteristics
+    =metal4                                           -   A GPU supporting the metal 4 characteristics
+  --legacy-toolchains=<string>                        - Path to the legacy toolchains directory
+  --native-arch-flags                                 - Print compilation flags for all native architectures
+  --native-arch-flags-supported=<platform> <version>  - Print compilation flags for all native architectures supported for the specified target
+  --native-arch-impl-flags=<arch>                     - Print compilation flags for each implementation of <arch>
+  --native-arch-impls=<arch>                          - Print implementations of <arch>
+  --native-arch-supported=<arch> <platform> <version> - Print whether the given arch is supported for the specified target
+  --native-archs                                      - Print all native architectures
+  --native-archs-supported=<platform> <version>       - Print all native architectures supported for the specified target
+  --preferred-air-arch=<arch> <platform> <version>    - Print the preferred AIR architecture for the specified target
+  --time-report                                       - Print time taken to perform each action
+
+Generic Options:
+
+  --help                                              - Display available options (--help-hidden for more)
+  --help-list                                         - Display list of available options (--help-list-hidden for more)
+  --version                                           - Display the version of this program
+=== air-tt --help
+air-tt: malformed command line
+unknown argument: --help
+=== strings air-pack
+NSt3__110shared_ptrINS_13__empty_stateIcEEE27__shared_ptr_default_deleteIS2_S2_EE
+NSt3__120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+=== imports air-pack
+__ZNSt3__119__shared_weak_count14__release_weakEv
+__ZNSt3__119__shared_weak_countD2Ev
+__ZTINSt3__119__shared_weak_countE
+=== otool -L air-pack
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-pack (architecture x86_64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-pack (architecture arm64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+=== strings air-package
+NSt3__110shared_ptrINS_13__empty_stateIcEEE27__shared_ptr_default_deleteIS2_S2_EE
+NSt3__120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+=== imports air-package
+__ZNSt3__119__shared_weak_count14__release_weakEv
+__ZNSt3__119__shared_weak_countD2Ev
+__ZTINSt3__119__shared_weak_countE
+=== otool -L air-package
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-package (architecture x86_64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-package (architecture arm64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+=== strings air-lld
+NSt3__110shared_ptrINS_13__empty_stateIcEEE27__shared_ptr_default_deleteIS2_S2_EE
+NSt3__120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+=== imports air-lld
+__ZNSt3__119__shared_weak_count14__release_weakEv
+__ZNSt3__119__shared_weak_countD2Ev
+__ZTINSt3__119__shared_weak_countE
+=== otool -L air-lld
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-lld (architecture x86_64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-lld (architecture arm64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+=== strings air-link
+NSt3__110shared_ptrINS_13__empty_stateIcEEE27__shared_ptr_default_deleteIS2_S2_EE
+NSt3__120__shared_ptr_pointerIPNS_13__empty_stateIcEENS_10shared_ptrIS2_E27__shared_ptr_default_deleteIS2_S2_EENS_9allocatorIS2_EEEE
+=== imports air-link
+__ZNSt3__119__shared_weak_count14__release_weakEv
+__ZNSt3__119__shared_weak_countD2Ev
+__ZTINSt3__119__shared_weak_countE
+=== otool -L air-link
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-link (architecture x86_64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+/var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.1.324.0.IojflW/Metal.xctoolchain/usr/bin/air-link (architecture arm64):
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.62.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)
+total 11328
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 air-ar
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-arch
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 air-as
+-rwxr-xr-x  1 root  wheel  238656 Aug  8  2025 air-binary-perf
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-config
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-dsymutil
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-libtool
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-link
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-lipo
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-lld
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 air-nm
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 air-nt
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-objcopy
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-objdump
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-opt
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-pack
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-package
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 air-ranlib -> air-ar
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-readobj
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-size
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-strip
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 air-tt
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 air-vtool
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 amdgpu-nt -> air-nt
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 applegpu-nt -> air-nt
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 intelgpu-nt -> air-nt
+-rwxr-xr-x  1 root  wheel  238624 Aug  8  2025 metal
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-ar -> air-ar
+lrwxr-xr-x  1 root  wheel       8 Aug  8  2025 metal-arch -> air-arch
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-as -> air-as
+lrwxr-xr-x  1 root  wheel      15 Aug  8  2025 metal-binary-perf -> air-binary-perf
+lrwxr-xr-x  1 root  wheel      10 Aug  8  2025 metal-config -> air-config
+lrwxr-xr-x  1 root  wheel      12 Aug  8  2025 metal-dsymutil -> air-dsymutil
+lrwxr-xr-x  1 root  wheel      11 Aug  8  2025 metal-libtool -> air-libtool
+lrwxr-xr-x  1 root  wheel       8 Aug  8  2025 metal-link -> air-link
+lrwxr-xr-x  1 root  wheel       8 Aug  8  2025 metal-lipo -> air-lipo
+lrwxr-xr-x  1 root  wheel       7 Aug  8  2025 metal-lld -> air-lld
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-nm -> air-nm
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-nt -> air-nt
+lrwxr-xr-x  1 root  wheel      11 Aug  8  2025 metal-objcopy -> air-objcopy
+lrwxr-xr-x  1 root  wheel      11 Aug  8  2025 metal-objdump -> air-objdump
+lrwxr-xr-x  1 root  wheel       7 Aug  8  2025 metal-opt -> air-opt
+lrwxr-xr-x  1 root  wheel       8 Aug  8  2025 metal-pack -> air-pack
+lrwxr-xr-x  1 root  wheel      11 Aug  8  2025 metal-package -> air-package
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-ranlib -> air-ar
+lrwxr-xr-x  1 root  wheel      11 Aug  8  2025 metal-readobj -> air-readobj
+lrwxr-xr-x  1 root  wheel       8 Aug  8  2025 metal-size -> air-size
+-rwxr-xr-x  1 root  wheel  238640 Aug  8  2025 metal-source
+lrwxr-xr-x  1 root  wheel       9 Aug  8  2025 metal-strip -> air-strip
+lrwxr-xr-x  1 root  wheel       6 Aug  8  2025 metal-tt -> air-tt
+lrwxr-xr-x  1 root  wheel       9 Aug  8  2025 metal-vtool -> air-vtool
+lrwxr-xr-x  1 root  wheel       7 Aug  8  2025 metallib -> air-lld
+=== INIX-547 BIN END
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.50.1 (Apple Git-155)
+Temporarily overriding HOME='$TMP/25d1e65b-f07a-4996-9090-6875d071dbd1' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory <runner-workspace>
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

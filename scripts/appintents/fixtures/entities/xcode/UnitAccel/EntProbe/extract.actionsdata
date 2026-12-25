@@ -1,0 +1,267 @@
+{
+ "actions": {
+  "AccelIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.AccelIntent",
+   "identifier": "AccelIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe11AccelIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11AccelIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "accel",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Accel"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeMetadataKeyMeasurementUnitAdjustsForLocale",
+      {
+       "int": {
+        "wrapper": 0
+       }
+      },
+      "LNValueTypeMetadataKeyMeasurementUnitType",
+      {
+       "int": {
+        "wrapper": 8
+       }
+      }
+     ],
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 8
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": true,
+     "name": "maybe",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Maybe"
+     },
+     "typeSpecificMetadata": [
+      "LNValueTypeMetadataKeyMeasurementUnitType",
+      {
+       "int": {
+        "wrapper": 8
+       }
+      },
+      "LNValueTypeMetadataKeyMeasurementUnitAdjustsForLocale",
+      {
+       "int": {
+        "wrapper": 0
+       }
+      }
+     ],
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 8
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Accel"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "AccelEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.AccelQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Accel"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.AccelEntity",
+   "mangledTypeName": "8EntProbe11AccelEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "accel",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Accel"
+     },
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 8
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "maybe",
+     "isOptional": true,
+     "title": {
+      "alternatives": [],
+      "key": "Maybe"
+     },
+     "valueType": {
+      "measurement": {
+       "wrapper": {
+        "unitType": 8
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "AccelEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "AccelQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 10,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "AccelEntity",
+   "fullyQualifiedIdentifier": "EntProbe.AccelQuery",
+   "identifier": "AccelQuery",
+   "mangledTypeName": "8EntProbe10AccelQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [
+    {
+     "comparators": [
+      {
+       "comparatorTypeValue": 0,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "measurement": {
+         "wrapper": {
+          "unitType": 8
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 2,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "measurement": {
+         "wrapper": {
+          "unitType": 8
+         }
+        }
+       }
+      },
+      {
+       "comparatorTypeValue": 9,
+       "resolvableInputTypes": [],
+       "valueType": {
+        "measurement": {
+         "wrapper": {
+          "unitType": 8
+         }
+        }
+       }
+      }
+     ],
+     "localizedTitle": {
+      "alternatives": [],
+      "key": "Accel"
+     },
+     "propertyIdentifier": "accel"
+    }
+   ],
+   "queryType": "AccelQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "AccelEntity"
+     }
+    }
+   },
+   "sortingOptions": [
+    {
+     "entityType": "AccelEntity",
+     "propertyIdentifier": "accel",
+     "title": {
+      "alternatives": [],
+      "key": ""
+     }
+    }
+   ],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

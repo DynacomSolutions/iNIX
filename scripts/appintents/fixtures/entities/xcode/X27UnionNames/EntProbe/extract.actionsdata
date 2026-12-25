@@ -1,0 +1,288 @@
+{
+ "actions": {
+  "NamesIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.NamesIntent",
+   "identifier": "NamesIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11NamesIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 0,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "names",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Names"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "alternative": {
+       "wrapper": {
+        "appEnumIdentifier": "NamesCases",
+        "memberValueTypes": [
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 0
+           }
+          }
+         },
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 2
+           }
+          }
+         },
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 7
+           }
+          }
+         },
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 1
+           }
+          }
+         },
+         {
+          "entity": {
+           "wrapper": {
+            "typeName": "NoteEntity"
+           }
+          }
+         },
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 8
+           }
+          }
+         },
+         {
+          "primitive": {
+           "wrapper": {
+            "typeIdentifier": 11
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Names"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "NoteEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.NoteQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Note"
+   },
+   "effectiveBundleIdentifiers": [],
+   "entitySyncMetadata": {
+    "entitySyncType": 0
+   },
+   "fullyQualifiedTypeName": "EntProbe.NoteEntity",
+   "mangledTypeName": "8EntProbe10NoteEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "NoteEntity",
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [
+  {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "cases": [
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Url Item"
+      }
+     },
+     "identifier": "urlItem"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "HTTP Case"
+      }
+     },
+     "identifier": "HTTPCase"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Parse URL Now"
+      }
+     },
+     "identifier": "parseURLNow"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Item 2"
+      }
+     },
+     "identifier": "item2"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "Case 2 Go"
+      }
+     },
+     "identifier": "case2Go"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "A 1 B2"
+      }
+     },
+     "identifier": "a1B2"
+    },
+    {
+     "displayRepresentation": {
+      "title": {
+       "alternatives": [],
+       "key": "U RL"
+      }
+     },
+     "identifier": "uRL"
+    }
+   ],
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "NamesCases"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.Names.NamesCases",
+   "identifier": "NamesCases",
+   "isSystem": false,
+   "mangledTypeName": "8EntProbe5NamesO0C5CasesO",
+   "mangledTypeNameByBundleIdentifier": {},
+   "systemProtocolMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ ],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "27A266a"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "NoteQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameIOS": {
+     "introducedVersion": "27.0"
+    },
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 66,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "NoteEntity",
+   "fullyQualifiedIdentifier": "EntProbe.NoteQuery",
+   "identifier": "NoteQuery",
+   "mangledTypeName": "8EntProbe9NoteQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "NoteQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "NoteEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

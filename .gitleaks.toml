@@ -1,0 +1,27 @@
+title = "iNIX gitleaks config"
+
+[extend]
+useDefault = true
+
+# The capability matrix records sha256 file hashes under path keys that contain "api".
+[[allowlists]]
+description = "sha256 file hashes in the capability matrix and the INIX-055 perf report"
+condition = "AND"
+paths = ['''^docs/research/inix-038-capability-matrix\.json$''', '''^docs/research/artifacts/inix-055-perf-report.*\.json$''', '''^docs/research/artifacts/inix-212-toolchain-libs\.json$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{64}$''']
+
+# A file name in a test of 4.INIX-391 sits next to the word "key" and looked like a generic API key in one commit.
+[[allowlists]]
+description = "dictorder-keys2.txt in the Core Data self-test"
+paths = ['''^scripts/appletools/selftest\.py$''']
+regexTarget = "secret"
+regexes = ['''^dictorder-keys2\.txt$''']
+
+# 4.INIX-119: macOS crash reports of ibtoold carry a crashReporterKey, a device identifier. The values are redacted in the file; the
+# earlier commit that added it still holds them.
+[[allowlists]]
+description = "crashReporterKey device identifier in the INIX-119 ibtoold crash report excerpt"
+paths = ['''^docs/research/artifacts/inix-119/oracle/diag/70-crash-reports\.txt$''']
+regexTarget = "match"
+regexes = ['''crashReporterKey''']

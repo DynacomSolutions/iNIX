@@ -1,0 +1,27 @@
+== host ==
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+assessments enabled
+Identifier=dev.inix.tauri-apple-probe
+CodeDirectory v=20500 size=20475 flags=0x10002(adhoc,runtime) hashes=629+7 location=embedded
+Signature=adhoc
+exit: 0
+
+== spctl execute app from app.tar.gz ==
+$W/targz/TauriAppleProbe.app: rejected
+exit: 3
+
+== spctl execute app from app.tar.gz, quarantined ==
+$W/targzq/TauriAppleProbe.app: rejected
+exit: 3
+
+== spctl execute app on dmg ==
+$W/mnt/TauriAppleProbe.app: rejected
+exit: 3
+
+== spctl open dmg ==
+$W/dmg/n.dmg: rejected
+source=no usable signature
+exit: 3

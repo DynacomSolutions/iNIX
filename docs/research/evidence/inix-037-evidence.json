@@ -1,0 +1,1817 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-037",
+ "created_utc": "2026-10-30T10:59:14Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "0a9c68471fee4fb9f78a3ff7df0142435d7b3773",
+  "dirty": false
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "xros-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "59be7f45f2063f68aead9c1c5de025dfd0280bd70cdbe94951c4bc44e7a988a1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "xrsimulator-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "ceeecc348401b684882b5f42ae1d1b0760fa85e471865d28023f145544d30344",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "dbcfba0a6007a568dbcb44521f860db634ef4795742c6baac7eb29e376e5ba18",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.1 (27A9275) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27.1 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "visionos-lab-sources",
+   "kind": "source",
+   "sha256": "789605405bc32dd0a6ab1faef36ef6efe8e9bf967ec945fc3032d097dd672056",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/visionos-lab, examples/shared-core/Sources, examples/api-canaries (file contents in path order)",
+    "retrieved_utc": "2026-10-30T10:59:14Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "inspect-scene-role",
+   "argv": [
+    "grep",
+    "-n",
+    "UISceneSessionRoleImmersiveSpaceApplication",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/System/Library/Frameworks/UIKit.framework/Headers/UIScene.h"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "a6068f5bcb85c88b4d8722fd8e64c7a52251eebe4699c34370eb0cf22ebd896f",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-reality-tools",
+   "argv": [
+    "find",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/..",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/..",
+    "-iname",
+    "*realitytool*",
+    "-o",
+    "-iname",
+    "reality*compiler*",
+    "-o",
+    "-iname",
+    "*.rkassets",
+    "-o",
+    "-iname",
+    "usdz*"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:21Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "inspect-xros-platform-tools",
+   "argv": [
+    "find",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform",
+    "-maxdepth",
+    "2",
+    "-name",
+    "usr"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:28Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/device/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/device-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:50:28Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "VisionLab",
+    "-I",
+    "$WORK/out/device",
+    "-wmo",
+    "-c",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/App.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/MainWindow.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Scenes3D.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Tracking.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/USDInfo.swift",
+    "-o",
+    "$WORK/out/device-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:51:25Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/device-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-swift-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Canaries",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/device-canary-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-canary-objc-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-fobjc-arc",
+    "-Dmain=inix_canary_main",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/device-canary-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:42Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "RealityKit",
+    "-framework",
+    "ARKit",
+    "-framework",
+    "USDKit",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/device/VisionLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:43Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-link-gate",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "$WORK/out/device-canary-swift.o",
+    "$WORK/out/device-canary-objc.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "RealityKit",
+    "-framework",
+    "ARKit",
+    "-framework",
+    "USDKit",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/device/VisionLab-gate"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:44Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-icon",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/visioncar.py",
+    "$REPO/examples/visionos-lab/Assets.xcassets",
+    "--compile",
+    "$WORK/out/device/assets",
+    "--app-icon",
+    "AppIcon",
+    "--platform",
+    "xros",
+    "--minimum-deployment-target",
+    "27.0",
+    "--output-partial-info-plist",
+    "$WORK/out/device/icon.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:52:44Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-usdz-pack",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/reality/usdz.py",
+    "pack",
+    "$WORK/out/device/Scene.usdz",
+    "$REPO/examples/visionos-lab/Assets.rkassets/Scene.usda"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/device/spec.json",
+    "$WORK/out/device"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "78a7608f755bcce71c0c1e8b5214c494956b837a3eb41d9bf48d96acd1277814",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/VisionLab.app",
+    "--platform",
+    "xros",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "13a1a93a741795bb17eb5f05e25f6ca5fe54c1d90fb20821c8e8db2f16f79894",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/device/signed/VisionLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "5515dfdddcbe70624234fac30d413520c9c68404934461c1987879cf51b6bc00",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "VisionLab",
+    "$WORK/out/device/signed/VisionLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "928776e792ac8779577ed304f82ca6cf47a9b99d20016136c5f942ea9eafb1c4",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/device/signed/VisionLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "34e6e434fe0fe6051a2e7679fde1602f5675dc1325c9f777a4da4da81900b451",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/device/signed/VisionLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "b2b00576bb6510faf1b62152899671f5618186c8ec621ac798a272cb95c213bf",
+   "log_sanitised": true
+  },
+  {
+   "id": "device-gate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/api-canaries/gate.py",
+    "check",
+    "--binary",
+    "$WORK/out/device/VisionLab-gate",
+    "--platform",
+    "xros",
+    "--floor",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "ce3e9d18c8abee49a9bf1b7475f77de145fc6a4df0904018e0dcc3f7002146a2",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/mut-no-scene-manifest/VisionLab.app",
+    "--platform",
+    "xros"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:23Z",
+   "log_sha256": "592ac428638c82c1514178c9d53edf1b3dbba66ead5770c87f057cb5a9a17f4f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-hands-usage-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/mut-no-hands-usage/VisionLab.app",
+    "--platform",
+    "xros"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "1576692c24c420ca2190c7cafdd2b6da5ef0487501503a34b5a423e371ff095a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-immersive-role-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/mut-no-immersive-role/VisionLab.app",
+    "--platform",
+    "xros"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "3344d8d4e1a866a83649417967ee00435c8fa7cf8da930ecf05596c43ec888ca",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/VisionLab.app",
+    "--platform",
+    "xrsimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "cd9e60d4de58139757baeeda168c6479b1d30020cc7a185e47a5bb0fd0ac4bbb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/VisionLab.app",
+    "--platform",
+    "xros",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "dce0639985703291f421c7271321cb1d1607977b78f8fc74dd5714cc7ccee769",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/device/VisionLab.app",
+    "--platform",
+    "xros",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "4a2b9655d105c5088bae49d0022b07ab7631921ad074881b068f6affb22e2bbb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/visionos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "2976b2ad689e1f4e3079842ebbcd4ce9a51d46f40b9a07da8fb9a92fe7d9304a",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-cross-import-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XROS.platform/Developer/SDKs/XROS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-device",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-device",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "VisionLab",
+    "-I",
+    "$WORK/out/device",
+    "-typecheck",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/App.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/MainWindow.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Scenes3D.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Tracking.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/USDInfo.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:54:24Z",
+   "log_sha256": "eb75d60abf1da799637df10526e86c8cfe51b2e5a01070ffa4e661e73af22562",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sharecore-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "ShareCore",
+    "-emit-module",
+    "-emit-module-path",
+    "$WORK/out/simulator/ShareCore.swiftmodule",
+    "-wmo",
+    "-c",
+    "$REPO/examples/shared-core/Sources/ShareCore/CompanionMessage.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Concurrency.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Dates.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Errors.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/FoundationKit.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Models.swift",
+    "$REPO/examples/shared-core/Sources/ShareCore/Observing.swift",
+    "-o",
+    "$WORK/out/simulator-sharecore.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:54:25Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-lab-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "VisionLab",
+    "-I",
+    "$WORK/out/simulator",
+    "-wmo",
+    "-c",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/App.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/MainWindow.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Scenes3D.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Tracking.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/USDInfo.swift",
+    "-o",
+    "$WORK/out/simulator-lab.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:55:19Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-shim-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-c",
+    "$REPO/examples/api-canaries/src/compiler_rt_shim.c",
+    "-o",
+    "$WORK/out/simulator-shim.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-canary-swift-compile",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Canaries",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.swift",
+    "-o",
+    "$WORK/out/simulator-canary-swift.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-canary-objc-compile",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-fobjc-arc",
+    "-Dmain=inix_canary_main",
+    "-c",
+    "$REPO/examples/api-canaries/src/canaries.m",
+    "-o",
+    "$WORK/out/simulator-canary-objc.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:24Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-lab.o",
+    "$WORK/out/simulator-sharecore.o",
+    "$WORK/out/simulator-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "RealityKit",
+    "-framework",
+    "ARKit",
+    "-framework",
+    "USDKit",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/simulator/VisionLab"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:25Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-link-gate",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/simulator-lab.o",
+    "$WORK/out/simulator-sharecore.o",
+    "$WORK/out/simulator-shim.o",
+    "$WORK/out/simulator-canary-swift.o",
+    "$WORK/out/simulator-canary-objc.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "RealityKit",
+    "-framework",
+    "ARKit",
+    "-framework",
+    "USDKit",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/simulator/VisionLab-gate"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-icon",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/assets/visioncar.py",
+    "$REPO/examples/visionos-lab/Assets.xcassets",
+    "--compile",
+    "$WORK/out/simulator/assets",
+    "--app-icon",
+    "AppIcon",
+    "--platform",
+    "xrsimulator",
+    "--minimum-deployment-target",
+    "27.0",
+    "--output-partial-info-plist",
+    "$WORK/out/simulator/icon.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:56:26Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-usdz-pack",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/reality/usdz.py",
+    "pack",
+    "$WORK/out/simulator/Scene.usdz",
+    "$REPO/examples/visionos-lab/Assets.rkassets/Scene.usda"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:58Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assemble",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/bundle/assemble.py",
+    "$WORK/out/simulator/spec.json",
+    "$WORK/out/simulator"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:58Z",
+   "log_sha256": "50292cabc22b3860a8d716c659e58411c68ac6642c1e7043c5410749eafd1c86",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-assert",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/VisionLab.app",
+    "--platform",
+    "xrsimulator",
+    "--minos",
+    "27.0",
+    "--sdk",
+    "27.0"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:59Z",
+   "log_sha256": "6b5aec8415232d18c6b53ee1ec6869028f51c9650fc6745b87bd8222a7f249ce",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "-",
+    "$WORK/out/simulator/signed/VisionLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:59Z",
+   "log_sha256": "794e89ece445e5fe75d276740b67fb0fe2a2e0eaa1eb4c3561eb461f8e9076ae",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-adhoc-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/adhoc.py",
+    "--rcodesign",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "--executable",
+    "VisionLab",
+    "$WORK/out/simulator/signed/VisionLab.app"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:59Z",
+   "log_sha256": "7e3ad2e50a0dde4d124d83429cc5ff89539b13ecafa29c2114adbfa7bb413a22",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/codesign.py",
+    "--force",
+    "--sign",
+    "F2F50AB7050D8F2647456B9AE8FD144BB7FF7492",
+    "--timestamp=none",
+    "$WORK/out/simulator/signed/VisionLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:57:59Z",
+   "log_sha256": "37c9dc28262d054f862c2c8325d205865a2a84ac592dcf531f10d899846e0d30",
+   "log_sanitised": true
+  },
+  {
+   "id": "simulator-sign-id-check-app",
+   "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "$REPO/scripts/signing/stage.py",
+    "check-identity",
+    "$DOWNLOADS/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign",
+    "$WORK/out/simulator/signed/VisionLab.app-id"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "82441923845a02b163cb18ca0033689590d8dfcf3f22034ccbb65c166647ba64",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/mut-no-scene-manifest/VisionLab.app",
+    "--platform",
+    "xrsimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "d580b0c8bb6875285b8a5a10a86f2558e8b8655298536386d422d31191196fb6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-hands-usage-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/mut-no-hands-usage/VisionLab.app",
+    "--platform",
+    "xrsimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "92ec65ead0964655c26902b552ae302dbf2f99dddc6478f285766d46e3cd4e7f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-immersive-role-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/mut-no-immersive-role/VisionLab.app",
+    "--platform",
+    "xrsimulator"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "ea249920d9578c040ed9f78764bbbb7d9935d42e7808ece801a06d2a00c520c3",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/VisionLab.app",
+    "--platform",
+    "xros"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "baadca1fa3247e2037919696f79b7f4daf8d57428ef31d056e0dc9beeb4505c3",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/VisionLab.app",
+    "--platform",
+    "xrsimulator",
+    "--minos",
+    "99.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "41f8810847fa520138b5b6a895343004bbf16c39bf171ebd33d40c215b5ef05c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/visionos-lab/verify.py",
+    "$WORK/out/simulator/VisionLab.app",
+    "--platform",
+    "xrsimulator",
+    "--sdk",
+    "26.0"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "b69ffbd30a22f397b24d8a4c464d8c08c328f787563d70203473882da51ce2eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-ios-only-api-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/visionos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:00Z",
+   "log_sha256": "a5647f748e3a192bc14f14409c4317dcd9a4b66cb9df04427a951c89e75cac4b",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-no-cross-import-simulator",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-xros27.0-simulator",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-simulator",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-simulator",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "VisionLab",
+    "-I",
+    "$WORK/out/simulator",
+    "-typecheck",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/App.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/MainWindow.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Scenes3D.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/Tracking.swift",
+    "$REPO/examples/visionos-lab/Sources/VisionLab/USDInfo.swift"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:58:02Z",
+   "log_sha256": "eb75d60abf1da799637df10526e86c8cfe51b2e5a01070ffa4e661e73af22562",
+   "log_sanitised": true
+  },
+  {
+   "id": "ctl-ios-only-api-ios",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-module-cache-path",
+    "$WORK/mc-ios",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc-ios",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Xfrontend",
+    "-enable-cross-import-overlays",
+    "-load-plugin-executable",
+    "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer#SwiftUIMacros",
+    "-module-name",
+    "Neg",
+    "-typecheck",
+    "$REPO/examples/visionos-lab/Negative/ios_only_api.swift"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-30T10:58:03Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-xros27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/out/device-lab.o",
+    "$WORK/out/device-sharecore.o",
+    "$WORK/out/device-shim.o",
+    "-L$DOWNLOADS/xcode-27-cirrus/sdks/XRSimulator.platform/Developer/SDKs/XRSimulator.sdk/usr/lib/swift",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "SwiftUI",
+    "-framework",
+    "RealityKit",
+    "-framework",
+    "ARKit",
+    "-framework",
+    "USDKit",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/out/neg-link"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-30T10:59:14Z",
+   "log_sha256": "021400cba16b7e39619cf5bf4b77cbc7b0e38245e6249b7b8aaf686f657b68fc",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "device-sharecore-obj",
+   "path": "out/device-sharecore.o",
+   "sha256": "31f8923152bf8400360da278cba6b087c30f9c6d921a62703b3917177de5de9b"
+  },
+  {
+   "id": "device-lab-obj",
+   "path": "out/device-lab.o",
+   "sha256": "91e76c1efec59a484deff3d2496be10211b25946f5bf29cecb383ec8f61f21f7"
+  },
+  {
+   "id": "device-shim-obj",
+   "path": "out/device-shim.o",
+   "sha256": "915eec1badaae401e36d9c5d93dfd1270251e3d9e173bc4cd8f1507e27240a4e"
+  },
+  {
+   "id": "device-canary-swift-obj",
+   "path": "out/device-canary-swift.o",
+   "sha256": "b0647910e710f8e1e97c18615d91e2540f4668299babbdc490d507beaa2a36c7"
+  },
+  {
+   "id": "device-canary-objc-obj",
+   "path": "out/device-canary-objc.o",
+   "sha256": "2bcb6af58ea95dbad6cbb0446f7b234eaec41bd97658c9108912882e34aba4e1"
+  },
+  {
+   "id": "device-exe",
+   "path": "out/device/VisionLab",
+   "sha256": "677dae5fe00ff230a9448cad0ea2a855dbb8b1e9c5101336260df6035d7ee17a"
+  },
+  {
+   "id": "device-gate-exe",
+   "path": "out/device/VisionLab-gate",
+   "sha256": "fd2174f2b944f504a200179e80b120e1bf06ebd9959c0f0989dd7152fffebffe"
+  },
+  {
+   "id": "device-assets-car",
+   "path": "out/device/assets/Assets.car",
+   "sha256": "771eafb377f6cddceda9a632c93aff9468620d387e231e6c28781c0c013ac1d1"
+  },
+  {
+   "id": "device-scene-usdz",
+   "path": "out/device/Scene.usdz",
+   "sha256": "5e6a01717fd2061ce6ea9a4d7eb6f5edd4e109cc5714aef976e5bfc61dfae965"
+  },
+  {
+   "id": "device-plist",
+   "path": "out/device/VisionLab.app/Info.plist",
+   "sha256": "3601d7c6eebba85b6ed30ae9578345cbe6b04bbe24f7f3441394d917f45bb211"
+  },
+  {
+   "id": "device-signed-exe",
+   "path": "out/device/signed/VisionLab.app/VisionLab",
+   "sha256": "b8cf6a27669c52367d8ff58383ad808b89383bea1a76c5cb7a02db292931e4ae"
+  },
+  {
+   "id": "simulator-sharecore-obj",
+   "path": "out/simulator-sharecore.o",
+   "sha256": "5d1b1004d829ca42d2a9f943f5b715b11f8502e158321bac60bc7d2c5f17de62"
+  },
+  {
+   "id": "simulator-lab-obj",
+   "path": "out/simulator-lab.o",
+   "sha256": "55f836a431dd898b994801c98fcf84443422854ba93a07d96562d6baf86a0432"
+  },
+  {
+   "id": "simulator-shim-obj",
+   "path": "out/simulator-shim.o",
+   "sha256": "b08096964e97a963643e4d2f6ee0174d7b5906d60d2dd6a294f9ad0f554b9c11"
+  },
+  {
+   "id": "simulator-canary-swift-obj",
+   "path": "out/simulator-canary-swift.o",
+   "sha256": "ab8c9a611c45c509a110a20deadf79cf5d61f7258928e1af1ff9d72d8206bd2e"
+  },
+  {
+   "id": "simulator-canary-objc-obj",
+   "path": "out/simulator-canary-objc.o",
+   "sha256": "5e1408998e605f07d6c8f9307ad00bc28e5746115b51decff22e9e3054f958bd"
+  },
+  {
+   "id": "simulator-exe",
+   "path": "out/simulator/VisionLab",
+   "sha256": "c4d70387cab06c65a080b6dfaa2a161a262a16514f067f83cc21a7a64ae58304"
+  },
+  {
+   "id": "simulator-gate-exe",
+   "path": "out/simulator/VisionLab-gate",
+   "sha256": "1f8dbafc01668127089bca97c6bd82667b7907d2772ee5aac9746ddada6f1ee4"
+  },
+  {
+   "id": "simulator-assets-car",
+   "path": "out/simulator/assets/Assets.car",
+   "sha256": "771eafb377f6cddceda9a632c93aff9468620d387e231e6c28781c0c013ac1d1"
+  },
+  {
+   "id": "simulator-scene-usdz",
+   "path": "out/simulator/Scene.usdz",
+   "sha256": "5e6a01717fd2061ce6ea9a4d7eb6f5edd4e109cc5714aef976e5bfc61dfae965"
+  },
+  {
+   "id": "simulator-plist",
+   "path": "out/simulator/VisionLab.app/Info.plist",
+   "sha256": "2071b77b29fb834abbb41ddd9a249baa63f1156c07f683edc61b7bf1dc2d2f3e"
+  },
+  {
+   "id": "simulator-signed-exe",
+   "path": "out/simulator/signed/VisionLab.app/VisionLab",
+   "sha256": "69523716abb99d28c9737f94c2a888f5686b3df69412dd5260473070c5efc8bb"
+  },
+  {
+   "id": "inspect-scene-role-log",
+   "path": "logs/inspect-scene-role.log",
+   "sha256": "a6068f5bcb85c88b4d8722fd8e64c7a52251eebe4699c34370eb0cf22ebd896f"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "inspect-scene-role",
+    "inspect-reality-tools",
+    "inspect-xros-platform-tools"
+   ],
+   "output_ids": [
+    "inspect-scene-role-log"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "device-sharecore-compile",
+    "device-lab-compile",
+    "device-shim-compile",
+    "device-canary-swift-compile",
+    "device-canary-objc-compile",
+    "simulator-sharecore-compile",
+    "simulator-lab-compile",
+    "simulator-shim-compile",
+    "simulator-canary-swift-compile",
+    "simulator-canary-objc-compile"
+   ],
+   "output_ids": [
+    "device-sharecore-obj",
+    "device-lab-obj",
+    "device-shim-obj",
+    "device-canary-swift-obj",
+    "device-canary-objc-obj",
+    "simulator-sharecore-obj",
+    "simulator-lab-obj",
+    "simulator-shim-obj",
+    "simulator-canary-swift-obj",
+    "simulator-canary-objc-obj"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "device-link",
+    "device-link-gate",
+    "simulator-link",
+    "simulator-link-gate"
+   ],
+   "output_ids": [
+    "device-exe",
+    "device-gate-exe",
+    "device-signed-exe",
+    "simulator-exe",
+    "simulator-gate-exe",
+    "simulator-signed-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "device-icon",
+    "device-usdz-pack",
+    "simulator-icon",
+    "simulator-usdz-pack"
+   ],
+   "output_ids": [
+    "device-assets-car",
+    "device-scene-usdz",
+    "simulator-assets-car",
+    "simulator-scene-usdz"
+   ],
+   "reason": "the Info.plist partials, the privacy manifest and the app icon Assets.car (solid image stack, scripts/assets/visioncar.py, 7.INIX-149) are placed; Scene.usda is packed as a plain Scene.usdz and placed (7.INIX-250), not compiled to a .reality (7.INIX-148, 7.INIX-249), the icon car lacks the texture renditions (7.INIX-237) and was not loaded by CoreUI (7.INIX-238)"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "device-assemble",
+    "device-assert",
+    "device-gate",
+    "simulator-assemble",
+    "simulator-assert"
+   ],
+   "output_ids": [
+    "device-plist",
+    "simulator-plist"
+   ]
+  },
+  "signing": {
+   "status": "pass",
+   "command_ids": [
+    "device-sign-app",
+    "device-adhoc-app",
+    "device-sign-id-app",
+    "device-sign-id-check-app",
+    "simulator-sign-app",
+    "simulator-adhoc-app",
+    "simulator-sign-id-app",
+    "simulator-sign-id-check-app"
+   ],
+   "output_ids": [
+    "device-signed-exe",
+    "simulator-signed-exe"
+   ]
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or simulator host; nothing was executed, so no window, volume, immersive space, RealityKit entity or ARKit provider behaviour is verified"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-no-scene-manifest-device",
+   "stage": "packaging",
+   "description": "device: Info.plist without UIApplicationSceneManifest must be rejected",
+   "command_id": "neg-no-scene-manifest-device",
+   "expected_failure": "FAIL scene manifest: UIApplicationSceneManifest is a dictionary",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-hands-usage-device",
+   "stage": "packaging",
+   "description": "device: Info.plist without NSHandsTrackingUsageDescription while ARKit is linked must be rejected",
+   "command_id": "neg-no-hands-usage-device",
+   "expected_failure": "FAIL usage string NSHandsTrackingUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-immersive-role-device",
+   "stage": "packaging",
+   "description": "device: scene manifest without the immersive-space role must be rejected",
+   "command_id": "neg-no-immersive-role-device",
+   "expected_failure": "FAIL scene manifest: UISceneSessionRoleImmersiveSpaceApplication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-device",
+   "stage": "link",
+   "description": "device: bundle asserted as xrsimulator must be rejected",
+   "command_id": "neg-wrong-platform-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform xrsimulator",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-device",
+   "stage": "link",
+   "description": "device: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-device",
+   "stage": "link",
+   "description": "device: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-device",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api-device",
+   "stage": "compile",
+   "description": "device: UIDevice.orientation (API_UNAVAILABLE(tvos, visionos)) must not compile",
+   "command_id": "neg-ios-only-api-device",
+   "expected_failure": "is unavailable in visionOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-cross-import-device",
+   "stage": "compile",
+   "description": "device: Scenes3D.swift without -enable-cross-import-overlays must fail ('cannot find RealityView')",
+   "command_id": "neg-no-cross-import-device",
+   "expected_failure": "cannot find 'RealityView' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-scene-manifest-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist without UIApplicationSceneManifest must be rejected",
+   "command_id": "neg-no-scene-manifest-simulator",
+   "expected_failure": "FAIL scene manifest: UIApplicationSceneManifest is a dictionary",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-hands-usage-simulator",
+   "stage": "packaging",
+   "description": "simulator: Info.plist without NSHandsTrackingUsageDescription while ARKit is linked must be rejected",
+   "command_id": "neg-no-hands-usage-simulator",
+   "expected_failure": "FAIL usage string NSHandsTrackingUsageDescription",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-immersive-role-simulator",
+   "stage": "packaging",
+   "description": "simulator: scene manifest without the immersive-space role must be rejected",
+   "command_id": "neg-no-immersive-role-simulator",
+   "expected_failure": "FAIL scene manifest: UISceneSessionRoleImmersiveSpaceApplication",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-platform-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted as xros must be rejected",
+   "command_id": "neg-wrong-platform-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform xros",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-minos-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at minos 99.0 must be rejected",
+   "command_id": "neg-wrong-minos-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-wrong-sdk-simulator",
+   "stage": "link",
+   "description": "simulator: bundle asserted at SDK 26.0 must be rejected",
+   "command_id": "neg-wrong-sdk-simulator",
+   "expected_failure": "FAIL LC_BUILD_VERSION platform",
+   "result": "pass"
+  },
+  {
+   "id": "neg-ios-only-api-simulator",
+   "stage": "compile",
+   "description": "simulator: UIDevice.orientation (API_UNAVAILABLE(tvos, visionos)) must not compile",
+   "command_id": "neg-ios-only-api-simulator",
+   "expected_failure": "is unavailable in visionOS",
+   "result": "pass"
+  },
+  {
+   "id": "neg-no-cross-import-simulator",
+   "stage": "compile",
+   "description": "simulator: Scenes3D.swift without -enable-cross-import-overlays must fail ('cannot find RealityView')",
+   "command_id": "neg-no-cross-import-simulator",
+   "expected_failure": "cannot find 'RealityView' in scope",
+   "result": "pass"
+  },
+  {
+   "id": "ctl-ios-only-api-ios",
+   "stage": "compile",
+   "description": "control: the same file compiles for iOS, so the visionOS failure is platform-specific",
+   "command_id": "ctl-ios-only-api-ios",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "neg-device-triple-simulator-sdk",
+   "stage": "link",
+   "description": "arm64-apple-xros object linked against the XRSimulator SDK must fail",
+   "command_id": "neg-device-triple-simulator-sdk",
+   "expected_failure": "incompatible with",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "realitykit",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "realitykit",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "realitykit",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "realitykit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "arkit",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "arkit",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "arkit",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "arkit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "immersive-space",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "immersive-space",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "immersive-space",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "immersive-space",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "usdkit",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usdkit",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usdkit",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "usdkit",
+   "platform": "visionOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "system-stat",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "pass"
+  },
+  {
+   "csv_id": "uikit-nstexttable",
+   "platform": "visionOS",
+   "assertion": "link",
+   "result": "pass"
+  },
+  {
+   "csv_id": "reality-assets",
+   "platform": "visionOS",
+   "assertion": "compile",
+   "result": "not_run"
+  },
+  {
+   "csv_id": "reality-assets",
+   "platform": "visionOS",
+   "assertion": "package",
+   "result": "pass"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "visionOS device and simulator (arm64, deployment 27.0) builds of examples/visionos-lab, linking ShareCore, compiled, linked, were bundled, signed ad hoc on Linux (checked with scripts/signing/adhoc.py) and passed the Mach-O, scene-manifest and usage-string assertions: {'device': True, 'simulator': True}. The device build also passed the 028 canary gate. 18 negative and control tests. Scene.usdz was packed on Linux and asserted as a USDZ container. Nothing was executed; no .reality was built and no shaders were compiled."
+ }
+}

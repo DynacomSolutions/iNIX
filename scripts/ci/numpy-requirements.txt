@@ -1,0 +1,6 @@
+# 7.INIX-472: numpy for texturecar.py in the `test` job (ci.yml, "Install numpy"); pip --require-hashes picks the wheel of the pod's Python (3.11 to 3.14).
+numpy==2.4.4 \
+    --hash=sha256:df3775294accfdd75f32c74ae39fcba920c9a378a2fc18a12b6820aa8c1fb502 \
+    --hash=sha256:81f4a14bee47aec54f883e0cad2d73986640c1590eb9bfaaba7ad17394481e6e \
+    --hash=sha256:c901b15172510173f5cb310eae652908340f8dede90fff9e3bf6c0d8dfd92f83 \
+    --hash=sha256:27a8d92cd10f1382a67d7cf4db7ce18341b66438bdd9f691d7b0e48d104c2a9d

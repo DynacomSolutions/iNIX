@@ -1,0 +1,31 @@
+# name|input|TextureConverter options (4.INIX-545b lab, mode texture-lab-mips)
+lab-mip-swatch-Box|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Box
+lab-mip-swatch-Triangle|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Triangle
+lab-mip-swatch-Kaiser|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Kaiser
+lab-mip-swatch-wrap-Clamp|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --wrap_mode=Clamp
+lab-mip-swatch-wrap-Repeat|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --wrap_mode=Repeat
+lab-mip-swatch-wrap-Mirror|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --wrap_mode=Mirror
+lab-mip-swatch-srgb|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-mip-swatch-gin|swatch.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --gamma_in=sRGB
+lab-mip-noise37-Box|noise37.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Box
+lab-mip-noise37-Triangle|noise37.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Triangle
+lab-mip-noise37-Kaiser|noise37.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Kaiser
+lab-mip-noise37-wrap-Clamp|noise37.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Clamp
+lab-mip-noise37-wrap-Repeat|noise37.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Repeat
+lab-mip-noise37-wrap-Mirror|noise37.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Mirror
+lab-mip-noise37-srgb|noise37.png|--mode=convert --compression_format=RGBA8  --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-mip-noise37-gin|noise37.png|--mode=convert --compression_format=RGBA8  --gamma_in=sRGB
+lab-mip-noiseA64-Box|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Box
+lab-mip-noiseA64-Triangle|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Triangle
+lab-mip-noiseA64-Kaiser|noiseA64.png|--mode=convert --compression_format=RGBA8 --alpha_mode=Preserve --mipmap_filter=Kaiser
+lab-mip-smooth100-Box|smooth100.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Box
+lab-mip-smooth100-Triangle|smooth100.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Triangle
+lab-mip-smooth100-Kaiser|smooth100.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Kaiser
+lab-mip-smooth100-wrap-Clamp|smooth100.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Clamp
+lab-mip-smooth100-wrap-Repeat|smooth100.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Repeat
+lab-mip-smooth100-wrap-Mirror|smooth100.png|--mode=convert --compression_format=RGBA8  --wrap_mode=Mirror
+lab-mip-smooth100-srgb|smooth100.png|--mode=convert --compression_format=RGBA8  --gamma_in=sRGB --gamma_out=sRGB --srgb_format
+lab-mip-smooth100-gin|smooth100.png|--mode=convert --compression_format=RGBA8  --gamma_in=sRGB
+lab-mip-pot128-Box|pot128.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Box
+lab-mip-pot128-Triangle|pot128.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Triangle
+lab-mip-pot128-Kaiser|pot128.png|--mode=convert --compression_format=RGBA8  --mipmap_filter=Kaiser

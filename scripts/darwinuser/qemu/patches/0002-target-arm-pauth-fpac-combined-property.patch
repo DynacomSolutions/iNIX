@@ -1,0 +1,52 @@
+diff --git a/target/arm/cpu.h b/target/arm/cpu.h
+index c0492c8..a8b0100 100644
+--- a/target/arm/cpu.h
++++ b/target/arm/cpu.h
+@@ -1126,6 +1126,7 @@ struct ArchCPU {
+     bool prop_pauth_impdef;
+     bool prop_pauth_qarma3;
+     bool prop_pauth_qarma5;
++    bool prop_pauth_fpac_combined;
+     bool prop_lpa2;
+ 
+     /* GM blocksize, in log_2(words), ie low 4 bits of GMID_EL0 */
+diff --git a/target/arm/cpu64.c b/target/arm/cpu64.c
+index 2816735..c9eb46f 100644
+--- a/target/arm/cpu64.c
++++ b/target/arm/cpu64.c
+@@ -554,6 +554,16 @@ void aarch64_cpu_pauth_finalize(ARMCPU *cpu, Error **errp)
+     ARMISARegisters *isar = &cpu->isar;
+     uint64_t isar1, isar2;
+ 
++    /*
++     * iNIX 10.INIX-724: pauth-fpac-combined=off models a CPU with FEAT_FPAC
++     * but not FEAT_FPACCOMBINE (APA/API = 0b0100): AUT* traps on failure,
++     * while the combined forms (BRAA, RETAA, LDRAA, ...) do not trap and
++     * use the corrupted pointer, which then faults at the next access.
++     */
++    if (!cpu->prop_pauth_fpac_combined && features > PauthFeat_FPAC) {
++        features = PauthFeat_FPAC;
++    }
++
+     /*
+      * These properties enable or disable Pauth as a whole, or change
+      * the pauth algorithm, but do not change the set of features that
+@@ -642,6 +652,9 @@ static const Property arm_cpu_pauth_qarma3_property =
+     DEFINE_PROP_BOOL("pauth-qarma3", ARMCPU, prop_pauth_qarma3, false);
+ static Property arm_cpu_pauth_qarma5_property =
+     DEFINE_PROP_BOOL("pauth-qarma5", ARMCPU, prop_pauth_qarma5, false);
++static const Property arm_cpu_pauth_fpac_combined_property =
++    DEFINE_PROP_BOOL("pauth-fpac-combined", ARMCPU, prop_pauth_fpac_combined,
++                     true);
+ 
+ void aarch64_add_pauth_properties(Object *obj)
+ {
+@@ -663,6 +676,8 @@ void aarch64_add_pauth_properties(Object *obj)
+         qdev_property_add_static(DEVICE(obj), &arm_cpu_pauth_impdef_property);
+         qdev_property_add_static(DEVICE(obj), &arm_cpu_pauth_qarma3_property);
+         qdev_property_add_static(DEVICE(obj), &arm_cpu_pauth_qarma5_property);
++        qdev_property_add_static(DEVICE(obj),
++                                 &arm_cpu_pauth_fpac_combined_property);
+     }
+ }
+ 

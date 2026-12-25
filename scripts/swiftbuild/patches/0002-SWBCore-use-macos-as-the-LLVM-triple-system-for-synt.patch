@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 2/2] SWBCore: use macos as the LLVM triple system for
+ synthesized macOS Swift SDKs
+
+---
+ Sources/SWBCore/SDKRegistry.swift | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/Sources/SWBCore/SDKRegistry.swift b/Sources/SWBCore/SDKRegistry.swift
+index e75d253..116bc92 100644
+--- a/Sources/SWBCore/SDKRegistry.swift
++++ b/Sources/SWBCore/SDKRegistry.swift
+@@ -1138,10 +1138,14 @@ public final class SDKRegistry: SDKRegistryLookup, CustomStringConvertible, Send
+                 "macosx": 1, "iphoneos": 2, "appletvos": 3, "watchos": 4, "iphonesimulator": 7,
+                 "appletvsimulator": 8, "watchsimulator": 9, "driverkit": 10, "xros": 11, "xrsimulator": 12,
+             ]
++            // Apple's SDKSettings use `macos` here, and it becomes SWIFT_PLATFORM_TARGET_PREFIX, which names
++            // the per-architecture files inside a .swiftmodule. The Swift compiler normalises `macosx` to
++            // `macos` when it looks them up, so a `macosx` prefix writes files it can never find.
++            let tripleSystem = unversionedTriple.vendor == "apple" && unversionedTriple.system == "macosx" ? "macos" : unversionedTriple.system
+             let targetProperties: [String: PropertyListItem] = try [
+                 "Archs": .plArray([.plString(unversionedTriple.arch)]),
+                 "LLVMTargetTripleEnvironment": .plString(unversionedTriple.environment ?? ""),
+-                "LLVMTargetTripleSys": .plString(unversionedTriple.system),
++                "LLVMTargetTripleSys": .plString(tripleSystem),
+                 "LLVMTargetTripleVendor": .plString(unversionedTriple.vendor),
+             ].merging(
+                 (unversionedTriple.vendor == "apple" ? appleBuildVersionPlatformIDs[platform.name] : nil).map {

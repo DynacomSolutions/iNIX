@@ -1,0 +1,26 @@
+# BuildKit invocation supplies PROBE_IMAGE and an extracted SDK context:
+#   --build-arg PROBE_IMAGE=<amd64 LLVM toolchain image>
+#   --build-context sdk-input=<directory containing Xcode.app>
+ARG PROBE_IMAGE
+FROM --platform=linux/amd64 ${PROBE_IMAGE} AS sdk-probe
+
+ARG SDK_INPUT_SHA256
+ARG REQUIRE_CURRENT_SDK=0
+COPY scripts/sdk-probes/ /sdk-probes/
+COPY --from=sdk-input / /sdk-input/
+
+RUN --network=none set --; \
+    if [ "${REQUIRE_CURRENT_SDK}" = "1" ]; then set -- --require-current-sdk; \
+    elif [ "${REQUIRE_CURRENT_SDK}" != "0" ]; then echo "REQUIRE_CURRENT_SDK must be 0 or 1" >&2; exit 2; fi; \
+    mkdir -p /sdk-probe-output \
+    && python3 /sdk-probes/run_sdk_probes.py \
+         --sdk-root /sdk-input \
+         --output-dir /sdk-probe-output \
+         --sdk-input-sha256 "${SDK_INPUT_SHA256}" \
+         --continue-on-failure "$@"
+
+FROM scratch AS evidence
+COPY --from=sdk-probe /sdk-probe-output /
+
+FROM sdk-probe AS strict
+RUN python3 -c 'import json,sys; r=json.load(open("/sdk-probe-output/sdk-probe-results.json")); sys.exit(0 if r.get("result")=="pass" else 1)'

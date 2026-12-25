@@ -1,0 +1,3 @@
+#!/bin/sh
+# 15.813 stand-in for xcodebuild: runs the Python implementation on the host.
+exec /usr/bin/python3 -I <data-dir>/scratch/20261206-ubt-mac/standins/xcodebuild.py "$@"

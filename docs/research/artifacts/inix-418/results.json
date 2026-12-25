@@ -1,0 +1,120 @@
+{
+ "lld": "ld64.lld 23.1.3 + lld-arm64e.patch + lld-arm64_32.patch (scripts/lld-arm64e)",
+ "sites": {
+  "027 system-caps --only watchos": {
+   "patched_runs": 2,
+   "linked_outputs": 4,
+   "identical_across_runs": 4,
+   "sha256_run_A": {
+    "watchos-exe": "4fcdb427a97b8ac4321799146e0631a948ce5f145c7c70f9381b5d5e01ef7113",
+    "watchos-plist": "a09fcbca65c60966c34c4c0a7fd1a187dcf38ea1e8fc7ce4494dcc527f1f5f0c",
+    "watchos-privacy": "aa477c40e28869be69dd4d016bea64a809320a65654dfaa898fe987445f1aff9",
+    "watchos-bundle-exe": "4fcdb427a97b8ac4321799146e0631a948ce5f145c7c70f9381b5d5e01ef7113"
+   }
+  },
+  "196 xctest --only watchos": {
+   "patched_runs": 2,
+   "linked_outputs": 10,
+   "identical_across_runs": 10,
+   "sha256_run_A": {
+    "UnitTests-watchos": "b7518d74b9dd90f0b7ba34d0396982760b7bea1a3d93b8ad9b731b96921186f3",
+    "SwiftTests-watchos": "7ce465da8f1dea76649a2fad6e919f3b19182b5dce2ddce934d4fa6408d35bb3",
+    "UITests-watchos": "bd741275bffb437cd30ac5e7e9196bf25aca370469bce9cccafc1919a42931ba",
+    "LaunchUITests-watchos": "db3561d8d0077ab87b04709caaedbd7ab64d03327e8f6912c626fdcc413aa33e",
+    "watchos-Info.plist": "12acf3e9b041a791c07168f7bdd43f01b6a9bcb89ae81f073ffbd166c845e941",
+    "watchos-PlugIns_UnitTests.xctest_Info.plist": "c260627ad741323d960431e3a1c720e6307725ba6ca10abc35ea827dba5e284e",
+    "watchos-PlugIns_SwiftTests.xctest_Info.plist": "51b9ee090ab4e8778eca75357e23087046b157072c7cb494b0a7a3be070a5068",
+    "watchos-PlugIns_UITests.xctest_Info.plist": "3259b89f717a395852099a771d3cab9d05d44b49d4b0c75938be2c88d0e1cc97",
+    "watchos-PlugIns_LaunchUITests.xctest_Info.plist": "fe0984b70501e34696c5d0b1bbdf0b70b9f6a229fb4813319806c82588459350",
+    "frameworks-inventory": "0869ecd5258c8b8724096382c6e9e94321f340fdf8c77a4745e8adb27ecd086a"
+   }
+  },
+  "035 watchos-lab": {
+   "patched_runs": 2,
+   "linked_outputs": 25,
+   "identical_across_runs": 25,
+   "sha256_run_A": {
+    "watch-dev-arm64_32-WatchLab": "23f769e1be7bd35b5bc00cf841b24ffd2270022d9633fed7fd35f71395eb9449",
+    "watch-dev-arm64_32-Complication": "b461dbc67b53a4db0be52f1f9a1b5aacf19870d1c2b5fea8f8171cfa332bbed2",
+    "watch-dev-arm64-WatchLab": "757bbb7d11108c01bc4220ef2beeafb28b00aa17eaf19738f413cd0e5855ea01",
+    "watch-dev-arm64-Complication": "0ea6693aa529863d5b4206856b533a326525672fe112dc2b636cde4adb9786cf",
+    "watch-sim-arm64-WatchLab": "54129f051dc1d156a0cab5805b12d0d134a93d9d4cd6b67a48efdf17cb12ef35",
+    "watch-sim-arm64-Complication": "a7796a09809e064220b739f9aa3fd73beb39ea539906aecad85dbf0cb0b9af85",
+    "watch-sim-x86_64-WatchLab": "5717f92b973ab4a2657503828246d43dd01ab39147a119b3caafa3decc48d36a",
+    "watch-sim-x86_64-Complication": "590830773e56d1aef8fa0c0fd71f3cda247cde80b074be1e9421ac4015811fea",
+    "ios-dev-arm64-WatchLabCompanion": "800effd9f2243d2fc5aa0f9ab9f596c23a6e37c4d7727a5770c158370c9fd1db",
+    "ios-sim-arm64-WatchLabCompanion": "b1471dc6efde4dc8bf539339432d81b5877dcdeb9165f0f1beab30296215a847",
+    "assets-car-watchos-26.0": "ce02a456e1202a64e56b0f84d341893c189af659cacfcf7c6d9f8d77beff2699",
+    "bundle-device-standalone": "e16f13d76b1162be01d7fa6f65ec8a5c0a8c2bc04431a2e731f9a9b99eec8f9b",
+    "bundle-device-companion": "8ca6d57c5deef2abaf8d2dda40e9401db0ffc4f508b618788fd1eefda192935a",
+    "ipa-device-companion": "bdff5870b020969c5c750e384ec9e111714cae6aa27df2f6caa5dfe84e214908",
+    "bundle-device-companion-independent": "4290cbe8481d676021aac14d2396aef53c25c91bd896c8277ef1378285a3b02c",
+    "ipa-device-companion-independent": "d673d5a785ff92eeb7e0abb4b0c9f51beef4f4aa5eee365d4f76ed64f8e2c88c",
+    "assets-car-watchsimulator-10.0": "7c1301d4b21c002d5e4845fedeebeb1fd46e4914f4fc74d0520618a778689338",
+    "bundle-sim-standalone": "72d98bd2f058e570ebba17d7f394d7da1c1de3a61322f9518c0d30ccea0bddc9",
+    "bundle-sim-companion": "49e993c2b0d31a0c0e1d657cd7f3210a53f097ff2781fc138fa9eab7e3b6fb47",
+    "ipa-sim-companion": "f2fb402450654543f1b6979411aefbac86a9a3cfd4f56639bf6e3ac48a9e7910",
+    "bundle-sim-companion-independent": "d8a6f7deee696271b113ebaf52af7567088c4f3867c3504b4841d7c80a879ba6",
+    "ipa-sim-companion-independent": "9e99897c508acbbde458ce76cc7b44ca0f178926dd1ed9c5015584e21f6f0a12",
+    "assets-car-watchos-10.0": "7c1301d4b21c002d5e4845fedeebeb1fd46e4914f4fc74d0520618a778689338",
+    "bundle-standalone-arm64_32-watchos": "e8f87918b6ccbbc1c4c6600579c424dee321ae2c98e074f0f7272bf9908dc829",
+    "bundle-standalone-x86_64-watchsimulator": "0e882f3443c77c946d88af40ff5739b301eee9697a48ffddc90c78a3ba8e6413"
+   }
+  },
+  "036 watch-companion": {
+   "patched_runs": 2,
+   "linked_outputs": 14,
+   "identical_across_runs": 14,
+   "sha256_run_A": {
+    "watch-dev-arm64_32-CompanionWatch": "b0cb6402287038e3b5bcea7f8756a487bf25134c8e23c8d506fee23a72707d38",
+    "watch-dev-arm64-CompanionWatch": "754b9f2a0beeceb5df4f6dd2f0387ace62a7d001591e4d7f0e9cea6c50e1ba89",
+    "watch-sim-arm64-CompanionWatch": "db502adeb77ef6da7eddd41c848b3ef33f0505e1e39d59a9d666b2219dbb90df",
+    "watch-sim-x86_64-CompanionWatch": "0874d6c1f45854c4d81293e8eb7e0044bcba2d16e3b1c6c39047ed7d134b14e8",
+    "ios-dev-arm64-CompanionPhone": "3442b83c3c26621911749e9cbbc8e1ac8d8c87542e071edfeda07aab6cc6aa9f",
+    "ios-sim-arm64-CompanionPhone": "62236bf3ed025ca1622309b615859b93a0524e2a20be877c6718c1ebbd9d9dfe",
+    "bundle-device-companion": "4a1841ba47b28b2b8d08e49dcd2b29bd38620ab728f5491de83e6adcf0947b4c",
+    "ipa-device-companion": "c3c6266efc077a923f18c5fd000760501770414760233dba43c87a1544d99de7",
+    "bundle-device-independent": "f075fb273e467c7c27e101b011e3d3ae7caffcdffd7e7cf4a812e7c2396ee9a3",
+    "ipa-device-independent": "7c3945696dc39c3bb03af812fda7a83923266ae3b4c4dad7d17c456c008a19a9",
+    "bundle-sim-companion": "668de212a5f55bf7119280a7d2e0f90e8dccac0dbb9745fabc685125562f1490",
+    "ipa-sim-companion": "25169d445b8255d38bc42aeffce28f067a0def1983075b7a98f6a84eb6e181c1",
+    "bundle-sim-independent": "281a1ffd79358c5dcc9590e9a116c3b74a02a4e03212c5f65c8e0987eb5e6835",
+    "ipa-sim-independent": "2dc0e94bf01a2f433f270a2ec139cdb3272c725c4f1721ccf382a6991f25c525"
+   }
+  },
+  "140 objc-stubs": {
+   "patched_runs": 2,
+   "linked_outputs": 5,
+   "identical_across_runs": 5,
+   "sha256_run_A": {
+    "watch-arm64_32-exe": "8965912e9770311d8252d7ae1560dd58c2b75f5e8f23dfe268417d142bcc329e",
+    "watch-arm64-exe": "60fd6c99dddcded83e4910113f680863bd5f5b662f46911228dd1412ef6dba22",
+    "watchsim-arm64-exe": "8cb475b80f44842a579f6c783b5628964810f61e8e0da627005e7bce57c2fbef",
+    "watchsim-x86_64-exe": "5dcc7596a5def2f22dca5a85dc3e9328c6a6bed8b023f4cdb67d6db97abeeab0",
+    "ios-arm64-exe": "97e8ad1e92ab0d84edff150f3ee5f3130496a052c69f8260702f48f904d5822e"
+   }
+  },
+  "215 watch-vision-probes --only watch-arm64_32": {
+   "patched_runs": 2,
+   "linked_outputs": 21,
+   "identical_across_runs": 21,
+   "prebuilt_lld_runs": 3,
+   "prebuilt_lld_differs_from_patched": {
+    "pn-filemanager-watch-arm64_32": {
+     "patched": "d023296a83f69cf605a241882a1007ea3168aacd6ae06f5a3bb2c8582fd675e4",
+     "prebuilt": [
+      "cab46e1136557d23e07ca0f695104a75441666249a309198f934cba8c1212f57",
+      "d023296a83f69cf605a241882a1007ea3168aacd6ae06f5a3bb2c8582fd675e4"
+     ]
+    },
+    "xs-storekit-watch-arm64_32": {
+     "patched": "dc5bc5e32041bd3a17360bcdc6c1815faa8e86903fc012096c33f77e276639bd",
+     "prebuilt": [
+      "ce67f81a7b2f301dce0ec03dbae25eaf77b6a590a190fa87588669268e0fecbe",
+      "dc5bc5e32041bd3a17360bcdc6c1815faa8e86903fc012096c33f77e276639bd"
+     ]
+    }
+   }
+  }
+ }
+}

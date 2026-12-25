@@ -1,0 +1,211 @@
+# 10.INIX-688 Mac oracle: xctest-oracle.yml run 42127545277 (runner xcode27, ref inix-688 at 60b54122), script scripts/darwinuser/oracle688.sh.
+# Excerpt: host, launchd job states, volume, each app's lifecycle, and coreservicesd's CarbonCore session lines (dispatch_mach_msg / sharedcache).
+=== INIX-688 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Darwin mac-vm-apple-xcode27-runner-xk5zf-f6b3feea 25.5.0 Darwin Kernel Version 25.5.0: Mon Apr 27 20:39:32 PDT 2026; root:xnu-12377.121.6~2/RELEASE_ARM64_VMAPPLE arm64
+uid=501(admin) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),80(admin),33(_appstore),98(_lpadmin),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)
+session: Background
+=== INIX-688 JOBS (state, program, pid)
+--- launchctl print system/com.apple.coreservicesd
+	state = running
+	program = /System/Library/CoreServices/coreservicesd
+	pid = 161
+--- launchctl print system/com.apple.coreservices.launchservicesd
+	state = running
+	program = /System/Library/CoreServices/launchservicesd
+	pid = 128
+--- launchctl print system/com.apple.diskarbitrationd
+	state = running
+	program = /usr/libexec/diskarbitrationd
+	pid = 117
+--- launchctl print system/com.apple.bsd.dirhelper
+	state = running
+	program = /usr/libexec/dirhelper
+	pid = 143
+--- launchctl print gui/501/com.apple.secinitd
+--- launchctl print user/501/com.apple.secinitd
+	state = running
+	program = /usr/libexec/secinitd
+	pid = 386
+--- launchctl print gui/501/com.apple.lsd
+--- launchctl print user/501/com.apple.lsd
+	state = running
+	program = /usr/libexec/lsd
+	pid = 371
+--- launchctl print gui/501/com.apple.containermanagerd
+--- launchctl print user/501/com.apple.containermanagerd
+	state = running
+	program = /usr/libexec/containermanagerd
+	pid = 367
+=== INIX-688 VOLUME
+   Device Identifier:         disk5s1s1
+   Device Node:               /dev/disk5s1s1
+   Whole:                     No
+   Part of Whole:             disk5
+
+   Volume Name:               Macintosh HD
+   Mounted:                   Yes
+   Mount Point:               /
+
+   Partition Type:            41504653-0000-11AA-AA11-00306543ECAC
+   File System Personality:   APFS
+   Type (Bundle):             apfs
+   Name (User Visible):       APFS
+   Owners:                    Enabled
+
+   OS Can Be Installed:       No
+   Booter Disk:               disk5s2
+   Recovery Disk:             disk5s3
+   Media Type:                
+   Protocol:                  
+   SMART Status:              Not Supported
+   Volume UUID:               4DA5B050-2574-4C54-A6DE-CF9B7BB3C8DD
+   Disk / Partition UUID:     4DA5B050-2574-4C54-A6DE-CF9B7BB3C8DD
+
+   Disk Size:                 80.0 GB (80006348800 Bytes) (exactly 156262400 512-Byte-Units)
+   Device Block Size:         4096 Bytes
+
+   Volume Used Space:         12.6 GB (12569915392 Bytes) (exactly 24550616 512-Byte-Units)
+   Container Total Space:     80.0 GB (80006348800 Bytes) (exactly 156262400 512-Byte-Units)
+   Container Free Space:      51.5 GB (51520589824 Bytes) (exactly 100626152 512-Byte-Units)
+   Allocation Block Size:     4096 Bytes
+
+   Media OS Use Only:         No
+   Media Read-Only:           Yes
+   Volume Read-Only:          Yes (read-only mount flag set)
+
+   Device Location:           Internal
+   Removable Media:           Fixed
+
+   Solid State:               Yes
+
+   This disk is an APFS Volume Snapshot.  APFS Information:
+   APFS Snapshot Name:        com.apple.os.update-DEDECEC55622993FB7EF1CB6A97E976433E7F84ECCE5514C9C380AF59534732D
+   APFS Snapshot UUID:        4DA5B050-2574-4C54-A6DE-CF9B7BB3C8DD
+   APFS Container:            disk5
+   APFS Physical Store:       disk1s2
+   APFS Volume Group:         D0F07AE5-629D-48D4-AD44-FCD94BBEC970
+   EFI Driver In macOS:       2811120014000001
+   Encrypted:                 No
+   FileVault:                 No
+   Sealed:                    Yes
+   Locked:                    No
+
+   APFS Snapshots are defined upon this APFS Volume.  Snapshot list:
+   Snapshot UUID:             4DA5B050-2574-4C54-A6DE-CF9B7BB3C8DD
+   Name:                      com.apple.os.update-DEDECEC55622993FB7EF1CB6A97E976433E7F84ECCE5514C9C380AF59534732D
+   XID:                       379
+
+/dev/disk5s1s1 on / (apfs, sealed, local, read-only, journaled)
+devfs on /dev (devfs, local, nobrowse)
+/dev/disk5s6 on /System/Volumes/VM (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk5s2 on /System/Volumes/Preboot (apfs, local, journaled, nobrowse)
+/dev/disk5s4 on /System/Volumes/Update (apfs, local, journaled, nobrowse)
+/dev/disk3s2 on /System/Volumes/xarts (apfs, local, noexec, journaled, noatime, nobrowse)
+/dev/disk3s1 on /System/Volumes/iSCPreboot (apfs, local, journaled, nobrowse)
+/dev/disk3s3 on /System/Volumes/Hardware (apfs, local, journaled, nobrowse)
+/dev/disk5s5 on /System/Volumes/Data (apfs, local, journaled, nobrowse, root data)
+/dev/disk2s2 on /Volumes/Xcode (hfs, local, read-only)
+/dev/disk7s1 on /System/Library/AssetsV2/com_apple_MobileAsset_UAF_Siri_Understanding/purpose_auto/c10eb90af2d4996616c3cd0f6bac0833eb4925fa.asset/.AssetData (apfs, sealed, local, read-only, journaled, nobrowse)
+map auto_home on /System/Volumes/Data/home (autofs, automounted, nobrowse)
+/dev/disk0s2 on /opt/homebrew (hfs, local, read-only)
+crw-r--r--  1 root  wheel  0xe000000 Nov  5 15:35 /dev/fsevents
+drwxr-xr-x@  7 root  wheel   224 Oct 15 21:33 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000
+drwxr-xr-x@  9 root  wheel   288 Oct 20 11:14 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/0
+drwx------  46 root  wheel  1472 Nov  5 15:36 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/C
+drwxr-xr-x   2 root  wheel    64 Oct 20 11:14 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/Cleanup At Startup
+drwx------  48 root  wheel  1536 Nov  5 15:36 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T
+drwxr-xr-x@  2 root  wheel    64 Oct 15 21:32 /var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/X
+=== INIX-688 LOG catalyst
+alive after 5 s
+scripts/darwinuser/oracle688.sh: line 38:  1853 Terminated: 15          "$exe" > "$W/$n.out" 2>&1
+exit 143
+--- app output
+=== INIX-688 LOG maclab
+exit 126
+--- app output
+scripts/darwinuser/oracle688.sh: line 35: /tmp/inix-688.4zkmSC/maclab/MacLab.app/Contents/MacOS/MacLab: Permission denied
+--- log (    6784 lines; coreservicesd, CarbonCore, secinitd, lsd, diskarbitrationd, launchservicesd)
+=== INIX-688 coreservicesd session messages (CarbonCore), in order
+2026-11-05 15:37:31.754 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10011/CreateCacheableFromFrameworkSymbol
+2026-11-05 15:37:31.754 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10013/CacheableGetData
+2026-11-05 15:37:31.793 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:31.793 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:31.793 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=15967
+2026-11-05 15:37:31.875 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 15967, upgrade to client task port 15793
+2026-11-05 15:37:31.875 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1661) => 102234000
+2026-11-05 15:37:31.875 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1661) => 1022b4000
+2026-11-05 15:37:31.878 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:31.878 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 1/0 for client 1661) => 1022b8000
+2026-11-05 15:37:32.003 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:32.003 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1669 uid=501
+2026-11-05 15:37:32.003 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=501 pid=1669 mapped to session 0x959078140/110
+2026-11-05 15:37:32.008 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:32.009 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:32.009 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=1597b
+2026-11-05 15:37:32.009 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 1597b, upgrade to client task port 1f5e7
+2026-11-05 15:37:32.010 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1669) => 100c88000
+2026-11-05 15:37:32.010 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1669) => 1009b4000
+2026-11-05 15:37:32.010 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:32.010 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 1/0 for client 1669) => 1009b8000
+2026-11-05 15:37:32.505 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:32.505 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1804 uid=0
+2026-11-05 15:37:32.505 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=0 pid=1804 mapped to session 0x1027a72d0/101
+2026-11-05 15:37:32.510 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:32.511 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:32.511 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=0 flags=0x7 clientTask=15cd7
+2026-11-05 15:37:32.512 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 15cd7, upgrade to client task port 158d7
+2026-11-05 15:37:32.512 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x10215c000 2/1 for client 1804) => 101708000
+2026-11-05 15:37:32.512 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x10215c000 0/0 for client 1804) => 101040000
+2026-11-05 15:37:32.512 Db spindump[1804:2712] [com.apple.CarbonCore:sharedcache] _SCSessionUniverseByUIDAcquireAndLock SCSessionUniverseInitializeConnectionWithResult_rpc(1 0x10103c000, via identity-token
+2026-11-05 15:37:32.512 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:32.512 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x10215c000 1/0 for client 1804) => 101044000
+2026-11-05 15:37:32.523 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:32.523 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1667 uid=501
+2026-11-05 15:37:32.523 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=501 pid=1667 mapped to session 0x959078140/110
+2026-11-05 15:37:32.524 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:32.524 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:32.524 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=15ceb
+2026-11-05 15:37:32.524 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 15ceb, upgrade to client task port 1598f
+2026-11-05 15:37:32.524 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1667) => 1042a4000
+2026-11-05 15:37:32.524 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1667) => 104324000
+2026-11-05 15:37:32.525 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:32.525 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 1/0 for client 1667) => 104328000
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1808 uid=501
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=501 pid=1808 mapped to session 0x959078140/110
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10011/CreateCacheableFromFrameworkSymbol
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10013/CacheableGetData
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:32.791 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=15cff
+2026-11-05 15:37:32.791 I  coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 15cff, upgrade to client task port 1f9e3
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1808) => 104de4000
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1808) => 100958000
+2026-11-05 15:37:32.791 Db osascript[1808:2720] [com.apple.CarbonCore:sharedcache] _SCSessionUniverseByUIDAcquireAndLock SCSessionUniverseInitializeConnectionWithResult_rpc(1 0x100878000, via identity-token
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:32.791 Db coreservicesd[161:378] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 1/0 for client 1808) => 10095c000
+2026-11-05 15:37:32.794 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10015/CacheableGetDataWithDomains
+2026-11-05 15:37:32.794 Db coreservicesd[161:378] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10015/CacheableGetDataWithDomains
+2026-11-05 15:37:43.558 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:43.558 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1903 uid=501
+2026-11-05 15:37:43.558 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=501 pid=1903 mapped to session 0x959078140/110
+2026-11-05 15:37:43.561 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:43.561 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:43.561 I  coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=1f43b
+2026-11-05 15:37:43.561 I  coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 1f43b, upgrade to client task port 157eb
+2026-11-05 15:37:43.561 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1903) => 104ef4000
+2026-11-05 15:37:43.561 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1903) => 104f74000
+2026-11-05 15:37:43.562 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10052/SCSessionUniverseMapSharedSegmentWithResult_rpc
+2026-11-05 15:37:43.562 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 1/0 for client 1903) => 104f78000
+2026-11-05 15:37:43.588 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10050/ServerCheckinWithResult_rpc
+2026-11-05 15:37:43.588 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_ServerCheckinWithResult_rpc serverCheckIn( pid=1896 uid=501
+2026-11-05 15:37:43.588 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] _scserver_ServerCheckinWithResult_rpc():ServerCheckIn: uid=501 pid=1896 mapped to session 0x959078140/110
+2026-11-05 15:37:43.589 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCacheSession: 10019/FindService
+2026-11-05 15:37:43.589 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:coreservicesdaemon] dispatch_mach_msg():SharedCache: 10054/SCSessionUniverseInitializeConnectionWithResult_rpc
+2026-11-05 15:37:43.589 I  coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc(serverPort=d07 requestedUID=501 flags=0x7 clientTask=159bb
+2026-11-05 15:37:43.589 I  coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _scserver_SCSessionUniverseInitializeConnectionWithResult_rpc received identityToken 159bb, upgrade to client task port 1f463
+2026-11-05 15:37:43.589 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 2/1 for client 1896) => 104d8c000
+2026-11-05 15:37:43.589 Db coreservicesd[161:1eb4] [com.apple.CarbonCore:sharedcache] _SCMapSharedSegment _SCMapSharedSegment(0x102d68000 0/0 for client 1896) => 1047f0000

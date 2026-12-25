@@ -1,0 +1,92 @@
+{
+ "_comment": "10.INIX-674: the watchOS 27.0 (24R362) counterpart of coresim_catalogue.json, chosen with INIX_CORESIM_CATALOGUE (scripts/darwinuser/wv674.sh). Device-type names and identifiers are the lines of `xcrun simctl list` on a Mac (docs/research/artifacts/inix-119/oracle/diag/51-simctl.txt), checked against the Mac oracle of this row (docs/research/artifacts/inix-674/). The runtime identifier, version and build are read from the .simruntime bundle. The 'inix' block of Apple-Watch-Series-11-46mm (SIMULATOR_PRODUCT_CLASS, SIMULATOR_MAINSCREEN_*, SIMULATOR_MODEL_IDENTIFIER) and extendedDisplay false (no IPHONE_TVOUT_EXTENDED_PROPERTIES or SIMULATOR_EXTENDED_DISPLAY_PROPERTIES) are from the spawn step of the Mac oracle of 10.INIX-674 (run 41917766976); other device types have none. platformDir and simPlatform name CoreSimulator's platform directory and the LC_BUILD_VERSION platform installd accepts. fixtureTriple and fixtureSdk say how simctl.py builds its simulator fixtures (lshost, lsregister) for the opt-in launchd stand-in of 10.INIX-694.",
+ "platformDir": "watchos",
+ "simPlatform": "watchOS-simulator",
+ "extendedDisplay": false,
+ "consoleExitedFails": true, "spawnNotifyd": true, "spawnDaemons": ["com.apple.FileCoordination", "com.apple.securityd"], "spawnAfter": "com.apple.securityd",
+ "fixtureTriple": "arm64-apple-watchos10.0-simulator",
+ "fixtureSdk": "WatchSimulator",
+ "runtime": {
+  "isInternal": false,
+  "lastUsage": {
+   "arm64": "0001-01-01T00:00:00Z"
+  },
+  "platform": "watchOS",
+  "supportedArchitectures": [
+   "arm64"
+  ],
+  "supportedDeviceTypes": [
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm",
+    "name": "Apple Watch Series 11 (46mm)",
+    "productFamily": "Apple Watch"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (42mm).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-42mm",
+    "name": "Apple Watch Series 11 (42mm)",
+    "productFamily": "Apple Watch"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 3 (49mm).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-3-49mm",
+    "name": "Apple Watch Ultra 3 (49mm)",
+    "productFamily": "Apple Watch"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (44mm).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm",
+    "name": "Apple Watch SE 3 (44mm)",
+    "productFamily": "Apple Watch"
+   },
+   {
+    "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (40mm).simdevicetype",
+    "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm",
+    "name": "Apple Watch SE 3 (40mm)",
+    "productFamily": "Apple Watch"
+   }
+  ]
+ },
+ "devicetypes": [
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (46mm).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-46mm",
+   "name": "Apple Watch Series 11 (46mm)",
+   "productFamily": "Apple Watch",
+   "inix": {
+    "productClass": "N227b",
+    "mainScreenHeight": "496",
+    "mainScreenWidth": "416",
+    "mainScreenScale": "2.000000",
+    "mainScreenPitch": "326.000000",
+    "legacyAssetSuffix": "",
+    "modelIdentifier": "Watch7,18"
+   }
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Series 11 (42mm).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-11-42mm",
+   "name": "Apple Watch Series 11 (42mm)",
+   "productFamily": "Apple Watch"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch Ultra 3 (49mm).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Ultra-3-49mm",
+   "name": "Apple Watch Ultra 3 (49mm)",
+   "productFamily": "Apple Watch"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (44mm).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-44mm",
+   "name": "Apple Watch SE 3 (44mm)",
+   "productFamily": "Apple Watch"
+  },
+  {
+   "bundlePath": "/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Watch SE 3 (40mm).simdevicetype",
+   "identifier": "com.apple.CoreSimulator.SimDeviceType.Apple-Watch-SE-3-40mm",
+   "name": "Apple Watch SE 3 (40mm)",
+   "productFamily": "Apple Watch"
+  }
+ ]
+}

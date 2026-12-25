@@ -1,0 +1,69 @@
+apiVersion: ssu/v1
+nlu:
+  shortcuts:
+    bundleIdentifier: com.example.ssuprobe
+    intents:
+    - metadata:
+        name: OpenNotesIntent_0
+        title: Open notes
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Open notes in ${+applicationName}'
+          - '{${+prefix} }Show my notes in ${+applicationName}'
+    - metadata:
+        name: ShowNoteIntent_1
+        title: Show note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Show ${NoteEntity} in ${+applicationName}'
+    - metadata:
+        name: NewNoteIntent_2
+        title: New note
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }Create a ${NoteKind} note in ${+applicationName}'
+    - metadata:
+        name: +negative
+      corpuses:
+        training:
+        - locale: en
+          utterances:
+          - '{${+prefix} }${+standardAppShortcutNegatives}'
+variables:
+- name: +applicationName
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+    - SSU Probe
+- name: NoteEntity
+  type: ssu/parameter
+  definitions:
+  - locale: en
+    synomyms:
+    - Note
+- name: NoteKind
+  type: ssu/parameter
+  definitions:
+  - locale: en
+    synomyms:
+    - Text
+    - Checklist
+- name: +prefix
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/prefix/en.yaml
+- name: +standardAppShortcutNegatives
+  type: ssu/expansion
+  definitions:
+  - locale: en
+    synomyms:
+      $ref: ssu://Resources/standardAppShortcutNegatives/en.yaml

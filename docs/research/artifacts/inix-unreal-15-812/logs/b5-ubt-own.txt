@@ -1,0 +1,52 @@
+Log started at 12/05/2026 17:49:43 (2026-12-05T10:49:43Z)
+Resolved project argument <data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject to <data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject
+No config file at /usr/share/Unreal Engine/UnrealBuildTool/BuildConfiguration.xml
+Configuration will be read from:
+No project scope config file at <data-dir>/scratch/20261205-unreal-measure/work/Manor/Saved/UnrealBuildTool/BuildConfiguration.xml. Creating default.
+Reading configuration file from: <data-dir>/scratch/20261205-unreal-measure/work/Manor/Saved/UnrealBuildTool/BuildConfiguration.xml
+Reading configuration file from: <worktree-root>/t3-h-a5402360e67f/iNIX/Epic/UnrealEngine/Intermediate/Build/UnrealBuildTool.Env.BuildConfiguration.xml
+Log file: <data-dir>/scratch/20261205-unreal-measure/logs/b5-ubt-own.txt
+
+Setting temp directory to '<repo-root>/.data/_host/tmp/run-a44b0c3f53-c-a666593995/UnrealBuildTool/adf0f92e'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+.zshrc is missing. Falling back to .bash_profile.
+Unable to find valid SDK(s) for Android:
+  Found Sdk Version, MinRequired=r27c, MaxRequired=r29.
+  Found AutoSdk Version, Required=r27c.
+        Registering build platform: Android - buildable: False
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+        Registering build platform: Linux - buildable: False
+        Registering build platform: LinuxArm64 - buildable: False
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+Mac Installed SDK(s): MinVersion_Sdk=15.2.0, MaxVersion_Sdk=27.9.0, CurrentVersion_Sdk=27.1, Version_AutoSdk=26.1.1, CurrentVersion_AutoSdk=
+        Registering build platform: Mac - buildable: True
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WasmPlatformFactory
+Command line: /opt/unreal/5.9/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll SampleGame Mac Shipping -Project=<data-dir>/scratch/20261205-unreal-measure/work/Manor/SampleGame.uproject -architecture=arm64 -NoUBA -NoMutex -SkipBuild -Verbose -Log=<data-dir>/scratch/20261205-unreal-measure/logs/b5-ubt-own.txt
+The Mac platform is not supported from this engine distribution.
+BuildException: The Mac platform is not supported from this engine distribution.
+   at UnrealBuildTool.TargetDescriptor.ParseSingleCommandLine(CommandLineArguments Arguments, Boolean bUsePrecompiled, Boolean bSkipRulesCompile, Boolean bForceRulesCompile, Boolean bCreateSimplifiedDescriptors, List`1 TargetDescriptors, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Descriptors/TargetDescriptor.cs:line 525
+   at UnrealBuildTool.TargetDescriptor.ParseCommandLine(CommandLineArguments Arguments, Boolean bUsePrecompiled, Boolean bSkipRulesCompile, Boolean bForceRulesCompile, Boolean bCreateSimplifiedDescriptors, List`1 TargetDescriptors, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Descriptors/TargetDescriptor.cs:line 387
+   at UnrealBuildTool.TargetDescriptor.ParseCommandLine(CommandLineArguments Arguments, BuildConfiguration BuildConfiguration, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/Descriptors/TargetDescriptor.cs:line 292
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 170
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 289
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.cs:line 497
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Result: Failed (OtherCompilationError)
+
+Timeline:
+[2147483.647] +63.855 UnrealBuildTool
+ 2147483.647          [2147483.647] +59.421 Main
+ 2147483.647           2147483.647          [2147483.647] +10.354 XmlConfig.ReadConfigFiles()
+ 2147483.647           2147483.647          [2147483.647]  +0.022 FileMetadataPrefetch.QueueEngineDirectory()
+ 2147483.647           2147483.647          [2147483.647] +17.059 AddTelemetry
+ 2147483.647           2147483.647          [2147483.647] +28.028 RegisterPlatforms
+ 2147483.647           2147483.647           2147483.647          [2147483.647] +28.028 UEBuildPlatform.RegisterPlatforms()
+ 2147483.647          [2147483.647]  +0.097 TargetDescriptor.ParseCommandLine()
+ 2147483.647          [2147483.647]  +1.928 Saving caches
+ 2147483.647          [2147483.647]  +0.047 FileMetadataPrefetch.Stop()
+ 2147483.647          [2147483.647]  +0.118 TelemetryService.FlushEvents

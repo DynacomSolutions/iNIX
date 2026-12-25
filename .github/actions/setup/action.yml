@@ -1,0 +1,70 @@
+# 10.INIX-741: iNIX's pinned Apple toolchain for any DynacomSolutions repository's workflow on a runner pool that reaches the registry. Usage: docs/consumer-ci.md.
+name: iNIX setup
+description: Swift 6.4.1 with the Darwin Swift SDK bundle (macOS, iOS, iOS simulator; Xcode 27.1 SDKs), LLVM 23.1.3 clang and ld64.lld, rcodesign 0.29.0, and dxrun with qemu-aarch64, a Darwin root and the iOS simulator runtime, from the cluster registry.
+inputs:
+  registry:
+    description: Registry host:port holding the CI input bundles (defaults to INIX_CI_REGISTRY or CI_REGISTRY_CACHE from the runner environment)
+    required: false
+    default: ""
+  registry-user:
+    description: Registry account (read only is enough; an organisation secret). Leave empty on a runner pod of the owner pools, which already holds REGISTRY_USER and REGISTRY_PASSWORD
+    required: false
+    default: ""
+  registry-password:
+    description: Its password; pass secrets.INIX_REGISTRY_PASSWORD with the account
+    required: false
+    default: ""
+  components:
+    description: "Space or comma list: swift (always the base: toolchain, SDKs, clang, ld64.lld, rcodesign), dxrun (also dxrun, the patched qemu-aarch64, the Darwin root and the iOS simulator runtime: sets DXRUN, QEMU, DXROOT, SIMROOT, INIX_SIM_TEST_FLAGS and puts darwin-run, sim-run, sim-xctest and sim-launch on PATH), rust (Cargo linker, cc and dxrun runner for the Apple triples: scripts/cargo-apple), tauri (implies rust: cargo-tauri that builds the macOS .app on Linux, with codesign, xattr and lipo stand-ins: scripts/tauri-apple; with xcodeproj also `cargo tauri ios build`: xcodegen and the xcodebuild, xcrun, security, swift stand-ins), xcodeproj (inix-xcodebuild: build, test and archive of the repository's own .xcodeproj as xcodebuild does; test needs dxrun too), launchd (implies dxrun: launchctl on PATH, a stand-in that installs and runs launchd agents and daemons, bootstrap, bootout, print, list, kickstart, kill, load, unload; a job's Mach-O program runs under dxrun with the network), cocoapods (`pod` on PATH: CocoaPods 1.16.2 with its pinned Ruby 3.3.6, for `pod install` into the workspace; build the workspace with inix-xcodebuild -workspace)"
+    required: false
+    default: swift
+  simulator:
+    description: "With dxrun: true (the default) also installs the iOS simulator runtime (SIMROOT, INIX_SIM_*, sim-run, sim-xctest, sim-launch); false leaves it out (about 8 GB less to unpack on a node that has not got it yet) for jobs that only use darwin-run (10.INIX-848)"
+    default: "true"
+  tauri-cli:
+    description: tauri-cli version the tauri component builds (use the one your Mac build pinned)
+    required: false
+    default: "2.12.4"
+  sim-locales:
+    description: "Localisations of the dxrun component's iOS simulator runtime: en (default; non-English .lproj left out, a faster pull, 10.INIX-825) or all (the full runtime, for tests of other locales)"
+    required: false
+    default: en
+  home:
+    description: Where the tools go (default $CI_SCRATCH/inix, else $TMPDIR/ci/inix, else /tmp/ci/inix)
+    required: false
+    default: ""
+  root:
+    description: Pre-populated local Apple root (from `inix pull`, e.g. $HOME/.inix). When set (or when $HOME/.inix exists and no registry credentials are configured), setup exports from the local root without pulling from a registry
+    required: false
+    default: ""
+outputs:
+  home:
+    description: The folder holding env.sh (source it in a later shell to get the same variables) and the tools
+    value: ${{ steps.setup.outputs.home }}
+  key:
+    description: The xcode-inputs bundle key of this iNIX ref
+    value: ${{ steps.setup.outputs.key }}
+  seconds:
+    description: How long the set-up took (10.INIX-785)
+    value: ${{ steps.setup.outputs.seconds }}
+runs:
+  using: composite
+  steps:
+    - id: setup
+      shell: sh
+      env:
+        INIX_CI_REGISTRY: ${{ inputs.registry || env.INIX_CI_REGISTRY || env.CI_REGISTRY_CACHE }}
+        INIX_REGISTRY_USER_IN: ${{ inputs.registry-user }}
+        INIX_REGISTRY_PASSWORD_IN: ${{ inputs.registry-password }}
+        INIX_COMPONENTS: ${{ inputs.components }}
+        INIX_HOME_IN: ${{ inputs.home }}
+        INIX_ROOT_IN: ${{ inputs.root }}
+        INIX_TAURI_CLI: ${{ inputs.tauri-cli }}
+        INIX_SIMULATOR: ${{ inputs.simulator }}
+        INIX_SIM_LOCALES: ${{ inputs.sim-locales }}
+      run: |
+        [ -z "$INIX_HOME_IN" ] || export INIX_HOME="$INIX_HOME_IN"
+        [ -z "$INIX_ROOT_IN" ] || export INIX_ROOT="$INIX_ROOT_IN"
+        # 152.654: an account passed in is used; with none, the runner pod's own REGISTRY_USER and REGISTRY_PASSWORD stay in the environment
+        if [ -n "$INIX_REGISTRY_USER_IN" ]; then export REGISTRY_USER="$INIX_REGISTRY_USER_IN" REGISTRY_PASSWORD="$INIX_REGISTRY_PASSWORD_IN"; fi
+        sh "$GITHUB_ACTION_PATH/setup.sh" install

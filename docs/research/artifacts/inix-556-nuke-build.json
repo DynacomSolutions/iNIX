@@ -1,0 +1,50 @@
+{
+ "schema": "xcodeproj-corpus-build-v1",
+ "results": [
+  {
+   "slug": "Nuke__Nuke.xcodeproj",
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeTestsHost",
+   "kind": "app",
+   "sdks": [
+    "appletvos",
+    "appletvsimulator",
+    "driverkit",
+    "iphoneos",
+    "iphonesimulator",
+    "macosx",
+    "watchos",
+    "watchsimulator",
+    "xros",
+    "xrsimulator"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY 'iPhone Developer' replaced by '-'; 1 project(s), 12 target(s)",
+   "product": "/var/tmp/inix-556/nk/Nuke__Nuke.xcodeproj/NukeTestsHost/dd/Products/Debug-iphonesimulator/NukeTestsHost.app",
+   "status": "built"
+  },
+  {
+   "slug": "Nuke__Nuke.xcodeproj",
+   "project": "Nuke",
+   "xcodeproj": "Nuke.xcodeproj",
+   "target": "NukeDemo",
+   "kind": "app",
+   "sdks": [
+    "iphoneos",
+    "iphonesimulator",
+    "macosx"
+   ],
+   "triple": "arm64-apple-ios-simulator",
+   "to_pif": "to_pif: CODE_SIGN_IDENTITY None replaced by '-'; 1 project(s), 12 target(s)",
+   "product": "/var/tmp/inix-556/nk/Nuke__Nuke.xcodeproj/NukeDemo/dd/Products/Debug-iphonesimulator/NukeDemo.app",
+   "status": "failed",
+   "stage": "build",
+   "rc": 1,
+   "errors": [
+    "unsupported asset symbol generation with a single-size iOS app icon (INIX-351 stand-in)",
+    "/var/tmp/inix-556/src/Nuke/Demo/Resources/Assets.xcassets: error: unsupported asset symbol generation with a single-size iOS app icon (INIX-351 stand-in)"
+   ]
+  }
+ ]
+}

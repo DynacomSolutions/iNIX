@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: iNIX investigation <noreply@invalid>
+Subject: [PATCH 17] SWBCore: map Unicode text encoding names to
+ String.Encoding on Linux
+
+---
+ .../SWBCore/ProjectModel/FileTextEncoding.swift   | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/Sources/SWBCore/ProjectModel/FileTextEncoding.swift b/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
+index d2e226e..5d5afcb 100644
+--- a/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
++++ b/Sources/SWBCore/ProjectModel/FileTextEncoding.swift
+@@ -55,6 +55,21 @@ public extension FileTextEncoding {
+         if cfencoding != kCFStringEncodingInvalidId {
+             return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(cfencoding))
+         }
++        #else
++        // swift-corelibs-foundation has no CFStringConvertIANACharSetNameToEncoding, so every name gave nil on Linux and builtin-copyStrings
++        // failed with "failed to encode .strings file as UTF-16" (STRINGS_FILE_OUTPUT_ENCODING defaults to UTF-16). Map the Unicode names
++        // Swift Build itself declares, case-insensitively as CoreFoundation does. Foundation on Linux writes .utf16 and .utf32 with a
++        // byte-order mark in host order (little-endian), as NSUTF16StringEncoding and NSUTF32StringEncoding do on an Apple host.
++        switch rawValue.lowercased() {
++        case "utf-8": return .utf8
++        case "utf-16": return .utf16
++        case "utf-16be": return .utf16BigEndian
++        case "utf-16le": return .utf16LittleEndian
++        case "utf-32": return .utf32
++        case "utf-32be": return .utf32BigEndian
++        case "utf-32le": return .utf32LittleEndian
++        default: break
++        }
+         #endif
+         return nil
+     }

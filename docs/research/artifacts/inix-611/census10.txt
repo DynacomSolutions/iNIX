@@ -1,0 +1,18 @@
+Forge: translated 7 (kernel 7, vertex 0, fragment 0), refused 4, failed libraries 0
+GPUImage3: translated 80 (kernel 0, vertex 5, fragment 75), refused 0, failed libraries 1
+Inferno: translated 0 (kernel 0, vertex 0, fragment 0), refused 34, failed libraries 0
+MetalPetal: translated 84 (kernel 8, vertex 3, fragment 73), refused 5, failed libraries 0
+llama.cpp: translated 687 (kernel 687, vertex 0, fragment 0), refused 377, failed libraries 1
+mlx: translated 7246 (kernel 7246, vertex 0, fragment 0), refused 15, failed libraries 0
+sample-metal: translated 21 (kernel 4, vertex 2, fragment 15), refused 6, failed libraries 0
+total: translated 8125, refused 441, failed libraries 2, libraries 176
+  279  vector layout ('vec', N, ('float',))  {'llama.cpp': 279}
+  107  vector of N  {'llama.cpp': 98, 'mlx': 9}
+   34  module defines ['_ZNNmetalN_stitching_traits_implIDvN_fENload_argumentEPv', '_ZNNmetalN_stitching_traits_implIDvN_fENcop  {'Inferno': 34}
+    6  spirv-val: error: line N: Back-edges ('N[%x]' -> 'N[%x]') can only be formed between a block and a loop header. |   %x =  {'mlx': 6}
+    4  function constant type ushortN  {'Forge': 4}
+    4  argument kind air.render_target  {'MetalPetal': 4}
+    4  argument kind air.vertex_input  {'sample-metal': 4}
+    2  library: metal.Unsupported: a library without functions  {'GPUImage3': 1, 'llama.cpp': 1}
+    2  pointer argument air.patch_control_point_input  {'sample-metal': 2}
+    1  argument kind air.point_coord  {'MetalPetal': 1}

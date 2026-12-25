@@ -1,0 +1,215 @@
+{
+ "cells": {
+  "iphoneos-Debug": {
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "23A339",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKBuild": "23A339",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2600",
+    "DTXcodeBuild": "17A324",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {
+     "UILaunchScreen": {}
+    },
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "17A324",
+    "major": 26,
+    "sdk_version": "26.0",
+    "version": "26.0"
+   }
+  },
+  "iphoneos-Release": {
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneOS"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "23A339",
+    "DTPlatformName": "iphoneos",
+    "DTPlatformVersion": "26.0",
+    "DTSDKBuild": "23A339",
+    "DTSDKName": "iphoneos26.0",
+    "DTXcode": "2600",
+    "DTXcodeBuild": "17A324",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {
+     "UILaunchScreen": {}
+    },
+    "UIRequiredDeviceCapabilities": [
+     "arm64"
+    ]
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "17A324",
+    "major": 26,
+    "sdk_version": "26.0",
+    "version": "26.0"
+   }
+  },
+  "iphonesimulator-Debug": {
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "23A339",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "26.0",
+    "DTSDKBuild": "23A339",
+    "DTSDKName": "iphonesimulator26.0",
+    "DTXcode": "2600",
+    "DTXcodeBuild": "17A324",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {
+     "UILaunchScreen": {}
+    }
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "17A324",
+    "major": 26,
+    "sdk_version": "26.0",
+    "version": "26.0"
+   }
+  },
+  "iphonesimulator-Release": {
+   "info_plist": {
+    "CFBundleDevelopmentRegion": "en",
+    "CFBundleExecutable": "App",
+    "CFBundleIdentifier": "com.example.app",
+    "CFBundleInfoDictionaryVersion": "6.0",
+    "CFBundleName": "App",
+    "CFBundlePackageType": "APPL",
+    "CFBundleShortVersionString": "1.0",
+    "CFBundleSupportedPlatforms": [
+     "iPhoneSimulator"
+    ],
+    "DTCompiler": "com.apple.compilers.llvm.clang.1_0",
+    "DTPlatformBuild": "23A339",
+    "DTPlatformName": "iphonesimulator",
+    "DTPlatformVersion": "26.0",
+    "DTSDKBuild": "23A339",
+    "DTSDKName": "iphonesimulator26.0",
+    "DTXcode": "2600",
+    "DTXcodeBuild": "17A324",
+    "LSRequiresIPhoneOS": true,
+    "MinimumOSVersion": "17.0",
+    "UIDeviceFamily": [
+     1
+    ],
+    "UILaunchScreen": {
+     "UILaunchScreen": {}
+    }
+   },
+   "paths": [
+    ".",
+    "./App",
+    "./Frameworks",
+    "./Frameworks/Core.framework",
+    "./Frameworks/Core.framework/Core",
+    "./Info.plist",
+    "./PkgInfo",
+    "./cfg",
+    "./cfg/config.json",
+    "./hello.txt"
+   ],
+   "reason": "ad hoc signature check failed: REJECT: no _CodeSignature/CodeResources",
+   "stage": "sign",
+   "status": "failed",
+   "xcode": {
+    "build": "17A324",
+    "major": 26,
+    "sdk_version": "26.0",
+    "version": "26.0"
+   }
+  }
+ },
+ "schema": "plist639-linux-v1"
+}

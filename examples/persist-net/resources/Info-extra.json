@@ -1,0 +1,11 @@
+{
+  "NSAppTransportSecurity": {
+    "NSAllowsArbitraryLoads": false,
+    "NSAllowsLocalNetworking": true,
+    "NSExceptionDomains": {"legacy.example.test": {"NSExceptionAllowsInsecureHTTPLoads": true, "NSIncludesSubdomains": false}}
+  },
+  "NSLocalNetworkUsageDescription": "Finds devices on the local network that this probe talks to.",
+  "NSBonjourServices": ["_inixprobe._tcp"],
+  "AppIdentifierPrefix": "$(AppIdentifierPrefix)",
+  "NSFaceIDUsageDescription": "Unlocks the stored token with Face ID."
+}

@@ -1,0 +1,1178 @@
+{
+ "schema": "inix-540-metal-corpus-v1",
+ "projects": [
+  {
+   "name": "MetalPetal",
+   "url": "https://github.com/MetalPetal/MetalPetal.git",
+   "commit": "f9b78897bd4214bb097f352a1bde0a4f4a1e2ddb",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE"
+   ],
+   "files": [
+    {
+     "path": "Frameworks/MetalPetal/Shaders/BlendingShaders.metal",
+     "blob": "d0f867ddc132fd1e14cb75bbde5d55e82a761ce1",
+     "bytes": 39248
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/CLAHE.metal",
+     "blob": "d185f11a4c00e457b09d6fef1e942b6c1e892f11",
+     "bytes": 5129
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/ColorConversionShaders.metal",
+     "blob": "76bb08e54adf7582ec899e9545d13386df0fcce3",
+     "bytes": 2777
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/Halftone.metal",
+     "blob": "87a96e1efa4eb081ac805a2f35c8572c11c3460f",
+     "bytes": 7944
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/HighPassSkinSmoothing.metal",
+     "blob": "3cb22010d8e0b7615fcfcb0ddad9ca5d9fa3f386",
+     "bytes": 3449
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/LensBlur.metal",
+     "blob": "944eb2cc384c4869ca9192a80f13f3d18768b5d7",
+     "bytes": 4916
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/Shaders.metal",
+     "blob": "89b564f1777da960cb8985febbce2cc60b95b85a",
+     "bytes": 36952
+    },
+    {
+     "path": "MetalPetalExamples/Shared/Shaders.metal",
+     "blob": "23aaead325f0c4ecaeac1d780e554f132181cad8",
+     "bytes": 4650
+    }
+   ],
+   "headers": [
+    {
+     "path": "Frameworks/MetalPetal/Shaders/MTIShaderLib.h",
+     "blob": "2e3a2845f3d9816c36931afabf4d73e845270014",
+     "bytes": 27866
+    },
+    {
+     "path": "Frameworks/MetalPetal/Shaders/MTIShaderFunctionConstants.h",
+     "blob": "5048309dd5582f7293bf93d908552ed45fd6178d",
+     "bytes": 1555
+    },
+    {
+     "path": "MetalPetalExamples/Shared/ShaderTypes.h",
+     "blob": "4657f5d6e0652fb7ff92a935541b7ec4f0e33624",
+     "bytes": 271
+    }
+   ]
+  },
+  {
+   "name": "GPUImage3",
+   "url": "https://github.com/BradLarson/GPUImage3.git",
+   "commit": "84466fc344e1220238c1c07e94e91207caaabe51",
+   "license": "BSD-3-Clause",
+   "license_file": [
+    "License.txt"
+   ],
+   "files": [
+    {
+     "path": "Sources/GPUImage/Operations/AdaptiveThreshold.metal",
+     "blob": "494af13acf77b4f419aea0eaf5ba7fd42aae40d7",
+     "bytes": 690
+    },
+    {
+     "path": "Sources/GPUImage/Operations/AddBlend.metal",
+     "blob": "f8ade7c32ecd71099bf01e6e8b17306159be8450",
+     "bytes": 1365
+    },
+    {
+     "path": "Sources/GPUImage/Operations/AlphaBlend.metal",
+     "blob": "66ebc30ac4f83edca218fb3c308a79d69c9f4c7e",
+     "bytes": 873
+    },
+    {
+     "path": "Sources/GPUImage/Operations/BlendShaderTypes.metal",
+     "blob": "808f3251d14374468da8e6ca5f4af3b15d9c9116",
+     "bytes": 2244
+    },
+    {
+     "path": "Sources/GPUImage/Operations/BrightnessAdjustment.metal",
+     "blob": "6c6d427a1cc53c1037db181a261c208969723592",
+     "bytes": 580
+    },
+    {
+     "path": "Sources/GPUImage/Operations/BulgeDistortion.metal",
+     "blob": "16ca638fd9172196e97a6cba2c5f94e355dc5f8b",
+     "bytes": 1268
+    },
+    {
+     "path": "Sources/GPUImage/Operations/CGAColorspace.metal",
+     "blob": "11fde6815ec8406d9f4758fa5d60762ad30ad9b3",
+     "bytes": 1523
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ChromaKey.metal",
+     "blob": "d61cb9abc199811e36c5b5a0139a34a3401788c8",
+     "bytes": 2043
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ChromaKeyBlend.metal",
+     "blob": "ffff9a6aedda1464cd789c20a319f004bca3c4b9",
+     "bytes": 1634
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorBlend.metal",
+     "blob": "16716514688b6c5b895822aa5be2606ff1123c02",
+     "bytes": 706
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorBurnBlend.metal",
+     "blob": "6c214e9d5d0a32ac1f4cb67afbf2238a0bcbead4",
+     "bytes": 702
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorDodgeBlend.metal",
+     "blob": "08eaf0917584bd2ebcf8aeb3c4b2d6355c26eed2",
+     "bytes": 1221
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorInversion.metal",
+     "blob": "00d27ed639bc54d986b441b385e19edf72fa9e6f",
+     "bytes": 580
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorLocalBinaryPattern.metal",
+     "blob": "957d5ab24db6d45aacb28ad3ca72e2c212dccf05",
+     "bytes": 3232
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorMatrixFilter.metal",
+     "blob": "b6e94e83f0adc5ceb76b36d46f8bb422f2b69615",
+     "bytes": 697
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColorSwizzle.metal",
+     "blob": "94a49dcfc83cde8b1838f6dce42d3773726841a6",
+     "bytes": 399
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ColourFASTFeatureDetection.metal",
+     "blob": "9bd949c7eba4843c0463178751c6f4555435e3b2",
+     "bytes": 4857
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ContrastAdjustment.metal",
+     "blob": "94f53d53d873d493b9301039393fe45c6c9167f2",
+     "bytes": 595
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Convolution3x3.metal",
+     "blob": "5cb51545a5b72494a382e9674a2c45f0ad49fdb7",
+     "bytes": 1917
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Crosshatch.metal",
+     "blob": "570dd3d3b72544f18c41fe21475fedb7f303cf04",
+     "bytes": 1875
+    },
+    {
+     "path": "Sources/GPUImage/Operations/DarkenBlend.metal",
+     "blob": "ce7337bc099c18439d61dcdf46be8584d9c54d77",
+     "bytes": 708
+    },
+    {
+     "path": "Sources/GPUImage/Operations/DifferenceBlend.metal",
+     "blob": "8c1d575d6993f815f057848ebab8b8c9310bff43",
+     "bytes": 670
+    },
+    {
+     "path": "Sources/GPUImage/Operations/DissolveBlend.metal",
+     "blob": "9cf75c37bb67cbf8914c918c53f31f1ec8a90e00",
+     "bytes": 829
+    },
+    {
+     "path": "Sources/GPUImage/Operations/DivideBlend.metal",
+     "blob": "b88533bf7abab006c5b6b16e4e7d9a9d46c48de8",
+     "bytes": 1612
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ExclusionBlend.metal",
+     "blob": "3e627764fb3751174b57dc29605daa37af0d4e8a",
+     "bytes": 743
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ExposureAdjustment.metal",
+     "blob": "4e885ac14d0ff20b4d5ca98e255daa4c5223e013",
+     "bytes": 581
+    },
+    {
+     "path": "Sources/GPUImage/Operations/FalseColor.metal",
+     "blob": "582516bb9bb70a5ea043f6296077fcfdfb2d92f1",
+     "bytes": 716
+    },
+    {
+     "path": "Sources/GPUImage/Operations/GammaAdjustment.metal",
+     "blob": "576b7aa164725bb34a1ceda09ab48f0fc64d15f1",
+     "bytes": 565
+    },
+    {
+     "path": "Sources/GPUImage/Operations/GlassSphere.metal",
+     "blob": "54f030c3d00089fa13a4575986fb6e579364c7d2",
+     "bytes": 3591
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HalfTone.metal",
+     "blob": "87905f216a0cc4710ac5a21ef70ec2e3c605edbd",
+     "bytes": 2508
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HardLightBlend.metal",
+     "blob": "03b51356713e650bb50d4d6a60a47513f93c611a",
+     "bytes": 1591
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Haze.metal",
+     "blob": "0e8faaf30c6f9ee8177913c835c95d468eaec741",
+     "bytes": 717
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HighlightAndShadowTint.metal",
+     "blob": "e8159b2aec7dcc23336d22148e5d040ce648dda7",
+     "bytes": 1141
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HighlightsAndShadows.metal",
+     "blob": "bdf8a2b49f6a33547327b90cdb579073471a2031",
+     "bytes": 1128
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HueAdjustment.metal",
+     "blob": "d7ee0ce65c35a408193750a8eb066febc74234bc",
+     "bytes": 1524
+    },
+    {
+     "path": "Sources/GPUImage/Operations/HueBlend.metal",
+     "blob": "192e1302f13ffa796e4045ecb6e49fee5160c090",
+     "bytes": 810
+    },
+    {
+     "path": "Sources/GPUImage/Operations/KuwaharaFilter.metal",
+     "blob": "6d21f510f19fa42955af77b31eaf43a6cf0e31c6",
+     "bytes": 3452
+    },
+    {
+     "path": "Sources/GPUImage/Operations/KuwaharaRadius3Filter.metal",
+     "blob": "f4752d091af79530c2c1625ed47790460a132f56",
+     "bytes": 9523
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Laplacian.metal",
+     "blob": "360e51963ef0dfdd9e250dc917b6755280bc1bff",
+     "bytes": 1646
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LevelsAdjustment.metal",
+     "blob": "f3bcf62beca4599394ee95fe42781eb3ea8aa2c0",
+     "bytes": 1673
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LightenBlend.metal",
+     "blob": "100c0c895f1c159415da15bbdb3e81a34b081516",
+     "bytes": 643
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LinearBurnBlend.metal",
+     "blob": "e48f78b4fe3fbc4ea9687ad5a0aff19c0c8f9e5d",
+     "bytes": 716
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LocalBinaryPattern.metal",
+     "blob": "883bf60f312d8dde2ceca9066d49213bcfa5b6b7",
+     "bytes": 2012
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LookupFilter.metal",
+     "blob": "0715e766146a889721ff211fe614c20b0f12b7cf",
+     "bytes": 1591
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Luminance.metal",
+     "blob": "bec59879764c419f0767c5fca028a3f77fdbf813",
+     "bytes": 627
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LuminanceRangeReduction.metal",
+     "blob": "ad471f87eb9e2154dc604a96a0a7b246bc6d7158",
+     "bytes": 735
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LuminanceThreshold.metal",
+     "blob": "4b8683cea8582ae616339a3a19df3ffa3e4acc99",
+     "bytes": 699
+    },
+    {
+     "path": "Sources/GPUImage/Operations/LuminosityBlend.metal",
+     "blob": "05bcc71dde77767606e5c4a3582e62e17beb463d",
+     "bytes": 711
+    },
+    {
+     "path": "Sources/GPUImage/Operations/MedianFilter.metal",
+     "blob": "eb34565b159a0112601e1b740f47dc275f0603f3",
+     "bytes": 1948
+    },
+    {
+     "path": "Sources/GPUImage/Operations/MonochromeFilter.metal",
+     "blob": "189c74b260fc900f484af994647745a4675d31c7",
+     "bytes": 1292
+    },
+    {
+     "path": "Sources/GPUImage/Operations/MotionBlur.metal",
+     "blob": "b9cd87a982a901694555d5ce9c68fb0ca42ba36b",
+     "bytes": 6140
+    },
+    {
+     "path": "Sources/GPUImage/Operations/MultiplyBlend.metal",
+     "blob": "e854dc8eee139ff8d42caf66b4416e910595b282",
+     "bytes": 670
+    },
+    {
+     "path": "Sources/GPUImage/Operations/NearbyTexelSampling.metal",
+     "blob": "fa1c1f36b618ef3017b16f52acc0f8067228cbaa",
+     "bytes": 1453
+    },
+    {
+     "path": "Sources/GPUImage/Operations/NormalBlend.metal",
+     "blob": "4c228d1e1ef19c47ce0663f168be9517420d8f69",
+     "bytes": 2037
+    },
+    {
+     "path": "Sources/GPUImage/Operations/OpacityAdjustment.metal",
+     "blob": "3088e3788f215a18ea061cdb79d35fab802a45ce",
+     "bytes": 566
+    },
+    {
+     "path": "Sources/GPUImage/Operations/OverlayBlend.metal",
+     "blob": "a40426bfc96e9d685209dfc58f60276ce01d643d",
+     "bytes": 1573
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Passthrough.metal",
+     "blob": "98f5846c5cb15f3e5a9010b5aec5021da5ce06ba",
+     "bytes": 1451
+    },
+    {
+     "path": "Sources/GPUImage/Operations/PinchDistortion.metal",
+     "blob": "7353ecce07f2611fa04230adefb033d901d4e5f0",
+     "bytes": 1311
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Pixellate.metal",
+     "blob": "a329c59186830b084a81816cad8cd9f05ef67176",
+     "bytes": 820
+    },
+    {
+     "path": "Sources/GPUImage/Operations/PolarPixellate.metal",
+     "blob": "376a8b408dc050a950cc26af23a46360af494816",
+     "bytes": 1786
+    },
+    {
+     "path": "Sources/GPUImage/Operations/PolkaDot.metal",
+     "blob": "3e381094d64a9de5c7b89ea28b9eecd63eb5834c",
+     "bytes": 2359
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Posterize.metal",
+     "blob": "50dca7bbed418f160a902f86477d65a78ace4df5",
+     "bytes": 632
+    },
+    {
+     "path": "Sources/GPUImage/Operations/PrewittEdgeDetection.metal",
+     "blob": "7fa1c9048707b3065047c998cb309dd120ddf0ae",
+     "bytes": 3537
+    },
+    {
+     "path": "Sources/GPUImage/Operations/RGBAdjustment.metal",
+     "blob": "61c11508386b0316fb2cd4dd5e4000fda98cb345",
+     "bytes": 755
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SaturationAdjustment.metal",
+     "blob": "3e018cc8ce41de6096770b225432df487d2f3814",
+     "bytes": 657
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SaturationBlend.metal",
+     "blob": "ef1f73b05a90f8c3d2aaa9ae1c83c1fbe463939d",
+     "bytes": 734
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ScreenBlend.metal",
+     "blob": "4be309c97767373bdbf27ada678acf571568c0bb",
+     "bytes": 718
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Sharpen.metal",
+     "blob": "80214e4a877a44bbb205b13dc569bd339850c4b8",
+     "bytes": 1317
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Sketch.metal",
+     "blob": "eaa8daede3f67367590250cf04f552e2962b714c",
+     "bytes": 1647
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SobelEdgeDetection.metal",
+     "blob": "61f693bc392de87f446c6b7a448ef6607f6cfb6e",
+     "bytes": 1674
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SoftLightBlend.metal",
+     "blob": "ae7845a5de7dc9e237af428d9c40ca7b2ff706df",
+     "bytes": 879
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Solarize.metal",
+     "blob": "4d157ffc4b02cdf0897be9e814f316b578a1cd66",
+     "bytes": 724
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SourceOverBlend.metal",
+     "blob": "2539f07df1081635392af6f970b50186e8196aca",
+     "bytes": 655
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SphereRefraction.metal",
+     "blob": "261ea0d210b0ad7c20537ad995ddcc57b7458f68",
+     "bytes": 2280
+    },
+    {
+     "path": "Sources/GPUImage/Operations/StretchDistortion.metal",
+     "blob": "b865c97050f6a3207714a66bfe22f029e906ff79",
+     "bytes": 935
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SubtractBlend.metal",
+     "blob": "9bbb14af56e9749fff3f367ca206a6b972e3f2c2",
+     "bytes": 663
+    },
+    {
+     "path": "Sources/GPUImage/Operations/SwirlDistortion.metal",
+     "blob": "7d7feee4af3380acbf0e36ce4bfa5f2bab67ac4c",
+     "bytes": 1155
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ThresholdSketch.metal",
+     "blob": "b23f9f23a3cdb17ce409e2db0f774f29adcbb858",
+     "bytes": 3727
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ThresholdSobelEdgeDetection.metal",
+     "blob": "639c00df75200da079f2fa3fd6112953e179414a",
+     "bytes": 4014
+    },
+    {
+     "path": "Sources/GPUImage/Operations/TiltShift.metal",
+     "blob": "18689469e7b21ce6f3d178c7ded776c66d442886",
+     "bytes": 1195
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ToonFilter.metal",
+     "blob": "995221b0983c034ea4912df3b515d58814714c54",
+     "bytes": 1991
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Vibrance.metal",
+     "blob": "72e8d00fdedaac23002461c6a6d3febff9af6a7b",
+     "bytes": 754
+    },
+    {
+     "path": "Sources/GPUImage/Operations/Vignette.metal",
+     "blob": "fdcfd8643328455e8216c3419eafb8a6b410df7f",
+     "bytes": 885
+    },
+    {
+     "path": "Sources/GPUImage/Operations/WhiteBalance.metal",
+     "blob": "a4bd2364baad276482d4db80aadce08878900029",
+     "bytes": 1508
+    },
+    {
+     "path": "Sources/GPUImage/Operations/ZoomBlur.metal",
+     "blob": "87893988fa5a4aa206c81f71921caf4e36962236",
+     "bytes": 1550
+    },
+    {
+     "path": "Sources/GPUImage/YUVToRGBConversion.metal",
+     "blob": "56cf0a503c3eea76f7b9186821fec88294a7d7fa",
+     "bytes": 1583
+    }
+   ],
+   "headers": [
+    {
+     "path": "Sources/GPUImage/Operations/OperationShaderTypes.h",
+     "blob": "6481900ee0efefc17befc0da412811e38b0f047e",
+     "bytes": 582
+    },
+    {
+     "path": "Sources/GPUImage/Operations/TexelSamplingTypes.h",
+     "blob": "8489aa52e66487f4562da6e108ec68b0857071d5",
+     "bytes": 845
+    },
+    {
+     "path": "Sources/GPUImage/Operations/BlendShaderTypes.h",
+     "blob": "391746c8eb668783d9430484c10d439ca33b005a",
+     "bytes": 331
+    }
+   ]
+  },
+  {
+   "name": "Inferno",
+   "url": "https://github.com/twostraws/Inferno.git",
+   "commit": "a40c7a0bdec03aae1bd0b96c41d6a75451bafd2c",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE"
+   ],
+   "files": [
+    {
+     "path": "Sources/Inferno/Shaders/Blur/VariableGaussianBlur.metal",
+     "blob": "906987c0f1c6450620c2797e8462a16f662814f4",
+     "bytes": 7822
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Generation/LightGrid.metal",
+     "blob": "f220e62788b52b2507ecf316c2c7ff97241585d0",
+     "bytes": 5069
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Generation/Sinebow.metal",
+     "blob": "fbd5d4cdb9e2c7f295b26f62d69b5838ef76e487",
+     "bytes": 3170
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/AnimatedGradientFill.metal",
+     "blob": "a6a2acb5eb521a105c46d82b830987c5479f2ed7",
+     "bytes": 1609
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Bubble.metal",
+     "blob": "1e00fbd5aaf922bd426dc9c4e8a2977c7eac5f1f",
+     "bytes": 3100
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Checkerboard.metal",
+     "blob": "3d4cb39f8dedfb178ab1a564306d912a02d93f93",
+     "bytes": 1676
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/CircleWaveTransformation.metal",
+     "blob": "79ed0be9344e1d751d79da1ec2d38f90ffb2b238",
+     "bytes": 4832
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/ColorPlanes.metal",
+     "blob": "6e5ef6a7b248eb7a372de8a6100e56b1e3f6ecfd",
+     "bytes": 1671
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Emboss.metal",
+     "blob": "1bd4def47e385a7fddd493e044b9d64c9c482f7c",
+     "bytes": 2326
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/GradientFill.metal",
+     "blob": "ca69c62d4d3d4eee8e9d1dff7fff1d3158e3dbc6",
+     "bytes": 892
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Infrared.metal",
+     "blob": "055fd29d6661cca0bac6fbb2599eab394fb2c86b",
+     "bytes": 2463
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Interlace.metal",
+     "blob": "fdb357cb4a174d2fa637c671b25005e8cbd180fb",
+     "bytes": 1684
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/InvertAlpha.metal",
+     "blob": "f2828a37fd90867d355c3b55875e601d4f0e977d",
+     "bytes": 962
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Passthrough.metal",
+     "blob": "9c1c8926a3327ea4fe0276e8ef08009a24fabf24",
+     "bytes": 694
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/RainbowNoise.metal",
+     "blob": "2899fed290c8deb687141612528561bb0946e4d6",
+     "bytes": 2757
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Recolor.metal",
+     "blob": "070131458be7714456f6f534155d7a0c87067a29",
+     "bytes": 928
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/RelativeWave.metal",
+     "blob": "70241f29a7535848296033de708b0a93d1445614",
+     "bytes": 2012
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Shimmer.metal",
+     "blob": "49f9bba873919f051e998671724215ac5e0a349d",
+     "bytes": 4268
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/SimpleLoupe.metal",
+     "blob": "f1843f7c8a1ca901e7545285944fcad22960ad46",
+     "bytes": 2599
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/WarpingLoupe.metal",
+     "blob": "06d4e6760c2c518feae7379c9b8191729d9895a7",
+     "bytes": 2935
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Water.metal",
+     "blob": "8fbfd1963a902b541232f1325b8f7e6ff68a977c",
+     "bytes": 1930
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/Wave.metal",
+     "blob": "1f611e70f578fdf5907af47141afebe8339d6ef7",
+     "bytes": 1401
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transformation/WhiteNoise.metal",
+     "blob": "256238a73c90aacb71cdb13b8ba1e02cf6b853a3",
+     "bytes": 2140
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Circle.metal",
+     "blob": "41fa6cde6cb922587203c0b6cf1c852e0589b2d3",
+     "bytes": 1398
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/CircleWave.metal",
+     "blob": "354d668abf2b34717ed50b4232e9940065f94f41",
+     "bytes": 1691
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Crosswarp.metal",
+     "blob": "d408118bf9e52654d525d8fb60cf14aae631356d",
+     "bytes": 4191
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Diamond.metal",
+     "blob": "6adde180ec0f51fd08eda9463d0b7c52c1fbc91f",
+     "bytes": 1451
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/DiamondWave.metal",
+     "blob": "340c989071ca0874418a0fe561ed535d22d67078",
+     "bytes": 1717
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Genie.metal",
+     "blob": "e5ac36c40594a899deb0a2395e25f38953d0da42",
+     "bytes": 1638
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Pixellate.metal",
+     "blob": "0e6bddd1ef456b605500afeae917773646ccf6fd",
+     "bytes": 3602
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Radial.metal",
+     "blob": "c2f035cee937fbd66803e451c4aa746515230a58",
+     "bytes": 1988
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Swirl.metal",
+     "blob": "af764b4bf6b6994988d0fd38552cfae93172610e",
+     "bytes": 3082
+    },
+    {
+     "path": "Sources/Inferno/Shaders/Transition/Wind.metal",
+     "blob": "313071a170ae3d741f15a4a5237e9dac3bc99fb2",
+     "bytes": 2732
+    }
+   ],
+   "headers": []
+  },
+  {
+   "name": "sample-metal",
+   "url": "https://github.com/dehesa/sample-metal.git",
+   "commit": "0003824a52516052f2d28503f576907e03425dd3",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE"
+   ],
+   "files": [
+    {
+     "path": "Apple Samples/Tessellation/Shader.metal",
+     "blob": "709650e4f640b766268a716767aa4d9f325cb58a",
+     "bytes": 4238
+    },
+    {
+     "path": "Metal By Example/Drawing in 2D/Shader.metal",
+     "blob": "25c1ed577ea9d043dacafde87ffab07e9cfee818",
+     "bytes": 1076
+    },
+    {
+     "path": "Metal By Example/Drawing in 3D/Shader.metal",
+     "blob": "ba4d6c77ddf4e7377b061ffd56f9501e54ed59b9",
+     "bytes": 598
+    },
+    {
+     "path": "Metal By Example/Lighting/Shader.metal",
+     "blob": "8367327f1f9eb087f7e55e59875afd23f9080288",
+     "bytes": 2027
+    },
+    {
+     "path": "Metal By Example/Texturing/Shader.metal",
+     "blob": "a111d1e68e573f17fc68a99906ed329eb96e2c4d",
+     "bytes": 2092
+    },
+    {
+     "path": "Shader Exam/Page 1/FirstPass.metal",
+     "blob": "e3592b86efca99a7723430ca3fcd1213ff5b78d2",
+     "bytes": 1057
+    },
+    {
+     "path": "Shader Exam/Page 1/SecondPass.metal",
+     "blob": "ae317938c6bd5ec49da6998d65ad6fd46644ecde",
+     "bytes": 6981
+    },
+    {
+     "path": "Terminal/GrayScale/GrayScale.metal",
+     "blob": "448ce98de339ea1f4e45868197593176bba8c8f9",
+     "bytes": 536
+    },
+    {
+     "path": "Terminal/Inspector/Empty.metal",
+     "blob": "18852017f64e35f42b6cc36dbe889f39c846d964",
+     "bytes": 72
+    }
+   ],
+   "headers": []
+  },
+  {
+   "name": "Forge",
+   "url": "https://github.com/hollance/Forge.git",
+   "commit": "04109c856237faec87deecb55126d4a20fa4f59b",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE.txt"
+   ],
+   "files": [
+    {
+     "path": "Examples/MNIST/MNIST/Shaders.metal",
+     "blob": "8d34d5c9bc0e7b9f54743d3ab26a663d4fd203a7",
+     "bytes": 1327
+    },
+    {
+     "path": "Examples/MobileNets/MobileNets/Shaders.metal",
+     "blob": "ac1e3cce0618efaa02ad0e64747a0d1da7205b94",
+     "bytes": 610
+    },
+    {
+     "path": "Forge/Forge/Shaders.metal",
+     "blob": "02b77ecd5458b41a1086473c862d266f8d053e99",
+     "bytes": 13808
+    }
+   ],
+   "headers": []
+  },
+  {
+   "name": "llama.cpp",
+   "url": "https://github.com/ggml-org/llama.cpp.git",
+   "commit": "0ac1a7fd35c127a18c0cbc6c57d12e256a6a385b",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE"
+   ],
+   "files": [
+    {
+     "path": "ggml/src/ggml-metal/kernels/argsort.metal",
+     "blob": "5231b8395c9ad1791341c5cb940bf3c6b116a34e",
+     "bytes": 15741
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/binbcast.metal",
+     "blob": "e125b7a03cfcdd5675007305ff44c48aca570cb3",
+     "bytes": 8376
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/conv.metal",
+     "blob": "a5d5aa9d92938c67dd4ec57c3569d452f9219b07",
+     "bytes": 26269
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_aux.metal",
+     "blob": "ebee1becd284ceb7dde2fe28da8c2a615284321c",
+     "bytes": 18446
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_common.metal",
+     "blob": "5e08bf85fa8923d81882ff06e26196b836fdb050",
+     "bytes": 28666
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_f16.metal",
+     "blob": "6e30b09e3a5a525ca71f477ffc5eaeba2561b664",
+     "bytes": 8229
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_f32.metal",
+     "blob": "449079e8f6e5e3feb406b6a0d5707762cf662dd8",
+     "bytes": 4654
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_q4_0.metal",
+     "blob": "6b05b5df6bdfaa12f20bb8d853d8d2ac07a69af7",
+     "bytes": 4637
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_q4_1.metal",
+     "blob": "87fac701ea92b10ff55862047ec2547ca451c0e5",
+     "bytes": 4637
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_q5_0.metal",
+     "blob": "cd0e31f715a7b70cda4ffe6d9f6df5655daa2721",
+     "bytes": 4637
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_q5_1.metal",
+     "blob": "4d74951acc5fe85262e06e7c2223ec4fd6da55e1",
+     "bytes": 4637
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_q8_0.metal",
+     "blob": "bb29a262c1eab1f64af63bff087542cc80c83c86",
+     "bytes": 4637
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_tensor.metal",
+     "blob": "4a9ed30e3b2526f94e1a69f7e7c4dc97ad7209d7",
+     "bytes": 11395
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_common.metal",
+     "blob": "46270ba4b271d58978698a9ea97f152f82741766",
+     "bytes": 26738
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_f16.metal",
+     "blob": "bea54f9f73fd5bfb72a3ef6394c5ebf86153d817",
+     "bytes": 19449
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_f32.metal",
+     "blob": "18f862966a787256d096f5675cb4c922f31b4533",
+     "bytes": 3208
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_0.metal",
+     "blob": "6bf5fad75cf1bf2bf8b26caf215afce4af5c1bc2",
+     "bytes": 16410
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_q4_1.metal",
+     "blob": "37277ee102037b081d3dcc58041d92652b117e1b",
+     "bytes": 16410
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_0.metal",
+     "blob": "26868a228a403214432dfdd572ef517bc6e2e42e",
+     "bytes": 16410
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_q5_1.metal",
+     "blob": "9d39dc58a8d54fea50807f51ad1d0edb67282bdd",
+     "bytes": 16410
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/fa_vec_q8_0.metal",
+     "blob": "7686ccc001261b8364de4582ffcc7151e6533e4f",
+     "bytes": 16410
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/gated_delta_net.metal",
+     "blob": "5e4861ece360038638a171ae24900e9b3f400ff3",
+     "bytes": 9402
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/misc.metal",
+     "blob": "5dfd4a60c3ab92371d6562b289802a4dbb45f140",
+     "bytes": 35438
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/mul_mm.metal",
+     "blob": "edcc061d516ec1d8e9a42010090d20f4ab3205f4",
+     "bytes": 58613
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/mul_mv_mma.metal",
+     "blob": "5cf245d5210d5a515f262c1538a0483ee62a26ca",
+     "bytes": 27341
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/norm.metal",
+     "blob": "c76d0c7ff169a2aa83cbbb63f9fa5116fee32075",
+     "bytes": 10380
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/pool.metal",
+     "blob": "3dc0261c3376bf88c9f6119624aefdce8feddcbf",
+     "bytes": 5733
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/quantize.metal",
+     "blob": "73679b9ab76f42d9fdf67bfed0a7fb7a2b234267",
+     "bytes": 26627
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/reduce.metal",
+     "blob": "0af9e4f6c2fe1871a5034231eee00040ee598470",
+     "bytes": 6433
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/rope.metal",
+     "blob": "401ceacb01f050a3cae3f3e6b5b0bf49788be3d6",
+     "bytes": 13965
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/softmax.metal",
+     "blob": "f32fe2937937764fd3c5a6aeab1cbc297192f82a",
+     "bytes": 7253
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/solve_tri.metal",
+     "blob": "50f16facbf2ec5e0c4038fe8ef51f4dcb27d3ae2",
+     "bytes": 2456
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/ssm.metal",
+     "blob": "b21c53b74c7b008f32f0f472ab710b66dee23002",
+     "bytes": 20441
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/tri.metal",
+     "blob": "862f78678b5251260f4b5912ac0d214d84ab95db",
+     "bytes": 2820
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/unary.metal",
+     "blob": "b361da996ffaa0d90346c99288ea0cff20d2440a",
+     "bytes": 16362
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/upscale.metal",
+     "blob": "8bac13082a4799cb6a8bbec4693862c58a779e8c",
+     "bytes": 6930
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/wkv.metal",
+     "blob": "8767581c697b936a86abf73e54cb4a248fb644dd",
+     "bytes": 5729
+    }
+   ],
+   "headers": [
+    {
+     "path": "ggml/src/ggml-metal/kernels/common.h",
+     "blob": "c4d6743944800c12f23f840ae36eac31bad6fa65",
+     "bytes": 3481
+    },
+    {
+     "path": "ggml/src/ggml-metal/ggml-metal-impl.h",
+     "blob": "6e566084a14450e56cb4ce4005593725d400712e",
+     "bytes": 29040
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/dequantize.h",
+     "blob": "54e00faf6f0093339da820c37b8a3f0b88f56964",
+     "bytes": 28011
+    },
+    {
+     "path": "ggml/src/ggml-common.h",
+     "blob": "1dbbe326d0fc6a5ce8a86d237cb94901340443af",
+     "bytes": 135161
+    },
+    {
+     "path": "ggml/src/ggml-metal/kernels/quantize.h",
+     "blob": "0741b22253eda48f43b7a0b209df0a8648751239",
+     "bytes": 6779
+    }
+   ]
+  },
+  {
+   "name": "mlx",
+   "url": "https://github.com/ml-explore/mlx.git",
+   "commit": "a21f892a6e8e83afb117cef1d1ceae3e82f48c32",
+   "license": "MIT",
+   "license_file": [
+    "LICENSE"
+   ],
+   "files": [
+    {
+     "path": "examples/cmake_extension/axpby/axpby.metal",
+     "blob": "ce8c5452044952846866e219330d86444109a832",
+     "bytes": 1697
+    },
+    {
+     "path": "examples/metal_extension/silu_and_mul.metal",
+     "blob": "5ee7553451fb6cdb4c6973bf78cde7d58679dc4e",
+     "bytes": 2034
+    },
+    {
+     "path": "mlx/backend/metal/kernels/arange.metal",
+     "blob": "fb56c1c5fc7e73ba9fb9de60a961c99a1f360c17",
+     "bytes": 690
+    },
+    {
+     "path": "mlx/backend/metal/kernels/arg_reduce.metal",
+     "blob": "3ac51f1c93553b03fa6ae572b9cfe3e071d9fbcf",
+     "bytes": 6392
+    },
+    {
+     "path": "mlx/backend/metal/kernels/binary.metal",
+     "blob": "475fd45ad6a845ca643368d81b506bc9afeed014",
+     "bytes": 5462
+    },
+    {
+     "path": "mlx/backend/metal/kernels/binary_two.metal",
+     "blob": "c7d3ecdf02cbc253207832329ecea08bfbff9cd8",
+     "bytes": 3045
+    },
+    {
+     "path": "mlx/backend/metal/kernels/conv.metal",
+     "blob": "a16ae8a275b27ff854f266cb4053d5fa454be01e",
+     "bytes": 25796
+    },
+    {
+     "path": "mlx/backend/metal/kernels/copy.metal",
+     "blob": "fcf8884f83deaf84b5781a3dc8e817bd0ae25f6f",
+     "bytes": 4427
+    },
+    {
+     "path": "mlx/backend/metal/kernels/cross_entropy.metal",
+     "blob": "f35fbe0609db14a36ec4aed9b003f4ef9b0e987b",
+     "bytes": 606
+    },
+    {
+     "path": "mlx/backend/metal/kernels/dot.metal",
+     "blob": "5c9ea3be642a26da6799ff1ba49ff9dcc37f0771",
+     "bytes": 892
+    },
+    {
+     "path": "mlx/backend/metal/kernels/fence.metal",
+     "blob": "cd5f9016b991719ebedb06aeb92479db0864a0d1",
+     "bytes": 1464
+    },
+    {
+     "path": "mlx/backend/metal/kernels/fft.metal",
+     "blob": "4d457928a76eaaa04307eacab94fe43c5c0ce673",
+     "bytes": 3436
+    }
+   ],
+   "headers": [
+    {
+     "path": "mlx/backend/metal/kernels/utils.h",
+     "blob": "405a0828190aa46792974ba1caa1d3b153db4a98",
+     "bytes": 16804
+    },
+    {
+     "path": "mlx/backend/metal/kernels/binary_ops.h",
+     "blob": "6d3f167f2d0db7178b4474b82ae02351bf7faeb0",
+     "bytes": 7785
+    },
+    {
+     "path": "mlx/backend/metal/kernels/binary_two.h",
+     "blob": "4455e4ca977b250e3af264716b8ec3113ea67976",
+     "bytes": 7026
+    },
+    {
+     "path": "mlx/backend/metal/kernels/bf16.h",
+     "blob": "aa3c3c7803a9adc70f3f13a649d57a3cc0cd0438",
+     "bytes": 306
+    },
+    {
+     "path": "mlx/backend/metal/kernels/bf16_math.h",
+     "blob": "0643fb3eadd71cd9fbb1e83f68ca277acf36508c",
+     "bytes": 26024
+    },
+    {
+     "path": "mlx/backend/metal/kernels/complex.h",
+     "blob": "71a5fa43900d148ed76cd2ba528be6261451fe3f",
+     "bytes": 9184
+    },
+    {
+     "path": "mlx/backend/metal/kernels/defines.h",
+     "blob": "0e65906164079545a4533746afa8d485e8cff7b5",
+     "bytes": 888
+    },
+    {
+     "path": "mlx/backend/metal/kernels/logging.h",
+     "blob": "d7446c72225e290dcd8b199e0ae2d3c71f7fcba9",
+     "bytes": 511
+    },
+    {
+     "path": "mlx/backend/metal/kernels/fft.h",
+     "blob": "1d847331d0c67ca37f69c6cc1fe84539b85f389b",
+     "bytes": 19416
+    },
+    {
+     "path": "mlx/backend/metal/kernels/fft/radix.h",
+     "blob": "9d742eb33cf2d983d58058f713369e04fa7dbc13",
+     "bytes": 10784
+    },
+    {
+     "path": "mlx/backend/metal/kernels/fft/readwrite.h",
+     "blob": "8949c9cab0601c8ea4a4a373be15db73fc4e9685",
+     "bytes": 23299
+    },
+    {
+     "path": "mlx/backend/metal/kernels/steel/defines.h",
+     "blob": "f5657ee363138a4e144f1331664a254aa8c74d0d",
+     "bytes": 231
+    },
+    {
+     "path": "mlx/backend/metal/kernels/arange.h",
+     "blob": "5448fe9aa773369303d330c027a0f02553e368be",
+     "bytes": 244
+    },
+    {
+     "path": "mlx/backend/metal/kernels/dot.h",
+     "blob": "6917b99f0ee4d65a2780e3dba9032707abd0576b",
+     "bytes": 1724
+    },
+    {
+     "path": "mlx/backend/metal/kernels/binary.h",
+     "blob": "f1df885350adc1807158d79c95e2e3b627dc2c38",
+     "bytes": 5965
+    },
+    {
+     "path": "mlx/backend/metal/kernels/cross_entropy.h",
+     "blob": "bef0bce5f89fef38779939b26feb72f87485e91d",
+     "bytes": 4158
+    },
+    {
+     "path": "mlx/backend/metal/kernels/steel/conv/params.h",
+     "blob": "67d382744b4fd2d2e98571246270c0b97ce96423",
+     "bytes": 2255
+    },
+    {
+     "path": "mlx/backend/metal/kernels/copy.h",
+     "blob": "95ed69b760665b67a379274046a410bdb26547ad",
+     "bytes": 9772
+    }
+   ]
+  }
+ ]
+}

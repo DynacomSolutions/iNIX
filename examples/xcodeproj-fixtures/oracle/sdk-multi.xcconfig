@@ -1,0 +1,17 @@
+// INIX-099: several conditions per assignment and several assignments per setting
+P[sdk=iphone*][config=Debug] = dbg
+P[sdk=iphonesimulator26.0][config=Release] = sim-rel
+Q[config=Debug][sdk=iphone*] = q-dbg
+Q[sdk=iphonesimulator][config=Debug] = q-exact
+D[sdk=iphoneos*][sdk=*simulator*] = twin
+D2[sdk=*simulator*][sdk=iphoneos*] = twin2
+R[sdk=iphone*][arch=arm64] = a64
+R[sdk=iphonesimulator][arch=x86_64] = x64
+R[sdk=macosx*][arch=*] = mac-any
+I[sdk=iphone*] = $(inherited) a
+I[sdk=iphonesimulator] = $(inherited) b
+I = $(inherited) c
+J = j0
+J[sdk=iphoneos*] = j-dev
+J[sdk=iphonesimulator*] = j-sim
+J = $(inherited) j1

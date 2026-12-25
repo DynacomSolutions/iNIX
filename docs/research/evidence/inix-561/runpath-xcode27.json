@@ -1,0 +1,32 @@
+{
+ "run": 41118907784,
+ "xcode": "Xcode 27.0 Build version 27A266a",
+ "sdk": "iphonesimulator",
+ "configuration": "Debug",
+ "variants": {
+  "main": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "@loader_path",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "@loader_path",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ]
+  },
+  "lib": {
+   "LC_RPATH": [
+    "/usr/lib/swift",
+    "@loader_path",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ],
+   "link_rpath_args": [
+    "/usr/lib/swift",
+    "@loader_path",
+    "$(BUILT_PRODUCTS_DIR)/PackageFrameworks"
+   ]
+  }
+ }
+}

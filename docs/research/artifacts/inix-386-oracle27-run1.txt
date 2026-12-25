@@ -1,0 +1,251 @@
+=== INIX-386 XCODE
+/Volumes/Xcode/Xcode.app/Contents/Developer
+PlaygroundStub_iphonesimulator
+XCPreviewAgent.app
+XCTRunner.app
+cdtool
+xctest
+=== INIX-195 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 27.0
+Build version 27A266a
+== Runtimes ==
+iOS 27.0 (27.0 - 24A434) - com.apple.CoreSimulator.SimRuntime.iOS-27-0
+tvOS 27.0 (27.0 - 24J360) - com.apple.CoreSimulator.SimRuntime.tvOS-27-0
+watchOS 27.0 (27.0 - 24R362) - com.apple.CoreSimulator.SimRuntime.watchOS-27-0
+visionOS 27.0 (27.0 - 24M362) - com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+=== INIX-195 MACOS
+--- UnitTests: otool -L
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	@rpath/XCTest.framework/Versions/A/XCTest (compatibility version 0.0.0, current version 25228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	@rpath/libXCTestSwiftSupport.dylib (compatibility version 1.0.0, current version 25228.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+$RUNNER_TEMP/inix195/macos/UIProbe.app/Contents/PlugIns/UnitTests.xctest: replacing existing signature
+--- SwiftTests: otool -L
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	@rpath/Testing.framework/Versions/A/Testing (compatibility version 1.0.0, current version 1.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+$RUNNER_TEMP/inix195/macos/UIProbe.app/Contents/PlugIns/SwiftTests.xctest: replacing existing signature
+--- UITests: otool -L
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 5027.0.69)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	@rpath/XCTest.framework/Versions/A/XCTest (compatibility version 0.0.0, current version 25228.0.0)
+	@rpath/XCUIAutomation.framework/Versions/A/XCUIAutomation (compatibility version 0.0.0, current version 25228.0.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1359.0.0)
+	@rpath/libXCTestSwiftSupport.dylib (compatibility version 1.0.0, current version 25228.0.0)
+	/usr/lib/swift/libswiftCore.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftCoreFoundation.dylib (compatibility version 1.0.0, current version 120.100.0, weak)
+	/usr/lib/swift/libswiftCoreImage.dylib (compatibility version 1.0.0, current version 3.0.0, weak)
+	/usr/lib/swift/libswiftDarwin.dylib (compatibility version 1.0.0, current version 428.0.10, weak)
+	/usr/lib/swift/libswiftDispatch.dylib (compatibility version 1.0.0, current version 1605.0.2, weak)
+	/usr/lib/swift/libswiftIOKit.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftMetal.dylib (compatibility version 1.0.0, current version 382.5.3, weak)
+	/usr/lib/swift/libswiftOSLog.dylib (compatibility version 1.0.0, current version 10.0.0, weak)
+	/usr/lib/swift/libswiftObjectiveC.dylib (compatibility version 1.0.0, current version 973.1.0, weak)
+	/usr/lib/swift/libswiftQuartzCore.dylib (compatibility version 1.0.0, current version 5.0.0, weak)
+	/usr/lib/swift/libswiftSpatial.dylib (compatibility version 1.0.0, current version 1.0.0, weak)
+	/usr/lib/swift/libswiftUniformTypeIdentifiers.dylib (compatibility version 1.0.0, current version 917.0.1, weak)
+	/usr/lib/swift/libswiftXPC.dylib (compatibility version 1.0.0, current version 167.0.2, weak)
+	/usr/lib/swift/libswift_Concurrency.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/usr/lib/swift/libswiftos.dylib (compatibility version 1.0.0, current version 1090.0.0, weak)
+	/usr/lib/swift/libswiftsimd.dylib (compatibility version 1.0.0, current version 25.0.0, weak)
+$RUNNER_TEMP/inix195/macos/UIProbe.app/Contents/PlugIns/UITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix195/macos/UIProbe.app: replacing existing signature
+--- UnitTests: xcrun xctest
+Test Suite 'All tests' started at 2026-10-28 00:46:54.097.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 00:46:54.098.
+Test Suite 'UnitTests' started at 2026-10-28 00:46:54.098.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.000 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.000 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 00:46:54.099.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 00:46:54.099.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:46:54.099.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+exit 0
+--- SwiftTests: xcrun xctest
+Test Suite 'All tests' started at 2026-10-28 00:46:54.159.
+Test Suite 'All tests' passed at 2026-10-28 00:46:54.160.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+exit 0
+--- UITests: xcrun xctest
+Test Suite 'All tests' started at 2026-10-28 00:46:54.216.
+Test Suite 'UITests.xctest' started at 2026-10-28 00:46:54.217.
+Test Suite 'UITests' started at 2026-10-28 00:46:54.217.
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+$REPO/examples/xctest-probe/Tests/UITests.swift:7: -[UITests.UITests testVoiceOverNavigation] : Test skipped - XCUIVoiceOverService needs the 27.0 OS
+Test Case '-[UITests.UITests testVoiceOverNavigation]' skipped (0.012 seconds).
+Test Suite 'UITests' passed at 2026-10-28 00:46:54.230.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'UITests.xctest' passed at 2026-10-28 00:46:54.230.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:46:54.230.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.012 (0.013) seconds
+exit 0
+--- SwiftTests: xcrun xctest -XCTest All, swift testing only
+Test Suite 'All tests' started at 2026-10-28 00:46:54.290.
+Test Suite 'All tests' passed at 2026-10-28 00:46:54.291.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+=== INIX-195 IOS-SIM
+runtime com.apple.CoreSimulator.SimRuntime.iOS-27-0 devicetype com.apple.CoreSimulator.SimDeviceType.iPhone-17
+udid 3628A514-B413-42C4-9E98-489595B1D5F6
+$RUNNER_TEMP/inix195/iossimulator/UIProbe.app/PlugIns/UnitTests.xctest: replacing existing signature
+$RUNNER_TEMP/inix195/iossimulator/UIProbe.app/PlugIns/SwiftTests.xctest: replacing existing signature
+$RUNNER_TEMP/inix195/iossimulator/UIProbe.app/PlugIns/UITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix195/iossimulator/UIProbe.app: replacing existing signature
+--- install
+exit 0
+sim xctest: /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest
+PlaygroundStub_iphonesimulator
+XCPreviewAgent.app
+XCTRunner.app
+cdtool
+xctest
+container <mac-home>/Library/Developer/CoreSimulator/Devices/3628A514-B413-42C4-9E98-489595B1D5F6/data/Containers/Bundle/Application/872EFFF4-44AD-4068-A2B5-B7E2A8927FC5/UIProbe.app
+--- UnitTests: simctl spawn xctest
+Test Suite 'All tests' started at 2026-10-28 00:47:52.063.
+Test Suite 'UnitTests.xctest' started at 2026-10-28 00:47:52.067.
+Test Suite 'UnitTests' started at 2026-10-28 00:47:52.067.
+Test Case '-[UnitTests.UnitTests testArithmetic]' started.
+Test Case '-[UnitTests.UnitTests testArithmetic]' passed (0.002 seconds).
+Test Case '-[UnitTests.UnitTests testExpectation]' started.
+Test Case '-[UnitTests.UnitTests testExpectation]' passed (0.003 seconds).
+Test Case '-[UnitTests.UnitTests testThrowing]' started.
+Test Case '-[UnitTests.UnitTests testThrowing]' passed (0.003 seconds).
+Test Suite 'UnitTests' passed at 2026-10-28 00:47:52.079.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.012) seconds
+Test Suite 'UnitTests.xctest' passed at 2026-10-28 00:47:52.079.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.012) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:47:52.080.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.008 (0.016) seconds
+exit 0
+--- SwiftTests: simctl spawn xctest
+Test Suite 'All tests' started at 2026-10-28 00:47:55.991.
+Test Suite 'All tests' passed at 2026-10-28 00:47:56.012.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.022) seconds
+exit 0
+--- UITests: simctl spawn xctest
+Test Suite 'All tests' started at 2026-10-28 00:48:00.800.
+Test Suite 'UITests.xctest' started at 2026-10-28 00:48:00.813.
+Test Suite 'UITests' started at 2026-10-28 00:48:00.813.
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+$REPO/examples/xctest-probe/Tests/UITests.swift:7: -[UITests.UITests testVoiceOverNavigation] : Test skipped - XCUIVoiceOverService needs the 27.0 OS
+Test Case '-[UITests.UITests testVoiceOverNavigation]' skipped (0.026 seconds).
+Test Suite 'UITests' passed at 2026-10-28 00:48:00.840.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.026 (0.027) seconds
+Test Suite 'UITests.xctest' passed at 2026-10-28 00:48:00.840.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.026 (0.027) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:48:00.840.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.026 (0.041) seconds
+exit 0
+=== INIX-195 END
+  "CFBundleIdentifier" => "uk.co.dynacom.inix.uiprobe.UITests"
+udid 336472D7-F1D3-4AB6-A690-42D567D15F8E
+bootstatus exit 0
+=== INIX-386 RUNNER UITests
+$RUNNER_TEMP/inix386/p-UITests/UITests.xctestrun
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/Testing.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTAutomationSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTest.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestCore.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCTestSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUIAutomation.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/XCUnit.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app/PlugIns/UITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UITests-Runner.app: replacing existing signature
+$RUNNER_TEMP/inix386/p-UITests/Debug-iphonesimulator/UIProbe.app: replacing existing signature
+verify exit 0
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix386/p-UITests/UITests.xctestrun -destination id=336472D7-F1D3-4AB6-A690-42D567D15F8E
+2026-10-28 00:49:04.220048-0700 UITests-Runner[2946:16723] [Default] Running tests...
+objc[2946]: Class UIAccessibilityLoaderWebShared is implemented in both /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10827c398) and /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/S
+Test Suite 'All tests' started at 2026-10-28 00:49:18.435.
+Test Suite 'UITests.xctest' started at 2026-10-28 00:49:18.439.
+Test Suite 'UITests' started at 2026-10-28 00:49:18.444.
+Test Case '-[UITests.UITests testVoiceOverNavigation]' started.
+$REPO/examples/xctest-probe/Tests/UITests.swift:7: -[UITests.UITests testVoiceOverNavigation] : Test skipped - XCUIVoiceOverService needs the 27.0 OS
+Test Case '-[UITests.UITests testVoiceOverNavigation]' skipped (0.814 seconds).
+Test Suite 'UITests' passed at 2026-10-28 00:49:19.263.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.814 (0.819) seconds
+Test Suite 'UITests.xctest' passed at 2026-10-28 00:49:19.264.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.814 (0.826) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:49:19.264.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.814 (0.829) seconds
+2026-10-28 00:49:19.606 xcodebuild[2862:15926] [MT] IDETestOperationsObserverDebug: 33.763 elapsed -- Testing started completed.
+2026-10-28 00:49:19.606 xcodebuild[2862:15926] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-28 00:49:19.606 xcodebuild[2862:15926] [MT] IDETestOperationsObserverDebug: 33.763 sec, +33.763 sec -- end
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/Ref-cgrjzxzbhuwrlgeggpsqgqzaimfg/Logs/Test/Test-UIProbe-2026.10.28_00-48-45--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-386 RUNNER LaunchUITests
+$RUNNER_TEMP/inix386/p-LaunchUITests/LaunchUITests.xctestrun
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/Testing.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTAutomationSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTest.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestCore.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCTestSupport.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUIAutomation.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/XCUnit.framework: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app/PlugIns/LaunchUITests.xctest: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/LaunchUITests-Runner.app: replacing existing signature
+$RUNNER_TEMP/inix386/p-LaunchUITests/Debug-iphonesimulator/UIProbe.app: replacing existing signature
+verify exit 0
+xcodebuild exit 0
+Command line invocation:
+    /Volumes/Xcode/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun $RUNNER_TEMP/inix386/p-LaunchUITests/LaunchUITests.xctestrun -destination id=336472D7-F1D3-4AB6-A690-42D567D15F8E
+2026-10-28 00:49:23.336168-0700 LaunchUITests-Runner[3143:17957] [Default] Running tests...
+Test Suite 'All tests' started at 2026-10-28 00:49:26.243.
+Test Suite 'LaunchUITests.xctest' started at 2026-10-28 00:49:26.244.
+Test Suite 'LaunchUITests' started at 2026-10-28 00:49:26.244.
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' started.
+2026-10-28 00:49:28.599 xcodebuild[3141:17779] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-10-28 00:49:28.599 xcodebuild[3141:17779] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[3143]: Class UIAccessibilityLoaderWebShared is implemented in both /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1067d4398) and /Volumes/Xcode/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/S
+Test Case '-[LaunchUITests.LaunchUITests testLaunchByBundleId]' passed (7.814 seconds).
+Test Suite 'LaunchUITests' passed at 2026-10-28 00:49:34.065.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.814 (7.821) seconds
+Test Suite 'LaunchUITests.xctest' passed at 2026-10-28 00:49:34.066.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.814 (7.822) seconds
+Test Suite 'All tests' passed at 2026-10-28 00:49:34.066.
+	 Executed 1 test, with 0 failures (0 unexpected) in 7.814 (7.823) seconds
+2026-10-28 00:49:34.366 xcodebuild[3141:17779] [MT] IDETestOperationsObserverDebug: 12.880 elapsed -- Testing started completed.
+2026-10-28 00:49:34.366 xcodebuild[3141:17779] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-10-28 00:49:34.366 xcodebuild[3141:17779] [MT] IDETestOperationsObserverDebug: 12.880 sec, +12.880 sec -- end
+Test session results, code coverage, and logs:
+	<mac-home>/Library/Developer/Xcode/DerivedData/Ref-dtvahxvkhxenlhdlhbxqvxskwpuq/Logs/Test/Test-UIProbe-2026.10.28_00-49-21--0700.xcresult
+** TEST EXECUTE SUCCEEDED **
+Testing started
+=== INIX-386 END

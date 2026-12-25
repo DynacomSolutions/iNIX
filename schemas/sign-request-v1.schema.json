@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DynacomSolutions/iNIX/schemas/sign-request-v1.schema.json",
+  "title": "iNIX sign stage request, version 1",
+  "description": "Sign the app inside an .ipa with rcodesign and write a new .ipa (scripts/signing/sign_ipa.py). No p12_file means an ad hoc signature, which is verified. Relative paths resolve against the request file's directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ipa",
+    "out"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sign-request-v1"
+    },
+    "backend": {
+      "enum": [
+        "linux",
+        "macos-ssh"
+      ],
+      "description": "Stage backend; absent means linux. macos-ssh is frozen and refused by every stage (exit 2)."
+    },
+    "ipa": {
+      "type": "string",
+      "minLength": 1
+    },
+    "out": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rcodesign": {
+      "type": "string",
+      "minLength": 1
+    },
+    "p12_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "p12_password_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisioning_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entitlements": {
+      "type": "string",
+      "minLength": 1
+    },
+    "launch_check": {
+      "enum": [
+        "warn",
+        "strict",
+        "off"
+      ],
+      "description": "INIX-607: static launch check (scripts/launch-static/check.py verdict). warn (default) records it, strict fails the stage on static-fail, off skips it. A static result, never a runtime pass."
+    },
+    "swift_sdks": {
+      "type": "string",
+      "minLength": 1,
+      "description": "INIX-607: directory holding darwin.artifactbundle, the SDK of the launch check (default $INIX_SWIFT_SDKS)"
+    },
+    "launch_host_os": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+      "description": "INIX-610: the host OS version the launch check judges against (check.py verdict --os); default the SDK version"
+    }
+  }
+}

@@ -1,0 +1,1121 @@
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogAppleTVFoundation.framework/AssetCatalogAppleTVFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogCocoaTouchFoundation.framework/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/AppleTVSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogFoundation.framework/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogCocoaTouchFoundation.framework/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogFoundation.framework/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/iOSSupport/Library/PrivateFrameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/iOSSupport/Library/PrivateFrameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogCocoaTouchFoundation.framework/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/WatchSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogFoundation.framework/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogCocoaTouchFoundation.framework/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogFoundation.framework/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Developer/Platforms/XRSimulator.platform/Developer/Library/PrivateFrameworks/AssetCatalogVisionFoundation.framework/AssetCatalogVisionFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit
+%ld Mipmap Levels
++[IBICAbstractTextureAssetOverviewCapsuleController repIdentifierClass]
++[IBICAbstractTextureSetInspector catalogSetClass]
++[IBICTextureMediaResource generateContentWithContext:]
+-[IBICAbstractTextureAssetOverviewCapsuleController assetComponentIDForAssetComponent:]
+-[IBICAbstractTextureAssetOverviewCapsuleController groupedRepCapsule:configureAssetView:forAssetRepIdentifier:]
+-[IBICAbstractTextureAssetOverviewCapsuleController openMipSetForAssetView:]
+-[IBICAbstractTextureAssetOverviewCapsuleController setSelectedAssetComponentIDs:]
+-[IBICAbstractTextureAssetOverviewCapsuleController suggestedAssetComponentIDForDraggedAssetComponent:context:]
+-[IBICMipmapSet(DisplayAdditions) catalogItemForHostingInContainer:]
+-[IBICMipmapSet(DisplayAdditions) detachedSlottedAssetRepByAcceptingPasteboardObject:forRepIdentifier:]
+1 Mipmap Level
+@"IBICAbstractTextureSet"
+@"IBICMipmapSet"
+@16@?0@"IBICMipmapSet"8
+B16@?0@"IBICMipmapSetRep"8
+IBICAbstractTextureAssetOverviewCapsuleController
+IBICAbstractTextureSetInspector
+IBICCubeTextureAssetOverviewCapsuleController
+IBICCubeTextureSetInspector
+IBICFlatTextureAssetOverviewCapsuleController
+IBICFlatTextureSetInspector
+IBICMipmapSet.OriginalConflictState
+IBICMipmapSet.OriginalParent
+IBICMipmapSet.OriginalSlot
+IBICMipmapSet.Replacement
+IBICTextureMediaResource
+IDEInterfaceBuilder/AssetCatalogKit/DisplayAdditions/IBICMipmapSetDisplayAdditions.m
+IDEInterfaceBuilder/AssetCatalogKit/Editor/Detail/Overview/Textures/IBICAbstractTextureAssetOverviewCapsuleController.m
+IDEInterfaceBuilder/AssetCatalogKit/Inspectors/IBICAbstractTextureSetInspector.m
+IDEInterfaceBuilder/AssetCatalogKit/Library/IBICTextureMediaResource.m
+Interpretation
+T@"IBICAbstractTextureSet",R,N,V_texture
+T@"IBICMipmapSet",&,N,V_mipmapSet
+Texture
+TextureAtlas infers the name from the input, they cannot differ.
+TextureDisplayAdditions
+[castedInstance isKindOfClass:[IBICAbstractTextureSetRepIdentifier class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+[identifier isKindOfClass:[IBICAbstractTextureSetRepIdentifier class]]
+[mipmapSet parent] == [self asset]
+_mipmapSet
+_texture
+childrenOrderedByMipmapLevel
+com.apple.Xcode.AssetCatalog.IBICCubeTextureSet.AttributesInspector
+com.apple.Xcode.AssetCatalog.IBICFlatTextureSet.AttributesInspector
+com.apple.Xcode.AssetCatalog.IBICMipmapSet.AttributesInspector
+componentInterpretation
+explicitPixelFormatForChild:
+generatePixelFormatPopUp:
+ibInspectedComponentInterpretation
+ibInspectedIsContainedInCubeTextureSet
+ibInspectedIsContainedInFlatTextureSet
+ibInspectedTextureContentIntent
+ibInspectedTextureOrigin
+ibInspectedTexturePixelFormat
+localContentController.selection.ibInspectedTextureContentIntent
+localContentController.selection.ibInspectedTextureOrigin
+localContentController.selection.ibInspectedTexturePixelFormat
+mipmapLevel
+mipmapSet
+resourceWithMipmapSet:
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setExplicitPixelFormat:forChild:
+setIbInspectedComponentInterpretation:
+setIbInspectedTextureContentIntent:
+setIbInspectedTextureOrigin:
+setIbInspectedTexturePixelFormat:
+setMipmapSet:
+shortDisplayNameForTextureSlot:
+texture
+textureContentIntent
+textureOrigin
+textureSubrectForSize:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetRuntime/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation
+registerTextureSetSlots:
+=== /Volumes/Xcode/Xcode.app/Contents/Frameworks/AssetRuntime/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation
+    textureInfos.count: %ld
+    textureInfos[%ld].fileURL: %s
+    textureInfos[%ld].mipLevel: %ld
+    textureInfos[%ld].textureFace: %ld
+    textureInterpretation: %ld
+    texturePixelFormat: %ld
++[IBICAbstractTextureSet allocWithZone:]
++[IBICAbstractTextureSet slotClass]
++[IBICAbstractTextureSetRepIdentifier allocWithZone:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICAbstractTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICAbstractTextureSetRepSlot allocWithZone:]
++[IBICAbstractTextureSetRepSlot assetSetClass]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICCubeTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifierForPath:]
++[IBICFlatTextureSetRepIdentifier inferredRepIdentifiersGroupedByItemNameForPaths:]
++[IBICMipmapLevel componentID]
++[IBICMipmapLevel setComponentID:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:]
+-[IBICAbstractTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICAbstractTextureSetRepSlot outputFileNameGivenBaseName:andExtension:]
+-[IBICCubeTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICFlatTextureSet(AssetRecordBuilding) populateNamedAssetImportInfo:forChild:allCompiledItems:withOptions:error:]
+-[IBICMipmapLevel componentID]
+-[IBICMipmapSet(AssetRecordBuilding) makeTextureAssetInfoWithMipLevel:cubeFace:flipped:]
+-[IBICMipmapSetRepSlot outputFileNameGivenBaseName:andExtension:]
+@"IBICAbstractTextureSet"
+@"IBICMipmapLevel"
+Alignment insets are not supported in texture atlases.
+B16@?0@"IBICMipmapSet"8
+Cube Texture
+IBICAbstractTextureSet
+IBICAbstractTextureSetRepIdentifier
+IBICAbstractTextureSetRepSlot
+IBICColor * _Nullable IBICCreateColorFromDictionary(NSDictionary<NSString *,id> *__strong _Nonnull, IBICComponentInterpretation * _Nullable)
+IBICCubeTextureSet
+IBICCubeTextureSetRepIdentifier
+IBICCubeTextureSetRepSlot
+IBICFlatTextureSet
+IBICFlatTextureSetRepIdentifier
+IBICFlatTextureSetRepSlot
+IBICMipmapLevel
+IBICMipmapSet
+IBICMipmapSetRep
+IBICMipmapSetRepIdentifier
+IBICMipmapSetRepSlot
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Abstract/IBICAbstractTextureSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/CubeMap/IBICCubeTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssetCollections/Texture/Flat/IBICFlatTextureSetRepIdentifier.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSet.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/CatalogItems/SlottedAssets/Mipmap/IBICMipmapSetRepSlot.m
+IDEInterfaceBuilder/AssetCatalogFoundation/ImageCatalog/Model/Schema/SlotComponents/IBICMipmapLevel.m
+Mipmap Level
+MipmapLevel-%ld
+MipmappedImage
+NSDictionary * _Nullable IBICDictionaryFromColor(IBICColor *__strong _Nullable, IBICComponentInterpretation)
+NSInteger IBICCoreUIPixelFormatForPixelFormat(NSNumber *__strong)
+NSInteger IBICCoreUITextureInterpretationForTextureContentIntent(IBICTextureContentIntent)
+NSString * _Nonnull IBICMipmapLevelModeToString(IBICMipmapLevelMode)
+Should have been guarded by IBTestCoreUITextureSupport()
+Sliced images are not supported in texture atlases.
+T@"IBICAbstractTextureSet",&,N,V_enclosingTextureSet
+T@"IBICMipmapLevel",R
+T@"IBICMipmapLevel",R,V_baseMipmapLevel
+T@"IBICMipmapLevel",R,V_mipmapLevel
+TDTextureAssetInfo
+Template rendering is not supported in texture atlases.
+Texture
+TextureAtlas
+TexturesInCARFiles
+Tq,N,V_componentInterpretation
+Tq,N,V_textureContentIntent
+Tq,N,V_textureOrigin
+You're targeting %@ %@, but textures can only be accessed from an Asset Catalog in %@ %@ and later.
+[castedInstance isKindOfClass:[IBICCubeTextureSet class]]
+[castedInstance isKindOfClass:[IBICMipmapSet class]]
+_baseMipmapLevel
+_childrenToTextureFormats
+_componentInterpretation
+_enclosingTextureSet
+_mipmapLevel
+_mipmapLevels
+_textureContentIntent
+_textureOrigin
+applyTextureSizeFromBaseMipRep:toAssetImportInfo:error:
+baseMipmapLevel
+childWithMipmapLevel:
+childrenOrderedByMipmapLevel
+childrenToTextureFormats
+componentInterpretation
+componentInterpretationForCreation
+cube-texture-set
+cubetextureset
+enclosingTextureSet
+explicitPixelFormatForChild:
+interpretation
+kCUIRenditionTypeTexture
+kCUIRenditionTypeTextureImage
+makeTextureAssetInfoWithMipLevel:cubeFace:flipped:
+mipmap
+mipmap-level
+mipmap-level-%ld
+mipmap-set
+mipmap-set-rep
+mipmapLevel
+mipmapset
+pixel-format
+q24@?0@"IBICMipmapSetRep"8@"IBICMipmapSetRep"16
+registerCubeTextureSetComponentImplications:
+registerFlatTextureSetComponentImplications:
+registerMipmapLevelSetComponentImplications:
+registerTextureSetSlots:
+scrubberTexturedBackground
+self != [IBICAbstractTextureSet class]
+self != [IBICAbstractTextureSetRepIdentifier class]
+self != [IBICAbstractTextureSetRepSlot class]
+setComponentInterpretation:
+setComponentInterpretationForCreation:
+setEnclosingTextureSet:
+setExplicitPixelFormat:forChild:
+setFileURL:forTextureAssetInfo:
+setTextureContentIntent:
+setTextureHeight:
+setTextureInfos:
+setTextureInterpretation:
+setTextureOrigin:
+setTexturePixelFormat:
+setTextureWidth:
+slotWithMipmapLevel:
+texture
+texture-content-intent
+texture-origin
+texture-set
+textureContentIntent
+textureFace
+textureInfos
+textureInterpretation
+textureOrigin
+texturePixelFormat
+textureSubrectForSize:
+textures
+textureset
+

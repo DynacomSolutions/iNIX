@@ -1,0 +1,153 @@
+=== INIX-698 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+arm64
+Xcode 27.0
+Build version 27A266a
+Thu Nov  5 20:42:53 UTC 2026
+=== INIX-698 APP CatalystLab-maccatalyst-devid-notarised
+ef55fc73eb192b2118ce2af3ec76dc89e51cc5bccc6341735b9478000c6a8d62  examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised.zip
+--- stapler validate
+Processing: <runner-temp>/inix698/CatalystLab-maccatalyst-devid-notarised/IOSLab.app
+The validate action worked!
+exit 0
+--- stapler validate -v
+        "63598940-68dc-4633-bf9b-bd8765108962"
+    );
+    "x-apple-user-partition" =     (
+        63
+    );
+    "x-responding-instance" =     (
+        "ckdatabasews:445801375:prod_p63_ckdatabasews_50percent_56c6d44d79_x5m87:8080:2640B311:a0b7f9c6f5a30656ae97aa217197caa86df3eb88"
+    );
+} }
+Size of data is 2845
+JSON Response is: {
+    records =     (
+                {
+            created =             {
+                deviceID = 2;
+                timestamp = 1793267313335;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            deleted = 0;
+            fields =             {
+                signedTicket =                 {
+                    type = BYTES;
+                    value = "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";
+                };
+            };
+            modified =             {
+                deviceID = 2;
+                timestamp = 1793267346440;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            pluginFields =             {
+            };
+            recordChangeTag = mvtd22lx;
+            recordName = "2/2/ec8bd11bc369d0d26cfc78e91ad465995e65ea5a";
+            recordType = DeveloperIDTicket;
+        }
+    );
+}
+Downloaded ticket has been stored at file:///var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/63598940-68dc-4633-bf9b-bd8765108962.ticket.
+The validate action worked!
+exit 0
+=== INIX-698 APP CatalystLab-maccatalyst-devid-notarised-min26
+0343b0ba50511ff43690676ceda496156f006b77f1a546b942c3a348e502b254  examples/runtime-artefacts/CatalystLab-maccatalyst-devid-notarised-min26.zip
+--- stapler validate
+Processing: <runner-temp>/inix698/CatalystLab-maccatalyst-devid-notarised-min26/IOSLab.app
+The validate action worked!
+exit 0
+--- stapler validate -v
+        "5d94d659-085d-47be-a431-a70c7135b73b"
+    );
+    "x-apple-user-partition" =     (
+        63
+    );
+    "x-responding-instance" =     (
+        "ckdatabasews:137983704:prod_p63_ckdatabasews_50percent_56c6d44d79_4nqp5:8080:2640B311:a0b7f9c6f5a30656ae97aa217197caa86df3eb88"
+    );
+} }
+Size of data is 2845
+JSON Response is: {
+    records =     (
+                {
+            created =             {
+                deviceID = 2;
+                timestamp = 1793267724540;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            deleted = 0;
+            fields =             {
+                signedTicket =                 {
+                    type = BYTES;
+                    value = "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";
+                };
+            };
+            modified =             {
+                deviceID = 2;
+                timestamp = 1793267753466;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            pluginFields =             {
+            };
+            recordChangeTag = mvtdavw9;
+            recordName = "2/2/743d207fa0d261cc1040f99cbe3f08564e914d00";
+            recordType = DeveloperIDTicket;
+        }
+    );
+}
+Downloaded ticket has been stored at file:///var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/5d94d659-085d-47be-a431-a70c7135b73b.ticket.
+The validate action worked!
+exit 0
+=== INIX-698 DMG
+c5895c6386bb7c29fffbf0f604482a92615702c200bb11dc9ac9e5bef31ed3f8  docs/research/artifacts/inix-591/CatalystLab-notarised.dmg
+--- stapler validate
+Processing: <runner-temp>/inix698/dmg/CatalystLab-notarised.dmg
+The validate action worked!
+exit 0
+--- stapler validate -v
+        "5237b5a6-2239-41fc-ba37-6f0f555a7951"
+    );
+    "x-apple-user-partition" =     (
+        63
+    );
+    "x-responding-instance" =     (
+        "ckdatabasews:1397821289:prod_p63_ckdatabasews_100percent_6f59965869_25pjn:8080:2640B311:a0b7f9c6f5a30656ae97aa217197caa86df3eb88"
+    );
+} }
+Size of data is 2873
+JSON Response is: {
+    records =     (
+                {
+            created =             {
+                deviceID = 2;
+                timestamp = 1793257704693;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            deleted = 0;
+            fields =             {
+                signedTicket =                 {
+                    type = BYTES;
+                    value = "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";
+                };
+            };
+            modified =             {
+                deviceID = 2;
+                timestamp = 1793257704693;
+                userRecordName = "_b133e60953755a92966d7ca08d9c731a";
+            };
+            pluginFields =             {
+            };
+            recordChangeTag = mvt7c4j5;
+            recordName = "2/2/2c045cf8fda9ebdeb96addf2d1d21a5147907615";
+            recordType = DeveloperIDTicket;
+        }
+    );
+}
+Downloaded ticket has been stored at file:///var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/5237b5a6-2239-41fc-ba37-6f0f555a7951.ticket.
+The validate action worked!
+exit 0
+=== INIX-698 END

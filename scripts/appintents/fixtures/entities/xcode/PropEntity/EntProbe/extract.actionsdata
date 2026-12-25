@@ -1,0 +1,264 @@
+{
+ "actions": {
+  "ThingIntent": {
+   "assistantDefinedSchemaTraits": [],
+   "assistantDefinedSchemas": [],
+   "authenticationPolicy": 0,
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ThingIntent",
+   "identifier": "ThingIntent",
+   "isAuthPolExplicit": false,
+   "isDiscoverable": true,
+   "mangledTypeName": "8EntProbe11ThingIntentV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "mangledTypeNameByBundleIdentifierV2": {},
+   "mangledTypeNameV2": "8EntProbe11ThingIntentV",
+   "openAppWhenRun": false,
+   "outputFlags": 0,
+   "parameters": [
+    {
+     "capabilities": 0,
+     "dynamicOptionsSupport": 1,
+     "inputConnectionBehavior": 0,
+     "isInput": false,
+     "isOptional": false,
+     "name": "thing",
+     "resolvableInputTypes": [],
+     "title": {
+      "alternatives": [],
+      "key": "Thing"
+     },
+     "typeSpecificMetadata": [],
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "ThingEntity"
+       }
+      }
+     }
+    }
+   ],
+   "presentationStyle": 0,
+   "requiredCapabilities": [],
+   "supportedModes": 1,
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "systemProtocols": [],
+   "title": {
+    "alternatives": [],
+    "key": "Thing"
+   },
+   "typeSpecificMetadata": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "assistantEntities": [],
+ "assistantIntentNegativePhrases": [],
+ "assistantIntents": [],
+ "autoShortcuts": [],
+ "entities": {
+  "OwnerEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.OwnerQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Owner"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.OwnerEntity",
+   "mangledTypeName": "8EntProbe11OwnerEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "name",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Name"
+     },
+     "valueType": {
+      "primitive": {
+       "wrapper": {
+        "typeIdentifier": 0
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "OwnerEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "ThingEntity": {
+   "assistantDefinedSchemas": [],
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "defaultQueryIdentifier": "EntProbe.ThingQuery",
+   "displayTypeName": {
+    "alternatives": [],
+    "key": "Thing"
+   },
+   "effectiveBundleIdentifiers": [],
+   "fullyQualifiedTypeName": "EntProbe.ThingEntity",
+   "mangledTypeName": "8EntProbe11ThingEntityV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "properties": [
+    {
+     "capabilities": 0,
+     "identifier": "owner",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Owner"
+     },
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "OwnerEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "reviewer",
+     "isOptional": true,
+     "title": {
+      "alternatives": [],
+      "key": "Reviewer"
+     },
+     "valueType": {
+      "entity": {
+       "wrapper": {
+        "typeName": "OwnerEntity"
+       }
+      }
+     }
+    },
+    {
+     "capabilities": 0,
+     "identifier": "helpers",
+     "isOptional": false,
+     "title": {
+      "alternatives": [],
+      "key": "Helpers"
+     },
+     "valueType": {
+      "array": {
+       "wrapper": {
+        "capabilities": 3,
+        "memberValueType": {
+         "entity": {
+          "wrapper": {
+           "typeName": "OwnerEntity"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "requiredCapabilities": [],
+   "systemProtocolMetadata": [],
+   "systemProtocolMetadataV2": [],
+   "transient": false,
+   "typeName": "ThingEntity",
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "enums": [],
+ "generator": {
+  "name": "xcode-tools",
+  "version": "17A324"
+ },
+ "negativePhrases": [],
+ "queries": {
+  "OwnerQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "OwnerEntity",
+   "fullyQualifiedIdentifier": "EntProbe.OwnerQuery",
+   "identifier": "OwnerQuery",
+   "mangledTypeName": "8EntProbe10OwnerQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "OwnerQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "OwnerEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  },
+  "ThingQuery": {
+   "availabilityAnnotations": {
+    "LNPlatformNameWildcard": {
+     "introducedVersion": "*"
+    }
+   },
+   "capabilities": 2,
+   "defaultQueryForEntity": true,
+   "effectiveBundleIdentifiers": [],
+   "entityType": "ThingEntity",
+   "fullyQualifiedIdentifier": "EntProbe.ThingQuery",
+   "identifier": "ThingQuery",
+   "mangledTypeName": "8EntProbe10ThingQueryV",
+   "mangledTypeNameByBundleIdentifier": {},
+   "parameters": [],
+   "queryType": "ThingQuery",
+   "resultValueType": {
+    "entity": {
+     "wrapper": {
+      "typeName": "ThingEntity"
+     }
+    }
+   },
+   "sortingOptions": [],
+   "visibilityMetadata": {
+    "assistantOnly": false,
+    "isDiscoverable": true
+   }
+  }
+ },
+ "shortcutTileColor": 14,
+ "version": 1
+}

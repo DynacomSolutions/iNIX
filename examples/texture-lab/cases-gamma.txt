@@ -1,0 +1,15 @@
+# name|input|TextureConverter options (4.INIX-545b lab, mode texture-lab-gamma)
+lab-ramp-base|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1
+lab-ramp-gin-srgb|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=sRGB
+lab-ramp-gin-22|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=2.2
+lab-ramp-gout-srgb|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_out=sRGB
+lab-ramp-gout-22|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_out=2.2
+lab-ramp-gin-srgb-gout-srgb|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=sRGB --gamma_out=sRGB
+lab-ramp-gin-22-gout-22|ramp256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --gamma_in=2.2 --gamma_out=2.2
+lab-grid-preserve|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Preserve
+lab-grid-premul-plain|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply 
+lab-grid-premul-gin-srgb|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB
+lab-grid-premul-gout-srgb|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_out=sRGB
+lab-grid-premul-both-srgb|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=sRGB --gamma_out=sRGB
+lab-grid-premul-both-22|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=2.2 --gamma_out=2.2
+lab-grid-premul-gin22-gout-srgb|grid256.png|--mode=convert --compression_format=RGBA8 --max_mipmaps=1 --alpha_mode=Premultiply --gamma_in=2.2 --gamma_out=sRGB

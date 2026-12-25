@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23605" systemVersion="24A335" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="v2">
+    <entity name="Base" representedClassName="Base" isAbstract="YES" syncable="YES">
+        <attribute name="uid" attributeType="String"/>
+        <attribute name="created" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="uid"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+        <userInfo>
+            <entry key="note" value="abstract base"/>
+        </userInfo>
+    </entity>
+    <entity name="Leaf" parentEntity="Base" representedClassName="Leaf" syncable="YES">
+        <attribute name="name" attributeType="String"/>
+        <attribute name="rank" attributeType="Integer 32" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="group" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Group" inverseName="leaves" inverseEntity="Group"/>
+        <fetchIndex name="byName">
+            <fetchIndexElement property="name" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <fetchIndex name="byRankAndName">
+            <fetchIndexElement property="rank" type="Binary" order="descending"/>
+            <fetchIndexElement property="name" type="Binary" order="ascending"/>
+        </fetchIndex>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="name"/>
+                <constraint value="rank"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
+    </entity>
+    <entity name="Twig" parentEntity="Leaf" representedClassName="Twig" syncable="YES">
+        <attribute name="length" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
+    </entity>
+    <entity name="Group" representedClassName="Group" syncable="YES">
+        <attribute name="title" attributeType="String"/>
+        <attribute name="note" optional="YES" attributeType="String"/>
+        <relationship name="leaves" optional="YES" toMany="YES" deletionRule="Deny" ordered="YES" destinationEntity="Leaf" inverseName="group" inverseEntity="Leaf"/>
+    </entity>
+    <fetchRequest name="ByName" entity="Leaf" predicateString="name == &quot;x&quot;"/>
+    <configuration name="Tree">
+        <memberEntity name="Base"/>
+        <memberEntity name="Leaf"/>
+        <memberEntity name="Twig"/>
+    </configuration>
+</model>

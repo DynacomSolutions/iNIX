@@ -1,0 +1,22 @@
+# 10.INIX-781: a small Tauri 3 (alpha, a consumer's pins) iOS app that `tauri ios init` and `tauri ios build` pack on Linux (scripts/tauri-apple)
+# and on a Mac (ios_oracle.sh), to compare the two .xcarchive and .ipa. tauri-plugin-opener brings iOS Swift code (swift-rs), as a consumer's plugins do.
+[package]
+name = "tauri-ios-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "tauri_ios_probe_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=3.0.0-alpha.3", features = [] }
+
+[dependencies]
+tauri = { version = "=3.0.0-alpha.4", features = [] }
+tauri-plugin-opener = "=3.0.0-alpha.2"
+tauri-runtime-wry = "=3.0.0-alpha.4"
+serde_json = "1"
+
+[workspace]

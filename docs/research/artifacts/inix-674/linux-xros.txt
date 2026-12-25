@@ -1,0 +1,235 @@
+=== INIX-674 xros HOST
+Linux x86_64
+=== INIX-674 xros BUILD
+built: Control.xctest InixProbe.app simprobe 
+lab uk.co.dynacom.inix.visionoslab
+ipa sha256 6f5d6bb5811ff3b6d126d0034357b067ee7be4ca23451470a46a010818632a2d
+=== INIX-674 xros CATALOGUE
+runtime com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+--- list-runtimes
+== Runtimes ==
+visionOS 27.0 (27.0 - 24M362) - com.apple.CoreSimulator.SimRuntime.xrOS-27-0
+--- list-runtimes stderr
+--- list-runtimes exit 0
+--- list-devicetypes
+== Device Types ==
+Apple Vision Pro (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro-4K)
+Apple Vision Pro (at 2732x2048) (com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro)
+--- list-devicetypes stderr
+--- list-devicetypes exit 0
+=== INIX-674 xros CREATE
+--- create
+A6324604-C432-4248-94E7-30B1702055FC
+--- create stderr
+--- create exit 0
+udid A6324604-C432-4248-94E7-30B1702055FC
+--- list-devices-shutdown
+    inix-674 (A6324604-C432-4248-94E7-30B1702055FC) (Shutdown) 
+--- list-devices-shutdown stderr
+--- list-devices-shutdown exit 0
+=== INIX-674 xros BOOT
+--- boot
+--- boot stderr
+--- boot exit 0
+--- bootstatus
+Monitoring boot status for inix-674 (A6324604-C432-4248-94E7-30B1702055FC).
+[2026-11-04 22:11:49 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:00.
+	Finished
+
+--- bootstatus stderr
+--- bootstatus exit 0
+--- list-devices-booted
+    inix-674 (A6324604-C432-4248-94E7-30B1702055FC) (Booted) 
+--- list-devices-booted stderr
+--- list-devices-booted exit 0
+=== INIX-674 xros SPAWN
+--- spawn
+simprobe: argc 4
+simprobe: arg 1 7
+simprobe: arg 2 a
+simprobe: arg 3 b c
+simprobe: cwd /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env CFFIXED_USER_HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env INIX_FOO=bar
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.A6324604-C432-4248-94E7-30B1702055FC/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/bin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/sbin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.vWVvdC5BRj/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793830309
+simprobe: env SIMULATOR_CAPABILITIES=/var/tmp/inix-674/root/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Logs/CoreSimulator/A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2160
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=264.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=3840
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=RealityDevice14,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=N301
+simprobe: env SIMULATOR_ROOT=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24M362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env SIMULATOR_UDID=A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (A6324604-C432-4248-94E7-30B1702055FC) - Runtime: visionOS 27.0 (24M362) - DeviceType: Apple Vision Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.4gjC7nJSA4/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TZ8jB1pRCT/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/tmp/
+simprobe: env XPC_FLAGS=0x2
+simprobe: env XPC_SERVICE_NAME=com.apple.xpc.launchd.oneshot.0x10000000.simprobe
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env __CFPREFERENCES_AVOID_DAEMON=1
+--- spawn stderr
+simprobe: stderr line
+--- spawn exit 7
+=== INIX-674 xros INSTALL
+--- install-lab
+--- install-lab stderr
+--- install-lab exit 0
+--- container-lab
+/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Containers/Bundle/Application/E3072CBA-0E4D-430F-92CE-EFA7E5A1AF5C/VisionLab.app
+--- container-lab stderr
+--- container-lab exit 0
+--- listapps-lab
+{"ApplicationType": "User", "CFBundleExecutable": "VisionLab", "CFBundleIdentifier": "uk.co.dynacom.inix.visionoslab"}
+--- listapps-lab stderr
+--- listapps-lab exit 0
+--- install-probe
+--- install-probe stderr
+--- install-probe exit 0
+=== INIX-674 xros LAUNCH
+--- launch-probe
+simprobe: argc 3
+simprobe: arg 1 3
+simprobe: arg 2 x
+simprobe: cwd /
+simprobe: env CFFIXED_USER_HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Containers/Data/Application/DF57DFB5-0E6A-4715-8FC1-EF0BAE0DE80F
+simprobe: env DYLD_FALLBACK_FRAMEWORK_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks
+simprobe: env DYLD_FALLBACK_LIBRARY_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/lib
+simprobe: env DYLD_ROOT_PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env DYLD_SHARED_CACHE_DIR=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/System/Library/Caches/com.apple.dyld
+simprobe: env HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Containers/Data/Application/DF57DFB5-0E6A-4715-8FC1-EF0BAE0DE80F
+simprobe: env IOS_SIMULATOR_SYSLOG_SOCKET=/private/var/tmp/com.apple.CoreSimulator.SimDevice.A6324604-C432-4248-94E7-30B1702055FC/syslogsock
+simprobe: env IPHONE_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env IPHONE_SIMULATOR_ROOT=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env LS_ENABLE_BUNDLE_LOCALIZATION_CACHING=1
+simprobe: env PATH=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/bin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/bin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/sbin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/sbin:/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/local/bin
+simprobe: env RWI_LISTEN_SOCKET=/private/var/tmp/com.apple.launchd.vWVvdC5BRj/com.apple.webinspectord_sim.socket
+simprobe: env SIMULATOR_ARCHS=arm64
+simprobe: env SIMULATOR_AUDIO_DEVICES_PLIST_PATH=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/com.apple.coresimulator.audio.plist
+simprobe: env SIMULATOR_AUDIO_SETTINGS_PATH=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/simulatoraudio/audiosettings.plist
+simprobe: env SIMULATOR_BOOT_TIME=1793830309
+simprobe: env SIMULATOR_CAPABILITIES=/var/tmp/inix-674/root/Library/Developer/CoreSimulator/Profiles/DeviceTypes/Apple Vision Pro.simdevicetype/Contents/Resources/capabilities.plist
+simprobe: env SIMULATOR_DEVICE_NAME=inix-674
+simprobe: env SIMULATOR_FRAMEBUFFER_FRAMEWORK=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/PrivateFrameworks/SimFramebuffer.framework/SimFramebuffer
+simprobe: env SIMULATOR_HID_SYSTEM_MANAGER=/var/tmp/inix-674/root/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Resources/Platforms/xros/Library/Frameworks/SimulatorHID.framework
+simprobe: env SIMULATOR_HOST_HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home
+simprobe: env SIMULATOR_LEGACY_ASSET_SUFFIX=
+simprobe: env SIMULATOR_LOG_ROOT=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Logs/CoreSimulator/A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env SIMULATOR_MAINSCREEN_HEIGHT=2160
+simprobe: env SIMULATOR_MAINSCREEN_PITCH=264.000000
+simprobe: env SIMULATOR_MAINSCREEN_SCALE=2.000000
+simprobe: env SIMULATOR_MAINSCREEN_WIDTH=3840
+simprobe: env SIMULATOR_MEMORY_WARNINGS=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/var/run/memory_warning_simulation
+simprobe: env SIMULATOR_MODEL_IDENTIFIER=RealityDevice14,1
+simprobe: env SIMULATOR_PRODUCT_CLASS=N301
+simprobe: env SIMULATOR_ROOT=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot
+simprobe: env SIMULATOR_RUNTIME_BUILD_VERSION=24M362
+simprobe: env SIMULATOR_RUNTIME_VERSION=27.0
+simprobe: env SIMULATOR_SHARED_RESOURCES_DIRECTORY=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data
+simprobe: env SIMULATOR_UDID=A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env SIMULATOR_VERSION_INFO=CoreSimulator 1171.7 - Device: inix-674 (A6324604-C432-4248-94E7-30B1702055FC) - Runtime: visionOS 27.0 (24M362) - DeviceType: Apple Vision Pro
+simprobe: env TESTMANAGERD_REMOTE_AUTOMATION_SIM_SOCK=/private/var/tmp/com.apple.launchd.4gjC7nJSA4/com.apple.testmanagerd.remote-automation.uds
+simprobe: env TESTMANAGERD_SIM_SOCK=/private/var/tmp/com.apple.launchd.TZ8jB1pRCT/com.apple.testmanagerd.unix-domain.socket
+simprobe: env TMPDIR=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Containers/Data/Application/DF57DFB5-0E6A-4715-8FC1-EF0BAE0DE80F/tmp
+simprobe: env XPC_FLAGS=0x2
+simprobe: env XPC_SERVICE_NAME=UIKitApplication:dev.inix.probe674[e808][rb-legacy]
+simprobe: env XPC_SIMULATOR_LAUNCHD_NAME=com.apple.CoreSimulator.SimDevice.A6324604-C432-4248-94E7-30B1702055FC
+simprobe: env _DYLD_CLOSURE_HOME=/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Containers/Data/Application/DF57DFB5-0E6A-4715-8FC1-EF0BAE0DE80F
+simprobe: env __CFPREFERENCES_AVOID_DAEMON=1
+simprobe: stderr line
+dev.inix.probe674: 1817188
+--- launch-probe stderr
+--- launch-probe exit 0
+--- launch-lab
+uk.co.dynacom.inix.visionoslab: 1817525
+--- launch-lab stderr
+--- launch-lab exit 0
+--- lab-alive
+0
+--- lab-alive stderr
+--- lab-alive exit 1
+--- terminate-lab
+--- terminate-lab stderr
+--- terminate-lab exit 0
+--- uninstall-lab
+--- uninstall-lab stderr
+--- uninstall-lab exit 0
+--- container-after-uninstall
+--- container-after-uninstall stderr
+An error was encountered processing the command (domain=NSPOSIXErrorDomain, code=2):
+The operation couldn’t be completed. No such file or directory
+No such file or directory
+--- container-after-uninstall exit 2
+--- uninstall-probe
+--- uninstall-probe stderr
+--- uninstall-probe exit 0
+--- launch log
+=== INIX-674 xros XCTEST
+--- xctest-control
+--- xctest-control stderr
+2026-11-05 05:12:54.759654+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Managed Preferences/mobile/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-05 05:12:54.769540+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Managed Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-05 05:12:54.771556+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-05 05:12:54.772778+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-11-05 05:12:54.773761+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/com.apple.dt.xctest.tool.plist due to No such file or directory
+2026-11-05 05:12:54.775325+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-05 05:12:54.776270+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/.GlobalPreferences.plist due to No such file or directory
+2026-11-05 05:12:54.777193+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/ByHost/com.apple.dt.xctest.tool..plist due to No such file or directory
+2026-11-05 05:12:54.778098+0700 xctest[1852285:1895018] [cfprefsd] Couldn't open /var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+Test Suite 'All tests' started at 2026-11-05 05:12:57.205.
+Test Suite 'Control.xctest' started at 2026-11-05 05:12:57.395.
+Test Suite 'Control' started at 2026-11-05 05:12:57.396.
+Test Case '-[Control testFailsOnPurpose]' started.
+/var/tmp/inix-674/t/inix-674-xros.kqbtOz/home/Library/Developer/CoreSimulator/Devices/A6324604-C432-4248-94E7-30B1702055FC/data/scripts/darwinuser/fixtures/Control.m:14: error: -[Control testFailsOnPurpose] : ((2 + 2) equal to (5)) failed: ("4") is not equal to ("5") - negative control
+Test Case '-[Control testFailsOnPurpose]' failed (0.556 seconds).
+Test Case '-[Control testIsTheSimulatorRuntime]' started.
+probe: operatingSystemVersionString=Version 27.0 (Build 24M362)
+probe: NSObject image=/var/tmp/inix-674/rt/xros.simruntime/Contents/Resources/RuntimeRoot/usr/lib/libobjc.A.dylib
+probe: UIDevice visionOS 27.0 Apple Vision Pro
+Test Case '-[Control testIsTheSimulatorRuntime]' passed (0.029 seconds).
+Test Case '-[Control testPasses]' started.
+Test Case '-[Control testPasses]' passed (0.004 seconds).
+Test Suite 'Control' failed at 2026-11-05 05:12:58.012.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.588 (0.616) seconds
+Test Suite 'Control.xctest' failed at 2026-11-05 05:12:58.015.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.588 (0.620) seconds
+Test Suite 'All tests' failed at 2026-11-05 05:12:58.016.
+	 Executed 3 tests, with 1 failure (0 unexpected) in 0.588 (0.811) seconds
+--- xctest-control exit 1
+=== INIX-674 xros SHUTDOWN
+--- shutdown
+--- shutdown stderr
+--- shutdown exit 0
+=== INIX-674 xros DELETE
+--- delete
+--- delete stderr
+--- delete exit 0
+--- device-dir-after-delete
+--- device-dir-after-delete stderr
+--- device-dir-after-delete exit 1
+=== INIX-674 xros END

@@ -1,0 +1,62 @@
+=== inix-429/lld/swb-s1_print rc=0
+  out hi
+  dxtrap: 626 Darwin svc, 22165 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/swb-s2_final rc=132
+  out dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out   x0=0x100008040 x1=0x0 x2=0x0 x3=0xc
+  dxtrap: 308 Darwin svc, 264 mrs fixed after, 0 mrs replaced at a block end
+=== inix-429/lld/swb-s3_vtable rc=132
+  out dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out   x0=0x100008040 x1=0x0 x2=0x0 x3=0xc
+  dxtrap: 300 Darwin svc, 230 mrs fixed after, 0 mrs replaced at a block end
+=== inix-429/lld/swb-s4_witness rc=0
+  out 4
+  dxtrap: 625 Darwin svc, 22725 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/swb-s5_closure rc=132
+  out dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1000007ac, fault address 0x1000007ac, insn 0xd73f0911
+  out   x0=0x1 x1=0x300436730 x2=0x0 x3=0x0
+  dxtrap: 615 Darwin svc, 22381 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/swb-s6_objc rc=132
+  out dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out   x0=0x100008120 x1=0x0 x2=0x0 x3=0xc
+  dxtrap: 304 Darwin svc, 248 mrs fixed after, 0 mrs replaced at a block end
+=== inix-448/lld/fixed-objc_closure rc=0
+  out inix448 [9] square obj obj m.Obj
+  dxtrap: 622 Darwin svc, 23168 mrs fixed after, 31 mrs replaced at a block end
+=== inix-448/lld/fixed-part_objc rc=0
+  out inix448 objc obj obj m.Obj
+  dxtrap: 619 Darwin svc, 22671 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-part_subclass rc=0
+  out inix448 subclass 9 square
+  dxtrap: 619 Darwin svc, 22826 mrs fixed after, 30 mrs replaced at a block end
+=== inix-448/lld/fixed-part_witness rc=0
+  out inix448 witness [4]
+  dxtrap: 617 Darwin svc, 22874 mrs fixed after, 30 mrs replaced at a block end
+=== inix-448/lld/fixed-s2_final rc=0
+  out 3
+  dxtrap: 619 Darwin svc, 22718 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-s3_vtable rc=0
+  out 2
+  dxtrap: 624 Darwin svc, 22736 mrs fixed after, 29 mrs replaced at a block end
+=== inix-448/lld/fixed-s4_witness rc=0
+  out 4
+  dxtrap: 619 Darwin svc, 22697 mrs fixed after, 28 mrs replaced at a block end
+=== inix-448/lld/fixed-s5_closure rc=0
+  out 6
+  dxtrap: 621 Darwin svc, 22701 mrs fixed after, 28 mrs replaced at a block end
+=== inix-448/lld/fixed-s6_objc rc=0
+  out obj
+  dxtrap: 625 Darwin svc, 22601 mrs fixed after, 29 mrs replaced at a block end
+=== inix-429/lld/exe-macos11 rc=0
+  out <ts> pac two 29
+  dxtrap: 668 Darwin svc, 22899 mrs fixed after, 28 mrs replaced at a block end
+=== inix-429/lld/exe-macos14 rc=0
+  out <ts> pac two 29
+  dxtrap: 665 Darwin svc, 22822 mrs fixed after, 28 mrs replaced at a block end
+=== inix-206/apple/pac-macos.exe rc=0
+  out <ts> pac two 29
+  dxtrap: 665 Darwin svc, 22889 mrs fixed after, 28 mrs replaced at a block end
+=== inix-206/apple/pacsw-macos.exe rc=132
+  out dxrun: Darwin process got signal 4 (Darwin 4) code 2 at pc 0x1800a4c08, fault address 0x1800a4c08, insn 0xdac11a30
+  out   x0=0x1000082b8 x1=0x0 x2=0x0 x3=0xc
+  dxtrap: 303 Darwin svc, 242 mrs fixed after, 0 mrs replaced at a block end

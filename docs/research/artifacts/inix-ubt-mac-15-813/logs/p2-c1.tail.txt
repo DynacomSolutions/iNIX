@@ -1,0 +1,35 @@
+Log file: <WT>/Epic/UnrealBuildTool/Log.txt
+Determining max actions to execute in parallel (64 physical cores, 64 logical cores)
+  Executing up to 64 processes, one per physical core
+Creating makefile for HelloGame (no existing makefile)
+UbaStorageServer - FileMapping backing: anonymous shm
+UbaSessionServer - Disable remote execution (remote sessions will finish current processes)
+Unhandled exception: Win32Exception: An error occurred trying to start process '<W>/root4/Applications/Xcode_27.1.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++' with working directory '<W>/engine/UE_5.
+   at System.Diagnostics.Process.ForkAndExecProcess(ProcessStartInfo startInfo, String resolvedFilename, String[] argv, String[] envp, String cwd, Boolean setCredentials, UInt32 userId, UInt32 groupId, UInt32[] groups, Int32& stdinFd, Int32& stdoutFd, Int32& stderrFd, Boolean usesTerminal, Boolean throwOnNoExec)
+   at System.Diagnostics.Process.StartCore(ProcessStartInfo startInfo)
+   at System.Diagnostics.Process.Start(ProcessStartInfo startInfo)
+   at UnrealBuildTool.Utils.RunLocalProcessAndReturnStdOut(String Command, String Args, ILogger Logger, Int32& ExitCode)
+   at UnrealBuildTool.ClangToolChain.ClangToolChainInfo.QueryClangVersionString()
+   at System.Lazy`1.ViaFactory(LazyThreadSafetyMode mode)
+   at System.Lazy`1.ExecutionAndPublication(LazyHelper executionAndPublication, Boolean useDefaultConstructor)
+   at System.Lazy`1.CreateValue()
+   at UnrealBuildTool.ClangToolChain.GetVersionInfo(List`1 Lines)
+   at UnrealBuildTool.AppleToolChain.GetVersionInfo(List`1 Lines)
+   at UnrealBuildTool.UEBuildTarget.BuildMakefile1(BuildConfiguration BuildConfiguration, TargetDescriptor TargetDescriptor, ILogger Logger, SourceFileMetadataCache MetadataCache)
+   at UnrealBuildTool.BuildMode.<>c__DisplayClass26_5.<CreateMakefiles>b__5(List`1 intermediateFolderGroup)
+   at UnrealBuildBase.Parallel2.<>c__DisplayClass0_0`1.<ForEach>g__WorkerLoop|0()
+--- End of stack trace from previous location ---
+   at UnrealBuildBase.Parallel2.ForEach[TSource](IEnumerable`1 source, Action`1 body, Int32 helperCount, Boolean useTasks)
+   at UnrealBuildTool.BuildMode.<>c__DisplayClass26_1.<CreateMakefiles>b__2(KeyValuePair`2 kv)
+   at UnrealBuildBase.Parallel2.<>c__DisplayClass0_0`1.<ForEach>g__WorkerLoop|0()
+--- End of stack trace from previous location ---
+   at UnrealBuildBase.Parallel2.ForEach[TSource](IEnumerable`1 source, Action`1 body, Int32 helperCount, Boolean useTasks)
+   at UnrealBuildTool.BuildMode.CreateMakefiles(BuildConfiguration buildConfiguration, List`1 descriptors, ISourceFileWorkingSet workingSet, ILogger logger, Boolean runInitScripts, Boolean skipPreBuildTargets, List`1 outTasks, CppDependencyCache cppDependencyCache, FileHashCache fileHashCache)
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger)
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger)
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray)
+
+Result: Failed (OtherCompilationError)
+ERROR writing file <WT>/Epic/UnrealBuildTool/Trace.uba writing 11248 bytes (0 bytes written out of 11248) (Bad address)
+ubt rc=6 elapsed=102s
+agent-run exit 0

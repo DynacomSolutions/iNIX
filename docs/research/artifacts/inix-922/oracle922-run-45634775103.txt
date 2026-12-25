@@ -1,0 +1,138 @@
+=== INIX-922 HOST
+ProductName:		macOS
+ProductVersion:		26.5
+BuildVersion:		25F71
+Xcode 27.0
+Python 3.9.6
+--- install-idb
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.45kha3viJ6/idb-tools/companion.tar.gz: OK
+idb_install_mac: companion {"build_date":"Oct 9 2026","build_time":"08:44:57"}, fb-idb 1.1.7, python Python 3.9.6
+--- install-idb stderr
+--- install-idb exit 0
+--- build-screenprobe
+--- build-screenprobe stderr
+--- build-screenprobe exit 0
+--- sign-screenprobe
+--- sign-screenprobe stderr
+/var/folders/r4/ddzvv4816x56pvjbtfc_9w6r0000gn/T/tmp.45kha3viJ6/ScreenProbe.app: replacing existing signature
+--- sign-screenprobe exit 0
+device F54E9135-57AF-4B18-8030-55D09E80299A
+--- install
+--- install stderr
+--- install exit 0
+--- screenprobe own tree (ax lines)
+screenprobe: ax public 0 UIWindow elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 1 UITransitionView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 2 UIDropShadowView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 3 PatternView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 4 UILabel elem 0 id "probe.label" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 4 UIButton elem 0 id "probe.button" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 UIButtonLabel elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 4 UISwitch elem 0 id "probe.switch" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 UISwitchModernVisualElement elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 7 UIImageView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 1
+screenprobe: ax public 7 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 8 UIImageView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 8 UIImageView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 _UILiquidLensView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 7 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 8 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 4 UISlider elem 0 id "probe.slider" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 UIKit._UISliderGlassVisualElement elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 7 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 7 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 _UILiquidLensView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 7 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 8 UIView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 4 UITextField elem 0 id "probe.field" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 _UITouchPassthroughView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 UITextFieldLabel elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 5 _UITextLayoutCanvasView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax public 6 _UITextLayoutFragmentView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {0, 0}} hidden 0
+screenprobe: ax runtime lib found enabled-before 0
+screenprobe: ax runtime bundle UIKit.axbundle loaded enabled-after 1
+screenprobe: ax runtime 0 UIWindow elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {402, 874}} hidden 0
+screenprobe: ax runtime 1 UITransitionView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {402, 874}} hidden 0
+screenprobe: ax runtime 2 UIDropShadowView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {402, 874}} hidden 0
+screenprobe: ax runtime 3 PatternView elem 0 id "-" label "-" value "-" hint "-" traits 0x0 frame {{0, 0}, {402, 874}} hidden 0
+screenprobe: ax runtime 4 UILabel elem 1 id "probe.label" label "iNIX probe" value "-" hint "-" traits 0x40 frame {{20, 120}, {200, 30}} hidden 0
+screenprobe: ax runtime 4 UIButton elem 1 id "probe.button" label "Tap" value "-" hint "-" traits 0x1 frame {{20, 160}, {100, 40}} hidden 0
+screenprobe: ax runtime 4 UISwitch elem 1 id "probe.switch" label "-" value "1" hint "-" traits 0x20000000000001 frame {{20, 210}, {63, 28}} hidden 0
+screenprobe: ax runtime 4 UISlider elem 1 id "probe.slider" label "-" value "50%" hint "-" traits 0x1000 frame {{20, 250}, {200, 30}} hidden 0
+screenprobe: ax runtime 4 UITextField elem 1 id "probe.field" label "-" value "Name" hint "-" traits 0x40000 frame {{20, 290}, {200, 34}} hidden 0
+screenprobe: ax end public 31 runtime 9
+--- idb-list-targets
+Apple TV 4K (3rd generation) | CFFE551B-46BE-4680-9796-39FE220FDD1E | Shutdown | simulator | tvOS 27.0 | None | No Companion Connected
+Apple TV 4K (3rd generation) (at 1080p) | 27A3C869-F9D7-40E3-959D-98F815E5CCAA | Shutdown | simulator | tvOS 27.0 | None | No Companion Connected
+Apple Vision Pro | F7D37587-8887-4FB2-BDDA-454D1C6F3950 | Shutdown | simulator | visionOS 27.0 | None | No Companion Connected
+Apple Watch SE 3 (40mm) | 0F870885-81F5-492F-9FA0-C52175B3E7DC | Shutdown | simulator | watchOS 27.0 | None | No Companion Connected
+Apple Watch SE 3 (44mm) | F018AD6B-C08E-400F-9021-AE5194A3DB7A | Shutdown | simulator | watchOS 27.0 | None | No Companion Connected
+Apple Watch Series 12 (42mm) | 1BED0836-4305-45FD-9FDB-2456C52EEAD0 | Shutdown | simulator | watchOS 27.0 | None | No Companion Connected
+Apple Watch Series 12 (46mm) | 8EE41172-DA5A-4830-A343-8F75FEEFF453 | Shutdown | simulator | watchOS 27.0 | None | No Companion Connected
+Apple Watch Ultra 4 (49mm) | 8D4D10B9-979B-41DA-8E26-F64ABDA61A2C | Shutdown | simulator | watchOS 27.0 | None | No Companion Connected
+iPad (A16) | D2037044-24F2-49EB-9AAE-1C3426C83A65 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPad Air 11-inch (M4) | E4F65148-43CB-4AC9-B379-88F432EF9A51 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPad Air 13-inch (M4) | 9CBD131C-D2CC-4156-87FC-00CA2E2F4B27 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPad Pro 11-inch (M5) | 8222A2FA-DE7B-4089-A254-081F4277534F | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPad Pro 13-inch (M5) | 50CE5741-9557-4391-BA44-AC0970AB7AB4 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPad mini (A17 Pro) | F6782A77-554D-4E86-9469-20EA83504991 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPhone 17 | 24664857-7348-4028-9256-3DC4002F49E4 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPhone 17e | 005D88C8-62CB-40CB-96CF-838A22963F0D | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPhone 18 Pro | 17B8498C-AB4D-4DFC-8AD9-CBB802046279 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPhone 18 Pro Max | 04986928-9E0B-42F8-900E-BB3D00B778DF | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+iPhone Air | E0C4FFB5-66B6-4495-A531-184C81945202 | Shutdown | simulator | iOS 27.0 | None | No Companion Connected
+inix-922 | F54E9135-57AF-4B18-8030-55D09E80299A | Booted | simulator | iOS 27.0 | None | No Companion Connected
+--- idb-list-targets stderr
+--- idb-list-targets exit 0
+--- describe-all-json
+[{"content_required":false,"enabled":true,"AXUniqueId":null,"type":"Application","AXValue":null,"help":null,"traits":["None"],"AXLabel":"ScreenProbe","role":"AXApplication","AXFrame":"{{0, 0}, {402, 874}}","pid":3097,"title":null,"role_description":"application","frame":{"y":0,"x":0,"height":874,"width":402},"subrole":null,"custom_actions":[]},{"role":"AXStaticText","enabled":true,"AXUniqueId":"probe.label","type":"StaticText","frame":{"height":30,"x":20,"y":120,"width":200},"AXFrame":"{{20, 120}, {200, 30}}","help":null,"title":null,"custom_actions":[],"traits":["StaticText","Scrollable"],"role_description":"text","AXValue":null,"pid":3097,"subrole":null,"content_required":false,"AXLabel":"iNIX probe"},{"AXLabel":"Tap","enabled":true,"role":"AXButton","AXFrame":"{{20, 160}, {100, 40}}","content_required":false,"pid":3097,"type":"Button","custom_actions":[],"frame":{"y":160,"width":100,"x":20,"height":40},"traits":["Scrollable","Button"],"title":null,"help":null,"AXUniqueId":"probe.button","subrole":null,"AXValue":null,"role_description":"button"},{"pid":3097,"content_required":false,"enabled":true,"help":null,"AXLabel":null,"custom_actions":[],"AXValue":"1","role_description":"switch","title":null,"AXUniqueId":"probe.switch","AXFrame":"{{20, 210}, {63, 28}}","role":"AXCheckBox","frame":{"height":28,"x":20,"width":63,"y":210},"type":"CheckBox","traits":["Scrollable","Button","Toggle"],"subrole":"AXSwitch"},{"AXFrame":"{{20, 250}, {200, 30}}","frame":{"height":30,"width":200,"x":20,"y":250},"enabled":true,"AXValue":0.5,"AXUniqueId":"probe.slider","traits":["Scrollable","Adjustable"],"custom_actions":[],"type":"Slider","help":null,"content_required":false,"role":"AXSlider","role_description":"slider","pid":3097,"title":null,"AXLabel":null,"subrole":null},{"AXFrame":"{{20, 290}, {200, 34}}","traits":["TextEntry","Scrollable","TextOperationsAvailable"],"AXUniqueId":"probe.field","custom_actions":[],"role":"AXTextField","help":null,"enabled":true,"AXValue":"Name","AXLabel":null,"frame":{"y":290,"height":34,"x":20,"width":200},"pid":3097,"type":"TextField","title":null,"role_description":"text field","content_required":false,"subrole":null}]
+--- describe-all-json stderr
+--- describe-all-json exit 0
+--- describe-all-nested
+[{"AXFrame":"{{0, 0}, {402, 874}}","frame":{"x":0,"width":402,"height":874,"y":0},"enabled":true,"AXValue":null,"AXUniqueId":null,"traits":["None"],"custom_actions":[],"type":"Application","help":null,"content_required":false,"role":"AXApplication","role_description":"application","pid":3097,"title":null,"AXLabel":"ScreenProbe","subrole":null,"children":[{"AXFrame":"{{20, 120}, {200, 30}}","traits":["StaticText","Scrollable"],"AXUniqueId":"probe.label","custom_actions":[],"role":"AXStaticText","help":null,"enabled":true,"AXValue":null,"AXLabel":"iNIX probe","children":[],"frame":{"y":120,"width":200,"x":20,"height":30},"pid":3097,"type":"StaticText","title":null,"role_description":"text","content_required":false,"subrole":null},{"help":null,"custom_actions":[],"AXLabel":"Tap","role_description":"button","subrole":null,"title":null,"content_required":false,"traits":["Button","Scrollable"],"AXFrame":"{{20, 160}, {100, 40}}","role":"AXButton","type":"Button","frame":{"height":40,"x":20,"width":100,"y":160},"enabled":true,"children":[],"AXValue":null,"AXUniqueId":"probe.button","pid":3097},{"frame":{"height":28,"width":63,"x":20,"y":210},"type":"CheckBox","AXLabel":null,"content_required":false,"custom_actions":[],"help":null,"children":[],"enabled":true,"subrole":"AXSwitch","role_description":"switch","traits":["Toggle","Button","Scrollable"],"AXValue":"1","AXUniqueId":"probe.switch","title":null,"pid":3097,"AXFrame":"{{20, 210}, {63, 28}}","role":"AXCheckBox"},{"frame":{"y":250,"height":30,"x":20,"width":200},"AXFrame":"{{20, 250}, {200, 30}}","children":[],"AXValue":0.5,"subrole":null,"custom_actions":[],"AXLabel":null,"role_description":"slider","title":null,"help":null,"role":"AXSlider","content_required":false,"enabled":true,"pid":3097,"traits":["Adjustable","Scrollable"],"AXUniqueId":"probe.slider","type":"Slider"},{"traits":["TextOperationsAvailable","TextEntry","Scrollable"],"AXLabel":null,"children":[],"role_description":"text field","pid":3097,"frame":{"x":20,"y":290,"width":200,"height":34},"content_required":false,"title":null,"help":null,"AXUniqueId":"probe.field","enabled":true,"type":"TextField","role":"AXTextField","AXFrame":"{{20, 290}, {200, 34}}","AXValue":"Name","custom_actions":[],"subrole":null}]}]
+--- describe-all-nested stderr
+--- describe-all-nested exit 0
+--- describe-all-text
+[{"AXFrame":"{{0, 0}, {402, 874}}","frame":{"x":0,"width":402,"height":874,"y":0},"enabled":true,"AXValue":null,"AXUniqueId":null,"traits":["None"],"custom_actions":[],"type":"Application","help":null,"content_required":false,"role":"AXApplication","role_description":"application","pid":3097,"title":null,"AXLabel":"ScreenProbe","subrole":null},{"AXFrame":"{{20, 120}, {200, 30}}","traits":["StaticText","Scrollable"],"AXUniqueId":"probe.label","custom_actions":[],"role":"AXStaticText","help":null,"enabled":true,"AXValue":null,"AXLabel":"iNIX probe","frame":{"y":120,"width":200,"x":20,"height":30},"pid":3097,"type":"StaticText","title":null,"role_description":"text","content_required":false,"subrole":null},{"help":null,"custom_actions":[],"AXLabel":"Tap","role_description":"button","subrole":null,"title":null,"content_required":false,"traits":["Button","Scrollable"],"AXFrame":"{{20, 160}, {100, 40}}","role":"AXButton","type":"Button","frame":{"height":40,"x":20,"width":100,"y":160},"enabled":true,"AXValue":null,"AXUniqueId":"probe.button","pid":3097},{"frame":{"height":28,"width":63,"x":20,"y":210},"type":"CheckBox","AXLabel":null,"content_required":false,"custom_actions":[],"help":null,"enabled":true,"subrole":"AXSwitch","role_description":"switch","traits":["Button","Toggle","Scrollable"],"AXValue":"1","AXUniqueId":"probe.switch","title":null,"pid":3097,"AXFrame":"{{20, 210}, {63, 28}}","role":"AXCheckBox"},{"frame":{"y":250,"height":30,"x":20,"width":200},"AXFrame":"{{20, 250}, {200, 30}}","AXValue":0.5,"subrole":null,"custom_actions":[],"AXLabel":null,"role_description":"slider","title":null,"help":null,"role":"AXSlider","content_required":false,"enabled":true,"pid":3097,"traits":["Adjustable","Scrollable"],"AXUniqueId":"probe.slider","type":"Slider"},{"traits":["TextOperationsAvailable","TextEntry","Scrollable"],"AXLabel":null,"role_description":"text field","pid":3097,"frame":{"x":20,"y":290,"width":200,"height":34},"content_required":false,"title":null,"help":null,"AXUniqueId":"probe.field","enabled":true,"type":"TextField","role":"AXTextField","AXFrame":"{{20, 290}, {200, 34}}","AXValue":"Name","custom_actions":[],"subrole":null}]
+--- describe-all-text stderr
+--- describe-all-text exit 0
+--- describe-point-30-130
+{"AXFrame":"{{20, 120}, {200, 30}}","frame":{"x":20,"width":200,"height":30,"y":120},"enabled":true,"AXValue":null,"AXUniqueId":"probe.label","traits":["StaticText","Scrollable"],"custom_actions":[],"type":"StaticText","help":null,"content_required":false,"role":"AXStaticText","role_description":"text","pid":3097,"title":null,"AXLabel":"iNIX probe","subrole":null}
+--- describe-point-30-130 stderr
+--- describe-point-30-130 exit 0
+--- describe-point-60-180
+{"AXFrame":"{{20, 160}, {100, 40}}","frame":{"x":20,"width":100,"height":40,"y":160},"enabled":true,"AXValue":null,"AXUniqueId":"probe.button","traits":["Scrollable","Button"],"custom_actions":[],"type":"Button","help":null,"content_required":false,"role":"AXButton","role_description":"button","pid":3097,"title":null,"AXLabel":"Tap","subrole":null}
+--- describe-point-60-180 stderr
+--- describe-point-60-180 exit 0
+--- describe-point-40-224
+{"AXFrame":"{{20, 210}, {63, 28}}","frame":{"x":20,"width":63,"height":28,"y":210},"enabled":true,"AXValue":"1","AXUniqueId":"probe.switch","traits":["Scrollable","Toggle","Button"],"custom_actions":[],"type":"CheckBox","help":null,"content_required":false,"role":"AXCheckBox","role_description":"switch","pid":3097,"title":null,"AXLabel":null,"subrole":"AXSwitch"}
+--- describe-point-40-224 stderr
+--- describe-point-40-224 exit 0
+--- describe-point-100-265
+{"AXFrame":"{{20, 250}, {200, 30}}","frame":{"x":20,"width":200,"height":30,"y":250},"enabled":true,"AXValue":0.5,"AXUniqueId":"probe.slider","traits":["Adjustable","Scrollable"],"custom_actions":[],"type":"Slider","help":null,"content_required":false,"role":"AXSlider","role_description":"slider","pid":3097,"title":null,"AXLabel":null,"subrole":null}
+--- describe-point-100-265 stderr
+--- describe-point-100-265 exit 0
+--- describe-point-100-305
+{"AXFrame":"{{20, 290}, {200, 34}}","frame":{"x":20,"width":200,"height":34,"y":290},"enabled":true,"AXValue":"Name","AXUniqueId":"probe.field","traits":["TextEntry","TextOperationsAvailable","Scrollable"],"custom_actions":[],"type":"TextField","help":null,"content_required":false,"role":"AXTextField","role_description":"text field","pid":3097,"title":null,"AXLabel":null,"subrole":null}
+--- describe-point-100-305 stderr
+--- describe-point-100-305 exit 0
+--- describe-point-300-600
+--- describe-point-300-600 stderr
+No translation object returned for simulator. This means you have likely specified a point onscreen that is invalid or invisible due to a fullscreen dialog
+--- describe-point-300-600 exit 1
+--- describe-point-5-5
+--- describe-point-5-5 stderr
+No translation object returned for simulator. This means you have likely specified a point onscreen that is invalid or invisible due to a fullscreen dialog
+--- describe-point-5-5 exit 1
+--- describe-point-201-135
+{"AXFrame":"{{20, 120}, {200, 30}}","frame":{"x":20,"width":200,"height":30,"y":120},"enabled":true,"AXValue":null,"AXUniqueId":"probe.label","traits":["Scrollable","StaticText"],"custom_actions":[],"type":"StaticText","help":null,"content_required":false,"role":"AXStaticText","role_description":"text","pid":3097,"title":null,"AXLabel":"iNIX probe","subrole":null}
+--- describe-point-201-135 stderr
+--- describe-point-201-135 exit 0
+--- describe-point-text
+{"AXFrame":"{{20, 160}, {100, 40}}","frame":{"x":20,"width":100,"height":40,"y":160},"enabled":true,"AXValue":null,"AXUniqueId":"probe.button","traits":["Button","Scrollable"],"custom_actions":[],"type":"Button","help":null,"content_required":false,"role":"AXButton","role_description":"button","pid":3097,"title":null,"AXLabel":"Tap","subrole":null}
+--- describe-point-text stderr
+--- describe-point-text exit 0
+=== INIX-922 END

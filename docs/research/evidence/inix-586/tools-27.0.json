@@ -1,0 +1,535 @@
+{
+ "app": "Xcode_27.app",
+ "pin": {
+  "manifest": "sha256:71d9dc1d6c4614b7ecbb328753124912b43425fc8cf1c4085d7f352026df6601",
+  "name": "xcode-27-cirrus",
+  "tag": "27"
+ },
+ "tools": {
+  "actool": {
+   "Developer/usr/bin/actool": {
+    "sha256": "c59e4bc8731ec90a1b482fc34fe7ffab655b3427a760718c2e333403c5f00738",
+    "size": 92464
+   },
+   "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/AssetCatalogAppleTVFoundation": {
+    "sha256": "3fd0a95cad2fef52f77ad3bf426d5a455a3eb7b0b8559ca82c721bbd559bef0c",
+    "size": 141696
+   },
+   "Frameworks/AssetCatalogAppleTVFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogAppleTVFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25018",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "09cf44de63d00a62aeca2525f4f4ff3f5310ae9b419500e3f6f6254e702b8b75"
+   },
+   "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/AssetCatalogAppleWatchFoundation": {
+    "sha256": "c168d227c1e22d99fac57dc473ccef18bda562cceea0696207a71da8308419d0",
+    "size": 181248
+   },
+   "Frameworks/AssetCatalogAppleWatchFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogAppleWatchFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25017",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "d7abff75ab0284903a313d0aee8bcc743c26c4d24110f25b75ce0d43380cb340"
+   },
+   "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/AssetCatalogCocoaTouchFoundation": {
+    "sha256": "079a7184ac037fda2c1d0d21c179501832f784b00a51dfddf37cf0203c4a706e",
+    "size": 253088
+   },
+   "Frameworks/AssetCatalogCocoaTouchFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogCocoaTouchFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25073",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "fd83a0a30d6779c1ba258ff760ce9288d806fb6cfb7939995a15ac4c2e96e0dd"
+   },
+   "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/AssetCatalogCocoaTouchKit": {
+    "sha256": "95af7240bbc1e87e698f2eacad5579f8c1c5560e455c6a697861283103d5b146",
+    "size": 138736
+   },
+   "Frameworks/AssetCatalogCocoaTouchKit.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogCocoaTouchKit",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25073",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "d9eec7f7ba3075f4d0678c14312c810906d2c56164c5ec9ec1e1362c919d6309"
+   },
+   "Frameworks/AssetCatalogFoundation.framework/Versions/A/AssetCatalogFoundation": {
+    "sha256": "434d8629d4d5fd9a6cd693a0f31bf34d7db98c6806f1e16cd3ca4b3c84530e9b",
+    "size": 3256160
+   },
+   "Frameworks/AssetCatalogFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "1bca90c68e25b6ddb763ccf98a1f32676fa3de6c85a5cda134d4ecdd1a65e2ed"
+   },
+   "Frameworks/AssetCatalogKit.framework/Versions/A/AssetCatalogKit": {
+    "sha256": "1eafe7472ab2ab15749088bc9e2d519f06c59be681db7204c940d59730bc3f28",
+    "size": 2345488
+   },
+   "Frameworks/AssetCatalogKit.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.AssetCatalogKit",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "cf8cbd06822b9d0b145286bfc28a359521dd6a0cacd367d8236a4296f5037fe6"
+   },
+   "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/AssetCatalogVisionExtensions": {
+    "sha256": "0a76fc676c1e81eec19c633efe1191642129d333ffd53b237eec0e75c38e951c",
+    "size": 102176
+   },
+   "Frameworks/AssetCatalogVisionExtensions.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.AssetCatalogVisionExtensions",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25014",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "26c2692c07901b11aa76bdcccc3f8ca631c32b343d16f67d8a2efc1d65848741"
+   },
+   "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/AssetCatalogVisionFoundation": {
+    "sha256": "0af56460ec2c67d7cf8671905513056c36fe1b42986120cdc99dd8d7a0057bc1",
+    "size": 104064
+   },
+   "Frameworks/AssetCatalogVisionFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.AssetCatalogVisionFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25014",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "75188cac9d76571e6ae4bcb311038d005d9c658b681159c0d52cf6a2c207c17f"
+   }
+  },
+  "app-intents": {
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor": {
+    "sha256": "541ebe2f00151383810ab531136e10b0889dc8d565333fe2618b08b48f7d82b4",
+    "size": 103920
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor": {
+    "sha256": "5d9a80983d00a9d7901eaa51858523c973797987a7a2a70df4232995035aba8f",
+    "size": 204064
+   },
+   "Developer/usr/bin/intentbuilderc": {
+    "sha256": "650fd8e73d4b0ec13fa39ed121dda307d7baf9fc997fb8ea688da9e617a9d36a",
+    "size": 70784
+   },
+   "Developer/usr/bin/ssu-cli": {
+    "sha256": "374f92373683dd2762c4c109fac4dfc13d88d71e7edcc3eb9237fc392e7bfd6b",
+    "size": 641312
+   },
+   "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.IDEIntentBuilderCore",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25007",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "40c0bffdeefd064d4fbf7b5f7ecf0446574f84ae866b93be89e4cc7a788df6c7"
+   },
+   "PlugIns/IDEIntentBuilderCore.ideplugin/Contents/MacOS/IDEIntentBuilderCore": {
+    "sha256": "de5e031537171d0c18becfb2e335af578ef5ace26b7cf37615fd9a4dd9f2f282",
+    "size": 881728
+   }
+  },
+  "coremlc": {
+   "Developer/usr/bin/coremlc": {
+    "sha256": "556519eeb2a45a8fdc4b22119a0558cb800618229c329b7c16d3b2e7287cf8ac",
+    "size": 68960
+   },
+   "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/IDEMLCompilerCore": {
+    "sha256": "294d88b95e2ca736b9c4924df23f01b382975bff5987896a8fed7563c1849434",
+    "size": 144496
+   },
+   "SharedFrameworks/IDEMLCompilerCore.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.IDEMLCompilerCore",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "25136",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "9ef9513570861ec6e336081052b4962be56f2d2dcd9690cc171dd78b48a72728"
+   }
+  },
+  "coreui": {
+   "dyld:/System/Library/PrivateFrameworks/CoreThemeDefinition.framework/Versions/A/CoreThemeDefinition": {
+    "cryptex": "A19FE379-BE62-4297-9A39-3934CC88214B",
+    "source_version": "653.4.0.0.0",
+    "uuid": "2BD1AAFB68B031A78D17F71F34437B25"
+   },
+   "dyld:/System/Library/PrivateFrameworks/CoreUI.framework/Versions/A/CoreUI": {
+    "cryptex": "A19FE379-BE62-4297-9A39-3934CC88214B",
+    "source_version": "975.0.0.0.0",
+    "uuid": "D58368A9E06A35148E77823FCAD3161B"
+   }
+  },
+  "ibtool": {
+   "Developer/usr/bin/ibtool": {
+    "sha256": "53e8a797a9be19679bdc40daecba5dff7758b1a2a7dd05182a0a0e1ceb4b0b41",
+    "size": 92464
+   },
+   "Developer/usr/bin/ibtoold": {
+    "sha256": "8eaa0e735a9bf6cd211bbfdb82d02f9c6449a14ec7134383051c91455d95c0a9",
+    "size": 366224
+   },
+   "Frameworks/IBAutolayoutFoundation.framework/Versions/A/IBAutolayoutFoundation": {
+    "sha256": "451b0cc2271161b3b7a633ef34918c82e305af3edeeeb4c959998df48fe29f55",
+    "size": 1138048
+   },
+   "Frameworks/IBAutolayoutFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IBAutolayoutFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "c2948c6080a5a2ecf619fbc07157553c0803e35c1eba851e0bf82909d9cfccbe"
+   },
+   "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/IBCocoaTouchToolFoundation": {
+    "sha256": "88cf02f0a35b712ecde66e830503311914735f8a502453d44c057f98486cc2e9",
+    "size": 492928
+   },
+   "Frameworks/IBCocoaTouchToolFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.IBCocoaTouchToolFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25073",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "e7b5763daad5d57c59166c79977c091274ac2c020053b842eb6f1714cfa5ddfb"
+   },
+   "PlugIns/IBBuildSupport.ideplugin/Contents/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.IBBuildSupport",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "f5074cc9cfaaa0c18633ec53473110238bcfd74f2a486eeed978854fed4a9dfd"
+   },
+   "PlugIns/IBBuildSupport.ideplugin/Contents/MacOS/IBBuildSupport": {
+    "sha256": "378cadd0a3a0230ebe4c4bcb05386d42fada09623f7fb3a8c4a0d1ddb46f5813",
+    "size": 103840
+   },
+   "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.IBCocoaBuildSupport",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "1f48485264e80a96629a6e418739a52ff6406d727e23b6f692d332d75dd3872a"
+   },
+   "PlugIns/IBCocoaBuildSupport.ideplugin/Contents/MacOS/IBCocoaBuildSupport": {
+    "sha256": "1437398959f7cbcc6390f341d0098e8b95255e175f7c782c33ae21df278ff1f2",
+    "size": 35152
+   },
+   "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/IDEInterfaceBuilderKit": {
+    "sha256": "cf75820b7fb72f08fd024d6a2ea8c9350a0362000f8d7a100ae2b33e2d75dea8",
+    "size": 10444320
+   },
+   "PlugIns/IDEInterfaceBuilderKit.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.IDEInterfaceBuilderKit",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25098",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "57475b995517abc08446d2a11256cf322627d23518f6964763a780c1a38a316a"
+   }
+  },
+  "ictool": {
+   "Applications/Icon Composer.app/Contents/Executables/ictool": {
+    "sha256": "635f69d24047e8d9e064d0783e2368b040462edf9498bf1379225e6c098b392d",
+    "size": 95040
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/CoreSVG.framework/Versions/A/CoreSVG": {
+    "sha256": "187701e290af09e62491a78ba9b501991d5275a769270274f6e4b4cc894b82c1",
+    "size": 448624
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/CoreSVG.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.CoreSVG",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "362",
+     "DTXcodeBuild": "27A200c"
+    },
+    "sha256": "af589328066d9bede616f867a0ea9030f68023f28704eaf653cc42879fce8a04"
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/IconComposerFoundation.framework/Versions/A/IconComposerFoundation": {
+    "sha256": "9ba06886d6125ba05d7c77f4fb86aa790a63b7fa255c0287cf97121c45c000d3",
+    "size": 1806880
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/IconComposerFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.IconComposerFoundation",
+     "CFBundleShortVersionString": "27.0",
+     "CFBundleVersion": "129",
+     "DTXcodeBuild": "27A262"
+    },
+    "sha256": "bef886e5a02e6cc6692d76524ed82a82f21ccd10408d8bc384faff48eaa314a2"
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/IconRendering": {
+    "sha256": "32d7642264510bc3afe1d1fa7eed6fdc14dfe51aeaa3943553a6e0ef9ea371f6",
+    "size": 1121664
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.cocoa.IconRendering",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "120",
+     "DTXcodeBuild": "27A200c"
+    },
+    "sha256": "95f84f3709bb9a4b01794c3fcdb8c7448039d70aec75446f8dc0b664aed3afbf"
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/IconRendering.framework/Versions/A/Resources/default.metallib": {
+    "sha256": "92ae3ee486798c4cd0f59f13fc91e02a9929657fca990a49a4d2cb6ba7e0dc26",
+    "size": 94060
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/RenderBox": {
+    "sha256": "c9400f88ab2c725cc4760c7cea9225e0289d137a2e3701aaed2ed870c79293a8",
+    "size": 2772176
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.RenderBox",
+     "CFBundleShortVersionString": "8.0.84",
+     "CFBundleVersion": "8.0.84",
+     "DTXcodeBuild": "27A200c"
+    },
+    "sha256": "110cdd6cc74fdf172a19690733f7699e8be2d755b7b17feae844adc13f7b20e2"
+   },
+   "Applications/Icon Composer.app/Contents/Frameworks/RenderBox.framework/Versions/A/Resources/default.metallib": {
+    "sha256": "9789d88720737921893aca0f11a42b8b9cdde32da572af563958d87fc8ef3000",
+    "size": 2004420
+   },
+   "Developer/usr/bin/ictool": {
+    "sha256": "35e64629f5e24d5b9a66325bed60ed1822e1e782954b4670832029af286c75dc",
+    "size": 92464
+   }
+  },
+  "llvm-lld": {
+   "Developer/Toolchains/XcodeDefault.xctoolchain/ToolchainInfo.plist": {
+    "fields": {},
+    "sha256": "b2e3b746c87ddfd6d2145656d87569054807e2196d6f46ef09dec3923ed31541"
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang": {
+    "sha256": "5922f5f7843fee699497c45cc98134b6686e0a5e2fa8a5866ab74c5482fa87a5",
+    "size": 124676976
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil": {
+    "sha256": "cb0361180dd38cca317f77d94f45213250551e2100d4cbd887194e31f60baace",
+    "size": 41931680
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dyld_info": {
+    "sha256": "ecf9f01ace6d87538c5f10eaa1478044c6733c00cde79af50a0da6a6a0a85289",
+    "size": 422960
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld": {
+    "sha256": "4a255704671030b367319b5bd4d3ed78f9571c8f3f0ef96bf86d183c29bb1138",
+    "size": 2749664,
+    "string": "PROJECT:ld-27037.1"
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool": {
+    "sha256": "2ac5db348672f8b2e639b9d7f1b8b2fb474400c01202ff54e41f4bd0986679a2",
+    "size": 360272
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo": {
+    "sha256": "c52b611d5813f9a494cd09d691675ce0838e58bc36c5390576e470250dbd5d38",
+    "size": 222848
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-driver": {
+    "sha256": "5e43669988dba31e925ffc9e9ddf33da073bdd97496afffcb2a12a4ff2545b48",
+    "size": 3047312,
+    "string": "swift-driver version: 1.168.6 "
+   },
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend": {
+    "sha256": "84b410d8143298f90ab0b721d488dab90e2fdbf23577ae6186162832a1155cb7",
+    "size": 173118384,
+    "string": "Swift version 6.4"
+   }
+  },
+  "mapc": {
+   "Developer/usr/bin/mapc": {
+    "sha256": "3699d32635f3b9edd1458cd761f4ad4b2ecfb2f4f375f5a31720582d1f685981",
+    "size": 72944
+   }
+  },
+  "momc": {
+   "Developer/usr/bin/momc": {
+    "sha256": "2daf721a322414343722c767232a6b11355245c03c73e18387b6eb3cbb0ee9a4",
+    "size": 71328
+   },
+   "PlugIns/IDEModelFoundation.framework/Versions/A/IDEModelFoundation": {
+    "sha256": "77b94815c7fec3caaeaf83912d9e7db2b3a43881176982eca0214705994f8d3d",
+    "size": 1081216
+   },
+   "PlugIns/IDEModelFoundation.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.IDEModelFoundation",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25249",
+     "DTXcodeBuild": "27A265"
+    },
+    "sha256": "45317e04ae66a32afdbc9ceba564f81c928c68bcdd16467997f480c635afd545"
+   }
+  },
+  "realitytool": {
+   "Developer/usr/bin/realitytool": {
+    "sha256": "fa2a192d29e0d1ac122a8305bac7c019acdb33668692858effe5811cec7a48a5",
+    "size": 1063376
+   },
+   "SharedFrameworks/RealityKitAdditions.framework/Versions/A/RealityKitAdditions": {
+    "sha256": "47578c0bf38ce72fa778f0539708b0717e59f3203510e5e0dd991508c11405c5",
+    "size": 143952
+   },
+   "SharedFrameworks/RealityKitAdditions.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.RealityKitAdditions",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "1",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "d7cc3ba67c101479d692aacc27372ca412d4e046f20e5336f73853ec8fc1d270"
+   },
+   "SharedFrameworks/RealityToolKit.framework/Versions/A/RealityToolKit": {
+    "sha256": "f15a6cd46457a94edeca4df6362b173aa57d6b9085a42ca1905992090daaa154",
+    "size": 2369104
+   },
+   "SharedFrameworks/RealityToolKit.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.RealityToolKit",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "1",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "b3da594011ca8a9e864cfcbd6cd22154428a9c4d341d12ced0ca341ff0d4b84e"
+   }
+  },
+  "signing": {
+   "Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/codesign_allocate": {
+    "sha256": "b55e2aaa0b588c1b8198642c1ecf49cc5b62af1df8eef232b119b04e13ebeecd",
+    "size": 194368
+   },
+   "Developer/usr/bin/notarytool": {
+    "sha256": "db77a262afd22f4fac29fa5322425806dc2d73fc0934e63038da81a452b2b505",
+    "size": 8884208
+   },
+   "Developer/usr/bin/stapler": {
+    "sha256": "8ae6781a8e7c0e5671298db4add76bccc84bdfe09f70351935b782f0b8805d14",
+    "size": 131024
+   },
+   "Developer/usr/bin/xarsigner": {
+    "sha256": "e8798e7a2eeb22fdd27af71b1e899b6746dc77690c064d8a7ca55e0eb64e54fb",
+    "size": 89488
+   },
+   "Developer/usr/bin/xcsigningtool": {
+    "sha256": "ec4658a1bc7105b106ebb8002b8dc598827248a6f2b2c7063c466396eda0d685",
+    "size": 198688
+   }
+  },
+  "swift-build": {
+   "Developer/usr/bin/xcodebuild": {
+    "sha256": "252ff0f0d9fd7f48cd146d5c68fb8da9bfb6210c4e79b2d9eea9bb8a20247723",
+    "size": 100736
+   },
+   "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/IDEXCBuildSupportCore": {
+    "sha256": "e373a6aaaff6e8985907e355442e6561e3fafecbce85d519c16841d986d808fd",
+    "size": 2029632
+   },
+   "PlugIns/IDEXCBuildSupportCore.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDEXCBuildSupportCore",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25047",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "c2f5c3496576946abf1a3a3d9fab5bab7ad0fb01247c18c822b2a63f6ce3daf4"
+   },
+   "SharedFrameworks/SwiftBuild.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.SwiftBuild",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25000.0.222",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "175a4f54c762658572a7b3cdb7c3046f9510bf8dec0e144220edb1c7e4050672"
+   },
+   "SharedFrameworks/SwiftBuild.framework/Versions/A/SwiftBuild": {
+    "sha256": "bdbf4cfc5a24837e08f9a7501c0cff715a8d02b5d9d84267ace0df51fee6bd95",
+    "size": 3395472
+   },
+   "SharedFrameworks/SwiftPM.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.IDE.SwiftPM",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25123",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "49dcd3e02be62766e25b780ba1d91049b45dcc5f16c329e93e70e40d08a698be"
+   },
+   "SharedFrameworks/SwiftPM.framework/Versions/A/SwiftPM": {
+    "sha256": "9eae40999e598d20bb25e7d84f9ff5ae11ce47efb9c0b59a3d2ee9c59c0ca843",
+    "size": 29400288
+   },
+   "SharedFrameworks/XCBuild.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.dt.XCBuild",
+     "CFBundleShortVersionString": "16.0",
+     "CFBundleVersion": "25000.0.222",
+     "DTXcodeBuild": "27A264"
+    },
+    "sha256": "70bec5348b40602fafe717a95ee7168dfecf86a4ee8ebbaf534a5194490467e0"
+   },
+   "SharedFrameworks/XCBuild.framework/Versions/A/XCBuild": {
+    "sha256": "98589542cabe4011cf3e0e2a4ec417bbb1258f28dac135e6e4d49c292317a937",
+    "size": 52544
+   }
+  },
+  "xcode": {
+   "version.plist": {
+    "fields": {
+     "CFBundleShortVersionString": "27.0",
+     "CFBundleVersion": "25183.107.5",
+     "ProductBuildVersion": "27A266a",
+     "SourceVersion": "25183107005000000"
+    },
+    "sha256": "99aa0f4ffa738d03c9d86b273745d4a3945c7cdc7462221033fb807463d895e9"
+   }
+  },
+  "xcstringstool": {
+   "Developer/usr/bin/xcstringstool": {
+    "sha256": "e40647c79a51543167dc6ab6f9d6cd685dacf043dc462f0d49f7f2f5256e7d13",
+    "size": 800880
+   },
+   "SharedFrameworks/XCStringsParser.framework/Versions/A/Resources/Info.plist": {
+    "fields": {
+     "CFBundleIdentifier": "com.apple.xcstringsParser",
+     "CFBundleShortVersionString": "1.0",
+     "CFBundleVersion": "105",
+     "DTXcodeBuild": "27A252"
+    },
+    "sha256": "ac2580e6f44882a5c52de00256f512a357b6db717d42fa400f55ab05201ffad6"
+   },
+   "SharedFrameworks/XCStringsParser.framework/Versions/A/XCStringsParser": {
+    "sha256": "494b0c3888e53560f1ddde77cdea0f0dcd4d69b7e2cd5ea4618d35b8ca2b9e26",
+    "size": 2558864
+   }
+  }
+ }
+}

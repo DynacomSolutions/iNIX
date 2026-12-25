@@ -1,0 +1,432 @@
+# 10.INIX-715: mtlhost refusals at 6896e8bf, grouped by reason (count), then the box's material functions
+     55 call prefixPrimary_4xf.MTL_VISIBLE_FN_REF
+     30 stitchable result void
+     24 argument kind air.barycentric_coord
+     18 indirect call %N
+     18 fragment output air.sample_mask under a function constant
+     12 argument kind air.imageblock
+      9 call air.sample_depth_2d_array.f32
+      9 argument kind air.imageblock_data
+      8 stitchable result %"struct.re::DeformerVertexData.1315"
+      8 render_target read of an attachment other than 0
+      8 read of a cube texture
+      7 expected ',', got '<'
+      6 stitchable result ptr addrspace(2)
+      6 stitchable result ptr addrspace(1)
+      6 spirv-val: error: line N: [VUID-StandaloneSpirv-Flat-04744] Fragment OpEntryPoint operand 7 with Input interfaces wit
+      6 spirv-val: error: line N: Expected input to have the same dimension as Result Type: FConvert |   %N = OpFConvert %ha
+      6 expected ',', got 'zeroinitializer'
+      6 expected ',', got '0.000000e+00'
+      6 constexpr sampler state 0x7bff0000081449: address, filter or mip field not measured yet
+      6 call air.unpack.snorm4x8.v4f32
+      6 call air.sample_depth_2d.f32
+      6 call air.quad_shuffle_down.v4f32
+      6 call air.map_screen_to_physical_coordinates.v2f32.p2i8.i32
+      6 call air.get_num_samples.i32
+      5 fragment output air.stencil
+      4 write of a cube texture
+      4 stitchable result %"struct.re::StitchedDeformerVertexData"
+      4 render target index from a function constant expression
+      4 load through a pointer of unknown kind (('local', 'inl0x1_144'))
+      4 gather with a coord::pixel sampler
+      4 call air.read_depth_2d_array.f32
+      4 call air.is_uniform.i16
+      4 call air.calculate_clamped_lod_texture_2d
+      3 expected ',', got 'undef'
+      3 call air.get_num_samples_texture_2d_ms
+      2 unsupported constant 'getelementptr'
+      2 stitchable result %"struct.re::StitchedDeformerDeviceArguments"
+      2 stitchable result %"struct.re::StitchedDeformerConstantArguments"
+      2 stitchable function re::vertexfetch::fetchFromUShort not found
+      2 stitchable function re::vertexfetch::fetchFromUShortNorm not found
+      2 stitchable function re::vertexfetch::fetchFromUShort4 not found
+      2 stitchable function re::vertexfetch::fetchFromUShort4Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUShort3 not found
+      2 stitchable function re::vertexfetch::fetchFromUShort3Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUShort2 not found
+      2 stitchable function re::vertexfetch::fetchFromUShort2Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUInt not found
+      2 stitchable function re::vertexfetch::fetchFromUInt4 not found
+      2 stitchable function re::vertexfetch::fetchFromUInt3 not found
+      2 stitchable function re::vertexfetch::fetchFromUInt2 not found
+      2 stitchable function re::vertexfetch::fetchFromUInt1010102Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUChar not found
+      2 stitchable function re::vertexfetch::fetchFromUCharNorm not found
+      2 stitchable function re::vertexfetch::fetchFromUChar4 not found
+      2 stitchable function re::vertexfetch::fetchFromUChar4Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUChar4Norm_BGRA not found
+      2 stitchable function re::vertexfetch::fetchFromUChar3 not found
+      2 stitchable function re::vertexfetch::fetchFromUChar3Norm not found
+      2 stitchable function re::vertexfetch::fetchFromUChar2 not found
+      2 stitchable function re::vertexfetch::fetchFromUChar2Norm not found
+      2 stitchable function re::vertexfetch::fetchFromShort not found
+      2 stitchable function re::vertexfetch::fetchFromShortNorm not found
+      2 stitchable function re::vertexfetch::fetchFromShort4 not found
+      2 stitchable function re::vertexfetch::fetchFromShort4Norm not found
+      2 stitchable function re::vertexfetch::fetchFromShort3 not found
+      2 stitchable function re::vertexfetch::fetchFromShort3Norm not found
+      2 stitchable function re::vertexfetch::fetchFromShort2 not found
+      2 stitchable function re::vertexfetch::fetchFromShort2Norm not found
+      2 stitchable function re::vertexfetch::fetchFromInvalid not found
+      2 stitchable function re::vertexfetch::fetchFromInt not found
+      2 stitchable function re::vertexfetch::fetchFromInt4 not found
+      2 stitchable function re::vertexfetch::fetchFromInt3 not found
+      2 stitchable function re::vertexfetch::fetchFromInt2 not found
+      2 stitchable function re::vertexfetch::fetchFromInt1010102Norm not found
+      2 stitchable function re::vertexfetch::fetchFromHalf not found
+      2 stitchable function re::vertexfetch::fetchFromHalf4 not found
+      2 stitchable function re::vertexfetch::fetchFromHalf3 not found
+      2 stitchable function re::vertexfetch::fetchFromHalf2 not found
+      2 stitchable function re::vertexfetch::fetchFromFloatRGB9E5 not found
+      2 stitchable function re::vertexfetch::fetchFromFloatRG11B10 not found
+      2 stitchable function re::vertexfetch::fetchFromFloat not found
+      2 stitchable function re::vertexfetch::fetchFromFloat4 not found
+      2 stitchable function re::vertexfetch::fetchFromFloat3 not found
+      2 stitchable function re::vertexfetch::fetchFromFloat2 not found
+      2 stitchable function re::vertexfetch::fetchFromChar not found
+      2 stitchable function re::vertexfetch::fetchFromCharNorm not found
+      2 stitchable function re::vertexfetch::fetchFromChar4 not found
+      2 stitchable function re::vertexfetch::fetchFromChar4Norm not found
+      2 stitchable function re::vertexfetch::fetchFromChar3 not found
+      2 stitchable function re::vertexfetch::fetchFromChar3Norm not found
+      2 stitchable function re::vertexfetch::fetchFromChar2 not found
+      2 stitchable function re::vertexfetch::fetchFromChar2Norm not found
+      2 stitchable function realitykit::uisurface_private::api::world_to_view not found
+      2 stitchable function realitykit::uisurface_private::api::world_position not found
+      2 stitchable function realitykit::uisurface_private::api::view_to_projection not found
+      2 stitchable function realitykit::uisurface_private::api::view_direction not found
+      2 stitchable function realitykit::uisurface_private::api::uv1 not found
+      2 stitchable function realitykit::uisurface_private::api::uv0 not found
+      2 stitchable function realitykit::uisurface_private::api::ui_texture_color not found
+      2 stitchable function realitykit::uisurface_private::api::time not found
+      2 stitchable function realitykit::uisurface_private::api::set_base_color not found
+      2 stitchable function realitykit::uisurface_private::api::screen_position not found
+      2 stitchable function realitykit::uisurface_private::api::projection_to_view not found
+      2 stitchable function realitykit::uisurface_private::api::model_to_world not found
+      2 stitchable function realitykit::uisurface_private::api::model_to_view not found
+      2 stitchable function realitykit::uisurface_private::api::hover_time_since_gaze_start not found
+      2 stitchable function realitykit::uisurface_private::api::hover_position not found
+      2 stitchable function realitykit::uisurface_private::api::hover_intensity not found
+      2 stitchable function realitykit::uisurface_private::api::hover_gaze_active not found
+      2 stitchable function realitykit::uisurface_private::api::geometry_normal not found
+      2 stitchable function realitykit::uisurface_private::api::crws_reference_position not found
+      2 stitchable function realitykit::uisurface_private::api::crws_position not found
+      2 stitchable function realitykit::uisurface_private::api::crws_camera_position not found
+      2 stitchable function realitykit::uisurface_private::api::camera_view_index not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::vertex_id not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv1_transform not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv1_offset not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv1 not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv0_transform not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv0_offset not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::uv0 not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::time not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::set_uv1 not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::set_uv0 not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::set_model_position_offset not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::position not found
+      2 stitchable function realitykit::ui_geometry_modifier_private::api::model_position_offset not found
+      2 stitchable function realitykit::texture_private::api::rmas not found
+      2 stitchable function realitykit::texture_private::api::custom_at not found
+      2 stitchable function realitykit::texture::api::specular not found
+      2 stitchable function realitykit::texture::api::roughness not found
+      2 stitchable function realitykit::texture::api::opacity not found
+      2 stitchable function realitykit::texture::api::normal not found
+      2 stitchable function realitykit::texture::api::metallic not found
+      2 stitchable function realitykit::texture::api::emissive_color not found
+      2 stitchable function realitykit::texture::api::custom not found
+      2 stitchable function realitykit::texture::api::clearcoat_roughness not found
+      2 stitchable function realitykit::texture::api::clearcoat not found
+      2 stitchable function realitykit::texture::api::clearcoat_normal not found
+      2 stitchable function realitykit::texture::api::base_color not found
+      2 stitchable function realitykit::texture::api::ambient_occlusion not found
+      2 stitchable function realitykit::surface_private::api::world_to_plane_uvs_transform_matrix not found
+      2 stitchable function realitykit::surface_private::api::world_to_model not found
+      2 stitchable function realitykit::surface_private::api::world_to_model_normal not found
+      2 stitchable function realitykit::surface_private::api::world_to_anchor not found
+      2 stitchable function realitykit::surface_private::api::world_to_anchor_normal not found
+      2 stitchable function realitykit::surface_private::api::visual_depth_texture_size not found
+      2 stitchable function realitykit::surface_private::api::view_vector not found
+      2 stitchable function realitykit::surface_private::api::video_transition_alpha not found
+      2 stitchable function realitykit::surface_private::api::video_pfrm_mask_size not found
+      2 stitchable function realitykit::surface_private::api::video_pfrm_mask_offset not found
+      2 stitchable function realitykit::surface_private::api::video_docking_region_width not found
+      2 stitchable function realitykit::surface_private::api::video_docking_region_height not found
+      2 stitchable function realitykit::surface_private::api::video_display_size not found
+      2 stitchable function realitykit::surface_private::api::video_content_plane_width not found
+      2 stitchable function realitykit::surface_private::api::video_content_plane_height not found
+      2 stitchable function realitykit::surface_private::api::video_brightness_scale not found
+      2 stitchable function realitykit::surface_private::api::video_average_color not found
+      2 stitchable function realitykit::surface_private::api::uv_index_map not found
+      2 stitchable function realitykit::surface_private::api::ui_color_match_matrix not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_int_0 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_half4_1 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_half4_0 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_half2_2 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_half2_1 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_half2_0 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_float4_0 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_float2_1 not found
+      2 stitchable function realitykit::surface_private::api::tungsten_attribute_float2_0 not found
+      2 stitchable function realitykit::surface_private::api::transform_video_uvs not found
+      2 stitchable function realitykit::surface_private::api::transform_video_uvs_for_viewport not found
+      2 stitchable function realitykit::surface_private::api::set_sample_mask not found
+      2 stitchable function realitykit::surface_private::api::set_force_portal_crossing not found
+      2 stitchable function realitykit::surface_private::api::set_dithering_opacity not found
+      2 stitchable function realitykit::surface_private::api::screen_uv not found
+      2 stitchable function realitykit::surface_private::api::sample_video_frame not found
+      2 stitchable function realitykit::surface_private::api::sample_video_frame_for_viewport not found
+      2 stitchable function realitykit::surface_private::api::sample_passthrough_blur_screenspace not found
+      2 stitchable function realitykit::surface_private::api::sample_mask not found
+      2 stitchable function realitykit::surface_private::api::sample_linearized_depth_from_visual_depth_texture not found
+      2 stitchable function realitykit::surface_private::api::sample_light_spill_with_bias not found
+      2 stitchable function realitykit::surface_private::api::sample_light_spill not found
+      2 stitchable function realitykit::surface_private::api::sample_light_spill_at_level not found
+      2 stitchable function realitykit::surface_private::api::sample_inverse_sqrt_variance_from_visual_depth_texture not found
+      2 stitchable function realitykit::surface_private::api::sample_blur_screenspace not found
+      2 stitchable function realitykit::surface_private::api::portal_crossing_space_position not found
+      2 stitchable function realitykit::surface_private::api::point_coord not found
+      2 stitchable function realitykit::surface_private::api::normal_to_world not found
+      2 stitchable function realitykit::surface_private::api::light_spill_texture_size not found
+      2 stitchable function realitykit::surface_private::api::light_spill_num_mip_levels not found
+      2 stitchable function realitykit::surface_private::api::is_visual_depth_texture_available not found
+      2 stitchable function realitykit::surface_private::api::is_lightspill_enabled not found
+      2 stitchable function realitykit::surface_private::api::is_front_facing not found
+      2 stitchable function realitykit::surface_private::api::instance_id not found
+      2 stitchable function realitykit::surface_private::api::force_portal_crossing not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_ushort_1 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_ushort_0 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half4_3 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half4_2 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half4_1 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half4_0 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half_3 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half_2 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half2_1 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half2_0 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half_1 not found
+      2 stitchable function realitykit::surface_private::api::custom_attribute_half_0 not found
+      2 stitchable function realitykit::surface_private::api::crws_reference_position not found
+      2 stitchable function realitykit::surface_private::api::crws_position not found
+      2 stitchable function realitykit::surface_private::api::crws_camera_position not found
+      2 stitchable function realitykit::surface_private::api::camera_view_index not found
+      2 stitchable function realitykit::surface_private::api::calculate_environment_radiance_for_surface not found
+      2 stitchable function realitykit::surface_private::api::barycentric_coordinates not found
+      2 stitchable function realitykit::surface_private::api::anchor_to_world not found
+      2 stitchable function realitykit::surface_private::api::anchor_to_world_normal not found
+      2 stitchable function realitykit::surface::api::world_to_view not found
+      2 stitchable function realitykit::surface::api::world_position not found
+      2 stitchable function realitykit::surface::api::view_to_projection not found
+      2 stitchable function realitykit::surface::api::view_direction not found
+      2 stitchable function realitykit::surface::api::uv7 not found
+      2 stitchable function realitykit::surface::api::uv6 not found
+      2 stitchable function realitykit::surface::api::uv5 not found
+      2 stitchable function realitykit::surface::api::uv4 not found
+      2 stitchable function realitykit::surface::api::uv3 not found
+      2 stitchable function realitykit::surface::api::uv2 not found
+      2 stitchable function realitykit::surface::api::uv1 not found
+      2 stitchable function realitykit::surface::api::uv0 not found
+      2 stitchable function realitykit::surface::api::time_since_hover_start not found
+      2 stitchable function realitykit::surface::api::time not found
+      2 stitchable function realitykit::surface::api::textures not found
+      2 stitchable function realitykit::surface::api::tangent_space_normal not found
+      2 stitchable function realitykit::surface::api::specular not found
+      2 stitchable function realitykit::surface::api::set_tangent_space_normal not found
+      2 stitchable function realitykit::surface::api::set_specular not found
+      2 stitchable function realitykit::surface::api::set_roughness not found
+      2 stitchable function realitykit::surface::api::set_opacity not found
+      2 stitchable function realitykit::surface::api::set_metallic not found
+      2 stitchable function realitykit::surface::api::set_emissive_color not found
+      2 stitchable function realitykit::surface::api::set_clearcoat_roughness not found
+      2 stitchable function realitykit::surface::api::set_clearcoat not found
+      2 stitchable function realitykit::surface::api::set_clearcoat_normal not found
+      2 stitchable function realitykit::surface::api::set_base_color not found
+      2 stitchable function realitykit::surface::api::set_ambient_occlusion not found
+      2 stitchable function realitykit::surface::api::screen_position not found
+      2 stitchable function realitykit::surface::api::roughness not found
+      2 stitchable function realitykit::surface::api::projection_to_view not found
+      2 stitchable function realitykit::surface::api::opacity not found
+      2 stitchable function realitykit::surface::api::model_to_world not found
+      2 stitchable function realitykit::surface::api::model_to_view not found
+      2 stitchable function realitykit::surface::api::model_position not found
+      2 stitchable function realitykit::surface::api::metallic not found
+      2 stitchable function realitykit::surface::api::material_constants not found
+      2 stitchable function realitykit::surface::api::is_active not found
+      2 stitchable function realitykit::surface::api::instance_id not found
+      2 stitchable function realitykit::surface::api::hover_state not found
+      2 stitchable function realitykit::surface::api::hover_position not found
+      2 stitchable function realitykit::surface::api::hover_intensity not found
+      2 stitchable function realitykit::surface::api::geometry_tangent not found
+      2 stitchable function realitykit::surface::api::geometry_normal not found
+      2 stitchable function realitykit::surface::api::geometry_bitangent not found
+      2 stitchable function realitykit::surface::api::environment_radiance not found
+      2 stitchable function realitykit::surface::api::emissive_color not found
+      2 stitchable function realitykit::surface::api::custom_parameter not found
+      2 stitchable function realitykit::surface::api::custom_attribute not found
+      2 stitchable function realitykit::surface::api::color not found
+      2 stitchable function realitykit::surface::api::clearcoat_roughness not found
+      2 stitchable function realitykit::surface::api::clearcoat not found
+      2 stitchable function realitykit::surface::api::clearcoat_normal not found
+      2 stitchable function realitykit::surface::api::base_color not found
+      2 stitchable function realitykit::surface::api::ambient_occlusion not found
+      2 stitchable function realitykit::material_private::api::emissive_scale_rgba not found
+      2 stitchable function realitykit::material_private::api::emissive_scale not found
+      2 stitchable function realitykit::material::api::specular_scale not found
+      2 stitchable function realitykit::material::api::roughness_scale not found
+      2 stitchable function realitykit::material::api::opacity_threshold not found
+      2 stitchable function realitykit::material::api::opacity_scale not found
+      2 stitchable function realitykit::material::api::metallic_scale not found
+      2 stitchable function realitykit::material::api::emissive_color not found
+      2 stitchable function realitykit::material::api::clearcoat_scale not found
+      2 stitchable function realitykit::material::api::clearcoat_roughness_scale not found
+      2 stitchable function realitykit::material::api::base_color_tint not found
+      2 stitchable function realitykit::geometry_modifier_private::api::world_to_model_normal not found
+      2 stitchable function realitykit::geometry_modifier_private::api::world_to_anchor not found
+      2 stitchable function realitykit::geometry_modifier_private::api::world_to_anchor_normal not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_int_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_half4_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_half4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_half2_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_half2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_half2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_float4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_float2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::tungsten_attribute_float2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::transform_video_uvs not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_int_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_half4_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_half4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_half2_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_half2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_half2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_float4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_float2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_tungsten_attribute_float2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_point_size not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_ndc_position not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_ushort_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_ushort_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half4_3 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half4_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half4_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_3 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::set_custom_attribute_half_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::point_size not found
+      2 stitchable function realitykit::geometry_modifier_private::api::model_to_cr_world not found
+      2 stitchable function realitykit::geometry_modifier_private::api::instance_id not found
+      2 stitchable function realitykit::geometry_modifier_private::api::get_ndc_position not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_ushort_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_ushort_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half4_3 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half4_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half4_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half4_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_3 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_2 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half2_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half2_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_1 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::custom_attribute_half_0 not found
+      2 stitchable function realitykit::geometry_modifier_private::api::crws_reference_position not found
+      2 stitchable function realitykit::geometry_modifier_private::api::crws_camera_position not found
+      2 stitchable function realitykit::geometry_modifier_private::api::camera_view_index not found
+      2 stitchable function realitykit::geometry_modifier_private::api::anchor_to_world not found
+      2 stitchable function realitykit::geometry_modifier_private::api::anchor_to_world_normal not found
+      2 stitchable function realitykit::geometry_modifier::api::world_to_model not found
+      2 stitchable function realitykit::geometry_modifier::api::view_to_projection not found
+      2 stitchable function realitykit::geometry_modifier::api::vertex_id not found
+      2 stitchable function realitykit::geometry_modifier::api::uv7 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv6 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv5 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv4 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv3 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv2 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv1_transform not found
+      2 stitchable function realitykit::geometry_modifier::api::uv1_offset not found
+      2 stitchable function realitykit::geometry_modifier::api::uv1 not found
+      2 stitchable function realitykit::geometry_modifier::api::uv0_transform not found
+      2 stitchable function realitykit::geometry_modifier::api::uv0_offset not found
+      2 stitchable function realitykit::geometry_modifier::api::uv0 not found
+      2 stitchable function realitykit::geometry_modifier::api::time_since_hover_start not found
+      2 stitchable function realitykit::geometry_modifier::api::time not found
+      2 stitchable function realitykit::geometry_modifier::api::textures not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv7 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv6 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv5 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv4 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv3 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv2 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv1 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_uv0 not found
+      2 stitchable function realitykit::geometry_modifier::api::set_normal not found
+      2 stitchable function realitykit::geometry_modifier::api::set_model_position_offset not found
+      2 stitchable function realitykit::geometry_modifier::api::set_custom_attribute not found
+      2 stitchable function realitykit::geometry_modifier::api::set_color not found
+      2 stitchable function realitykit::geometry_modifier::api::set_bitangent not found
+      2 stitchable function realitykit::geometry_modifier::api::projection_to_view not found
+      2 stitchable function realitykit::geometry_modifier::api::position not found
+      2 stitchable function realitykit::geometry_modifier::api::normal_to_world not found
+      2 stitchable function realitykit::geometry_modifier::api::normal not found
+      2 stitchable function realitykit::geometry_modifier::api::model_to_world not found
+      2 stitchable function realitykit::geometry_modifier::api::model_to_view not found
+      2 stitchable function realitykit::geometry_modifier::api::model_position_offset not found
+      2 stitchable function realitykit::geometry_modifier::api::material_constants not found
+      2 stitchable function realitykit::geometry_modifier::api::is_active not found
+      2 stitchable function realitykit::geometry_modifier::api::instance_id not found
+      2 stitchable function realitykit::geometry_modifier::api::hover_state not found
+      2 stitchable function realitykit::geometry_modifier::api::hover_position not found
+      2 stitchable function realitykit::geometry_modifier::api::hover_intensity not found
+      2 stitchable function realitykit::geometry_modifier::api::custom_parameter not found
+      2 stitchable function realitykit::geometry_modifier::api::custom_attribute not found
+      2 stitchable function realitykit::geometry_modifier::api::color not found
+      2 stitchable function realitykit::geometry_modifier::api::bitangent not found
+      2 static initialiser _GLOBAL__sub_I_RectLightSpill.metal with control flow or arguments
+      2 spirv-val: error: line N: [VUID-StandaloneSpirv-OpEntryPoint-08722] Entry-point has conflicting output location assignm
+      2 spirv-val: error: line N: Condition operand for OpBranchConditional must be of boolean type |   OpBranchConditional %
+      2 pointer inl0x8_12 mixes {'global', 'addr64'}
+      2 pointer inl0x17_12 mixes {'global', 'addr64'}
+      2 pointer inl0x16_12 mixes {'global', 'addr64'}
+      2 pointer 329 mixes {'global', 'addr64'}
+      2 load through a pointer of unknown kind (('local', 'inl0x1_29'))
+      2 global @__air_sampler_state.1
+      2 fragment output air.sample_mask
+      2 expected ',', got 'splat'
+      2 expected ',', got 'f0x00800000'
+      2 constexpr sampler state 0x7bff0000089449: address, filter or mip field not measured yet
+      2 constexpr sampler state 0x7bff0000030a00:0x0 has fields not measured yet
+      2 call stitchedDeformerFunctionTier2.MTL_VISIBLE_FN_REF
+      2 call stitchedDeformerFunctionTier1.MTL_VISIBLE_FN_REF
+      2 call stitchedDeformerFunctionTier0.MTL_VISIBLE_FN_REF
+      2 call geometryModifierUIWithCustomParams.MTL_VISIBLE_FN_REF
+      2 call air.simd_ballot.i64
+      2 call air.quad_broadcast.v3f32
+      2 call air.quad_active_threads_mask
+      2 call air.gather_depth_2d.v4f32
+      2 argument kind air.thread_index_in_quadgroup
+      2 argument kind air.patch_input
+      2 air.dfdx.v2f32 outside a fragment function
+      1 mtlhost: library 4: 51 functions, 27 translated, 24 refused
+      1 mtlhost: library 3: 834 functions, 349 translated, 485 refused
+      1 mtlhost: library 2: 1837 functions, 1753 translated, 84 refused
+      1 mtlhost: library 1: 834 functions, 349 translated, 485 refused
+      1 call color_conversion.MTL_VISIBLE_FN_REF
+      1 call air.simd_is_first
+      1 call air.quad_shuffle_down.u.i32
+      1 call air.is_uniform.i8
+      1 call air.fence_texture_2d
+# box material functions
+mtlhost: library 1 refused vsRealityPbr: indirect call %19
+mtlhost: library 1 refused fsRealityPbr: pointer 329 mixes {'global', 'addr64'}
+mtlhost: library 1 refused surfaceShader_UnlitMaterial: stitchable result void
+mtlhost: library 1 refused vsUnlit: indirect call %19
+mtlhost: library 1 refused fsUnlit: argument kind air.thread_index_in_quadgroup
+mtlhost: library 3 refused vsRealityPbr: indirect call %19
+mtlhost: library 3 refused fsRealityPbr: pointer 329 mixes {'global', 'addr64'}
+mtlhost: library 3 refused surfaceShader_UnlitMaterial: stitchable result void
+mtlhost: library 3 refused vsUnlit: indirect call %19
+mtlhost: library 3 refused fsUnlit: argument kind air.thread_index_in_quadgroup

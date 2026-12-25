@@ -1,0 +1,6196 @@
+{
+ "passes": {
+  "plain": {
+   "runs": [
+    "P-A",
+    "P-B"
+   ],
+   "summary": {
+    "identical": 46,
+    "differs": 45,
+    "path-only": 39
+   },
+   "files": [
+    {
+     "file": "go-cli/inix",
+     "result": "identical",
+     "sha256": "ec4af95a1ac790dc6aaec48ed76ba5e7a78f7a751cf3e7457d3128d753960d3d"
+    },
+    {
+     "file": "mac-arm64/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 33792,
+     "length_b": 33792,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "mac-arm64/c.o",
+     "result": "identical",
+     "sha256": "60cc8f7aca3f9e98cc2bf14d9db1d79e68c423904bbce6f154cad26487b3a3ac"
+    },
+    {
+     "file": "mac-arm64/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 51040,
+     "length_b": 51040,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "mac-arm64/objc.o",
+     "result": "identical",
+     "sha256": "599560ec389cf4c78df75db776358114425021d9e5fed685423a52eb3ebc4db1"
+    },
+    {
+     "file": "mac-arm64/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 54160,
+     "length_b": 54160,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "mac-arm64/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12144,
+     "length_b": 12152,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 22,
+      "LC_SYMTAB": 2,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 232,
+      ",__debug_names": 222,
+      ",__compact_unwind": 52,
+      ",__debug_line": 249,
+      ",__debug_line_str": 577,
+      "(unmapped)": 176,
+      "symbol table (nlist)": 564,
+      "string table": 1872
+     }
+    },
+    {
+     "file": "mac-x86_64/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12888,
+     "length_b": 12888,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "mac-x86_64/c.o",
+     "result": "identical",
+     "sha256": "821c31340c266fc8903bdd878c154fa9baf3d96aa37badd01e34c58a6c481d27"
+    },
+    {
+     "file": "mac-x86_64/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 17728,
+     "length_b": 17728,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "mac-x86_64/objc.o",
+     "result": "identical",
+     "sha256": "f5128d810fed78a265dec1c6fe951da5ef06d42af0ae7842ff0b48b25cbb70e4"
+    },
+    {
+     "file": "mac-x86_64/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 20824,
+     "length_b": 20824,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "mac-x86_64/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 11744,
+     "length_b": 11744,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 3,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 232
+     }
+    },
+    {
+     "file": "macro-fixture-ios/FixtureApp",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 367048,
+     "length_b": 367048,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "macro-fixture-ios/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "macro-fixture-mac/FixtureApp",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 324624,
+     "length_b": 324624,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 96
+     }
+    },
+    {
+     "file": "macro-fixture-mac/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ObjectDump",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 1366080,
+     "length_b": 1366080,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ar",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 39008,
+     "length_b": 39008,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-as",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 36968,
+     "length_b": 36968,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-bitcode_strip",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 202904,
+     "length_b": 202904,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-check_dylib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155560,
+     "length_b": 155560,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-checksyms",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 159848,
+     "length_b": 159848,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-cmpdylib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155568,
+     "length_b": 155568,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-codesign_allocate",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 194232,
+     "length_b": 194232,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ctf_insert",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 189824,
+     "length_b": 189824,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-dyldinfo",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 316992,
+     "length_b": 316992,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-inout",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 185336,
+     "length_b": 185336,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-install_name_tool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 194168,
+     "length_b": 194168,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ld",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 4700688,
+     "length_b": 4700688,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-libtool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 204688,
+     "length_b": 204688,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-lipo",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 98384,
+     "length_b": 98384,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-machocheck",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 178848,
+     "length_b": 178848,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-makerelocs",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 160344,
+     "length_b": 160344,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtoc",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 191800,
+     "length_b": 191800,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtor",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 177272,
+     "length_b": 177272,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nm",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 178392,
+     "length_b": 178392,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nmedit",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 216648,
+     "length_b": 216648,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-otool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 1002520,
+     "length_b": 1002520,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-pagestuff",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 168624,
+     "length_b": 168624,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ranlib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 200272,
+     "length_b": 200272,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-redo_prebinding",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 278168,
+     "length_b": 278168,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_addr_table",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 190448,
+     "length_b": 190448,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_hack",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 177096,
+     "length_b": 177096,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-segedit",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 65752,
+     "length_b": 65752,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-size",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155336,
+     "length_b": 155336,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strings",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155680,
+     "length_b": 155680,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strip",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 230328,
+     "length_b": 230328,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-unwinddump",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 59976,
+     "length_b": 59976,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-vtool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 87568,
+     "length_b": 87568,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-wrapper",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 192264,
+     "length_b": 192264,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/osxcross-cmake",
+     "result": "identical",
+     "sha256": "536dfb471170137e01d2f3bc3be84ba604772abc79fcb20f526e204551ed44b1"
+    },
+    {
+     "file": "osxcross-build/osxcross-macports",
+     "result": "identical",
+     "sha256": "a821503111ec7d58bf204b1be6fe4fed7044553f00239f8fd93355a07a6c8f9e"
+    },
+    {
+     "file": "osxcross-build/xar",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 72784,
+     "length_b": 72784,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-cc-aarch64/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 33806,
+     "length_b": 33806,
+     "differing_bytes_by_region": {
+      "symbol table (nlist)": 2,
+      "code signature": 32
+     }
+    },
+    {
+     "file": "osxcross-cc-aarch64/c.o",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 2848,
+     "length_b": 2848,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 50721,
+     "length_b": 50721,
+     "differing_bytes_by_region": {
+      "symbol table (nlist)": 1,
+      "code signature": 32
+     }
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc.o",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 4040,
+     "length_b": 4040,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-cc-x86_64/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12944,
+     "length_b": 12944,
+     "differing_bytes_by_region": {
+      "symbol table (nlist)": 1
+     }
+    },
+    {
+     "file": "osxcross-cc-x86_64/c.o",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 2880,
+     "length_b": 2880,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 13344,
+     "length_b": 13344,
+     "differing_bytes_by_region": {
+      "symbol table (nlist)": 1
+     }
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc.o",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 3792,
+     "length_b": 3792,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "plugin-host/AppleMacrosPlugin",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 47918008,
+     "length_b": 47918008,
+     "differing_bytes_by_region": {
+      ".note.gnu.build-id": 20,
+      ".swift_modhash": 3872,
+      ".debug_info": 3048,
+      ".debug_str": 13
+     }
+    },
+    {
+     "file": "spm-sample-ios-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1956160,
+     "length_b": 1956160,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-mac-release/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1220976,
+     "length_b": 1220976,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 224
+     }
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-sim-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1955584,
+     "length_b": 1955584,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 224
+     }
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "swb-sample-ios-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1941016,
+     "length_b": 1941016,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 684,
+     "length_b": 684,
+     "differing_bytes_by_region": {
+      "(unmapped)": 599
+     }
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "tvos-sim/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 33792,
+     "length_b": 33792,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "tvos-sim/c.o",
+     "result": "identical",
+     "sha256": "bc7adfdd0ba2180cc0c41225388b1758b86785ac7a57d8871fe710b3b7b0fb03"
+    },
+    {
+     "file": "tvos-sim/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 51040,
+     "length_b": 51040,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "tvos-sim/objc.o",
+     "result": "identical",
+     "sha256": "46168475bd93fa4291eba5d533e33b97ab30a5fa67a1936a5d1a7c244a904675"
+    },
+    {
+     "file": "tvos-sim/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 54000,
+     "length_b": 54000,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "tvos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12096,
+     "length_b": 12096,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 36
+     }
+    },
+    {
+     "file": "tvos/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 49744,
+     "length_b": 49744,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "tvos/c.o",
+     "result": "identical",
+     "sha256": "3c845d9663fe69d9c0a2bf00d506f537edfb71c3f0466c01f17aec7a063c2671"
+    },
+    {
+     "file": "tvos/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 66872,
+     "length_b": 66872,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "tvos/objc.o",
+     "result": "identical",
+     "sha256": "eb92349e1ba133cbdf6893150a7eb4fa0ba07e1dff377b7969fd447c089cd5ab"
+    },
+    {
+     "file": "tvos/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 69808,
+     "length_b": 69808,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "tvos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 11920,
+     "length_b": 11920,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 38
+     }
+    },
+    {
+     "file": "visionos-sim/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 33792,
+     "length_b": 33792,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "visionos-sim/c.o",
+     "result": "identical",
+     "sha256": "0e33a4601b3fecbb895094dc5c56be75597fcbc83aa9f6691be38b88c21c65f5"
+    },
+    {
+     "file": "visionos-sim/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 51040,
+     "length_b": 51040,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "visionos-sim/objc.o",
+     "result": "identical",
+     "sha256": "55e5d21d4498fb6e0ee574ee7d1433f418d7030ac147a3a4e6d6d9427bf59fac"
+    },
+    {
+     "file": "visionos-sim/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 54016,
+     "length_b": 54016,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "visionos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12024,
+     "length_b": 12024,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 36
+     }
+    },
+    {
+     "file": "visionos/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 49752,
+     "length_b": 49752,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "visionos/c.o",
+     "result": "identical",
+     "sha256": "8666c2dc36f32f8319bc69e58370dcb6f96fa5d4d161b7b8897c4bf7cb6e43d4"
+    },
+    {
+     "file": "visionos/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 66872,
+     "length_b": 66872,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "visionos/objc.o",
+     "result": "identical",
+     "sha256": "c674d98d984d437807470ccf87eb1a3fec88950a764509e4133b2fe63bd15341"
+    },
+    {
+     "file": "visionos/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 69808,
+     "length_b": 69808,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "visionos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 11848,
+     "length_b": 11848,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 3,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 232
+     }
+    },
+    {
+     "file": "watchos-sim/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 33792,
+     "length_b": 33792,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "watchos-sim/c.o",
+     "result": "identical",
+     "sha256": "47fa0d958d3df6624f2a93246c060a88b5a31a5a74766750466c3b38c0f8bbae"
+    },
+    {
+     "file": "watchos-sim/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 51040,
+     "length_b": 51040,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "watchos-sim/objc.o",
+     "result": "identical",
+     "sha256": "8f466a924c33f5f88291b2c64f28307475bfc0a63277d8982622b5e67a274bc6"
+    },
+    {
+     "file": "watchos-sim/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 54016,
+     "length_b": 54016,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "watchos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12048,
+     "length_b": 12048,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 38
+     }
+    },
+    {
+     "file": "watchos/c",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 66064,
+     "length_b": 66064,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "watchos/c.o",
+     "result": "identical",
+     "sha256": "36e0ceaf9f203f330b0a6bc1c07aabdda9f6979a78df40c1af9ebb5e6ab84373"
+    },
+    {
+     "file": "watchos/objc",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 66764,
+     "length_b": 66764,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "watchos/objc.o",
+     "result": "identical",
+     "sha256": "4fd5a718e76831312ac1129b27322b528676a54bf1b1fb9d2465a83b08d4ae37"
+    },
+    {
+     "file": "watchos/swift",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 69756,
+     "length_b": 69756,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "watchos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 12440,
+     "length_b": 12440,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 36
+     }
+    },
+    {
+     "file": "xtool-ios/Hello.app/Hello",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 91064,
+     "length_b": 91064,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "xtool-ios/Hello.app/Info.plist",
+     "result": "identical",
+     "sha256": "62e0ab26071046cab8020eb9b10ecf4a017437a13b43e265ff3eeaec95989fb4"
+    }
+   ],
+   "scan": {
+    "P-A": {
+     "run": "P-A",
+     "exec_total": 11004,
+     "exec_distinct": 162,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 2,
+       "../../../../../bin/clang-tblgen": 34,
+       "../../../../bin/llvm-tblgen": 1,
+       "../../../bin/llvm-tblgen": 10,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/actool": 1,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 1,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 6,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 22,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 22,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-QMe1nV/cmTC_fb8cc": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_dc2cb": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_e57ab": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.3KCVwF/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.9tr4YE/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.C5xXcg/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.C7Szdl/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.IoNVyZ/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.JEUklS/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Jl7qdN/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.JucUal/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.LbhUY4/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.NVMlpy/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.SyFOdH/swift-syntax-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.W3e7cT/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.YDiqOS/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.ZcQKWc/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.eh1cqm/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.iyoMSI/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.ocvisx/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.xGXcPn/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.xNvIQa/sample-manifest": 1,
+       "$RUN/tmp/go-build3125276170/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 23,
+       "/usr/bin/awk": 11,
+       "/usr/bin/cmake": 1386,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 14,
+       "/usr/bin/gcc": 22,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 75,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 117,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 89,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 251,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 842,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/strip": 1,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 21,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 4,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 87,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 189,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 24,
+       "/bin/sh": 2224,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 49,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 389,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 46,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 10,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 8,
+       "/usr/bin/mkdir": 155,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 145,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 602,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1393,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 20,
+       "/usr/bin/touch": 5,
+       "/usr/bin/tr": 11,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 607,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 565,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 19,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 233,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 115
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 9,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 6,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 23,
+       "/usr/bin/awk": 11,
+       "/usr/bin/cmake": 1386,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 14,
+       "/usr/bin/gcc": 22,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 75,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 117,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 89,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 251,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 842,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/strip": 1,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 21,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 4,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 87,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 189,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 190,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 6
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 138,
+        "asm": 51,
+        "cgo": 5,
+        "gcc": 21,
+        "cc1": 21,
+        "as": 23,
+        "collect2": 4,
+        "ld": 3,
+        "link": 2
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 24,
+        "expr": 28,
+        "hostname": 6,
+        "ld.gold": 227,
+        "grep": 117,
+        "install": 89,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 11,
+        "diff": 4,
+        "make": 842,
+        "ar": 10,
+        "ranlib": 7,
+        "cmake": 1386,
+        "go": 1,
+        "compile": 51,
+        "asm": 36,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 3,
+        "ld": 5,
+        "nm": 4,
+        "getconf": 1,
+        "uniq": 1,
+        "dd": 40,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "strip": 1,
+        "llvm-config": 2,
+        "gawk": 14,
+        "gzip": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 142,
+      "/run/systemd/userdb/io.systemd.Machine": 11452,
+      "/run/systemd/userdb/io.systemd.DropIn": 11452,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11452,
+      "/run/uuidd/request": 33682,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2517730 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2517730 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2517730 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2519350 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2519350 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2519350 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2521332 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2521332 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2521332 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2523112 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2523112 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2523112 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2524689 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2524689 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2524689 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    },
+    "P-B": {
+     "run": "P-B",
+     "exec_total": 10955,
+     "exec_distinct": 165,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 2,
+       "../../../../../bin/clang-tblgen": 26,
+       "../../../bin/llvm-tblgen": 11,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/actool": 1,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 1,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 5,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 20,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 22,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-1DzaYg/cmTC_e0c54": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_09b91": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_5daa1": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.0rSBpI/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.27yNdK/swift-syntax-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.2mFQNd/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.39jvjm/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.48uomu/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.4IAXqf/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Cc14GC/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.DzKua1/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.FaYk1I/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.LMQ0Ws/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.OfWGP9/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.SBJkRN/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.SK92a7/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.arQfVA/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.eOHWT4/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.lDYOuJ/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.uEdJHD/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.udcSYZ/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.y7E5YH/localdep-manifest": 1,
+       "$RUN/tmp/go-build896330865/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 11,
+       "/usr/bin/as": 21,
+       "/usr/bin/awk": 10,
+       "/usr/bin/cmake": 1362,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 13,
+       "/usr/bin/gcc": 20,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 69,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 122,
+       "/usr/bin/gunzip": 1,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 82,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 253,
+       "/usr/bin/ldd": 1,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 849,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 4,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/wc": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 24,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 90,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 160,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 24,
+       "/bin/sh": 2215,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 48,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 390,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 45,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 10,
+       "/usr/bin/head": 1,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 9,
+       "/usr/bin/mkdir": 154,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 143,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 611,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1380,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 19,
+       "/usr/bin/tail": 1,
+       "/usr/bin/touch": 5,
+       "/usr/bin/tr": 13,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 623,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 572,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 19,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 236,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 113
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 11,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 5,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 11,
+       "/usr/bin/as": 21,
+       "/usr/bin/awk": 10,
+       "/usr/bin/cmake": 1362,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 13,
+       "/usr/bin/gcc": 20,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 69,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 122,
+       "/usr/bin/gunzip": 1,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 82,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 253,
+       "/usr/bin/ldd": 1,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 849,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 4,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/wc": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 24,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 90,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 160,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 190,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 3
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 6
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 112,
+        "asm": 56,
+        "cgo": 5,
+        "gcc": 19,
+        "cc1": 24,
+        "as": 21,
+        "collect2": 3,
+        "ld": 4,
+        "link": 2
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 22,
+        "expr": 28,
+        "hostname": 6,
+        "ld.gold": 229,
+        "grep": 122,
+        "install": 82,
+        "ldd": 1,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 10,
+        "diff": 4,
+        "make": 849,
+        "ar": 11,
+        "ranlib": 7,
+        "cmake": 1362,
+        "go": 1,
+        "compile": 48,
+        "asm": 34,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 4,
+        "ld": 4,
+        "nm": 5,
+        "getconf": 1,
+        "uniq": 1,
+        "dd": 40,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "llvm-config": 2,
+        "gawk": 13,
+        "gunzip": 1,
+        "gzip": 1,
+        "wc": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 142,
+      "/run/systemd/userdb/io.systemd.Machine": 11452,
+      "/run/systemd/userdb/io.systemd.DropIn": 11452,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11452,
+      "/run/uuidd/request": 33786,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2509119 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2509119 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2509119 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2510509 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2510509 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2510509 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2512480 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2512480 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2512480 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2513682 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2513682 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2513682 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2516449 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2516449 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2516449 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    }
+   },
+   "preflight": {
+    "uid": 1000,
+    "interfaces": [
+     "lo"
+    ],
+    "connect_v4": "ENETUNREACH",
+    "connect_v6": "ENETUNREACH",
+    "dns_via_host_unix_socket": "RESOLVED",
+    "isolated": true
+   },
+   "swiftpm_touched": 2,
+   "rc": {
+    "P-A": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      2
+     ],
+     "mac-arm64-swift": [
+      0,
+      62
+     ],
+     "mac-x86_64-c": [
+      0,
+      0
+     ],
+     "mac-x86_64-objc": [
+      0,
+      1
+     ],
+     "mac-x86_64-swift": [
+      0,
+      59
+     ],
+     "tvos-c": [
+      0,
+      0
+     ],
+     "tvos-objc": [
+      0,
+      1
+     ],
+     "tvos-swift": [
+      0,
+      53
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      1
+     ],
+     "tvos-sim-swift": [
+      0,
+      61
+     ],
+     "watchos-c": [
+      0,
+      0
+     ],
+     "watchos-objc": [
+      0,
+      1
+     ],
+     "watchos-swift": [
+      0,
+      59
+     ],
+     "watchos-sim-c": [
+      0,
+      1
+     ],
+     "watchos-sim-objc": [
+      0,
+      0
+     ],
+     "watchos-sim-swift": [
+      0,
+      60
+     ],
+     "visionos-c": [
+      0,
+      1
+     ],
+     "visionos-objc": [
+      0,
+      3
+     ],
+     "visionos-swift": [
+      0,
+      57
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      1
+     ],
+     "visionos-sim-swift": [
+      0,
+      57
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      71
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      71
+     ],
+     "spm-sample-mac-release": [
+      0,
+      97
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      76
+     ],
+     "plugin-host": [
+      0,
+      413
+     ],
+     "macro-fixture-ios": [
+      0,
+      125
+     ],
+     "macro-fixture-mac": [
+      0,
+      131
+     ],
+     "xtool-ios": [
+      0,
+      86
+     ],
+     "go-cli": [
+      0,
+      36
+     ],
+     "osxcross-build": [
+      0,
+      433
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      1
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      1
+     ],
+     "neg-no-checkouts": [
+      1,
+      6
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    },
+    "P-B": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      2
+     ],
+     "mac-arm64-swift": [
+      0,
+      62
+     ],
+     "mac-x86_64-c": [
+      0,
+      0
+     ],
+     "mac-x86_64-objc": [
+      0,
+      0
+     ],
+     "mac-x86_64-swift": [
+      0,
+      59
+     ],
+     "tvos-c": [
+      0,
+      1
+     ],
+     "tvos-objc": [
+      0,
+      0
+     ],
+     "tvos-swift": [
+      0,
+      53
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      2
+     ],
+     "tvos-sim-swift": [
+      0,
+      61
+     ],
+     "watchos-c": [
+      0,
+      0
+     ],
+     "watchos-objc": [
+      0,
+      1
+     ],
+     "watchos-swift": [
+      0,
+      59
+     ],
+     "watchos-sim-c": [
+      0,
+      0
+     ],
+     "watchos-sim-objc": [
+      0,
+      1
+     ],
+     "watchos-sim-swift": [
+      0,
+      60
+     ],
+     "visionos-c": [
+      0,
+      1
+     ],
+     "visionos-objc": [
+      0,
+      3
+     ],
+     "visionos-swift": [
+      0,
+      57
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      1
+     ],
+     "visionos-sim-swift": [
+      0,
+      58
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      71
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      71
+     ],
+     "spm-sample-mac-release": [
+      0,
+      98
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      76
+     ],
+     "plugin-host": [
+      0,
+      412
+     ],
+     "macro-fixture-ios": [
+      0,
+      123
+     ],
+     "macro-fixture-mac": [
+      0,
+      134
+     ],
+     "xtool-ios": [
+      0,
+      86
+     ],
+     "go-cli": [
+      0,
+      36
+     ],
+     "osxcross-build": [
+      0,
+      432
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      1
+     ],
+     "neg-no-checkouts": [
+      1,
+      6
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    }
+   }
+  },
+  "prefix-map": {
+   "runs": [
+    "Q-A",
+    "Q-B"
+   ],
+   "summary": {
+    "identical": 79,
+    "differs": 16,
+    "path-only": 35
+   },
+   "files": [
+    {
+     "file": "go-cli/inix",
+     "result": "identical",
+     "sha256": "ec4af95a1ac790dc6aaec48ed76ba5e7a78f7a751cf3e7457d3128d753960d3d"
+    },
+    {
+     "file": "mac-arm64/c",
+     "result": "identical",
+     "sha256": "68460c2910053f1d922a2dce5319a0017dc12479ffddeb71c1bb96d9436e2604"
+    },
+    {
+     "file": "mac-arm64/c.o",
+     "result": "identical",
+     "sha256": "873e571b9338ac47306f0cef028d65c57b7121cf150cc3c089079e3f1879a4b7"
+    },
+    {
+     "file": "mac-arm64/objc",
+     "result": "identical",
+     "sha256": "1358e5ea386421bc5016b3544a1774f4240970e005bff5af009800b6f880ab66"
+    },
+    {
+     "file": "mac-arm64/objc.o",
+     "result": "identical",
+     "sha256": "854244e4222a9d48a3f20ca3a06264017e863378483b1d4e4f8c62dbb187c5c0"
+    },
+    {
+     "file": "mac-arm64/swift",
+     "result": "identical",
+     "sha256": "4b40485835682de82ac258da00e7dab9430bd46a1c225bc61e5bb14f026a29a1"
+    },
+    {
+     "file": "mac-arm64/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 11016,
+     "length_b": 11016,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 3,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 171
+     }
+    },
+    {
+     "file": "mac-x86_64/c",
+     "result": "identical",
+     "sha256": "4f3cf463a7d9013c129afff6896490d0c350e116f8751aaa65a175edce9755e0"
+    },
+    {
+     "file": "mac-x86_64/c.o",
+     "result": "identical",
+     "sha256": "d597def69555b6534e90c8a0507c354ce14357f0732e31506f9a66385767b62c"
+    },
+    {
+     "file": "mac-x86_64/objc",
+     "result": "identical",
+     "sha256": "ea7ca7816afad2d2ac68315be0a647d2a84704070561c5bc3bbe798e5d8d5199"
+    },
+    {
+     "file": "mac-x86_64/objc.o",
+     "result": "identical",
+     "sha256": "5b738c9a67b2beb73ed8897fa5843b127614b57e0253d7daa01378578d21260f"
+    },
+    {
+     "file": "mac-x86_64/swift",
+     "result": "identical",
+     "sha256": "9bd8e6728313cff2d3227fe49ec91e62aa06c10d58b8ac1276cb93f61912e4b7"
+    },
+    {
+     "file": "mac-x86_64/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10616,
+     "length_b": 10616,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 26
+     }
+    },
+    {
+     "file": "macro-fixture-ios/FixtureApp",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 858632,
+     "length_b": 858632,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "macro-fixture-ios/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "macro-fixture-mac/FixtureApp",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 737776,
+     "length_b": 737776,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "macro-fixture-mac/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ObjectDump",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 1366080,
+     "length_b": 1366080,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ar",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 39008,
+     "length_b": 39008,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-as",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 36968,
+     "length_b": 36968,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-bitcode_strip",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 202904,
+     "length_b": 202904,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-check_dylib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155560,
+     "length_b": 155560,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-checksyms",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 159848,
+     "length_b": 159848,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-cmpdylib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155568,
+     "length_b": 155568,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-codesign_allocate",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 194232,
+     "length_b": 194232,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ctf_insert",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 189824,
+     "length_b": 189824,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-dyldinfo",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 316992,
+     "length_b": 316992,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-inout",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 185336,
+     "length_b": 185336,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-install_name_tool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 194168,
+     "length_b": 194168,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ld",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 4700688,
+     "length_b": 4700688,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-libtool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 204688,
+     "length_b": 204688,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-lipo",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 98384,
+     "length_b": 98384,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-machocheck",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 178848,
+     "length_b": 178848,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-makerelocs",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 160344,
+     "length_b": 160344,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtoc",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 191800,
+     "length_b": 191800,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtor",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 177272,
+     "length_b": 177272,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nm",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 178392,
+     "length_b": 178392,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nmedit",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 216648,
+     "length_b": 216648,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-otool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 1002520,
+     "length_b": 1002520,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-pagestuff",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 168624,
+     "length_b": 168624,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ranlib",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 200272,
+     "length_b": 200272,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-redo_prebinding",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 278168,
+     "length_b": 278168,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_addr_table",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 190448,
+     "length_b": 190448,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_hack",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 177096,
+     "length_b": 177096,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-segedit",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 65752,
+     "length_b": 65752,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-size",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155336,
+     "length_b": 155336,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strings",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 155680,
+     "length_b": 155680,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strip",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 230328,
+     "length_b": 230328,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-unwinddump",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 59976,
+     "length_b": 59976,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-vtool",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 87568,
+     "length_b": 87568,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-wrapper",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 192264,
+     "length_b": 192264,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-build/osxcross-cmake",
+     "result": "identical",
+     "sha256": "536dfb471170137e01d2f3bc3be84ba604772abc79fcb20f526e204551ed44b1"
+    },
+    {
+     "file": "osxcross-build/osxcross-macports",
+     "result": "identical",
+     "sha256": "a821503111ec7d58bf204b1be6fe4fed7044553f00239f8fd93355a07a6c8f9e"
+    },
+    {
+     "file": "osxcross-build/xar",
+     "result": "path-only",
+     "path_only": true,
+     "length_a": 72784,
+     "length_b": 72784,
+     "differing_bytes_by_region": {}
+    },
+    {
+     "file": "osxcross-cc-aarch64/c",
+     "result": "identical",
+     "sha256": "8fbfb380964326dbf746b035008a0e8f5ae7de7084fda5cb00560d514a5f9620"
+    },
+    {
+     "file": "osxcross-cc-aarch64/c.o",
+     "result": "identical",
+     "sha256": "6b9ab7a4ecae96cc714831933b2355488d2a35c7d376c5b3b6d9d8892cbcebcd"
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc",
+     "result": "identical",
+     "sha256": "498898063bf5697ac813ac43eb565b0e2b57a5d135d33ef28bca99564377c693"
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc.o",
+     "result": "identical",
+     "sha256": "b3450fd22677e30cfae5517ae020f51a88c80043a72785f3795dd8547fc484f2"
+    },
+    {
+     "file": "osxcross-cc-x86_64/c",
+     "result": "identical",
+     "sha256": "2e61181839c9071d319575670cf52b26e67a6628ea53e78cba57fa7e49602f4f"
+    },
+    {
+     "file": "osxcross-cc-x86_64/c.o",
+     "result": "identical",
+     "sha256": "3cd10d48c641be2b631a03133945d6bdcae295114078e694907890547247834e"
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc",
+     "result": "identical",
+     "sha256": "a943e38314d41fee2b971bb103f87a2e0af7351f14c4f4a327e67f1d2ea8511c"
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc.o",
+     "result": "identical",
+     "sha256": "5adcf8619ccf9fc901a0c0430cbba6b14a2e0c9ba2cd889ad0435b6f6c5348f8"
+    },
+    {
+     "file": "plugin-host/AppleMacrosPlugin",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 48052800,
+     "length_b": 48052800,
+     "differing_bytes_by_region": {
+      ".note.gnu.build-id": 20,
+      ".swift_modhash": 3904,
+      ".debug_info": 172479,
+      ".debug_str": 4398293,
+      ".debug_names": 3078059,
+      ".debug_line": 1711720,
+      ".debug_str_offsets": 37,
+      "section headers": 3
+     }
+    },
+    {
+     "file": "spm-sample-ios-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1947664,
+     "length_b": 1947664,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-mac-release/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1212784,
+     "length_b": 1212784,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 64
+     }
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-sim-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1947024,
+     "length_b": 1947024,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8,
+      "code signature": 96
+     }
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "swb-sample-ios-debug/SampleCLI",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 1932696,
+     "length_b": 1932696,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "49366cd2f32f13b3620e0633f934755f98267e5a701133eb48cd8bf0602a8418"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "tvos-sim/c",
+     "result": "identical",
+     "sha256": "e0748a5af2dc50e97e302085c8d2c9e19698b122b0c95d7dcf7a70f0b745867f"
+    },
+    {
+     "file": "tvos-sim/c.o",
+     "result": "identical",
+     "sha256": "7fc9cb5ca8b38f8d2cafa2b6ce374a25b2736959cc373842b1c7e6aa4518af08"
+    },
+    {
+     "file": "tvos-sim/objc",
+     "result": "identical",
+     "sha256": "c2a69442daaf36d6e62985cdaebff115c1ff98785a00cd34d9a72df2ccc67b26"
+    },
+    {
+     "file": "tvos-sim/objc.o",
+     "result": "identical",
+     "sha256": "ccfe936d87bbc59d8bc0051a382aa224ba530ba8b098baeccda5195622d61161"
+    },
+    {
+     "file": "tvos-sim/swift",
+     "result": "identical",
+     "sha256": "b415ad3805a2e34824abb4e792979eae4dc32810f208f02a0128563b4c07ea27"
+    },
+    {
+     "file": "tvos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10968,
+     "length_b": 10968,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 26
+     }
+    },
+    {
+     "file": "tvos/c",
+     "result": "identical",
+     "sha256": "b53869583157a6d934f4bccfdd91d005cd94937239a62638f68aef0794b193dd"
+    },
+    {
+     "file": "tvos/c.o",
+     "result": "identical",
+     "sha256": "5a52332d2c3be7036e7b191e66624d1da30ffc2717ac6c30815230b4304a68a0"
+    },
+    {
+     "file": "tvos/objc",
+     "result": "identical",
+     "sha256": "9f0fe3282894eaf5f1d6962019ec34d7c138acf911d522b1c3793531b8181749"
+    },
+    {
+     "file": "tvos/objc.o",
+     "result": "identical",
+     "sha256": "a65efc79ab8f80a8b9441c6a83a8bda698c187da1cb92c03fc8d198180b6fd1a"
+    },
+    {
+     "file": "tvos/swift",
+     "result": "identical",
+     "sha256": "203276ca73720b92fce7bd3622ddf1accf8bd7f40c67b53745150eeddcb3332a"
+    },
+    {
+     "file": "tvos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10784,
+     "length_b": 10784,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 24
+     }
+    },
+    {
+     "file": "visionos-sim/c",
+     "result": "identical",
+     "sha256": "c33fc67792facc0386b86dbd9f52b596285696c93f318c61b4e407c1a5541e6e"
+    },
+    {
+     "file": "visionos-sim/c.o",
+     "result": "identical",
+     "sha256": "f93f93ab96f160f8f2e9171944a3ee0047e4dae096b0f788a8a89a766e5b7458"
+    },
+    {
+     "file": "visionos-sim/objc",
+     "result": "identical",
+     "sha256": "1f06bebb4bd5ec51a95fe62e99e4e01be09f20d41d7894b5330dac06872b790c"
+    },
+    {
+     "file": "visionos-sim/objc.o",
+     "result": "identical",
+     "sha256": "f0ae9621929f57f30c09f953e28a204b20a6714075dcb99656c513e2609d37c0"
+    },
+    {
+     "file": "visionos-sim/swift",
+     "result": "identical",
+     "sha256": "5d0e81a73a785ff512e67961708b16b80708ed5d36a9b888ea5ddd44cfed5b34"
+    },
+    {
+     "file": "visionos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10888,
+     "length_b": 10888,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 3,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 175
+     }
+    },
+    {
+     "file": "visionos/c",
+     "result": "identical",
+     "sha256": "1326d757297d80481867126c803221e689637548ee5a67c18f593b7ce3f2bef8"
+    },
+    {
+     "file": "visionos/c.o",
+     "result": "identical",
+     "sha256": "6f3ccc70244e5ca06980093310ee39e3eb74bedb626e21a16e33c40684175149"
+    },
+    {
+     "file": "visionos/objc",
+     "result": "identical",
+     "sha256": "425508a018b1481ad7564dd144c0fe2cab0eceb3654ff08f3a132998e91bbd82"
+    },
+    {
+     "file": "visionos/objc.o",
+     "result": "identical",
+     "sha256": "d84bf8aa711bbf915e8601304205b17a4a7d7f61ee09431ef89f751874bc5d0e"
+    },
+    {
+     "file": "visionos/swift",
+     "result": "identical",
+     "sha256": "7f4bd45fdbfd3366ddc18b008e792d79782a21b249f5b1dd2fcaef325073e235"
+    },
+    {
+     "file": "visionos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10720,
+     "length_b": 10720,
+     "differing_bytes_by_region": {
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str": 24
+     }
+    },
+    {
+     "file": "watchos-sim/c",
+     "result": "identical",
+     "sha256": "b04a31d0633cb173ac574df3fef0e339e2daa80a34e5b1eab0bdef67d8e7792f"
+    },
+    {
+     "file": "watchos-sim/c.o",
+     "result": "identical",
+     "sha256": "045f8814f2a1c74f4812781c055d8829e39a4e56dacf60dd837eb9161138d651"
+    },
+    {
+     "file": "watchos-sim/objc",
+     "result": "identical",
+     "sha256": "33dbd0a323046bdec6f8ce46f0834caa8a843dd545fbd62fdb1c8c4644f2f91b"
+    },
+    {
+     "file": "watchos-sim/objc.o",
+     "result": "identical",
+     "sha256": "badbda0884474ecfa852c107b18aaed26d91b5ef4c08f474981172a48c59d782"
+    },
+    {
+     "file": "watchos-sim/swift",
+     "result": "identical",
+     "sha256": "f6f978e9364da9de06886a94afeb4236c8bf2b4f1cfeff985bff82730ff38eed"
+    },
+    {
+     "file": "watchos-sim/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 10920,
+     "length_b": 10912,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT_64": 21,
+      "LC_SYMTAB": 2,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_str": 89,
+      ",__debug_addr": 85,
+      ",__debug_names": 222,
+      ",__compact_unwind": 58,
+      ",__debug_line": 348,
+      ",__debug_line_str": 244,
+      "(unmapped)": 179,
+      "symbol table (nlist)": 547,
+      "string table": 1795
+     }
+    },
+    {
+     "file": "watchos/c",
+     "result": "identical",
+     "sha256": "ccfef9b6f509a29debbc50939b850eb19f6a83efdc062e82be804004c32ba84c"
+    },
+    {
+     "file": "watchos/c.o",
+     "result": "identical",
+     "sha256": "4ed9f601c1e9800b10c18893fdd15621f7de4b0bedddc291f76d9e6b2a5f2970"
+    },
+    {
+     "file": "watchos/objc",
+     "result": "identical",
+     "sha256": "f259b56d267f473c5d83b62f209513004b4432639f536d41b12a902275688ec6"
+    },
+    {
+     "file": "watchos/objc.o",
+     "result": "identical",
+     "sha256": "ddeca47d5f2ef0b5e3def8739d00f4128f0910bcd819d53d2013f6cbb335a391"
+    },
+    {
+     "file": "watchos/swift",
+     "result": "identical",
+     "sha256": "398c6d922d56a3d84f5d64187d1c97c17c8bfef43b4665441367d1a8877255eb"
+    },
+    {
+     "file": "watchos/swift.o",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 11312,
+     "length_b": 11312,
+     "differing_bytes_by_region": {
+      "LC_SEGMENT": 3,
+      ",__swift_modhash": 16,
+      ",__debug_info": 16,
+      ",__debug_str_offs": 1,
+      ",__debug_addr": 177
+     }
+    },
+    {
+     "file": "xtool-ios/Hello.app/Hello",
+     "result": "differs",
+     "path_only": false,
+     "length_a": 90856,
+     "length_b": 90856,
+     "differing_bytes_by_region": {
+      "LC_UUID": 8
+     }
+    },
+    {
+     "file": "xtool-ios/Hello.app/Info.plist",
+     "result": "identical",
+     "sha256": "62e0ab26071046cab8020eb9b10ecf4a017437a13b43e265ff3eeaec95989fb4"
+    }
+   ],
+   "scan": {
+    "Q-A": {
+     "run": "Q-A",
+     "exec_total": 11200,
+     "exec_distinct": 162,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 3,
+       "../../../../../bin/clang-tblgen": 34,
+       "../../../bin/llvm-tblgen": 12,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/actool": 1,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 1,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 5,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 22,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 23,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-TZZfO7/cmTC_c70f7": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_27198": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_eb8da": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.3CQzjc/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.7aJnuI/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.B5G9L2/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.BGB8fY/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Czi2ID/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.DCD757/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.DWARik/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.O305Wi/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.RIuBHY/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.VtEKbn/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.axedH8/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.cx6Du8/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.kFbjZP/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.l3y0L7/swift-syntax-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.pPQKZb/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.qatBPv/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.sxn0Tn/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.uWHRux/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.xp17It/localdep-manifest": 1,
+       "$RUN/tmp/go-build1931834130/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 24,
+       "/usr/bin/awk": 10,
+       "/usr/bin/cmake": 1446,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 12,
+       "/usr/bin/gcc": 24,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 73,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 117,
+       "/usr/bin/gunzip": 1,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 93,
+       "/usr/bin/ld": 7,
+       "/usr/bin/ld.gold": 257,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 826,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/strip": 1,
+       "/usr/bin/tar": 4,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 18,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 100,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 4,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 173,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 25,
+       "/bin/sh": 2272,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 47,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 400,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 44,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 10,
+       "/usr/bin/head": 1,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 9,
+       "/usr/bin/mkdir": 152,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 146,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 603,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1420,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 18,
+       "/usr/bin/touch": 32,
+       "/usr/bin/tr": 10,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 625,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 575,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 243,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 116
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 11,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 5,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 24,
+       "/usr/bin/awk": 10,
+       "/usr/bin/cmake": 1446,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 12,
+       "/usr/bin/gcc": 24,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 73,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 117,
+       "/usr/bin/gunzip": 1,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 6,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 93,
+       "/usr/bin/ld": 7,
+       "/usr/bin/ld.gold": 257,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 826,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/strip": 1,
+       "/usr/bin/tar": 4,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 18,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 100,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 4,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 173,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 190,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 4
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 129,
+        "asm": 64,
+        "cgo": 4,
+        "gcc": 23,
+        "cc1": 18,
+        "as": 24,
+        "collect2": 3,
+        "ld": 3,
+        "link": 2
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 24,
+        "expr": 28,
+        "hostname": 6,
+        "ld.gold": 233,
+        "grep": 117,
+        "install": 93,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 10,
+        "diff": 4,
+        "make": 826,
+        "ranlib": 7,
+        "cmake": 1446,
+        "go": 1,
+        "compile": 44,
+        "asm": 36,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 4,
+        "ld": 4,
+        "nm": 5,
+        "getconf": 1,
+        "ar": 10,
+        "dd": 40,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "strip": 1,
+        "llvm-config": 2,
+        "gawk": 12,
+        "gunzip": 1,
+        "gzip": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 142,
+      "/run/systemd/userdb/io.systemd.Machine": 11494,
+      "/run/systemd/userdb/io.systemd.DropIn": 11494,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11494,
+      "/run/uuidd/request": 34315,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2937203 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2937203 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2937203 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2938309 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2938309 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2938309 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2939740 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2939740 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2939740 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2941264 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2941264 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2941264 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2942401 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2942401 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2942401 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    },
+    "Q-B": {
+     "run": "Q-B",
+     "exec_total": 11109,
+     "exec_distinct": 160,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 1,
+       "../../../../../bin/clang-tblgen": 33,
+       "../../../bin/llvm-tblgen": 9,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/actool": 1,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 2,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 5,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 21,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 22,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-qm47Vz/cmTC_5a445": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_c9dea": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_e44ec": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.6PQk1R/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.B1bC5V/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.ETp3zN/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.JD6Xjn/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.MqSfF7/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.NoyBDh/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.O6OR60/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Sg1AYC/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.afZCbN/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.b7k6yW/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.i9NsD5/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.mW05Ge/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.nLicda/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.qhVH8Q/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.r5cGEE/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.rfGjwv/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.uf3b6v/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.zxEyNn/swift-syntax-manifest": 1,
+       "$RUN/tmp/go-build465341253/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 27,
+       "/usr/bin/awk": 13,
+       "/usr/bin/cmake": 1389,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 39,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 14,
+       "/usr/bin/gcc": 17,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 73,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 116,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 94,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 255,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 842,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 19,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 2,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 92,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 6,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 178,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 3,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 24,
+       "/bin/sh": 2269,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 52,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 391,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 45,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 10,
+       "/usr/bin/head": 1,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 8,
+       "/usr/bin/mkdir": 156,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 148,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 607,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1400,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 21,
+       "/usr/bin/touch": 32,
+       "/usr/bin/tr": 13,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 609,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 577,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 19,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 19,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 236,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 116
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 11,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 5,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 27,
+       "/usr/bin/awk": 13,
+       "/usr/bin/cmake": 1389,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 39,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 14,
+       "/usr/bin/gcc": 17,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 73,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 116,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 94,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 255,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 842,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 19,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 2,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 92,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 6,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 178,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 3,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 190,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 6
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 6
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 139,
+        "asm": 57,
+        "cgo": 6,
+        "gcc": 16,
+        "cc1": 19,
+        "as": 27,
+        "collect2": 2,
+        "ld": 2,
+        "link": 1
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 23,
+        "expr": 28,
+        "hostname": 5,
+        "ld.gold": 231,
+        "grep": 116,
+        "install": 94,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 13,
+        "diff": 4,
+        "make": 842,
+        "ranlib": 7,
+        "cmake": 1389,
+        "go": 1,
+        "compile": 39,
+        "asm": 35,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 3,
+        "ld": 6,
+        "nm": 4,
+        "getconf": 1,
+        "ar": 10,
+        "uniq": 1,
+        "dd": 39,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "llvm-config": 2,
+        "gawk": 14,
+        "gzip": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 142,
+      "/run/systemd/userdb/io.systemd.Machine": 11494,
+      "/run/systemd/userdb/io.systemd.DropIn": 11494,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11494,
+      "/run/uuidd/request": 30419,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2937258 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2937258 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2937258 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2938302 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2938302 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2938302 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2939645 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2939645 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2939645 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2941137 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2941137 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2941137 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2942030 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2942030 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2942030 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    }
+   },
+   "preflight": {
+    "uid": 1000,
+    "interfaces": [
+     "lo"
+    ],
+    "connect_v4": "ENETUNREACH",
+    "connect_v6": "ENETUNREACH",
+    "dns_via_host_unix_socket": "RESOLVED",
+    "isolated": true
+   },
+   "swiftpm_touched": 0,
+   "rc": {
+    "Q-A": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      1
+     ],
+     "mac-arm64-swift": [
+      0,
+      59
+     ],
+     "mac-x86_64-c": [
+      0,
+      1
+     ],
+     "mac-x86_64-objc": [
+      0,
+      1
+     ],
+     "mac-x86_64-swift": [
+      0,
+      59
+     ],
+     "tvos-c": [
+      0,
+      0
+     ],
+     "tvos-objc": [
+      0,
+      1
+     ],
+     "tvos-swift": [
+      0,
+      57
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      1
+     ],
+     "tvos-sim-swift": [
+      0,
+      53
+     ],
+     "watchos-c": [
+      0,
+      0
+     ],
+     "watchos-objc": [
+      0,
+      1
+     ],
+     "watchos-swift": [
+      0,
+      55
+     ],
+     "watchos-sim-c": [
+      0,
+      0
+     ],
+     "watchos-sim-objc": [
+      0,
+      0
+     ],
+     "watchos-sim-swift": [
+      0,
+      55
+     ],
+     "visionos-c": [
+      0,
+      0
+     ],
+     "visionos-objc": [
+      0,
+      1
+     ],
+     "visionos-swift": [
+      0,
+      56
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      0
+     ],
+     "visionos-sim-swift": [
+      0,
+      54
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      69
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      70
+     ],
+     "spm-sample-mac-release": [
+      0,
+      83
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      77
+     ],
+     "plugin-host": [
+      0,
+      429
+     ],
+     "macro-fixture-ios": [
+      0,
+      152
+     ],
+     "macro-fixture-mac": [
+      0,
+      160
+     ],
+     "xtool-ios": [
+      0,
+      107
+     ],
+     "go-cli": [
+      0,
+      39
+     ],
+     "osxcross-build": [
+      0,
+      454
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      1
+     ],
+     "neg-no-checkouts": [
+      1,
+      4
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    },
+    "Q-B": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      1
+     ],
+     "mac-arm64-swift": [
+      0,
+      60
+     ],
+     "mac-x86_64-c": [
+      0,
+      0
+     ],
+     "mac-x86_64-objc": [
+      0,
+      1
+     ],
+     "mac-x86_64-swift": [
+      0,
+      60
+     ],
+     "tvos-c": [
+      0,
+      0
+     ],
+     "tvos-objc": [
+      0,
+      0
+     ],
+     "tvos-swift": [
+      0,
+      57
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      1
+     ],
+     "tvos-sim-swift": [
+      0,
+      54
+     ],
+     "watchos-c": [
+      0,
+      0
+     ],
+     "watchos-objc": [
+      0,
+      0
+     ],
+     "watchos-swift": [
+      0,
+      55
+     ],
+     "watchos-sim-c": [
+      0,
+      0
+     ],
+     "watchos-sim-objc": [
+      0,
+      1
+     ],
+     "watchos-sim-swift": [
+      0,
+      54
+     ],
+     "visionos-c": [
+      0,
+      0
+     ],
+     "visionos-objc": [
+      0,
+      1
+     ],
+     "visionos-swift": [
+      0,
+      56
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      1
+     ],
+     "visionos-sim-swift": [
+      0,
+      53
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      69
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      70
+     ],
+     "spm-sample-mac-release": [
+      0,
+      83
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      77
+     ],
+     "plugin-host": [
+      0,
+      410
+     ],
+     "macro-fixture-ios": [
+      0,
+      167
+     ],
+     "macro-fixture-mac": [
+      0,
+      162
+     ],
+     "xtool-ios": [
+      0,
+      107
+     ],
+     "go-cli": [
+      0,
+      39
+     ],
+     "osxcross-build": [
+      0,
+      454
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      2
+     ],
+     "neg-no-checkouts": [
+      1,
+      4
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    }
+   }
+  },
+  "canonical": {
+   "runs": [
+    "C-A",
+    "C-B"
+   ],
+   "summary": {
+    "identical": 130
+   },
+   "files": [
+    {
+     "file": "go-cli/inix",
+     "result": "identical",
+     "sha256": "ec4af95a1ac790dc6aaec48ed76ba5e7a78f7a751cf3e7457d3128d753960d3d"
+    },
+    {
+     "file": "mac-arm64/c",
+     "result": "identical",
+     "sha256": "68460c2910053f1d922a2dce5319a0017dc12479ffddeb71c1bb96d9436e2604"
+    },
+    {
+     "file": "mac-arm64/c.o",
+     "result": "identical",
+     "sha256": "873e571b9338ac47306f0cef028d65c57b7121cf150cc3c089079e3f1879a4b7"
+    },
+    {
+     "file": "mac-arm64/objc",
+     "result": "identical",
+     "sha256": "1358e5ea386421bc5016b3544a1774f4240970e005bff5af009800b6f880ab66"
+    },
+    {
+     "file": "mac-arm64/objc.o",
+     "result": "identical",
+     "sha256": "854244e4222a9d48a3f20ca3a06264017e863378483b1d4e4f8c62dbb187c5c0"
+    },
+    {
+     "file": "mac-arm64/swift",
+     "result": "identical",
+     "sha256": "4b40485835682de82ac258da00e7dab9430bd46a1c225bc61e5bb14f026a29a1"
+    },
+    {
+     "file": "mac-arm64/swift.o",
+     "result": "identical",
+     "sha256": "6a210d3a3ab4c36b818968ae6012796618a1b3bd964872cfdc69471d65ff39cc"
+    },
+    {
+     "file": "mac-x86_64/c",
+     "result": "identical",
+     "sha256": "4f3cf463a7d9013c129afff6896490d0c350e116f8751aaa65a175edce9755e0"
+    },
+    {
+     "file": "mac-x86_64/c.o",
+     "result": "identical",
+     "sha256": "d597def69555b6534e90c8a0507c354ce14357f0732e31506f9a66385767b62c"
+    },
+    {
+     "file": "mac-x86_64/objc",
+     "result": "identical",
+     "sha256": "ea7ca7816afad2d2ac68315be0a647d2a84704070561c5bc3bbe798e5d8d5199"
+    },
+    {
+     "file": "mac-x86_64/objc.o",
+     "result": "identical",
+     "sha256": "5b738c9a67b2beb73ed8897fa5843b127614b57e0253d7daa01378578d21260f"
+    },
+    {
+     "file": "mac-x86_64/swift",
+     "result": "identical",
+     "sha256": "9bd8e6728313cff2d3227fe49ec91e62aa06c10d58b8ac1276cb93f61912e4b7"
+    },
+    {
+     "file": "mac-x86_64/swift.o",
+     "result": "identical",
+     "sha256": "17edc2083ad0487b80b5557c49ad695f5702665fef33ca173a2dbb6f689c8861"
+    },
+    {
+     "file": "macro-fixture-ios/FixtureApp",
+     "result": "identical",
+     "sha256": "e222442c106fe749a5152fdac34e743a1851aad6e47a2ec452357965e39f26f7"
+    },
+    {
+     "file": "macro-fixture-ios/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "macro-fixture-mac/FixtureApp",
+     "result": "identical",
+     "sha256": "9a05975d5a8176b28793c9c6bed3a6c3ca8204ec75400a9c09b3abe990f133e7"
+    },
+    {
+     "file": "macro-fixture-mac/apple-macros-fixture_AppleMacrosFixture.bundle/note.txt",
+     "result": "identical",
+     "sha256": "e80b71cd14d3cbd65f4173abcbfcf01a545dbca32a72d575108b553a648cc96f"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ObjectDump",
+     "result": "identical",
+     "sha256": "6451a44b833f382e5176e001105791da94736a1b529cf30de72430032eff6b43"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ar",
+     "result": "identical",
+     "sha256": "c868749b2d54f9c3bf11cb38d16e6c4698d237bff66aa83ba7bc74950d36e6f3"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-as",
+     "result": "identical",
+     "sha256": "666ba8929cd1d3cefa189f95e702d8397d8795e323e2f0f339e889eadf0c9554"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-bitcode_strip",
+     "result": "identical",
+     "sha256": "98f98958e36e3d4e25c778d3c0da664f3c291e04b8ad33f0a6f087893a405b85"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-check_dylib",
+     "result": "identical",
+     "sha256": "91e82a88043061aca0a53c045e9eb7b473e8873e2e96ae1a7059969d1a784f57"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-checksyms",
+     "result": "identical",
+     "sha256": "e9a450e4049544eb80803ae654e096920f9f7d010fe81ba1a3629d2ee7d542e9"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-cmpdylib",
+     "result": "identical",
+     "sha256": "61c9c64215826a48a2c7e3b3fe8a1fd7aba47d020f023813b6923ef7947ffc3d"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-codesign_allocate",
+     "result": "identical",
+     "sha256": "c1d3ec6a0e2deafa7524349fa6a38d1999e58056129198bdbe81c70513698069"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ctf_insert",
+     "result": "identical",
+     "sha256": "469a8f8a2af4fa117ada01887222096f5bbde3c7cb8bdaa3023c7a288aa8f19d"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-dyldinfo",
+     "result": "identical",
+     "sha256": "63744cd72e0a25a84783603f8b7a89531d98c3e475515773e8bcbaf77a138dcf"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-inout",
+     "result": "identical",
+     "sha256": "7c9f6275884aae9809217d281631db84b38d7a56f2e7196293862f306e035120"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-install_name_tool",
+     "result": "identical",
+     "sha256": "373d6aa8e6adeba4f05092b0877fe364f0b14c8ecaefbdec8ae8217add51f9fb"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ld",
+     "result": "identical",
+     "sha256": "b7234d1d80fd24440a31393d66543d83ff74f9232a72ce08f546420caba482a8"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-libtool",
+     "result": "identical",
+     "sha256": "019e64b09023a1dcbd7ec7d4101276c62b3b8dd28426bcf162b5190297addea0"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-lipo",
+     "result": "identical",
+     "sha256": "9928ec54c005951917e22dd795cc9f0c0d6ea24a4b2f7c3dec47528af2dff04f"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-machocheck",
+     "result": "identical",
+     "sha256": "b4609cf455f694606f5738f86f91f264b71896c58285830b9e302b02ac7d10e6"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-makerelocs",
+     "result": "identical",
+     "sha256": "ebff21e8b306a3e99857a4eb88615c43ed40a8eaa66ad29ab4ecf8a2e36a3e91"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtoc",
+     "result": "identical",
+     "sha256": "15e9826c7ea051a1b76234edaabc5a934fc650b9692fde5e3c1233abd47d4354"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-mtor",
+     "result": "identical",
+     "sha256": "87e58aecd01119e6b9c151e9172e338cfffbdef77926364fbac3f5c5d21f57d4"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nm",
+     "result": "identical",
+     "sha256": "af2864b970df0f7a89cb712eccfa56e67ab5fc48217069d3f1cedb95cd964e65"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-nmedit",
+     "result": "identical",
+     "sha256": "99bc016bd0393593209dd500510d6f9e5cda499afb86b3a57e3c519d28f58a7c"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-otool",
+     "result": "identical",
+     "sha256": "6334db032713343050bc3e7cf123062a93b1f4fee7f9d5b5204458d971ac7ce1"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-pagestuff",
+     "result": "identical",
+     "sha256": "f97b8efdcea63e044416594aee222ccc7e97ad10cadc63e22a47d4459d244ca4"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-ranlib",
+     "result": "identical",
+     "sha256": "addb3a83ba2c58dbb3fd918e0a338852f7ca777d9042b531380b17f6b9b4a27f"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-redo_prebinding",
+     "result": "identical",
+     "sha256": "c6f549759119db2c13e75941b84462ba94beee8d25ad420dfddf59a680c6c14e"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_addr_table",
+     "result": "identical",
+     "sha256": "e414a1908ba1f3f5fd8c7b87d109769e5fee5a30662eb6a03e144be38901eacd"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-seg_hack",
+     "result": "identical",
+     "sha256": "162ad9a0716c5f29213a335787f10f64f20210bbe8eefa2ff509269c730b5878"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-segedit",
+     "result": "identical",
+     "sha256": "2bebb288bb28b2f229784dfb208ae370253c6925a0e4fcfbfcf052c7e14976d6"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-size",
+     "result": "identical",
+     "sha256": "b703fc239a224c83c84c66ea744ccfc5f493f4ef018e88be300d10484cba8a7e"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strings",
+     "result": "identical",
+     "sha256": "6de9fd23ca53c2ac083518b7867fb7a3ac54640e8847c3fe1b4be000108f2f91"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-strip",
+     "result": "identical",
+     "sha256": "4d1625cedaf44baf69ce81f3a73d00709a0b6722f9dcec883e8221933978f1b2"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-unwinddump",
+     "result": "identical",
+     "sha256": "e92acaa27d21de7aa4567e8ba872860f0a9a1cda82ed58d21d9db6f3f336d01c"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-vtool",
+     "result": "identical",
+     "sha256": "c525698d83407becb05bbd82c20b9f7693f091f0ab06dee58d46b9ad29a42ba6"
+    },
+    {
+     "file": "osxcross-build/arm64-apple-darwin27-wrapper",
+     "result": "identical",
+     "sha256": "1aa01447e4fb26b2d358883f0ec6aee3d40c06d32d6a996fc29cceac64b703b6"
+    },
+    {
+     "file": "osxcross-build/osxcross-cmake",
+     "result": "identical",
+     "sha256": "536dfb471170137e01d2f3bc3be84ba604772abc79fcb20f526e204551ed44b1"
+    },
+    {
+     "file": "osxcross-build/osxcross-macports",
+     "result": "identical",
+     "sha256": "a821503111ec7d58bf204b1be6fe4fed7044553f00239f8fd93355a07a6c8f9e"
+    },
+    {
+     "file": "osxcross-build/xar",
+     "result": "identical",
+     "sha256": "2a48718e088bae4e0adc3c26bbd77ac370b0471cf573444a6f41a8c63d9479a5"
+    },
+    {
+     "file": "osxcross-cc-aarch64/c",
+     "result": "identical",
+     "sha256": "8fbfb380964326dbf746b035008a0e8f5ae7de7084fda5cb00560d514a5f9620"
+    },
+    {
+     "file": "osxcross-cc-aarch64/c.o",
+     "result": "identical",
+     "sha256": "6b9ab7a4ecae96cc714831933b2355488d2a35c7d376c5b3b6d9d8892cbcebcd"
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc",
+     "result": "identical",
+     "sha256": "498898063bf5697ac813ac43eb565b0e2b57a5d135d33ef28bca99564377c693"
+    },
+    {
+     "file": "osxcross-cc-aarch64/objc.o",
+     "result": "identical",
+     "sha256": "b3450fd22677e30cfae5517ae020f51a88c80043a72785f3795dd8547fc484f2"
+    },
+    {
+     "file": "osxcross-cc-x86_64/c",
+     "result": "identical",
+     "sha256": "2e61181839c9071d319575670cf52b26e67a6628ea53e78cba57fa7e49602f4f"
+    },
+    {
+     "file": "osxcross-cc-x86_64/c.o",
+     "result": "identical",
+     "sha256": "3cd10d48c641be2b631a03133945d6bdcae295114078e694907890547247834e"
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc",
+     "result": "identical",
+     "sha256": "a943e38314d41fee2b971bb103f87a2e0af7351f14c4f4a327e67f1d2ea8511c"
+    },
+    {
+     "file": "osxcross-cc-x86_64/objc.o",
+     "result": "identical",
+     "sha256": "5adcf8619ccf9fc901a0c0430cbba6b14a2e0c9ba2cd889ad0435b6f6c5348f8"
+    },
+    {
+     "file": "plugin-host/AppleMacrosPlugin",
+     "result": "identical",
+     "sha256": "ed7dbf0f2aa2407940d96efb06d629cdd7d62626f6b5ee64b5cee59a8c65bd48"
+    },
+    {
+     "file": "spm-sample-ios-debug/SampleCLI",
+     "result": "identical",
+     "sha256": "7513efcd9392c1a370358d5f86472158c41870e65e1a7c26620b76a4b87d2a1c"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-mac-release/SampleCLI",
+     "result": "identical",
+     "sha256": "bc37abc0e01b3d730dfae4937edef4983f68b4b3658eb3499eb3627cd19bb5b8"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-mac-release/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "spm-sample-sim-debug/SampleCLI",
+     "result": "identical",
+     "sha256": "31153e8ee71ff7dc31a6992dda5c3b3f176e65a64834fee1cea974c6b68f05c8"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Brand.colorset/Contents.json",
+     "result": "identical",
+     "sha256": "35dea060282935e55720b440625567ba1fdfe97bc37b55e193399c3758d3b3e0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Assets.xcassets/Contents.json",
+     "result": "identical",
+     "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "80a1c5d437d69170a04c679917173d19fe011976a81ee9577192bd5781232ad6"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/Strings.xcstrings",
+     "result": "identical",
+     "sha256": "d3855019cba9bd4436b619c259e5058c9f9af6545be9b6f7ac2887b3c980c47c"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "spm-sample-sim-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "swb-sample-ios-debug/SampleCLI",
+     "result": "identical",
+     "sha256": "a65e8d4b6aa381b6b551cac4e36a24ef25aabedaca2f3a8c705cea3af735199f"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/Info.plist",
+     "result": "identical",
+     "sha256": "49366cd2f32f13b3620e0633f934755f98267e5a701133eb48cd8bf0602a8418"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/data.json",
+     "result": "identical",
+     "sha256": "d45838abc6de95cf22947b3dfbfd3fd99c725ec4227a5e3cb2c6698e253622a0"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/el.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "e08a8757a677f1315831e5639c83b809d2074bc07270a25f7c0face2af253639"
+    },
+    {
+     "file": "swb-sample-ios-debug/swiftpm-sample_SampleCore.bundle/en.lproj/Localizable.strings",
+     "result": "identical",
+     "sha256": "4efa6921b32837062c483a9e9ac818d933c714cd86eafdf4d4cd396a24e94d3d"
+    },
+    {
+     "file": "tvos-sim/c",
+     "result": "identical",
+     "sha256": "e0748a5af2dc50e97e302085c8d2c9e19698b122b0c95d7dcf7a70f0b745867f"
+    },
+    {
+     "file": "tvos-sim/c.o",
+     "result": "identical",
+     "sha256": "7fc9cb5ca8b38f8d2cafa2b6ce374a25b2736959cc373842b1c7e6aa4518af08"
+    },
+    {
+     "file": "tvos-sim/objc",
+     "result": "identical",
+     "sha256": "c2a69442daaf36d6e62985cdaebff115c1ff98785a00cd34d9a72df2ccc67b26"
+    },
+    {
+     "file": "tvos-sim/objc.o",
+     "result": "identical",
+     "sha256": "ccfe936d87bbc59d8bc0051a382aa224ba530ba8b098baeccda5195622d61161"
+    },
+    {
+     "file": "tvos-sim/swift",
+     "result": "identical",
+     "sha256": "b415ad3805a2e34824abb4e792979eae4dc32810f208f02a0128563b4c07ea27"
+    },
+    {
+     "file": "tvos-sim/swift.o",
+     "result": "identical",
+     "sha256": "356d1b01e6951095f91ca20f564fb13824a365fe1f17d736678f319ef465914d"
+    },
+    {
+     "file": "tvos/c",
+     "result": "identical",
+     "sha256": "b53869583157a6d934f4bccfdd91d005cd94937239a62638f68aef0794b193dd"
+    },
+    {
+     "file": "tvos/c.o",
+     "result": "identical",
+     "sha256": "5a52332d2c3be7036e7b191e66624d1da30ffc2717ac6c30815230b4304a68a0"
+    },
+    {
+     "file": "tvos/objc",
+     "result": "identical",
+     "sha256": "9f0fe3282894eaf5f1d6962019ec34d7c138acf911d522b1c3793531b8181749"
+    },
+    {
+     "file": "tvos/objc.o",
+     "result": "identical",
+     "sha256": "a65efc79ab8f80a8b9441c6a83a8bda698c187da1cb92c03fc8d198180b6fd1a"
+    },
+    {
+     "file": "tvos/swift",
+     "result": "identical",
+     "sha256": "203276ca73720b92fce7bd3622ddf1accf8bd7f40c67b53745150eeddcb3332a"
+    },
+    {
+     "file": "tvos/swift.o",
+     "result": "identical",
+     "sha256": "7c278dc2b4c0cc69aec405eeed436acf56bc697ab2573998be9df066eafc021c"
+    },
+    {
+     "file": "visionos-sim/c",
+     "result": "identical",
+     "sha256": "c33fc67792facc0386b86dbd9f52b596285696c93f318c61b4e407c1a5541e6e"
+    },
+    {
+     "file": "visionos-sim/c.o",
+     "result": "identical",
+     "sha256": "f93f93ab96f160f8f2e9171944a3ee0047e4dae096b0f788a8a89a766e5b7458"
+    },
+    {
+     "file": "visionos-sim/objc",
+     "result": "identical",
+     "sha256": "1f06bebb4bd5ec51a95fe62e99e4e01be09f20d41d7894b5330dac06872b790c"
+    },
+    {
+     "file": "visionos-sim/objc.o",
+     "result": "identical",
+     "sha256": "f0ae9621929f57f30c09f953e28a204b20a6714075dcb99656c513e2609d37c0"
+    },
+    {
+     "file": "visionos-sim/swift",
+     "result": "identical",
+     "sha256": "5d0e81a73a785ff512e67961708b16b80708ed5d36a9b888ea5ddd44cfed5b34"
+    },
+    {
+     "file": "visionos-sim/swift.o",
+     "result": "identical",
+     "sha256": "a9cd02b8e9942bd8b094a15bbad0894a0c8aef68424b7c168ab1a8ea8ecc737c"
+    },
+    {
+     "file": "visionos/c",
+     "result": "identical",
+     "sha256": "1326d757297d80481867126c803221e689637548ee5a67c18f593b7ce3f2bef8"
+    },
+    {
+     "file": "visionos/c.o",
+     "result": "identical",
+     "sha256": "6f3ccc70244e5ca06980093310ee39e3eb74bedb626e21a16e33c40684175149"
+    },
+    {
+     "file": "visionos/objc",
+     "result": "identical",
+     "sha256": "425508a018b1481ad7564dd144c0fe2cab0eceb3654ff08f3a132998e91bbd82"
+    },
+    {
+     "file": "visionos/objc.o",
+     "result": "identical",
+     "sha256": "d84bf8aa711bbf915e8601304205b17a4a7d7f61ee09431ef89f751874bc5d0e"
+    },
+    {
+     "file": "visionos/swift",
+     "result": "identical",
+     "sha256": "7f4bd45fdbfd3366ddc18b008e792d79782a21b249f5b1dd2fcaef325073e235"
+    },
+    {
+     "file": "visionos/swift.o",
+     "result": "identical",
+     "sha256": "b0a637e6d482c878765108e5471c7b9b38abda3f4d14aab997c3d981a4f72a21"
+    },
+    {
+     "file": "watchos-sim/c",
+     "result": "identical",
+     "sha256": "b04a31d0633cb173ac574df3fef0e339e2daa80a34e5b1eab0bdef67d8e7792f"
+    },
+    {
+     "file": "watchos-sim/c.o",
+     "result": "identical",
+     "sha256": "045f8814f2a1c74f4812781c055d8829e39a4e56dacf60dd837eb9161138d651"
+    },
+    {
+     "file": "watchos-sim/objc",
+     "result": "identical",
+     "sha256": "33dbd0a323046bdec6f8ce46f0834caa8a843dd545fbd62fdb1c8c4644f2f91b"
+    },
+    {
+     "file": "watchos-sim/objc.o",
+     "result": "identical",
+     "sha256": "badbda0884474ecfa852c107b18aaed26d91b5ef4c08f474981172a48c59d782"
+    },
+    {
+     "file": "watchos-sim/swift",
+     "result": "identical",
+     "sha256": "f6f978e9364da9de06886a94afeb4236c8bf2b4f1cfeff985bff82730ff38eed"
+    },
+    {
+     "file": "watchos-sim/swift.o",
+     "result": "identical",
+     "sha256": "4a80c1be2fe49c9f88cd5f5ce230fc70d117ea35eb5bea13cd1f8f4cbdaf771a"
+    },
+    {
+     "file": "watchos/c",
+     "result": "identical",
+     "sha256": "ccfef9b6f509a29debbc50939b850eb19f6a83efdc062e82be804004c32ba84c"
+    },
+    {
+     "file": "watchos/c.o",
+     "result": "identical",
+     "sha256": "4ed9f601c1e9800b10c18893fdd15621f7de4b0bedddc291f76d9e6b2a5f2970"
+    },
+    {
+     "file": "watchos/objc",
+     "result": "identical",
+     "sha256": "f259b56d267f473c5d83b62f209513004b4432639f536d41b12a902275688ec6"
+    },
+    {
+     "file": "watchos/objc.o",
+     "result": "identical",
+     "sha256": "ddeca47d5f2ef0b5e3def8739d00f4128f0910bcd819d53d2013f6cbb335a391"
+    },
+    {
+     "file": "watchos/swift",
+     "result": "identical",
+     "sha256": "398c6d922d56a3d84f5d64187d1c97c17c8bfef43b4665441367d1a8877255eb"
+    },
+    {
+     "file": "watchos/swift.o",
+     "result": "identical",
+     "sha256": "264003d3f948070293185edb8879f183ff4fa77882351923e57ff0e16fdffdb8"
+    },
+    {
+     "file": "xtool-ios/Hello.app/Hello",
+     "result": "identical",
+     "sha256": "e8c96d86efac8f59d158b15b7c4a8233ee005201bd610a50383e6306fc4cdd2c"
+    },
+    {
+     "file": "xtool-ios/Hello.app/Info.plist",
+     "result": "identical",
+     "sha256": "62e0ab26071046cab8020eb9b10ecf4a017437a13b43e265ff3eeaec95989fb4"
+    }
+   ],
+   "scan": {
+    "C-A": {
+     "run": "C-A",
+     "exec_total": 11140,
+     "exec_distinct": 161,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 3,
+       "../../../../../bin/clang-tblgen": 35,
+       "../../../bin/llvm-tblgen": 10,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/actool": 1,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 2,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 4,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 23,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 23,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-2aSoNr/cmTC_90347": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_2c9c7": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_427e0": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.1kghpA/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.BtT9cq/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.FHaffs/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.J20cT2/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Kn6H8V/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.NE2RMx/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.OSbN6v/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.RUnZv5/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.YbBq9K/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.ZBvtdi/swift-syntax-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.deXQGX/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.eEjZes/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.iMIaqc/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.nD8gpE/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.psA9zE/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.qOl7NJ/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.s3iP5y/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.wK4tLw/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.xvPQ7D/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/go-build1415459026/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 11,
+       "/usr/bin/as": 27,
+       "/usr/bin/awk": 11,
+       "/usr/bin/cmake": 1403,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 18,
+       "/usr/bin/gcc": 16,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 67,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 124,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 98,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 251,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 843,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 4,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 19,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 2,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 93,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 4,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 187,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 23,
+       "/bin/sh": 2253,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 50,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 397,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 45,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 9,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 8,
+       "/usr/bin/mkdir": 155,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 158,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 612,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1399,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 19,
+       "/usr/bin/tail": 1,
+       "/usr/bin/touch": 32,
+       "/usr/bin/tr": 10,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 612,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 586,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 229,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 109
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 10,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 4,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 11,
+       "/usr/bin/as": 27,
+       "/usr/bin/awk": 11,
+       "/usr/bin/cmake": 1403,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 18,
+       "/usr/bin/gcc": 16,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 67,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 124,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 98,
+       "/usr/bin/ld": 8,
+       "/usr/bin/ld.gold": 251,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 843,
+       "/usr/bin/nm": 5,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 4,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 19,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 2,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 93,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 4,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 187,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 190,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 5
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 3
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 4
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 145,
+        "asm": 58,
+        "cgo": 4,
+        "gcc": 15,
+        "cc1": 19,
+        "collect2": 2,
+        "ld": 4,
+        "as": 27,
+        "link": 2
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 24,
+        "expr": 28,
+        "hostname": 5,
+        "ld.gold": 227,
+        "grep": 124,
+        "install": 98,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 11,
+        "diff": 4,
+        "make": 843,
+        "ar": 11,
+        "ranlib": 7,
+        "cmake": 1403,
+        "go": 1,
+        "compile": 42,
+        "asm": 35,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 4,
+        "ld": 4,
+        "nm": 5,
+        "getconf": 1,
+        "uniq": 1,
+        "dd": 40,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "llvm-config": 2,
+        "gawk": 18,
+        "gzip": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 141,
+      "/run/systemd/userdb/io.systemd.Machine": 11494,
+      "/run/systemd/userdb/io.systemd.DropIn": 11494,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11494,
+      "/run/uuidd/request": 30248,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2950229 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2950229 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2950229 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2951212 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2951212 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2951212 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2952581 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2952581 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2952581 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2957663 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2957663 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2957663 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2959170 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2959170 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2959170 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    },
+    "C-B": {
+     "run": "C-B",
+     "exec_total": 11112,
+     "exec_distinct": 162,
+     "exec_by_class": {
+      "run-built": {
+       "../../../../../../../bin/clang-tblgen": 1,
+       "../../../../../../bin/clang-tblgen": 1,
+       "../../../../../bin/clang-tblgen": 35,
+       "../../../../bin/llvm-tblgen": 2,
+       "../../../bin/llvm-tblgen": 15,
+       "./build.sh": 2,
+       "./configure": 2,
+       "./conftest": 7,
+       "./install.sh": 1,
+       ".git/hooks/post-index-change": 5,
+       "$RUN/dev-stubs/usr/bin/xcstringstool": 1,
+       "$RUN/osxcross-target/bin/aarch64-apple-darwin27-clang": 4,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang": 2,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/arm64e-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang": 5,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64-apple-darwin27-ld": 6,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang": 1,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-clang++": 3,
+       "$RUN/osxcross-target/bin/x86_64h-apple-darwin27-ld": 4,
+       "$RUN/osxcross-target/bin/xcrun": 1,
+       "$RUN/sdks/darwin.artifactbundle/AppleMacrosPlugin": 5,
+       "$RUN/sdks/darwin.artifactbundle/OpenAppleMacrosServer": 23,
+       "$RUN/sdks/darwin.artifactbundle/macro-dispatch": 23,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/dsymutil": 2,
+       "$RUN/sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 2,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeScratch/TryCompile-uswnXy/cmTC_b2ce7": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_9ff05": 1,
+       "$RUN/src/osxcross/build/apple-libtapi/build/CMakeFiles/CMakeTmp/cmTC_a328f": 1,
+       "$RUN/src/osxcross/wrapper/build_wrapper.sh": 1,
+       "$RUN/tmp/TemporaryDirectory.0EzWKU/plugin-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.4fuTin/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.CLyyrE/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Dg3CC8/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Fu58Ry/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.GNZtcW/.xtool-tmp-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Iq2NNr/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Qmebho/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.T3Y3yf/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.Up4DJX/swift-syntax-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.VmDCLU/swift-argument-parser-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.bDvOjq/neg-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.egVdfm/fixture-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.gbgyaX/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.hG0JMB/app-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.jTaocU/localdep-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.kIJB5b/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.kWVGIk/sample-manifest": 1,
+       "$RUN/tmp/TemporaryDirectory.oDYnTE/sample-manifest": 1,
+       "$RUN/tmp/go-build4016099270/b001/exe/conftest": 1,
+       "tools/cpucount/get_cpu_count.sh": 2,
+       "tools/get_cpu_count.sh": 2,
+       "tools/osxcross_conf.sh": 1
+      },
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 26,
+       "/usr/bin/awk": 8,
+       "/usr/bin/cmake": 1416,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 11,
+       "/usr/bin/gcc": 17,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 75,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 125,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 89,
+       "/usr/bin/ld": 10,
+       "/usr/bin/ld.gold": 258,
+       "/usr/bin/ldd": 1,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 825,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 15,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 101,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 3,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 185,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      },
+      "harness": {
+       "/bin/python3": 24,
+       "/bin/sh": 2247,
+       "/bin/uname": 2,
+       "/sbin/python3": 2,
+       "/usr/bin/basename": 50,
+       "/usr/bin/bash": 14,
+       "/usr/bin/cat": 395,
+       "/usr/bin/chmod": 7,
+       "/usr/bin/cp": 90,
+       "/usr/bin/dirname": 44,
+       "/usr/bin/env": 42,
+       "/usr/bin/find": 10,
+       "/usr/bin/ln": 289,
+       "/usr/bin/ls": 8,
+       "/usr/bin/mkdir": 149,
+       "/usr/bin/mktemp": 4,
+       "/usr/bin/mv": 147,
+       "/usr/bin/python3": 10,
+       "/usr/bin/python3.14": 11,
+       "/usr/bin/rm": 599,
+       "/usr/bin/rmdir": 8,
+       "/usr/bin/sed": 1383,
+       "/usr/bin/sh": 1,
+       "/usr/bin/sort": 19,
+       "/usr/bin/tail": 1,
+       "/usr/bin/touch": 33,
+       "/usr/bin/tr": 11,
+       "/usr/bin/true": 41,
+       "/usr/bin/uname": 34,
+       "/usr/sbin/python3": 2
+      },
+      "manifest:llvm-23.1.3": {
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang": 42,
+       "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld": 24
+      },
+      "manifest:swift-6.4.1": {
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 638,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang++": 568,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang-21": 107,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 5,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ar": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/llvm-ranlib": 20,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 11,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 24,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 8,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 240,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 18,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-package": 2,
+       "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 115
+      },
+      "manifest:xtool-1.22.2": {
+       "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool": 1
+      },
+      "manifest:patched-swift-build": {
+       "$DATA/scratch/inix-077/swift-build-0002": 1
+      },
+      "manifest:swift-sdk-bundle": {
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/dsymutil": 3,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/ld64.lld": 10,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/llvm-lib": 6,
+       "$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/toolset/bin/orig/ld64.lld": 7
+      }
+     },
+     "failed_exec_attempts_apple_or_remote_tools": {
+      "/usr/bin/xcrun": 18
+     },
+     "flagged_host_executables": {
+      "host-other": {
+       "/bin/python": 2,
+       "/opt/cuda/bin/nvcc": 2,
+       "/sbin/python": 2,
+       "/usr/bin/ar": 10,
+       "/usr/bin/as": 26,
+       "/usr/bin/awk": 8,
+       "/usr/bin/cmake": 1416,
+       "/usr/bin/cmp": 2,
+       "/usr/bin/dd": 40,
+       "/usr/bin/diff": 4,
+       "/usr/bin/dsymutil": 1,
+       "/usr/bin/echo": 3,
+       "/usr/bin/expr": 28,
+       "/usr/bin/file": 1,
+       "/usr/bin/gawk": 11,
+       "/usr/bin/gcc": 17,
+       "/usr/bin/getconf": 1,
+       "/usr/bin/git": 75,
+       "/usr/bin/go": 2,
+       "/usr/bin/grep": 125,
+       "/usr/bin/gzip": 1,
+       "/usr/bin/hostname": 5,
+       "/usr/bin/id": 2,
+       "/usr/bin/install": 89,
+       "/usr/bin/ld": 10,
+       "/usr/bin/ld.gold": 258,
+       "/usr/bin/ldd": 1,
+       "/usr/bin/llvm-config": 2,
+       "/usr/bin/make": 825,
+       "/usr/bin/nm": 4,
+       "/usr/bin/nproc": 4,
+       "/usr/bin/nvidia-modprobe": 7,
+       "/usr/bin/objdump": 1,
+       "/usr/bin/patch": 1,
+       "/usr/bin/pkg-config": 24,
+       "/usr/bin/python": 6,
+       "/usr/bin/ranlib": 7,
+       "/usr/bin/sleep": 6,
+       "/usr/bin/tar": 3,
+       "/usr/bin/uniq": 1,
+       "/usr/bin/which": 1,
+       "/usr/bin/xargs": 1,
+       "/usr/bin/xml2-config": 3,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": 15,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1plus": 1,
+       "/usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": 3,
+       "/usr/lib/git-core/git": 5,
+       "/usr/lib/git-core/git-remote-https": 5,
+       "/usr/lib/go/pkg/tool/linux_amd64/asm": 101,
+       "/usr/lib/go/pkg/tool/linux_amd64/cgo": 3,
+       "/usr/lib/go/pkg/tool/linux_amd64/compile": 185,
+       "/usr/lib/go/pkg/tool/linux_amd64/link": 4,
+       "/usr/sbin/python": 2
+      }
+     },
+     "remote_capable_names_exec": {
+      "$RUN/osxcross-target/bin/xcrun": {
+       "class": "run-built",
+       "count": 1
+      }
+     },
+     "inet_sockets_created_no_traffic": 192,
+     "loopback_inet_connections": 12,
+     "network_inet_attempt_count": 15,
+     "per_cell": {
+      "spm-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 7
+       }
+      },
+      "spm-sample-sim-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "spm-sample-mac-release": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "swb-sample-ios-debug": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 4,
+        "git": 7
+       }
+      },
+      "plugin-host": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 3,
+        "git": 5
+       }
+      },
+      "macro-fixture-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "macro-fixture-mac": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 2
+       }
+      },
+      "xtool-ios": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "ld.gold": 2,
+        "git": 4
+       }
+      },
+      "go-cli": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "go": 1,
+        "compile": 141,
+        "asm": 66,
+        "cgo": 3,
+        "gcc": 16,
+        "cc1": 15,
+        "as": 26,
+        "ld": 4,
+        "collect2": 3,
+        "link": 2
+       }
+      },
+      "osxcross-build": {
+       "inet_attempts": 0,
+       "host_other_basenames": {
+        "nproc": 4,
+        "git": 23,
+        "expr": 28,
+        "hostname": 5,
+        "ld.gold": 235,
+        "grep": 125,
+        "install": 89,
+        "ldd": 1,
+        "xml2-config": 3,
+        "pkg-config": 24,
+        "awk": 8,
+        "diff": 4,
+        "make": 825,
+        "ar": 10,
+        "ranlib": 7,
+        "cmake": 1416,
+        "go": 1,
+        "compile": 44,
+        "asm": 35,
+        "link": 2,
+        "python": 12,
+        "nvcc": 2,
+        "gcc": 1,
+        "cc1plus": 1,
+        "nvidia-modprobe": 7,
+        "sleep": 6,
+        "echo": 3,
+        "xargs": 1,
+        "id": 2,
+        "tar": 3,
+        "ld": 6,
+        "nm": 4,
+        "getconf": 1,
+        "uniq": 1,
+        "dd": 40,
+        "cmp": 2,
+        "file": 1,
+        "objdump": 1,
+        "llvm-config": 2,
+        "gawk": 11,
+        "gzip": 1,
+        "patch": 1,
+        "which": 1,
+        "dsymutil": 1
+       }
+      },
+      "neg-no-checkouts": {
+       "inet_attempts": 12,
+       "host_other_basenames": {
+        "ld.gold": 1,
+        "git": 14,
+        "git-remote-https": 4
+       }
+      },
+      "neg-fetch": {
+       "inet_attempts": 3,
+       "host_other_basenames": {
+        "git": 2,
+        "git-remote-https": 1
+       }
+      }
+     },
+     "unix_socket_connects": {
+      "/dev/log": 142,
+      "/run/systemd/userdb/io.systemd.Machine": 11494,
+      "/run/systemd/userdb/io.systemd.DropIn": 11494,
+      "/run/systemd/userdb/io.systemd.DynamicUser": 11494,
+      "/run/uuidd/request": 30330,
+      "/tmp/nvidia-mps/control": 1,
+      "/run/systemd/resolve/io.systemd.Resolve": 10
+     },
+     "network_inet_attempts": [
+      "[neg-no-checkouts] 2947466 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2947466 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2947466 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2948669 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2948669 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2948669 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2949814 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2949814 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2949814 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2950813 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-no-checkouts] 2950813 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-no-checkouts] 2950813 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2951282 connect(4, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr(\"20.205.243.166\")}, 16) = -1 ENETUNREACH (Network is unreachable)",
+      "[neg-fetch] 2951282 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0",
+      "[neg-fetch] 2951282 getsockname(4, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr(\"0.0.0.0\")}, [128 => 16]) = 0"
+     ]
+    }
+   },
+   "preflight": {
+    "uid": 1000,
+    "interfaces": [
+     "lo"
+    ],
+    "connect_v4": "ENETUNREACH",
+    "connect_v6": "ENETUNREACH",
+    "dns_via_host_unix_socket": "RESOLVED",
+    "isolated": true
+   },
+   "swiftpm_touched": 0,
+   "rc": {
+    "C-A": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      1
+     ],
+     "mac-arm64-swift": [
+      0,
+      60
+     ],
+     "mac-x86_64-c": [
+      0,
+      0
+     ],
+     "mac-x86_64-objc": [
+      0,
+      1
+     ],
+     "mac-x86_64-swift": [
+      0,
+      60
+     ],
+     "tvos-c": [
+      0,
+      0
+     ],
+     "tvos-objc": [
+      0,
+      0
+     ],
+     "tvos-swift": [
+      0,
+      57
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      1
+     ],
+     "tvos-sim-swift": [
+      0,
+      53
+     ],
+     "watchos-c": [
+      0,
+      1
+     ],
+     "watchos-objc": [
+      0,
+      0
+     ],
+     "watchos-swift": [
+      0,
+      55
+     ],
+     "watchos-sim-c": [
+      0,
+      0
+     ],
+     "watchos-sim-objc": [
+      0,
+      1
+     ],
+     "watchos-sim-swift": [
+      0,
+      54
+     ],
+     "visionos-c": [
+      0,
+      1
+     ],
+     "visionos-objc": [
+      0,
+      0
+     ],
+     "visionos-swift": [
+      0,
+      56
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      1
+     ],
+     "visionos-sim-swift": [
+      0,
+      53
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      69
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      69
+     ],
+     "spm-sample-mac-release": [
+      0,
+      83
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      77
+     ],
+     "plugin-host": [
+      0,
+      410
+     ],
+     "macro-fixture-ios": [
+      0,
+      169
+     ],
+     "macro-fixture-mac": [
+      0,
+      160
+     ],
+     "xtool-ios": [
+      0,
+      107
+     ],
+     "go-cli": [
+      0,
+      39
+     ],
+     "osxcross-build": [
+      0,
+      458
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      1
+     ],
+     "neg-no-checkouts": [
+      1,
+      7
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    },
+    "C-B": {
+     "mac-arm64-c": [
+      0,
+      0
+     ],
+     "mac-arm64-objc": [
+      0,
+      1
+     ],
+     "mac-arm64-swift": [
+      0,
+      60
+     ],
+     "mac-x86_64-c": [
+      0,
+      0
+     ],
+     "mac-x86_64-objc": [
+      0,
+      1
+     ],
+     "mac-x86_64-swift": [
+      0,
+      60
+     ],
+     "tvos-c": [
+      0,
+      0
+     ],
+     "tvos-objc": [
+      0,
+      0
+     ],
+     "tvos-swift": [
+      0,
+      57
+     ],
+     "tvos-sim-c": [
+      0,
+      0
+     ],
+     "tvos-sim-objc": [
+      0,
+      1
+     ],
+     "tvos-sim-swift": [
+      0,
+      53
+     ],
+     "watchos-c": [
+      0,
+      1
+     ],
+     "watchos-objc": [
+      0,
+      0
+     ],
+     "watchos-swift": [
+      0,
+      55
+     ],
+     "watchos-sim-c": [
+      0,
+      0
+     ],
+     "watchos-sim-objc": [
+      0,
+      1
+     ],
+     "watchos-sim-swift": [
+      0,
+      54
+     ],
+     "visionos-c": [
+      0,
+      0
+     ],
+     "visionos-objc": [
+      0,
+      1
+     ],
+     "visionos-swift": [
+      0,
+      56
+     ],
+     "visionos-sim-c": [
+      0,
+      0
+     ],
+     "visionos-sim-objc": [
+      0,
+      0
+     ],
+     "visionos-sim-swift": [
+      0,
+      53
+     ],
+     "spm-sample-ios-debug": [
+      0,
+      68
+     ],
+     "spm-sample-sim-debug": [
+      0,
+      69
+     ],
+     "spm-sample-mac-release": [
+      0,
+      83
+     ],
+     "swb-sample-ios-debug": [
+      0,
+      77
+     ],
+     "plugin-host": [
+      0,
+      411
+     ],
+     "macro-fixture-ios": [
+      0,
+      167
+     ],
+     "macro-fixture-mac": [
+      0,
+      162
+     ],
+     "xtool-ios": [
+      0,
+      107
+     ],
+     "go-cli": [
+      0,
+      39
+     ],
+     "osxcross-build": [
+      0,
+      457
+     ],
+     "osxcross-cc-aarch64-c": [
+      0,
+      0
+     ],
+     "osxcross-cc-aarch64-objc": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-c": [
+      0,
+      1
+     ],
+     "osxcross-cc-x86_64-objc": [
+      0,
+      1
+     ],
+     "neg-no-checkouts": [
+      1,
+      5
+     ],
+     "neg-fetch": [
+      128,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "experiments": {
+  "X-gold": {
+   "run": "X-gold",
+   "exec_total": 120,
+   "exec_distinct": 23,
+   "exec_by_class": {
+    "run-built": {
+     ".git/hooks/post-index-change": 1,
+     "$RUN/tmp/TemporaryDirectory.3K60Rj/plugin-manifest": 1,
+     "$RUN/tmp/TemporaryDirectory.X21I5M/swift-syntax-manifest": 1
+    },
+    "manifest:swift-6.4.1": {
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/clang": 4,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/ld.lld": 3,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift": 1,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-autolink-extract": 3,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-build": 1,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-frontend": 19,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift-help": 2,
+     "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc": 30
+    },
+    "harness": {
+     "/usr/bin/basename": 18,
+     "/usr/bin/bash": 1,
+     "/usr/bin/cp": 5,
+     "/usr/bin/dirname": 1,
+     "/usr/bin/env": 2,
+     "/usr/bin/find": 1,
+     "/usr/bin/ln": 12,
+     "/usr/bin/mkdir": 5,
+     "/usr/bin/rm": 1,
+     "/usr/bin/sed": 2,
+     "/usr/bin/true": 1
+    },
+    "host-other": {
+     "/usr/bin/git": 5
+    }
+   },
+   "failed_exec_attempts_apple_or_remote_tools": {},
+   "flagged_host_executables": {
+    "host-other": {
+     "/usr/bin/git": 5
+    }
+   },
+   "remote_capable_names_exec": {},
+   "network_inet_attempts": [],
+   "inet_sockets_created_no_traffic": 21,
+   "loopback_inet_connections": 0,
+   "network_inet_attempt_count": 0,
+   "per_cell": {
+    "x-no-gold": {
+     "inet_attempts": 0,
+     "host_other_basenames": {
+      "git": 5
+     }
+    }
+   },
+   "unix_socket_connects": {
+    "/dev/log": 33,
+    "/run/systemd/userdb/io.systemd.Machine": 3348,
+    "/run/systemd/userdb/io.systemd.DropIn": 3348,
+    "/run/systemd/userdb/io.systemd.DynamicUser": 3348,
+    "/run/uuidd/request": 9640
+   }
+  }
+ }
+}

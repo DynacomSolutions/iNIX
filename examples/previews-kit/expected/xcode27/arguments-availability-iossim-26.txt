@@ -1,0 +1,128 @@
+@__swiftmacro_11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX5_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX5_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/ArgumentsAvailability.swift"
+    }
+    static var line: Int {
+        6
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 27.0, tvOS 26.0, visionOS 26.0, watchOS 26.0, *) {
+            DeveloperToolsSupport.Preview("Short versions", arguments: [1]) { n in
+                Text("\(n)")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX10_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf0_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX10_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf0_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/ArgumentsAvailability.swift"
+    }
+    static var line: Int {
+        11
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.1, *) {
+            DeveloperToolsSupport.Preview("iOS only", arguments: [2]) { n in
+                Text("\(n)")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX16_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf1_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX16_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf1_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/ArgumentsAvailability.swift"
+    }
+    static var line: Int {
+        17
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 27.0, *) {
+            DeveloperToolsSupport.Preview("Two attributes", arguments: [3]) { n in
+                Text("\(n)")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX22_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf2_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+@available(*, deprecated)
+nonisolated struct $s11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX22_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf2_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/ArgumentsAvailability.swift"
+    }
+    static var line: Int {
+        23
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 27.0, *) {
+            DeveloperToolsSupport.Preview("Deprecated", arguments: [4]) { n in
+                Text("\(n)")
+            }
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+@__swiftmacro_11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX27_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf3_.swift
+------------------------------
+@available(iOS 17.0, macOS 14.0, tvOS 17.0, visionOS 1.0, watchOS 10.0, *)
+nonisolated struct $s11PreviewsKit0032ArgumentsAvailabilityswift_jIADjfMX27_0_33_0E38F7030C930368BF00FF05ED73912ELl7PreviewfMf3_15PreviewRegistryfMu_: DeveloperToolsSupport.PreviewRegistry {
+    static var fileID: String {
+        "PreviewsKit/ArgumentsAvailability.swift"
+    }
+    static var line: Int {
+        28
+    }
+    static var column: Int {
+        1
+    }
+
+    @MainActor static func makePreview() throws -> DeveloperToolsSupport.Preview {
+        if #available(iOS 26.0, macOS 27.0, *) {
+            DeveloperToolsSupport.Preview("Labelled", arguments: [5], body: { n in
+                Text("\(n)")
+            })
+        } else {
+            throw DeveloperToolsSupport.PreviewUnavailable()
+        }
+    }
+}
+------------------------------
+rc=0
+

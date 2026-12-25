@@ -1,0 +1,1344 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-034",
+ "created_utc": "2026-10-17T22:06:09Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "573f0c552ae558ffe6ac058370cc928291d8d27f",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "clang-llvm-23.1.3",
+   "version": "clang version 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "913453afb492abab17025139852413ba7fd7a52b4fb75fcce58ff3fe399d0a9e"
+  },
+  {
+   "name": "ld64.lld-23.1.3",
+   "version": "LLD 23.1.3 (https://github.com/llvm/llvm-project 0d261d1ca552c95a8f007e061c787ac7132fbcbc)",
+   "sha256": "1bb1fd7c5ad0b108384da843887f4a5f5a7dd1e41ce0ddb5ae139cffb98988ae"
+  },
+  {
+   "name": "swiftc-6.4.1",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "appletvos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "68399069d3de846c2fae37387419dbf7eca037854dc796b9c1516829a626c3b1",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "iphoneos-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "73e9eb2119b553fedfac7863ba53167b98399707ab3025e454af4ec7f9598e74",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "macosx-sdk-27.0",
+   "kind": "sdk",
+   "sha256": "0fe6f5a33da31eda4b332c329f211d66a62c7667e19b1ce90e0588d207b6ab55",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "Xcode 27.0 (27A266a) SDK extracted from the public third-party Cirrus Labs tart image ghcr.io/cirruslabs/macos-tahoe-xcode:27 (docs/research/inix-006-sdk-extraction.md); sha256 is the SDK tree hash from inspect.json",
+    "retrieved_utc": "2026-10-17T00:00:00Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "lab-evidence-029-033",
+   "kind": "fixture",
+   "sha256": "8490b8fdb77f518e48d1e32a3c3cb0410fd67bcc1217f6c1040f6f6cb049386b",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "docs/research/evidence/inix-029..033-evidence.json (file contents in name order): the lab negatives reused by the matrix",
+    "retrieved_utc": "2026-10-17T22:06:09Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "setup-object-tv",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-c",
+    "$WORK/src/m.c",
+    "-o",
+    "$WORK/o/tv.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "setup-object-ios",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-c",
+    "$WORK/src/m.c",
+    "-o",
+    "$WORK/o/ios.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "setup-object-mac",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-c",
+    "$WORK/src/m.c",
+    "-o",
+    "$WORK/o/mac.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-tvos-triple-ios-sdk",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/ws-tvos-triple-ios-sdk.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "e0b5479aa9b1b612717fe37aa0f29ad970d5052c43d71c4126732ace73b6a903",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-ios-triple-tvos-sdk",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/ws-ios-triple-tvos-sdk.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "e7a8d59c31ce817b76c85529023a2ef968111df1bf4e34cdc3e7611f56dd0570",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-macos-triple-ios-sdk",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/ws-macos-triple-ios-sdk.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "63f17272ae9b6d4e9f4bee668809b4f328af3cd73ab0fe988e896249bde98716",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-catalyst-triple-ios-sdk",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/ws-catalyst-triple-ios-sdk.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "f20a610f5e0afd1672a7777ac3dffc980e28b1ba2b185d91d333293d022cd6a6",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-tvos-link-ios-sdk",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/tv.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/ws-tvos-link-ios-sdk.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:54Z",
+   "log_sha256": "3894aed41e7b584c451df1ec76a8ed446bcad196b49041e58b7a555e837a3b87",
+   "log_sanitised": true
+  },
+  {
+   "id": "ws-tvos-sdk-absent",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "/nonexistent/AppleTVOS26.0.sdk",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/ws-tvos-sdk-absent.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:55Z",
+   "log_sha256": "10810fafd33a55d566bf7bddf34ede003498a27a76306f55cf44bfbf87804458",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-tvos-object-ios-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-ios27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/tv.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/wt-tvos-object-ios-link.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:55Z",
+   "log_sha256": "567cee6869ae75f2635b317592a809e358983f7bbab4f88d33f91674cae844a3",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-ios-object-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/ios.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/wt-ios-object-tvos-link.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:55Z",
+   "log_sha256": "b6b1cfec2562dfcd439561a941d6817c46a3aa96cdd7246b49b5f5d508d2b16c",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-macos-object-tvos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/mac.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/wt-macos-object-tvos-link.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:55Z",
+   "log_sha256": "c34ed5019f49a887fd357e2b21d72e14fc9fd5521b88648a87c7838718bb7acd",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-tvos-link-control",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/tv.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/wt-tvos-link-control.out"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T21:55:55Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-tvos-object-macos-link",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/tv.o",
+    "-framework",
+    "Foundation",
+    "-o",
+    "$WORK/o/wt-tvos-object-macos-link.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:56Z",
+   "log_sha256": "ddf47d507a4f22ab54689522e91b7095207902475d9f88042054b80abcdad15b",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-x86_64-tvos-device",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "x86_64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/wt-x86_64-tvos-device.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:56Z",
+   "log_sha256": "5a7d52ad826846743ae8430e624f4f36cf1fdf4e2b53da1459ad0c20279a48db",
+   "log_sanitised": true
+  },
+  {
+   "id": "wt-unknown-os",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvosx27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/ok.swift",
+    "-o",
+    "$WORK/o/wt-unknown-os.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:56Z",
+   "log_sha256": "679c4ac5fa1a5d380a8c464c9d099a1a7380f2d25d24c17c37999df1a332a208",
+   "log_sanitised": true
+  },
+  {
+   "id": "us-tvos-future-api",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/tv99.swift",
+    "-o",
+    "$WORK/o/us-tvos-future-api.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:55:56Z",
+   "log_sha256": "1385535c2cabaf8b6ab2d8d08125ddcd0f37e1fb3f584b80222a34798a8d0478",
+   "log_sanitised": true
+  },
+  {
+   "id": "us-macos-future-api",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/mac99.swift",
+    "-o",
+    "$WORK/o/us-macos-future-api.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:56:53Z",
+   "log_sha256": "85471ef0be740d48026caa5085fbca5e2e4f8ecdb858d3f7dd75a821f8b59540",
+   "log_sanitised": true
+  },
+  {
+   "id": "us-tvos-missing-member",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/nosym.swift",
+    "-o",
+    "$WORK/o/us-tvos-missing-member.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:58:02Z",
+   "log_sha256": "9e631ad1a6fdd830665e16bd08f21a3885c989fbfd467d35112c9ee1e85cfc16",
+   "log_sanitised": true
+  },
+  {
+   "id": "us-tvos-ios-only-header",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-fmodules",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-fobjc-arc",
+    "-c",
+    "$WORK/src/cm.m",
+    "-o",
+    "$WORK/o/us-tvos-ios-only-header.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:58:03Z",
+   "log_sha256": "3fc2386f631cea914fa76a8d5a5518883f056cb744a4b6acb1c81d20d89d9be4",
+   "log_sanitised": true
+  },
+  {
+   "id": "eu-tvos-extension",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-application-extension",
+    "-c",
+    "$WORK/src/uiapp.swift",
+    "-o",
+    "$WORK/o/eu-tvos-extension.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T21:58:03Z",
+   "log_sha256": "d196851f87802ce6312090d79e90d41a3f97d5a747ff80a519c3ac72ffd09fb5",
+   "log_sanitised": true
+  },
+  {
+   "id": "eu-catalyst-extension",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-application-extension",
+    "-c",
+    "$WORK/src/uiapp.swift",
+    "-o",
+    "$WORK/o/eu-catalyst-extension.o"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:00:13Z",
+   "log_sha256": "9f606af7ed263aabb49a09d4198ec0f75d2415c6e4679d0b8d9f8bcfeee10db3",
+   "log_sanitised": true
+  },
+  {
+   "id": "eu-catalyst-app-control",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-ios27.0-macabi",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-Fsystem",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/iOSSupport/System/Library/Frameworks",
+    "-c",
+    "$WORK/src/uiapp.swift",
+    "-o",
+    "$WORK/o/eu-catalyst-app-control.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T22:02:32Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "eu-tvos-app-control",
+   "argv": [
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swiftc",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-sdk",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "-resource-dir",
+    "$WORK/swift-res/lib/swift",
+    "-Xcc",
+    "-isystem",
+    "-Xcc",
+    "$DOWNLOADS/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/clang/include",
+    "-Xcc",
+    "-fmodules-cache-path=$WORK/cmc",
+    "-module-cache-path",
+    "$WORK/mc",
+    "-swift-version",
+    "6",
+    "-parse-as-library",
+    "-c",
+    "$WORK/src/uiapp.swift",
+    "-o",
+    "$WORK/o/eu-tvos-app-control.o"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T22:05:23Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-tvos-ibtool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/ibtool.py",
+    "--compile",
+    "$WORK/o/x.nib",
+    "--platform",
+    "appletvos",
+    "--output-format",
+    "human-readable-text",
+    "$REPO/examples/ib-fixtures/ios/BadgeView.xib"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:07Z",
+   "log_sha256": "5e540a93ee8d32ab594414f5ccf155cf15e8d9f52a5d5efb50d389a44b8c4a47",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-ios-ibtool-control",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/ibtool.py",
+    "--compile",
+    "$WORK/o/x.nib",
+    "--platform",
+    "iphoneos",
+    "--output-format",
+    "human-readable-text",
+    "$REPO/examples/ib-fixtures/ios/BadgeView.xib"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T22:06:07Z",
+   "log_sha256": "5e8013f8e51cc7e57566f70e76c746f472a9c745ac55d6550dd3bbd241250243",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-macos-ibtool",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/ibtool.py",
+    "--compile",
+    "$WORK/o/x.nib",
+    "--platform",
+    "macosx",
+    "--output-format",
+    "human-readable-text",
+    "$REPO/examples/ib-fixtures/ios/BadgeView.xib"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:08Z",
+   "log_sha256": "408bbad2568a004c8d5033092b3b6e22ca5c798be30875c035b72eaa061129cb",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-tvos-actool-missing-catalogue",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$WORK/Missing.xcassets",
+    "--compile",
+    "$WORK/o",
+    "--platform",
+    "appletvos",
+    "--minimum-deployment-target",
+    "27.0",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/o/p.plist"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:08Z",
+   "log_sha256": "d80f4619a9726039d1b4f20beeb68a6efdc5eb79a3b6e3dc41e264534304e236",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-macos-actool-missing-catalogue",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/swiftbuild/standins/actool.py",
+    "$WORK/Missing.xcassets",
+    "--compile",
+    "$WORK/o",
+    "--platform",
+    "macosx",
+    "--minimum-deployment-target",
+    "27.0",
+    "--output-format",
+    "human-readable-text",
+    "--output-partial-info-plist",
+    "$WORK/o/p.plist"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:08Z",
+   "log_sha256": "d80f4619a9726039d1b4f20beeb68a6efdc5eb79a3b6e3dc41e264534304e236",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-tvos-ios-only-framework",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-tvos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/AppleTVOS.platform/Developer/SDKs/AppleTVOS27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/tv.o",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "CoreMotion",
+    "-o",
+    "$WORK/o/mr-tvos-ios-only-framework.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:08Z",
+   "log_sha256": "ce2c6fc8ca755c715fbc96f4849113bdd001296603ce512f0fe3538002eb6a4d",
+   "log_sanitised": true
+  },
+  {
+   "id": "mr-macos-uikit-framework",
+   "argv": [
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang",
+    "-target",
+    "arm64-apple-macos27.0",
+    "-isysroot",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk",
+    "--ld-path=$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/ld64.lld",
+    "-mlinker-version=1000",
+    "$WORK/o/mac.o",
+    "-framework",
+    "Foundation",
+    "-framework",
+    "UIKit",
+    "-o",
+    "$WORK/o/mr-macos-uikit-framework.out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:08Z",
+   "log_sha256": "ad599b3f921f5d9ec1a86b7ff63f1bf34b1b3d823bfbb23cf66cdb4add8014cc",
+   "log_sanitised": true
+  },
+  {
+   "id": "check-macos-appkit-extension-unavailable",
+   "argv": [
+    "grep",
+    "-rl",
+    "EXTENSION_UNAVAILABLE",
+    "$DOWNLOADS/xcode-27-cirrus/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk/System/Library/Frameworks/AppKit.framework/Headers"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T22:06:09Z",
+   "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "setup-object-tv-log",
+   "path": "logs/setup-object-tv.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "setup-object-ios-log",
+   "path": "logs/setup-object-ios.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "setup-object-mac-log",
+   "path": "logs/setup-object-mac.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "ws-tvos-triple-ios-sdk-log",
+   "path": "logs/ws-tvos-triple-ios-sdk.log",
+   "sha256": "e0b5479aa9b1b612717fe37aa0f29ad970d5052c43d71c4126732ace73b6a903"
+  },
+  {
+   "id": "ws-ios-triple-tvos-sdk-log",
+   "path": "logs/ws-ios-triple-tvos-sdk.log",
+   "sha256": "e7a8d59c31ce817b76c85529023a2ef968111df1bf4e34cdc3e7611f56dd0570"
+  },
+  {
+   "id": "ws-macos-triple-ios-sdk-log",
+   "path": "logs/ws-macos-triple-ios-sdk.log",
+   "sha256": "63f17272ae9b6d4e9f4bee668809b4f328af3cd73ab0fe988e896249bde98716"
+  },
+  {
+   "id": "ws-catalyst-triple-ios-sdk-log",
+   "path": "logs/ws-catalyst-triple-ios-sdk.log",
+   "sha256": "f20a610f5e0afd1672a7777ac3dffc980e28b1ba2b185d91d333293d022cd6a6"
+  },
+  {
+   "id": "ws-tvos-link-ios-sdk-log",
+   "path": "logs/ws-tvos-link-ios-sdk.log",
+   "sha256": "3894aed41e7b584c451df1ec76a8ed446bcad196b49041e58b7a555e837a3b87"
+  },
+  {
+   "id": "ws-tvos-sdk-absent-log",
+   "path": "logs/ws-tvos-sdk-absent.log",
+   "sha256": "10810fafd33a55d566bf7bddf34ede003498a27a76306f55cf44bfbf87804458"
+  },
+  {
+   "id": "wt-tvos-object-ios-link-log",
+   "path": "logs/wt-tvos-object-ios-link.log",
+   "sha256": "567cee6869ae75f2635b317592a809e358983f7bbab4f88d33f91674cae844a3"
+  },
+  {
+   "id": "wt-ios-object-tvos-link-log",
+   "path": "logs/wt-ios-object-tvos-link.log",
+   "sha256": "b6b1cfec2562dfcd439561a941d6817c46a3aa96cdd7246b49b5f5d508d2b16c"
+  },
+  {
+   "id": "wt-macos-object-tvos-link-log",
+   "path": "logs/wt-macos-object-tvos-link.log",
+   "sha256": "c34ed5019f49a887fd357e2b21d72e14fc9fd5521b88648a87c7838718bb7acd"
+  },
+  {
+   "id": "wt-tvos-link-control-log",
+   "path": "logs/wt-tvos-link-control.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "wt-tvos-object-macos-link-log",
+   "path": "logs/wt-tvos-object-macos-link.log",
+   "sha256": "ddf47d507a4f22ab54689522e91b7095207902475d9f88042054b80abcdad15b"
+  },
+  {
+   "id": "wt-x86_64-tvos-device-log",
+   "path": "logs/wt-x86_64-tvos-device.log",
+   "sha256": "5a7d52ad826846743ae8430e624f4f36cf1fdf4e2b53da1459ad0c20279a48db"
+  },
+  {
+   "id": "wt-unknown-os-log",
+   "path": "logs/wt-unknown-os.log",
+   "sha256": "679c4ac5fa1a5d380a8c464c9d099a1a7380f2d25d24c17c37999df1a332a208"
+  },
+  {
+   "id": "us-tvos-future-api-log",
+   "path": "logs/us-tvos-future-api.log",
+   "sha256": "1385535c2cabaf8b6ab2d8d08125ddcd0f37e1fb3f584b80222a34798a8d0478"
+  },
+  {
+   "id": "us-macos-future-api-log",
+   "path": "logs/us-macos-future-api.log",
+   "sha256": "85471ef0be740d48026caa5085fbca5e2e4f8ecdb858d3f7dd75a821f8b59540"
+  },
+  {
+   "id": "us-tvos-missing-member-log",
+   "path": "logs/us-tvos-missing-member.log",
+   "sha256": "9e631ad1a6fdd830665e16bd08f21a3885c989fbfd467d35112c9ee1e85cfc16"
+  },
+  {
+   "id": "us-tvos-ios-only-header-log",
+   "path": "logs/us-tvos-ios-only-header.log",
+   "sha256": "3fc2386f631cea914fa76a8d5a5518883f056cb744a4b6acb1c81d20d89d9be4"
+  },
+  {
+   "id": "eu-tvos-extension-log",
+   "path": "logs/eu-tvos-extension.log",
+   "sha256": "d196851f87802ce6312090d79e90d41a3f97d5a747ff80a519c3ac72ffd09fb5"
+  },
+  {
+   "id": "eu-catalyst-extension-log",
+   "path": "logs/eu-catalyst-extension.log",
+   "sha256": "9f606af7ed263aabb49a09d4198ec0f75d2415c6e4679d0b8d9f8bcfeee10db3"
+  },
+  {
+   "id": "eu-catalyst-app-control-log",
+   "path": "logs/eu-catalyst-app-control.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "eu-tvos-app-control-log",
+   "path": "logs/eu-tvos-app-control.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "mr-tvos-ibtool-log",
+   "path": "logs/mr-tvos-ibtool.log",
+   "sha256": "5e540a93ee8d32ab594414f5ccf155cf15e8d9f52a5d5efb50d389a44b8c4a47"
+  },
+  {
+   "id": "mr-ios-ibtool-control-log",
+   "path": "logs/mr-ios-ibtool-control.log",
+   "sha256": "5e8013f8e51cc7e57566f70e76c746f472a9c745ac55d6550dd3bbd241250243"
+  },
+  {
+   "id": "mr-macos-ibtool-log",
+   "path": "logs/mr-macos-ibtool.log",
+   "sha256": "408bbad2568a004c8d5033092b3b6e22ca5c798be30875c035b72eaa061129cb"
+  },
+  {
+   "id": "mr-tvos-actool-missing-catalogue-log",
+   "path": "logs/mr-tvos-actool-missing-catalogue.log",
+   "sha256": "d80f4619a9726039d1b4f20beeb68a6efdc5eb79a3b6e3dc41e264534304e236"
+  },
+  {
+   "id": "mr-macos-actool-missing-catalogue-log",
+   "path": "logs/mr-macos-actool-missing-catalogue.log",
+   "sha256": "d80f4619a9726039d1b4f20beeb68a6efdc5eb79a3b6e3dc41e264534304e236"
+  },
+  {
+   "id": "mr-tvos-ios-only-framework-log",
+   "path": "logs/mr-tvos-ios-only-framework.log",
+   "sha256": "ce2c6fc8ca755c715fbc96f4849113bdd001296603ce512f0fe3538002eb6a4d"
+  },
+  {
+   "id": "mr-macos-uikit-framework-log",
+   "path": "logs/mr-macos-uikit-framework.log",
+   "sha256": "ad599b3f921f5d9ec1a86b7ff63f1bf34b1b3d823bfbb23cf66cdb4add8014cc"
+  },
+  {
+   "id": "check-macos-appkit-extension-unavailable-log",
+   "path": "logs/check-macos-appkit-extension-unavailable.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "matrix",
+   "path": "matrix.json",
+   "sha256": "49601342463fe13d200798a209b17636685933b7c39475192221a640e356896e"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "pass",
+   "command_ids": [
+    "check-macos-appkit-extension-unavailable"
+   ],
+   "output_ids": [
+    "check-macos-appkit-extension-unavailable-log"
+   ]
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "setup-object-tv",
+    "setup-object-ios",
+    "setup-object-mac",
+    "eu-catalyst-app-control",
+    "eu-tvos-app-control"
+   ],
+   "output_ids": [
+    "setup-object-tv-log",
+    "setup-object-ios-log",
+    "setup-object-mac-log",
+    "eu-catalyst-app-control-log",
+    "eu-tvos-app-control-log"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "wt-tvos-link-control"
+   ],
+   "output_ids": [
+    "wt-tvos-link-control-log"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "mr-ios-ibtool-control"
+   ],
+   "output_ids": [
+    "mr-ios-ibtool-control-log"
+   ]
+  },
+  "packaging": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no bundle is assembled here; the bundle-level negatives are the labs' (reused from their evidence)"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no signing in this suite; the signing negatives belong to 6.INIX-030 and 6.INIX-032"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no Apple device or simulator host; nothing executed"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity or service used"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "ws-tvos-triple-ios-sdk",
+   "stage": "compile",
+   "description": "wrong_sdk on tvos",
+   "command_id": "ws-tvos-triple-ios-sdk",
+   "expected_failure": "using sysroot for 'iOS 27.0' but targeting 'arm64-apple-tvos27.0.0' | unable to load standard library for target 'arm64-apple-tvos27.0'",
+   "result": "pass"
+  },
+  {
+   "id": "ws-ios-triple-tvos-sdk",
+   "stage": "compile",
+   "description": "wrong_sdk on ios",
+   "command_id": "ws-ios-triple-tvos-sdk",
+   "expected_failure": "using sysroot for 'tvOS 27.0' but targeting 'arm64-apple-ios27.0.0' | unable to load standard library for target 'arm64-apple-ios27.0'",
+   "result": "pass"
+  },
+  {
+   "id": "ws-macos-triple-ios-sdk",
+   "stage": "compile",
+   "description": "wrong_sdk on macos",
+   "command_id": "ws-macos-triple-ios-sdk",
+   "expected_failure": "using sysroot for 'iOS 27.0' but targeting 'arm64-apple-macosx27.0.0' | unable to load standard library for target 'arm64-apple-macos27.0'",
+   "result": "pass"
+  },
+  {
+   "id": "ws-catalyst-triple-ios-sdk",
+   "stage": "compile",
+   "description": "wrong_sdk on catalyst",
+   "command_id": "ws-catalyst-triple-ios-sdk",
+   "expected_failure": "using sysroot for 'iOS 27.0' but targeting 'arm64-apple-ios27.0.0-macabi' | unable to load standard library for target 'arm64-apple-ios27.0-macabi'",
+   "result": "pass"
+  },
+  {
+   "id": "ws-tvos-link-ios-sdk",
+   "stage": "link",
+   "description": "wrong_sdk on tvos",
+   "command_id": "ws-tvos-link-ios-sdk",
+   "expected_failure": "using sysroot for 'iOS 27.0' but targeting 'arm64-apple-tvos27.0.0' | is incompatible with arm64 (tvOS27.0.0)",
+   "result": "pass"
+  },
+  {
+   "id": "ws-tvos-sdk-absent",
+   "stage": "compile",
+   "description": "wrong_sdk on tvos",
+   "command_id": "ws-tvos-sdk-absent",
+   "expected_failure": "no such SDK: /nonexistent/AppleTVOS26.0.sdk | unable to load standard library for target 'arm64-apple-tvos27.0'",
+   "result": "pass"
+  },
+  {
+   "id": "wt-tvos-object-ios-link",
+   "stage": "link",
+   "description": "wrong_triple on tvos",
+   "command_id": "wt-tvos-object-ios-link",
+   "expected_failure": "tv.o has platform tvOS, which is different from target platform iOS",
+   "result": "pass"
+  },
+  {
+   "id": "wt-ios-object-tvos-link",
+   "stage": "link",
+   "description": "wrong_triple on ios",
+   "command_id": "wt-ios-object-tvos-link",
+   "expected_failure": "ios.o has platform iOS, which is different from target platform tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "wt-macos-object-tvos-link",
+   "stage": "link",
+   "description": "wrong_triple on macos",
+   "command_id": "wt-macos-object-tvos-link",
+   "expected_failure": "mac.o has platform macOS, which is different from target platform tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "wt-tvos-link-control",
+   "stage": "link",
+   "description": "control: the same tvos input without the fault must succeed",
+   "command_id": "wt-tvos-link-control",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "wt-tvos-object-macos-link",
+   "stage": "link",
+   "description": "wrong_triple on tvos",
+   "command_id": "wt-tvos-object-macos-link",
+   "expected_failure": "tv.o has platform tvOS, which is different from target platform macOS",
+   "result": "pass"
+  },
+  {
+   "id": "wt-x86_64-tvos-device",
+   "stage": "compile",
+   "description": "wrong_triple on tvos",
+   "command_id": "wt-x86_64-tvos-device",
+   "expected_failure": "inferring simulator environment for target 'x86_64-apple-tvos27.0' | unable to load standard library for target 'x86_64-apple-tvos27.0-simulator'",
+   "result": "pass"
+  },
+  {
+   "id": "wt-unknown-os",
+   "stage": "compile",
+   "description": "wrong_triple on tvos",
+   "command_id": "wt-unknown-os",
+   "expected_failure": "unable to load standard library for target 'arm64-apple-tvosx27.0'",
+   "result": "pass"
+  },
+  {
+   "id": "us-tvos-future-api",
+   "stage": "compile",
+   "description": "unavailable_symbol on tvos",
+   "command_id": "us-tvos-future-api",
+   "expected_failure": "'newer()' is only available in tvOS 99 or newer",
+   "result": "pass"
+  },
+  {
+   "id": "us-macos-future-api",
+   "stage": "compile",
+   "description": "unavailable_symbol on macos",
+   "command_id": "us-macos-future-api",
+   "expected_failure": "'newer()' is only available in macOS 99 or newer",
+   "result": "pass"
+  },
+  {
+   "id": "us-tvos-missing-member",
+   "stage": "compile",
+   "description": "unavailable_symbol on tvos",
+   "command_id": "us-tvos-missing-member",
+   "expected_failure": "value of type 'ProcessInfo' has no member 'thisSymbolDoesNotExist'",
+   "result": "pass"
+  },
+  {
+   "id": "us-tvos-ios-only-header",
+   "stage": "compile",
+   "description": "unavailable_symbol on tvos",
+   "command_id": "us-tvos-ios-only-header",
+   "expected_failure": "'CoreMotion/CoreMotion.h' file not found",
+   "result": "pass"
+  },
+  {
+   "id": "eu-tvos-extension",
+   "stage": "compile",
+   "description": "extension_unsafe on tvos",
+   "command_id": "eu-tvos-extension",
+   "expected_failure": "'shared' is unavailable in application extensions for tvOS",
+   "result": "pass"
+  },
+  {
+   "id": "eu-catalyst-extension",
+   "stage": "compile",
+   "description": "extension_unsafe on catalyst",
+   "command_id": "eu-catalyst-extension",
+   "expected_failure": "'shared' is unavailable in application extensions for Mac Catalyst",
+   "result": "pass"
+  },
+  {
+   "id": "eu-catalyst-app-control",
+   "stage": "compile",
+   "description": "control: the same catalyst input without the fault must succeed",
+   "command_id": "eu-catalyst-app-control",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "eu-tvos-app-control",
+   "stage": "compile",
+   "description": "control: the same tvos input without the fault must succeed",
+   "command_id": "eu-tvos-app-control",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "mr-tvos-ibtool",
+   "stage": "resource_processing",
+   "description": "missing_resource on tvos",
+   "command_id": "mr-tvos-ibtool",
+   "expected_failure": "unsupported platform 'appletvos'",
+   "result": "pass"
+  },
+  {
+   "id": "mr-ios-ibtool-control",
+   "stage": "resource_processing",
+   "description": "control: the same ios input without the fault must succeed",
+   "command_id": "mr-ios-ibtool-control",
+   "expected_failure": "none (exit 0 required)",
+   "result": "pass"
+  },
+  {
+   "id": "mr-macos-ibtool",
+   "stage": "resource_processing",
+   "description": "missing_resource on macos",
+   "command_id": "mr-macos-ibtool",
+   "expected_failure": "unsupported platform 'macosx'",
+   "result": "pass"
+  },
+  {
+   "id": "mr-tvos-actool-missing-catalogue",
+   "stage": "resource_processing",
+   "description": "missing_resource on tvos",
+   "command_id": "mr-tvos-actool-missing-catalogue",
+   "expected_failure": "Missing.xcassets: error: asset catalogue not found",
+   "result": "pass"
+  },
+  {
+   "id": "mr-macos-actool-missing-catalogue",
+   "stage": "resource_processing",
+   "description": "missing_resource on macos",
+   "command_id": "mr-macos-actool-missing-catalogue",
+   "expected_failure": "Missing.xcassets: error: asset catalogue not found",
+   "result": "pass"
+  },
+  {
+   "id": "mr-tvos-ios-only-framework",
+   "stage": "link",
+   "description": "missing_resource on tvos",
+   "command_id": "mr-tvos-ios-only-framework",
+   "expected_failure": "framework not found for -framework CoreMotion",
+   "result": "pass"
+  },
+  {
+   "id": "mr-macos-uikit-framework",
+   "stage": "link",
+   "description": "missing_resource on macos",
+   "command_id": "mr-macos-uikit-framework",
+   "expected_failure": "framework not found for -framework UIKit",
+   "result": "pass"
+  }
+ ],
+ "coverage": [],
+ "conclusion": {
+  "result": "pass",
+  "statement": "5 lab families x 5 kinds of platform-specific rejection: every cell is covered or recorded not applicable (2), gaps []. 36 distinct lab negatives are reused from the 6.INIX-029 to 033 evidence; 24 new probes and 4 controls ran against the Xcode 27.0 SDKs, each asserting its own diagnostic. Nothing was executed on Apple hardware."
+ }
+}

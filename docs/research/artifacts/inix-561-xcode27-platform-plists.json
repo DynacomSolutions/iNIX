@@ -1,0 +1,187 @@
+{
+ "build": "27A9275",
+ "manifest": "sha256:2e0dce09b0e0f18a1666c399a9bd333dbab38fad3fd40dd280aaad4be925c9d7",
+ "pin": "xcode-27.1-cirrus",
+ "platforms": {
+  "AppleTVOS.platform": {
+   "DefaultProperties": {
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneOSCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "TVOS_DEPLOYMENT_TARGET",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "appletvos",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "3"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "c5b6561d5deed8dfe5dbab1757fb2739077c9b9db26b9126a57bdb772a1b2db1"
+  },
+  "AppleTVSimulator.platform": {
+   "DefaultProperties": {
+    "AD_HOC_CODE_SIGNING_ALLOWED": "NO",
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGNING_ALLOWED": "NO",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneSimulatorCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "TVOS_DEPLOYMENT_TARGET",
+    "GCC_OBJC_LEGACY_DISPATCH": "YES",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "OBJC_ABI_VERSION": "2",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "appletvsimulator",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "3"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "3faa5f9562dc155a12ae4ad29a6725b0303a7d1bae27d0e1cd33087a5a96c817"
+  },
+  "MacOSX.platform": {
+   "DefaultProperties": {
+    "COMPRESS_PNG_FILES": "NO",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "MACOSX_DEPLOYMENT_TARGET",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "STRIP_PNG_TEXT": "NO"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "53c07975c80d9b021af6c073efd0592859195e0cb5ca86bf5d6e272fb2f8524a"
+  },
+  "WatchOS.platform": {
+   "DefaultProperties": {
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneOSCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "WATCHOS_DEPLOYMENT_TARGET",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "watchos",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "4"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "e06f33355c3c600704eb485728fa649ee9bc538a7e77982f61266de24d384a9e"
+  },
+  "WatchSimulator.platform": {
+   "DefaultProperties": {
+    "AD_HOC_CODE_SIGNING_ALLOWED": "NO",
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGNING_ALLOWED": "NO",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneSimulatorCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "WATCHOS_DEPLOYMENT_TARGET",
+    "GCC_OBJC_LEGACY_DISPATCH": "YES",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "OBJC_ABI_VERSION": "2",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "watchsimulator",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "4"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "0f3d62e7446d669bd3c4d3f270db6a823f48a386d97a7b5fcddbab415736d479"
+  },
+  "XROS.platform": {
+   "DefaultProperties": {
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneOSCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "XROS_DEPLOYMENT_TARGET",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "xros",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "7"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "6bece8429ee69064cfd82d761b793daf13f2f66c6266d77840d08f869b78ba2c"
+  },
+  "XRSimulator.platform": {
+   "DefaultProperties": {
+    "AD_HOC_CODE_SIGNING_ALLOWED": "NO",
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGNING_ALLOWED": "NO",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneSimulatorCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "XROS_DEPLOYMENT_TARGET",
+    "GCC_OBJC_LEGACY_DISPATCH": "YES",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "OBJC_ABI_VERSION": "2",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "xrsimulator",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "7"
+   },
+   "Version": "27.0",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "623cbdc8be3d91dfce6d3d617380e2c60abe4bbdb999e766791aa9d875ee7d50"
+  },
+  "iPhoneOS.platform": {
+   "DefaultProperties": {
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneOSCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "IPHONEOS_DEPLOYMENT_TARGET",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "iphoneos",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "1"
+   },
+   "Version": "27.1",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "18c069680c3aa6bc600bce878a8bd708abf1710ed488227df526db2565eece73"
+  },
+  "iPhoneSimulator.platform": {
+   "DefaultProperties": {
+    "AD_HOC_CODE_SIGNING_ALLOWED": "NO",
+    "ARCHS": "$(ARCHS_STANDARD)",
+    "CODE_SIGNING_ALLOWED": "NO",
+    "CODE_SIGN_CONTEXT_CLASS": "XCiPhoneSimulatorCodeSignContext",
+    "COMPRESS_PNG_FILES": "YES",
+    "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
+    "DEFAULT_COMPILER": "com.apple.compilers.llvm.clang.1_0",
+    "DEPLOYMENT_TARGET_SETTING_NAME": "IPHONEOS_DEPLOYMENT_TARGET",
+    "GCC_OBJC_LEGACY_DISPATCH": "YES",
+    "GCC_WARN_64_TO_32_BIT_CONVERSION[arch=*64]": "YES",
+    "INFOPLIST_OUTPUT_FORMAT": "binary",
+    "OBJC_ABI_VERSION": "2",
+    "PLIST_FILE_OUTPUT_FORMAT": "binary",
+    "SDKROOT": "iphonesimulator",
+    "STRINGS_FILE_OUTPUT_ENCODING": "binary",
+    "TARGETED_DEVICE_FAMILY": "1"
+   },
+   "Version": "27.1",
+   "same_DefaultProperties_as_27.0": true,
+   "sha256": "183ebd86267db958d31993517330c5f8455046eb06af72a372e702863fcf6446"
+  }
+ }
+}

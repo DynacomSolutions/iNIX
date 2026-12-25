@@ -1,0 +1,1026 @@
+{
+ "schema_version": "evidence-v1",
+ "investigation_id": "INIX-020",
+ "created_utc": "2026-10-17T06:00:55Z",
+ "host": {
+  "os": "Linux",
+  "arch": "x86_64",
+  "kernel": "7.1.5-arch1-2",
+  "apple_build_execution": false
+ },
+ "source": {
+  "repository": "DynacomSolutions/iNIX",
+  "revision": "1b40951359c413c05870b3aa2d1a6e042abfbae8",
+  "dirty": true
+ },
+ "tools": [
+  {
+   "name": "xtool",
+   "version": "xtool 1.22.2",
+   "sha256": "d48a73b7850f177b2cfe0a04c8db6bbd84a3a3112f0d00cc2de22c1f8c539a5c"
+  },
+  {
+   "name": "swiftc",
+   "version": "Swift version 6.4.1 (swift-6.4.1-RELEASE)",
+   "sha256": "dcfb86a6a452f63af1cf6857cf70898e375ba36e7a5ef63ef3a497a4e7fe54d8"
+  },
+  {
+   "name": "llvm-objdump",
+   "version": "LLVM (http://llvm.org/):",
+   "sha256": "3fec78d88dcb975ad2b475b2e4f98575222c21ab8a94670aec25de418a05b3c7"
+  },
+  {
+   "name": "python3",
+   "version": "Python 3.14.6",
+   "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+  }
+ ],
+ "inputs": [
+  {
+   "id": "iphoneos-sdk-27.0-settings",
+   "kind": "sdk",
+   "sha256": "2227b37c40c85b24d2b9ade62cdf8f6a889f1ff36e79019a2d5136264768f112",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "SDKSettings.json of the Xcode 27.0 iPhoneOS SDK extracted from the third-party Cirrus Labs tart image (docs/research/inix-006-sdk-extraction.md); only this file is hashed here, the SDK was used read-only through the installed xtool Swift SDK",
+    "retrieved_utc": "2026-10-17T01:28:41Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "l10n-privacy-fixtures",
+   "kind": "fixture",
+   "sha256": "dd79279c79d87d67aa2437b2585b18187003f2da19a17077260e23a4f3ac92ac",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "examples/l10n-privacy in this repository",
+    "retrieved_utc": "2026-10-17T06:00:41Z",
+    "authenticated": false
+   }
+  },
+  {
+   "id": "l10n-tools",
+   "kind": "source",
+   "sha256": "0104f03595d8b7aa29e6b408f21a2d66534d86e75a1c02b88e543cebd9ae1af3",
+   "produced_on": "linux-x86_64",
+   "provenance": {
+    "origin": "scripts/l10n in this repository",
+    "retrieved_utc": "2026-10-17T06:00:41Z",
+    "authenticated": false
+   }
+  }
+ ],
+ "commands": [
+  {
+   "id": "build-device",
+   "argv": [
+    "$DOWNLOADS/xtool-1.22.2/squashfs-root/usr/bin/xtool",
+    "dev",
+    "build",
+    "--triple",
+    "arm64-apple-ios"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T05:59:08Z",
+   "log_sha256": "4a7400013596cd65766b962b501d1c9e67b7af9a844c501b59ddb4037b2832c3",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-en-Localizable",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/en.lproj/Localizable.strings",
+    "$WORK/Hello.app/en.lproj/Localizable.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:38Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-en-InfoPlist",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/en.lproj/InfoPlist.strings",
+    "$WORK/Hello.app/en.lproj/InfoPlist.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:38Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-en",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$REPO/examples/l10n-privacy/legacy/en.lproj/Localizable.stringsdict",
+    "--locale",
+    "en",
+    "--out",
+    "$WORK/Hello.app/en.lproj/Localizable.stringsdict"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-fr-Localizable",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/fr.lproj/Localizable.strings",
+    "$WORK/Hello.app/fr.lproj/Localizable.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-fr-InfoPlist",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/fr.lproj/InfoPlist.strings",
+    "$WORK/Hello.app/fr.lproj/InfoPlist.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-fr",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$REPO/examples/l10n-privacy/legacy/fr.lproj/Localizable.stringsdict",
+    "--locale",
+    "fr",
+    "--out",
+    "$WORK/Hello.app/fr.lproj/Localizable.stringsdict"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-ar-Localizable",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/ar.lproj/Localizable.strings",
+    "$WORK/Hello.app/ar.lproj/Localizable.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-ar-InfoPlist",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/ar.lproj/InfoPlist.strings",
+    "$WORK/Hello.app/ar.lproj/InfoPlist.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-ar",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$REPO/examples/l10n-privacy/legacy/ar.lproj/Localizable.stringsdict",
+    "--locale",
+    "ar",
+    "--out",
+    "$WORK/Hello.app/ar.lproj/Localizable.stringsdict"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-ja-Localizable",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/ja.lproj/Localizable.strings",
+    "$WORK/Hello.app/ja.lproj/Localizable.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "strings-ja-InfoPlist",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$REPO/examples/l10n-privacy/legacy/ja.lproj/InfoPlist.strings",
+    "$WORK/Hello.app/ja.lproj/InfoPlist.strings",
+    "--encoding",
+    "binary"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-ja",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$REPO/examples/l10n-privacy/legacy/ja.lproj/Localizable.stringsdict",
+    "--locale",
+    "ja",
+    "--out",
+    "$WORK/Hello.app/ja.lproj/Localizable.stringsdict"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "xcstrings-compile",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "xcstrings",
+    "$REPO/examples/l10n-privacy/catalog/Localizable.xcstrings",
+    "$WORK/Hello.app",
+    "--table",
+    "Catalog"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "84980952ae7e826f5f6a994bf8f56949aa58034946ee0d2f48177a7c5e4bd746",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-catalog-en",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$WORK/Hello.app/en.lproj/Catalog.stringsdict",
+    "--locale",
+    "en"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-catalog-fr",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$WORK/Hello.app/fr.lproj/Catalog.stringsdict",
+    "--locale",
+    "fr"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:39Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-catalog-ar",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$WORK/Hello.app/ar.lproj/Catalog.stringsdict",
+    "--locale",
+    "ar"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "stringsdict-catalog-ja",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$WORK/Hello.app/ja.lproj/Catalog.stringsdict",
+    "--locale",
+    "ja"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "1dcba39f631d34f820dcc138ed9456957b4b5b3ffb22d6270a5d7bf1a2e8fc8a",
+   "log_sanitised": true
+  },
+  {
+   "id": "privacy-aggregate",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "privacy",
+    "$WORK/privacy-report.plist",
+    "$WORK/Hello.app/PrivacyInfo.xcprivacy",
+    "$WORK/Hello.app/Dep.bundle/PrivacyInfo.xcprivacy"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "bea67c3ccb9e242ca65c34c6c1049a87f562d9270dc2aae4ee119a38c880d4eb",
+   "log_sanitised": true
+  },
+  {
+   "id": "usage-check",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/Hello.app/Info.plist",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "38824f968d73e06b79f98853db99e810f0a9bdd0f0d8b1c1c2353a413c7bc25e",
+   "log_sanitised": true
+  },
+  {
+   "id": "assert-bundle",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/Hello.app",
+    "--src",
+    "$REPO/examples/l10n-privacy/src",
+    "--report",
+    "$WORK/privacy-report.plist"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "ec5230b372479075e925f56f7915c6c994ca5916f1388228c1e829cd6c40c538",
+   "log_sanitised": true
+  },
+  {
+   "id": "verify-macho",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/../ios-xtool/verify_app.py",
+    "$WORK/Hello.app",
+    "--objdump",
+    "$DOWNLOADS/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-objdump",
+    "--platform",
+    "ios",
+    "--minos",
+    "17.0",
+    "--bundle-id",
+    "uk.co.dynacom.inix.hello",
+    "--supported-platform",
+    "iPhoneOS"
+   ],
+   "exit_code": 0,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "ecb569e6f29297cce12882cfdb10bf0a0aad1c07717556ed0dca8c11ba8a7e7f",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-stringsdict-bad-plural-key",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "stringsdict",
+    "$WORK/neg/in/bad.stringsdict",
+    "--locale",
+    "en"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "ecc6e75f88a81a8c40231239cd9b968a0d28813ff1f75676beec51b1b602e6b6",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-xcstrings-bad-plural-key",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "xcstrings",
+    "$WORK/neg/in/bad.xcstrings",
+    "$WORK/neg/in/out"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:40Z",
+   "log_sha256": "8519b376c078f5373b36a3c25b85b9874bdffa4f05bb7f236011ee642c44c9f2",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-strings-syntax",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "strings",
+    "$WORK/neg/in/bad.strings",
+    "$WORK/neg/in/out.strings"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "402aa85c89e7256980f6879ac7ced5455c498c665585d8eaebb1793ea5f6abfc",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-privacy-malformed",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "privacy",
+    "$WORK/neg/in/r.plist",
+    "$WORK/neg/in/bad.xcprivacy"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "f46de8d4f36ea0031a1550780d91bd0ba2ee992335acbd45773df833663a7bf5",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-privacy-bad-reason",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "privacy",
+    "$WORK/neg/in/r.plist",
+    "$WORK/neg/in/badreason.xcprivacy"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "43232d681456b5b10e884f5e89c7d4d0af5c19518f9cd8e26936f2af68031833",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-usage-missing-description",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/l10n.py",
+    "usage",
+    "$WORK/neg/in/Info.plist",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "4d3d25100d7a50c364ede010b19aecebf21a0f115010f4d0df079ec5b9ca66dd",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-missing-lproj",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/lproj",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "75e3cad4d312b97e3f5d45070e48edf41b765d705f01d2ffc12c435c0b6c2171",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-no-root-xcprivacy",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/root",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "08b2a970384674acc4d917cbdf090ba3cdc15462eba3b9cd428bdddf56c0752c",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-wrong-dev-region",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/region",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "62ca3fa0c2d72f9eaaffc6a0628daaa10b6eb11d268cb6077257139c89089f75",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-text-strings-when-binary",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/text",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "6ab30691e4bb0b38538216f8a87f40e01ee0dc42107b22d12e3afde7ede57bf1",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-missing-usage-key",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/usage",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "83c6903e0c8c8dc446562ab8a296e27e58e521229ee3d954b562ee31933888ba",
+   "log_sanitised": true
+  },
+  {
+   "id": "neg-bundle-dropped-plural-form",
+   "argv": [
+    "python3",
+    "-I",
+    "$REPO/scripts/l10n/assert_bundle.py",
+    "$WORK/neg/plural",
+    "--src",
+    "$REPO/examples/l10n-privacy/src"
+   ],
+   "exit_code": 1,
+   "started_utc": "2026-10-17T06:00:41Z",
+   "log_sha256": "2e6653108063a32a6b650b7459b8ff84ab821151074fb0ca4d0aaad33202aa8b",
+   "log_sanitised": true
+  }
+ ],
+ "outputs": [
+  {
+   "id": "app-exe",
+   "path": "Hello.app/Hello",
+   "sha256": "2f8aaa4fc7583101330f593c0e612fe386ea1714ea3299a8935d163cf97c8ddc"
+  },
+  {
+   "id": "res-Hello.app-Dep.bundle-PrivacyInfo.xcprivacy",
+   "path": "Hello.app/Dep.bundle/PrivacyInfo.xcprivacy",
+   "sha256": "7972c7e8384e81bcdd3c221e13d4ea3234ec1834e13987ed17e4ee84dc886b91"
+  },
+  {
+   "id": "res-Hello.app-Info.plist",
+   "path": "Hello.app/Info.plist",
+   "sha256": "ff01da809b15426d8e000b5d2039f73798191b86989b58e32fb3fbbb9479e522"
+  },
+  {
+   "id": "res-Hello.app-PrivacyInfo.xcprivacy",
+   "path": "Hello.app/PrivacyInfo.xcprivacy",
+   "sha256": "4e62cbb8204740aad88dba791e0c69674445fe6e48161000820999e20619f7ac"
+  },
+  {
+   "id": "res-Hello.app-ar.lproj-Catalog.strings",
+   "path": "Hello.app/ar.lproj/Catalog.strings",
+   "sha256": "6440ac42aba50e6ddcecdada9909b76669f372f0a11b9cbaf37d9dd695296736"
+  },
+  {
+   "id": "res-Hello.app-ar.lproj-Catalog.stringsdict",
+   "path": "Hello.app/ar.lproj/Catalog.stringsdict",
+   "sha256": "14356a79e4c96b0b7400a764817f3821339d2c1033555c7750096932196dbe60"
+  },
+  {
+   "id": "res-Hello.app-ar.lproj-InfoPlist.strings",
+   "path": "Hello.app/ar.lproj/InfoPlist.strings",
+   "sha256": "b4682591a7f518c057d4bf0a8a86a2872f2d1af2d76c23d52d5480c5612659ba"
+  },
+  {
+   "id": "res-Hello.app-ar.lproj-Localizable.strings",
+   "path": "Hello.app/ar.lproj/Localizable.strings",
+   "sha256": "65f7bd1be555bff66ef13b968670003b129c3c26b9da9833972ae8fb8231ad36"
+  },
+  {
+   "id": "res-Hello.app-ar.lproj-Localizable.stringsdict",
+   "path": "Hello.app/ar.lproj/Localizable.stringsdict",
+   "sha256": "33888aebf6e50c0496c70d3ddacd6645ffdbe82662f82632724e4ca18f66e0ba"
+  },
+  {
+   "id": "res-Hello.app-en.lproj-Catalog.strings",
+   "path": "Hello.app/en.lproj/Catalog.strings",
+   "sha256": "de0f9be19ef87cf8404791b36e221ed40bcf890c051a125727b4b69721751eed"
+  },
+  {
+   "id": "res-Hello.app-en.lproj-Catalog.stringsdict",
+   "path": "Hello.app/en.lproj/Catalog.stringsdict",
+   "sha256": "f7c0d945a23d7d3667b1fd2bab3ed7be35110a91b4d973059caf0791148bbe22"
+  },
+  {
+   "id": "res-Hello.app-en.lproj-InfoPlist.strings",
+   "path": "Hello.app/en.lproj/InfoPlist.strings",
+   "sha256": "5613b489f2b00253a38f409a9f451c8336857e78003ebf7390d81ae01fdb2e4e"
+  },
+  {
+   "id": "res-Hello.app-en.lproj-Localizable.strings",
+   "path": "Hello.app/en.lproj/Localizable.strings",
+   "sha256": "9090a88942060dd1d3c4d54fc880bbd38438e38f66de9aff74c030299754c36c"
+  },
+  {
+   "id": "res-Hello.app-en.lproj-Localizable.stringsdict",
+   "path": "Hello.app/en.lproj/Localizable.stringsdict",
+   "sha256": "954e27b77d70b4d80dacb7cd16f450aef752f37b98e93bbaf40432dffc1e5d90"
+  },
+  {
+   "id": "res-Hello.app-fr.lproj-Catalog.strings",
+   "path": "Hello.app/fr.lproj/Catalog.strings",
+   "sha256": "fa068b49ae4ddbf51513037bf1f35fa06a0a0c226975132ba8b6b8d1d9c3accf"
+  },
+  {
+   "id": "res-Hello.app-fr.lproj-Catalog.stringsdict",
+   "path": "Hello.app/fr.lproj/Catalog.stringsdict",
+   "sha256": "d4219ae22897bb94db79c312fc03445e79b98ad99b04a503234e3541f320f537"
+  },
+  {
+   "id": "res-Hello.app-fr.lproj-InfoPlist.strings",
+   "path": "Hello.app/fr.lproj/InfoPlist.strings",
+   "sha256": "ee8a1f09ebd9c1ae3636228a84449c87a7c4b81d5f3d2d3dad4b2235a66dc277"
+  },
+  {
+   "id": "res-Hello.app-fr.lproj-Localizable.strings",
+   "path": "Hello.app/fr.lproj/Localizable.strings",
+   "sha256": "715f274a246db001c951de4441ccf98580606737026c4f065299af4c36a87445"
+  },
+  {
+   "id": "res-Hello.app-fr.lproj-Localizable.stringsdict",
+   "path": "Hello.app/fr.lproj/Localizable.stringsdict",
+   "sha256": "506f7ff0b28241c34973abcd25f61ea3cb906b91fad029681928a3edea4d69c0"
+  },
+  {
+   "id": "res-Hello.app-ja.lproj-Catalog.strings",
+   "path": "Hello.app/ja.lproj/Catalog.strings",
+   "sha256": "4d9ca4bc2dd1f0a9b9665df6990461a9bd581d3a3f2daa3ea2d618add37590f3"
+  },
+  {
+   "id": "res-Hello.app-ja.lproj-Catalog.stringsdict",
+   "path": "Hello.app/ja.lproj/Catalog.stringsdict",
+   "sha256": "4fa7fbc5f07f82025600a06188c71e9fd9ecb2e610d4cc3187c19609116796c1"
+  },
+  {
+   "id": "res-Hello.app-ja.lproj-InfoPlist.strings",
+   "path": "Hello.app/ja.lproj/InfoPlist.strings",
+   "sha256": "debccd1d6fa0fb83f6c5a41717c1edaee1ffbebc180dc6ec1393523bb2b55036"
+  },
+  {
+   "id": "res-Hello.app-ja.lproj-Localizable.strings",
+   "path": "Hello.app/ja.lproj/Localizable.strings",
+   "sha256": "abdd88ca7f8752714c6e3dd3ed7212eca7baf3fb130b3727684a4f443a4803ee"
+  },
+  {
+   "id": "res-Hello.app-ja.lproj-Localizable.stringsdict",
+   "path": "Hello.app/ja.lproj/Localizable.stringsdict",
+   "sha256": "a279a48ba6dbfd3bee9d6d5639b44ef4f7863e24e7ea888187b3bda424eb5866"
+  },
+  {
+   "id": "privacy-report",
+   "path": "privacy-report.plist",
+   "sha256": "68de6a4644656f0c73322251e663ca76b55fe4a3ebf867f91e52ce72cb3acc56"
+  }
+ ],
+ "stages": {
+  "source_inspection": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "see docs/research/inix-020-l10n-privacy.md for the cited documentation; no source reading was automated"
+  },
+  "compile": {
+   "status": "pass",
+   "command_ids": [
+    "build-device"
+   ],
+   "output_ids": [
+    "app-exe"
+   ]
+  },
+  "link": {
+   "status": "pass",
+   "command_ids": [
+    "build-device",
+    "verify-macho"
+   ],
+   "output_ids": [
+    "app-exe"
+   ]
+  },
+  "resource_processing": {
+   "status": "pass",
+   "command_ids": [
+    "strings-en-Localizable",
+    "strings-en-InfoPlist",
+    "stringsdict-en",
+    "strings-fr-Localizable",
+    "strings-fr-InfoPlist",
+    "stringsdict-fr",
+    "strings-ar-Localizable",
+    "strings-ar-InfoPlist",
+    "stringsdict-ar",
+    "strings-ja-Localizable",
+    "strings-ja-InfoPlist",
+    "stringsdict-ja",
+    "xcstrings-compile",
+    "stringsdict-catalog-en",
+    "stringsdict-catalog-fr",
+    "stringsdict-catalog-ar",
+    "stringsdict-catalog-ja",
+    "privacy-aggregate",
+    "usage-check"
+   ],
+   "output_ids": [
+    "res-Hello.app-Dep.bundle-PrivacyInfo.xcprivacy",
+    "res-Hello.app-Info.plist",
+    "res-Hello.app-PrivacyInfo.xcprivacy",
+    "res-Hello.app-ar.lproj-Catalog.strings",
+    "res-Hello.app-ar.lproj-Catalog.stringsdict",
+    "res-Hello.app-ar.lproj-InfoPlist.strings",
+    "res-Hello.app-ar.lproj-Localizable.strings",
+    "res-Hello.app-ar.lproj-Localizable.stringsdict",
+    "res-Hello.app-en.lproj-Catalog.strings",
+    "res-Hello.app-en.lproj-Catalog.stringsdict",
+    "res-Hello.app-en.lproj-InfoPlist.strings",
+    "res-Hello.app-en.lproj-Localizable.strings",
+    "res-Hello.app-en.lproj-Localizable.stringsdict",
+    "res-Hello.app-fr.lproj-Catalog.strings",
+    "res-Hello.app-fr.lproj-Catalog.stringsdict",
+    "res-Hello.app-fr.lproj-InfoPlist.strings",
+    "res-Hello.app-fr.lproj-Localizable.strings",
+    "res-Hello.app-fr.lproj-Localizable.stringsdict",
+    "res-Hello.app-ja.lproj-Catalog.strings",
+    "res-Hello.app-ja.lproj-Catalog.stringsdict",
+    "res-Hello.app-ja.lproj-InfoPlist.strings",
+    "res-Hello.app-ja.lproj-Localizable.strings",
+    "res-Hello.app-ja.lproj-Localizable.stringsdict"
+   ],
+   "reason": "Output of scripts/l10n/l10n.py, a Linux re-implementation; not compared with real xcstringstool, copystrings or Xcode output (none available), so byte equality with Xcode is unverified"
+  },
+  "packaging": {
+   "status": "pass",
+   "command_ids": [
+    "assert-bundle",
+    "verify-macho"
+   ],
+   "output_ids": [
+    "res-Hello.app-Dep.bundle-PrivacyInfo.xcprivacy",
+    "res-Hello.app-Info.plist",
+    "res-Hello.app-PrivacyInfo.xcprivacy",
+    "res-Hello.app-ar.lproj-Catalog.strings",
+    "res-Hello.app-ar.lproj-Catalog.stringsdict",
+    "res-Hello.app-ar.lproj-InfoPlist.strings",
+    "res-Hello.app-ar.lproj-Localizable.strings",
+    "res-Hello.app-ar.lproj-Localizable.stringsdict",
+    "res-Hello.app-en.lproj-Catalog.strings",
+    "res-Hello.app-en.lproj-Catalog.stringsdict",
+    "res-Hello.app-en.lproj-InfoPlist.strings",
+    "res-Hello.app-en.lproj-Localizable.strings",
+    "res-Hello.app-en.lproj-Localizable.stringsdict",
+    "res-Hello.app-fr.lproj-Catalog.strings",
+    "res-Hello.app-fr.lproj-Catalog.stringsdict",
+    "res-Hello.app-fr.lproj-InfoPlist.strings",
+    "res-Hello.app-fr.lproj-Localizable.strings",
+    "res-Hello.app-fr.lproj-Localizable.stringsdict",
+    "res-Hello.app-ja.lproj-Catalog.strings",
+    "res-Hello.app-ja.lproj-Catalog.stringsdict",
+    "res-Hello.app-ja.lproj-InfoPlist.strings",
+    "res-Hello.app-ja.lproj-Localizable.strings",
+    "res-Hello.app-ja.lproj-Localizable.stringsdict",
+    "app-exe"
+   ],
+   "reason": "layout and plist assertions on an unsigned bundle"
+  },
+  "signing": {
+   "status": "not_run",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "unsigned bundle"
+  },
+  "runtime": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no device or simulator; whether iOS resolves the plural, device and RTL strings from this bundle is not tested"
+  },
+  "distribution": {
+   "status": "unverified",
+   "command_ids": [],
+   "output_ids": [],
+   "reason": "no distribution identity; App Store Connect privacy-manifest validation not run"
+  }
+ },
+ "negative_tests": [
+  {
+   "id": "neg-stringsdict-bad-plural-key",
+   "stage": "resource_processing",
+   "description": "A stringsdict plural dictionary with the key 'several' must be rejected",
+   "command_id": "neg-stringsdict-bad-plural-key",
+   "expected_failure": "invalid plural key",
+   "result": "pass"
+  },
+  {
+   "id": "neg-xcstrings-bad-plural-key",
+   "stage": "resource_processing",
+   "description": "A catalogue plural variation with the key 'several' must be rejected",
+   "command_id": "neg-xcstrings-bad-plural-key",
+   "expected_failure": "invalid plural key",
+   "result": "pass"
+  },
+  {
+   "id": "neg-strings-syntax",
+   "stage": "resource_processing",
+   "description": "A .strings entry without the closing semicolon must be rejected",
+   "command_id": "neg-strings-syntax",
+   "expected_failure": "parse error",
+   "result": "pass"
+  },
+  {
+   "id": "neg-privacy-malformed",
+   "stage": "resource_processing",
+   "description": "A truncated xcprivacy file must be rejected",
+   "command_id": "neg-privacy-malformed",
+   "expected_failure": "not a property list",
+   "result": "pass"
+  },
+  {
+   "id": "neg-privacy-bad-reason",
+   "stage": "resource_processing",
+   "description": "A required-reason code that does not belong to the API category must be rejected",
+   "command_id": "neg-privacy-bad-reason",
+   "expected_failure": "reason not valid for category",
+   "result": "pass"
+  },
+  {
+   "id": "neg-usage-missing-description",
+   "stage": "resource_processing",
+   "description": "Info.plist without NSLocationWhenInUseUsageDescription while CLLocationManager is used must be rejected",
+   "command_id": "neg-usage-missing-description",
+   "expected_failure": "usage description missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-missing-lproj",
+   "stage": "packaging",
+   "description": "A bundle whose ar.lproj is missing but still listed in CFBundleLocalizations must be rejected",
+   "command_id": "neg-bundle-missing-lproj",
+   "expected_failure": "CFBundleLocalizations mismatch",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-no-root-xcprivacy",
+   "stage": "packaging",
+   "description": "A bundle without PrivacyInfo.xcprivacy at its root must be rejected",
+   "command_id": "neg-bundle-no-root-xcprivacy",
+   "expected_failure": "root manifest missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-wrong-dev-region",
+   "stage": "packaging",
+   "description": "A wrong CFBundleDevelopmentRegion must be rejected",
+   "command_id": "neg-bundle-wrong-dev-region",
+   "expected_failure": "development region mismatch",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-text-strings-when-binary",
+   "stage": "packaging",
+   "description": "A text-encoded .strings file where STRINGS_FILE_OUTPUT_ENCODING is binary must be rejected",
+   "command_id": "neg-bundle-text-strings-when-binary",
+   "expected_failure": "not bplist00",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-missing-usage-key",
+   "stage": "packaging",
+   "description": "A bundle Info.plist missing NSCameraUsageDescription must be rejected",
+   "command_id": "neg-bundle-missing-usage-key",
+   "expected_failure": "usage description missing",
+   "result": "pass"
+  },
+  {
+   "id": "neg-bundle-dropped-plural-form",
+   "stage": "packaging",
+   "description": "An Arabic plural dictionary missing the 'few' form must be rejected",
+   "command_id": "neg-bundle-dropped-plural-form",
+   "expected_failure": "CLDR category without a form",
+   "result": "pass"
+  }
+ ],
+ "coverage": [
+  {
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "assertion": "package",
+   "result": "pass"
+  },
+  {
+   "csv_id": "l10n-xcstrings",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "l10n-stringsdict",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  },
+  {
+   "csv_id": "privacy-manifest",
+   "platform": "iOS",
+   "assertion": "runtime",
+   "result": "unverified"
+  }
+ ],
+ "conclusion": {
+  "result": "partial",
+  "statement": "On x86-64 Linux, scripts/l10n compiled a string catalogue (plural and device variations in en, fr, ar, ja) to per-locale binary .strings and .stringsdict, converted and validated hand-written .strings, .stringsdict and InfoPlist.strings, aggregated two PrivacyInfo.xcprivacy files and placed everything in an unsigned iOS hello app built by xtool against the Xcode 27.0 SDK; bundle assertions and 12 negative tests behave as expected. Not shown: equality with real Xcode output (xcstringstool/copystrings shapes marked GUESS in the research note), runtime string resolution, App Store privacy validation."
+ }
+}

@@ -1,0 +1,443 @@
+{
+  "schema_version": "evidence-v1",
+  "investigation_id": "INIX-409",
+  "created_utc": "2026-10-22T21:05:42Z",
+  "host": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "kernel": "7.1.5-arch1-2",
+    "apple_build_execution": false
+  },
+  "source": {
+    "repository": "DynacomSolutions/iNIX",
+    "revision": "3aeec6da5c23b3e60581b74467876a1138245796",
+    "dirty": false
+  },
+  "tools": [
+    {
+      "name": "python3",
+      "version": "3.14.6",
+      "sha256": "2700be1aabe3687bd597f21b0eac3b9bbdf7417e93035255a9286c67935b59bd"
+    },
+    {
+      "name": "wine",
+      "version": "wine-11.19",
+      "sha256": "1aa6d8522e162c49edff6077eafd25b888a7c011288f30d3ba93f30ad8ebc9b8"
+    },
+    {
+      "name": "metal.exe",
+      "version": "Apple metal version 32023.850 (metalfe-custom-windows)",
+      "sha256": "7afb30781d4084451332d34908ab198f3cb84931239a84a060fa15a02b6d8a76"
+    },
+    {
+      "name": "TextureConverter.exe",
+      "version": "Metal Developer Tools 6.2 for Windows, TextureConverter 4.0.200200",
+      "sha256": "e697a80a9386d2b36f3bf18f072eae10d63dec63123da3e815006a94f3a745fe"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "metal-developer-tools-windows-6.2",
+      "kind": "toolchain",
+      "sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "Apple Metal Developer Tools 6.2 for Windows, downloaded by the owner with an Apple sign-in; Authenticode-signed by Apple Inc., checked by scripts/metal-wine/authenticode.py in this run and again by the pipeline before it unpacks",
+        "retrieved_utc": "2026-10-17T16:25:00Z",
+        "authenticated": true,
+        "archive_sha256": "f6f24c4b1fecd69f9495d302837b0edc55b2c4a209ba072e53dd9b5d00c6327e"
+      }
+    },
+    {
+      "id": "wine-kron4ek-11.19-amd64",
+      "kind": "toolchain",
+      "sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e",
+      "produced_on": "upstream-download",
+      "provenance": {
+        "origin": "https://github.com/Kron4ek/Wine-Builds/releases/download/11.19/wine-11.19-amd64.tar.xz (4.INIX-168; sha256 equals the digest GitHub reports for the release asset; the build is not signed)",
+        "retrieved_utc": "2026-10-17T16:20:00Z",
+        "authenticated": false,
+        "archive_sha256": "40068b3825887224d4b95364e3f49342d4bf7efac5486614b8bc4e7173bbef3e"
+      }
+    },
+    {
+      "id": "inix-409-texture-fixtures",
+      "kind": "fixture",
+      "sha256": "fbb6c5b7f5749c4e2d8a490e90e1dde15fa268b34c7d3138b419630edb78ea84",
+      "produced_on": "linux-x86_64",
+      "provenance": {
+        "origin": "examples/texture-fixtures, written by scripts/metal-wine/texture_fixtures.py (hash of all fixture file hashes)",
+        "retrieved_utc": "2026-10-22T21:05:42Z",
+        "authenticated": false
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "selftest-metal_pif",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/standins/metal_pif.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:05Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-pipeline",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/pipeline.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:05Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-texture_measure",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_measure.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:06Z",
+      "log_sha256": "078de92cbca08c9e7406f537c557fb05498e84aece9da5cdb39b2ad0ded272ae",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-oracle_extract",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_oracle_extract.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:06Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "selftest-devdir",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:06Z",
+      "log_sha256": "55f9eb6f9a3591a0892d6a747ebe24a4b8ecc880425670426bc02ecd5c3e6dce",
+      "log_sanitised": true
+    },
+    {
+      "id": "make-developer-dir",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/swiftbuild/make_developer_dir.py",
+        "--bundle",
+        "$SDK_BUNDLE",
+        "--out",
+        "$WORK/dev",
+        "--standins",
+        "--viraptor",
+        "<data-dir>/scratch/inix-221-222/bin/viraptor-actool",
+        "--rcodesign",
+        "<data-dir>/scratch/inix-221-222/bin/rcodesign",
+        "--xcode-sdks",
+        "<data-dir>/downloads/xcode-27-cirrus/sdks",
+        "--wine",
+        "$WINE_ROOT/bin/wine",
+        "--metal-cache",
+        "$CACHE",
+        "--p7zip",
+        "$P7ZIP"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:06Z",
+      "log_sha256": "4aa440524e02cd0239dc188169bbcb2c82864ae07cffe368ea649ac643633435",
+      "log_sanitised": true
+    },
+    {
+      "id": "texture-cases",
+      "argv": [
+        "bash",
+        "scripts/metal-wine/texture_cases.sh",
+        "$WORK/dev/usr/bin/TextureConverter",
+        "examples/texture-fixtures",
+        "$WORK/wine-out"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:06Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "texture-effects",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_measure.py",
+        "effects",
+        "$WORK/wine-out",
+        "--json",
+        "$REPO/docs/research/artifacts/inix-409/effects.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:40Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "texture-quality",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/texture_measure.py",
+        "quality",
+        "$WORK/wine-out",
+        "--json",
+        "$REPO/docs/research/artifacts/inix-409/quality.json"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:41Z",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "log_sanitised": true
+    },
+    {
+      "id": "metal-tt-probe",
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "scripts/metal-wine/metal_tt_probe.py",
+        "$REPO/docs/research/artifacts/inix-409/metal-tt-probe.json",
+        "$WORK/tt-work"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:41Z",
+      "log_sha256": "f1b6de3995fe3378ee5b77965be26a59655fdc4d9c1dd75b437153e7ecb69a33",
+      "log_sanitised": true
+    },
+    {
+      "id": "e2e-texture",
+      "argv": [
+        "bash",
+        "scripts/swiftbuild/standins/e2e_texture.sh"
+      ],
+      "exit_code": 0,
+      "started_utc": "2026-10-22T20:52:53Z",
+      "log_sha256": "5cfa85e3e9ca1d74c1530027a206a9d9416eb8844c979d80758698c0cc79beb6",
+      "log_sanitised": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "e2e-texture.log",
+      "path": "docs/research/artifacts/inix-409/e2e-texture.log",
+      "sha256": "5cfa85e3e9ca1d74c1530027a206a9d9416eb8844c979d80758698c0cc79beb6"
+    },
+    {
+      "id": "effects.json",
+      "path": "docs/research/artifacts/inix-409/effects.json",
+      "sha256": "39d57baf942e026272c40652ad91b7dc7e117acb38a28c2165eb12f093fc0813"
+    },
+    {
+      "id": "measure.tsv",
+      "path": "docs/research/artifacts/inix-409/measure.tsv",
+      "sha256": "c400503eb03bcd6c0840d261564c64256cba0686c09ddbd542f0fcdcc67923f4"
+    },
+    {
+      "id": "metal-tt-probe.json",
+      "path": "docs/research/artifacts/inix-409/metal-tt-probe.json",
+      "sha256": "f8360cba5825382ade8619afa0c7e256b354f6b6743d65c93b2a1ee718f14e4c"
+    },
+    {
+      "id": "quality.json",
+      "path": "docs/research/artifacts/inix-409/quality.json",
+      "sha256": "d63c286ed1a34ff101820fe1e0381b6c7e8f8370c81243cb780311cb99132569"
+    },
+    {
+      "id": "wine-ktx2-sha256.json",
+      "path": "docs/research/artifacts/inix-409/wine-ktx2-sha256.json",
+      "sha256": "6871a160eb0edf9416b6542d973badac659e7f7e81e0710ad4cb0ede12051240"
+    },
+    {
+      "id": "wine-results.txt",
+      "path": "docs/research/artifacts/inix-409/wine-results.txt",
+      "sha256": "b7b7e90df723d2ec614197554ee622d37f2d113d69f71998b6cc110afeead222"
+    }
+  ],
+  "stages": {
+    "source_inspection": {
+      "status": "pass",
+      "command_ids": [
+        "selftest-metal_pif",
+        "selftest-pipeline",
+        "selftest-texture_measure",
+        "selftest-oracle_extract",
+        "selftest-devdir"
+      ],
+      "output_ids": [
+        "measure.tsv"
+      ]
+    },
+    "compile": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no shader is compiled here; the app target only carries the Metal files of examples/metal-pipeline"
+    },
+    "link": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no link step is touched; metal-tt (AIR to GPU binary) was probed and still cannot emit one, see the neg-tt-* and neg-nt-asm-* entries"
+    },
+    "resource_processing": {
+      "status": "pass",
+      "command_ids": [
+        "texture-cases",
+        "texture-effects",
+        "texture-quality",
+        "e2e-texture"
+      ],
+      "output_ids": [
+        "effects.json",
+        "quality.json",
+        "measure.tsv",
+        "e2e-texture.log"
+      ]
+    },
+    "packaging": {
+      "status": "pass",
+      "command_ids": [
+        "e2e-texture"
+      ],
+      "output_ids": [
+        "e2e-texture.log"
+      ]
+    },
+    "signing": {
+      "status": "not_applicable",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "the app builds run unsigned (CODE_SIGNING_ALLOWED=NO), as in the 4.INIX-169 pipeline"
+    },
+    "runtime": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "no Apple device or simulator loaded a converted texture; the KTX2 files are only read back and checked structurally"
+    },
+    "distribution": {
+      "status": "unverified",
+      "command_ids": [],
+      "output_ids": [],
+      "reason": "not attempted"
+    }
+  },
+  "negative_tests": [
+    {
+      "id": "neg-bc7-nvtt",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-bc7-nvtt: the app build must fail and leave no texture in the bundle",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails with the stand-in's message (see e2e-texture.log)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-guard",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-guard: the app build must fail and leave no texture in the bundle",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails with the stand-in's message (see e2e-texture.log)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nostandin",
+      "stage": "resource_processing",
+      "description": "e2e_texture.sh negative neg-nostandin: the app build must fail and leave no texture in the bundle",
+      "command_id": "e2e-texture",
+      "expected_failure": "build fails with the stand-in's message (see e2e-texture.log)",
+      "result": "pass"
+    },
+    {
+      "id": "neg-tt-applegpu_g14g",
+      "stage": "link",
+      "description": "metal-tt.exe tt-applegpu_g14g: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "metal-tt.exe: applegpu-nt.exe command failed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nt-asm-applegpu_g14g",
+      "stage": "link",
+      "description": "../metal/32023/bin/air-nt.exe nt-asm-applegpu_g14g: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "air-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+      "result": "pass"
+    },
+    {
+      "id": "neg-tt-applegpu_g13g",
+      "stage": "link",
+      "description": "metal-tt.exe tt-applegpu_g13g: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "metal-tt.exe: applegpu-nt.exe command failed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nt-asm-applegpu_g13g",
+      "stage": "link",
+      "description": "../metal/32023/bin/air-nt.exe nt-asm-applegpu_g13g: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "air-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+      "result": "pass"
+    },
+    {
+      "id": "neg-tt-amdgpu_gfx1030",
+      "stage": "link",
+      "description": "metal-tt.exe tt-amdgpu_gfx1030: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "metal-tt.exe: amdgpu-nt.exe command failed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nt-asm-amdgpu_gfx1030",
+      "stage": "link",
+      "description": "../metal/32023/bin/air-nt.exe nt-asm-amdgpu_gfx1030: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "air-nt.exe: error: plugin '<lib>/wrapper-nt.dll' cannot emit assembly",
+      "result": "pass"
+    },
+    {
+      "id": "neg-tt-intelgpu_icl_1x8x8r7",
+      "stage": "link",
+      "description": "metal-tt.exe tt-intelgpu_icl_1x8x8r7: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "metal-tt.exe: intelgpu-nt.exe command failed",
+      "result": "pass"
+    },
+    {
+      "id": "neg-nt-asm-intelgpu_icl_1x8x8r7",
+      "stage": "link",
+      "description": "../metal/32023/bin/air-nt.exe nt-asm-intelgpu_icl_1x8x8r7: a GPU back end must write no binary under Wine (4.INIX-232 gap, still open)",
+      "command_id": "metal-tt-probe",
+      "expected_failure": "air-nt.exe: error: plugin '<lib>/MTLIGCCompilerPlugin.dll' cannot emit assembly",
+      "result": "pass"
+    }
+  ],
+  "coverage": [],
+  "conclusion": {
+    "result": "pass",
+    "statement": "A \"Run Script\" build phase (metal_pif.py --texture, TEXTURE_PHASE_SCRIPT) runs the DEVELOPER_DIR TextureConverter stand-in under swbuild and the converted KTX2 files land in the app bundle for iOS, iOS simulator, macOS, tvOS and visionOS; the files equal a direct stand-in run, an unchanged rebuild runs no tool, a changed source or format runs it again, and a refused pair, a failing compressor and a missing stand-in fail the build with the tool's message. The option effects on pixel values are in effects.json (RGBA8 and RGBA32 convert cases). No macOS comparison is part of this record. (132 logged Wine runs, all offline). Nothing was loaded by a Metal device (4.INIX-126); metal-tt stays unusable under Wine."
+  }
+}

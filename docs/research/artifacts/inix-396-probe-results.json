@@ -1,0 +1,1064 @@
+{
+ "note": "Raw output of scripts/watch-vision-probes/vm_run.py and scripts/runner/visionos_boot.py on the mac-vm-apple runner (macOS 26.0 25A354, Xcode 26.0 17A324, VirtualMac2,1), printed between markers in the workflow log. Simulator, not device.",
+ "runs": {
+  "visionos": {
+   "created_utc": "2026-10-22T13:58:05Z",
+   "head_sha": "1e92101f97116eecb5d31e64070a6470c6279c64",
+   "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39791607384"
+  },
+  "visionos_boot": {
+   "created_utc": "2026-10-22T13:41:10Z",
+   "head_sha": "b6f0fb9a6a8b1d694de49e601ad2273a35cb3060",
+   "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39789026712"
+  },
+  "watchos": {
+   "created_utc": "2026-10-22T13:58:05Z",
+   "head_sha": "1e92101f97116eecb5d31e64070a6470c6279c64",
+   "url": "https://github.com/DynacomSolutions/iNIX/actions/runs/39791607384"
+  }
+ },
+ "schema": "inix-396-probe-results-v1",
+ "visionos": {
+  "device": "Apple Vision Pro",
+  "platform": "visionos",
+  "results": [
+   {
+    "alive": false,
+    "exit": null,
+    "expected": [
+     "pass",
+     "blocked"
+    ],
+    "id": "ui-swiftui-prog-vision-sim",
+    "method": "launch",
+    "probe": "ui-swiftui-prog",
+    "rows": [
+     "swiftui",
+     "swiftui-navstack",
+     "accessibility"
+    ],
+    "stderr": "SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "blocked",
+    "why": "the simulator cannot start an app: SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried"
+   },
+   {
+    "alive": false,
+    "exit": null,
+    "expected": [
+     "pass",
+     "blocked"
+    ],
+    "id": "ui-swiftui-res-vision-sim",
+    "method": "launch",
+    "probe": "ui-swiftui-res",
+    "rows": [
+     "swiftui",
+     "swiftui-navstack",
+     "accessibility",
+     "l10n-xcstrings",
+     "l10n-stringsdict",
+     "privacy-manifest",
+     "asset-catalog"
+    ],
+    "stderr": "SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "blocked",
+    "why": "the simulator cannot start an app: SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried"
+   },
+   {
+    "alive": false,
+    "exit": null,
+    "expected": [
+     "pass",
+     "blocked"
+    ],
+    "id": "ui-uikit-prog-vision-sim",
+    "method": "launch",
+    "probe": "ui-uikit-prog",
+    "rows": [
+     "uikit",
+     "accessibility"
+    ],
+    "stderr": "SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "blocked",
+    "why": "the simulator cannot start an app: SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried"
+   },
+   {
+    "alive": false,
+    "exit": null,
+    "expected": [
+     "pass",
+     "blocked"
+    ],
+    "id": "ui-uikit-res-vision-sim",
+    "method": "launch",
+    "probe": "ui-uikit-res",
+    "rows": [
+     "uikit",
+     "accessibility",
+     "l10n-xcstrings",
+     "l10n-stringsdict",
+     "privacy-manifest",
+     "asset-catalog"
+    ],
+    "stderr": "SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "blocked",
+    "why": "the simulator cannot start an app: SurfBoard probably crashed: no stock app launch worked within 240s, this app was not tried"
+   },
+   {
+    "exit": null,
+    "expected": [
+     "vm_limit",
+     "timeout"
+    ],
+    "id": "mh-avfoundation-vision-sim",
+    "method": "spawn",
+    "probe": "mh-avfoundation",
+    "rows": [
+     "avfoundation"
+    ],
+    "seconds": 25.0,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": true,
+    "verdict": "timeout",
+    "why": "still running at the time limit"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-corebluetooth-vision-sim",
+    "method": "spawn",
+    "probe": "mh-corebluetooth",
+    "rows": [
+     "corebluetooth"
+    ],
+    "seconds": 0.9,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-coregraphics-vision-sim",
+    "method": "spawn",
+    "probe": "mh-coregraphics",
+    "rows": [
+     "coregraphics"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-coreimage-vision-sim",
+    "method": "spawn",
+    "probe": "mh-coreimage",
+    "rows": [
+     "coreimage"
+    ],
+    "seconds": 1.6,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-corelocation-vision-sim",
+    "method": "spawn",
+    "probe": "mh-corelocation",
+    "rows": [
+     "corelocation"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "mh-coreml-vision-sim",
+    "method": "spawn",
+    "probe": "mh-coreml",
+    "rows": [
+     "coreml"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "mh-coremotion-vision-sim",
+    "method": "spawn",
+    "probe": "mh-coremotion",
+    "rows": [
+     "coremotion"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "mh-metal-vision-sim",
+    "method": "spawn",
+    "probe": "mh-metal",
+    "rows": [
+     "metal"
+    ],
+    "seconds": 1.5,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-photos-vision-sim",
+    "method": "spawn",
+    "probe": "mh-photos",
+    "rows": [
+     "photos"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-coredata-vision-sim",
+    "method": "spawn",
+    "probe": "pn-coredata",
+    "rows": [
+     "coredata"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "0 true\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-cryptokit-vision-sim",
+    "method": "spawn",
+    "probe": "pn-cryptokit",
+    "rows": [
+     "cryptokit"
+    ],
+    "seconds": 1.5,
+    "stderr": "",
+    "stdout": "239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5 true\ntrue true\ntrue\ntrue\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-filemanager-vision-sim",
+    "method": "spawn",
+    "probe": "pn-filemanager",
+    "rows": [
+     "filemanager"
+    ],
+    "seconds": 0.9,
+    "stderr": "",
+    "stdout": "Optional(2026-10-22 14:06:42 +0000) Optional(30653812736)\nfile:///Users/runner/Library/Developer/CoreSimulator/Devices/776DEE99-5776-44F9-9409-BF07A4AD1D29/data/Library/Application%20Support/probe.bin\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-keychain-vision-sim",
+    "method": "spawn",
+    "probe": "pn-keychain",
+    "rows": [
+     "keychain"
+    ],
+    "seconds": 0.9,
+    "stderr": "",
+    "stdout": "signed without keychain-access-groups\nfalse false false 0\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-network-vision-sim",
+    "method": "spawn",
+    "probe": "pn-network",
+    "rows": [
+     "network"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\ntrue false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-sqlite-vision-sim",
+    "method": "spawn",
+    "probe": "pn-sqlite",
+    "rows": [
+     "sqlite3"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "true false false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-swiftdata-vision-sim",
+    "method": "spawn",
+    "probe": "pn-swiftdata",
+    "rows": [
+     "swiftdata"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "1\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-urlsession-vision-sim",
+    "method": "spawn",
+    "probe": "pn-urlsession",
+    "rows": [
+     "urlsession"
+    ],
+    "seconds": 0.7,
+    "stderr": "",
+    "stdout": "url error -1003 false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "vs-healthkit-vision-sim",
+    "method": "spawn",
+    "probe": "vs-healthkit",
+    "rows": [
+     "healthkit"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": null,
+    "expected": [
+     "timeout"
+    ],
+    "id": "vs-storyboard-vision-sim",
+    "method": "spawn",
+    "probe": "vs-storyboard",
+    "rows": [
+     "storyboard"
+    ],
+    "seconds": 25.0,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": true,
+    "verdict": "timeout",
+    "why": "still running at the time limit"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "skip"
+    ],
+    "id": "vs-system-stat-vision-sim",
+    "method": "spawn",
+    "probe": "vs-system-stat",
+    "rows": [
+     "system-stat"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "skip",
+    "why": "no output: the 27.0 API is guarded out on the 26.0 runtime"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "vs-uikit-nstexttable-vision-sim",
+    "method": "spawn",
+    "probe": "vs-uikit-nstexttable",
+    "rows": [
+     "uikit-nstexttable"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "2 4\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "vs-watchconnectivity-vision-sim",
+    "method": "spawn",
+    "probe": "vs-watchconnectivity",
+    "rows": [
+     "watchconnectivity"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-app-groups-vision-sim",
+    "method": "spawn",
+    "probe": "xs-app-groups",
+    "rows": [
+     "app-groups"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "nil\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-storekit-vision-sim",
+    "method": "spawn",
+    "probe": "xs-storekit",
+    "rows": [
+     "storekit"
+    ],
+    "seconds": 4.3,
+    "stderr": "",
+    "stdout": "0 []\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-universal-links-vision-sim",
+    "method": "spawn",
+    "probe": "xs-universal-links",
+    "rows": [
+     "universal-links"
+    ],
+    "seconds": 0.8,
+    "stderr": "",
+    "stdout": "Optional(\"note\") Optional(\"settings\")\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   }
+  ],
+  "runtime": "visionOS 26.0 26.0",
+  "seconds": 405,
+  "system_shell": {
+   "last_error": "xcrun simctl launch 776DEE99-5776-44F9-9409-BF07A4AD1D29 com.apple.Preferences: no result after 45s",
+   "launch_attempts": 5,
+   "ready": false,
+   "seconds": 261
+  }
+ },
+ "visionos_boot": {
+  "attempts": [
+   {
+    "booted": true,
+    "device_type": "Apple Vision Pro",
+    "error": "xcrun simctl install 7F3A03AA-EA9C-4CB4-A154-4294DF221568 /var/folders/4p/084k9rr96ld_w60n8rdr0wtm0000gn/T/inix-396-_l1klqxp/VisionLab.app: no result after 120s",
+    "launches": {
+     "com.apple.Preferences": {
+      "error": "xcrun simctl launch 7F3A03AA-EA9C-4CB4-A154-4294DF221568 com.apple.Preferences: no result after 45s",
+      "ok": false,
+      "pid": 0
+     }
+    },
+    "log": "",
+    "ok": false,
+    "poll": {
+     "launch_attempts": 6,
+     "seconds": 319
+    },
+    "recipe": "long-wait",
+    "seconds": 485,
+    "shell_crash": false,
+    "udid": "7F3A03AA-EA9C-4CB4-A154-4294DF221568"
+   },
+   {
+    "booted": true,
+    "device_type": "Apple Vision Pro",
+    "launches": {
+     "com.apple.Preferences": {
+      "error": "xcrun simctl launch 7F3A03AA-EA9C-4CB4-A154-4294DF221568 com.apple.Preferences: exit 5: An error was encountered processing the command (domain=FBSOpenApplicationServiceErrorDomain, code=5):\nSimulator device failed to launch com.apple.Preferences.\nThe system shell (SurfBoard:4552) probably crashed.\nUnderlying error (domain=FBSOpenApplicationServiceErrorDomain, code=5):\n\tThe request to ",
+      "ok": false,
+      "pid": 0
+     },
+     "uk.co.dynacom.inix.visionoslab": {
+      "error": "xcrun simctl launch 7F3A03AA-EA9C-4CB4-A154-4294DF221568 uk.co.dynacom.inix.visionoslab: no result after 45s",
+      "ok": false,
+      "pid": 0
+     }
+    },
+    "log": "",
+    "ok": false,
+    "recipe": "erase",
+    "seconds": 99,
+    "shell_crash": true,
+    "udid": "7F3A03AA-EA9C-4CB4-A154-4294DF221568"
+   }
+  ],
+  "launch_works": false,
+  "runtime": "visionOS 26.0 26.0"
+ },
+ "watchos": {
+  "device": "Apple Watch Series 11 (46mm)",
+  "platform": "watchos",
+  "results": [
+   {
+    "crash": [
+     {
+      "asi": null,
+      "exception": {
+       "codes": "0x0000000000000000, 0x0000000000000000",
+       "rawCodes": [
+        0,
+        0
+       ],
+       "signal": "SIGABRT",
+       "type": "EXC_CRASH"
+      },
+      "file": "Probe-2026-10-22-140008.ips",
+      "frames": [
+       "libsystem_kernel.dylib __pthread_kill",
+       "libsystem_pthread.dylib pthread_kill",
+       "libsystem_c.dylib abort",
+       "AudioToolboxCore _ReportRPCTimeout(char const*, int)",
+       "AudioToolboxCore _CheckRPCError(char const*, int, int)",
+       "libEmbeddedSystemAUs.dylib AURemoteIO::Initialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUBase::DoInitialize()",
+       "libEmbeddedSystemAUs.dylib ausdk::AUMethodInitialize(void*)",
+       "AudioToolboxCore AudioUnitInitialize",
+       "AudioToolboxCore -[AUAudioUnitV2Bridge allocateRenderResourcesAndReturnError:]",
+       "AVFAudio AUInterfaceBaseV3::Initialize()",
+       "AVFAudio AVAudioIONodeImpl::GetOutputFormat(unsigned long)",
+       "AVFAudio -[AVAudioNode outputFormatForBus:]",
+       "AVFAudio AVAudioEngineImpl::UpdateOutputNode(bool)"
+      ],
+      "termination": {
+       "byPid": 1688,
+       "byProc": "Probe",
+       "code": 6,
+       "flags": 0,
+       "indicator": "Abort trap: 6",
+       "namespace": "SIGNAL"
+      }
+     }
+    ],
+    "exit": 134,
+    "expected": [
+     "vm_limit"
+    ],
+    "id": "mh-avfoundation-watch-sim",
+    "method": "spawn",
+    "probe": "mh-avfoundation",
+    "rows": [
+     "avfoundation"
+    ],
+    "seconds": 10.0,
+    "stderr": "Child process terminated with signal 6: Abort trap\n",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "vm_limit",
+    "why": "audio server RPC timed out (no audio hardware in the VM): AURemoteIO::Initialize aborts"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-corebluetooth-watch-sim",
+    "method": "spawn",
+    "probe": "mh-corebluetooth",
+    "rows": [
+     "corebluetooth"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-coregraphics-watch-sim",
+    "method": "spawn",
+    "probe": "mh-coregraphics",
+    "rows": [
+     "coregraphics"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "mh-corelocation-watch-sim",
+    "method": "spawn",
+    "probe": "mh-corelocation",
+    "rows": [
+     "corelocation"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "smoke: exit 0, no output"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "mh-coreml-watch-sim",
+    "method": "spawn",
+    "probe": "mh-coreml",
+    "rows": [
+     "coreml"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "inconclusive"
+    ],
+    "id": "mh-coremotion-watch-sim",
+    "method": "spawn",
+    "probe": "mh-coremotion",
+    "rows": [
+     "coremotion"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "inconclusive",
+    "why": "exit 0, no output; the probe can return before it calls the API (device, model, paired watch or health data absent)"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-coredata-watch-sim",
+    "method": "spawn",
+    "probe": "pn-coredata",
+    "rows": [
+     "coredata"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "0 true\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-cryptokit-watch-sim",
+    "method": "spawn",
+    "probe": "pn-cryptokit",
+    "rows": [
+     "cryptokit"
+    ],
+    "seconds": 0.4,
+    "stderr": "",
+    "stdout": "239f59ed55e737c77147cf55ad0c1b030b6d7ee748a7426952f9b852d5a935e5 true\ntrue true\ntrue\ntrue\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-filemanager-watch-sim",
+    "method": "spawn",
+    "probe": "pn-filemanager",
+    "rows": [
+     "filemanager"
+    ],
+    "seconds": 0.4,
+    "stderr": "",
+    "stdout": "Optional(2026-10-22 14:00:12 +0000) Optional(33022808064)\nfile:///Users/runner/Library/Developer/CoreSimulator/Devices/91807683-687E-4F75-8A6B-8D239F139E7E/data/Library/Application%20Support/probe.bin\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-keychain-watch-sim",
+    "method": "spawn",
+    "probe": "pn-keychain",
+    "rows": [
+     "keychain"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "signed without keychain-access-groups\nfalse false false 0\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-network-watch-sim",
+    "method": "spawn",
+    "probe": "pn-network",
+    "rows": [
+     "network"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "offline or denied POSIXErrorCode(rawValue: 50): Network is down\noffline or denied POSIXErrorCode(rawValue: 50): Network is down\nOptional(POSIXErrorCode(rawValue: 89): Operation canceled)\ntrue false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-sqlite-watch-sim",
+    "method": "spawn",
+    "probe": "pn-sqlite",
+    "rows": [
+     "sqlite3"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "true false false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-swiftdata-watch-sim",
+    "method": "spawn",
+    "probe": "pn-swiftdata",
+    "rows": [
+     "swiftdata"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "1\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "pn-urlsession-watch-sim",
+    "method": "spawn",
+    "probe": "pn-urlsession",
+    "rows": [
+     "urlsession"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "url error -1003 false false\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "skip"
+    ],
+    "id": "ws-system-stat-watch-sim",
+    "method": "spawn",
+    "probe": "ws-system-stat",
+    "rows": [
+     "system-stat"
+    ],
+    "seconds": 0.4,
+    "stderr": "",
+    "stdout": "",
+    "timed_out": false,
+    "verdict": "skip",
+    "why": "no output: the 27.0 API is guarded out on the 26.0 runtime"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "ws-uikit-nstexttable-watch-sim",
+    "method": "spawn",
+    "probe": "ws-uikit-nstexttable",
+    "rows": [
+     "uikit-nstexttable"
+    ],
+    "seconds": 0.3,
+    "stderr": "",
+    "stdout": "2 4\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-app-groups-watch-sim",
+    "method": "spawn",
+    "probe": "xs-app-groups",
+    "rows": [
+     "app-groups"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "nil\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-storekit-watch-sim",
+    "method": "spawn",
+    "probe": "xs-storekit",
+    "rows": [
+     "storekit"
+    ],
+    "seconds": 3.1,
+    "stderr": "",
+    "stdout": "0 []\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "xs-universal-links-watch-sim",
+    "method": "spawn",
+    "probe": "xs-universal-links",
+    "rows": [
+     "universal-links"
+    ],
+    "seconds": 0.2,
+    "stderr": "",
+    "stdout": "Optional(\"note\") Optional(\"settings\")\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "output matches"
+   },
+   {
+    "alive": true,
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "ui-swiftui-prog-watch-sim",
+    "method": "launch",
+    "phase": "launch",
+    "probe": "ui-swiftui-prog",
+    "rows": [
+     "swiftui",
+     "swiftui-navstack",
+     "accessibility"
+    ],
+    "seconds": 9.4,
+    "stderr": "",
+    "stdout": "uk.co.dynacom.inix.sharedprobe: 2162\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "launched and still running"
+   },
+   {
+    "alive": true,
+    "exit": 0,
+    "expected": [
+     "pass"
+    ],
+    "id": "ui-swiftui-res-watch-sim",
+    "method": "launch",
+    "phase": "launch",
+    "probe": "ui-swiftui-res",
+    "rows": [
+     "swiftui",
+     "swiftui-navstack",
+     "accessibility",
+     "l10n-xcstrings",
+     "l10n-stringsdict",
+     "privacy-manifest",
+     "asset-catalog"
+    ],
+    "seconds": 6.5,
+    "stderr": "",
+    "stdout": "uk.co.dynacom.inix.sharedprobe: 2224\n",
+    "timed_out": false,
+    "verdict": "pass",
+    "why": "launched and still running"
+   }
+  ],
+  "runtime": "watchOS 26.0 26.0",
+  "seconds": 101,
+  "system_shell": null
+ }
+}
